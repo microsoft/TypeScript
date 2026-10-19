@@ -57,5 +57,5 @@ sub./*sub*/a;
 	f.VerifyQuickInfoAt(t, "multiPatternNarrowed", "(index) multiPattern[`a${string}` | `${string}b`]: string", "")
 	f.VerifyQuickInfoAt(t, "intersectedNarrowed", "(index) [`a${string}` | `${string}b`]: string", "")
 	f.VerifyQuickInfoAt(t, "base", "(index) Base[string]: number", "")
-	f.VerifyQuickInfoAt(t, "sub", "(index) Base[string]: number", "")
+	f.VerifyQuickInfoAt(t, "sub", "(index) Sub[string]: number", "")
 }
