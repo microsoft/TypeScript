@@ -9,9 +9,13 @@ relationCacheResolvingReturnType.ts(34,61): error TS2769: No overload matches th
                 Types of property 'pin_block' are incompatible.
                   Type '{ readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; } | undefined' is not assignable to type '{ readonly children: "inline"; readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; } | undefined'.
                     Property 'children' is missing in type '{ readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; }' but required in type '{ readonly children: "inline"; readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; }'.
+relationCacheResolvingReturnType.ts(48,26): error TS1360: Type 'CondSourceFn' does not satisfy the expected type 'CondTargetFn'.
+  Type 'CondSource' is not assignable to type '[T, CondBox] extends [unknown, { f(): string; }] ? CondSource : { x: string; }'.
+relationCacheResolvingReturnType.ts(51,14): error TS2322: Type 'CondSourceFn' is not assignable to type 'CondTargetFn'.
+  Type 'CondSource' is not assignable to type '[T, CondBox] extends [unknown, { f(): string; }] ? CondSource : { x: string; }'.
 
 
-==== relationCacheResolvingReturnType.ts (1 errors) ====
+==== relationCacheResolvingReturnType.ts (3 errors) ====
     // Relating PinnedNested to PinnedLine reads the return type of
     // PinnedNested.$config, which is being inferred from the call that relates
     // them. Results computed while that return type reads as any must not be
@@ -75,7 +79,13 @@ relationCacheResolvingReturnType.ts(34,61): error TS2769: No overload matches th
     class CondBox {
       f() {
         return [condSourceFn satisfies CondTargetFn, 0];
+                             ~~~~~~~~~
+!!! error TS1360: Type 'CondSourceFn' does not satisfy the expected type 'CondTargetFn'.
+!!! error TS1360:   Type 'CondSource' is not assignable to type '[T, CondBox] extends [unknown, { f(): string; }] ? CondSource : { x: string; }'.
       }
     }
     export const condAfterAssign: CondTargetFn = condSourceFn;
+                 ~~~~~~~~~~~~~~~
+!!! error TS2322: Type 'CondSourceFn' is not assignable to type 'CondTargetFn'.
+!!! error TS2322:   Type 'CondSource' is not assignable to type '[T, CondBox] extends [unknown, { f(): string; }] ? CondSource : { x: string; }'.
     

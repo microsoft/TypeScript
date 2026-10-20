@@ -225,7 +225,6 @@ declare const console: { log(msg: any): void; };
 {"id":115,"symbolName":"Container","recursionId":80,"instantiatedType":88,"typeArguments":[109],"firstDeclaration":{"path":"/home/src/workspaces/project/types.ts","start":{"line":1,"character":1},"end":{"line":4,"character":2}},"flags":["Object"]},
 {"id":116,"symbolName":"Nullable","recursionId":96,"unionTypes":[10,13,14],"aliasTypeArguments":[14],"firstDeclaration":{"path":"/home/src/workspaces/project/types.ts","start":{"line":5,"character":1},"end":{"line":5,"character":48}},"flags":["Union"]},
 {"id":117,"recursionId":97,"flags":["StringLiteral"],"display":"\"hello\""},
-{"id":118,"recursionId":98,"flags":["StringLiteral"],"display":"\"hello\""},
-{"id":119,"symbolName":"__object","recursionId":99,"firstDeclaration":{"path":"/home/src/workspaces/project/main.ts","start":{"line":2,"character":57},"end":{"line":2,"character":86}},"flags":["Object"],"display":"{ value: U; map: <U>(fn: (x: number) => U) => Container<U>; }"}]
+{"id":118,"recursionId":98,"flags":["StringLiteral"],"display":"\"hello\""}]
 
 

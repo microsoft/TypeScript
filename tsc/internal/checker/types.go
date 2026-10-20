@@ -1424,7 +1424,8 @@ func (t *TupleType) ElementInfos() []TupleElementInfo { return t.elementInfos }
 
 type InstantiationExpressionType struct {
 	ObjectType
-	node *ast.Node
+	node   *ast.Node
+	source *Type
 }
 
 // MappedType
@@ -1518,6 +1519,7 @@ type TypeParameter struct {
 	isDistributed       bool
 	resolvedDefaultType *Type
 	distributedType     *Type
+	origin              *Type // The type parameter a restrictive type parameter was made from, or the tuple target of a tuple element type parameter
 }
 
 func (t *TypeParameter) IsThisType() bool { return t.isThisType }

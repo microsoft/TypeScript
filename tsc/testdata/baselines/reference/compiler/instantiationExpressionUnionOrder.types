@@ -24,14 +24,14 @@ export const g2 = f2<boolean>;
 // Constituents that resolve to the same source object type share a single
 // instantiation expression type.
 export function sameSource<T extends F<string>>(f: T | F<string>, h: F<string> | (F<string> & { a: number })) {
->sameSource : <T extends F<string>>(f: T | F<string>, h: F<string> | (F<string> & { a: number; })) => { a: (() => [string, boolean]) | (() => [string, boolean]); b: (() => [string, boolean]) | ((() => [string, boolean]) & { a: number; }); }
+>sameSource : <T extends F<string>>(f: T | F<string>, h: F<string> | (F<string> & { a: number; })) => { a: () => [string, boolean]; b: (() => [string, boolean]) | ((() => [string, boolean]) & { a: number; }); }
 >f : T | F<string>
 >h : F<string> | (F<string> & { a: number; })
 >a : number
 
     const a = f<boolean>;
->a : (() => [string, boolean]) | (() => [string, boolean])
->f<boolean> : (() => [string, boolean]) | (() => [string, boolean])
+>a : () => [string, boolean]
+>f<boolean> : () => [string, boolean]
 >f : T | F<string>
 
     const b = h<boolean>;
@@ -40,8 +40,8 @@ export function sameSource<T extends F<string>>(f: T | F<string>, h: F<string> |
 >h : F<string> | (F<string> & { a: number; })
 
     return { a, b };
->{ a, b } : { a: (() => [string, boolean]) | (() => [string, boolean]); b: (() => [string, boolean]) | ((() => [string, boolean]) & { a: number; }); }
->a : (() => [string, boolean]) | (() => [string, boolean])
+>{ a, b } : { a: () => [string, boolean]; b: (() => [string, boolean]) | ((() => [string, boolean]) & { a: number; }); }
+>a : () => [string, boolean]
 >b : (() => [string, boolean]) | ((() => [string, boolean]) & { a: number; })
 }
 
