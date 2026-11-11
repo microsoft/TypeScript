@@ -1,7 +1,8 @@
 flowLoopTooDeepCheckOrder.ts(4,1): error TS2563: The containing function or module body is too large for control flow analysis.
+flowLoopTooDeepCheckOrder.ts(1125,5): error TS2563: The containing function or module body is too large for control flow analysis.
 
 
-==== flowLoopTooDeepCheckOrder.ts (1 errors) ====
+==== flowLoopTooDeepCheckOrder.ts (2 errors) ====
     // The first loop is too deep to analyze, so 'narrowed' and references
     // after the following loop give up regardless of check order.
     
@@ -1129,5 +1130,7 @@ flowLoopTooDeepCheckOrder.ts(4,1): error TS2563: The containing function or modu
     const afterSecondLoop = w;
     (() => {
         const insideIIFE = w;
+        ~~~~~
+!!! error TS2563: The containing function or module body is too large for control flow analysis.
     })();
     
