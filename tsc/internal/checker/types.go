@@ -1511,12 +1511,22 @@ type IntersectionType struct {
 
 // TypeParameter
 
+// The kind of a marker type made to measure the variance of a type parameter.
+type markerKind uint8
+
+const (
+	markerKindSuper markerKind = iota
+	markerKindSub
+	markerKindOther
+)
+
 type TypeParameter struct {
 	ConstrainedType
 	constraint          *Type
 	target              *Type
 	mapper              *TypeMapper
 	markerTypeIndex     int32
+	markerKind          markerKind
 	isThisType          bool
 	isDistributed       bool
 	resolvedDefaultType *Type
