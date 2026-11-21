@@ -738,7 +738,7 @@ func CompareTypes(t1, t2 *Type) int {
 				}
 				// Fresh, regular, and widened copies of the same literal differ only in
 				// the flags set when they were created.
-				if c := int(t1.objectFlags&objectLiteralCreationFlags) - int(t2.objectFlags&objectLiteralCreationFlags); c != 0 {
+				if c := int(t1.objectFlags&objectCreationFlags) - int(t2.objectFlags&objectCreationFlags); c != 0 {
 					return c
 				}
 				if c := compareObjectMemberSymbols(t1, t2); c != 0 {
@@ -761,6 +761,12 @@ func CompareTypes(t1, t2 *Type) int {
 						return c
 					}
 				}
+			}
+			// Other types sharing a symbol, such as the type of a module with a
+			// synthetic default import and its widened copy, or an object rest type
+			// and its source, differ in how they were created.
+			if c := int(t1.objectFlags&objectCreationFlags) - int(t2.objectFlags&objectCreationFlags); c != 0 {
+				return c
 			}
 		}
 	case t1.flags&TypeFlagsUnion != 0:
@@ -990,12 +996,11 @@ func compareElementLabels(n1, n2 *ast.Node) int {
 	return strings.Compare(n1.Name().Text(), n2.Name().Text())
 }
 
-// The flags of object literal types and of the types derived from them. Such
-// types are given their members when they are created, and never resolve them
-// from their symbol.
-const objectLiteralCreationFlags = ObjectFlagsObjectLiteral | ObjectFlagsFreshLiteral | ObjectFlagsJSLiteral | ObjectFlagsArrayLiteral |
+// The flags set when anonymous object types, such as object literal types,
+// object rest types, and types derived from them, are created.
+const objectCreationFlags = ObjectFlagsObjectLiteral | ObjectFlagsFreshLiteral | ObjectFlagsJSLiteral | ObjectFlagsArrayLiteral |
 	ObjectFlagsContainsSpread | ObjectFlagsObjectLiteralPatternWithComputedProperties | ObjectFlagsNonInferrableType |
-	ObjectFlagsContainsWideningType | ObjectFlagsContainsObjectOrArrayLiteral
+	ObjectFlagsContainsWideningType | ObjectFlagsContainsObjectOrArrayLiteral | ObjectFlagsObjectRestType
 
 func hasObjectLiteralMembers(t *Type) bool {
 	d := t.AsObjectType()
