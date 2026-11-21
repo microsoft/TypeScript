@@ -50,4 +50,5 @@ export var ObjectFlags;
     ObjectFlags[ObjectFlags["IsNeverIntersection"] = 67108864] = "IsNeverIntersection";
     ObjectFlags[ObjectFlags["IsConstrainedTypeVariable"] = 134217728] = "IsConstrainedTypeVariable";
     ObjectFlags[ObjectFlags["MarkerType"] = 33554432] = "MarkerType";
+    ObjectFlags[ObjectFlags["ConditionalForConstraint"] = 1073741824] = "ConditionalForConstraint";
 })(ObjectFlags || (ObjectFlags = {}));

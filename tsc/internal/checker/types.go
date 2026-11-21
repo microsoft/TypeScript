@@ -739,6 +739,8 @@ const (
 	ObjectFlagsIsConstrainedTypeVariable   = 1 << 27 // T & C, where T's constraint and C are primitives, object, or {}
 	// Flags that require TypeFlags.TypeParameter
 	ObjectFlagsMarkerType = 1 << 25
+	// Flags that require TypeFlags.Conditional
+	ObjectFlagsConditionalForConstraint = 1 << 30 // Deferred conditional type made for a constraint
 )
 
 // TypeAlias

@@ -50,4 +50,5 @@ export declare enum ObjectFlags {
     IsNeverIntersection = 1 << 26,
     IsConstrainedTypeVariable = 1 << 27,
     MarkerType = 1 << 25,
+    ConditionalForConstraint = 1 << 30,
 }

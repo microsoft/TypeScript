@@ -259,6 +259,7 @@ func main() {
 			"IsNeverIntersection":               toInt32(checker.ObjectFlagsIsNeverIntersection),
 			"IsConstrainedTypeVariable":         toInt32(checker.ObjectFlagsIsConstrainedTypeVariable),
 			"MarkerType":                        toInt32(checker.ObjectFlagsMarkerType),
+			"ConditionalForConstraint":          toInt32(checker.ObjectFlagsConditionalForConstraint),
 		},
 		"SignatureFlags": {
 			"None":                                   toInt32(checker.SignatureFlagsNone),
