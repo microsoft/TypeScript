@@ -152,6 +152,6 @@ declare const input: (typeof ab | typeof ac) & { b?: any; c?: any };
 const { b, c, ...rest } = input;
 >b : any
 >c : any
->rest : { a: any; } | { a: any; }
+>rest : { a: any; }
 >input : ({ a: any; b: any; } | { a: any; c: any; }) & { b?: any; c?: any; }
 
