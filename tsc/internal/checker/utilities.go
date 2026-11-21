@@ -362,6 +362,13 @@ func (c *Checker) sortSymbols(symbols []*ast.Symbol) {
 	slices.SortFunc(symbols, c.compareSymbols)
 }
 
+// symbolOrderCheckFlags returns the check flags of s that can order it. Whether
+// a property is a discriminant is computed lazily, after it may have been
+// ordered.
+func symbolOrderCheckFlags(s *ast.Symbol) ast.CheckFlags {
+	return s.CheckFlags() &^ (ast.CheckFlagsIsDiscriminantComputed | ast.CheckFlagsIsDiscriminant)
+}
+
 func (c *Checker) compareSymbolsWorker(s1, s2 *ast.Symbol) int {
 	if s1 == s2 {
 		return 0
@@ -373,6 +380,15 @@ func (c *Checker) compareSymbolsWorker(s1, s2 *ast.Symbol) int {
 		return -1
 	}
 	if r := c.compareSymbolDeclarationsAndNames(s1, s2); r != 0 {
+		return r
+	}
+	// Symbols the checker derives from a declared one, such as the members of
+	// mapped types, share its declaration and name, and are ordered by how they
+	// were made.
+	if r := cmp.Compare(s1.Flags()&ast.SymbolFlagsTransient, s2.Flags()&ast.SymbolFlagsTransient); r != 0 {
+		return r
+	}
+	if r := cmp.Compare(symbolOrderCheckFlags(s1), symbolOrderCheckFlags(s2)); r != 0 {
 		return r
 	}
 	// Fall back to symbol IDs. This is a last resort that should happen only when symbols have
