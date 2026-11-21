@@ -649,6 +649,7 @@ type Checker struct {
 	cachedTypes                                 map[CachedTypeKey]*Type
 	cachedSignatures                            map[CachedSignatureKey]*Signature
 	undefinedProperties                         map[*ast.Symbol]*ast.Symbol
+	tupleOfElementProperty                      map[*ast.Symbol]*Type // The tuple target a member property (element or length) of a tuple was made for
 	narrowedTypes                               map[NarrowedTypeKey]*Type
 	assignmentReducedTypes                      map[AssignmentReducedKey]*Type
 	discriminatedContextualTypes                map[DiscriminatedContextualTypeKey]*Type
@@ -683,6 +684,8 @@ type Checker struct {
 	spreadSymbols                               map[spreadSymbolKey]*ast.Symbol
 	symbolsWithType                             map[symbolWithTypeKey]*ast.Symbol
 	paddedProperties                            map[symbolWithTypeKey]*ast.Symbol
+	typeOfSyntheticSymbol                       map[*ast.Symbol]*Type // The type a padded property or a copy of a symbol with a type was made with
+	typeOfInstantiatedMember                    map[*ast.Symbol]*Type // The instantiated anonymous type a member symbol was made for
 	bindingPatternTypes                         map[CacheHashKey]*Type
 	unionOfUnionTypes                           map[UnionOfUnionKey]*Type
 	intersectionTypes                           map[CacheHashKey]*Type
@@ -1001,6 +1004,7 @@ func NewChecker(program Program, tracer *Tracer) (*Checker, *sync.Mutex) {
 	c.cachedTypes = make(map[CachedTypeKey]*Type)
 	c.cachedSignatures = make(map[CachedSignatureKey]*Signature)
 	c.undefinedProperties = make(map[*ast.Symbol]*ast.Symbol)
+	c.tupleOfElementProperty = make(map[*ast.Symbol]*Type)
 	c.narrowedTypes = make(map[NarrowedTypeKey]*Type)
 	c.assignmentReducedTypes = make(map[AssignmentReducedKey]*Type)
 	c.discriminatedContextualTypes = make(map[DiscriminatedContextualTypeKey]*Type)
@@ -1031,6 +1035,8 @@ func NewChecker(program Program, tracer *Tracer) (*Checker, *sync.Mutex) {
 	c.spreadSymbols = make(map[spreadSymbolKey]*ast.Symbol)
 	c.symbolsWithType = make(map[symbolWithTypeKey]*ast.Symbol)
 	c.paddedProperties = make(map[symbolWithTypeKey]*ast.Symbol)
+	c.typeOfSyntheticSymbol = make(map[*ast.Symbol]*Type)
+	c.typeOfInstantiatedMember = make(map[*ast.Symbol]*Type)
 	c.bindingPatternTypes = make(map[CacheHashKey]*Type)
 	c.unionOfUnionTypes = make(map[UnionOfUnionKey]*Type)
 	c.intersectionTypes = make(map[CacheHashKey]*Type)
@@ -17481,6 +17487,7 @@ func (c *Checker) padObjectLiteralType(t *Type, pattern *ast.Node) *Type {
 			symbol = c.newSymbol(ast.SymbolFlagsProperty|ast.SymbolFlagsOptional, name)
 			c.valueSymbolLinks.Get(symbol).resolvedType = propType
 			c.paddedProperties[key] = symbol
+			c.typeOfSyntheticSymbol[symbol] = propType
 		}
 		members.Set(symbol.Name(), symbol)
 	}
@@ -21634,7 +21641,7 @@ func (c *Checker) resolveAnonymousTypeMembers(t *Type) {
 	d := t.AsObjectType()
 	if d.target != nil {
 		c.setStructuredTypeMembers(t, nil, nil, nil, nil)
-		members := c.createInstantiatedSymbolTable(c.getPropertiesOfObjectType(d.target), d.mapper)
+		members := c.createInstantiatedSymbolTable(t, c.getPropertiesOfObjectType(d.target), d.mapper)
 		callSignatures := c.instantiateSignatures(c.getSignaturesOfType(d.target, SignatureKindCall), d.mapper)
 		constructSignatures := c.instantiateSignatures(c.getSignaturesOfType(d.target, SignatureKindConstruct), d.mapper)
 		indexInfos := c.instantiateIndexInfos(c.getIndexInfosOfType(d.target), d.mapper)
@@ -21721,13 +21728,17 @@ func (c *Checker) resolveAnonymousTypeMembers(t *Type) {
 	}
 }
 
-func (c *Checker) createInstantiatedSymbolTable(symbols []*ast.Symbol, m *TypeMapper) ast.SymbolTable {
+func (c *Checker) createInstantiatedSymbolTable(owner *Type, symbols []*ast.Symbol, m *TypeMapper) ast.SymbolTable {
 	if len(symbols) == 0 {
 		return nil
 	}
 	result := ast.NewSymbolTableWithCapacity(len(symbols))
 	for _, symbol := range symbols {
-		result.Set(symbol.Name(), c.instantiateSymbol(symbol, m))
+		instantiated := c.instantiateSymbol(symbol, m)
+		if instantiated != symbol {
+			c.typeOfInstantiatedMember[instantiated] = owner
+		}
+		result.Set(symbol.Name(), instantiated)
 	}
 	return result
 }
@@ -22724,6 +22735,7 @@ func (c *Checker) getSymbolWithType(source *ast.Symbol, t *Type) *ast.Symbol {
 	}
 	result := c.createSymbolWithType(source, t)
 	c.symbolsWithType[key] = result
+	c.typeOfSyntheticSymbol[result] = t
 	return result
 }
 
@@ -26062,6 +26074,7 @@ func (c *Checker) createTupleTargetType(elementInfos []TupleElementInfo, readonl
 	})
 	var typeParameters []*Type
 	members := ast.NewSymbolTable()
+	var elementProperties []*ast.Symbol
 	combinedFlags := ElementFlagsNone
 	if arity != 0 {
 		typeParameters = make([]*Type, 0, arity)
@@ -26075,6 +26088,7 @@ func (c *Checker) createTupleTargetType(elementInfos []TupleElementInfo, readonl
 				c.valueSymbolLinks.Get(property).resolvedType = typeParameter
 				// c.valueSymbolLinks.get(property).tupleLabelDeclaration = elementInfos[i].labeledDeclaration
 				members.Set(property.Name(), property)
+				elementProperties = append(elementProperties, property)
 			}
 		}
 	}
@@ -26098,6 +26112,10 @@ func (c *Checker) createTupleTargetType(elementInfos []TupleElementInfo, readonl
 	for _, tp := range typeParameters {
 		tp.AsTypeParameter().origin = t
 	}
+	for _, property := range elementProperties {
+		c.tupleOfElementProperty[property] = t
+	}
+	c.tupleOfElementProperty[lengthSymbol] = t
 	d.allTypeParameters = append(typeParameters, d.thisType)
 	d.instantiations = make(map[CacheHashKey]*Type)
 	d.instantiations[getTypeListKey(d.TypeParameters())] = t

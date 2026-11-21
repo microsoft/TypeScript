@@ -30,11 +30,11 @@ declare const padded2: NonNullable<Parameters<typeof padStr>[0] | Parameters<typ
 >padNum : ({ a }?: { a?: number | undefined; }) => void
 
 export const { ...restPadded1 } = padded1;
->restPadded1 : { a?: number | undefined; } | { a?: string | undefined; }
+>restPadded1 : { a?: string | undefined; } | { a?: number | undefined; }
 >padded1 : NonNullable<{ a?: number | undefined; } | { a?: string | undefined; } | undefined>
 
 export const { ...restPadded2 } = padded2;
->restPadded2 : { a?: number | undefined; } | { a?: string | undefined; }
+>restPadded2 : { a?: string | undefined; } | { a?: number | undefined; }
 >padded2 : NonNullable<{ a?: number | undefined; } | { a?: string | undefined; } | undefined>
 
 // Widened copies of the same nested object literal property created via
