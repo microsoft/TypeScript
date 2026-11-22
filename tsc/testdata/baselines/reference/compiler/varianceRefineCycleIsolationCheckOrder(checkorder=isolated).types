@@ -54,7 +54,7 @@ class Other<U> {
 >box : Box<U>
 
     f = pick<U>(new Box<boolean>().m());
->f : (x: U) => void
+>f : { nope: true; }
 >pick<U>(new Box<boolean>().m()) : (x: U) => void
 >pick : { <U_1>(x: Box<string>): { nope: true; }; <U_1>(x: Box<string> | Box<number>): (x: U_1) => void; }
 >new Box<boolean>().m() : Box<string> | Box<number>
@@ -76,5 +76,5 @@ b2 = b1;
 >b1 : Box<string>
 
 declare const checkOther: Other<string> extends Other<number> ? 1 : 0;
->checkOther : 0
+>checkOther : 1
 
