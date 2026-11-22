@@ -43,8 +43,8 @@ declare const b: Pair<typeof x, 2>;
 >x : { a?: number | undefined; }
 
 const z = cond ? a : b;
->z : Pair<{ a?: number | undefined; }, 2> | Pair<{ a?: number | undefined; }, 1>
->cond ? a : b : Pair<{ a?: number | undefined; }, 2> | Pair<{ a?: number | undefined; }, 1>
+>z : Pair<{ a?: number | undefined; }, 1> | Pair<{ a?: number | undefined; }, 2>
+>cond ? a : b : Pair<{ a?: number | undefined; }, 1> | Pair<{ a?: number | undefined; }, 2>
 >cond : boolean
 >a : Pair<{ a?: number | undefined; }, 1>
 >b : Pair<{ a?: number | undefined; }, 2>
@@ -77,8 +77,8 @@ declare const spreadUnion: typeof spreadBase | typeof spreadDerived;
 >spreadDerived : { p?: number | undefined; }
 
 const mergedSpread = { ...spreadUnion };
->mergedSpread : { p?: number | undefined; } | { p?: number | undefined; }
->{ ...spreadUnion } : { p?: number | undefined; } | { p?: number | undefined; }
+>mergedSpread : { p?: number | undefined; }
+>{ ...spreadUnion } : { p?: number | undefined; }
 >spreadUnion : { p?: number | undefined; } | { p?: number | undefined; }
 
 // A readonly optional property spread directly and through a union with
@@ -108,8 +108,8 @@ declare const roOptUnion: typeof spreadRoOpt | typeof spreadRoOptOrUndef;
 >spreadRoOptOrUndef : { p?: number; }
 
 const mergedRoOpt = { ...roOptUnion };
->mergedRoOpt : { p?: number; } | { p?: number; }
->{ ...roOptUnion } : { p?: number; } | { p?: number; }
+>mergedRoOpt : { p?: number; }
+>{ ...roOptUnion } : { p?: number; }
 >roOptUnion : { p?: number; } | { p?: number; }
 
 // Required and optional non-readonly spread copies of the same readonly

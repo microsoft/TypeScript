@@ -77,8 +77,8 @@ declare const spreadUnion: typeof spreadBase | typeof spreadDerived;
 >spreadDerived : { p?: number | undefined; }
 
 const mergedSpread = { ...spreadUnion };
->mergedSpread : { p?: number | undefined; } | { p?: number | undefined; }
->{ ...spreadUnion } : { p?: number | undefined; } | { p?: number | undefined; }
+>mergedSpread : { p?: number | undefined; }
+>{ ...spreadUnion } : { p?: number | undefined; }
 >spreadUnion : { p?: number | undefined; } | { p?: number | undefined; }
 
 // A readonly optional property spread directly and through a union with
@@ -108,8 +108,8 @@ declare const roOptUnion: typeof spreadRoOpt | typeof spreadRoOptOrUndef;
 >spreadRoOptOrUndef : { p?: number; }
 
 const mergedRoOpt = { ...roOptUnion };
->mergedRoOpt : { p?: number; } | { p?: number; }
->{ ...roOptUnion } : { p?: number; } | { p?: number; }
+>mergedRoOpt : { p?: number; }
+>{ ...roOptUnion } : { p?: number; }
 >roOptUnion : { p?: number; } | { p?: number; }
 
 // Required and optional non-readonly spread copies of the same readonly

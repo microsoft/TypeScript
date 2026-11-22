@@ -389,6 +389,9 @@ func (c *Checker) compareSymbolsWorker(s1, s2 *ast.Symbol) int {
 	if r := cmp.Compare(s1.Flags()&ast.SymbolFlagsTransient, s2.Flags()&ast.SymbolFlagsTransient); r != 0 {
 		return r
 	}
+	if r := cmp.Compare(s1.Flags()&ast.SymbolFlagsOptional, s2.Flags()&ast.SymbolFlagsOptional); r != 0 {
+		return r
+	}
 	if r := cmp.Compare(symbolOrderCheckFlags(s1), symbolOrderCheckFlags(s2)); r != 0 {
 		return r
 	}

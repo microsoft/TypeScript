@@ -684,6 +684,7 @@ type Checker struct {
 	emptyObjectTypesFromStringLiterals          map[CacheHashKey]*Type
 	stringLiteralProperties                     map[stringLiteralPropertyKey]*ast.Symbol
 	bindingElementOfMember                      map[*ast.Symbol]*ast.Node // The binding element declaring a member of a type implied by a binding pattern
+	mergedEmptyObjectTypes                      map[mergedEmptyObjectKey]*Type
 	spreadSymbols                               map[spreadSymbolKey]*ast.Symbol
 	symbolsWithType                             map[symbolWithTypeKey]*ast.Symbol
 	paddedProperties                            map[symbolWithTypeKey]*ast.Symbol
@@ -1038,6 +1039,7 @@ func NewChecker(program Program, tracer *Tracer) (*Checker, *sync.Mutex) {
 	c.emptyObjectTypesFromStringLiterals = make(map[CacheHashKey]*Type)
 	c.stringLiteralProperties = make(map[stringLiteralPropertyKey]*ast.Symbol)
 	c.bindingElementOfMember = make(map[*ast.Symbol]*ast.Node)
+	c.mergedEmptyObjectTypes = make(map[mergedEmptyObjectKey]*Type)
 	c.spreadSymbols = make(map[spreadSymbolKey]*ast.Symbol)
 	c.symbolsWithType = make(map[symbolWithTypeKey]*ast.Symbol)
 	c.paddedProperties = make(map[symbolWithTypeKey]*ast.Symbol)
@@ -13805,7 +13807,7 @@ func (c *Checker) getSpreadType(left *Type, right *Type, symbol *ast.Symbol, obj
 		if getDeclarationModifierFlagsFromSymbol(rightProp)&(ast.ModifierFlagsPrivate|ast.ModifierFlagsProtected) != 0 {
 			skippedPrivateMembers.Add(rightProp.Name())
 		} else if c.isSpreadableProperty(rightProp) {
-			members.Set(rightProp.Name(), c.getSpreadSymbol(rightProp, readonly))
+			members.Set(rightProp.Name(), c.getSpreadSymbol(rightProp, readonly, false /*optional*/))
 		}
 	}
 
@@ -13846,7 +13848,7 @@ func (c *Checker) getSpreadType(left *Type, right *Type, symbol *ast.Symbol, obj
 				members.Set(leftProp.Name(), result)
 			}
 		} else {
-			members.Set(leftProp.Name(), c.getSpreadSymbol(leftProp, readonly))
+			members.Set(leftProp.Name(), c.getSpreadSymbol(leftProp, readonly, false /*optional*/))
 		}
 	}
 	spreadIndexInfos := core.SameMap(indexInfos, func(info *IndexInfo) *IndexInfo {
@@ -13923,30 +13925,31 @@ func (c *Checker) tryMergeUnionOfObjectTypeAndEmptyObject(t *Type, readonly bool
 	if secondType != nil {
 		return t
 	}
+	// The empty constituents only make the properties of firstType optional,
+	// so the result is determined by firstType and readonly, and is interned
+	// by them.
+	key := mergedEmptyObjectKey{t: firstType, readonly: readonly}
+	if existing := c.mergedEmptyObjectTypes[key]; existing != nil {
+		return existing
+	}
 	// gets the type as if it had been spread, but where everything in the spread is made optional
 	members := ast.NewSymbolTable()
 	for _, prop := range c.getPropertiesOfType(firstType) {
 		if getDeclarationModifierFlagsFromSymbol(prop)&(ast.ModifierFlagsPrivate|ast.ModifierFlagsProtected) != 0 {
 			// do nothing, skip privates
 		} else if c.isSpreadableProperty(prop) {
-			isSetonlyAccessor := prop.Flags()&ast.SymbolFlagsSetAccessor != 0 && prop.Flags()&ast.SymbolFlagsGetAccessor == 0
-			flags := ast.SymbolFlagsProperty | ast.SymbolFlagsOptional
-			result := c.newSymbolEx(flags, prop.Name(), prop.CheckFlags()&ast.CheckFlagsLate|core.IfElse(readonly, ast.CheckFlagsReadonly, 0))
-			links := c.valueSymbolLinks.Get(result)
-			if isSetonlyAccessor {
-				links.resolvedType = c.undefinedType
-			} else {
-				links.resolvedType = c.addOptionalityEx(c.getTypeOfSymbol(prop), true /*isProperty*/, true /*isOptional*/)
-			}
-			result.SetDeclarations(prop.Declarations())
-			links.setNameType(c, c.valueSymbolLinks.Get(prop).getNameType())
-			c.mappedSymbolLinks.Get(result).syntheticOrigin = prop
-			members.Set(prop.Name(), result)
+			members.Set(prop.Name(), c.getSpreadSymbol(prop, readonly, true /*optional*/))
 		}
 	}
 	spread := c.newAnonymousType(firstType.symbol, members, nil, nil, c.getIndexInfosOfType(firstType))
 	spread.objectFlags |= ObjectFlagsObjectLiteral | ObjectFlagsContainsObjectOrArrayLiteral
+	c.mergedEmptyObjectTypes[key] = spread
 	return spread
+}
+
+type mergedEmptyObjectKey struct {
+	t        *Type
+	readonly bool
 }
 
 // We approximate own properties as non-methods plus methods that are inside the object literal
@@ -13955,22 +13958,30 @@ func (c *Checker) isSpreadableProperty(prop *ast.Symbol) bool {
 		!core.Some(prop.Declarations(), func(d *ast.Node) bool { return d.Parent != nil && ast.IsClassLike(d.Parent) })
 }
 
-func (c *Checker) getSpreadSymbol(prop *ast.Symbol, readonly bool) *ast.Symbol {
+func (c *Checker) getSpreadSymbol(prop *ast.Symbol, readonly bool, optional bool) *ast.Symbol {
 	isSetonlyAccessor := prop.Flags()&ast.SymbolFlagsSetAccessor != 0 && prop.Flags()&ast.SymbolFlagsGetAccessor == 0
-	if !isSetonlyAccessor && readonly == c.isReadonlySymbol(prop) {
+	isOptional := optional || prop.Flags()&ast.SymbolFlagsOptional != 0
+	if !isSetonlyAccessor && !optional && readonly == c.isReadonlySymbol(prop) {
 		return prop
 	}
-	key := spreadSymbolKey{right: prop, readonly: readonly}
+	key := spreadSymbolKey{right: prop, readonly: readonly, optional: isOptional}
 	if existing := c.spreadSymbols[key]; existing != nil {
 		return existing
 	}
-	flags := ast.SymbolFlagsProperty | (prop.Flags() & ast.SymbolFlagsOptional)
+	flags := ast.SymbolFlagsProperty
+	if isOptional {
+		flags |= ast.SymbolFlagsOptional
+	}
 	result := c.newSymbolEx(flags, prop.Name(), prop.CheckFlags()&ast.CheckFlagsLate|core.IfElse(readonly, ast.CheckFlagsReadonly, 0))
 	links := c.valueSymbolLinks.Get(result)
 	if isSetonlyAccessor {
 		links.resolvedType = c.undefinedType
 	} else {
-		links.resolvedType = c.getTypeOfSymbol(prop)
+		t := c.getTypeOfSymbol(prop)
+		if isOptional && prop.Flags()&ast.SymbolFlagsOptional == 0 {
+			t = c.addOptionalityEx(t, true /*isProperty*/, true /*isOptional*/)
+		}
+		links.resolvedType = t
 	}
 	result.SetDeclarations(prop.Declarations())
 	links.setNameType(c, c.valueSymbolLinks.Get(prop).getNameType())
@@ -13980,12 +13991,13 @@ func (c *Checker) getSpreadSymbol(prop *ast.Symbol, readonly bool) *ast.Symbol {
 }
 
 // spreadSymbolKey identifies a property symbol synthesized by a spread: either
-// a copy of right with the given readonly-ness, or the merge of an optional
-// right property into left.
+// a copy of right with the given readonly-ness and optionality, or the merge
+// of an optional right property into left.
 type spreadSymbolKey struct {
 	left     *ast.Symbol
 	right    *ast.Symbol
 	readonly bool
+	optional bool
 }
 
 // getObjectTypeContentKey identifies the content of an object type derived
@@ -18588,7 +18600,7 @@ func (c *Checker) getRestType(source *Type, properties []*ast.Node, symbol *ast.
 	}
 	members := ast.NewSymbolTable()
 	for _, prop := range spreadableProperties {
-		members.Set(prop.Name(), c.getSpreadSymbol(prop, false /*readonly*/))
+		members.Set(prop.Name(), c.getSpreadSymbol(prop, false /*readonly*/, false /*optional*/))
 	}
 	indexInfos := c.getIndexInfosOfType(source)
 	return c.internObjectType(symbol, ObjectFlagsAnonymous|ObjectFlagsObjectRestType, members, indexInfos, func() *Type {
