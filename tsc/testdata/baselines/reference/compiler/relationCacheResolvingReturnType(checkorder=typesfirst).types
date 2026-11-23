@@ -88,7 +88,7 @@ class PinnedNested extends ElementNode {
 >ElementNode : ElementNode
 
   $config() {
->$config : () => {}
+>$config : () => BaseConfig & { readonly pin_block?: { readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; } | undefined; }
 
     return this.config('pin_block', { extends: ElementNode, json: pinSchema }); // error
 >this.config('pin_block', { extends: ElementNode, json: pinSchema }) : {}
@@ -124,17 +124,17 @@ declare const condBox: CondBox;
 >condBox : CondBox
 
 export const condFirst = condBox.f();
->condFirst : any
->condBox.f() : any
->condBox.f : () => any
+>condFirst : (number | CondSourceFn)[]
+>condBox.f() : (number | CondSourceFn)[]
+>condBox.f : () => (number | CondSourceFn)[]
 >condBox : CondBox
->f : () => any
+>f : () => (number | CondSourceFn)[]
 
 class CondBox {
 >CondBox : CondBox
 
   f() {
->f : () => any
+>f : () => (number | CondSourceFn)[]
 
     return [condSourceFn satisfies CondTargetFn, 0];
 >[condSourceFn satisfies CondTargetFn, 0] : (number | CondSourceFn)[]

@@ -1,4 +1,8 @@
-varianceSelfReferenceReadByOtherCheckOrder.ts(14,5): error TS7023: 'm' implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.
+varianceSelfReferenceReadByOtherCheckOrder.ts(27,1): error TS2322: Type 'Box<string>' is not assignable to type 'Box<string | number>'.
+  Types of property 'other' are incompatible.
+    Type 'Other<string>' is not assignable to type 'Other<string | number>'.
+      Type 'string | number' is not assignable to type 'string'.
+        Type 'number' is not assignable to type 'string'.
 
 
 ==== varianceSelfReferenceReadByOtherCheckOrder.ts (1 errors) ====
@@ -16,8 +20,6 @@ varianceSelfReferenceReadByOtherCheckOrder.ts(14,5): error TS7023: 'm' implicitl
     class Box<T> {
         value!: T;
         m() {
-        ~
-!!! error TS7023: 'm' implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.
             if (cond) return a1;
             return a2;
         }
@@ -31,6 +33,12 @@ varianceSelfReferenceReadByOtherCheckOrder.ts(14,5): error TS7023: 'm' implicitl
     declare let b1: Box<string>;
     declare let b2: Box<string | number>;
     b2 = b1;
+    ~~
+!!! error TS2322: Type 'Box<string>' is not assignable to type 'Box<string | number>'.
+!!! error TS2322:   Types of property 'other' are incompatible.
+!!! error TS2322:     Type 'Other<string>' is not assignable to type 'Other<string | number>'.
+!!! error TS2322:       Type 'string | number' is not assignable to type 'string'.
+!!! error TS2322:         Type 'number' is not assignable to type 'string'.
     
     declare const r1: ReturnType<Box<boolean>["m"]>;
     const r2 = new Box<boolean>().m();
