@@ -1,0 +1,47 @@
+//// [tests/cases/compiler/instantiationExpressionUnionOrder.ts] ////
+
+=== instantiationExpressionUnionOrder.ts ===
+// Instantiating a generic interface over union constituents produces distinct
+// instantiation expression types sharing the source declaration and expression
+// node, distinguished by their source types, with each union in both orders.
+interface F<T> { <U>(): [T, U] }
+declare const f1: F<string> | F<number>;
+>f1 : F<string> | F<number>
+
+declare const f2: F<number> | F<string>;
+>f2 : F<string> | F<number>
+
+export const g1 = f1<boolean>;
+>g1 : (() => [string, boolean]) | (() => [number, boolean])
+>f1<boolean> : (() => [string, boolean]) | (() => [number, boolean])
+>f1 : F<string> | F<number>
+
+export const g2 = f2<boolean>;
+>g2 : (() => [string, boolean]) | (() => [number, boolean])
+>f2<boolean> : (() => [string, boolean]) | (() => [number, boolean])
+>f2 : F<string> | F<number>
+
+// Constituents that resolve to the same source object type share a single
+// instantiation expression type.
+export function sameSource<T extends F<string>>(f: T | F<string>, h: F<string> | (F<string> & { a: number })) {
+>sameSource : <T extends F<string>>(f: T | F<string>, h: F<string> | (F<string> & { a: number; })) => { a: (() => [string, boolean]) | (() => [string, boolean]); b: (() => [string, boolean]) | ((() => [string, boolean]) & { a: number; }); }
+>f : T | F<string>
+>h : F<string> | (F<string> & { a: number; })
+>a : number
+
+    const a = f<boolean>;
+>a : (() => [string, boolean]) | (() => [string, boolean])
+>f<boolean> : (() => [string, boolean]) | (() => [string, boolean])
+>f : T | F<string>
+
+    const b = h<boolean>;
+>b : (() => [string, boolean]) | ((() => [string, boolean]) & { a: number; })
+>h<boolean> : (() => [string, boolean]) | ((() => [string, boolean]) & { a: number; })
+>h : F<string> | (F<string> & { a: number; })
+
+    return { a, b };
+>{ a, b } : { a: (() => [string, boolean]) | (() => [string, boolean]); b: (() => [string, boolean]) | ((() => [string, boolean]) & { a: number; }); }
+>a : (() => [string, boolean]) | (() => [string, boolean])
+>b : (() => [string, boolean]) | ((() => [string, boolean]) & { a: number; })
+}
+
