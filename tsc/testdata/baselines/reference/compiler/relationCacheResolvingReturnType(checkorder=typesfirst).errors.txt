@@ -1,21 +1,7 @@
-relationCacheResolvingReturnType.ts(34,61): error TS2769: No overload matches this call.
-  The last overload gave the following error.
-    Type 'Schema<PinnedLine>' is not assignable to type 'Schema<this>'.
-      Type 'this' is not assignable to type 'PinnedLine'.
-        Type 'PinnedNested' is not assignable to type 'PinnedLine'.
-          The types returned by '$config()' are incompatible between these types.
-            Type 'BaseConfig & { readonly pin_block?: { readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; } | undefined; }' is not assignable to type 'BaseConfig & { readonly pin_block?: { readonly children: "inline"; readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; } | undefined; }'.
-              Type 'BaseConfig & { readonly pin_block?: { readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; } | undefined; }' is not assignable to type '{ readonly pin_block?: { readonly children: "inline"; readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; } | undefined; }'.
-                Types of property 'pin_block' are incompatible.
-                  Type '{ readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; } | undefined' is not assignable to type '{ readonly children: "inline"; readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; } | undefined'.
-                    Property 'children' is missing in type '{ readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; }' but required in type '{ readonly children: "inline"; readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; }'.
-relationCacheResolvingReturnType.ts(48,26): error TS1360: Type 'CondSourceFn' does not satisfy the expected type 'CondTargetFn'.
-  Type 'CondSource' is not assignable to type '[T, CondBox] extends [unknown, { f(): string; }] ? CondSource : { x: string; }'.
-relationCacheResolvingReturnType.ts(51,14): error TS2322: Type 'CondSourceFn' is not assignable to type 'CondTargetFn'.
-  Type 'CondSource' is not assignable to type '[T, CondBox] extends [unknown, { f(): string; }] ? CondSource : { x: string; }'.
+relationCacheResolvingReturnType.ts(47,3): error TS7023: 'f' implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.
 
 
-==== relationCacheResolvingReturnType.ts (3 errors) ====
+==== relationCacheResolvingReturnType.ts (1 errors) ====
     // Relating PinnedNested to PinnedLine reads the return type of
     // PinnedNested.$config, which is being inferred from the call that relates
     // them. Results computed while that return type reads as any must not be
@@ -50,21 +36,6 @@ relationCacheResolvingReturnType.ts(51,14): error TS2322: Type 'CondSourceFn' is
     class PinnedNested extends ElementNode {
       $config() {
         return this.config('pin_block', { extends: ElementNode, json: pinSchema }); // error
-                                                                ~~~~
-!!! error TS2769: No overload matches this call.
-!!! error TS2769:   The last overload gave the following error.
-!!! error TS2769:     Type 'Schema<PinnedLine>' is not assignable to type 'Schema<this>'.
-!!! error TS2769:       Type 'this' is not assignable to type 'PinnedLine'.
-!!! error TS2769:         Type 'PinnedNested' is not assignable to type 'PinnedLine'.
-!!! error TS2769:           The types returned by '$config()' are incompatible between these types.
-!!! error TS2769:             Type 'BaseConfig & { readonly pin_block?: { readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; } | undefined; }' is not assignable to type 'BaseConfig & { readonly pin_block?: { readonly children: "inline"; readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; } | undefined; }'.
-!!! error TS2769:               Type 'BaseConfig & { readonly pin_block?: { readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; } | undefined; }' is not assignable to type '{ readonly pin_block?: { readonly children: "inline"; readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; } | undefined; }'.
-!!! error TS2769:                 Types of property 'pin_block' are incompatible.
-!!! error TS2769:                   Type '{ readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; } | undefined' is not assignable to type '{ readonly children: "inline"; readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; } | undefined'.
-!!! error TS2769:                     Property 'children' is missing in type '{ readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; }' but required in type '{ readonly children: "inline"; readonly extends: typeof ElementNode; readonly json: Schema<PinnedLine>; }'.
-!!! related TS2728 relationCacheResolvingReturnType.ts:29:39: 'children' is declared here.
-!!! related TS6500 relationCacheResolvingReturnType.ts:10:12: The expected type comes from property 'json' which is declared here on type 'ConfigValue<this, "pin_block">'
-!!! related TS2771 relationCacheResolvingReturnType.ts:21:3: The last overload is declared here.
       }
     }
     
@@ -78,14 +49,10 @@ relationCacheResolvingReturnType.ts(51,14): error TS2322: Type 'CondSourceFn' is
     export const condFirst = condBox.f();
     class CondBox {
       f() {
+      ~
+!!! error TS7023: 'f' implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.
         return [condSourceFn satisfies CondTargetFn, 0];
-                             ~~~~~~~~~
-!!! error TS1360: Type 'CondSourceFn' does not satisfy the expected type 'CondTargetFn'.
-!!! error TS1360:   Type 'CondSource' is not assignable to type '[T, CondBox] extends [unknown, { f(): string; }] ? CondSource : { x: string; }'.
       }
     }
     export const condAfterAssign: CondTargetFn = condSourceFn;
-                 ~~~~~~~~~~~~~~~
-!!! error TS2322: Type 'CondSourceFn' is not assignable to type 'CondTargetFn'.
-!!! error TS2322:   Type 'CondSource' is not assignable to type '[T, CondBox] extends [unknown, { f(): string; }] ? CondSource : { x: string; }'.
     

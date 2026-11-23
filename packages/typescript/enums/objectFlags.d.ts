@@ -34,7 +34,6 @@ export declare enum ObjectFlags {
     ContainsSpread = 1 << 22,
     ObjectRestType = 1 << 23,
     IsClassInstanceClone = 1 << 26,
-    IdenticalBaseTypeCalculated = 1 << 27,
     IdenticalBaseTypeExists = 1 << 28,
     IsGenericTypeComputed = 1 << 22,
     IsGenericObjectType = 1 << 23,
@@ -48,6 +47,5 @@ export declare enum ObjectFlags {
     IsNeverIntersectionComputed = 1 << 25,
     IsNeverIntersection = 1 << 26,
     IsConstrainedTypeVariable = 1 << 27,
-    MarkerType = 1 << 25,
     ConditionalForConstraint = 1 << 30,
 }
