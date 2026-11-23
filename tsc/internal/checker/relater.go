@@ -1495,8 +1495,9 @@ func (c *Checker) typeCouldHaveTopLevelSingletonTypes(t *Type) bool {
 	return c.typeCouldHaveTopLevelSingletonTypesWorker(t, nil)
 }
 
-// The constraint of a conditional type can lead back to it, so the types
-// whose constraints are being followed are tracked in seen.
+// Following the constraint of a conditional type can cycle or expand without
+// bound, so seen tracks the types along the chain to stop on cycles, deeply
+// nested types, and the constraint depth limit.
 func (c *Checker) typeCouldHaveTopLevelSingletonTypesWorker(t *Type, seen []*Type) bool {
 	// Okay, yes, 'boolean' is a union of 'true | false', but that's not useful
 	// in error reporting scenarios. If you need to use this function but that detail matters,
@@ -1508,7 +1509,7 @@ func (c *Checker) typeCouldHaveTopLevelSingletonTypesWorker(t *Type, seen []*Typ
 		return core.Some(t.Types(), func(t *Type) bool { return c.typeCouldHaveTopLevelSingletonTypesWorker(t, seen) })
 	}
 	if t.flags&TypeFlagsInstantiable != 0 {
-		if slices.Contains(seen, t) {
+		if slices.Contains(seen, t) || len(seen) >= baseConstraintMaxDepth || c.isDeeplyNestedType(t, seen, baseConstraintMaxNesting) {
 			return false
 		}
 		constraint := c.getConstraintOfType(t)
@@ -2553,10 +2554,10 @@ func (c *Checker) getEffectiveConstraintOfIntersection(types []*Type, targetIsUn
 			// We keep following constraints as long as we have an instantiable type that is known
 			// not to be circular or infinite (hence we stop on index access types).
 			constraint := c.getConstraintOfType(t)
-			// The constraint of a conditional type can lead back to it.
+			// Following the constraint of a conditional type can cycle or expand without bound.
 			var seen []*Type
 			for constraint != nil && constraint.flags&(TypeFlagsTypeParameter|TypeFlagsIndex|TypeFlagsConditional) != 0 {
-				if slices.Contains(seen, constraint) {
+				if slices.Contains(seen, constraint) || len(seen) >= baseConstraintMaxDepth || c.isDeeplyNestedType(constraint, seen, baseConstraintMaxNesting) {
 					constraint = nil
 					break
 				}
