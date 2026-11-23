@@ -28523,22 +28523,23 @@ func (c *Checker) getBaseConstraintOfType(t *Type) *Type {
 	return nil
 }
 
-// baseConstraintFrame records a type's recursion identity and type ID on the
-// getResolvedBaseConstraint stack.
+// baseConstraintFrame records a type's recursion identity and generation on
+// the getResolvedBaseConstraint stack.
 type baseConstraintFrame struct {
-	identity RecursionId
-	id       TypeId
+	identity   RecursionId
+	generation int
 }
 
 // repeatsInBaseConstraintWalk reports whether the candidate type shares a
-// recursion identity with a frame on stack and has an equal or higher type ID.
-// Type IDs are assigned in creation order: expanding instantiations
-// (Foo<T> -> Foo<Foo<T>>) create types with higher IDs, while walking into
-// component types with the same identity, such as the object type of an
-// indexed access (T["a"]["a"] -> T["a"]), moves to lower IDs and terminates.
-func repeatsInBaseConstraintWalk(identity RecursionId, id TypeId, stack []baseConstraintFrame) bool {
+// recursion identity with a frame on stack and has an equal or higher
+// generation. Each step of an expanding instantiation (Foo<T> -> Foo<Foo<T>>)
+// is built from the step before it and has a higher generation, while walking
+// into component types with the same identity, such as the object type of an
+// indexed access (T["a"]["a"] -> T["a"]), moves to lower generations and
+// terminates.
+func repeatsInBaseConstraintWalk(identity RecursionId, generation int, stack []baseConstraintFrame) bool {
 	for _, f := range stack {
-		if f.identity == identity && id >= f.id {
+		if f.identity == identity && generation >= f.generation {
 			return true
 		}
 	}
@@ -28564,8 +28565,9 @@ func (c *Checker) getResolvedBaseConstraint(t *Type, stack []baseConstraintFrame
 	// yet triggered the deeply nested limiter. We have no test cases that actually get to 50 levels of
 	// nesting, so it is effectively just a safety stop.
 	identity := getRecursionIdentity(t)
-	if len(stack) < 10 || len(stack) < 50 && !repeatsInBaseConstraintWalk(identity, t.id, stack) {
-		constraint = c.computeBaseConstraint(c.getSimplifiedType(t /*writing*/, false), append(stack, baseConstraintFrame{identity, t.id}))
+	generation := c.typeGeneration(t)
+	if len(stack) < 10 || len(stack) < 50 && !repeatsInBaseConstraintWalk(identity, generation, stack) {
+		constraint = c.computeBaseConstraint(c.getSimplifiedType(t /*writing*/, false), append(stack, baseConstraintFrame{identity, generation}))
 	}
 	if !c.popTypeResolution() {
 		if t.flags&TypeFlagsTypeParameter != 0 {
