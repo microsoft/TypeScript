@@ -1492,6 +1492,12 @@ func (c *Checker) symbolValueDeclarationIsContextSensitive(symbol *ast.Symbol) b
 }
 
 func (c *Checker) typeCouldHaveTopLevelSingletonTypes(t *Type) bool {
+	return c.typeCouldHaveTopLevelSingletonTypesWorker(t, nil)
+}
+
+// The constraint of a conditional type can lead back to it, so the types
+// whose constraints are being followed are tracked in seen.
+func (c *Checker) typeCouldHaveTopLevelSingletonTypesWorker(t *Type, seen []*Type) bool {
 	// Okay, yes, 'boolean' is a union of 'true | false', but that's not useful
 	// in error reporting scenarios. If you need to use this function but that detail matters,
 	// feel free to add a flag.
@@ -1499,12 +1505,15 @@ func (c *Checker) typeCouldHaveTopLevelSingletonTypes(t *Type) bool {
 		return false
 	}
 	if t.flags&TypeFlagsUnionOrIntersection != 0 {
-		return core.Some(t.Types(), c.typeCouldHaveTopLevelSingletonTypes)
+		return core.Some(t.Types(), func(t *Type) bool { return c.typeCouldHaveTopLevelSingletonTypesWorker(t, seen) })
 	}
 	if t.flags&TypeFlagsInstantiable != 0 {
+		if slices.Contains(seen, t) {
+			return false
+		}
 		constraint := c.getConstraintOfType(t)
 		if constraint != nil && constraint != t {
-			return c.typeCouldHaveTopLevelSingletonTypes(constraint)
+			return c.typeCouldHaveTopLevelSingletonTypesWorker(constraint, append(seen, t))
 		}
 	}
 	return isUnitType(t) || t.flags&TypeFlagsTemplateLiteral != 0 || t.flags&TypeFlagsStringMapping != 0
@@ -2544,7 +2553,14 @@ func (c *Checker) getEffectiveConstraintOfIntersection(types []*Type, targetIsUn
 			// We keep following constraints as long as we have an instantiable type that is known
 			// not to be circular or infinite (hence we stop on index access types).
 			constraint := c.getConstraintOfType(t)
+			// The constraint of a conditional type can lead back to it.
+			var seen []*Type
 			for constraint != nil && constraint.flags&(TypeFlagsTypeParameter|TypeFlagsIndex|TypeFlagsConditional) != 0 {
+				if slices.Contains(seen, constraint) {
+					constraint = nil
+					break
+				}
+				seen = append(seen, constraint)
 				constraint = c.getConstraintOfType(constraint)
 			}
 			if constraint != nil {
