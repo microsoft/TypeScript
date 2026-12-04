@@ -2,5 +2,5 @@
 
 === regexInvalidUtf8WithUnicodeFlag.ts ===
 
-/€/u
+/ï¿½/u
 

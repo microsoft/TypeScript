@@ -1146,6 +1146,53 @@ describe("API", { concurrency }, () => {
         await assert.rejects(api.createSourceFileFromFile("/missing.ts"), /could not read file "\/missing\.ts"/); // @sync: assert.throws(() => api.createSourceFileFromFile("/missing.ts"), /could not read file "\/missing\.ts"/);
     });
 
+    test("source files keep positions consistent with decoded UTF-8", async t => {
+        const directory = mkdtempSync(join(tmpdir(), "ts-source-utf8-"));
+        t.after(() => rmSync(directory, { recursive: true, force: true }));
+        await using api = new API({ cwd: directory });
+        const comments = [
+            Buffer.from([0xE7, 0xB9, 0x20, 0xF3, 0xB5]),
+            Buffer.from([0xF0, 0x90, 0x80, 0xFF, 0x80]),
+            Buffer.from([0xED, 0xA0, 0x80]),
+            Buffer.from("ASCII é 日本語 😀 \uFFFD"),
+        ];
+        for (const [index, comment] of comments.entries()) {
+            const fileName = join(directory, `input${index}.ts`);
+            const bytes = Buffer.concat([Buffer.from("// "), comment, Buffer.from("\nconst value = 1 + 2;\n")]);
+            writeFileSync(fileName, bytes);
+            await using program = await api.createProgram([fileName], { noLib: true, noResolve: true });
+            const fromProgram = await program.getSourceFile(fileName);
+            assert.ok(fromProgram);
+            await using retained = await api.createSourceFileFromFile(fileName);
+            const text = bytes.toString("utf8");
+            for (const sourceFile of [fromProgram, retained.sourceFile]) {
+                assert.equal(sourceFile.text, text);
+                const statement = cast(sourceFile.statements[0], isVariableStatement);
+                const expression = cast(statement.declarationList.declarations[0].initializer, isBinaryExpression);
+                assert.equal(expression.operatorToken.getStart(), text.indexOf("+"));
+                assert.equal(expression.operatorToken.end, text.indexOf("+") + 1);
+                assert.equal(expression.operatorToken.getText(), "+");
+                assert.equal(expression.right.getText(), "2");
+                assert.equal(sourceFile.end, text.length);
+            }
+        }
+    });
+
+    test("source text and filesystem callbacks preserve escaped lone surrogates", async () => {
+        const text = "const value = '\\uD800 \\uDC00';";
+        await using api = spawnAPI({ "/input.ts": text });
+        await using fromText = await api.createSourceFile("/input.ts", text);
+        await using fromFile = await api.createSourceFileFromFile("/input.ts");
+        for (const sourceFile of [fromText.sourceFile, fromFile.sourceFile]) {
+            assert.equal(sourceFile.text, text);
+            assert.equal(sourceFile.end, text.length);
+            const statement = cast(sourceFile.statements[0], isVariableStatement);
+            const literal = cast(statement.declarationList.declarations[0].initializer, isStringLiteral);
+            assert.equal(literal.text, "\uD800 \uDC00");
+            assert.equal(literal.getText(), "'\\uD800 \\uDC00'");
+        }
+    });
+
     test("createProgram", async () => {
         await using api = spawnAPI({
             "/src/index.ts": `export const value: string = 1;`,
