@@ -153,6 +153,8 @@ func parseCompilerOptions(key string, value any, allOptions *core.CompilerOption
 		allOptions.OutDir = parseDirectoryName(value)
 	case "paths":
 		allOptions.Paths = parseStringMap(value)
+	case "packageMap":
+		allOptions.PackageMap = parseFileName(value)
 	case "plugins":
 		if plugins, ok := value.([]any); ok {
 			allOptions.Plugins = core.Map(plugins, func(plugin any) core.PluginImport {
@@ -1352,6 +1354,11 @@ func mergeCompilerOptionFields(targetOptions, sourceOptions *core.CompilerOption
 	} else if sourceOptions.Paths != nil {
 		targetOptions.Paths = sourceOptions.Paths
 	}
+	if explicitNullFields.Has("packageMap") {
+		targetOptions.PackageMap = ""
+	} else if sourceOptions.PackageMap != "" {
+		targetOptions.PackageMap = sourceOptions.PackageMap
+	}
 	if explicitNullFields.Has("plugins") {
 		targetOptions.Plugins = nil
 	} else if sourceOptions.Plugins != nil {
@@ -1911,6 +1918,9 @@ func serializeCompilerOptions(options *core.CompilerOptions, configFilePath tspa
 	}
 	if options.Paths != nil {
 		result.Set("paths", options.Paths)
+	}
+	if options.PackageMap != "" {
+		result.Set("packageMap", serializeCompilerOptionPath(options.PackageMap.AsPath(), configFilePath, caseSensitivity))
 	}
 	if options.Plugins != nil {
 		result.Set("plugins", options.Plugins)

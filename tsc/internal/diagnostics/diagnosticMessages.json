@@ -9023,5 +9023,9 @@
     "File '{0}' has a registered content mapper extension but does not match any content mapper's 'include'.": {
         "category": "Error",
         "code": 18140
+    },
+    "Path to a [Node.js package map](https://nodejs.org/api/packages.html#package-maps). When set, packages are located through the package map instead of the `node_modules` hierarchy": {
+        "category": "Message",
+        "code": 18142
     }
 }

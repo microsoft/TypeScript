@@ -898,6 +898,16 @@ export const options: OptionsModel = {
             },
         },
         {
+            name: "packageMap",
+            type: "string",
+            pathKind: "file",
+            declaration: {
+                group: "optionsForCompiler",
+                category: diagnostic("Modules"),
+                description: diagnostic("Path to a [Node.js package map](https://nodejs.org/api/packages.html#package-maps). When set, packages are located through the package map instead of the `node_modules` hierarchy")
+            },
+        },
+        {
             name: "plugins",
             type: "[]PluginImport",
             comment: "Plugins are parsed only so tools can report that native TypeScript does not support them.",
@@ -1783,6 +1793,7 @@ export const options: OptionsModel = {
             "moduleResolution",
             "baseUrl",
             "paths",
+            "packageMap",
             "rootDirs",
             "typeRoots",
             "types",
