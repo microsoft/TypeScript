@@ -1,0 +1,48 @@
+/project/packages/app/main.ts(9,6): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+
+
+==== /project/tsconfig.json (0 errors) ====
+    {
+      "compilerOptions": {
+        "module": "commonjs",
+        "packageMap": "./.package-map.json"
+      }
+    }
+    
+==== /project/packages/lib/index.ts (0 errors) ====
+    export const p1 = 0;
+    
+==== /project/packages/lib/foo.ts (0 errors) ====
+    export const p2 = 0;
+    
+==== /project/packages/lib/nested/foo.ts (0 errors) ====
+    export const p3 = 0;
+    
+==== /project/packages/app/main.ts (1 errors) ====
+    import { p1 } from "@myorg/lib";
+    import { p2 } from "@myorg/lib/foo";
+    import { p3 } from "@myorg/lib/nested/foo";
+    
+    function test(x: string, y: number, z: boolean) {
+      return x;
+    }
+    
+    test(p1, p2, p3);
+         ~~
+!!! error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+    
+==== /project/.package-map.json (0 errors) ====
+    {
+      "packages": {
+        "app": {
+          "url": "./packages/app",
+          "dependencies": {
+            "@myorg/lib": "lib"
+          }
+        },
+        "lib": {
+          "url": "./packages/lib"
+        }
+      }
+    }
+    

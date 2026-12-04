@@ -113,6 +113,9 @@ Check side effect imports.
 type: boolean
 default: true
 
+[94m--packageMap[39m
+Path to a [Node.js package map](https://nodejs.org/api/packages.html#package-maps). When set, packages are located through the package map instead of the `node_modules` hierarchy
+
 [94m--paths[39m
 Specify a set of entries that re-map imports to additional lookup locations.
 default: undefined

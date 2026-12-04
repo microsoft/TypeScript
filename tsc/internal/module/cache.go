@@ -69,6 +69,8 @@ type ResolutionData struct {
 	allContentMapperExtensions []string
 
 	packageJsonInfoCache *packagejson.InfoCache
+
+	packageMap *packageMap
 }
 
 func newResolutionData(opts ResolverOptions) *ResolutionData {

@@ -402,11 +402,15 @@ func (d *ResolutionData) NewResolver(host ResolutionHost) *DefaultResolver {
 	if d.packageJsonInfoCache.CaseSensitivity() != fs.CaseSensitivity() {
 		panic("package JSON cache and resolver must use the same case sensitivity")
 	}
-	return &DefaultResolver{
+	r := &DefaultResolver{
 		ResolutionData: d,
 		fs:             fs,
 		baseDirectory:  baseDirectory,
 	}
+	if d.compilerOptions != nil && d.compilerOptions.PackageMap != "" {
+		r.loadPackageMap()
+	}
+	return r
 }
 
 func NewResolverWithOptions(
@@ -796,6 +800,10 @@ func (r *resolutionState) resolveNodeLikeWorker() *ResolvedModule {
 	}
 
 	if !tspath.IsExternalModuleNameRelative(r.name) {
+		if r.resolver.packageMap != nil {
+			return r.loadModuleFromPackageMap()
+		}
+
 		if r.features&NodeResolutionFeaturesImports != 0 && strings.HasPrefix(r.name, "#") {
 			if resolved := r.loadModuleFromImports(); !resolved.shouldContinueSearching() {
 				return r.createResolvedModuleHandlingSymlink(resolved)
