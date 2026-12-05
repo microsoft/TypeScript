@@ -805,15 +805,26 @@ func (b *NodeBuilderImpl) createAccessFromSymbolChain(chain []*ast.Symbol, index
 				break
 			}
 		}
-		if name != nil && ast.IsComputedPropertyName(name) && ast.IsEntityName(name.Expression()) {
-			lhs := b.createAccessFromSymbolChain(chain, index-1, stopper, overrideTypeArguments)
-			if ast.IsEntityName(lhs) {
+		if name != nil && ast.IsComputedPropertyName(name) && ast.IsEntityNameExpression(name.Expression()) {
+			keyType := b.ch.checkComputedPropertyName(name)
+			if keyType.flags&TypeFlagsUniqueESSymbol != 0 || ast.IsEntityName(name.Expression()) {
+				lhs := b.createAccessFromSymbolChain(chain, index-1, stopper, overrideTypeArguments)
+				if !ast.IsEntityName(lhs) {
+					return lhs
+				}
+				var indexType *ast.TypeNode
+				if keyType.flags&TypeFlagsUniqueESSymbol != 0 {
+					// The original name belongs to the declaration's scope. Serialize
+					// the symbol in the destination scope so aliases are tracked.
+					indexType = b.symbolToTypeNode(keyType.symbol, ast.SymbolFlagsValue, nil)
+				} else {
+					indexType = b.f.NewTypeQueryNode(name.Expression(), nil)
+				}
 				return b.f.NewIndexedAccessTypeNode(
 					b.f.NewParenthesizedTypeNode(b.f.NewTypeQueryNode(lhs, nil)),
-					b.f.NewTypeQueryNode(name.Expression(), nil),
+					indexType,
 				)
 			}
-			return lhs
 		}
 		symbolName = b.getNameOfSymbolAsWritten(symbol)
 		exportName = symbol.Name()
