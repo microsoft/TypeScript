@@ -58,8 +58,11 @@ func (tx *ESModuleTransformer) visit(node *ast.Node) *ast.Node {
 }
 
 func (tx *ESModuleTransformer) visitSourceFile(node *ast.SourceFile) *ast.Node {
+	// Scripts can still contain dynamic imports with paths that need rewriting.
+	needsDynamicImportRewrite := tx.compilerOptions.RewriteRelativeImportExtensions.IsTrue() &&
+		node.SubtreeFacts()&ast.SubtreeContainsDynamicImport != 0
 	if node.IsDeclarationFile ||
-		!(ast.IsExternalModule(node) || tx.compilerOptions.GetIsolatedModules()) {
+		!(ast.IsExternalModule(node) || tx.compilerOptions.GetIsolatedModules() || needsDynamicImportRewrite) {
 		return node.AsNode()
 	}
 
@@ -255,7 +258,8 @@ func (tx *ESModuleTransformer) visitCallExpression(node *ast.CallExpression) *as
 		(!tx.compilerOptions.DisableDynamicImportExtensionRewriting.IsTrue() ||
 			len(node.Arguments.Nodes) > 0 && ast.IsStringLiteralLike(node.Arguments.Nodes[0])) {
 		if ast.IsImportCall(node.AsNode()) && len(node.Arguments.Nodes) > 0 ||
-			ast.IsInJSFile(node.AsNode()) && ast.IsRequireCall(node.AsNode(), false /*requireStringLiteralLikeArgument*/) {
+			ast.IsInJSFile(node.AsNode()) && ast.IsRequireCall(node.AsNode(), false /*requireStringLiteralLikeArgument*/) &&
+				(ast.IsExternalModule(tx.currentSourceFile) || tx.compilerOptions.GetIsolatedModules()) {
 			return tx.visitImportOrRequireCall(node)
 		}
 	}
