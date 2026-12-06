@@ -31,6 +31,10 @@ func reflectedSerializeCompilerOptions(options *core.CompilerOptions, configFile
 			continue
 		}
 		value := fieldValue.Interface()
+		if option.Name == "paths" {
+			result.Set(option.Name, serializeCompilerOptionPaths(options.Paths, options.PathsBasePath, configFilePath, caseSensitivity))
+			continue
+		}
 		if enumMap := option.EnumMap(); enumMap != nil {
 			for key, enumValue := range enumMap.Entries() {
 				if reflect.ValueOf(enumValue).Int() == fieldValue.Int() {
@@ -171,6 +175,148 @@ func TestShowConfigSerialization(t *testing.T) {
 		Plugins:              []core.PluginImport{{Name: "plugin"}},
 		MaxNodeModuleJsDepth: new(0),
 	})
+	check(t, &core.CompilerOptions{
+		Paths:         paths,
+		PathsBasePath: tspath.RootedDirectoryPath("/project/this-path-should-be-in-config"),
+	})
+}
+
+func TestSerializeCompilerOptionPaths(t *testing.T) {
+	t.Parallel()
+
+	configFilePath := tspath.RootedFilePath("/project/tsconfig.json")
+	caseSensitivity := tspath.CaseSensitive
+	configDir := configFilePath.Directory()
+
+	t.Run("unchanged when PathsBasePath matches config dir", func(t *testing.T) {
+		t.Parallel()
+		paths := &collections.OrderedMap[string, []string]{}
+		paths.Set("foo", []string{"./bar", "./lib/"})
+		got := serializeCompilerOptionPaths(paths, configDir, configFilePath, caseSensitivity)
+		if got != paths {
+			t.Fatalf("expected original paths map identity when base matches config dir")
+		}
+	})
+
+	t.Run("unchanged when PathsBasePath empty", func(t *testing.T) {
+		t.Parallel()
+		paths := &collections.OrderedMap[string, []string]{}
+		paths.Set("foo", []string{"./bar"})
+		got := serializeCompilerOptionPaths(paths, "", configFilePath, caseSensitivity)
+		if got != paths {
+			t.Fatalf("expected original paths map identity when PathsBasePath is empty")
+		}
+	})
+
+	t.Run("rebases relative to extended subdirectory", func(t *testing.T) {
+		t.Parallel()
+		paths := &collections.OrderedMap[string, []string]{}
+		paths.Set("foo", []string{"./bar", "./lib/", "./*/../x", "*", "./*", "src/*", "src*", "/abs/x", ""})
+		got := serializeCompilerOptionPaths(
+			paths,
+			tspath.RootedDirectoryPath("/project/this-path-should-be-in-config"),
+			configFilePath,
+			caseSensitivity,
+		)
+		want := map[string][]string{
+			"foo": {
+				"./this-path-should-be-in-config/bar",
+				"./this-path-should-be-in-config/lib/",
+				"./this-path-should-be-in-config/*/../x",
+				"./this-path-should-be-in-config/*",
+				"./this-path-should-be-in-config/*",
+				"./this-path-should-be-in-config/src/*",
+				"./this-path-should-be-in-config/src*",
+				"/abs/x",
+				"",
+			},
+		}
+		for key, expected := range want {
+			actual := got.GetOrZero(key)
+			if !slices.Equal(actual, expected) {
+				t.Errorf("%s: got %#v, want %#v", key, actual, expected)
+			}
+		}
+	})
+
+	t.Run("rebases relative to parent extended config", func(t *testing.T) {
+		t.Parallel()
+		paths := &collections.OrderedMap[string, []string]{}
+		paths.Set("@/*", []string{"./src/*"})
+		got := serializeCompilerOptionPaths(
+			paths,
+			tspath.RootedDirectoryPath("/project"),
+			tspath.RootedFilePath("/project/pkg/tsconfig.json"),
+			caseSensitivity,
+		)
+		if actual := got.GetOrZero("@/*"); !slices.Equal(actual, []string{"../src/*"}) {
+			t.Errorf("@/*: got %#v, want []string{\"../src/*\"}", actual)
+		}
+	})
+
+	t.Run("unchanged when PathsBasePath differs only by case", func(t *testing.T) {
+		t.Parallel()
+		paths := &collections.OrderedMap[string, []string]{}
+		paths.Set("a", []string{"*", "./bar", "./lib/"})
+		got := serializeCompilerOptionPaths(
+			paths,
+			tspath.RootedDirectoryPath("/Project"),
+			tspath.RootedFilePath("/project/tsconfig.json"),
+			tspath.CaseInsensitive,
+		)
+		if got != paths {
+			t.Fatalf("expected original paths map identity for case-only PathsBasePath difference, got %#v", got.GetOrZero("a"))
+		}
+	})
+}
+
+func TestSerializeCompilerOptionPathsPreservesWildcardComponents(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		value string
+		want  string
+	}{
+		{"./.*", "./config/.*"},
+		{"./..*", "./config/..*"},
+		{".*", "./config/.*"},
+		{"..*", "./config/..*"},
+		{"./.*/../x", "./config/.*/../x"},
+		{`.\.*`, "./config/.*"},
+	} {
+		t.Run(tc.value, func(t *testing.T) {
+			t.Parallel()
+			paths := &collections.OrderedMap[string, []string]{}
+			paths.Set("*", []string{tc.value})
+			got := serializeCompilerOptionPaths(paths, "/project/config", "/project/tsconfig.json", tspath.CaseSensitive)
+			if actual := got.GetOrZero("*"); !slices.Equal(actual, []string{tc.want}) {
+				t.Errorf("got %#v, want []string{%q}", actual, tc.want)
+			}
+		})
+	}
+}
+
+func TestSerializeCompilerOptionPathsKeepsCancelledPrefixRelative(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		value string
+		want  string
+	}{
+		{"../*", "./*"},
+		{"./../*", "./*"},
+		{"../", "./"},
+		{"../.*", "./.*"},
+		{"../..*", "./..*"},
+	} {
+		t.Run(tc.value, func(t *testing.T) {
+			t.Parallel()
+			paths := &collections.OrderedMap[string, []string]{}
+			paths.Set("*", []string{tc.value})
+			got := serializeCompilerOptionPaths(paths, "/project/config", "/project/tsconfig.json", tspath.CaseSensitive)
+			if actual := got.GetOrZero("*"); !slices.Equal(actual, []string{tc.want}) {
+				t.Errorf("got %#v, want []string{%q}", actual, tc.want)
+			}
+		})
+	}
 }
 
 func TestShowConfigEnumSerialization(t *testing.T) {

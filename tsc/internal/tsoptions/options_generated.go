@@ -1910,7 +1910,7 @@ func serializeCompilerOptions(options *core.CompilerOptions, configFilePath tspa
 		result.Set("outDir", serializeCompilerOptionPath(options.OutDir.AsPath(), configFilePath, caseSensitivity))
 	}
 	if options.Paths != nil {
-		result.Set("paths", options.Paths)
+		result.Set("paths", serializeCompilerOptionPaths(options.Paths, options.PathsBasePath, configFilePath, caseSensitivity))
 	}
 	if options.Plugins != nil {
 		result.Set("plugins", options.Plugins)

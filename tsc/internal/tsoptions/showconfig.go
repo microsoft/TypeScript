@@ -1,6 +1,8 @@
 package tsoptions
 
 import (
+	"strings"
+
 	"github.com/microsoft/TypeScript/tsc/internal/collections"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
@@ -156,6 +158,67 @@ func serializeCompilerOptionPath(value tspath.RootedPath, configFilePath tspath.
 		return relativePath.AsModuleSpecifier().AsString()
 	}
 	return value.AsString()
+}
+
+// serializeCompilerOptionPaths rewrites inherited path mappings relative to the consuming
+// config when PathsBasePath differs from that config's directory. Entries remain relative to
+// PathsBasePath; same-directory mappings are returned unchanged.
+func serializeCompilerOptionPaths(
+	paths *collections.OrderedMap[string, []string],
+	pathsBasePath tspath.RootedDirectoryPath,
+	configFilePath tspath.RootedFilePath,
+	caseSensitivity tspath.CaseSensitivity,
+) *collections.OrderedMap[string, []string] {
+	if paths == nil {
+		return nil
+	}
+	configDir := configFilePath.Directory()
+	if pathsBasePath == "" || pathsBasePath == configDir {
+		return paths
+	}
+	relativeBase := tspath.ConvertToRelativePath(pathsBasePath.AsString(), configDir, caseSensitivity)
+	if relativeBase == "" {
+		// PathsBasePath and configDir refer to the same directory (including case-only
+		// differences on case-insensitive hosts); leave mappings unchanged.
+		return paths
+	}
+	result := collections.NewOrderedMapWithSizeHint[string, []string](paths.Size())
+	for key, values := range paths.Entries() {
+		rewritten := make([]string, len(values))
+		for i, value := range values {
+			rewritten[i] = rebaseCompilerOptionPathMapping(value, relativeBase)
+		}
+		result.Set(key, rewritten)
+	}
+	return result
+}
+
+// rebaseCompilerOptionPathMapping relocates a single paths entry from PathsBasePath into the
+// consuming config directory. Absolute entries are left alone. Only complete directory components
+// before the first '*' are normalized; the wildcard component and following segments stay intact
+// so substitution semantics (including patterns like ".*/../x") match runtime resolution.
+func rebaseCompilerOptionPathMapping(value string, relativeBase string) string {
+	if value == "" || tspath.GetEncodedRootLength(value) != 0 {
+		return value
+	}
+	star := strings.IndexByte(value, '*')
+	prefix, suffix := value, ""
+	if star >= 0 {
+		componentStart := strings.LastIndexAny(value[:star], "/\\") + 1
+		prefix, suffix = value[:componentStart], value[componentStart:]
+	}
+	hadTrailingSep := prefix != "" && tspath.HasTrailingDirectorySeparator(prefix)
+	normalized := tspath.NormalizePath(tspath.CombinePaths(relativeBase, prefix))
+	if normalized == "" {
+		normalized = "."
+	}
+	if hadTrailingSep && !tspath.HasTrailingDirectorySeparator(normalized) {
+		normalized += "/"
+	}
+	if prefix == "" && suffix != "" && !tspath.HasTrailingDirectorySeparator(normalized) {
+		normalized += "/"
+	}
+	return tspath.EnsurePathIsNonModuleName(normalized + suffix)
 }
 
 func serializeCompilerOptionEnumList(values []string, enumMap *collections.OrderedMap[string, any]) []string {
