@@ -270,6 +270,55 @@ func TestSerializeCompilerOptionPaths(t *testing.T) {
 	})
 }
 
+func TestSerializeCompilerOptionPathsPreservesWildcardComponents(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		value string
+		want  string
+	}{
+		{"./.*", "./config/.*"},
+		{"./..*", "./config/..*"},
+		{".*", "./config/.*"},
+		{"..*", "./config/..*"},
+		{"./.*/../x", "./config/.*/../x"},
+		{`.\.*`, "./config/.*"},
+	} {
+		t.Run(tc.value, func(t *testing.T) {
+			t.Parallel()
+			paths := &collections.OrderedMap[string, []string]{}
+			paths.Set("*", []string{tc.value})
+			got := serializeCompilerOptionPaths(paths, "/project/config", "/project/tsconfig.json", tspath.CaseSensitive)
+			if actual := got.GetOrZero("*"); !slices.Equal(actual, []string{tc.want}) {
+				t.Errorf("got %#v, want []string{%q}", actual, tc.want)
+			}
+		})
+	}
+}
+
+func TestSerializeCompilerOptionPathsKeepsCancelledPrefixRelative(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		value string
+		want  string
+	}{
+		{"../*", "./*"},
+		{"./../*", "./*"},
+		{"../", "./"},
+		{"../.*", "./.*"},
+		{"../..*", "./..*"},
+	} {
+		t.Run(tc.value, func(t *testing.T) {
+			t.Parallel()
+			paths := &collections.OrderedMap[string, []string]{}
+			paths.Set("*", []string{tc.value})
+			got := serializeCompilerOptionPaths(paths, "/project/config", "/project/tsconfig.json", tspath.CaseSensitive)
+			if actual := got.GetOrZero("*"); !slices.Equal(actual, []string{tc.want}) {
+				t.Errorf("got %#v, want []string{%q}", actual, tc.want)
+			}
+		})
+	}
+}
+
 func TestShowConfigEnumSerialization(t *testing.T) {
 	t.Parallel()
 

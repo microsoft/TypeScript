@@ -10,7 +10,11 @@ export const bar = 1;
     "compilerOptions": {
         "paths": {
             "foo": ["./bar"],
-            "@lib/*": ["./lib/*"]
+            "@lib/*": ["./lib/*"],
+            "dot/*": ["./.*"],
+            "doubleDot/*": ["./..*"],
+            "same/*": ["../*"],
+            "sameDirectory": ["../"]
         }
     }
 }
@@ -30,6 +34,18 @@ Output::
             ],
             "@lib/*": [
                 "./this-path-should-be-in-config/lib/*"
+            ],
+            "dot/*": [
+                "./this-path-should-be-in-config/.*"
+            ],
+            "doubleDot/*": [
+                "./this-path-should-be-in-config/..*"
+            ],
+            "same/*": [
+                "./*"
+            ],
+            "sameDirectory": [
+                "./"
             ]
         }
     },

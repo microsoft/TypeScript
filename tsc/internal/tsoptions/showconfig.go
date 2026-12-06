@@ -194,9 +194,9 @@ func serializeCompilerOptionPaths(
 }
 
 // rebaseCompilerOptionPathMapping relocates a single paths entry from PathsBasePath into the
-// consuming config directory. Absolute entries are left alone. The prefix before the first '*'
-// is normalized; the '*' and any following segments are appended unchanged so substitution
-// semantics (including patterns like "*/../x") match runtime resolution.
+// consuming config directory. Absolute entries are left alone. Only complete directory components
+// before the first '*' are normalized; the wildcard component and following segments stay intact
+// so substitution semantics (including patterns like ".*/../x") match runtime resolution.
 func rebaseCompilerOptionPathMapping(value string, relativeBase string) string {
 	if value == "" || tspath.GetEncodedRootLength(value) != 0 {
 		return value
@@ -204,10 +204,14 @@ func rebaseCompilerOptionPathMapping(value string, relativeBase string) string {
 	star := strings.IndexByte(value, '*')
 	prefix, suffix := value, ""
 	if star >= 0 {
-		prefix, suffix = value[:star], value[star:]
+		componentStart := strings.LastIndexAny(value[:star], "/\\") + 1
+		prefix, suffix = value[:componentStart], value[componentStart:]
 	}
 	hadTrailingSep := prefix != "" && tspath.HasTrailingDirectorySeparator(prefix)
 	normalized := tspath.NormalizePath(tspath.CombinePaths(relativeBase, prefix))
+	if normalized == "" {
+		normalized = "."
+	}
 	if hadTrailingSep && !tspath.HasTrailingDirectorySeparator(normalized) {
 		normalized += "/"
 	}

@@ -280,7 +280,11 @@ func TestShowConfig(t *testing.T) {
 					"compilerOptions": {
 						"paths": {
 							"foo": ["./bar"],
-							"@lib/*": ["./lib/*"]
+							"@lib/*": ["./lib/*"],
+							"dot/*": ["./.*"],
+							"doubleDot/*": ["./..*"],
+							"same/*": ["../*"],
+							"sameDirectory": ["../"]
 						}
 					}
 				}`),
