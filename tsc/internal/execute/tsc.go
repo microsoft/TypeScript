@@ -235,8 +235,16 @@ func tscCompilation(ctx context.Context, sys tsc.System, commandLine *tsoptions.
 
 	reportErrorSummary := tsc.CreateReportErrorSummary(sys, locale, configForCompilation.CompilerOptions())
 	if compilerOptionsFromCommandLine.ShowConfig.IsTrue() {
-		if len(configForCompilation.Errors) != 0 {
-			for _, e := range configForCompilation.Errors {
+		// --showConfig only displays the resolved config and never runs content mapper code,
+		// so the "content mappers require --runExternalCode" error does not apply here (#65795).
+		var remainingErrors []*ast.Diagnostic
+		for _, e := range configForCompilation.Errors {
+			if e.Code() != diagnostics.Content_mappers_require_the_runExternalCode_command_line_flag_to_be_enabled.Code() {
+				remainingErrors = append(remainingErrors, e)
+			}
+		}
+		if len(remainingErrors) != 0 {
+			for _, e := range remainingErrors {
 				reportDiagnostic(e)
 			}
 			return tsc.CommandLineResult{Status: tsc.ExitStatusDiagnosticsPresent_OutputsSkipped}
@@ -443,3 +451,4 @@ func showConfig(sys tsc.System, config *tsoptions.ParsedCommandLine, configFileN
 	tsConfig := tsoptions.ConvertToTSConfig(config, configFileName)
 	_ = json.MarshalIndentWrite(sys.Writer(), tsConfig, "", "    ")
 }
+

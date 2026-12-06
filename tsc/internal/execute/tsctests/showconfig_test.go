@@ -266,6 +266,17 @@ func TestShowConfig(t *testing.T) {
 			},
 			commandLineArgs: []string{"-p", "tsconfig.json", "--showConfig"},
 		},
+		{
+			subScenario: "Show TSConfig with contentMappers",
+			files: FileMap{
+				"/home/src/workspaces/project/a.ts": `export const a = 1;`,
+				"/home/src/workspaces/project/tsconfig.json": stringtestutil.Dedent(`
+				{
+					"contentMappers": [{ "package": "some-mapper" }]
+				}`),
+			},
+			commandLineArgs: []string{"-p", "tsconfig.json", "--showConfig"},
+		},
 	}
 
 	for _, value := range []string{"true", "false"} {
@@ -304,3 +315,4 @@ func TestShowConfig(t *testing.T) {
 		test.run(t, "showConfig")
 	}
 }
+
