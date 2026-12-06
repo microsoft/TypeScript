@@ -30,7 +30,7 @@ interface SymbolConstructor {
      * Otherwise, returns a new symbol with this key.
      * @param key key to search for.
      */
-    for(key: string): symbol;
+    for<Key extends StringConvertible>(key: Key): RegisteredSymbol<Key>;
 
     /**
      * Returns a key from the global symbol registry matching the given Symbol if found.
@@ -41,3 +41,8 @@ interface SymbolConstructor {
 }
 
 declare var Symbol: SymbolConstructor;
+
+/** Excludes primitive symbols; converting an object to a string can still throw. */
+type StringConvertible = string | number | bigint | boolean | null | undefined | object;
+
+type RegisteredSymbol<Key extends StringConvertible> = intrinsic;
