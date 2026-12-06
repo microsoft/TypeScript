@@ -1,0 +1,70 @@
+/src/main.ts(4,27): error TS18140: File '/shared/NoDeclaration.svelte' has a registered content mapper extension but does not match any content mapper's 'include'.
+
+
+==== /tsconfig.json (0 errors) ====
+    {
+        "compilerOptions": {
+            "strict": true
+        },
+        "include": ["src"],
+        "contentMappers": [{
+            "package": "mapper",
+            "extensions": [".svelte"],
+            "include": ["src/**/*"]
+        }]
+    }
+    
+==== /src/local.d.svelte.ts (0 errors) ====
+    declare const value: "not mapped";
+    export default value;
+    
+==== /src/main.ts (1 errors) ====
+    import { Foo, Bar } from "pkg";
+    import local from "./local.svelte";
+    import Baz from "../shared/Baz.svelte";
+    import NoDeclaration from "../shared/NoDeclaration.svelte";
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18140: File '/shared/NoDeclaration.svelte' has a registered content mapper extension but does not match any content mapper's 'include'.
+    const foo: "declaration" = Foo;
+    const bar: "legacy declaration" = Bar;
+    const mapped: "mapped" = local;
+    const baz: "shared declaration" = Baz;
+    
+==== /node_modules/mapper/package.json (0 errors) ====
+    {
+        "name": "mapper",
+        "version": "1.0.0",
+        "typescript": { "contentMapper": { "exec": ["compiler-test-mapper"] } }
+    }
+    
+==== /node_modules/pkg/package.json (0 errors) ====
+    { "name": "pkg", "types": "index.d.ts" }
+    
+==== /node_modules/pkg/index.d.ts (0 errors) ====
+    export { default as Foo } from "./Foo.svelte";
+    export { default as Bar } from "./Bar.svelte";
+    
+==== /node_modules/pkg/Foo.svelte (0 errors) ====
+    not TypeScript
+    
+==== /node_modules/pkg/Foo.d.svelte.ts (0 errors) ====
+    declare const value: "declaration";
+    export default value;
+    
+==== /node_modules/pkg/Bar.svelte (0 errors) ====
+    not TypeScript
+    
+==== /node_modules/pkg/Bar.svelte.d.ts (0 errors) ====
+    declare const value: "legacy declaration";
+    export default value;
+    
+==== /shared/Baz.svelte (0 errors) ====
+    not TypeScript
+    
+==== /shared/Baz.d.svelte.ts (0 errors) ====
+    declare const value: "shared declaration";
+    export default value;
+    
+==== /shared/NoDeclaration.svelte (0 errors) ====
+    not TypeScript
+    

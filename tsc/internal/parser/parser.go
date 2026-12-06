@@ -2803,7 +2803,20 @@ func (p *Parser) createUnionOrIntersectionTypeNode(operator ast.Kind, types *ast
 	}
 }
 
+func isContextualTypePrefixKeyword(token ast.Kind) bool {
+	switch token {
+	case ast.KindKeyOfKeyword, ast.KindUniqueKeyword, ast.KindReadonlyKeyword, ast.KindInferKeyword:
+		return true
+	}
+	return false
+}
+
 func (p *Parser) parseTypeOperatorOrHigher() *ast.TypeNode {
+	// A dot after a contextual type prefix starts a qualified name.
+	if isContextualTypePrefixKeyword(p.token) && p.lookAhead((*Parser).nextTokenIsDot) {
+		return p.doInContext(ast.NodeFlagsDisallowConditionalTypesContext, false, (*Parser).parsePostfixTypeOrHigher)
+	}
+
 	operator := p.token
 	switch operator {
 	case ast.KindKeyOfKeyword, ast.KindUniqueKeyword, ast.KindReadonlyKeyword:
@@ -3108,7 +3121,11 @@ func (p *Parser) newIdentifier(text string) *ast.Node {
 }
 
 func (p *Parser) createMissingIdentifier() *ast.Node {
-	return p.finishNode(p.newIdentifier(""), p.nodePos())
+	return p.createMissingIdentifierAt(p.nodePos())
+}
+
+func (p *Parser) createMissingIdentifierAt(pos int) *ast.Node {
+	return p.finishNodeWithEnd(p.newIdentifier(""), pos, pos)
 }
 
 func (p *Parser) parsePrivateIdentifier() *ast.Node {
@@ -5147,16 +5164,27 @@ func (p *Parser) parseJsxTagName() *ast.Expression {
 	pos := p.nodePos()
 	p.scanJsxIdentifier()
 	isThis := p.token == ast.KindThisKeyword
-	tagName := p.parseIdentifierNameErrorOnUnicodeEscapeSequence()
+	tagName := p.parseJsxIdentifierName()
 	if p.parseOptional(ast.KindColonToken) {
 		p.scanJsxIdentifier()
-		return p.finishNode(p.factory.NewJsxNamespacedName(tagName, p.parseIdentifierNameErrorOnUnicodeEscapeSequence()), pos)
+		return p.finishNode(p.factory.NewJsxNamespacedName(tagName, p.parseJsxIdentifierName()), pos)
 	}
 	if isThis {
 		result := p.factory.NewKeywordExpression(ast.KindThisKeyword)
 		return p.finishNode(result, pos)
 	}
 	return tagName
+}
+
+func (p *Parser) parseJsxIdentifierName() *ast.Node {
+	if p.token == ast.KindPrivateIdentifier {
+		// '#' is not a valid JSX identifier character. Consume the private identifier and produce a missing
+		// identifier, as parseRightSideOfDot does for `<a.#b />`.
+		p.parseErrorAtCurrentToken(diagnostics.Identifier_expected)
+		p.nextToken()
+		return p.createMissingIdentifier()
+	}
+	return p.parseIdentifierNameErrorOnUnicodeEscapeSequence()
 }
 
 func (p *Parser) parseJsxAttributes() *ast.Node {
@@ -5184,10 +5212,10 @@ func (p *Parser) parseJsxSpreadAttribute() *ast.Node {
 func (p *Parser) parseJsxAttributeName() *ast.Node {
 	pos := p.nodePos()
 	p.scanJsxIdentifier()
-	attrName := p.parseIdentifierNameErrorOnUnicodeEscapeSequence()
+	attrName := p.parseJsxIdentifierName()
 	if p.parseOptional(ast.KindColonToken) {
 		p.scanJsxIdentifier()
-		return p.finishNode(p.factory.NewJsxNamespacedName(attrName, p.parseIdentifierNameErrorOnUnicodeEscapeSequence()), pos)
+		return p.finishNode(p.factory.NewJsxNamespacedName(attrName, p.parseJsxIdentifierName()), pos)
 	}
 	return attrName
 }
@@ -5396,10 +5424,19 @@ func (p *Parser) parseSuperExpression() *ast.Expression {
 		startPos := p.nodePos()
 		typeArguments := p.tryParseTypeArgumentsInExpression()
 		if typeArguments != nil {
-			p.parseErrorAt(startPos, p.nodePos(), diagnostics.X_super_may_not_use_type_arguments)
-			if !p.isTemplateStartOfTaggedTemplate() {
-				expression = p.finishNode(p.factory.NewExpressionWithTypeArguments(expression, typeArguments), pos)
+			if p.isTemplateStartOfTaggedTemplate() {
+				// A template following `super<...>` parses as a tagged template whose tag is a recovered
+				// `super.` property access. End the property access at `super` with a missing identifier
+				// at `startPos`, and place the type arguments on the tagged template so they stay inside
+				// the AST with non-overlapping ranges. Only the missing member access is reported, as for
+				// `super` followed by a template without type arguments.
+				p.parseErrorAtCurrentToken(diagnostics.X_super_must_be_followed_by_an_argument_list_or_member_access)
+				name := p.createMissingIdentifierAt(startPos)
+				access := p.finishNodeWithEnd(p.factory.NewPropertyAccessExpression(expression, nil /*questionDotToken*/, name, ast.NodeFlagsNone), pos, startPos)
+				return p.parseTaggedTemplateRest(pos, access, nil /*questionDotToken*/, typeArguments)
 			}
+			p.parseErrorAt(startPos, p.nodePos(), diagnostics.X_super_may_not_use_type_arguments)
+			expression = p.finishNode(p.factory.NewExpressionWithTypeArguments(expression, typeArguments), pos)
 		}
 	}
 	if p.token == ast.KindOpenParenToken || p.token == ast.KindDotToken || p.token == ast.KindOpenBracketToken {
@@ -5905,7 +5942,7 @@ func (p *Parser) parseDecoratedExpression() *ast.Expression {
 		return p.parseClassDeclarationOrExpression(pos, jsdoc, modifiers, ast.KindClassExpression)
 	}
 	p.parseErrorAt(p.nodePos(), p.nodePos(), diagnostics.Expression_expected)
-	return p.finishNode(p.factory.NewMissingDeclaration(modifiers), pos)
+	return p.createMissingIdentifier()
 }
 
 func (p *Parser) unparseExpressionWithTypeArguments(expression *ast.Node, typeArguments *ast.NodeList, result *ast.Node) {

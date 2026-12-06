@@ -12,7 +12,11 @@ import {
 
 export const repoRoot = path.resolve(import.meta.dirname, "../../..");
 
-const fileFingerprints = new Map<string, { stats: fs.BigIntStats; hash: string; }>();
+const fileFingerprints = new Map<string, { stats: fs.BigIntStats; hash: string; racy: boolean; }>();
+// File timestamps can tick more slowly than files are rewritten, so a file
+// modified within this window before hashing can change again without any
+// change to its stats. Hashes of such files are never reused.
+const racyFingerprintWindowNs = 2_000_000_000n;
 let fileFingerprintCacheScopes = 0;
 let activeFingerprintWriters = 0;
 
@@ -57,9 +61,10 @@ export function getFileFingerprint(file: string, fresh = false): string {
     fresh ||= activeFingerprintWriters > 0;
     const previous = fileFingerprints.get(file);
     if (!fresh && fileFingerprintCacheScopes > 0 && previous) return previous.hash;
+    const statTimeNs = BigInt(Date.now()) * 1_000_000n;
     const stats = fs.statSync(file, { bigint: true });
     if (
-        !fresh && previous
+        !fresh && previous && !previous.racy
         && previous.stats.dev === stats.dev
         && previous.stats.ino === stats.ino
         && previous.stats.size === stats.size
@@ -69,7 +74,9 @@ export function getFileFingerprint(file: string, fresh = false): string {
         return previous.hash;
     }
     const hash = createHash("sha256").update(fs.readFileSync(file)).digest("hex");
-    fileFingerprints.set(file, { stats, hash });
+    const changedNs = stats.mtimeNs > stats.ctimeNs ? stats.mtimeNs : stats.ctimeNs;
+    const racy = statTimeNs - changedNs < racyFingerprintWindowNs;
+    fileFingerprints.set(file, { stats, hash, racy });
     return hash;
 }
 

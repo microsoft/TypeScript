@@ -846,7 +846,13 @@ func (tx *DeclarationTransformer) transformTypeParameterDeclaration(input *ast.T
 
 func (tx *DeclarationTransformer) transformVariableDeclaration(input *ast.VariableDeclaration) *ast.Node {
 	if tx.state.currentSourceFile.CommonJSModuleIndicator != nil && ast.IsVariableDeclarationInitializedToRequire(input.AsNode()) {
-		return tx.transformCjsRequireVariableDeclaration(input)
+		if canTransformCjsRequireToImport(input.AsNode()) {
+			return tx.transformCjsRequireVariableDeclaration(input)
+		}
+		// Declare dynamic, nested and rest bindings with their types; the remaining bindings are imported by transformVariableStatement.
+		return tx.recreateBindingElements(core.Filter(input.Name().AsBindingPattern().Elements.Nodes, func(elem *ast.Node) bool {
+			return !isCjsRequireImportableBinding(elem)
+		}))
 	}
 	if ast.IsBindingPattern(input.Name()) && hasAnyBindingInitializers(input.Name().AsBindingPattern()) {
 		return tx.recreateBindingPattern(input.Name().AsBindingPattern())
@@ -878,6 +884,24 @@ func hasAnyBindingInitializers(bindingPattern *ast.BindingPattern) bool {
 	return false
 }
 
+func canTransformCjsRequireToImport(decl *ast.Node) bool {
+	name := decl.Name()
+	if !ast.IsObjectBindingPattern(name) {
+		return true
+	}
+	for _, elem := range name.AsBindingPattern().Elements.Nodes {
+		if !isCjsRequireImportableBinding(elem) {
+			return false
+		}
+	}
+	return true
+}
+
+func isCjsRequireImportableBinding(elem *ast.Node) bool {
+	propertyName := elem.PropertyName()
+	return ast.IsIdentifier(elem.Name()) && elem.AsBindingElement().DotDotDotToken == nil && (propertyName == nil || !ast.IsDynamicName(propertyName))
+}
+
 func (tx *DeclarationTransformer) transformCjsRequireVariableDeclaration(input *ast.VariableDeclaration) *ast.Node {
 	specifier := tx.rewriteModuleSpecifier(input.AsNode(), input.Initializer.AsCallExpression().Arguments.Nodes[0])
 	if ast.IsIdentifier(input.Name()) {
@@ -890,12 +914,33 @@ func (tx *DeclarationTransformer) transformCjsRequireVariableDeclaration(input *
 
 		// `const {x, y: z} = require("something")` -> `import {x, y as z} from "something"`
 		b := input.Name().AsBindingPattern()
+		importsAllBindings := canTransformCjsRequireToImport(input.AsNode())
 		var importSpecifiers []*ast.Node
 		for _, elem := range b.Elements.Nodes {
 			if !ast.IsIdentifier(elem.Name()) {
 				continue // nested destructuring, bail
 			}
-			importSpecifiers = append(importSpecifiers, tx.Factory().NewImportSpecifier(false, elem.PropertyName(), elem.Name()))
+			if !importsAllBindings && !isCjsRequireImportableBinding(elem) {
+				continue // declared as a variable by transformVariableDeclaration
+			}
+			propertyName := elem.PropertyName()
+			if propertyName != nil && !ast.IsIdentifier(propertyName) && !ast.IsStringLiteral(propertyName) {
+				// numeric and literal computed keys aren't valid import names, so normalize them to an identifier or string
+				text := ast.GetPropertyNameForPropertyNameNode(propertyName)
+				if ast.IsComputedPropertyName(propertyName) && ast.IsSignedNumericLiteral(propertyName.Expression()) {
+					// the property key is the string form of the number, so `[-0]` names property "0"
+					text = jsnum.FromString(text).String()
+				}
+				if scanner.IsIdentifierText(text, core.LanguageVariantStandard) {
+					propertyName = tx.Factory().NewIdentifier(text)
+				} else {
+					propertyName = tx.Factory().NewStringLiteral(text, ast.TokenFlagsNone)
+				}
+			}
+			importSpecifiers = append(importSpecifiers, tx.Factory().NewImportSpecifier(false, propertyName, elem.Name()))
+		}
+		if !importsAllBindings && len(importSpecifiers) == 0 {
+			return nil
 		}
 		return tx.Factory().NewImportDeclaration(
 			nil,
@@ -911,8 +956,12 @@ func (tx *DeclarationTransformer) transformCjsRequireVariableDeclaration(input *
 }
 
 func (tx *DeclarationTransformer) recreateBindingPattern(input *ast.BindingPattern) *ast.Node {
+	return tx.recreateBindingElements(input.Elements.Nodes)
+}
+
+func (tx *DeclarationTransformer) recreateBindingElements(elements []*ast.Node) *ast.Node {
 	var results []*ast.Node
-	for _, elem := range input.Elements.Nodes {
+	for _, elem := range elements {
 		result := tx.recreateBindingElement(elem.AsBindingElement())
 		if result == nil {
 			continue
@@ -2268,15 +2317,29 @@ func (tx *DeclarationTransformer) transformVariableStatement(input *ast.Variable
 	if tx.state.currentSourceFile.CommonJSModuleIndicator != nil {
 		var normalDeclarations []*ast.Node
 		var imports []*ast.Node
+		var partialImports []*ast.Node
 		for _, n := range inputNodes {
-			if ast.IsVariableDeclarationInitializedToRequire(n) {
+			if !ast.IsVariableDeclarationInitializedToRequire(n) {
+				normalDeclarations = append(normalDeclarations, n)
+			} else if canTransformCjsRequireToImport(n) {
 				imports = append(imports, n)
 			} else {
+				// dynamic, nested and rest bindings are declared as variables, and static identifier bindings are imported
 				normalDeclarations = append(normalDeclarations, n)
+				partialImports = append(partialImports, n)
 			}
 		}
 		inputNodes = normalDeclarations
 		extraImports, _ = tx.Visitor().VisitSlice(imports)
+		for _, n := range partialImports {
+			// match visitDeclarationSubtree's @internal and visibility checks
+			if tx.shouldStripInternal(n) || isDeclarationAndNotVisible(tx.EmitContext(), tx.resolver, n) {
+				continue
+			}
+			if imp := tx.transformCjsRequireVariableDeclaration(n.AsVariableDeclaration()); imp != nil {
+				extraImports = append(extraImports, imp)
+			}
+		}
 	}
 
 	nodes, _ := tx.Visitor().VisitSlice(inputNodes)
@@ -2694,6 +2757,10 @@ func (tx *DeclarationTransformer) getNameExpressionPreferringIdentifier(nameExpr
 			return result
 		}
 	}
+	if ast.IsNoSubstitutionTemplateLiteral(nameExpr) {
+		// template literals aren't valid module export names
+		return tx.Factory().NewStringLiteral(nameExpr.Text(), ast.TokenFlagsNone)
+	}
 	return nameExpr
 }
 
@@ -2850,9 +2917,12 @@ func (tx *DeclarationTransformer) transformExpandoAssignment(node *ast.BinaryExp
 		return
 	}
 
+	isRenamed := localName.Text() != exportName.Text()
+
 	var varModifiers *ast.ModifierList
 
-	if preexistingExpandoHasExport {
+	// A renamed local is only exposed through its `export { local as name }` alias, so it must stay private
+	if preexistingExpandoHasExport && !isRenamed {
 		varModifiers = tx.Factory().NewModifierList(ast.CreateModifiersFromModifierFlags(ast.ModifierFlagsExport, tx.Factory().NewModifier))
 	}
 
@@ -2882,7 +2952,7 @@ func (tx *DeclarationTransformer) transformExpandoAssignment(node *ast.BinaryExp
 		),
 	}
 
-	if localName.Text() != exportName.Text() {
+	if isRenamed {
 		namedExports := tx.Factory().NewNamedExports(tx.Factory().NewNodeList(
 			[]*ast.Node{
 				tx.Factory().NewExportSpecifier(false /*isTypeOnly*/, localName, exportName),
@@ -2948,12 +3018,33 @@ func (tx *DeclarationTransformer) transformExpandoHost(name *ast.Node, declarati
 		fn := declaration.Initializer()
 		typeParameters, parameters, asteriskToken := extractExpandoHostParams(fn)
 		replacement = append(replacement, tx.Factory().NewFunctionDeclaration(modifiers, asteriskToken, tx.Factory().NewIdentifier(name.Text()), tx.ensureTypeParams(fn, typeParameters), tx.updateParamList(fn, parameters), tx.ensureType(fn, false), nil /*fullSignature*/, nil /*body*/))
+	} else if defaultExport && ast.IsClassDeclaration(declaration) {
+		// The namespace holding the expando members copies the host's modifiers, and `export default namespace` is invalid,
+		// so a default-exported class is emitted as `declare class C {}` followed by `export default C;`, like functions are.
+		result := tx.transformTopLevelDeclaration(declaration)
+		if result == nil {
+			tx.expandoHosts[id] = nil
+			return
+		}
+		statements := []*ast.Node{result}
+		if result.Kind == ast.KindSyntaxList {
+			statements = result.AsSyntaxList().Children // the class may be preceded by a synthesized `_base` variable for its `extends` clause
+		}
+		for _, statement := range statements {
+			if ast.IsClassDeclaration(statement) {
+				classDecl := statement.AsClassDeclaration()
+				statement = tx.Factory().UpdateClassDeclaration(classDecl, modifiers, classDecl.Name(), classDecl.TypeParameters, classDecl.HeritageClauses, classDecl.Members)
+			}
+			replacement = append(replacement, statement)
+		}
 	} else {
 		tx.expandoHosts[id] = tx.transformTopLevelDeclaration(declaration)
 		return
 	}
 
-	tx.state.reportExpandoFunctionErrors(declaration)
+	if !ast.IsClassDeclaration(declaration) {
+		tx.state.reportExpandoFunctionErrors(declaration)
+	}
 
 	if defaultExport {
 		if ast.IsSourceFile(declaration.Parent) {

@@ -769,6 +769,7 @@ func (l *LanguageService) getCompletionData(
 						if parent != previousToken.Parent &&
 							parent.Initializer() == nil &&
 							astnav.FindChildOfKind(parent, ast.KindEqualsToken, file) != nil {
+							jsxInitializer.isInitializer = true
 							jsxInitializer.initializer = previousToken
 						}
 					}
@@ -1901,7 +1902,7 @@ func (l *LanguageService) completionInfoFromData(
 	}
 
 	for _, literal := range literals {
-		literalEntry := createCompletionItemForLiteral(file, preferences, literal)
+		literalEntry := createCompletionItemForLiteral(file, preferences, literal, data.jsxInitializer.isInitializer)
 		uniqueNames.Add(literalEntry.Label)
 		sortedEntries = append(sortedEntries, &CompletionItem{CompletionItem: literalEntry})
 	}
@@ -2061,8 +2062,19 @@ func (l *LanguageService) getCompletionEntriesFromSymbols(
 				isSnippet,
 			)
 			// The edit range covers the whole import statement typed so far, and clients match that text against the
-			// filter text, so it has to be the statement being inserted (as in Strada), not just the bare name.
+			// filter text, so it has to be the statement being inserted (as in Strada) without any snippet syntax.
 			filterText = insertText
+			if isSnippet {
+				filterText, _ = getInsertTextAndReplacementSpanForImportCompletion(
+					autoImport.Fix,
+					autoimport.GetImportKindForImportStatement(file, autoImport.Export, l.GetProgram()),
+					data.importStatementCompletion,
+					useSemicolons,
+					file,
+					preferences,
+					false, /*isSnippet*/
+				)
+			}
 			sortText = SortTextLocationPriority
 		}
 
@@ -2141,13 +2153,14 @@ func completionNameForLiteral(
 
 func getInsertTextAndReplacementSpanForImportCompletion(fix *autoimport.Fix, importKind lsproto.ImportKind, importStatementCompletion *importStatementCompletionInfo, useSemicolons bool, file *ast.SourceFile, preferences lsutil.UserPreferences, isSnippet bool) (insertText string, replacementSpan *lsproto.Range) {
 	quotedModuleSpecifier := quote(file, preferences, fix.ModuleSpecifier)
+	name := fix.Name
 	if isSnippet {
-		quotedModuleSpecifier = escapeSnippetText(strings.ReplaceAll(quotedModuleSpecifier, `\`, `\\`))
+		quotedModuleSpecifier = escapeSnippetText(quotedModuleSpecifier)
+		name = escapeSnippetText(name)
 	}
 	tabStop := core.IfElse(isSnippet, "$1", "")
 	suffix := core.IfElse(useSemicolons, ";", "")
 	topLevelTypeOnlyText := core.IfElse(importStatementCompletion.isTopLevelTypeOnly, " "+scanner.TokenToString(ast.KindTypeKeyword)+" ", " ")
-	name := escapeSnippetText(fix.Name)
 	replacementSpan = importStatementCompletion.replacementSpan
 
 	switch importKind {
@@ -2168,13 +2181,24 @@ func createCompletionItemForLiteral(
 	file *ast.SourceFile,
 	preferences lsutil.UserPreferences,
 	literal literalValue,
+	isJsxInitializer bool,
 ) *lsproto.CompletionItem {
-	return &lsproto.CompletionItem{
+	item := &lsproto.CompletionItem{
 		Label:            completionNameForLiteral(file, preferences, literal),
 		Kind:             new(lsproto.CompletionItemKindConstant),
 		SortText:         new(string(SortTextLocationPriority)),
 		CommitCharacters: new([]string{}),
 	}
+	if isJsxInitializer {
+		insertText := "{" + item.Label + "}"
+		if value, ok := literal.(string); ok {
+			insertText = jsxAttributeInitializerText(file, preferences, value)
+		}
+		if insertText != item.Label {
+			item.InsertText = &insertText
+		}
+	}
+	return item
 }
 
 func (l *LanguageService) createCompletionItem(
@@ -2201,6 +2225,12 @@ func (l *LanguageService) createCompletionItem(
 	source := getSourceFromOrigin(origin)
 	var labelDetails *lsproto.CompletionItemLabelDetails
 	preferences := l.UserPreferences()
+	if data.completionKind == CompletionKindString {
+		escaped := lsutil.EscapeString(name, lsutil.QuoteCharOfLiteral(contextToken))
+		if escaped != name {
+			insertText = escaped
+		}
+	}
 	insertQuestionDot := originIsNullableMember(origin)
 	useBraces := originIsSymbolMember(origin) || needsConvertPropertyAccess
 	if originIsThisTypeNode(origin) {
@@ -2405,7 +2435,7 @@ func (l *LanguageService) createCompletionItem(
 	parentNamedImportOrExport := ast.FindAncestor(data.location, isNamedImportsOrExports)
 	if parentNamedImportOrExport != nil {
 		if !scanner.IsIdentifierText(name, core.LanguageVariantStandard) {
-			insertText = quotePropertyName(file, preferences, name)
+			insertText = quote(file, preferences, name)
 
 			if parentNamedImportOrExport.Kind == ast.KindNamedImports {
 				// Check if it is `import { ^here as name } from '...'``.
@@ -2474,13 +2504,12 @@ type memberCompletionEntry struct {
 }
 
 func (l *LanguageService) getEntryForObjectLiteralMethodCompletion(ctx context.Context, typeChecker *checker.Checker, symbol *ast.Symbol, enclosingDeclaration *ast.Node, file *ast.SourceFile) *symbolOriginInfoObjectLiteralMethod {
+	isSnippet := clientSupportsItemSnippet(ctx)
 	snippetPrinter := createSnippetPrinter(printer.PrinterOptions{
 		RemoveComments: true,
 		NewLine:        core.GetNewLineKind(l.FormatOptions().NewLineCharacter),
 		Target:         l.GetProgram().Options().GetEmitScriptTarget(),
-	}, nil /*emitContext*/)
-
-	isSnippet := clientSupportsItemSnippet(ctx)
+	}, nil /*emitContext*/, isSnippet)
 	method := l.createObjectLiteralMethod(snippetPrinter, typeChecker, symbol, enclosingDeclaration, file, isSnippet)
 	if method == nil {
 		return nil
@@ -2729,7 +2758,7 @@ func (l *LanguageService) getEntryForMemberCompletion(ctx context.Context, typeC
 		RemoveComments: true,
 		NewLine:        core.GetNewLineKind(newLine),
 		Target:         l.GetProgram().Options().GetEmitScriptTarget(),
-	}, changeTracker.EmitContext)
+	}, changeTracker.EmitContext, isSnippet)
 
 	var decoratedNode *ast.Node
 	if len(presentModifiers.decorators) > 0 {
@@ -3709,8 +3738,7 @@ func (l *LanguageService) createRangeFromStringLiteralLikeContent(file *ast.Sour
 }
 
 func quotePropertyName(file *ast.SourceFile, preferences lsutil.UserPreferences, name string) string {
-	r, _ := utf8.DecodeRuneInString(name)
-	if unicode.IsDigit(r) {
+	if len(name) > 0 && name[0] >= '0' && name[0] <= '9' && jsnum.IsNumericLiteralName(name) {
 		return name
 	}
 	return quote(file, preferences, name)
@@ -3733,8 +3761,10 @@ func areIntersectedTypesAvoidingStringReduction(typeChecker *checker.Checker, t1
 	return t1.IsString() && typeChecker.IsEmptyAnonymousObjectType(t2)
 }
 
+var snippetTextEscaper = strings.NewReplacer(`\`, `\\`, `$`, `\$`)
+
 func escapeSnippetText(text string) string {
-	return strings.ReplaceAll(text, `$`, `\$`)
+	return snippetTextEscaper.Replace(text)
 }
 
 func isNamedImportsOrExports(node *ast.Node) bool {
@@ -6331,7 +6361,9 @@ func getJSDocParamAnnotation(
 							// Target: options.Target,
 						}, printer.PrintHandlers{}, *emitContext)
 						(*emitContext).SetEmitFlags(typeNode, printer.EFSingleLine)
-						t = p.Emit(typeNode, file)
+						if typeText := p.Emit(typeNode, file); isSafeInJSDocTag(typeText) {
+							t = typeText
+						}
 					}
 				}
 			}
@@ -6360,9 +6392,15 @@ func getJSDocParamAnnotation(
 	}
 }
 
+// isSafeInJSDocTag reports whether text can be written into a single-line
+// JSDoc tag without ending the comment or breaking the line.
+func isSafeInJSDocTag(text string) bool {
+	return !strings.Contains(text, "*/") && !stringutil.ContainsLineBreak(text)
+}
+
 func getJSDocParamNameWithInitializer(paramName string, initializer *ast.Expression) string {
 	initializerText := strings.TrimSpace(scanner.GetTextOfNode(initializer))
-	if strings.Contains(initializerText, "\n") || len(initializerText) > 80 {
+	if !isSafeInJSDocTag(initializerText) || len(initializerText) > 80 {
 		return fmt.Sprintf("[%s]", paramName)
 	}
 	return fmt.Sprintf("[%s=%s]", paramName, initializerText)
@@ -6504,7 +6542,7 @@ func jsDocParamElementWorker(
 		} else {
 			propertyName = element.Name().Text()
 		}
-		if propertyName == "" {
+		if propertyName == "" || !isSafeInJSDocTag(propertyName) {
 			return nil
 		}
 		paramName := fmt.Sprintf("%s.%s", path, propertyName)
@@ -6525,7 +6563,7 @@ func jsDocParamElementWorker(
 		}
 	} else if element.PropertyName() != nil { // `{ b: {...} }` or `{ b: [...] }`
 		propertyName, _ := ast.TryGetTextOfPropertyName(element.PropertyName())
-		if propertyName == "" {
+		if propertyName == "" || !isSafeInJSDocTag(propertyName) {
 			return nil
 		}
 		return jsDocParamPatternWorker(
@@ -6684,7 +6722,7 @@ func (l *LanguageService) getExhaustiveCaseSnippets(
 		printer := createSnippetPrinter(printer.PrinterOptions{
 			RemoveComments: true,
 			NewLine:        core.GetNewLineKind(newLineChar),
-		}, nil /*emitContext*/)
+		}, nil /*emitContext*/, true /*escapeText*/)
 		printNode := func(node *ast.Node) string { return printer.printAndFormatNode(ctx, node, file) }
 		insertText := strings.Join(core.MapIndex(newClauses, func(clause *ast.Node, i int) string {
 			if clientSupportsItemSnippet(ctx) {
@@ -6826,7 +6864,7 @@ func (p *snippetPrinter) printAndFormatNode(ctx context.Context, node *ast.Node,
 func (p *snippetPrinter) printAndFormatNodeWithSettings(ctx context.Context, node *ast.Node, sourceFile *ast.SourceFile, formatOptions lsutil.FormatCodeSettings) string {
 	text := p.printUnescapedNode(node)
 	nodeWithPos := p.baseWriter.AssignPositionsToNode(node, p.factory)
-	syntheticFile := printer.CreateSyntheticSourceFile(p.factory, nodeWithPos, text, sourceFile.ParseOptions())
+	syntheticFile := printer.CreateSyntheticSourceFile(p.factory, text, sourceFile.ParseOptions())
 	ctx = format.WithFormatCodeSettings(ctx, formatOptions, formatOptions.NewLineCharacter)
 	changes := format.FormatNodeGivenIndentation(
 		ctx,
@@ -6846,7 +6884,9 @@ func (p *snippetPrinter) printAndFormatNodeWithSettings(ctx context.Context, nod
 	return core.ApplyBulkEdits(syntheticFile.Text(), allChanges)
 }
 
-func createSnippetPrinter(options printer.PrinterOptions, emitContext *printer.EmitContext) *snippetPrinter {
+// createSnippetPrinter creates a printer whose output is snippet-escaped when
+// escapeText is set. Tab stops from snippet elements are written either way.
+func createSnippetPrinter(options printer.PrinterOptions, emitContext *printer.EmitContext, escapeText bool) *snippetPrinter {
 	if emitContext == nil {
 		emitContext = printer.NewEmitContext()
 	}
@@ -6854,6 +6894,7 @@ func createSnippetPrinter(options printer.PrinterOptions, emitContext *printer.E
 	printer := printer.NewPrinter(options, baseWriter.GetPrintHandlers(), emitContext)
 	writer := &snippetEmitTextWriter{
 		ChangeTrackerWriter: baseWriter,
+		escapeText:          escapeText,
 	}
 	return &snippetPrinter{
 		baseWriter:  baseWriter,
@@ -6867,7 +6908,8 @@ func createSnippetPrinter(options printer.PrinterOptions, emitContext *printer.E
 // Override base writer methods to perform snippet escaping.
 type snippetEmitTextWriter struct {
 	*printer.ChangeTrackerWriter
-	escapes []core.TextChange
+	escapeText bool
+	escapes    []core.TextChange
 }
 
 func (w *snippetEmitTextWriter) Write(s string) {
@@ -6899,6 +6941,10 @@ func (w *snippetEmitTextWriter) WriteSymbol(text string, symbol *ast.Symbol) {
 // generate a set of changes that can be applied to the unescaped text
 // to escape it post-formatting.
 func (w *snippetEmitTextWriter) escapingWrite(s string, write func()) {
+	if !w.escapeText {
+		write()
+		return
+	}
 	escaped := escapeSnippetText(s)
 	if escaped != s {
 		start := w.GetTextPos()

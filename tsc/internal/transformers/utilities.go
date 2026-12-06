@@ -9,7 +9,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/scanner"
 )
 
-func IsGeneratedIdentifier(emitContext *printer.EmitContext, name *ast.IdentifierNode) bool {
+func IsGeneratedIdentifier(emitContext *printer.EmitContext, name *ast.Node) bool {
 	return emitContext.HasAutoGenerateInfo(name)
 }
 
@@ -45,7 +45,6 @@ func IsIdentifierReference(name *ast.IdentifierNode, parent *ast.Node) bool {
 		ast.KindAwaitExpression,
 		ast.KindTypeAssertionExpression,
 		ast.KindExpressionWithTypeArguments,
-		ast.KindJsxSelfClosingElement,
 		ast.KindJsxSpreadAttribute,
 		ast.KindJsxExpression,
 		ast.KindPartiallyEmittedExpression:
@@ -102,8 +101,8 @@ func IsIdentifierReference(name *ast.IdentifierNode, parent *ast.Node) bool {
 		return parent.AsTaggedTemplateExpression().Tag == name
 	case ast.KindImportAttribute:
 		return parent.AsImportAttribute().Value == name
-	case ast.KindJsxOpeningElement, ast.KindJsxClosingElement:
-		return parent.TagName() == name
+	case ast.KindJsxOpeningElement, ast.KindJsxClosingElement, ast.KindJsxSelfClosingElement:
+		return parent.TagName() == name && !scanner.IsIntrinsicJsxName(name.Text())
 	default:
 		return false
 	}
@@ -134,7 +133,7 @@ func convertBindingElementToArrayAssignmentElement(emitContext *printer.EmitCont
 
 func convertBindingElementToObjectAssignmentElement(emitContext *printer.EmitContext, element *ast.BindingElement) *ast.ObjectLiteralElement {
 	if element.DotDotDotToken != nil {
-		spread := emitContext.Factory.NewSpreadAssignment(element.Name())
+		spread := emitContext.Factory.NewSpreadAssignment(convertBindingNameToAssignmentElementTarget(emitContext, element.Name()))
 		emitContext.SetOriginal(spread, element.AsNode())
 		emitContext.AssignCommentAndSourceMapRanges(spread, element.AsNode())
 		return spread

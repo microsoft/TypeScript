@@ -17,6 +17,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/ls/lsconv"
 	"github.com/microsoft/TypeScript/tsc/internal/ls/lsutil"
 	"github.com/microsoft/TypeScript/tsc/internal/lsp/lsproto"
+	"github.com/microsoft/TypeScript/tsc/internal/printer"
 	"github.com/microsoft/TypeScript/tsc/internal/scanner"
 	"github.com/microsoft/TypeScript/tsc/internal/spanmap"
 	"github.com/microsoft/TypeScript/tsc/internal/stringutil"
@@ -24,6 +25,10 @@ import (
 )
 
 var quoteReplacer = strings.NewReplacer("'", `\'`, `\"`, `"`)
+
+// JSON leaves line and paragraph separators raw, but they are invisible in
+// source and terminate string literals before ES2019.
+var lineSeparatorReplacer = strings.NewReplacer("\u2028", `\u2028`, "\u2029", `\u2029`)
 
 func IsInString(sourceFile *ast.SourceFile, position int, previousToken *ast.Node) bool {
 	if previousToken != nil && ast.IsStringTextContainingNode(previousToken) {
@@ -311,12 +316,40 @@ func (l *LanguageService) createLspPosition(position int, file *ast.SourceFile) 
 
 func quote(file *ast.SourceFile, preferences lsutil.UserPreferences, text string) string {
 	// Editors can pass in undefined or empty string - we want to infer the preference in those cases.
-	quotePreference := lsutil.GetQuotePreference(file, preferences)
-	quoted, _ := core.StringifyJson(text, "" /*prefix*/, "" /*indent*/)
-	if quotePreference == lsutil.QuotePreferenceSingle {
-		quoted = "'" + quoteReplacer.Replace(stringutil.StripQuotes(quoted)) + "'"
+	return lsutil.QuoteString(text, lsutil.GetQuotePreference(file, preferences).QuoteChar())
+}
+
+// escapeJSONString escapes text for a string literal delimited by quoteChar
+// using only escapes that both JSON and JavaScript accept, for JSON files
+// such as tsconfig.json.
+func escapeJSONString(text string, quoteChar printer.QuoteChar) string {
+	escaped := mapLoneSurrogates(text, func(s string) string {
+		quoted, _ := core.StringifyJson(s, "" /*prefix*/, "" /*indent*/)
+		return lineSeparatorReplacer.Replace(stringutil.StripQuotes(quoted))
+	})
+	if quoteChar == printer.QuoteCharSingleQuote {
+		escaped = quoteReplacer.Replace(escaped)
 	}
-	return quoted
+	return escaped
+}
+
+// mapLoneSurrogates applies f to the text between the lone surrogates in s and
+// writes each lone surrogate as a \uXXXX escape, as JSON.stringify does, since
+// neither JSON nor LSP can carry one as raw text.
+func mapLoneSurrogates(s string, f func(string) string) string {
+	var b strings.Builder
+	start := 0
+	for i := 0; i < len(s); {
+		ch, size := stringutil.DecodeJSStringRune(s[i:])
+		if stringutil.IsSurrogate(ch) {
+			b.WriteString(f(s[start:i]))
+			fmt.Fprintf(&b, `\u%04x`, ch)
+			start = i + size
+		}
+		i += size
+	}
+	b.WriteString(f(s[start:]))
+	return b.String()
 }
 
 var typeKeywords *collections.Set[ast.Kind] = collections.NewSetFromItems(
@@ -1398,11 +1431,14 @@ func getContextualTypeFromParentOrAncestorTypeNode(node *ast.Expression, typeChe
 
 func getAncestorTypeNode(node *ast.Node) *ast.Node {
 	var lastTypeNode *ast.TypeNode
+	// A heritage clause element such as Base<T> is an ExpressionWithTypeArguments,
+	// and its type arguments are written in a type position.
+	isTypeNode := func(n *ast.Node) bool { return ast.IsTypeNode(n) || ast.IsExpressionWithTypeArguments(n) }
 	ast.FindAncestor(node, func(n *ast.Node) bool {
-		if ast.IsTypeNode(n) {
+		if isTypeNode(n) {
 			lastTypeNode = n
 		}
-		return !ast.IsQualifiedName(n.Parent) && !ast.IsTypeNode(n.Parent) && !ast.IsTypeElement(n.Parent)
+		return !ast.IsQualifiedName(n.Parent) && !isTypeNode(n.Parent) && !ast.IsTypeElement(n.Parent)
 	})
 	return lastTypeNode
 }

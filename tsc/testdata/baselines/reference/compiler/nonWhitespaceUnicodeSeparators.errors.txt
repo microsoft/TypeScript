@@ -1,0 +1,44 @@
+a.ts(1,4): error TS1127: Invalid character.
+a.ts(2,4): error TS1127: Invalid character.
+a.ts(3,4): error TS1127: Invalid character.
+a.ts(4,11): error TS1127: Invalid character.
+a.ts(5,11): error TS1127: Invalid character.
+b.js(1,4): error TS1127: Invalid character.
+b.js(2,4): error TS1127: Invalid character.
+
+
+==== a.ts (5 errors) ====
+    varnel;
+       ~
+!!! error TS1127: Invalid character.
+    var​zwsp;
+       ~
+!!! error TS1127: Invalid character.
+    var᠎mvs;
+       ~
+!!! error TS1127: Invalid character.
+    var a = 1;var b = 2;
+              ~
+!!! error TS1127: Invalid character.
+    var c = 1;​var d = 2;
+              ~
+!!! error TS1127: Invalid character.
+    
+==== b.js (2 errors) ====
+    varnel;
+       ~
+!!! error TS1127: Invalid character.
+    var​zwsp;
+       ~
+!!! error TS1127: Invalid character.
+    
+==== c.tsx (0 errors) ====
+    declare var React: any;
+    declare namespace JSX { interface IntrinsicElements { [x: string]: any } }
+    const x = <div>
+        ​text​
+    </div>;
+    const y = <div>
+        text
+    </div>;
+    

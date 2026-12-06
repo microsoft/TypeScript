@@ -1,0 +1,127 @@
+//// [tests/cases/compiler/canonicalTypeReferences.ts] ////
+
+=== canonicalTypeReferences.ts ===
+// https://github.com/microsoft/TypeScript/issues/65752
+
+interface Pair<A, B> {
+	readonly a: A;
+>a : A
+
+	readonly b: B;
+>b : B
+}
+
+function f<T, U, E>(left: Pair<T, E>, right: Pair<U, E>): T | null {
+>f : <T, U, E>(left: Pair<T, E>, right: Pair<U, E>) => T | null
+>left : Pair<T, E>
+>right : Pair<U, E>
+
+	const ok: Pair<T | null, E> = left;
+>ok : Pair<T | null, E>
+>left : Pair<T, E>
+
+	const bad: Pair<T | null, E> = right; // Error
+>bad : Pair<T | null, E>
+>right : Pair<U, E>
+
+	return bad.a;
+>bad.a : T | null
+>bad : Pair<T | null, E>
+>a : T | null
+}
+
+const n: number | null = f<number, string, boolean>(
+>n : number | null
+>f<number, string, boolean>(	{ a: 1, b: true },	{ a: "not a number", b: true }) : number | null
+>f : <T, U, E>(left: Pair<T, E>, right: Pair<U, E>) => T | null
+
+	{ a: 1, b: true },
+>{ a: 1, b: true } : { a: number; b: true; }
+>a : number
+>1 : 1
+>b : true
+>true : true
+
+	{ a: "not a number", b: true }
+>{ a: "not a number", b: true } : { a: string; b: true; }
+>a : string
+>"not a number" : "not a number"
+>b : true
+>true : true
+
+);
+if (n !== null) {
+>n !== null : boolean
+>n : number | null
+
+	n.toFixed();
+>n.toFixed() : string
+>n.toFixed : (fractionDigits?: number) => string
+>n : number
+>toFixed : (fractionDigits?: number) => string
+}
+
+function g<T, U, E>(
+>g : <T, U, E>(left: Pair<T, E>, right: Pair<U, E>, pick: { (p: Pair<T | null, E>): 1; (p: unknown): 2; }) => void
+
+	left: Pair<T, E>,
+>left : Pair<T, E>
+
+	right: Pair<U, E>,
+>right : Pair<U, E>
+
+	pick: { (p: Pair<T | null, E>): 1; (p: unknown): 2 },
+>pick : { (p: Pair<T | null, E>): 1; (p: unknown): 2; }
+>p : Pair<T | null, E>
+>p : unknown
+
+): void {
+	const two: 2 = pick(right);
+>two : 2
+>pick(right) : 2
+>pick : { (p: Pair<T | null, E>): 1; (p: unknown): 2; }
+>right : Pair<U, E>
+
+	const one: 1 = pick(left);
+>one : 1
+>pick(left) : 1
+>pick : { (p: Pair<T | null, E>): 1; (p: unknown): 2; }
+>left : Pair<T, E>
+}
+
+interface Box<A> {
+	readonly a: A;
+>a : A
+}
+
+function f2<T, U extends T, V>(u: Box<U>, v: Box<V>) {
+>f2 : <T, U extends T, V>(u: Box<U>, v: Box<V>) => void
+>u : Box<U>
+>v : Box<V>
+
+	const ok: Box<T> = u;
+>ok : Box<T>
+>u : Box<U>
+
+	const bad: Box<V> = u; // Error
+>bad : Box<V>
+>u : Box<U>
+}
+
+interface Coll<K, V> {
+	group(f: (key: K) => unknown): Flipped<unknown, Coll<K, V>>;
+>group : (f: (key: K) => unknown) => Flipped<unknown, Coll<K, V>>
+>f : (key: K) => unknown
+>key : K
+}
+interface Flipped<K, V> extends Coll<K, V> {
+	flip: Flipped<V, K>;
+>flip : Flipped<V, K>
+}
+declare let a: Flipped<"x", string>;
+>a : Flipped<"x", string>
+
+let b: Flipped<"x", "y"> = a;
+>b : Flipped<"x", "y">
+>a : Flipped<"x", string>
+

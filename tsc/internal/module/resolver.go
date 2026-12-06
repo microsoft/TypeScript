@@ -8,6 +8,7 @@ import (
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/collections"
+	"github.com/microsoft/TypeScript/tsc/internal/contentmapper"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/diagnostics"
 	"github.com/microsoft/TypeScript/tsc/internal/packagejson"
@@ -275,6 +276,9 @@ type resolutionState struct {
 	candidateEndingIsFromConfig bool
 	resolvedPackageDirectory    bool
 	diagnostics                 []*ast.Diagnostic
+	// unclaimedCandidate is the first existing file skipped because its content mapper
+	// extension is outside every mapper's include.
+	unclaimedCandidate tspath.RootedFilePath
 }
 
 func newResolutionState(
@@ -355,12 +359,13 @@ type DefaultResolver struct {
 }
 
 type ResolverOptions struct {
-	Host             ResolutionHost
-	CompilerOptions  *core.CompilerOptions
-	TypingsLocation  tspath.RootedDirectoryPath
-	ProjectName      string
-	ExtraExtensions  []string
-	PackageJsonCache *packagejson.InfoCache
+	Host                     ResolutionHost
+	CompilerOptions          *core.CompilerOptions
+	TypingsLocation          tspath.RootedDirectoryPath
+	ProjectName              string
+	ExtraExtensions          []string
+	ContentMapperFileMatcher *contentmapper.FileMatcher
+	PackageJsonCache         *packagejson.InfoCache
 }
 
 func (r *DefaultResolver) BaseDirectory() tspath.RootedDirectoryPath {
@@ -519,6 +524,9 @@ func (r *DefaultResolver) resolveModuleName(moduleName string, containingFile ts
 	case core.ModuleResolutionKindNode16, core.ModuleResolutionKindNodeNext, core.ModuleResolutionKindBundler:
 		state := newResolutionState(moduleName, containingDirectory, false /*isTypeReferenceDirective*/, resolutionMode, compilerOptions, redirectedReference, r, traceBuilder)
 		result = state.resolveNodeLike()
+		if !result.IsResolved() {
+			result.UnclaimedContentMapperFile = state.unclaimedCandidate
+		}
 	default:
 		panic(fmt.Sprintf("Unexpected moduleResolution: %d", moduleResolution))
 	}
@@ -563,6 +571,11 @@ func (r *DefaultResolver) ResolvePackageDirectory(moduleName string, containingF
 func (r *DefaultResolver) tryResolveFromTypingsLocation(moduleName string, containingDirectory tspath.RootedDirectoryPath, originalResult *ResolvedModule, traceBuilder *tracer) *ResolvedModule {
 	if r.typingsLocation == "" ||
 		tspath.IsExternalModuleNameRelative(moduleName) ||
+		// Like the primary node_modules lookup, skip names containing a colon, which look like
+		// absolute URIs or scheme-prefixed specifiers (e.g. "https://esm.sh/pkg?dev", "node:fs",
+		// "jsr:@std/path"). These never map to a package directory in the typings cache; "node:"
+		// builtins are typed via ambient module declarations in @types/node instead.
+		strings.Contains(moduleName, ":") ||
 		(originalResult.ResolvedFileName != "" && tspath.ExtensionIsOneOf(originalResult.Extension, tspath.SupportedTSExtensionsWithJsonFlat)) {
 		return originalResult
 	}
@@ -1369,10 +1382,7 @@ func (r *resolutionState) loadModuleFromSpecificNodeModulesDirectory(ext extensi
 
 func (r *resolutionState) createResolvedModuleHandlingSymlink(resolved *resolved) *ResolvedModule {
 	isExternalLibraryImport := resolved != nil && resolved.path.ContainsLowercaseDirectorySequence("/node_modules/")
-	if r.compilerOptions.PreserveSymlinks != core.TSTrue &&
-		isExternalLibraryImport &&
-		resolved.originalPath == "" &&
-		!tspath.IsExternalModuleNameRelative(r.name) {
+	if isExternalLibraryImport && resolved.originalPath == "" && r.shouldResolveSymlink(resolved.path) {
 		originalPath, resolvedFileName := r.getOriginalAndResolvedFileName(resolved.path)
 		if originalPath != "" {
 			resolved.path = resolvedFileName
@@ -1380,6 +1390,13 @@ func (r *resolutionState) createResolvedModuleHandlingSymlink(resolved *resolved
 		}
 	}
 	return r.createResolvedModule(resolved, isExternalLibraryImport)
+}
+
+// shouldResolveSymlink reports whether a module resolved at fileName is loaded under its realpath.
+func (r *resolutionState) shouldResolveSymlink(fileName tspath.RootedFilePath) bool {
+	return r.compilerOptions.PreserveSymlinks != core.TSTrue &&
+		fileName.ContainsLowercaseDirectorySequence("/node_modules/") &&
+		!tspath.IsExternalModuleNameRelative(r.name)
 }
 
 func (r *resolutionState) createResolvedModule(resolved *resolved, isExternalLibraryImport bool) *ResolvedModule {
@@ -1771,7 +1788,7 @@ func (r *resolutionState) tryAddingExtensions(extensionless tspath.FileNameStem,
 		}
 		return continueSearching()
 	default:
-		isExtraExtension := slices.Contains(r.resolver.extraExtensions, originalExtension)
+		isExtraExtension := r.extensions&extensionsTypeScript != 0 && slices.Contains(r.resolver.extraExtensions, originalExtension)
 		if isExtraExtension {
 			// A fully specified import of an extraExtension resolves directly to the file.
 			if resolved := r.tryExtension(originalExtension, extensionless, false); !resolved.shouldContinueSearching() {
@@ -1832,6 +1849,15 @@ func (r *resolutionState) tryFile(fileName resolutionCandidate, extension string
 
 func (r *resolutionState) tryFileLookup(fileName tspath.RootedFilePath) bool {
 	if r.resolver.fs.FileExists(fileName) {
+		if unclaimed := r.unclaimedContentMapperFile(fileName); unclaimed != "" {
+			if r.tracer != nil {
+				r.tracer.write(diagnostics.File_0_has_a_registered_content_mapper_extension_but_does_not_match_any_content_mapper_s_include, unclaimed)
+			}
+			if r.unclaimedCandidate == "" {
+				r.unclaimedCandidate = unclaimed
+			}
+			return false
+		}
 		if r.tracer != nil {
 			r.tracer.write(diagnostics.File_0_exists_use_it_as_a_name_resolution_result, fileName)
 		}
@@ -1840,6 +1866,23 @@ func (r *resolutionState) tryFileLookup(fileName tspath.RootedFilePath) bool {
 		r.tracer.write(diagnostics.File_0_does_not_exist, fileName)
 	}
 	return false
+}
+
+// unclaimedContentMapperFile returns the path the existing file would be loaded under if no
+// content mapper's include claims it. Includes match the loaded path, which is the realpath
+// when resolution resolves symlinks.
+func (r *resolutionState) unclaimedContentMapperFile(fileName tspath.RootedFilePath) tspath.RootedFilePath {
+	matcher := r.resolver.contentMapperFileMatcher
+	if !matcher.HasRegisteredExtension(fileName) {
+		return ""
+	}
+	if r.shouldResolveSymlink(fileName) {
+		fileName = r.realPath(fileName)
+	}
+	if matcher.IsUnclaimed(fileName) {
+		return fileName
+	}
+	return ""
 }
 
 func (r *resolutionState) loadNodeModuleFromDirectory(extensions extensions, candidate resolutionCandidate, considerPackageJson bool) *resolved {

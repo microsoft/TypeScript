@@ -69,6 +69,43 @@ func TestModuleResolverUsesSnapshotFileSystem(t *testing.T) {
 	assert.Assert(t, len(result.Trace) > 0)
 }
 
+func TestResolveTypeReferenceDirectiveRejectsInvalidRequests(t *testing.T) {
+	t.Parallel()
+
+	projectSession, _ := projecttestutil.Setup(map[string]any{})
+	t.Cleanup(projectSession.Close)
+	session := NewLSPSession(projectSession, nil)
+	t.Cleanup(session.Close)
+	resolver, err := session.handleCreateModuleResolver(&CreateModuleResolverParams{})
+	assert.NilError(t, err)
+	invalidMode := ResolutionMode(core.ModuleKindAMD)
+	for _, test := range []struct {
+		name   string
+		change func(*ResolveTypeReferenceDirectiveParams)
+		error  string
+	}{
+		{"empty name", func(p *ResolveTypeReferenceDirectiveParams) { p.TypeReferenceDirectiveName = "" }, "typeReferenceDirectiveName is empty"},
+		{"missing containing file", func(p *ResolveTypeReferenceDirectiveParams) { p.ContainingFile = DocumentIdentifier{} }, "containingFile is empty"},
+		{"invalid mode", func(p *ResolveTypeReferenceDirectiveParams) { p.ResolutionMode = &invalidMode }, "invalid resolutionMode"},
+		{"unknown resolver", func(p *ResolveTypeReferenceDirectiveParams) { p.Resolver++ }, "module resolver"},
+		{"unknown snapshot", func(p *ResolveTypeReferenceDirectiveParams) { p.Snapshot = 999 }, "snapshot"},
+		{"unknown in-progress snapshot", func(p *ResolveTypeReferenceDirectiveParams) { p.InProgressSnapshot = 999 }, "in-progress snapshot"},
+		{"conflicting snapshots", func(p *ResolveTypeReferenceDirectiveParams) { p.Snapshot, p.InProgressSnapshot = 999, 999 }, "mutually exclusive"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			params := &ResolveTypeReferenceDirectiveParams{
+				Resolver:                   resolver,
+				TypeReferenceDirectiveName: "pkg",
+				ContainingFile:             DocumentIdentifier{FileName: "/src/index.ts"},
+			}
+			test.change(params)
+			_, resolutionErr := session.handleResolveTypeReferenceDirective(t.Context(), params)
+			assert.ErrorContains(t, resolutionErr, test.error)
+		})
+	}
+}
+
 func TestContentMapperModuleResolverProjectContext(t *testing.T) {
 	t.Parallel()
 	init, _ := projecttestutil.GetSessionInitOptions(map[string]any{
@@ -80,10 +117,11 @@ func TestContentMapperModuleResolverProjectContext(t *testing.T) {
 			"files": ["b.ts"], "compilerOptions": {"noLib": true},
 			"contentMappers": [{"package": "mapper", "extensions": [".toml"]}]
 		}`,
-		"/a/a.ts":        "export {};",
-		"/b/b.ts":        "export {};",
-		"/b/x.blob.toml": "",
-		"/c/x.blob.toml": "",
+		"/a/a.ts":             "export {};",
+		"/b/b.ts":             "export {};",
+		"/b/x.blob.toml":      "",
+		"/c/x.blob.toml":      "",
+		"/c/x.d.blob.toml.ts": "export {};",
 		"/node_modules/mapper/package.json": `{
 			"name": "mapper", "typescript": {"contentMapper": {"exec": ["run"]}}
 		}`,
@@ -99,9 +137,12 @@ func TestContentMapperModuleResolverProjectContext(t *testing.T) {
 		configPath tspath.RootedFilePath
 		extension  string
 		directory  string
+		expected   tspath.RootedFilePath
 	}{
-		{configPath: "/b/tsconfig.json", directory: "/b", extension: ".toml"},
-		{directory: "/c", extension: ".blob.toml"},
+		{configPath: "/a/tsconfig.json", directory: "/b", extension: ".blob.toml", expected: "/b/x.blob.toml"},
+		{configPath: "/a/tsconfig.json", directory: "/c", extension: ".d.blob.toml.ts", expected: "/c/x.d.blob.toml.ts"},
+		{configPath: "/b/tsconfig.json", directory: "/b", extension: ".toml", expected: "/b/x.blob.toml"},
+		{directory: "/c", extension: ".blob.toml", expected: "/c/x.blob.toml"},
 	} {
 		resolver, err := session.handleCreateModuleResolver(&CreateModuleResolverParams{
 			CompilerOptions: core.CompilerOptions{
@@ -116,6 +157,7 @@ func TestContentMapperModuleResolverProjectContext(t *testing.T) {
 		assert.NilError(t, err)
 		assert.Assert(t, result.ResolvedModule != nil)
 		assert.Equal(t, result.ResolvedModule.Extension, test.extension)
+		assert.Equal(t, result.ResolvedModule.ResolvedFileName, test.expected.AsString())
 	}
 }
 

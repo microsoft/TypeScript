@@ -96,6 +96,9 @@ type ResolvedModule struct {
 	IsCustomResolution           bool
 	PackageId                    PackageId
 	AlternateResult              tspath.RootedFilePath
+	// UnclaimedContentMapperFile is a file found during a failed resolution that was skipped
+	// because its content mapper extension is outside every mapper's include.
+	UnclaimedContentMapperFile tspath.RootedFilePath
 }
 
 func (r *ResolvedModule) IsResolved() bool {

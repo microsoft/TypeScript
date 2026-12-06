@@ -29,6 +29,7 @@ import {
     ensureModel as ensureLSPModel,
     outputs as lspModelOutputs,
 } from "./tools/scripts/lsp/fetchModel.mts";
+import { outputs as contentMapperOutputs } from "./tools/scripts/tsc/generate-contentmapper.ts";
 import { outputs as encoderOutputs } from "./tools/scripts/tsc/generate-encoder.ts";
 import { outputs as enumOutputs } from "./tools/scripts/tsc/generate-enums.ts";
 import { outputs as goASTOutputs } from "./tools/scripts/tsc/generate-go-ast.ts";
@@ -319,6 +320,8 @@ export const cleanBuilt = task({
 const goGenerateActions = [];
 
 async function runGenerateGo() {
+    // Some Go generators load packages that depend on the generated content mapper types.
+    await runGenerateContentMapper();
     for (const generate of goGenerateActions) {
         await generate();
     }
@@ -507,8 +510,9 @@ export const generateTristate = goGenerateTask("generate:tristate", [
     stringerGenerator("tsc/internal/core/tristate.go", "Tristate", "tristate_stringer_generated.go"),
 ]);
 
-export const generateDiagnostics = goGenerateTask("generate:diagnostics", [
-    {
+export const generateDiagnostics = goGenerateTask(
+    "generate:diagnostics",
+    [{
         file: "tsc/internal/diagnostics/diagnostics.go",
         inputs: ["generate.go", "diagnosticMessages.json", "../../../tools/LocProject.json", "../{collections,json}/*.go", "loc/*.generated.json"],
         exclude: ["**/*_test.go"],
@@ -531,9 +535,9 @@ export const generateDiagnostics = goGenerateTask("generate:diagnostics", [
             ],
             ["dprint", "fmt", "diagnostics_generated.go", "loc_generated.go"],
         ],
-    },
-    stringerGenerator("tsc/internal/diagnostics/diagnostics.go", "Category", "stringer_generated.go"),
-], ["tsc/internal/diagnostics/loc"]);
+    }, stringerGenerator("tsc/internal/diagnostics/diagnostics.go", "Category", "stringer_generated.go")],
+    ["tsc/internal/diagnostics/loc"],
+);
 
 export const generateAutoImport = goGenerateTask("generate:autoimport", [
     stringerGenerator("tsc/internal/ls/autoimport/export.go", "ExportSyntax", "export_stringer_generated.go"),
@@ -677,6 +681,18 @@ export const generateAST = task({
     run: runGenerateAST,
 });
 
+async function runGenerateContentMapper() {
+    const { default: generate } = await import("./tools/scripts/tsc/generate-contentmapper.ts");
+    generate(!!options.force);
+}
+
+export const generateContentMapper = task({
+    name: "generate:contentmapper",
+    description: "Generates content mapper protocol and Go/TypeScript span map types from the JSON schema.",
+    outputs: contentMapperOutputs,
+    run: runGenerateContentMapper,
+});
+
 async function runGenerateSync() {
     const { generateSync } = await import("./packages/typescript/scripts/generateSync.ts");
     generateSync(!!options.force);
@@ -743,6 +759,40 @@ export const generateAPI = task({
     run: runGenerateAPI,
 });
 
+async function runGenerateAPIDiff() {
+    const { default: cache } = await import("./tools/scripts/gen/cache.mts");
+    await cache({
+        cwd: __dirname,
+        inputs: [
+            __filename,
+            "tools/scripts/gen/apiDiff.mts",
+            "tools/scripts/gen/apiDecisions.mts",
+            "tools/scripts/gen/utils.mts",
+            "tsc/testdata/apiDecisions.md",
+            "packages/typescript/src/**/*.ts",
+            "packages/typescript/enums/*.d.ts",
+            "packages/typescript/vendor/**/*.d.ts",
+            "packages/typescript/tsconfig*.json",
+            "packages/typescript/package.json",
+            "node_modules/typescript/package.json",
+            "node_modules/typescript/lib/*.d.ts",
+            "node_modules/@types/**/*.d.ts",
+        ],
+        outputs: ["tsc/testdata/apiDiff.txt"],
+        commands: [["node", "tools/scripts/gen/apiDiff.mts"]],
+        envInputs: [],
+        force: !!options.force,
+    });
+}
+
+export const generateAPIDiff = task({
+    name: "generate:api-diff",
+    description: "Generates the API compatibility report. Pass --force to regenerate unchanged files.",
+    dependencies: [generateAST, generateAPI],
+    outputs: ["tsc/testdata/apiDiff.txt"],
+    run: runGenerateAPIDiff,
+});
+
 const vendorJsonrpcDir = "packages/typescript/vendor/vscode-jsonrpc";
 const vendorJsonrpcSrc = "node_modules/vscode-jsonrpc";
 // Files copied verbatim from the installed vscode-jsonrpc package into the
@@ -790,11 +840,12 @@ async function runGenerate() {
         },
         runGenerateVendor,
     ], 4);
+    await runGenerateAPIDiff();
 }
 
 export const generate = task({
     name: "generate",
-    description: "Runs all code generation, including AST, LSP, APIs, extension localization, and vendored dependencies.",
+    description: "Runs all code generation, including AST, LSP, APIs, the API compatibility report, extension localization, and vendored dependencies.",
     run: runGenerate,
 });
 
@@ -857,6 +908,7 @@ export const buildWatch = task({
                 "tools/gen-proto",
                 "tools/gen-preferences",
                 "tools/userPreferences.schema.json",
+                "packages/typescript/schemas/contentmapper.schema.json",
                 "packages/typescript/src/api/async",
                 "packages/typescript/test/async",
                 "packages/vscode-typescript/src",
@@ -1164,10 +1216,17 @@ export const testTools = task({
 export const testCodegen = task({
     name: "test:codegen",
     description: "Runs codegen tests without regenerating sources.",
-    run: async () => {
-        await run("node", ["--test", "--test-concurrency=1", "./tools/scripts/gen/*.test.mts", "./tools/scripts/tsc/*.test.ts"]);
-    },
+    run: runTestCodegen,
 });
+
+async function runTestCodegen() {
+    await run("node", ["--test", "--test-concurrency=1", "./tools/scripts/gen/*.test.mts", "./tools/scripts/tsc/*.test.ts"]);
+}
+
+async function runTestScripts() {
+    await run("tsc", ["-p", "./packages/typescript/scripts"]);
+    await run("node", ["--conditions", "@typescript/source", "--test", "./packages/typescript/scripts/*.test.ts"]);
+}
 
 export const buildAPI = task({
     name: "build:api",
@@ -1176,6 +1235,13 @@ export const buildAPI = task({
     run: async () => {
         await run("npm", ["run", "-w", "@typescript/typescript", "build"]);
     },
+});
+
+export const testScripts = task({
+    name: "test:scripts",
+    description: "Type-checks and tests the @typescript/typescript scripts.",
+    dependencies: [local, buildAPI],
+    run: runTestScripts,
 });
 
 async function runCheckAPIDeclarations() {
@@ -1322,6 +1388,7 @@ export const testAll = task({
         await runTestExtension();
         await runTestBenchmarks();
         await runTestTools();
+        await runTestScripts();
         await runTestAPI();
         await runTestAPIWasm();
         await runTestAPIBenchmarks();
@@ -1412,13 +1479,24 @@ const customLinterTool = createCachedTool({
     },
 });
 
+// ESLint runs the local compiler, which can't execute when GOOS/GOARCH target another platform.
+const lintTypeScriptOnHost = (!process.env.GOOS || process.env.GOOS === nodeToGOOS(process.platform))
+    && (!process.env.GOARCH || process.env.GOARCH === nodeToGOARCH(process.arch, process.platform));
+
 export const lint = task({
     name: "lint",
-    description: "Runs golangci-lint.",
+    description: "Runs Go and TypeScript linters.",
+    dependencies: lintTypeScriptOnHost ? [local, buildAPI] : [],
     run: runLint,
 });
 
 async function runLint() {
+    if (lintTypeScriptOnHost) {
+        await runLintTypeScript();
+    }
+    else {
+        console.log("Skipping TypeScript lint for non-host GOOS/GOARCH");
+    }
     const lintArgs = ["run"];
     if (defaultGoBuildTags.length) {
         lintArgs.push("--build-tags", defaultGoBuildTags.join(","));
@@ -1431,6 +1509,22 @@ async function runLint() {
     console.log("Linting tools");
     await customLinterTool.run([...lintArgs, "--config", "../.golangci.yml"], { cwd: "./tools" });
 }
+
+async function runLintTypeScript() {
+    await run("node", ["--conditions", "@typescript/source", "./packages/typescript/scripts/checkPublicApi.ts"]);
+    const args = ["packages/typescript/{src,test,scripts}/**/*.ts"];
+    if (options.fix) {
+        args.push("--fix");
+    }
+    await run("eslint", args);
+}
+
+export const lintTypeScript = task({
+    name: "lint:typescript",
+    description: "Lints TypeScript package sources with the local compiler.",
+    dependencies: [local, buildAPI],
+    run: runLintTypeScript,
+});
 
 export const installTools = task({
     name: "install-tools",
@@ -1494,7 +1588,7 @@ async function fixLineEndings() {
 export const validate = task({
     name: "validate",
     description: "Generates, builds, tests, lints, and formats the repo. Pass --api to include API tests, or --all to include API and ancillary repository tests. Benchmarks are separate: test:benchmarks and test:benchmarks:api.",
-    dependencies: [build],
+    dependencies: [build, buildAPI],
     run: async () => {
         /** @type {{ name: string; error: unknown }[]} */
         const failures = [];
@@ -1520,9 +1614,8 @@ export const validate = task({
         if (options.all) {
             await runValidation("check:herebyfile", runCheckHerebyfile);
             await runValidation("test:tools", runTestTools);
-            await runValidation("test:options", async () => {
-                await run("node", ["--test", "./tools/scripts/tsc/options.test.ts"]);
-            });
+            await runValidation("test:codegen", runTestCodegen);
+            await runValidation("test:scripts", runTestScripts);
             await runValidation("test:smoke", runSmokeTest); // in CI this is run with `--race`
         }
         await runValidation("lint", runLint);
@@ -1639,6 +1732,7 @@ export const checkVsceVersion = task({
 });
 
 const scriptTsconfigs = [
+    "./packages/typescript/scripts/tsconfig.json",
     "./tools/scripts/gen/tsconfig.json",
     "./tools/scripts/tsc/tsconfig.json",
     "./tools/scripts/lsp/tsconfig.json",
@@ -1651,7 +1745,7 @@ export const checkScripts = task({
     run: async () => {
         for (const tsconfig of scriptTsconfigs) {
             console.log(`Type-checking ${tsconfig}`);
-            await run("tsc", ["-p", tsconfig]);
+            await run("tsc", ["-b", tsconfig]);
         }
     },
 });
@@ -2103,15 +2197,13 @@ async function sign(filelist, unchangedOutputOkay = false) {
     const tmp = await getSignTempDir();
     const propsPath = path.resolve(tmp, `signing-items-${signCount++}.props`);
     const signingItems = signingFilelist.SignFileRecordList.flatMap(record => record.SignFileList.map(file => ({ path: file.SrcPath, cert: record.Certs, macAppName: record.MacAppName })));
-    const items = signingItems.map(({ path: filePath, cert, macAppName }) =>
-        `    <FilesToSign Include="${assertMsbuildXmlValue(filePath)}">
+    const items = signingItems.map(({ path: filePath, cert, macAppName }) => `    <FilesToSign Include="${assertMsbuildXmlValue(filePath)}">
       <Authenticode>${assertMsbuildXmlValue(cert)}</Authenticode>
       <StrongName>None</StrongName>${
-            macAppName ? `
+          macAppName ? `
       <MacAppName>${assertMsbuildXmlValue(macAppName)}</MacAppName>` : ""
-        }
-    </FilesToSign>`
-    ).join("\n");
+      }
+    </FilesToSign>`).join("\n");
     await fs.promises.writeFile(
         propsPath,
         `<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
@@ -2894,7 +2986,7 @@ async function testTypeScriptPackage(platforms) {
             packed[0].files.some(file => file.path === "dist/wasm/index.js"),
             "Main package is missing the WASM host entrypoint",
         );
-        for (const name of ["tsconfig", "jsconfig"]) {
+        for (const name of ["tsconfig", "jsconfig", "contentmapper"]) {
             const schemaPath = `schemas/${name}.schema.json`;
             assert(packed[0].files.some(file => file.path === schemaPath), `Package is missing ${schemaPath}`);
             assert.deepEqual(
@@ -2920,7 +3012,12 @@ async function testTypeScriptPackage(platforms) {
         assert(wasmFiles.has("dist/index.js"), "WASI artifact package is missing its URL helper");
         assert(wasmFiles.has("lib/libFiles.json"), "WASI artifact package is missing its library file list");
 
-        const binPath = path.join(mainPackageDir, "bin", "tsc");
+        const packageJson = JSON.parse(await fs.promises.readFile(path.join(mainPackageDir, "package.json"), "utf8"));
+        const binEntry = typeof packageJson.bin === "string" ? packageJson.bin : packageJson.bin?.tsc;
+        assert(typeof binEntry === "string", "TypeScript package is missing its tsc bin entry");
+        const binPath = path.resolve(mainPackageDir, binEntry);
+        // Node 16/18 cannot load extensionless ESM entrypoints.
+        assert.equal(path.extname(binPath), ".js");
         const { stdout: versionOutput } = await runOutput(process.execPath, [binPath, "--version"]);
         assert.equal(versionOutput.trim(), `Version ${getVersion()}`);
 
