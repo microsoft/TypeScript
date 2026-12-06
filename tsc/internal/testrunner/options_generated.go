@@ -87,6 +87,7 @@ var compilerVaryBy = collections.NewSetFromItems(
 	"strict",
 	"strictbindcallapply",
 	"strictbuiltiniteratorreturn",
+	"strictcontrolflowrefinement",
 	"strictfunctiontypes",
 	"strictnullchecks",
 	"strictpropertyinitialization",

@@ -24,6 +24,11 @@ declare namespace infer {
 >Option : Option
 }
 
+declare namespace not {
+    export type Option = "not";
+>Option : "not"
+}
+
 type KeyofOption = keyof.Option;
 >KeyofOption : keyof.Option
 >keyof : any
@@ -43,6 +48,14 @@ type OptionKeys = keyof keyof.Option;
 type OptionElement = infer.Option extends [infer T] ? T : never;
 >OptionElement : number
 >infer : any
+
+type NotOption = not.Option;
+>NotOption : "not"
+>not : any
+
+type NotNotOption = not not.Option;
+>NotNotOption : not "not"
+>not : any
 
 type TupleKeys = keyof [number];
 >TupleKeys : keyof [number]

@@ -356,13 +356,27 @@ func TestCompilerOptionInvalidationStrictDefaults(t *testing.T) {
 	a = &core.CompilerOptions{
 		Strict: core.TSFalse, NoImplicitAny: core.TSFalse, NoImplicitThis: core.TSFalse,
 		StrictBindCallApply: core.TSFalse, StrictBuiltinIteratorReturn: core.TSFalse,
-		StrictFunctionTypes: core.TSFalse, StrictNullChecks: core.TSTrue,
+		StrictControlFlowRefinement: core.TSFalse,
+		StrictFunctionTypes:         core.TSFalse, StrictNullChecks: core.TSTrue,
 		StrictPropertyInitialization: core.TSFalse, UseUnknownInCatchVariables: core.TSFalse,
 	}
 	b = a.Clone()
 	b.Strict = core.TSTrue
 	if CompilerOptionsAffectEmit(a, b) || CompilerOptionsAffectSemanticDiagnostics(a, b) {
 		t.Fatal("Changing strict must respect explicit overrides of its suboptions")
+	}
+}
+
+func TestStrictControlFlowRefinementInvalidation(t *testing.T) {
+	t.Parallel()
+	enabled := &core.CompilerOptions{StrictControlFlowRefinement: core.TSTrue}
+	disabled := &core.CompilerOptions{StrictControlFlowRefinement: core.TSFalse}
+	if !CompilerOptionsAffectEmit(enabled, disabled) || !CompilerOptionsAffectSemanticDiagnostics(enabled, disabled) {
+		t.Fatal("Changing strictControlFlowRefinement must invalidate emit and semantic diagnostics")
+	}
+	implicit := &core.CompilerOptions{Strict: core.TSTrue}
+	if CompilerOptionsAffectEmit(enabled, implicit) || CompilerOptionsAffectSemanticDiagnostics(enabled, implicit) {
+		t.Fatal("An explicit flag and its implied strict value must be equivalent")
 	}
 }
 

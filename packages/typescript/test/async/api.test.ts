@@ -1161,6 +1161,25 @@ describe("API", { concurrency }, () => {
         await assert.rejects(program.getSourceFileNames(), /snapshot .* not found/); // @sync: assert.throws(() => program.getSourceFileNames(), /snapshot .* not found/);
     });
 
+    test("createProgram applies strictControlFlowRefinement", async () => {
+        await using api = spawnAPI({
+            "/src/index.ts": `function check(value: unknown) {
+                if (typeof value !== "string") {
+                    const copy = value;
+                    const result: not string = copy;
+                }
+            }`,
+        });
+
+        for (const strictControlFlowRefinement of [false, true]) {
+            const options = { noLib: true, strict: true, strictControlFlowRefinement };
+            const program = await api.createProgram(["/src/index.ts"], options);
+            assert.deepEqual(program.getCompilerOptions(), options);
+            assert.equal((await program.getSemanticDiagnostics("/src/index.ts")).length, strictControlFlowRefinement ? 0 : 1);
+            await program.dispose();
+        }
+    });
+
     test("createSnapshot creates independent synthetic programs", async () => {
         await using api = spawnAPI({
             "/src/a.ts": `export const a = 1;`,
@@ -4512,6 +4531,11 @@ export class Cache {
         await assertOneRequest(async () => {
             const nonNullable = await project.checker.getNonNullableType(type);
             assert.strictEqual(await type.getNonNullableType(), nonNullable);
+        });
+        await assertOneRequest(async () => {
+            const negatedType = await type.getNegatedType();
+            assert.ok(negatedType.flags & TypeFlags.Negated);
+            assert.strictEqual(await project.checker.getNegatedType(type), negatedType);
         });
         await assertOneRequest(async () => {
             const apparentType = await type.getApparentType();

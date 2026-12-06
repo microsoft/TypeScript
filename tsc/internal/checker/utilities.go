@@ -629,6 +629,11 @@ func getSortOrderFlags(t *Type) int {
 	if t.flags&(TypeFlagsEnumLiteral|TypeFlagsEnum) != 0 && t.flags&TypeFlagsUnion == 0 {
 		return int(TypeFlagsEnum)
 	}
+	// Negated types sort just before indexed access types; their flag value is placed higher only to keep
+	// the remaining TypeFlags values aligned with TypeScript 6.0.
+	if t.flags&TypeFlagsNegated != 0 {
+		return int(TypeFlagsIndexedAccess) - 1
+	}
 	return int(t.flags)
 }
 

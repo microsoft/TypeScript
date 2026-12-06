@@ -304,6 +304,11 @@ Built-in iterators are instantiated with a 'TReturn' type of 'undefined' instead
 type: boolean
 default: `true`, unless `strict` is `false`
 
+[94m--strictControlFlowRefinement[39m
+Preserve control-flow refinements when inferring types.
+type: boolean
+default: `true`, unless `strict` is `false`
+
 [94m--strictFunctionTypes[39m
 When assigning functions, check to ensure parameters and the return values are subtype-compatible.
 type: boolean

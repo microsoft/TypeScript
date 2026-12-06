@@ -1,0 +1,250 @@
+//// [tests/cases/compiler/strictControlFlowRefinement.ts] ////
+
+=== strictControlFlowRefinement.ts ===
+declare function identity<T>(value: T): T;
+>identity : Symbol(identity, Decl(strictControlFlowRefinement.ts, 0, 0))
+>T : Symbol(T, Decl(strictControlFlowRefinement.ts, 0, 26))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 0, 29))
+>T : Symbol(T, Decl(strictControlFlowRefinement.ts, 0, 26))
+>T : Symbol(T, Decl(strictControlFlowRefinement.ts, 0, 26))
+
+declare function contextualIdentity<T>(callback: () => T): T;
+>contextualIdentity : Symbol(contextualIdentity, Decl(strictControlFlowRefinement.ts, 0, 42))
+>T : Symbol(T, Decl(strictControlFlowRefinement.ts, 1, 36))
+>callback : Symbol(callback, Decl(strictControlFlowRefinement.ts, 1, 39))
+>T : Symbol(T, Decl(strictControlFlowRefinement.ts, 1, 36))
+>T : Symbol(T, Decl(strictControlFlowRefinement.ts, 1, 36))
+
+export function nonString(value: unknown) {
+>nonString : Symbol(nonString, Decl(strictControlFlowRefinement.ts, 1, 61))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 3, 26))
+
+    if (typeof value === "string") throw new Error();
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 3, 26))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+    const constant = value;
+>constant : Symbol(constant, Decl(strictControlFlowRefinement.ts, 5, 9))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 3, 26))
+
+    let variable = value;
+>variable : Symbol(variable, Decl(strictControlFlowRefinement.ts, 6, 7))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 3, 26))
+
+    const retained: not string = constant;
+>retained : Symbol(retained, Decl(strictControlFlowRefinement.ts, 7, 9))
+>constant : Symbol(constant, Decl(strictControlFlowRefinement.ts, 5, 9))
+
+    const inferred: not string = identity(value);
+>inferred : Symbol(inferred, Decl(strictControlFlowRefinement.ts, 8, 9))
+>identity : Symbol(identity, Decl(strictControlFlowRefinement.ts, 0, 0))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 3, 26))
+
+    const contextual: not string = contextualIdentity(() => value);
+>contextual : Symbol(contextual, Decl(strictControlFlowRefinement.ts, 9, 9))
+>contextualIdentity : Symbol(contextualIdentity, Decl(strictControlFlowRefinement.ts, 0, 42))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 3, 26))
+
+    return { constant, variable, retained, inferred, contextual, values: [value] };
+>constant : Symbol(constant, Decl(strictControlFlowRefinement.ts, 10, 12))
+>variable : Symbol(variable, Decl(strictControlFlowRefinement.ts, 10, 22))
+>retained : Symbol(retained, Decl(strictControlFlowRefinement.ts, 10, 32))
+>inferred : Symbol(inferred, Decl(strictControlFlowRefinement.ts, 10, 42))
+>contextual : Symbol(contextual, Decl(strictControlFlowRefinement.ts, 10, 52))
+>values : Symbol(values, Decl(strictControlFlowRefinement.ts, 10, 64))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 3, 26))
+}
+
+export function nonZero(value: number) {
+>nonZero : Symbol(nonZero, Decl(strictControlFlowRefinement.ts, 11, 1))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 13, 24))
+
+    if (value === 0) throw new Error();
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 13, 24))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+    const constant = value;
+>constant : Symbol(constant, Decl(strictControlFlowRefinement.ts, 15, 9))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 13, 24))
+
+    let variable = value;
+>variable : Symbol(variable, Decl(strictControlFlowRefinement.ts, 16, 7))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 13, 24))
+
+    variable = 0;
+>variable : Symbol(variable, Decl(strictControlFlowRefinement.ts, 16, 7))
+
+    const retained: number & not 0 = constant;
+>retained : Symbol(retained, Decl(strictControlFlowRefinement.ts, 18, 9))
+>constant : Symbol(constant, Decl(strictControlFlowRefinement.ts, 15, 9))
+
+    const inferred: number & not 0 = identity(value);
+>inferred : Symbol(inferred, Decl(strictControlFlowRefinement.ts, 19, 9))
+>identity : Symbol(identity, Decl(strictControlFlowRefinement.ts, 0, 0))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 13, 24))
+
+    const contextual: number & not 0 = contextualIdentity(() => value);
+>contextual : Symbol(contextual, Decl(strictControlFlowRefinement.ts, 20, 9))
+>contextualIdentity : Symbol(contextualIdentity, Decl(strictControlFlowRefinement.ts, 0, 42))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 13, 24))
+
+    return { constant, variable, retained, inferred, contextual, values: [value] };
+>constant : Symbol(constant, Decl(strictControlFlowRefinement.ts, 21, 12))
+>variable : Symbol(variable, Decl(strictControlFlowRefinement.ts, 21, 22))
+>retained : Symbol(retained, Decl(strictControlFlowRefinement.ts, 21, 32))
+>inferred : Symbol(inferred, Decl(strictControlFlowRefinement.ts, 21, 42))
+>contextual : Symbol(contextual, Decl(strictControlFlowRefinement.ts, 21, 52))
+>values : Symbol(values, Decl(strictControlFlowRefinement.ts, 21, 64))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 13, 24))
+}
+
+export function mutableString(value: string) {
+>mutableString : Symbol(mutableString, Decl(strictControlFlowRefinement.ts, 22, 1))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 24, 30))
+
+    if (value === "") throw new Error();
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 24, 30))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+    let copy = value;
+>copy : Symbol(copy, Decl(strictControlFlowRefinement.ts, 26, 7))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 24, 30))
+
+    copy = "";
+>copy : Symbol(copy, Decl(strictControlFlowRefinement.ts, 26, 7))
+
+    return copy;
+>copy : Symbol(copy, Decl(strictControlFlowRefinement.ts, 26, 7))
+}
+
+export function mutableBigInt(value: bigint) {
+>mutableBigInt : Symbol(mutableBigInt, Decl(strictControlFlowRefinement.ts, 29, 1))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 31, 30))
+
+    if (value === 0n) throw new Error();
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 31, 30))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+    let copy = value;
+>copy : Symbol(copy, Decl(strictControlFlowRefinement.ts, 33, 7))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 31, 30))
+
+    copy = 0n;
+>copy : Symbol(copy, Decl(strictControlFlowRefinement.ts, 33, 7))
+
+    return copy;
+>copy : Symbol(copy, Decl(strictControlFlowRefinement.ts, 33, 7))
+}
+
+export function inferredProperty(value: unknown) {
+>inferredProperty : Symbol(inferredProperty, Decl(strictControlFlowRefinement.ts, 36, 1))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 38, 33))
+
+    if (typeof value === "string") throw new Error();
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 38, 33))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+    const narrowed = value;
+>narrowed : Symbol(narrowed, Decl(strictControlFlowRefinement.ts, 40, 9))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 38, 33))
+
+    return new class {
+        property = narrowed;
+>property : Symbol((Anonymous class).property, Decl(strictControlFlowRefinement.ts, 41, 22))
+>narrowed : Symbol(narrowed, Decl(strictControlFlowRefinement.ts, 40, 9))
+
+        constructor(public parameter = narrowed) {}
+>parameter : Symbol((Anonymous class).parameter, Decl(strictControlFlowRefinement.ts, 43, 20))
+>narrowed : Symbol(narrowed, Decl(strictControlFlowRefinement.ts, 40, 9))
+
+    }();
+}
+
+export function explicitlyMerged(value: unknown, explicit: not string, condition: boolean) {
+>explicitlyMerged : Symbol(explicitlyMerged, Decl(strictControlFlowRefinement.ts, 45, 1))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 47, 33))
+>explicit : Symbol(explicit, Decl(strictControlFlowRefinement.ts, 47, 48))
+>condition : Symbol(condition, Decl(strictControlFlowRefinement.ts, 47, 70))
+
+    if (typeof value === "string") throw new Error();
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 47, 33))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+    return condition ? value : explicit;
+>condition : Symbol(condition, Decl(strictControlFlowRefinement.ts, 47, 70))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 47, 33))
+>explicit : Symbol(explicit, Decl(strictControlFlowRefinement.ts, 47, 48))
+}
+
+export const notString = (value: unknown) => typeof value !== "string";
+>notString : Symbol(notString, Decl(strictControlFlowRefinement.ts, 52, 12))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 52, 26))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 52, 26))
+
+export const notZero = (value: number) => value !== 0;
+>notZero : Symbol(notZero, Decl(strictControlFlowRefinement.ts, 53, 12))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 53, 24))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 53, 24))
+
+export const notEmpty = (value: string) => value !== "";
+>notEmpty : Symbol(notEmpty, Decl(strictControlFlowRefinement.ts, 54, 12))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 54, 25))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 54, 25))
+
+export const explicitlyNotEmpty = (value: string): value is string & not "" => value !== "";
+>explicitlyNotEmpty : Symbol(explicitlyNotEmpty, Decl(strictControlFlowRefinement.ts, 55, 12))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 55, 35))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 55, 35))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 55, 35))
+
+export async function asyncNonString(value: unknown) {
+>asyncNonString : Symbol(asyncNonString, Decl(strictControlFlowRefinement.ts, 55, 92))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 57, 37))
+
+    if (typeof value === "string") throw new Error();
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 57, 37))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+    return value;
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 57, 37))
+}
+
+export function* generatorNonString(value: unknown) {
+>generatorNonString : Symbol(generatorNonString, Decl(strictControlFlowRefinement.ts, 60, 1))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 62, 36))
+
+    if (typeof value === "string") throw new Error();
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 62, 36))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+    yield value;
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 62, 36))
+
+    return value;
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 62, 36))
+}
+
+export function filtered(values: string[]) {
+>filtered : Symbol(filtered, Decl(strictControlFlowRefinement.ts, 66, 1))
+>values : Symbol(values, Decl(strictControlFlowRefinement.ts, 68, 25))
+
+    return values.filter(explicitlyNotEmpty);
+>values.filter : Symbol(Array.filter, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --))
+>values : Symbol(values, Decl(strictControlFlowRefinement.ts, 68, 25))
+>filter : Symbol(Array.filter, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --))
+>explicitlyNotEmpty : Symbol(explicitlyNotEmpty, Decl(strictControlFlowRefinement.ts, 55, 12))
+}
+
+export function filteredLiterals(values: ("init" | "help" | "other")[]) {
+>filteredLiterals : Symbol(filteredLiterals, Decl(strictControlFlowRefinement.ts, 70, 1))
+>values : Symbol(values, Decl(strictControlFlowRefinement.ts, 72, 33))
+
+    return values.filter(value => value !== "init" && value !== "help");
+>values.filter : Symbol(Array.filter, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --))
+>values : Symbol(values, Decl(strictControlFlowRefinement.ts, 72, 33))
+>filter : Symbol(Array.filter, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 73, 25))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 73, 25))
+>value : Symbol(value, Decl(strictControlFlowRefinement.ts, 73, 25))
+}
+
