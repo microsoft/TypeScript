@@ -6133,6 +6133,12 @@ func (p *Parser) finishNodeWithEnd(node *ast.Node, pos int, end int) *ast.Node {
 }
 
 func (p *Parser) overrideParentInImmediateChildren(node *ast.Node) {
+	// Kinds below KindFirstNode (tokens, literals, identifiers, keywords) have no
+	// children; the generated ForEachChild dispatch has no cases for them. Skip
+	// the dispatch for these, which are the majority of nodes in most files.
+	if node.Kind < ast.KindFirstNode {
+		return
+	}
 	p.currentParent = node
 	node.ForEachChild(p.setParentFromContext)
 	p.currentParent = nil
