@@ -21,6 +21,11 @@ class Derived extends Base {
         return write().then(read);
     }
 
+    async withDefault(read = async () => super["value"]) {
+        super.value = 2;
+        return read();
+    }
+
     async readOnly() {
         const read = async () => super["value"];
         return read();
@@ -68,6 +73,19 @@ class Derived extends Base {
         const read = () => __awaiter(this, void 0, void 0, function* () { return _superIndex("value").value; });
         const write = () => __awaiter(this, void 0, void 0, function* () { _superIndex("value").value = 2; });
         return write().then(read);
+    }
+    withDefault() {
+        const _superIndex = (function (geti, seti) {
+            const cache = Object.create(null);
+            return name => cache[name] || (cache[name] = { get value() { return geti(name); }, set value(v) { seti(name, v); } });
+        })(name => super[name], (name, value) => super[name] = value);
+        const _super = Object.create(null, {
+            value: { get: () => super.value, set: v => super.value = v }
+        });
+        return __awaiter(this, arguments, void 0, function* (read = () => __awaiter(this, void 0, void 0, function* () { return _superIndex("value").value; })) {
+            _super.value = 2;
+            return read();
+        });
     }
     readOnly() {
         const _superIndex = name => super[name];

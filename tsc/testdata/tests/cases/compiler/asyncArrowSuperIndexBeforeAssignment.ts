@@ -21,6 +21,11 @@ class Derived extends Base {
         return write().then(read);
     }
 
+    async withDefault(read = async () => super["value"]) {
+        super.value = 2;
+        return read();
+    }
+
     async readOnly() {
         const read = async () => super["value"];
         return read();
