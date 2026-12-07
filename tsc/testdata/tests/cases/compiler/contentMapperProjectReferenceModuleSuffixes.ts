@@ -2,7 +2,8 @@
 // @noTypesAndSymbols: true
 // @runExternalCode: true
 // A referenced project's longer .part.toml extension doesn't change how the root's .toml mapper
-// splits './blob.part.toml' for moduleSuffixes, so it still resolves to blob.part.native.toml.
+// splits './blob.part.toml' for moduleSuffixes, so it still resolves to blob.part.native.toml
+// rather than the root-claimed blob.part.toml.
 // The referenced project's own .part.toml source still resolves and redirects to its unbuilt output.
 
 // @Filename: /tsconfig.json
@@ -25,6 +26,9 @@ const check: "native" = platform;
 
 // @Filename: /blob.part.native.toml
 export const platform = "native";
+
+// @Filename: /blob.part.toml
+export const platform = "default";
 
 // @Filename: /lib/tsconfig.json
 {

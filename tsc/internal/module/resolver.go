@@ -1692,8 +1692,7 @@ func (r *resolutionState) loadModuleFromFileNoImplicitExtensions(extensions exte
 		if !slices.Contains(r.resolver.contentMappers.Extensions, extension) && slices.Contains(r.resolver.allContentMapperExtensions, extension) {
 			// Only a referenced project registers this extension, so only its exact mapped sources resolve.
 			// Other files resolve as if the extension were not registered.
-			if resolved := r.tryExtension(extension, extensionless, false); !resolved.shouldContinueSearching() {
-				resolved.resolvedUsingExtraExtensions = true
+			if resolved := r.tryMappedProjectReferenceSource(extensionless, extension); !resolved.shouldContinueSearching() {
 				return resolved
 			}
 		}
@@ -1894,23 +1893,58 @@ func (r *resolutionState) tryFileLookup(fileName tspath.RootedFilePath) bool {
 	return false
 }
 
+// tryMappedProjectReferenceSource is like tryExtension, but only accepts referenced projects' mapped
+// sources, so files claimed by the root project are left to the root project's extension split.
+func (r *resolutionState) tryMappedProjectReferenceSource(extensionless tspath.FileNameStem, extension string) *resolved {
+	suffixes := r.compilerOptions.ModuleSuffixes
+	if len(suffixes) == 0 {
+		suffixes = []string{""}
+	}
+	for _, suffix := range suffixes {
+		path := extensionless.AppendSuffix(suffix + extension)
+		if !r.resolver.fs.FileExists(path) {
+			if r.tracer != nil {
+				r.tracer.write(diagnostics.File_0_does_not_exist, path)
+			}
+			continue
+		}
+		if !r.isMappedProjectReferenceSource(r.loadedPath(path)) {
+			continue
+		}
+		if r.tracer != nil {
+			r.tracer.write(diagnostics.File_0_exists_use_it_as_a_name_resolution_result, path)
+		}
+		return &resolved{path: path, extension: extension, resolvedUsingExtraExtensions: true}
+	}
+	return continueSearching()
+}
+
 // unclaimedContentMapperFile returns the path the existing file would be loaded under if it has a
 // content mapper extension but neither the root project's mappers nor a referenced project's
-// mappers claim it. Includes and referenced sources match the loaded path, which is the realpath
-// when resolution resolves symlinks.
+// mappers claim it.
 func (r *resolutionState) unclaimedContentMapperFile(fileName tspath.RootedFilePath) tspath.RootedFilePath {
 	matcher := r.resolver.contentMappers.FileMatcher
 	if matcher == nil || fileName.LongestExtension(r.resolver.allContentMapperExtensions, tspath.CaseSensitive) == "" {
 		return ""
 	}
-	if r.shouldResolveSymlink(fileName) {
-		fileName = r.realPath(fileName)
-	}
-	if matcher.GetMapperForFileName(fileName) != nil ||
-		r.resolver.contentMappers.ProjectReferenceSources.Has(r.resolver.fs.CaseSensitivity().PathKey(fileName.AsPath())) {
+	fileName = r.loadedPath(fileName)
+	if matcher.GetMapperForFileName(fileName) != nil || r.isMappedProjectReferenceSource(fileName) {
 		return ""
 	}
 	return fileName
+}
+
+// loadedPath returns the path a file is loaded under, which is the realpath when resolution
+// resolves symlinks. Includes and referenced sources match this path.
+func (r *resolutionState) loadedPath(fileName tspath.RootedFilePath) tspath.RootedFilePath {
+	if r.shouldResolveSymlink(fileName) {
+		return r.realPath(fileName)
+	}
+	return fileName
+}
+
+func (r *resolutionState) isMappedProjectReferenceSource(loadedPath tspath.RootedFilePath) bool {
+	return r.resolver.contentMappers.ProjectReferenceSources.Has(r.resolver.fs.CaseSensitivity().PathKey(loadedPath.AsPath()))
 }
 
 func (r *resolutionState) loadNodeModuleFromDirectory(extensions extensions, candidate resolutionCandidate, considerPackageJson bool) *resolved {

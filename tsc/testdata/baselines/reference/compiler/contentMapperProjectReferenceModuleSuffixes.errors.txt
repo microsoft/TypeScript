@@ -21,6 +21,9 @@
 !!! error TS6305: Output file '/lib/dist/data.d.part.toml.ts' has not been built from source file '/lib/data.part.toml'.
     const check: "native" = platform;
     
+==== /blob.part.toml (0 errors) ====
+    export const platform = "default";
+    
 ==== /lib/tsconfig.json (0 errors) ====
     {
         "compilerOptions": {
