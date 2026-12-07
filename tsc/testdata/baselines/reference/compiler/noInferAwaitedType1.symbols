@@ -1,0 +1,88 @@
+//// [tests/cases/compiler/noInferAwaitedType1.ts] ////
+
+=== noInferAwaitedType1.ts ===
+// https://github.com/microsoft/TypeScript/issues/65742
+
+declare function getOr<T>(value: T, fallback: () => NoInfer<T>): T;
+>getOr : Symbol(getOr, Decl(noInferAwaitedType1.ts, 0, 0))
+>T : Symbol(T, Decl(noInferAwaitedType1.ts, 2, 23))
+>value : Symbol(value, Decl(noInferAwaitedType1.ts, 2, 26))
+>T : Symbol(T, Decl(noInferAwaitedType1.ts, 2, 23))
+>fallback : Symbol(fallback, Decl(noInferAwaitedType1.ts, 2, 35))
+>NoInfer : Symbol(NoInfer, Decl(lib.es5.d.ts, --, --))
+>T : Symbol(T, Decl(noInferAwaitedType1.ts, 2, 23))
+>T : Symbol(T, Decl(noInferAwaitedType1.ts, 2, 23))
+
+declare const value: number | PromiseLike<number>;
+>value : Symbol(value, Decl(noInferAwaitedType1.ts, 3, 13))
+>PromiseLike : Symbol(PromiseLike, Decl(lib.es5.d.ts, --, --))
+
+export const r1 = getOr(value, async () => Promise.reject(new Error("x")));
+>r1 : Symbol(r1, Decl(noInferAwaitedType1.ts, 5, 12))
+>getOr : Symbol(getOr, Decl(noInferAwaitedType1.ts, 0, 0))
+>value : Symbol(value, Decl(noInferAwaitedType1.ts, 3, 13))
+>Promise.reject : Symbol(PromiseConstructor.reject, Decl(lib.es2015.promise.d.ts, --, --))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+>reject : Symbol(PromiseConstructor.reject, Decl(lib.es2015.promise.d.ts, --, --))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+export const r2 = getOr(value, async () => 1);
+>r2 : Symbol(r2, Decl(noInferAwaitedType1.ts, 6, 12))
+>getOr : Symbol(getOr, Decl(noInferAwaitedType1.ts, 0, 0))
+>value : Symbol(value, Decl(noInferAwaitedType1.ts, 3, 13))
+
+declare function make<T>(): NoInfer<T>;
+>make : Symbol(make, Decl(noInferAwaitedType1.ts, 6, 46))
+>T : Symbol(T, Decl(noInferAwaitedType1.ts, 8, 22))
+>NoInfer : Symbol(NoInfer, Decl(lib.es5.d.ts, --, --))
+>T : Symbol(T, Decl(noInferAwaitedType1.ts, 8, 22))
+
+function syncWrap<T>() {
+>syncWrap : Symbol(syncWrap, Decl(noInferAwaitedType1.ts, 8, 39))
+>T : Symbol(T, Decl(noInferAwaitedType1.ts, 10, 18))
+
+  return make<T>();
+>make : Symbol(make, Decl(noInferAwaitedType1.ts, 6, 46))
+>T : Symbol(T, Decl(noInferAwaitedType1.ts, 10, 18))
+}
+
+async function asyncWrap<T>() {
+>asyncWrap : Symbol(asyncWrap, Decl(noInferAwaitedType1.ts, 12, 1))
+>T : Symbol(T, Decl(noInferAwaitedType1.ts, 14, 25))
+
+  return make<T>();
+>make : Symbol(make, Decl(noInferAwaitedType1.ts, 6, 46))
+>T : Symbol(T, Decl(noInferAwaitedType1.ts, 14, 25))
+}
+
+const r3: string = syncWrap(); // error
+>r3 : Symbol(r3, Decl(noInferAwaitedType1.ts, 18, 5))
+>syncWrap : Symbol(syncWrap, Decl(noInferAwaitedType1.ts, 8, 39))
+
+const r4: Promise<string> = asyncWrap(); // error
+>r4 : Symbol(r4, Decl(noInferAwaitedType1.ts, 19, 5))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+>asyncWrap : Symbol(asyncWrap, Decl(noInferAwaitedType1.ts, 12, 1))
+
+interface BadPromise {
+>BadPromise : Symbol(BadPromise, Decl(noInferAwaitedType1.ts, 19, 40))
+
+  then(cb: (value: BadPromise) => void): void;
+>then : Symbol(BadPromise.then, Decl(noInferAwaitedType1.ts, 21, 22))
+>cb : Symbol(cb, Decl(noInferAwaitedType1.ts, 22, 7))
+>value : Symbol(value, Decl(noInferAwaitedType1.ts, 22, 12))
+>BadPromise : Symbol(BadPromise, Decl(noInferAwaitedType1.ts, 19, 40))
+}
+
+async function awaitInvalidPromises() {
+>awaitInvalidPromises : Symbol(awaitInvalidPromises, Decl(noInferAwaitedType1.ts, 23, 1))
+
+  await make<{ then(): void }>(); // error
+>make : Symbol(make, Decl(noInferAwaitedType1.ts, 6, 46))
+>then : Symbol(then, Decl(noInferAwaitedType1.ts, 26, 14))
+
+  await make<BadPromise>(); // error
+>make : Symbol(make, Decl(noInferAwaitedType1.ts, 6, 46))
+>BadPromise : Symbol(BadPromise, Decl(noInferAwaitedType1.ts, 19, 40))
+}
+

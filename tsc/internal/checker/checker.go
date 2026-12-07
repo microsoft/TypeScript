@@ -32407,6 +32407,15 @@ func (c *Checker) getAwaitedTypeNoAliasEx(t *Type, errorNode *ast.Node, diagnost
 	if awaitedType := c.cachedTypes[key]; awaitedType != nil {
 		return awaitedType
 	}
+	// NoInfer<T> may wrap a union or a promise, so it has to be unwrapped to compute its awaited type.
+	// The result is wrapped again so that it keeps blocking inferences.
+	if c.isNoInferType(t) {
+		awaitedType := c.getAwaitedTypeNoAliasEx(t.AsSubstitutionType().baseType, errorNode, diagnosticMessage, args...)
+		if awaitedType == nil {
+			return nil
+		}
+		return c.getNoInferType(awaitedType)
+	}
 	// For a union, get a union of the awaited types of each constituent.
 	if t.flags&TypeFlagsUnion != 0 {
 		if slices.Contains(c.awaitedTypeStack, t) {

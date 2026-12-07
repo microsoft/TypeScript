@@ -1,0 +1,86 @@
+//// [tests/cases/compiler/noInferAwaitedType1.ts] ////
+
+=== noInferAwaitedType1.ts ===
+// https://github.com/microsoft/TypeScript/issues/65742
+
+declare function getOr<T>(value: T, fallback: () => NoInfer<T>): T;
+>getOr : <T>(value: T, fallback: () => NoInfer<T>) => T
+>value : T
+>fallback : () => NoInfer<T>
+
+declare const value: number | PromiseLike<number>;
+>value : number | PromiseLike<number>
+
+export const r1 = getOr(value, async () => Promise.reject(new Error("x")));
+>r1 : number | PromiseLike<number>
+>getOr(value, async () => Promise.reject(new Error("x"))) : number | PromiseLike<number>
+>getOr : <T>(value: T, fallback: () => NoInfer<T>) => T
+>value : number | PromiseLike<number>
+>async () => Promise.reject(new Error("x")) : () => Promise<number>
+>Promise.reject(new Error("x")) : Promise<number | NoInfer<number | PromiseLike<number>>>
+>Promise.reject : <T = never>(reason?: any) => Promise<T>
+>Promise : PromiseConstructor
+>reject : <T = never>(reason?: any) => Promise<T>
+>new Error("x") : Error
+>Error : ErrorConstructor
+>"x" : "x"
+
+export const r2 = getOr(value, async () => 1);
+>r2 : number | PromiseLike<number>
+>getOr(value, async () => 1) : number | PromiseLike<number>
+>getOr : <T>(value: T, fallback: () => NoInfer<T>) => T
+>value : number | PromiseLike<number>
+>async () => 1 : () => Promise<number>
+>1 : 1
+
+declare function make<T>(): NoInfer<T>;
+>make : <T>() => NoInfer<T>
+
+function syncWrap<T>() {
+>syncWrap : <T>() => NoInfer<T>
+
+  return make<T>();
+>make<T>() : NoInfer<T>
+>make : <T_1>() => NoInfer<T_1>
+}
+
+async function asyncWrap<T>() {
+>asyncWrap : <T>() => Promise<NoInfer<T>>
+
+  return make<T>();
+>make<T>() : NoInfer<T>
+>make : <T_1>() => NoInfer<T_1>
+}
+
+const r3: string = syncWrap(); // error
+>r3 : string
+>syncWrap() : unknown
+>syncWrap : <T>() => NoInfer<T>
+
+const r4: Promise<string> = asyncWrap(); // error
+>r4 : Promise<string>
+>asyncWrap() : Promise<unknown>
+>asyncWrap : <T>() => Promise<NoInfer<T>>
+
+interface BadPromise {
+  then(cb: (value: BadPromise) => void): void;
+>then : (cb: (value: BadPromise) => void) => void
+>cb : (value: BadPromise) => void
+>value : BadPromise
+}
+
+async function awaitInvalidPromises() {
+>awaitInvalidPromises : () => Promise<void>
+
+  await make<{ then(): void }>(); // error
+>await make<{ then(): void }>() : any
+>make<{ then(): void }>() : NoInfer<{ then(): void; }>
+>make : <T>() => NoInfer<T>
+>then : () => void
+
+  await make<BadPromise>(); // error
+>await make<BadPromise>() : any
+>make<BadPromise>() : NoInfer<BadPromise>
+>make : <T>() => NoInfer<T>
+}
+
