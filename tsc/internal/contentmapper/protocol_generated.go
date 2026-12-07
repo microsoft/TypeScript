@@ -41,7 +41,7 @@ type OpenProjectParams struct {
 	ProjectHandle string `json:"projectHandle"`
 	// Options contains the mapper entry's options from the project's contentMappers configuration.
 	Options json.Value `json:"options,omitempty"`
-	// CompilerOptions contains the project's effective compiler options, serialized by the host.
+	// CompilerOptions contains the resolved TypeScript compiler options exposed by the API.
 	CompilerOptions json.Value `json:"compilerOptions"`
 }
 

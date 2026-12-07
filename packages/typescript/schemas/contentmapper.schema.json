@@ -83,10 +83,11 @@
                     "description": "Opaque, process-local project handle assigned by the host."
                 },
                 "options": {
+                    "type": "object",
                     "description": "Mapper entry's options from the project's contentMappers configuration."
                 },
                 "compilerOptions": {
-                    "description": "Project's effective compiler options, serialized by the host."
+                    "$ref": "./compileroptions.schema.json#/definitions/CompilerOptions"
                 }
             },
             "required": ["configFileName", "projectHandle", "compilerOptions"]
