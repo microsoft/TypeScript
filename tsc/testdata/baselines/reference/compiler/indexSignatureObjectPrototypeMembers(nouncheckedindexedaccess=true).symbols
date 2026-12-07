@@ -1,0 +1,193 @@
+//// [tests/cases/compiler/indexSignatureObjectPrototypeMembers.ts] ////
+
+=== indexSignatureObjectPrototypeMembers.ts ===
+interface Dict {
+>Dict : Symbol(Dict, Decl(indexSignatureObjectPrototypeMembers.ts, 0, 0))
+
+    [key: string]: string;
+>key : Symbol(key, Decl(indexSignatureObjectPrototypeMembers.ts, 1, 5))
+}
+declare const dict: Dict;
+>dict : Symbol(dict, Decl(indexSignatureObjectPrototypeMembers.ts, 3, 13))
+>Dict : Symbol(Dict, Decl(indexSignatureObjectPrototypeMembers.ts, 0, 0))
+
+const constructorValue = dict["constructor"];
+>constructorValue : Symbol(constructorValue, Decl(indexSignatureObjectPrototypeMembers.ts, 5, 5))
+>dict : Symbol(dict, Decl(indexSignatureObjectPrototypeMembers.ts, 3, 13))
+>"constructor" : Symbol(Object.constructor, Decl(lib.es5.d.ts, --, --))
+
+const toStringValue = dict["toString"];
+>toStringValue : Symbol(toStringValue, Decl(indexSignatureObjectPrototypeMembers.ts, 6, 5))
+>dict : Symbol(dict, Decl(indexSignatureObjectPrototypeMembers.ts, 3, 13))
+>"toString" : Symbol(Object.toString, Decl(lib.es5.d.ts, --, --))
+
+const ordinaryValue = dict["ordinaryKey"];
+>ordinaryValue : Symbol(ordinaryValue, Decl(indexSignatureObjectPrototypeMembers.ts, 7, 5))
+>dict : Symbol(dict, Decl(indexSignatureObjectPrototypeMembers.ts, 3, 13))
+
+const dotToString = dict.toString;
+>dotToString : Symbol(dotToString, Decl(indexSignatureObjectPrototypeMembers.ts, 8, 5))
+>dict.toString : Symbol(Object.toString, Decl(lib.es5.d.ts, --, --))
+>dict : Symbol(dict, Decl(indexSignatureObjectPrototypeMembers.ts, 3, 13))
+>toString : Symbol(Object.toString, Decl(lib.es5.d.ts, --, --))
+
+type ConstructorValue = Dict["constructor"];
+>ConstructorValue : Symbol(ConstructorValue, Decl(indexSignatureObjectPrototypeMembers.ts, 8, 34))
+>Dict : Symbol(Dict, Decl(indexSignatureObjectPrototypeMembers.ts, 0, 0))
+
+declare const indexed: ConstructorValue;
+>indexed : Symbol(indexed, Decl(indexSignatureObjectPrototypeMembers.ts, 10, 13))
+>ConstructorValue : Symbol(ConstructorValue, Decl(indexSignatureObjectPrototypeMembers.ts, 8, 34))
+
+const indexedString: string = indexed;
+>indexedString : Symbol(indexedString, Decl(indexSignatureObjectPrototypeMembers.ts, 11, 5))
+>indexed : Symbol(indexed, Decl(indexSignatureObjectPrototypeMembers.ts, 10, 13))
+
+dict["constructor"] = "x";
+>dict : Symbol(dict, Decl(indexSignatureObjectPrototypeMembers.ts, 3, 13))
+>"constructor" : Symbol(Object.constructor, Decl(lib.es5.d.ts, --, --))
+
+dict["toString"] = "x";
+>dict : Symbol(dict, Decl(indexSignatureObjectPrototypeMembers.ts, 3, 13))
+>"toString" : Symbol(Object.toString, Decl(lib.es5.d.ts, --, --))
+
+dict["hasOwnProperty"] = "x";
+>dict : Symbol(dict, Decl(indexSignatureObjectPrototypeMembers.ts, 3, 13))
+>"hasOwnProperty" : Symbol(Object.hasOwnProperty, Decl(lib.es5.d.ts, --, --))
+
+dict["valueOf"] = "x";
+>dict : Symbol(dict, Decl(indexSignatureObjectPrototypeMembers.ts, 3, 13))
+>"valueOf" : Symbol(Object.valueOf, Decl(lib.es5.d.ts, --, --))
+
+dict["isPrototypeOf"] = "x";
+>dict : Symbol(dict, Decl(indexSignatureObjectPrototypeMembers.ts, 3, 13))
+>"isPrototypeOf" : Symbol(Object.isPrototypeOf, Decl(lib.es5.d.ts, --, --))
+
+dict["propertyIsEnumerable"] = "x";
+>dict : Symbol(dict, Decl(indexSignatureObjectPrototypeMembers.ts, 3, 13))
+>"propertyIsEnumerable" : Symbol(Object.propertyIsEnumerable, Decl(lib.es5.d.ts, --, --))
+
+dict["toLocaleString"] = "x";
+>dict : Symbol(dict, Decl(indexSignatureObjectPrototypeMembers.ts, 3, 13))
+>"toLocaleString" : Symbol(Object.toLocaleString, Decl(lib.es5.d.ts, --, --))
+
+dict["ordinaryKey"] = "x";
+>dict : Symbol(dict, Decl(indexSignatureObjectPrototypeMembers.ts, 3, 13))
+
+dict["ordinaryKey"] = 123;
+>dict : Symbol(dict, Decl(indexSignatureObjectPrototypeMembers.ts, 3, 13))
+
+interface ExplicitDict {
+>ExplicitDict : Symbol(ExplicitDict, Decl(indexSignatureObjectPrototypeMembers.ts, 21, 26))
+
+    [key: string]: string | number;
+>key : Symbol(key, Decl(indexSignatureObjectPrototypeMembers.ts, 24, 5))
+
+    constructor: number;
+>constructor : Symbol(ExplicitDict.constructor, Decl(indexSignatureObjectPrototypeMembers.ts, 24, 35))
+
+    toString: string;
+>toString : Symbol(ExplicitDict.toString, Decl(indexSignatureObjectPrototypeMembers.ts, 25, 24))
+}
+declare const explicit: ExplicitDict;
+>explicit : Symbol(explicit, Decl(indexSignatureObjectPrototypeMembers.ts, 28, 13))
+>ExplicitDict : Symbol(ExplicitDict, Decl(indexSignatureObjectPrototypeMembers.ts, 21, 26))
+
+explicit["constructor"] = 123;
+>explicit : Symbol(explicit, Decl(indexSignatureObjectPrototypeMembers.ts, 28, 13))
+>"constructor" : Symbol(ExplicitDict.constructor, Decl(indexSignatureObjectPrototypeMembers.ts, 24, 35))
+
+explicit["constructor"] = "invalid";
+>explicit : Symbol(explicit, Decl(indexSignatureObjectPrototypeMembers.ts, 28, 13))
+>"constructor" : Symbol(ExplicitDict.constructor, Decl(indexSignatureObjectPrototypeMembers.ts, 24, 35))
+
+explicit["toString"] = "valid";
+>explicit : Symbol(explicit, Decl(indexSignatureObjectPrototypeMembers.ts, 28, 13))
+>"toString" : Symbol(ExplicitDict.toString, Decl(indexSignatureObjectPrototypeMembers.ts, 25, 24))
+
+interface Base {
+>Base : Symbol(Base, Decl(indexSignatureObjectPrototypeMembers.ts, 31, 31))
+
+    constructor: number;
+>constructor : Symbol(Base.constructor, Decl(indexSignatureObjectPrototypeMembers.ts, 33, 16))
+}
+interface Derived extends Base {
+>Derived : Symbol(Derived, Decl(indexSignatureObjectPrototypeMembers.ts, 35, 1))
+>Base : Symbol(Base, Decl(indexSignatureObjectPrototypeMembers.ts, 31, 31))
+
+    [key: string]: string | number;
+>key : Symbol(key, Decl(indexSignatureObjectPrototypeMembers.ts, 37, 5))
+}
+declare const derived: Derived;
+>derived : Symbol(derived, Decl(indexSignatureObjectPrototypeMembers.ts, 39, 13))
+>Derived : Symbol(Derived, Decl(indexSignatureObjectPrototypeMembers.ts, 35, 1))
+
+derived["constructor"] = 123;
+>derived : Symbol(derived, Decl(indexSignatureObjectPrototypeMembers.ts, 39, 13))
+>"constructor" : Symbol(Base.constructor, Decl(indexSignatureObjectPrototypeMembers.ts, 33, 16))
+
+derived["constructor"] = "invalid";
+>derived : Symbol(derived, Decl(indexSignatureObjectPrototypeMembers.ts, 39, 13))
+>"constructor" : Symbol(Base.constructor, Decl(indexSignatureObjectPrototypeMembers.ts, 33, 16))
+
+derived["ordinaryKey"] = "valid";
+>derived : Symbol(derived, Decl(indexSignatureObjectPrototypeMembers.ts, 39, 13))
+
+interface InheritedIndex extends Dict {}
+>InheritedIndex : Symbol(InheritedIndex, Decl(indexSignatureObjectPrototypeMembers.ts, 42, 33))
+>Dict : Symbol(Dict, Decl(indexSignatureObjectPrototypeMembers.ts, 0, 0))
+
+type AliasDict = { [key: string]: string };
+>AliasDict : Symbol(AliasDict, Decl(indexSignatureObjectPrototypeMembers.ts, 44, 40))
+>key : Symbol(key, Decl(indexSignatureObjectPrototypeMembers.ts, 45, 20))
+
+declare const inherited: InheritedIndex;
+>inherited : Symbol(inherited, Decl(indexSignatureObjectPrototypeMembers.ts, 46, 13))
+>InheritedIndex : Symbol(InheritedIndex, Decl(indexSignatureObjectPrototypeMembers.ts, 42, 33))
+
+declare const intersection: InheritedIndex & AliasDict;
+>intersection : Symbol(intersection, Decl(indexSignatureObjectPrototypeMembers.ts, 47, 13))
+>InheritedIndex : Symbol(InheritedIndex, Decl(indexSignatureObjectPrototypeMembers.ts, 42, 33))
+>AliasDict : Symbol(AliasDict, Decl(indexSignatureObjectPrototypeMembers.ts, 44, 40))
+
+declare const indexedWithMember: Dict & { tag: string };
+>indexedWithMember : Symbol(indexedWithMember, Decl(indexSignatureObjectPrototypeMembers.ts, 48, 13))
+>Dict : Symbol(Dict, Decl(indexSignatureObjectPrototypeMembers.ts, 0, 0))
+>tag : Symbol(tag, Decl(indexSignatureObjectPrototypeMembers.ts, 48, 41))
+
+declare const plain: { tag: string };
+>plain : Symbol(plain, Decl(indexSignatureObjectPrototypeMembers.ts, 49, 13))
+>tag : Symbol(tag, Decl(indexSignatureObjectPrototypeMembers.ts, 49, 22))
+
+const inheritedConstructor = inherited["constructor"];
+>inheritedConstructor : Symbol(inheritedConstructor, Decl(indexSignatureObjectPrototypeMembers.ts, 50, 5))
+>inherited : Symbol(inherited, Decl(indexSignatureObjectPrototypeMembers.ts, 46, 13))
+>"constructor" : Symbol(Object.constructor, Decl(lib.es5.d.ts, --, --))
+
+const intersectionConstructor = intersection["constructor"];
+>intersectionConstructor : Symbol(intersectionConstructor, Decl(indexSignatureObjectPrototypeMembers.ts, 51, 5))
+>intersection : Symbol(intersection, Decl(indexSignatureObjectPrototypeMembers.ts, 47, 13))
+>"constructor" : Symbol(Object.constructor, Decl(lib.es5.d.ts, --, --))
+
+const constructorWithMember = indexedWithMember["constructor"];
+>constructorWithMember : Symbol(constructorWithMember, Decl(indexSignatureObjectPrototypeMembers.ts, 52, 5))
+>indexedWithMember : Symbol(indexedWithMember, Decl(indexSignatureObjectPrototypeMembers.ts, 48, 13))
+>"constructor" : Symbol(Object.constructor, Decl(lib.es5.d.ts, --, --))
+
+const plainMethod = plain["hasOwnProperty"];
+>plainMethod : Symbol(plainMethod, Decl(indexSignatureObjectPrototypeMembers.ts, 53, 5))
+>plain : Symbol(plain, Decl(indexSignatureObjectPrototypeMembers.ts, 49, 13))
+>"hasOwnProperty" : Symbol(Object.hasOwnProperty, Decl(lib.es5.d.ts, --, --))
+
+function generic<T extends Dict>(value: T) {
+>generic : Symbol(generic, Decl(indexSignatureObjectPrototypeMembers.ts, 53, 44))
+>T : Symbol(T, Decl(indexSignatureObjectPrototypeMembers.ts, 55, 17))
+>Dict : Symbol(Dict, Decl(indexSignatureObjectPrototypeMembers.ts, 0, 0))
+>value : Symbol(value, Decl(indexSignatureObjectPrototypeMembers.ts, 55, 33))
+>T : Symbol(T, Decl(indexSignatureObjectPrototypeMembers.ts, 55, 17))
+
+    return value["constructor"];
+>value : Symbol(value, Decl(indexSignatureObjectPrototypeMembers.ts, 55, 33))
+>"constructor" : Symbol(Object.constructor, Decl(lib.es5.d.ts, --, --))
+}
+

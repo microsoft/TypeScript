@@ -924,7 +924,7 @@ type Checker struct {
 	asyncIterationTypesResolver                 *IterationTypesResolver
 	isPrimitiveOrObjectOrEmptyType              func(*Type) bool
 	couldContainTypeVariables                   func(*Type) bool
-	isStringIndexSignatureOnlyType              func(*Type) bool
+	isStringIndexSignatureOnlyType              func(*Type, bool) bool
 	markNodeAssignments                         func(*ast.Node) bool
 	compareTypesAssignable                      TypeComparer
 	emitResolverLinks                           EmitResolverLinks
@@ -27990,7 +27990,7 @@ func (c *Checker) getIndexedAccessTypeOrUndefined(objectType *Type, indexType *T
 	objectType = c.getReducedType(objectType)
 	// If the object type has a string index signature and no other members we know that the result will
 	// always be the type of that index signature and we can simplify accordingly.
-	if c.isStringIndexSignatureOnlyType(objectType) && indexType.flags&TypeFlagsNullable == 0 && c.isTypeAssignableToKind(indexType, TypeFlagsString|TypeFlagsNumber) {
+	if c.isStringIndexSignatureOnlyType(objectType, false /*resolvedOnly*/) && indexType.flags&TypeFlagsNullable == 0 && c.isTypeAssignableToKind(indexType, TypeFlagsString|TypeFlagsNumber) {
 		indexType = c.stringType
 	}
 	// In noUncheckedIndexedAccess mode, indexed access operations that occur in an expression in a read position and resolve to
@@ -28069,6 +28069,13 @@ func (c *Checker) getPropertyTypeForIndexType(originalObjectType *Type, objectTy
 			return t
 		}
 		prop := c.getPropertyOfType(objectType, propName)
+		// Named lookup can read declared members while a class or interface is still resolving.
+		// Only a complete layout can establish that the property came from Object or Function augmentation.
+		if prop != nil && c.isStringIndexSignatureOnlyType(originalObjectType, true /*resolvedOnly*/) &&
+			indexType.flags&TypeFlagsNullable == 0 && c.isTypeAssignableToKind(indexType, TypeFlagsString|TypeFlagsNumber) {
+			indexType = c.stringType
+			prop = nil
+		}
 		if prop != nil {
 			if accessFlags&AccessFlagsReportDeprecated != 0 && accessNode != nil && len(prop.Declarations()) != 0 && c.isDeprecatedSymbol(prop) && c.isUncalledFunctionReference(accessNode, prop) {
 				var deprecatedNode *ast.Node
@@ -28413,9 +28420,28 @@ func (c *Checker) getPropertyNameFromIndex(indexType *Type, accessNode *ast.Node
 	return ast.InternalSymbolNameMissing
 }
 
-func (c *Checker) isStringIndexSignatureOnlyTypeWorker(t *Type) bool {
-	return t.flags&TypeFlagsObject != 0 && t.objectFlags&(ObjectFlagsClassOrInterface|ObjectFlagsReference) == 0 && !c.isGenericMappedType(t) && c.getPropertyCountOfType(t) == 0 && len(c.getIndexInfosOfType(t)) == 1 && c.getIndexInfoOfType(t, c.stringType) != nil ||
-		t.flags&TypeFlagsUnionOrIntersection != 0 && core.Every(t.Types(), c.isStringIndexSignatureOnlyType)
+func (c *Checker) isStringIndexSignatureOnlyTypeWorker(t *Type, resolvedOnly bool) bool {
+	if t.flags&TypeFlagsUnionOrIntersection != 0 {
+		return core.Every(t.Types(), func(t *Type) bool {
+			return c.isStringIndexSignatureOnlyType(t, resolvedOnly)
+		})
+	}
+	if t.flags&TypeFlagsObject == 0 {
+		return false
+	}
+	if resolvedOnly {
+		if t.objectFlags&ObjectFlagsMembersResolved == 0 {
+			return false
+		}
+		resolved := t.AsStructuredType()
+		indexInfos := resolved.getIndexInfos()
+		return len(indexInfos) == 1 && indexInfos[0].keyType == c.stringType && !resolved.hasProperties() && !c.isGenericMappedType(t)
+	}
+	if t.objectFlags&(ObjectFlagsClassOrInterface|ObjectFlagsReference) != 0 || c.isGenericMappedType(t) || c.getPropertyCountOfType(t) != 0 {
+		return false
+	}
+	indexInfos := c.getIndexInfosOfType(t)
+	return len(indexInfos) == 1 && indexInfos[0].keyType == c.stringType
 }
 
 func (c *Checker) shouldDeferIndexedAccessType(objectType *Type, indexType *Type, accessNode *ast.Node) bool {

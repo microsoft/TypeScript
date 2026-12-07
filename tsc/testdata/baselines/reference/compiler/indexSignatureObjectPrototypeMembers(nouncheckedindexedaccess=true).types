@@ -1,0 +1,226 @@
+//// [tests/cases/compiler/indexSignatureObjectPrototypeMembers.ts] ////
+
+=== indexSignatureObjectPrototypeMembers.ts ===
+interface Dict {
+    [key: string]: string;
+>key : string
+}
+declare const dict: Dict;
+>dict : Dict
+
+const constructorValue = dict["constructor"];
+>constructorValue : string | undefined
+>dict["constructor"] : string | undefined
+>dict : Dict
+>"constructor" : "constructor"
+
+const toStringValue = dict["toString"];
+>toStringValue : string | undefined
+>dict["toString"] : string | undefined
+>dict : Dict
+>"toString" : "toString"
+
+const ordinaryValue = dict["ordinaryKey"];
+>ordinaryValue : string | undefined
+>dict["ordinaryKey"] : string | undefined
+>dict : Dict
+>"ordinaryKey" : "ordinaryKey"
+
+const dotToString = dict.toString;
+>dotToString : () => string
+>dict.toString : () => string
+>dict : Dict
+>toString : () => string
+
+type ConstructorValue = Dict["constructor"];
+>ConstructorValue : string
+
+declare const indexed: ConstructorValue;
+>indexed : string
+
+const indexedString: string = indexed;
+>indexedString : string
+>indexed : string
+
+dict["constructor"] = "x";
+>dict["constructor"] = "x" : "x"
+>dict["constructor"] : string
+>dict : Dict
+>"constructor" : "constructor"
+>"x" : "x"
+
+dict["toString"] = "x";
+>dict["toString"] = "x" : "x"
+>dict["toString"] : string
+>dict : Dict
+>"toString" : "toString"
+>"x" : "x"
+
+dict["hasOwnProperty"] = "x";
+>dict["hasOwnProperty"] = "x" : "x"
+>dict["hasOwnProperty"] : string
+>dict : Dict
+>"hasOwnProperty" : "hasOwnProperty"
+>"x" : "x"
+
+dict["valueOf"] = "x";
+>dict["valueOf"] = "x" : "x"
+>dict["valueOf"] : string
+>dict : Dict
+>"valueOf" : "valueOf"
+>"x" : "x"
+
+dict["isPrototypeOf"] = "x";
+>dict["isPrototypeOf"] = "x" : "x"
+>dict["isPrototypeOf"] : string
+>dict : Dict
+>"isPrototypeOf" : "isPrototypeOf"
+>"x" : "x"
+
+dict["propertyIsEnumerable"] = "x";
+>dict["propertyIsEnumerable"] = "x" : "x"
+>dict["propertyIsEnumerable"] : string
+>dict : Dict
+>"propertyIsEnumerable" : "propertyIsEnumerable"
+>"x" : "x"
+
+dict["toLocaleString"] = "x";
+>dict["toLocaleString"] = "x" : "x"
+>dict["toLocaleString"] : string
+>dict : Dict
+>"toLocaleString" : "toLocaleString"
+>"x" : "x"
+
+dict["ordinaryKey"] = "x";
+>dict["ordinaryKey"] = "x" : "x"
+>dict["ordinaryKey"] : string
+>dict : Dict
+>"ordinaryKey" : "ordinaryKey"
+>"x" : "x"
+
+dict["ordinaryKey"] = 123;
+>dict["ordinaryKey"] = 123 : 123
+>dict["ordinaryKey"] : string
+>dict : Dict
+>"ordinaryKey" : "ordinaryKey"
+>123 : 123
+
+interface ExplicitDict {
+    [key: string]: string | number;
+>key : string
+
+    constructor: number;
+>constructor : number
+
+    toString: string;
+>toString : string
+}
+declare const explicit: ExplicitDict;
+>explicit : ExplicitDict
+
+explicit["constructor"] = 123;
+>explicit["constructor"] = 123 : 123
+>explicit["constructor"] : number
+>explicit : ExplicitDict
+>"constructor" : "constructor"
+>123 : 123
+
+explicit["constructor"] = "invalid";
+>explicit["constructor"] = "invalid" : "invalid"
+>explicit["constructor"] : number
+>explicit : ExplicitDict
+>"constructor" : "constructor"
+>"invalid" : "invalid"
+
+explicit["toString"] = "valid";
+>explicit["toString"] = "valid" : "valid"
+>explicit["toString"] : string
+>explicit : ExplicitDict
+>"toString" : "toString"
+>"valid" : "valid"
+
+interface Base {
+    constructor: number;
+>constructor : number
+}
+interface Derived extends Base {
+    [key: string]: string | number;
+>key : string
+}
+declare const derived: Derived;
+>derived : Derived
+
+derived["constructor"] = 123;
+>derived["constructor"] = 123 : 123
+>derived["constructor"] : number
+>derived : Derived
+>"constructor" : "constructor"
+>123 : 123
+
+derived["constructor"] = "invalid";
+>derived["constructor"] = "invalid" : "invalid"
+>derived["constructor"] : number
+>derived : Derived
+>"constructor" : "constructor"
+>"invalid" : "invalid"
+
+derived["ordinaryKey"] = "valid";
+>derived["ordinaryKey"] = "valid" : "valid"
+>derived["ordinaryKey"] : string | number
+>derived : Derived
+>"ordinaryKey" : "ordinaryKey"
+>"valid" : "valid"
+
+interface InheritedIndex extends Dict {}
+type AliasDict = { [key: string]: string };
+>AliasDict : AliasDict
+>key : string
+
+declare const inherited: InheritedIndex;
+>inherited : InheritedIndex
+
+declare const intersection: InheritedIndex & AliasDict;
+>intersection : InheritedIndex & AliasDict
+
+declare const indexedWithMember: Dict & { tag: string };
+>indexedWithMember : Dict & { tag: string; }
+>tag : string
+
+declare const plain: { tag: string };
+>plain : { tag: string; }
+>tag : string
+
+const inheritedConstructor = inherited["constructor"];
+>inheritedConstructor : string | undefined
+>inherited["constructor"] : string | undefined
+>inherited : InheritedIndex
+>"constructor" : "constructor"
+
+const intersectionConstructor = intersection["constructor"];
+>intersectionConstructor : string | undefined
+>intersection["constructor"] : string | undefined
+>intersection : InheritedIndex & AliasDict
+>"constructor" : "constructor"
+
+const constructorWithMember = indexedWithMember["constructor"];
+>constructorWithMember : Function
+>indexedWithMember["constructor"] : Function
+>indexedWithMember : Dict & { tag: string; }
+>"constructor" : "constructor"
+
+const plainMethod = plain["hasOwnProperty"];
+>plainMethod : (v: PropertyKey) => boolean
+>plain["hasOwnProperty"] : (v: PropertyKey) => boolean
+>plain : { tag: string; }
+>"hasOwnProperty" : "hasOwnProperty"
+
+function generic<T extends Dict>(value: T) {
+>generic : <T extends Dict>(value: T) => Function
+>value : T
+
+    return value["constructor"];
+>value["constructor"] : Function
+>value : T
+>"constructor" : "constructor"
+}
+
