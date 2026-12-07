@@ -112,7 +112,7 @@ export interface OpenProjectParams {
 The content mapper must respond to this request.
 Its response should contain diagnostics for the project's content mapper options, if any exist.
 Additionally, if the content mapper specified `dynamicConfig: true` in its manifest, the response must contain a `configIdentity`: a stable fingerprint of all *dynamically discovered configuration* that can affect transforms for the project.
-A dynamically configured content mapper should also include `watchedFiles` in its response. TypeScript watches these files in `--watch` mode and in the LSP and reloads the content mapper project when they change by sending a [`closeProject`](#closeproject) followed by another `openProject`.
+A dynamically configured content mapper should also include `watchedFiles` in its response. TypeScript watches these files in `--watch` mode and in the language server and reloads the content mapper project when they change by sending a [`closeProject`](#closeproject) followed by another `openProject`.
 If changes to the watched files affect the content mapper's transform behavior, that mapper must return a different `configIdentity` for this new `openProject` request.
 
 ```ts
