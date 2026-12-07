@@ -1,0 +1,45 @@
+/main.ts(2,22): error TS6305: Output file '/lib/dist/data.d.part.toml.ts' has not been built from source file '/lib/data.part.toml'.
+
+
+==== /tsconfig.json (0 errors) ====
+    {
+        "compilerOptions": {
+            "module": "preserve",
+            "moduleResolution": "bundler",
+            "moduleSuffixes": [".native", ""],
+            "types": []
+        },
+        "files": ["main.ts"],
+        "contentMappers": [{ "package": "mapper", "extensions": [".toml"] }],
+        "references": [{ "path": "./lib" }]
+    }
+    
+==== /main.ts (1 errors) ====
+    import { platform } from "./blob.part.toml";
+    import { data } from "./lib/data.part.toml";
+                         ~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS6305: Output file '/lib/dist/data.d.part.toml.ts' has not been built from source file '/lib/data.part.toml'.
+    const check: "native" = platform;
+    
+==== /lib/tsconfig.json (0 errors) ====
+    {
+        "compilerOptions": {
+            "composite": true,
+            "module": "preserve",
+            "moduleResolution": "bundler",
+            "outDir": "./dist"
+        },
+        "contentMappers": [{ "package": "mapper", "extensions": [".part.toml"] }],
+        "include": ["*.part.toml"]
+    }
+    
+==== /lib/data.part.toml (0 errors) ====
+    export const data = 1;
+    
+==== /node_modules/mapper/package.json (0 errors) ====
+    {
+        "name": "mapper",
+        "version": "1.0.0",
+        "typescript": { "contentMapper": { "exec": ["compiler-test-mapper"] } }
+    }
+    

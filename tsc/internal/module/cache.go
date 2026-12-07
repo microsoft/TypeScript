@@ -2,7 +2,6 @@ package module
 
 import (
 	"github.com/microsoft/TypeScript/tsc/internal/collections"
-	"github.com/microsoft/TypeScript/tsc/internal/contentmapper"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/packagejson"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
@@ -62,25 +61,29 @@ func (c *parsedPatternsCache) Get(pathMappings *collections.OrderedMap[string, [
 }
 
 type ResolutionData struct {
-	compilerOptions               *core.CompilerOptions
-	typingsLocation               tspath.RootedDirectoryPath
-	projectName                   string
-	extraExtensions               []string
-	contentMapperFileMatcher      *contentmapper.FileMatcher
-	projectReferenceMappedSources *collections.Set[tspath.PathKey]
+	compilerOptions *core.CompilerOptions
+	typingsLocation tspath.RootedDirectoryPath
+	projectName     string
+	contentMappers  ContentMapperResolution
+	// allContentMapperExtensions combines the root's and referenced projects' extensions.
+	allContentMapperExtensions []string
 
 	packageJsonInfoCache *packagejson.InfoCache
 }
 
 func newResolutionData(opts ResolverOptions) *ResolutionData {
 	data := &ResolutionData{
-		compilerOptions:               opts.CompilerOptions,
-		typingsLocation:               opts.TypingsLocation,
-		projectName:                   opts.ProjectName,
-		extraExtensions:               opts.ExtraExtensions,
-		contentMapperFileMatcher:      opts.ContentMapperFileMatcher,
-		projectReferenceMappedSources: opts.ProjectReferenceMappedSources,
-		packageJsonInfoCache:          opts.PackageJsonCache,
+		compilerOptions:      opts.CompilerOptions,
+		typingsLocation:      opts.TypingsLocation,
+		projectName:          opts.ProjectName,
+		packageJsonInfoCache: opts.PackageJsonCache,
+	}
+	if opts.ContentMappers != nil {
+		data.contentMappers = *opts.ContentMappers
+	}
+	data.allContentMapperExtensions = data.contentMappers.Extensions
+	if len(data.contentMappers.ProjectReferenceExtensions) > 0 {
+		data.allContentMapperExtensions = core.Deduplicate(core.Concatenate(data.contentMappers.Extensions, data.contentMappers.ProjectReferenceExtensions))
 	}
 	if data.packageJsonInfoCache == nil {
 		data.packageJsonInfoCache = packagejson.NewInfoCache(opts.Host.FS().CaseSensitivity())
@@ -91,13 +94,12 @@ func newResolutionData(opts ResolverOptions) *ResolutionData {
 // Clone copies the package-json cache table without copying its entries.
 func (c *ResolutionData) Clone() *ResolutionData {
 	return &ResolutionData{
-		compilerOptions:               c.compilerOptions,
-		typingsLocation:               c.typingsLocation,
-		projectName:                   c.projectName,
-		extraExtensions:               c.extraExtensions,
-		contentMapperFileMatcher:      c.contentMapperFileMatcher,
-		projectReferenceMappedSources: c.projectReferenceMappedSources,
-		packageJsonInfoCache:          c.packageJsonInfoCache.Clone(),
+		compilerOptions:            c.compilerOptions,
+		typingsLocation:            c.typingsLocation,
+		projectName:                c.projectName,
+		contentMappers:             c.contentMappers,
+		allContentMapperExtensions: c.allContentMapperExtensions,
+		packageJsonInfoCache:       c.packageJsonInfoCache.Clone(),
 	}
 }
 

@@ -195,17 +195,18 @@ func processAllProgramFiles(
 	if err := ctx.Err(); err != nil {
 		return processedFiles{}, nil, err
 	}
+	projectReferenceSources, projectReferenceExtensions := loader.projectReferences.contentMappedSourcesForOutputRedirects()
 	resolverOptions := module.ResolverOptions{
-		Host:                     loader.projectReferences.host,
-		CompilerOptions:          compilerOptions,
-		TypingsLocation:          opts.TypingsLocation,
-		ProjectName:              opts.ProjectName,
-		ExtraExtensions:          opts.Config.ContentMapperExtensions(),
-		ContentMapperFileMatcher: opts.Config.ContentMapperFileMatcher(),
-	}
-	if sources, extensions := loader.projectReferences.contentMappedSourcesForOutputRedirects(); sources != nil {
-		resolverOptions.ExtraExtensions = core.Deduplicate(core.Concatenate(resolverOptions.ExtraExtensions, extensions))
-		resolverOptions.ProjectReferenceMappedSources = sources
+		Host:            loader.projectReferences.host,
+		CompilerOptions: compilerOptions,
+		TypingsLocation: opts.TypingsLocation,
+		ProjectName:     opts.ProjectName,
+		ContentMappers: &module.ContentMapperResolution{
+			Extensions:                 opts.Config.ContentMapperExtensions(),
+			FileMatcher:                opts.Config.ContentMapperFileMatcher(),
+			ProjectReferenceSources:    projectReferenceSources,
+			ProjectReferenceExtensions: projectReferenceExtensions,
+		},
 	}
 	if opts.CreateModuleResolver != nil {
 		loader.resolver = opts.CreateModuleResolver(resolverOptions)
