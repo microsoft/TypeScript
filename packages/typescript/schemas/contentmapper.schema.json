@@ -87,7 +87,12 @@
                     "description": "Mapper entry's options from the project's contentMappers configuration."
                 },
                 "compilerOptions": {
-                    "$ref": "./compileroptions.schema.json#/definitions/CompilerOptions"
+                    "allOf": [
+                        {
+                            "$ref": "./compileroptions.schema.json#/definitions/CompilerOptions"
+                        }
+                    ],
+                    "description": "Project's effective compiler options, serialized by the host."
                 }
             },
             "required": ["configFileName", "projectHandle", "compilerOptions"]

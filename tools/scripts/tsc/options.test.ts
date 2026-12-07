@@ -670,7 +670,8 @@ test("content mapper OpenProjectParams schema validates options object and resol
     const openProjectParams = schema.definitions.OpenProjectParams as JSONSchema;
     const baseDir = path.dirname(schemaPath);
     assert.equal(openProjectParams.properties?.options?.type, "object");
-    assert.equal(openProjectParams.properties?.compilerOptions?.$ref, "./compileroptions.schema.json#/definitions/CompilerOptions");
+    assert.deepEqual(openProjectParams.properties?.compilerOptions?.allOf, [{ $ref: "./compileroptions.schema.json#/definitions/CompilerOptions" }]);
+    assert.equal(openProjectParams.properties?.compilerOptions?.description, "Project's effective compiler options, serialized by the host.");
 
     const valid = [
         { configFileName: "", projectHandle: "mapper:0", compilerOptions: {} },

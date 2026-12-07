@@ -204,10 +204,19 @@ function resolveExternalSchema(ref: string): Schema {
     return target;
 }
 
+function schemaRef(schema: Schema): string | undefined {
+    if (schema.$ref) return schema.$ref;
+    if (schema.allOf?.length === 1 && !schema.type && !schema.properties && schema.allOf[0].$ref) {
+        return schema.allOf[0].$ref;
+    }
+    return undefined;
+}
+
 function resolveSchema(schema: Schema, definitions: Record<string, Schema>): Schema {
-    if (!schema.$ref) return schema;
-    if (externalRef(schema.$ref)) return resolveExternalSchema(schema.$ref);
-    return definitions[referenceName(schema.$ref, definitions)];
+    const ref = schemaRef(schema);
+    if (!ref) return schema;
+    if (externalRef(ref)) return resolveExternalSchema(ref);
+    return definitions[referenceName(ref, definitions)];
 }
 
 function referenceName(ref: string, definitions: Record<string, Schema>): string {
@@ -229,12 +238,13 @@ function schemaType(schema: Schema): string | undefined {
 }
 
 function goType(schema: Schema, definitions: Record<string, Schema>): string {
-    if (schema.$ref) {
-        if (externalRef(schema.$ref)) {
-            resolveExternalSchema(schema.$ref);
+    const ref = schemaRef(schema);
+    if (ref) {
+        if (externalRef(ref)) {
+            resolveExternalSchema(ref);
             return "json.Value";
         }
-        return referenceName(schema.$ref, definitions);
+        return referenceName(ref, definitions);
     }
     const type = schemaType(schema);
     if (schema.anyOf || (!type && !schema.allOf)) return "json.Value";
@@ -256,7 +266,7 @@ function goType(schema: Schema, definitions: Record<string, Schema>): string {
 
 function referencedDescription(schema: Schema, definitions: Record<string, Schema>): string | undefined {
     if (schema.description) return schema.description;
-    return schema.$ref ? resolveSchema(schema, definitions).description : undefined;
+    return schemaRef(schema) ? resolveSchema(schema, definitions).description : undefined;
 }
 
 function nounPhrase(text: string): string {
@@ -333,7 +343,8 @@ export function generateContentMapper(document: SchemaDocument): string {
         for (const [property, value] of Object.entries(schema.properties)) {
             const field = goName(property);
             let type = goType(value, definitions);
-            if (!required.has(property) && value.$ref && !externalRef(value.$ref) && definitions[referenceName(value.$ref, definitions)].type === "object") {
+            const ref = schemaRef(value);
+            if (!required.has(property) && ref && !externalRef(ref) && definitions[referenceName(ref, definitions)].type === "object") {
                 type = `*${type}`;
             }
             // Preserve the existing wire representation even though the schema makes this optional.
