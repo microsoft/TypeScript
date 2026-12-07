@@ -1,13 +1,10 @@
-useBeforeDeclaration_declareProperty.ts(8,16): error TS2729: Property 'x' is used before its initialization.
-useBeforeDeclaration_declareProperty.ts(13,16): error TS2729: Property 'x' is used before its initialization.
-useBeforeDeclaration_declareProperty.ts(23,16): error TS2729: Property 'x' is used before its initialization.
 useBeforeDeclaration_declareProperty.ts(29,16): error TS2729: Property 'x' is used before its initialization.
 useBeforeDeclaration_declareProperty.ts(39,16): error TS2729: Property 'y' is used before its initialization.
 useBeforeDeclaration_declareProperty.ts(48,16): error TS2729: Property 'x' is used before its initialization.
 useBeforeDeclaration_declareProperty.ts(54,23): error TS2729: Property 'x' is used before its initialization.
 
 
-==== useBeforeDeclaration_declareProperty.ts (7 errors) ====
+==== useBeforeDeclaration_declareProperty.ts (4 errors) ====
     class Base {
       x: number = 0;
     }
@@ -16,17 +13,11 @@ useBeforeDeclaration_declareProperty.ts(54,23): error TS2729: Property 'x' is us
     class Narrowed extends Base {
       declare x: 0 | 1;
       old_x = this.x;
-                   ~
-!!! error TS2729: Property 'x' is used before its initialization.
-!!! related TS2728 useBeforeDeclaration_declareProperty.ts:7:11: 'x' is declared here.
     }
     
     // The position of the `declare` field doesn't matter.
     class DeclaredAfterUse extends Base {
       old_x = this.x;
-                   ~
-!!! error TS2729: Property 'x' is used before its initialization.
-!!! related TS2728 useBeforeDeclaration_declareProperty.ts:14:11: 'x' is declared here.
       declare x: 0 | 1;
     }
     
@@ -37,9 +28,6 @@ useBeforeDeclaration_declareProperty.ts(54,23): error TS2729: Property 'x' is us
     class Leaf extends Middle {
       declare x: 0;
       old_x = this.x;
-                   ~
-!!! error TS2729: Property 'x' is used before its initialization.
-!!! related TS2728 useBeforeDeclaration_declareProperty.ts:22:11: 'x' is declared here.
     }
     
     // A field without `declare` is redefined as `undefined` under useDefineForClassFields.
