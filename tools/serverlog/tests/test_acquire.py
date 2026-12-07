@@ -588,15 +588,39 @@ Replay commands: <code>RepoResults2/two.replay.txt</code>
             self.assertFalse((extracted / "extra-dir").exists())
 
     def test_safe_extract_rejects_file_child_collision_before_writing(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = pathlib.Path(temp)
-            archive = root / "collision.zip"
-            with zipfile.ZipFile(archive, "w") as z:
-                z.writestr("RepoResults1/a", "file")
-                z.writestr("RepoResults1/a/child", "child")
-            with self.assertRaisesRegex(zipfile.BadZipFile, "collision"):
-                safe_extract(archive, root / "out", "RepoResults1")
-            self.assertFalse((root / "out/RepoResults1").exists())
+        for names in (
+            ("RepoResults1/a", "RepoResults1/a/nested/child"),
+            ("RepoResults1/a/nested/child", "RepoResults1/a"),
+        ):
+            with self.subTest(names=names), tempfile.TemporaryDirectory() as temp:
+                root = pathlib.Path(temp)
+                archive = root / "collision.zip"
+                with zipfile.ZipFile(archive, "w") as z:
+                    for name in names:
+                        z.writestr(name, "content")
+                with self.assertRaisesRegex(zipfile.BadZipFile, "collision"):
+                    safe_extract(archive, root / "out", "RepoResults1")
+                self.assertFalse((root / "out/RepoResults1").exists())
+
+    def test_sibling_archive_validation_checks_ancestors_linearly(self):
+        from serverlog_service.acquire import _validated_archive_members
+
+        original_path = pathlib.PurePosixPath
+        accesses = 0
+
+        class CountingPath(original_path):
+            @property
+            def parents(self):
+                nonlocal accesses
+                accesses += 1
+                return super().parents
+
+        members = [zipfile.ZipInfo(f"RepoResults1/{i}.txt") for i in range(500)]
+        archive = mock.Mock()
+        archive.infolist.return_value = members
+        with mock.patch("serverlog_service.acquire.pathlib.PurePosixPath", CountingPath):
+            self.assertEqual(_validated_archive_members(archive, "RepoResults1"), members)
+        self.assertLessEqual(accesses, 2 * len(members))
 
     def test_safe_extract_failure_cleans_staging_and_preserves_prior_root(self):
         with tempfile.TemporaryDirectory() as temp:

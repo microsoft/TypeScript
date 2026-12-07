@@ -157,8 +157,10 @@ def _last_request_method(requests: list[Any]) -> str:
 def classify_raw_error(path: pathlib.Path, fallback_method: str) -> dict[str, Any]:
     text = path.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
-    method = lines[0].strip() if lines and ("/" in lines[0] or lines[0] == "unknown") else fallback_method
-    message = next((line.strip() for line in lines[1:] if line.strip()), "")
+    first = lines[0].strip() if lines else ""
+    has_method = bool(re.fullmatch(r"(?:[A-Za-z_$][\w.$-]*/[\w.$/-]+|unknown)", first))
+    method = first if has_method else fallback_method
+    message = next((line.strip() for line in lines[1 if has_method else 0:] if line.strip()), "")
     frames = normalize_frames(text)
 
     if "WARNING: DATA RACE" in text:

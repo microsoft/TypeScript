@@ -134,22 +134,32 @@ github.com/microsoft/TypeScript/tsc/internal/checker.(*Checker).checkSourceFile(
             item = classify_raw_error(recovered, "unknown")
             self.assertEqual(item["symptom_class"], "recovered")
             self.assertEqual(item["status"], "classified")
+            self.assertEqual(item["reported_method"], "textDocument/hover")
+            self.assertEqual(item["message"], "panic handling request textDocument/hover: invariant failed")
             unrecovered = root / "unrecovered.txt"
             unrecovered.write_text(UNRECOVERED_PANIC)
-            item = classify_raw_error(unrecovered, "unknown")
+            item = classify_raw_error(unrecovered, "textDocument/completion")
             self.assertEqual(item["symptom_class"], "panic")
             self.assertEqual(item["status"], "classified")
+            self.assertEqual(item["reported_method"], "textDocument/completion")
+            self.assertEqual(item["message"], "panic: invariant failed")
             fatal = root / "fatal.txt"
             fatal.write_text(RUNTIME_FATAL)
             item = classify_raw_error(fatal, "unknown")
             self.assertEqual(item["symptom_class"], "fatal")
             self.assertEqual(item["status"], "classified")
+            self.assertEqual(item["message"], "fatal error: concurrent map read and map write")
+            unrecovered.write_text(UNRECOVERED_PANIC.replace("invariant failed", "invalid path /tmp/input"))
+            item = classify_raw_error(unrecovered, "textDocument/completion")
+            self.assertEqual(item["reported_method"], "textDocument/completion")
+            self.assertEqual(item["message"], "panic: invalid path /tmp/input")
             closed = root / "closed.txt"
             closed.write_text("unknown\nServer connection closed prematurely: undefined\n")
             item = classify_raw_error(closed, "textDocument/completion")
             self.assertEqual(item["symptom_class"], "stackless")
             self.assertEqual(item["status"], "needs-replay")
             self.assertEqual(item["stack_signature"], "")
+            self.assertEqual(item["message"], "Server connection closed prematurely: undefined")
 
     def test_inventory_and_provisional_clusters(self):
         with tempfile.TemporaryDirectory() as temp:

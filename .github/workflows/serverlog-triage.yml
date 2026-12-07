@@ -10,12 +10,8 @@ permissions:
   contents: read
   issues: read
 
-concurrency:
-  group: serverlog-triage-${{ github.event.issue.number || github.event.client_payload.issue }}
-  cancel-in-progress: false
-
 jobs:
-  triage:
+  normalize:
     if: >-
       github.event_name == 'repository_dispatch' ||
       (
@@ -23,6 +19,26 @@ jobs:
         github.event.issue.user.login == 'typescript-automation[bot]' &&
         github.event.sender.login == 'typescript-automation[bot]'
       )
+    runs-on: ubuntu-latest
+    outputs:
+      issue_key: ${{ steps.issue.outputs.issue_key }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Normalize tracking issue
+        id: issue
+        env:
+          ISSUE: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.issue || format('{0}#{1}', github.repository, github.event.issue.number) }}
+        run: |
+          set -euo pipefail
+          key="$(python3 tools/serverlog/service.py issue-key "$ISSUE")"
+          printf 'issue_key=%s\n' "$key" >> "$GITHUB_OUTPUT"
+
+  triage:
+    needs: normalize
+    concurrency:
+      group: serverlog-triage-${{ needs.normalize.outputs.issue_key }}
+      cancel-in-progress: false
+      queue: max
     runs-on: [self-hosted, linux, serverlog-triage, serverlog-ephemeral]
     timeout-minutes: 720
     permissions:

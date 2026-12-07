@@ -228,8 +228,9 @@ That lock protects processes sharing one run directory. Direct production publis
 machines is unsupported. The protected production workflow is the cross-machine serialization
 boundary for publication and uses one repository-wide concurrency group that retains up to 100
 pending runs instead of replacing earlier pending publications. Only publication is globally
-serialized: triage is independently serialized per tracking issue, so unrelated tracking issues may
-be triaged concurrently.
+serialized: triage normalizes issue URLs and owner/repository references to the same per-issue
+concurrency group, so unrelated tracking issues may be triaged concurrently. Each group retains up
+to 100 pending runs.
 Automated publication also requires the tracking issue repository to equal the publication
 repository before any remote write. Historical cross-repository reports can still be triaged and
 planned, but publishing them requires a separate manually reviewed workflow and credentials capable

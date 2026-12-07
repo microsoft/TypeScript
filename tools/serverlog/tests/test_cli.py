@@ -1,5 +1,7 @@
 import os
 import json
+import contextlib
+import io
 import pathlib
 import sys
 import tempfile
@@ -16,6 +18,26 @@ from serverlog_service.state import StateStore  # noqa: E402
 
 
 class CliTests(unittest.TestCase):
+    def test_issue_key_normalizes_equivalent_tracking_references(self):
+        for reference in (
+            "microsoft/TypeScript#65712",
+            "Microsoft/typescript#065712",
+            "https://github.com/Microsoft/TypeScript/issues/65712",
+            "https://github.com/microsoft/TypeScript/issues/65712/",
+        ):
+            with self.subTest(reference=reference), contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(main(["issue-key", reference]), 0)
+                self.assertEqual(output.getvalue().strip(), "microsoft/typescript#65712")
+        for reference, expected in (
+            ("microsoft/TypeScript#65713", "microsoft/typescript#65713"),
+            ("microsoft/typescript-go#65712", "microsoft/typescript-go#65712"),
+        ):
+            with self.subTest(reference=reference), contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(main(["issue-key", reference]), 0)
+                self.assertEqual(output.getvalue().strip(), expected)
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(main(["issue-key", "invalid"]), 1)
+
     def test_out_alias_sets_run_directory(self):
         args = build_parser().parse_args([
             "run",

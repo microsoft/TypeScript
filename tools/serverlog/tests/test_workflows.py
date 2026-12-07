@@ -76,6 +76,13 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("repository_dispatch:", workflow)
         self.assertIn("types: [serverlog-backfill]", workflow)
         self.assertIn("github.event.client_payload.issue", workflow)
+        self.assertIn("needs: normalize", workflow)
+        self.assertIn("group: serverlog-triage-${{ needs.normalize.outputs.issue_key }}", workflow)
+        self.assertIn('python3 tools/serverlog/service.py issue-key "$ISSUE"', workflow)
+        normalize = workflow.split("  normalize:", 1)[1].split("  triage:", 1)[0]
+        self.assertIn("github.event.issue.user.login == 'typescript-automation[bot]'", normalize)
+        self.assertIn("github.event.sender.login == 'typescript-automation[bot]'", normalize)
+        self.assertIn("issue_key: ${{ steps.issue.outputs.issue_key }}", normalize)
         self.assertIn(
             "SERVERLOG_COPILOT_AUTH_HELPER: ${{ vars.SERVERLOG_COPILOT_AUTH_HELPER }}",
             workflow,

@@ -8,6 +8,7 @@ import sys
 import time
 from typing import Any
 
+from .acquire import parse_issue_ref
 from .agents import merge_config
 from .common import ServiceError, atomic_write_json, read_json
 from .pipeline import Pipeline
@@ -51,6 +52,9 @@ def load_config(path: pathlib.Path | None) -> dict[str, Any] | None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run the ServerErrors triage service")
     subparsers = parser.add_subparsers(dest="command", required=True)
+
+    issue_key = subparsers.add_parser("issue-key", help="normalize a tracking issue reference")
+    issue_key.add_argument("issue", help="tracking issue URL or owner/repo#number")
 
     run = subparsers.add_parser("run", help="run or resume the pipeline")
     run.add_argument("issue", help="tracking issue URL or owner/repo#number")
@@ -99,6 +103,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "issue-key":
+        try:
+            owner, repo, number = parse_issue_ref(args.issue)
+            print(f"{owner.lower()}/{repo.lower()}#{number}")
+            return 0
+        except ServiceError as exc:
+            print(f"serverlog issue reference failed: {exc}", file=sys.stderr)
+            return 1
     if args.command == "verify-source-run":
         try:
             client = GitHubClient(args.repository)

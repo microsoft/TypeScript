@@ -559,21 +559,15 @@ def _validated_archive_members(
         previous = kinds.get(member_path)
         if previous is not None:
             raise zipfile.BadZipFile(f"duplicate archive member: {member.filename}")
+        kinds[member_path] = kind
+    for member_path in kinds:
         for parent in member_path.parents:
             if parent == pathlib.PurePosixPath("."):
                 break
             if kinds.get(parent) == "file":
                 raise zipfile.BadZipFile(
-                    f"archive file/child collision: {parent} and {member.filename}"
+                    f"archive file/child collision: {parent} and {member_path}"
                 )
-        if kind == "file" and any(
-            existing != member_path and member_path in existing.parents
-            for existing in kinds
-        ):
-            raise zipfile.BadZipFile(
-                f"archive file/child collision: {member.filename}"
-            )
-        kinds[member_path] = kind
     return members
 
 
