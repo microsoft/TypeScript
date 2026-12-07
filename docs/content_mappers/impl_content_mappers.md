@@ -51,7 +51,7 @@ A content mapper communicates with TypeScript using JSON-RPC over STDIO.
 A JSON schema of the content mapper protocol types can be found in the TypeScript npm package, under `/schemas/contentmapper.schema.json`.
 TypeScript will spawn content mappers and send requests as needed.  
 A content mapper must not send requests or notifications to TypeScript; only responses.
-The basic requests that a content mapper must handle are `initialize`, `openProject`, `transform`, and `closeProject`.
+The basic requests that a content mapper must handle are [`initialize`](#initialize), [`openProject`](#openproject), [`transform`](#transform), and [`closeProject`](#closeproject).
 
 ### `initialize`
 
