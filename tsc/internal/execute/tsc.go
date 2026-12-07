@@ -142,7 +142,9 @@ func tscCompilation(ctx context.Context, sys tsc.System, commandLine *tsoptions.
 	}
 
 	if commandLine.CompilerOptions().Init.IsTrue() {
-		tsc.WriteConfigFile(sys, locale, reportDiagnostic, commandLine.Raw.(*collections.OrderedMap[string, any]))
+		if err := tsc.WriteConfigFile(sys, locale, reportDiagnostic, commandLine.Raw.(*collections.OrderedMap[string, any])); err != nil {
+			return tsc.CommandLineResult{Status: tsc.ExitStatusDiagnosticsPresent_OutputsSkipped}
+		}
 		return tsc.CommandLineResult{Status: tsc.ExitStatusSuccess}
 	}
 

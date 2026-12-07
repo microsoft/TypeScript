@@ -15,18 +15,22 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/tsoptions"
 )
 
-func WriteConfigFile(sys System, locale locale.Locale, reportDiagnostic DiagnosticReporter, options *collections.OrderedMap[string, any]) {
+func WriteConfigFile(sys System, locale locale.Locale, reportDiagnostic DiagnosticReporter, options *collections.OrderedMap[string, any]) error {
 	getCurrentDirectory := sys.GetCurrentDirectory()
 	file := getCurrentDirectory.ResolveFile("tsconfig.json")
 	if sys.FS().FileExists(file) {
 		reportDiagnostic(ast.NewCompilerDiagnostic(diagnostics.A_tsconfig_json_file_is_already_defined_at_Colon_0, file))
-	} else {
-		_ = sys.FS().WriteFile(file, generateTSConfig(options, locale))
-		output := []string{"\n"}
-		output = append(output, getHeader(sys, "Created a new tsconfig.json")...)
-		output = append(output, "You can learn more at https://aka.ms/tsconfig", "\n")
-		fmt.Fprint(sys.Writer(), strings.Join(output, ""))
+		return nil
 	}
+	if err := sys.FS().WriteFile(file, generateTSConfig(options, locale)); err != nil {
+		reportDiagnostic(ast.NewCompilerDiagnostic(diagnostics.Could_not_write_file_0_Colon_1, file, err.Error()))
+		return err
+	}
+	output := []string{"\n"}
+	output = append(output, getHeader(sys, "Created a new tsconfig.json")...)
+	output = append(output, "You can learn more at https://aka.ms/tsconfig", "\n")
+	fmt.Fprint(sys.Writer(), strings.Join(output, ""))
+	return nil
 }
 
 func generateTSConfig(options *collections.OrderedMap[string, any], locale locale.Locale) string {
