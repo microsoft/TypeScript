@@ -2287,7 +2287,8 @@ func (p *Parser) parseAmbientExternalModuleDeclaration(pos int, jsdoc jsdocScann
 		name = p.parseLiteralExpression()
 	}
 	var attributes *ast.TypeLiteralNodeNode
-	if keyword == ast.KindModuleKeyword && p.parseOptional(ast.KindWithKeyword) {
+	if keyword == ast.KindModuleKeyword && p.token == ast.KindWithKeyword && p.lookAhead((*Parser).nextTokenIsOpenBrace) {
+		p.nextToken()
 		attributes = p.parseTypeLiteral()
 	}
 	var body *ast.Node
