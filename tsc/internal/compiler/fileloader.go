@@ -203,6 +203,10 @@ func processAllProgramFiles(
 		ExtraExtensions:          opts.Config.ContentMapperExtensions(),
 		ContentMapperFileMatcher: opts.Config.ContentMapperFileMatcher(),
 	}
+	if sources, extensions := loader.projectReferences.contentMappedSourcesForOutputRedirects(); sources != nil {
+		resolverOptions.ExtraExtensions = core.Deduplicate(core.Concatenate(resolverOptions.ExtraExtensions, extensions))
+		resolverOptions.ProjectReferenceMappedSources = sources
+	}
 	if opts.CreateModuleResolver != nil {
 		loader.resolver = opts.CreateModuleResolver(resolverOptions)
 	} else {

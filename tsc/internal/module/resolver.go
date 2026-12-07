@@ -365,7 +365,11 @@ type ResolverOptions struct {
 	ProjectName              string
 	ExtraExtensions          []string
 	ContentMapperFileMatcher *contentmapper.FileMatcher
-	PackageJsonCache         *packagejson.InfoCache
+	// ProjectReferenceMappedSources are referenced projects' content-mapped source files, which
+	// resolve even if the root project's mappers don't claim them. Their extensions should also
+	// appear in ExtraExtensions.
+	ProjectReferenceMappedSources *collections.Set[tspath.PathKey]
+	PackageJsonCache              *packagejson.InfoCache
 }
 
 func (r *DefaultResolver) BaseDirectory() tspath.RootedDirectoryPath {
@@ -1850,11 +1854,13 @@ func (r *resolutionState) tryFile(fileName resolutionCandidate, extension string
 func (r *resolutionState) tryFileLookup(fileName tspath.RootedFilePath) bool {
 	if r.resolver.fs.FileExists(fileName) {
 		if unclaimed := r.unclaimedContentMapperFile(fileName); unclaimed != "" {
-			if r.tracer != nil {
-				r.tracer.write(diagnostics.File_0_has_a_registered_content_mapper_extension_but_does_not_match_any_content_mapper_s_include, unclaimed)
-			}
-			if r.unclaimedCandidate == "" {
-				r.unclaimedCandidate = unclaimed
+			if r.resolver.contentMapperFileMatcher.HasRegisteredExtension(unclaimed) {
+				if r.tracer != nil {
+					r.tracer.write(diagnostics.File_0_has_a_registered_content_mapper_extension_but_does_not_match_any_content_mapper_s_include, unclaimed)
+				}
+				if r.unclaimedCandidate == "" {
+					r.unclaimedCandidate = unclaimed
+				}
 			}
 			return false
 		}
@@ -1868,21 +1874,23 @@ func (r *resolutionState) tryFileLookup(fileName tspath.RootedFilePath) bool {
 	return false
 }
 
-// unclaimedContentMapperFile returns the path the existing file would be loaded under if no
-// content mapper's include claims it. Includes match the loaded path, which is the realpath
+// unclaimedContentMapperFile returns the path the existing file would be loaded under if it has a
+// content mapper extension but neither the root project's mappers nor a referenced project's
+// mappers claim it. Includes and referenced sources match the loaded path, which is the realpath
 // when resolution resolves symlinks.
 func (r *resolutionState) unclaimedContentMapperFile(fileName tspath.RootedFilePath) tspath.RootedFilePath {
 	matcher := r.resolver.contentMapperFileMatcher
-	if !matcher.HasRegisteredExtension(fileName) {
+	if matcher == nil || fileName.LongestExtension(r.resolver.extraExtensions, tspath.CaseSensitive) == "" {
 		return ""
 	}
 	if r.shouldResolveSymlink(fileName) {
 		fileName = r.realPath(fileName)
 	}
-	if matcher.IsUnclaimed(fileName) {
-		return fileName
+	if matcher.GetMapperForFileName(fileName) != nil ||
+		r.resolver.projectReferenceMappedSources.Has(r.resolver.fs.CaseSensitivity().PathKey(fileName.AsPath())) {
+		return ""
 	}
-	return ""
+	return fileName
 }
 
 func (r *resolutionState) loadNodeModuleFromDirectory(extensions extensions, candidate resolutionCandidate, considerPackageJson bool) *resolved {

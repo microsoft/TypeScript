@@ -15795,6 +15795,12 @@ func (c *Checker) resolveExternalModule(
 		return nil
 	}
 
+	// Content-mapped sources have non-TS extensions but are typed through their mapper, so an
+	// unbuilt project reference output takes precedence over the untyped-module error.
+	if moduleNotFoundError != nil && resolvedModule.IsResolved() && resolvedModule.ResolvedUsingExtraExtensions && c.reportUnbuiltProjectReferenceOutput(errorNode, resolvedModule) {
+		return nil
+	}
+
 	if resolvedModule.IsResolved() && !resolutionExtensionIsTSOrJson(resolvedModule.Extension) && resolutionDiagnostic == nil || resolutionDiagnostic == diagnostics.Could_not_find_a_declaration_file_for_module_0_1_implicitly_has_an_any_type {
 		if isForAugmentation {
 			c.error(
@@ -15811,19 +15817,8 @@ func (c *Checker) resolveExternalModule(
 
 	if moduleNotFoundError != nil {
 		// See if this was possibly a projectReference redirect
-		if resolvedModule.IsResolved() {
-			redirect := c.program.GetProjectReferenceFromSource(
-				resolvedModule.ResolvedPath,
-			)
-			if redirect != nil && redirect.OutputDts != "" {
-				c.error(
-					errorNode,
-					diagnostics.Output_file_0_has_not_been_built_from_source_file_1,
-					redirect.OutputDts,
-					resolvedModule.ResolvedFileName,
-				)
-				return nil
-			}
+		if resolvedModule.IsResolved() && c.reportUnbuiltProjectReferenceOutput(errorNode, resolvedModule) {
+			return nil
 		}
 
 		if resolutionDiagnostic != nil {
@@ -15911,6 +15906,20 @@ func (c *Checker) tryResolvePatternAmbientModule(resolvedSymbol *ast.Symbol, mod
 		}
 	}
 	return resolvedSymbol
+}
+
+func (c *Checker) reportUnbuiltProjectReferenceOutput(errorNode *ast.Node, resolvedModule *module.ResolvedModule) bool {
+	redirect := c.program.GetProjectReferenceFromSource(resolvedModule.ResolvedPath)
+	if redirect == nil || redirect.OutputDts == "" {
+		return false
+	}
+	c.error(
+		errorNode,
+		diagnostics.Output_file_0_has_not_been_built_from_source_file_1,
+		redirect.OutputDts,
+		resolvedModule.ResolvedFileName,
+	)
+	return true
 }
 
 func resolutionExtensionIsTSOrJson(ext string) bool {
