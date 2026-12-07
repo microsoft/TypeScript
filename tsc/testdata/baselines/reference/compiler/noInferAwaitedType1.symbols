@@ -74,15 +74,30 @@ interface BadPromise {
 >BadPromise : Symbol(BadPromise, Decl(noInferAwaitedType1.ts, 19, 40))
 }
 
+interface BadNoInferPromise {
+>BadNoInferPromise : Symbol(BadNoInferPromise, Decl(noInferAwaitedType1.ts, 23, 1))
+
+  then(cb: (value: NoInfer<BadNoInferPromise>) => void): void;
+>then : Symbol(BadNoInferPromise.then, Decl(noInferAwaitedType1.ts, 25, 29))
+>cb : Symbol(cb, Decl(noInferAwaitedType1.ts, 26, 7))
+>value : Symbol(value, Decl(noInferAwaitedType1.ts, 26, 12))
+>NoInfer : Symbol(NoInfer, Decl(lib.es5.d.ts, --, --))
+>BadNoInferPromise : Symbol(BadNoInferPromise, Decl(noInferAwaitedType1.ts, 23, 1))
+}
+
 async function awaitInvalidPromises() {
->awaitInvalidPromises : Symbol(awaitInvalidPromises, Decl(noInferAwaitedType1.ts, 23, 1))
+>awaitInvalidPromises : Symbol(awaitInvalidPromises, Decl(noInferAwaitedType1.ts, 27, 1))
 
   await make<{ then(): void }>(); // error
 >make : Symbol(make, Decl(noInferAwaitedType1.ts, 6, 46))
->then : Symbol(then, Decl(noInferAwaitedType1.ts, 26, 14))
+>then : Symbol(then, Decl(noInferAwaitedType1.ts, 30, 14))
 
   await make<BadPromise>(); // error
 >make : Symbol(make, Decl(noInferAwaitedType1.ts, 6, 46))
 >BadPromise : Symbol(BadPromise, Decl(noInferAwaitedType1.ts, 19, 40))
+
+  await make<BadNoInferPromise>(); // error
+>make : Symbol(make, Decl(noInferAwaitedType1.ts, 6, 46))
+>BadNoInferPromise : Symbol(BadNoInferPromise, Decl(noInferAwaitedType1.ts, 23, 1))
 }
 

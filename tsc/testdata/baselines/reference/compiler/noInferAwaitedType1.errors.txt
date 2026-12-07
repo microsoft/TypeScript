@@ -1,11 +1,12 @@
 noInferAwaitedType1.ts(19,7): error TS2322: Type 'unknown' is not assignable to type 'string'.
 noInferAwaitedType1.ts(20,7): error TS2322: Type 'Promise<unknown>' is not assignable to type 'Promise<string>'.
   Type 'unknown' is not assignable to type 'string'.
-noInferAwaitedType1.ts(27,3): error TS1320: Type of 'await' operand must either be a valid promise or must not contain a callable 'then' member.
-noInferAwaitedType1.ts(28,3): error TS1062: Type is referenced directly or indirectly in the fulfillment callback of its own 'then' method.
+noInferAwaitedType1.ts(31,3): error TS1320: Type of 'await' operand must either be a valid promise or must not contain a callable 'then' member.
+noInferAwaitedType1.ts(32,3): error TS1062: Type is referenced directly or indirectly in the fulfillment callback of its own 'then' method.
+noInferAwaitedType1.ts(33,3): error TS1062: Type is referenced directly or indirectly in the fulfillment callback of its own 'then' method.
 
 
-==== noInferAwaitedType1.ts (4 errors) ====
+==== noInferAwaitedType1.ts (5 errors) ====
     // https://github.com/microsoft/TypeScript/issues/65742
     
     declare function getOr<T>(value: T, fallback: () => NoInfer<T>): T;
@@ -36,12 +37,19 @@ noInferAwaitedType1.ts(28,3): error TS1062: Type is referenced directly or indir
       then(cb: (value: BadPromise) => void): void;
     }
     
+    interface BadNoInferPromise {
+      then(cb: (value: NoInfer<BadNoInferPromise>) => void): void;
+    }
+    
     async function awaitInvalidPromises() {
       await make<{ then(): void }>(); // error
       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !!! error TS1320: Type of 'await' operand must either be a valid promise or must not contain a callable 'then' member.
       await make<BadPromise>(); // error
       ~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS1062: Type is referenced directly or indirectly in the fulfillment callback of its own 'then' method.
+      await make<BadNoInferPromise>(); // error
+      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !!! error TS1062: Type is referenced directly or indirectly in the fulfillment callback of its own 'then' method.
     }
     

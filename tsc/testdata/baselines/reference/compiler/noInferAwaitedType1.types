@@ -69,6 +69,13 @@ interface BadPromise {
 >value : BadPromise
 }
 
+interface BadNoInferPromise {
+  then(cb: (value: NoInfer<BadNoInferPromise>) => void): void;
+>then : (cb: (value: NoInfer<BadNoInferPromise>) => void) => void
+>cb : (value: NoInfer<BadNoInferPromise>) => void
+>value : NoInfer<BadNoInferPromise>
+}
+
 async function awaitInvalidPromises() {
 >awaitInvalidPromises : () => Promise<void>
 
@@ -81,6 +88,11 @@ async function awaitInvalidPromises() {
   await make<BadPromise>(); // error
 >await make<BadPromise>() : any
 >make<BadPromise>() : NoInfer<BadPromise>
+>make : <T>() => NoInfer<T>
+
+  await make<BadNoInferPromise>(); // error
+>await make<BadNoInferPromise>() : any
+>make<BadNoInferPromise>() : NoInfer<BadNoInferPromise>
 >make : <T>() => NoInfer<T>
 }
 
