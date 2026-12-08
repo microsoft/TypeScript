@@ -2442,6 +2442,12 @@ func SkipTriviaEx(text string, pos int, options *SkipTriviaOptions) int {
 		default:
 			if ch > rune(maxAsciiCharacter) && stringutil.IsWhiteSpaceLike(ch) {
 				pos += size
+				if stringutil.IsLineBreak(ch) {
+					if options.StopAfterLineBreak {
+						return pos
+					}
+					canConsumeStar = options.InJSDoc
+				}
 				continue
 			}
 		}

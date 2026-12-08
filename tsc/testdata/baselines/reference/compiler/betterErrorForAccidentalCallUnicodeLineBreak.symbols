@@ -1,0 +1,10 @@
+//// [tests/cases/compiler/betterErrorForAccidentalCallUnicodeLineBreak.ts] ////
+
+=== betterErrorForAccidentalCallUnicodeLineBreak.ts ===
+const a = (x: number) => x
+>a : Symbol(a, Decl(betterErrorForAccidentalCallUnicodeLineBreak.ts, 0, 5))
+>x : Symbol(x, Decl(betterErrorForAccidentalCallUnicodeLineBreak.ts, 0, 11))
+>x : Symbol(x, Decl(betterErrorForAccidentalCallUnicodeLineBreak.ts, 0, 11))
+
+(1)
+

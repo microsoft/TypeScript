@@ -212,3 +212,19 @@ func TestRegExpLiteralReplacementCharacterInClassRange(t *testing.T) {
 		})
 	}
 }
+
+func TestSkipTriviaStopsAfterUnicodeLineBreak(t *testing.T) {
+	t.Parallel()
+	for _, test := range []struct {
+		name string
+		text string
+	}{
+		{"line separator", "x\u2028 (y)"},
+		{"paragraph separator", "x\u2029 (y)"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, SkipTriviaEx(test.text, 1, &SkipTriviaOptions{StopAfterLineBreak: true}), 4)
+		})
+	}
+}
