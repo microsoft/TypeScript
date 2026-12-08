@@ -47,7 +47,7 @@ To start using content mappers, you need to have your content mapper installed a
 ```jsonc
 {
   "compilerOptions": {
-    ...
+    // ...
   },
   "contentMappers": [
     {
@@ -65,9 +65,11 @@ To start using content mappers, you need to have your content mapper installed a
 If you have multiple configured projects that all share the same content mappers, you can configure them by extending a tsconfig that specifies the content mappers:
 
 `configs/base.json`:
-```json
+```jsonc
 {
-  "compilerOptions": { ... }
+  "compilerOptions": {
+    // ...
+  },
   "contentMappers": [
     {
       "package": "@vue/content-mapper",
@@ -76,14 +78,15 @@ If you have multiple configured projects that all share the same content mappers
         "target": 3.5
       }
     },
-    ...
+    // ...
   ]
 }
 ```
 `tsconfig.json`:
-```json
-{  "extends": "./configs/base.json",
-  ...
+```jsonc
+{
+  "extends": "./configs/base.json",
+  // ...
 }
 ```
 
@@ -96,11 +99,13 @@ For instance, you can include it using a tsconfig's `include` option:
 
 ```jsonc
 {
- "compilerOptions": {
-    ...
+  "compilerOptions": {
+    // ...
   },
-  "include": ["src/**/*"],
-  "contentMappers": [...],
+  "include": ["src"],
+  "contentMappers": [
+    // ...
+  ],
 }
 ```
 
@@ -134,13 +139,13 @@ You can also filter which files can be content-mapped by using a mapper-specific
 ```jsonc
 {
   "compilerOptions": {
-    ...
+    // ...
   },
   "include": ["src/**/*"],
   "contentMappers": [{
-    "package": "vue-content-mapper",
+    "package": "@vue/content-mapper",
     "extensions": [".vue"],
-    "include": ["src/components/**/*"], // filter which .vue files are handled by vue-content-mapper
+    "include": ["src/components/**/*"], // filter which .vue files are handled by @vue/content-mapper
   }]
 }
 ```
@@ -159,7 +164,7 @@ project/
 `-- tsconfig.json
 ```
 
-`src/components/App.vue` will be included in your TS program and content-mapped by `vue-content-mapper`, while `src/pages/Home.vue` will not.
+`src/components/App.vue` will be included in your TS program and content-mapped by `@vue/content-mapper`, while `src/pages/Home.vue` will not.
 
 ## CLI and editor support
 

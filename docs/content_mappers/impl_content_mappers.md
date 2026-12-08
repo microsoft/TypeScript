@@ -6,18 +6,19 @@ It can be implemented in any language, but must be provided as a Node.js package
 `package.json`:
 ```jsonc
 {
-  "name": "vue-content-mapper",
+  "name": "@vue/content-mapper",
   "version": "1.0.0",
   "typescript": {
     "contentMapper": {
       "exec": ["node", "dist/server.js"],
       "compilerOptions": ["module", "jsx", "jsxImportSource"],
-      "dynamicConfig": true,
+      "extensions": [".vue"],
+      "dynamicConfig": true
     }
   }
 }
 ```
-The `package.json` of the content mapper package must specify a `typescript` top-level field with a nested `contentMapper` field describing how to spawn the content mapper process and what compiler options its transform requires.
+The `package.json` of the content mapper package must specify a `typescript` top-level field with a nested `contentMapper` field describing how to spawn the content mapper process (`exec`), which TypeScript compiler options can affect the content mapper's behavior (`compilerOptions`), and optionally, which file extensions are supported by default (`extensions`).
 We'll call that configuration the content mapper's **manifest**.
 
 A mapper that reads additional project-specific configuration from external sources beyond the specified compiler options must additionally declare `dynamicConfig: true`.
@@ -74,6 +75,8 @@ export type PositionEncoding = "utf-8" | "utf-16";
 The content mapper must respond with one of the supported position encodings that it will use throughout, and also a diagnostic source string that will be used to identify diagnostics emitted by the content mapper.
 The diagnostic source must not be `typescript`, `tsc`, or any other extension supported by TypeScript (`ts`, `tsx`, `json`, `js`, etc), so that the content mapper diagnostics are not confused with regular TypeScript diagnostics.
 
+Note that if your content mapper is implemented in JavaScript/TypeScript, you should use position encoding `utf-16`, as JavaScript strings are represented using UTF-16.
+
 ```ts
 /** Response to the initialize request. */
 export interface InitializeResult {
@@ -93,7 +96,9 @@ New features may be added via LSP-like capabilities negotiation in `initialize`.
 
 ### `openProject`
 
-The first time TypeScript needs to transform a file in a project, it will send an `openProject` request containing a project handle that uniquely identifies the project, the project's relevant compiler options (as specified in the content mapper's manifest), the content mapper options specified in the project's `tsconfig.json`, and optionally a path to a tsconfig for that project, if any exists.
+The first time TypeScript needs to transform a file in a project, it will send an `openProject` request containing a project handle that uniquely identifies the project, the project's compiler options, the content mapper options specified in the project's `tsconfig.json`, and optionally a path to a tsconfig for that project, if one exists.
+
+Note that the compiler options are the _resolved_ compiler options, not the raw options specified by the user. For example. the `module` and `jsx` option values are numeric enums instead of strings.
 
 ```ts
 /** Parameters for the openProject request. */
@@ -140,7 +145,7 @@ One way to configure the Vue target is to specify `target: "auto"`:
 ```jsonc
 {
   "compilerOptions": {
-    ...
+    // ...
   },
   "contentMappers": [
     {
@@ -162,7 +167,7 @@ Under this target option, the Vue content mapper reads the nearest `node_modules
   "name": "vue",
   "version": "3.5.46", // version that the content mapper will use
   "description": "The progressive JavaScript framework for building modern web UI.",
-  ...
+  // ...
 }
 ```
 
@@ -530,7 +535,7 @@ const { defineProps, } = {} as typeof import('vue');
 type __VLS_Props = { active: boolean };
 const __VLS_props = defineProps<__VLS_Props>();
 const { active } = __VLS_props;
-...
+// ...
 type __VLS_StyleScopedClasses = {}
  & { active: boolean };
 void ({} as __VLS_StyleScopedClasses);
@@ -538,7 +543,7 @@ __VLS_asFunctionalElement0(__VLS_intrinsics.p, __VLS_intrinsics.p)({
 ...{ class: ({ active: active }) },
 });
 /** @type {__VLS_StyleScopedClasses['active']} */;
-...
+// ...
 export default {} as typeof __VLS_export;
 
 ```
@@ -683,7 +688,7 @@ const registration = tsAPI?.registerContentMappers(
         inferredProjectContribution: {
             options: { strictTemplates: true }, // corresponds to tsconfig.json contentMappers options
             manifest: {                         // corresponds to a content mapper's package.json
-                name: "vue-content-mapper",
+                name: "@vue/content-mapper",
                 version: "1.0.0",
                 exec: [process.execPath, mapperEntryPoint],
                 cwd: extension.extensionUri,
@@ -698,9 +703,9 @@ const registration = tsAPI?.registerContentMappers(
 If your content mapper also accepts options in a project's tsconfig, your extension should also contribute a JSON schema for those options:
 
 `content-mapper-extension/package.json`:
-```json
+```jsonc
 {
-  ...
+  // ...
   "contributes": {
     "jsonValidation": [{
       "fileMatch": [
@@ -751,10 +756,12 @@ A content mapper extension can register an LSP middleware with the TypeScript ex
 ```ts
 const disposable = tsAPI.registerLspMiddleware(
   "textDocument/hover",
-  async (result, { params }) => { ... adjust hover response ... }
+  async (result, { params }) => {
+    // ... adjust hover response ...
+  }
 );
 
-...
+// ...
 
 disposable.dispose();
 ```
