@@ -1514,11 +1514,11 @@ func getCandidateVariableDeclarationInitializer(node *ast.Node) *ast.Node {
 // and never escape the getFlowTypeOfReference function.
 func (c *Checker) getEvolvingArrayType(elementType *Type) *Type {
 	key := CachedTypeKey{kind: CachedTypeKindEvolvingArrayType, typeId: elementType.id}
-	result := c.cachedTypes[key]
+	result := c.cachedTypes.get(key)
 	if result == nil {
 		result = c.newObjectType(ObjectFlagsEvolvingArray, nil)
 		result.AsEvolvingArrayType().elementType = elementType
-		c.cachedTypes[key] = result
+		c.cachedTypes.set(key, result)
 	}
 	return result
 }

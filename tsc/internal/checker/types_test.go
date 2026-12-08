@@ -178,9 +178,7 @@ func BenchmarkTypeListKey(b *testing.B) {
 func newCompositeTestChecker() (*Checker, []*Type) {
 	c := &Checker{
 		strictNullChecks:      true,
-		unionTypes:            make(map[CacheHashKey]*Type),
 		unionOfUnionTypes:     make(map[UnionOfUnionKey]*Type),
-		intersectionTypes:     make(map[CacheHashKey]*Type),
 		subtypeReductionCache: make(map[CacheHashKey][]*Type),
 	}
 	c.compareSymbols = c.compareSymbolsWorker
@@ -752,4 +750,62 @@ func TestSignatureExtra(t *testing.T) {
 	assert.Equal(t, sig.minArgumentCount, int32(1))
 	assert.Equal(t, sig.getResolvedTypePredicate(c), predicate)
 	runtime.KeepAlive(c)
+}
+
+func TestClearableU32SetAndPool(t *testing.T) {
+	t.Parallel()
+	c := &Checker{}
+
+	// Clear and reinsert without stale membership.
+	s := c.getTempU32Set()
+	assert.Assert(t, s.add(10))
+	assert.Assert(t, !s.add(10))
+	assert.Assert(t, s.has(10))
+	assert.Assert(t, !s.has(20))
+	s.clear()
+	assert.Assert(t, !s.has(10))
+	assert.Assert(t, s.add(10))
+	assert.Assert(t, s.has(10))
+
+	// Growth after clearing and strided keys (e.g. 1 + 64*i).
+	s.clear()
+	for i := range uint32(200) {
+		k := 1 + 64*i
+		assert.Assert(t, s.add(k))
+		assert.Assert(t, !s.add(k))
+	}
+	for i := range uint32(200) {
+		assert.Assert(t, s.has(1+64*i))
+	}
+	assert.Assert(t, !s.has(2))
+
+	// Forced generation rollover wraps safely without exposing stale entries.
+	s.gen = ^uint32(0)
+	s.clear()
+	assert.Equal(t, s.gen, uint32(1))
+	assert.Assert(t, !s.has(1))
+	assert.Assert(t, s.add(1))
+	assert.Assert(t, s.has(1))
+
+	// Pool reuse and isolation between nested borrows.
+	c.putTempU32Set(s)
+	reused := c.getTempU32Set()
+	assert.Assert(t, reused == s)
+	assert.Assert(t, !reused.has(1))
+	assert.Assert(t, reused.add(42))
+	nested := c.getTempU32Set()
+	assert.Assert(t, nested != reused)
+	assert.Assert(t, !nested.has(42))
+	c.putTempU32Set(nested)
+	c.putTempU32Set(reused)
+
+	// Oversized sets are excluded from the pool.
+	big := &clearableU32Set{}
+	for i := range uint32(clearableU32SetMaxPoolSlots) {
+		big.add(i + 1)
+	}
+	assert.Assert(t, len(big.slots) > clearableU32SetMaxPoolSlots)
+	c.freeU32Sets = nil
+	c.putTempU32Set(big)
+	assert.Assert(t, c.freeU32Sets == nil)
 }
