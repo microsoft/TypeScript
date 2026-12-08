@@ -271,12 +271,12 @@ func removeUnusedImports(oldImports []*ast.Statement, sourceFile *ast.SourceFile
 				namedImports := namedBindings.AsNamedImports()
 				originalBindings := namedBindings
 				newElements := filterUsedImportSpecifiers(namedImports.Elements.Nodes, typeChecker, sourceFile, jsxElementsPresent, jsxModeNeedsExplicitImport)
-				if len(newElements) == 0 {
-					namedBindings = nil
-				} else if len(newElements) < len(namedImports.Elements.Nodes) {
-					newList := factory.NewNodeList(newElements)
-					updatedNamedImports := factory.UpdateNamedImports(namedImports, newList)
-					namedBindings = updatedNamedImports.AsNode()
+				if len(newElements) < len(namedImports.Elements.Nodes) {
+					if len(newElements) == 0 {
+						namedBindings = nil
+					} else {
+						namedBindings = factory.UpdateNamedImports(namedImports, factory.NewNodeList(newElements))
+					}
 				}
 				if namedBindings != nil && !ast.NodeIsSynthesized(originalBindings.AsNode()) && !printer.RangeIsOnSingleLine(originalBindings.Loc, sourceFile) {
 					changeTracker.SetEmitFlags(namedBindings, printer.EFMultiLine)
