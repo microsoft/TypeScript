@@ -35,7 +35,7 @@ function bar() { return "b"; }`,
 	}
 	assert.DeepEqual(
 		t,
-		makeUnitsFromTest(code, "simpleTest.ts"),
+		makeUnitsFromTest(code, "simpleTest.ts", nil),
 		testContent,
 		cmp.AllowUnexported(testCaseContent{}, testUnit{}),
 	)

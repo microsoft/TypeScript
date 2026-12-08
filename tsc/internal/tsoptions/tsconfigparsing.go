@@ -651,7 +651,7 @@ type defaultParseConfigHost struct {
 	fs vfs.FS
 }
 
-// NewDefaultParseConfigHost leaves external code authorization to the runExternalCode option.
+// NewDefaultParseConfigHost creates a host that allows content mapper packages from any location.
 func NewDefaultParseConfigHost(fs vfs.FS) ParseConfigHost {
 	return &defaultParseConfigHost{fs: fs}
 }
@@ -1357,25 +1357,23 @@ func parseJsonConfigFileContentWorker(
 		}
 		if mapper != nil {
 			rawMapper := element.(*collections.OrderedMap[string, any])
-			if parsedConfig.options != nil && parsedConfig.options.RunExternalCode.IsTrue() {
-				manifest, packageDirectory, diagnostic := resolveContentMapperManifest(host, containingFile, mapper.Package)
-				mapper.PackageDirectory = packageDirectory
-				if diagnostic != nil {
-					errors = append(errors, setContentMapperDiagnosticLocation(diagnostic, contentMapperSourceFile, getContentMapperSyntax(contentMapperSourceFile, i, "package")))
-				} else {
-					mapper.Manifest = manifest
+			manifest, packageDirectory, diagnostic := resolveContentMapperManifest(host, containingFile, mapper.Package)
+			mapper.PackageDirectory = packageDirectory
+			if diagnostic != nil {
+				errors = append(errors, setContentMapperDiagnosticLocation(diagnostic, contentMapperSourceFile, getContentMapperSyntax(contentMapperSourceFile, i, "package")))
+			} else {
+				mapper.Manifest = manifest
+				if mapper.Extensions == nil {
+					mapper.Extensions = slices.Clone(manifest.DefaultExtensions)
 					if mapper.Extensions == nil {
-						mapper.Extensions = slices.Clone(manifest.DefaultExtensions)
-						if mapper.Extensions == nil {
-							errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(
-								diagnostics.Content_mapper_0_must_specify_extensions_in_tsconfig_or_its_package_manifest, mapper.Package,
-							), contentMapperSourceFile, getContentMapperSyntax(contentMapperSourceFile, i, "package")))
-							continue
-						}
+						errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(
+							diagnostics.Content_mapper_0_must_specify_extensions_in_tsconfig_or_its_package_manifest, mapper.Package,
+						), contentMapperSourceFile, getContentMapperSyntax(contentMapperSourceFile, i, "package")))
+						continue
 					}
-					if !rawMapper.Has("outputExtensions") {
-						mapper.Definition.OutputExtensions = maps.Clone(manifest.DefaultOutputExtensions)
-					}
+				}
+				if !rawMapper.Has("outputExtensions") {
+					mapper.Definition.OutputExtensions = maps.Clone(manifest.DefaultOutputExtensions)
 				}
 			}
 			for _, spec := range mapper.Include {
@@ -1453,13 +1451,7 @@ func parseJsonConfigFileContentWorker(
 			}
 		}
 	}
-	if len(contentMappers) > 0 && !(parsedConfig.options != nil && parsedConfig.options.RunExternalCode.IsTrue()) {
-		errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mappers_require_the_runExternalCode_command_line_flag_to_be_enabled), contentMapperSourceFile, getContentMappersKeySyntax(contentMapperSourceFile)))
-		// Without the flag the mappers are not trusted to run, so drop them entirely: their extensions are
-		// not registered and their files are not intercepted (they are treated as unknown foreign files).
-		contentMappers = nil
-		contentMapperExtensions = nil
-	} else if len(contentMappers) > 0 {
+	if len(contentMappers) > 0 {
 		resolvedContentMappers := make([]*contentmapper.Mapper, 0, len(contentMappers))
 		for _, mapper := range contentMappers {
 			if mapper.Name == "" {
@@ -1797,6 +1789,26 @@ func getContentMapperSyntax(sourceFile *ast.SourceFile, index int, subKey string
 	})
 }
 
+// GetContentMapperDiagnosticLocation returns the location of the contentMappers key in config's own
+// tsconfig, or nil when config does not declare mapper.
+func GetContentMapperDiagnosticLocation(config *ParsedCommandLine, mapper *contentmapper.Mapper) (*ast.SourceFile, core.TextRange) {
+	if config == nil || config.ConfigFile == nil {
+		return nil, core.UndefinedTextRange()
+	}
+	index := slices.Index(config.ContentMappers(), mapper)
+	if index < 0 {
+		return nil, core.UndefinedTextRange()
+	}
+	file := config.ConfigFile.SourceFile
+	node := ForEachTsConfigPropArray(file, "contentMappers", func(property *ast.PropertyAssignment) *ast.Node {
+		return property.Name()
+	})
+	if node == nil {
+		return nil, core.UndefinedTextRange()
+	}
+	return file, core.NewTextRange(scanner.SkipTrivia(file.Text(), node.Pos()), node.End())
+}
+
 func GetContentMapperOptionDiagnosticLocation(config *ParsedCommandLine, mapper *contentmapper.Mapper, path []contentmapper.OptionPathSegment) (*ast.SourceFile, core.TextRange) {
 	if config == nil || config.ConfigFile == nil {
 		return nil, core.UndefinedTextRange()
@@ -1830,17 +1842,6 @@ func GetContentMapperOptionDiagnosticLocation(config *ParsedCommandLine, mapper 
 	}
 	file := config.ConfigFile.SourceFile
 	return file, core.NewTextRange(scanner.SkipTrivia(file.Text(), node.Pos()), node.End())
-}
-
-// getContentMappersKeySyntax returns the "contentMappers" property key node, used to attribute a
-// diagnostic about the setting as a whole rather than a specific mapper.
-func getContentMappersKeySyntax(sourceFile *ast.SourceFile) *ast.Node {
-	if sourceFile == nil {
-		return nil
-	}
-	return ForEachTsConfigPropArray(sourceFile, "contentMappers", func(property *ast.PropertyAssignment) *ast.Node {
-		return property.Name()
-	})
 }
 
 // getContentMapperExtensionSyntax returns the node for a specific extension string within the content
