@@ -271,7 +271,6 @@ ns[|./*value*/|];
 			},
 			Items: &fourslash.CompletionsExpectedItems{
 				Exact: []fourslash.CompletionsExpectedItem{
-					&lsproto.CompletionItem{Label: "k*/l", Kind: new(lsproto.CompletionItemKindVariable), SortText: new(string(ls.SortTextLocationPriority))},
 					&lsproto.CompletionItem{Label: "kk", Kind: new(lsproto.CompletionItemKindVariable), SortText: new(string(ls.SortTextLocationPriority))},
 				},
 			},
@@ -286,7 +285,6 @@ ns[|./*value*/|];
 			},
 			Items: &fourslash.CompletionsExpectedItems{
 				Exact: []fourslash.CompletionsExpectedItem{
-					&lsproto.CompletionItem{Label: "k*/l", Kind: new(lsproto.CompletionItemKindField), SortText: new(string(ls.SortTextLocationPriority))},
 					&lsproto.CompletionItem{Label: "kk", Kind: new(lsproto.CompletionItemKindField), SortText: new(string(ls.SortTextLocationPriority))},
 				},
 			},

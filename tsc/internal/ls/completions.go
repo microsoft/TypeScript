@@ -1989,6 +1989,13 @@ func (l *LanguageService) getCompletionEntriesFromSymbols(
 			continue
 		}
 
+		// Non-identifier names require rewriting a property access to an element access (e.g. `ns["a b"]`).
+		// Without a property access to rewrite (such as in a qualified type name), the name cannot be inserted.
+		if needsConvertPropertyAccess && data.propertyAccessToConvert == nil && !originIsThisTypeNode(origin) &&
+			(data.completionKind == CompletionKindPropertyAccess || data.completionKind == CompletionKindGlobal) {
+			continue
+		}
+
 		// When in a value location in a JS file, ignore symbols that definitely seem to be type-only.
 		if !data.isTypeOnlyLocation && ast.IsSourceFileJS(file) && symbolAppearsToBeTypeOnly(symbol, typeChecker) {
 			continue
