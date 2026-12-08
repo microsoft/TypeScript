@@ -717,6 +717,8 @@ func (options *CompilerOptions) Equals(other *CompilerOptions) bool {
 
 type ModuleDetectionKind int32
 
+// These numeric values are part of the content mapper protocol's permanent backward-compatibility contract.
+// Existing numeric values must never be changed or reused.
 const (
 	ModuleDetectionKindNone   ModuleDetectionKind = 0
 	ModuleDetectionKindAuto   ModuleDetectionKind = 1
@@ -726,6 +728,8 @@ const (
 
 type ModuleKind int32
 
+// These numeric values are part of the content mapper protocol's permanent backward-compatibility contract.
+// Existing numeric values must never be changed or reused.
 const (
 	ModuleKindNone     ModuleKind = 0
 	ModuleKindCommonJS ModuleKind = 1
@@ -753,6 +757,8 @@ const (
 
 type ModuleResolutionKind int32
 
+// These numeric values are part of the content mapper protocol's permanent backward-compatibility contract.
+// Existing numeric values must never be changed or reused.
 const (
 	ModuleResolutionKindUnknown ModuleResolutionKind = 0
 	// Deprecated: Do not use outside of options parsing and validation.
@@ -771,6 +777,8 @@ const (
 
 type NewLineKind int32
 
+// These numeric values are part of the content mapper protocol's permanent backward-compatibility contract.
+// Existing numeric values must never be changed or reused.
 const (
 	NewLineKindNone NewLineKind = 0
 	NewLineKindCRLF NewLineKind = 1
@@ -779,6 +787,8 @@ const (
 
 type ScriptTarget int32
 
+// These numeric values are part of the content mapper protocol's permanent backward-compatibility contract.
+// Existing numeric values must never be changed or reused.
 const (
 	ScriptTargetNone ScriptTarget = 0
 	// Deprecated: Do not use outside of options parsing and validation.
@@ -803,6 +813,8 @@ const (
 
 type JsxEmit int32
 
+// These numeric values are part of the content mapper protocol's permanent backward-compatibility contract.
+// Existing numeric values must never be changed or reused.
 const (
 	JsxEmitNone        JsxEmit = 0
 	JsxEmitPreserve    JsxEmit = 1
