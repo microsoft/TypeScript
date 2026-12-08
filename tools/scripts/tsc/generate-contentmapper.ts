@@ -183,6 +183,42 @@ const enumNames: Record<string, Record<string, string>> = {
     DiagnosticDirectivePolicy: { "0": "Ignore", "1": "Expect" },
 };
 
+function externalRef(ref: string): { filePath: string; pointer: string; } | undefined {
+    if (ref.startsWith("#")) return undefined;
+    const hash = ref.indexOf("#");
+    const relativeFile = hash < 0 ? ref : ref.slice(0, hash);
+    const pointer = hash < 0 ? "" : ref.slice(hash + 1);
+    assert(relativeFile && !path.isAbsolute(relativeFile) && !relativeFile.includes("://"), `Unsupported external schema reference: ${ref}`);
+    return { filePath: path.resolve(path.dirname(schemaPath), relativeFile), pointer };
+}
+
+function resolveExternalSchema(ref: string): Schema {
+    const external = externalRef(ref);
+    assert(external, `Expected external schema reference: ${ref}`);
+    let target: Schema & { definitions?: Record<string, Schema>; } = JSON.parse(fs.readFileSync(external.filePath, "utf8"));
+    if (external.pointer) {
+        const match = /^\/definitions\/([A-Za-z][A-Za-z0-9]*)$/.exec(external.pointer);
+        assert(match && target.definitions?.[match[1]], `Unsupported or missing external schema reference: ${ref}`);
+        target = target.definitions[match[1]];
+    }
+    return target;
+}
+
+function schemaRef(schema: Schema): string | undefined {
+    if (schema.$ref) return schema.$ref;
+    if (schema.allOf?.length === 1 && !schema.type && !schema.properties && schema.allOf[0].$ref) {
+        return schema.allOf[0].$ref;
+    }
+    return undefined;
+}
+
+function resolveSchema(schema: Schema, definitions: Record<string, Schema>): Schema {
+    const ref = schemaRef(schema);
+    if (!ref) return schema;
+    if (externalRef(ref)) return resolveExternalSchema(ref);
+    return definitions[referenceName(ref, definitions)];
+}
+
 function referenceName(ref: string, definitions: Record<string, Schema>): string {
     const match = /^#\/definitions\/([A-Za-z][A-Za-z0-9]*)$/.exec(ref);
     assert(match && definitions[match[1]], `Unsupported or missing schema reference: ${ref}`);
@@ -202,7 +238,14 @@ function schemaType(schema: Schema): string | undefined {
 }
 
 function goType(schema: Schema, definitions: Record<string, Schema>): string {
-    if (schema.$ref) return referenceName(schema.$ref, definitions);
+    const ref = schemaRef(schema);
+    if (ref) {
+        if (externalRef(ref)) {
+            resolveExternalSchema(ref);
+            return "json.Value";
+        }
+        return referenceName(ref, definitions);
+    }
     const type = schemaType(schema);
     if (schema.anyOf || (!type && !schema.allOf)) return "json.Value";
     switch (type) {
@@ -210,6 +253,9 @@ function goType(schema: Schema, definitions: Record<string, Schema>): string {
             return "string";
         case "integer":
             return schema.minimum === -2147483648 && schema.maximum === 2147483647 ? "int32" : "int";
+        case "object":
+            assert(!schema.properties, "Unsupported inline object schema");
+            return "json.Value";
         case "array":
             assert(schema.items && !Array.isArray(schema.items), "Unsupported array items");
             return `[]${goType(schema.items, definitions)}`;
@@ -220,7 +266,7 @@ function goType(schema: Schema, definitions: Record<string, Schema>): string {
 
 function referencedDescription(schema: Schema, definitions: Record<string, Schema>): string | undefined {
     if (schema.description) return schema.description;
-    return schema.$ref ? definitions[referenceName(schema.$ref, definitions)].description : undefined;
+    return schemaRef(schema) ? resolveSchema(schema, definitions).description : undefined;
 }
 
 function nounPhrase(text: string): string {
@@ -231,7 +277,7 @@ function nounPhrase(text: string): string {
 function fieldDescription(name: string, schema: Schema, definitions: Record<string, Schema>): string[] {
     const text = referencedDescription(schema, definitions);
     if (!text) return [];
-    const target = schema.$ref ? definitions[referenceName(schema.$ref, definitions)] : schema;
+    const target = resolveSchema(schema, definitions);
     const type = schemaType(target);
     const verb = type === "array" ? "lists" : !type || type === "object" ? "contains" : "is";
     return [`// ${name} ${verb} ${nounPhrase(text)}`];
@@ -297,7 +343,8 @@ export function generateContentMapper(document: SchemaDocument): string {
         for (const [property, value] of Object.entries(schema.properties)) {
             const field = goName(property);
             let type = goType(value, definitions);
-            if (!required.has(property) && value.$ref && definitions[referenceName(value.$ref, definitions)].type === "object") {
+            const ref = schemaRef(value);
+            if (!required.has(property) && ref && !externalRef(ref) && definitions[referenceName(ref, definitions)].type === "object") {
                 type = `*${type}`;
             }
             // Preserve the existing wire representation even though the schema makes this optional.
@@ -414,11 +461,28 @@ export function generateContentMapper(document: SchemaDocument): string {
     return lines.join("\n");
 }
 
+function collectExternalRefFiles(value: unknown, files = new Set<string>()): string[] {
+    if (Array.isArray(value)) {
+        for (const item of value) collectExternalRefFiles(item, files);
+    }
+    else if (value && typeof value === "object") {
+        const ref = (value as Schema).$ref;
+        if (typeof ref === "string") {
+            const external = externalRef(ref);
+            if (external) files.add(external.filePath);
+        }
+        for (const child of Object.values(value)) collectExternalRefFiles(child, files);
+    }
+    return [...files].sort();
+}
+
 export default function generate(force = false): void {
     const document = readSchema();
+    const externalFiles = collectExternalRefFiles(document);
     const generators = [generateContentMapper, generateSpanMapGo, generateSpanMapTS];
     for (const [index, file] of outputs.entries()) {
-        const output = new GeneratedFile(path.join(repoRoot, file), [import.meta.filename, schemaPath]);
+        const inputs = index === 0 ? [import.meta.filename, schemaPath, ...externalFiles] : [import.meta.filename, schemaPath];
+        const output = new GeneratedFile(path.join(repoRoot, file), inputs);
         if (output.isCurrent(force)) continue;
         output.write(generators[index](document));
         formatFilesSync([output.fileName]);

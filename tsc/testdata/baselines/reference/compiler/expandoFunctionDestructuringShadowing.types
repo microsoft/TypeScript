@@ -1,0 +1,127 @@
+//// [tests/cases/compiler/expandoFunctionDestructuringShadowing.ts] ////
+
+=== expandoFunctionDestructuringShadowing.ts ===
+export function objectLoop(m: any[]) {
+>objectLoop : (m: any[]) => () => void
+>m : any[]
+
+    function r() {}
+>r : () => void
+
+    for (const { r } of m) {
+>r : any
+>m : any[]
+
+        r.uri = 1;
+>r.uri = 1 : 1
+>r.uri : any
+>r : any
+>uri : any
+>1 : 1
+    }
+    return r;
+>r : () => void
+}
+
+export function arrayLoop(m: any[][]) {
+>arrayLoop : (m: any[][]) => () => Promise<void>
+>m : any[][]
+
+    async function r() {}
+>r : () => Promise<void>
+
+    for (const [k, r] of m) {
+>k : any
+>r : any
+>m : any[][]
+
+        r.uri = 1;
+>r.uri = 1 : 1
+>r.uri : any
+>r : any
+>uri : any
+>1 : 1
+    }
+    return r;
+>r : () => Promise<void>
+}
+
+export function nestedBlock(m: any) {
+>nestedBlock : (m: any) => () => void
+>m : any
+
+    const r = () => {};
+>r : () => void
+>() => {} : () => void
+    {
+        const { r } = m;
+>r : any
+>m : any
+        {
+            r.uri = 1;
+>r.uri = 1 : 1
+>r.uri : any
+>r : any
+>uri : any
+>1 : 1
+        }
+    }
+    return r;
+>r : () => void
+}
+
+export function r() {}
+>r : { (): void; real: number; typeOnly: number; }
+
+for (const { r } of [] as any[]) {
+>r : any
+>[] as any[] : any[]
+>[] : never[]
+
+    r.uri = 1;
+>r.uri = 1 : 1
+>r.uri : any
+>r : any
+>uri : any
+>1 : 1
+}
+{
+    r.real = 1;
+>r.real = 1 : 1
+>r.real : number
+>r : { (): void; real: number; typeOnly: number; }
+>real : number
+>1 : 1
+}
+{
+    type r = number;
+>r : number
+    {
+        r.typeOnly = 1;
+>r.typeOnly = 1 : 1
+>r.typeOnly : number
+>r : { (): void; real: number; typeOnly: number; }
+>typeOnly : number
+>1 : 1
+    }
+}
+
+export function nestedExpando() {
+>nestedExpando : () => { (): void; uri: number; }
+    {
+        const r = () => {};
+>r : { (): void; uri: number; }
+>() => {} : { (): void; uri: number; }
+        {
+            r.uri = 1;
+>r.uri = 1 : 1
+>r.uri : number
+>r : { (): void; uri: number; }
+>uri : number
+>1 : 1
+        }
+        return r;
+>r : { (): void; uri: number; }
+    }
+}
+

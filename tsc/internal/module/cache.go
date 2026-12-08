@@ -64,7 +64,9 @@ type ResolutionData struct {
 	compilerOptions *core.CompilerOptions
 	typingsLocation tspath.RootedDirectoryPath
 	projectName     string
-	extraExtensions []string
+	contentMappers  ContentMapperResolution
+	// allContentMapperExtensions combines the root's and referenced projects' extensions.
+	allContentMapperExtensions []string
 
 	packageJsonInfoCache *packagejson.InfoCache
 }
@@ -74,8 +76,14 @@ func newResolutionData(opts ResolverOptions) *ResolutionData {
 		compilerOptions:      opts.CompilerOptions,
 		typingsLocation:      opts.TypingsLocation,
 		projectName:          opts.ProjectName,
-		extraExtensions:      opts.ExtraExtensions,
 		packageJsonInfoCache: opts.PackageJsonCache,
+	}
+	if opts.ContentMappers != nil {
+		data.contentMappers = *opts.ContentMappers
+	}
+	data.allContentMapperExtensions = data.contentMappers.Extensions
+	if len(data.contentMappers.ProjectReferenceExtensions) > 0 {
+		data.allContentMapperExtensions = core.Deduplicate(core.Concatenate(data.contentMappers.Extensions, data.contentMappers.ProjectReferenceExtensions))
 	}
 	if data.packageJsonInfoCache == nil {
 		data.packageJsonInfoCache = packagejson.NewInfoCache(opts.Host.FS().CaseSensitivity())
@@ -86,11 +94,12 @@ func newResolutionData(opts ResolverOptions) *ResolutionData {
 // Clone copies the package-json cache table without copying its entries.
 func (c *ResolutionData) Clone() *ResolutionData {
 	return &ResolutionData{
-		compilerOptions:      c.compilerOptions,
-		typingsLocation:      c.typingsLocation,
-		projectName:          c.projectName,
-		extraExtensions:      c.extraExtensions,
-		packageJsonInfoCache: c.packageJsonInfoCache.Clone(),
+		compilerOptions:            c.compilerOptions,
+		typingsLocation:            c.typingsLocation,
+		projectName:                c.projectName,
+		contentMappers:             c.contentMappers,
+		allContentMapperExtensions: c.allContentMapperExtensions,
+		packageJsonInfoCache:       c.packageJsonInfoCache.Clone(),
 	}
 }
 

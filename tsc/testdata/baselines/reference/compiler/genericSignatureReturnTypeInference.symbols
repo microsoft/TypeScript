@@ -1,0 +1,88 @@
+//// [tests/cases/compiler/genericSignatureReturnTypeInference.ts] ////
+
+=== genericSignatureReturnTypeInference.ts ===
+// Inferring from return types adds no inferences once every type parameter is inferred from
+// the parameters, so relating the signatures of Source and Target must not instantiate Run.
+
+type Run<T, Stop extends number, Count extends 0[] = []> =
+>Run : Symbol(Run, Decl(genericSignatureReturnTypeInference.ts, 0, 0))
+>T : Symbol(T, Decl(genericSignatureReturnTypeInference.ts, 3, 9))
+>Stop : Symbol(Stop, Decl(genericSignatureReturnTypeInference.ts, 3, 11))
+>Count : Symbol(Count, Decl(genericSignatureReturnTypeInference.ts, 3, 32))
+
+    Stop extends Count["length"] ? T : Run<T, Stop, [...Count, 0]>;
+>Stop : Symbol(Stop, Decl(genericSignatureReturnTypeInference.ts, 3, 11))
+>Count : Symbol(Count, Decl(genericSignatureReturnTypeInference.ts, 3, 32))
+>T : Symbol(T, Decl(genericSignatureReturnTypeInference.ts, 3, 9))
+>Run : Symbol(Run, Decl(genericSignatureReturnTypeInference.ts, 0, 0))
+>T : Symbol(T, Decl(genericSignatureReturnTypeInference.ts, 3, 9))
+>Stop : Symbol(Stop, Decl(genericSignatureReturnTypeInference.ts, 3, 11))
+>Count : Symbol(Count, Decl(genericSignatureReturnTypeInference.ts, 3, 32))
+
+interface SourceResult<T, Stop extends number> {
+>SourceResult : Symbol(SourceResult, Decl(genericSignatureReturnTypeInference.ts, 4, 67))
+>T : Symbol(T, Decl(genericSignatureReturnTypeInference.ts, 6, 23))
+>Stop : Symbol(Stop, Decl(genericSignatureReturnTypeInference.ts, 6, 25))
+
+    early: 1;
+>early : Symbol(SourceResult.early, Decl(genericSignatureReturnTypeInference.ts, 6, 48))
+
+    late: Run<T, Stop>;
+>late : Symbol(SourceResult.late, Decl(genericSignatureReturnTypeInference.ts, 7, 13))
+>Run : Symbol(Run, Decl(genericSignatureReturnTypeInference.ts, 0, 0))
+>T : Symbol(T, Decl(genericSignatureReturnTypeInference.ts, 6, 23))
+>Stop : Symbol(Stop, Decl(genericSignatureReturnTypeInference.ts, 6, 25))
+}
+interface TargetResult<T> {
+>TargetResult : Symbol(TargetResult, Decl(genericSignatureReturnTypeInference.ts, 9, 1))
+>T : Symbol(T, Decl(genericSignatureReturnTypeInference.ts, 10, 23))
+
+    early: 2;
+>early : Symbol(TargetResult.early, Decl(genericSignatureReturnTypeInference.ts, 10, 27))
+
+    late: T;
+>late : Symbol(TargetResult.late, Decl(genericSignatureReturnTypeInference.ts, 11, 13))
+>T : Symbol(T, Decl(genericSignatureReturnTypeInference.ts, 10, 23))
+}
+interface Source<Stop extends number> {
+>Source : Symbol(Source, Decl(genericSignatureReturnTypeInference.ts, 13, 1))
+>Stop : Symbol(Stop, Decl(genericSignatureReturnTypeInference.ts, 14, 17))
+
+    call<T>(x: T): SourceResult<T, Stop>;
+>call : Symbol(Source.call, Decl(genericSignatureReturnTypeInference.ts, 14, 39))
+>T : Symbol(T, Decl(genericSignatureReturnTypeInference.ts, 15, 9))
+>x : Symbol(x, Decl(genericSignatureReturnTypeInference.ts, 15, 12))
+>T : Symbol(T, Decl(genericSignatureReturnTypeInference.ts, 15, 9))
+>SourceResult : Symbol(SourceResult, Decl(genericSignatureReturnTypeInference.ts, 4, 67))
+>T : Symbol(T, Decl(genericSignatureReturnTypeInference.ts, 15, 9))
+>Stop : Symbol(Stop, Decl(genericSignatureReturnTypeInference.ts, 14, 17))
+}
+interface Target {
+>Target : Symbol(Target, Decl(genericSignatureReturnTypeInference.ts, 16, 1))
+
+    call<U>(x: U): TargetResult<U>;
+>call : Symbol(Target.call, Decl(genericSignatureReturnTypeInference.ts, 17, 18))
+>U : Symbol(U, Decl(genericSignatureReturnTypeInference.ts, 18, 9))
+>x : Symbol(x, Decl(genericSignatureReturnTypeInference.ts, 18, 12))
+>U : Symbol(U, Decl(genericSignatureReturnTypeInference.ts, 18, 9))
+>TargetResult : Symbol(TargetResult, Decl(genericSignatureReturnTypeInference.ts, 9, 1))
+>U : Symbol(U, Decl(genericSignatureReturnTypeInference.ts, 18, 9))
+}
+declare const source: Source<1000>;
+>source : Symbol(source, Decl(genericSignatureReturnTypeInference.ts, 20, 13))
+>Source : Symbol(Source, Decl(genericSignatureReturnTypeInference.ts, 13, 1))
+
+declare function choose(value: Target): 1;
+>choose : Symbol(choose, Decl(genericSignatureReturnTypeInference.ts, 20, 35), Decl(genericSignatureReturnTypeInference.ts, 21, 42))
+>value : Symbol(value, Decl(genericSignatureReturnTypeInference.ts, 21, 24))
+>Target : Symbol(Target, Decl(genericSignatureReturnTypeInference.ts, 16, 1))
+
+declare function choose(value: unknown): 2;
+>choose : Symbol(choose, Decl(genericSignatureReturnTypeInference.ts, 20, 35), Decl(genericSignatureReturnTypeInference.ts, 21, 42))
+>value : Symbol(value, Decl(genericSignatureReturnTypeInference.ts, 22, 24))
+
+const selected: 2 = choose(source);
+>selected : Symbol(selected, Decl(genericSignatureReturnTypeInference.ts, 23, 5))
+>choose : Symbol(choose, Decl(genericSignatureReturnTypeInference.ts, 20, 35), Decl(genericSignatureReturnTypeInference.ts, 21, 42))
+>source : Symbol(source, Decl(genericSignatureReturnTypeInference.ts, 20, 13))
+

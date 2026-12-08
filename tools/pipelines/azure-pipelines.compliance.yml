@@ -19,6 +19,9 @@ extends:
       os: linux
 
     sdl:
+      eslint:
+        enabled: false
+        justificationForDisabling: "Guardian's ESLint npm install is broken."
       git:
         submodules: false
         fetchDepth: 1

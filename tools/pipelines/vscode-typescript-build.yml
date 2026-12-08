@@ -26,6 +26,9 @@ extends:
     settings:
       networkIsolationPolicy: Permissive,CFSClean
     sdl:
+      eslint:
+        enabled: false
+        justificationForDisabling: "Guardian's ESLint npm install is broken."
       git:
         submodules: false
         fetchDepth: 0

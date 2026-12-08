@@ -1,0 +1,31 @@
+/main.ts(1,23): error TS2306: File '/widget.box' is not a module.
+/tsconfig.json(7,2): error TS18068: Content mappers require the '--runExternalCode' command line flag to be enabled.
+
+
+==== /tsconfig.json (1 errors) ====
+    {
+    	"compilerOptions": {
+    		"module": "preserve",
+    		"moduleResolution": "bundler",
+    		"strict": true
+    	},
+    	"contentMappers": [
+    	~~~~~~~~~~~~~~~~
+!!! error TS18068: Content mappers require the '--runExternalCode' command line flag to be enabled.
+    		{ "package": "mapper", "extensions": [".box"] }
+    	]
+    }
+    
+==== /main.ts (1 errors) ====
+    import { count } from "./widget.box";
+                          ~~~~~~~~~~~~~~
+!!! error TS2306: File '/widget.box' is not a module.
+    export const doubled: number = count * 2;
+    
+==== /node_modules/mapper/package.json (0 errors) ====
+    {
+    	"name": "mapper",
+    	"version": "1.0.0",
+    	"typescript": { "contentMapper": { "exec": ["compiler-test-mapper"] } }
+    }
+    

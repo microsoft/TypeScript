@@ -13,10 +13,13 @@ import {
     createFunctionDeclaration,
     createIdentifier,
     createIfStatement,
+    createJSDocParameterTag,
+    createJSDocTypeExpression,
     createJsxAttributes,
     createJsxClosingElement,
     createJsxElement,
     createJsxOpeningElement,
+    createKeywordTypeNode,
     createNumericLiteral,
     createPostfixUnaryExpression,
     createPrefixUnaryExpression,
@@ -42,6 +45,7 @@ import {
     uint8ArrayToBase64,
 } from "../src/api/node/encoder.ts";
 import {
+    decodeNode,
     RemoteNode,
     RemoteNodeList,
     RemoteSourceFile,
@@ -250,6 +254,32 @@ describe("Encoder", { concurrency }, () => {
         const data = view.getUint32(offsetNodes + NODE_LEN + NODE_OFFSET_DATA, /*littleEndian*/ true);
         // Bit 24 should be 1 (multiLine)
         assert.strictEqual((data >>> 24) & 1, 1);
+    });
+
+    test("@param tag children are visited in source order after decoding", () => {
+        for (const isNameFirst of [false, true]) {
+            const tag = createJSDocParameterTag(
+                createIdentifier("param"),
+                createIdentifier("x"),
+                /*isBracketed*/ false,
+                createJSDocTypeExpression(createKeywordTypeNode(SyntaxKind.StringKeyword)),
+                isNameFirst,
+                /*comment*/ undefined,
+            );
+            const decoded = decodeNode(encodeNode(tag)) as RemoteNode;
+            const kinds: SyntaxKind[] = [];
+            decoded.forEachChild(child => void kinds.push(child.kind));
+            assert.deepStrictEqual(
+                kinds,
+                isNameFirst
+                    ? [SyntaxKind.Identifier, SyntaxKind.Identifier, SyntaxKind.JSDocTypeExpression]
+                    : [SyntaxKind.Identifier, SyntaxKind.JSDocTypeExpression, SyntaxKind.Identifier],
+            );
+            assert.strictEqual(decoded.isNameFirst, isNameFirst);
+            assert.strictEqual(decoded.tagName!.text, "param");
+            assert.strictEqual(decoded.name!.text, "x");
+            assert.strictEqual(decoded.typeExpression!.kind, SyntaxKind.JSDocTypeExpression);
+        }
     });
 
     test("postfix unary operator is preserved through encode/decode", () => {

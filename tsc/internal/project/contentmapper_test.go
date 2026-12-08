@@ -133,6 +133,46 @@ func TestContentMapperRegistryOnlyWatchRefresh(t *testing.T) {
 	assert.Assert(t, len(utils.Client().RefreshDiagnosticsCalls()) > before)
 }
 
+func TestContentMapperProjectReferenceSupplemental(t *testing.T) {
+	t.Parallel()
+	files := map[string]any{
+		"/home/project/tsconfig.json": `{
+			"compilerOptions": { "composite": true, "emitDeclarationOnly": true, "outDir": "dist", "module": "esnext", "moduleResolution": "bundler", "strict": true, "types": [] },
+			"contentMappers": [{ "package": "mapper", "extensions": [".foo"] }],
+			"files": ["test.ts"],
+			"references": [{ "path": "./lib" }]
+		}`,
+		"/home/project/lib/tsconfig.json": `{
+			"compilerOptions": { "composite": true, "emitDeclarationOnly": true, "outDir": "dist", "module": "esnext", "moduleResolution": "bundler", "strict": true, "types": [] },
+			"contentMappers": [{ "package": "mapper", "extensions": [".foo"] }],
+			"include": ["*.foo"]
+		}`,
+		"/home/project/node_modules/mapper/package.json": contentmappertest.PackageJSON(contentmappertest.SupplementalMapper),
+		"/home/project/lib/greet.foo":                    "export {};",
+		"/home/project/test.ts":                          `import "./lib/greet.foo"; export {};`,
+	}
+	init, _ := projecttestutil.GetSessionInitOptions(files, &project.SessionOptions{
+		CurrentDirectory: "/home/project", DefaultLibraryPath: bundled.LibPath(),
+		PositionEncoding: lsproto.PositionEncodingKindUTF8, RunExternalCode: true,
+	}, nil)
+	init.Spawner = contentmappertest.NewSpawner()
+	session := project.NewSession(init)
+	defer session.Close()
+
+	uri := lsproto.DocumentUri("file:///home/project/test.ts")
+	session.DidOpenFile(t.Context(), uri, 1, files["/home/project/test.ts"].(string), lsproto.LanguageKindTypeScript)
+	languageService, err := session.GetLanguageService(t.Context(), uri)
+	assert.NilError(t, err)
+	program := languageService.GetProgram()
+	file := program.GetSourceFile("/home/project/lib/greet.foo")
+	assert.Assert(t, file != nil)
+	assert.Equal(t, len(file.SupplementalSourceFiles()), 1)
+	assert.Equal(t, len(program.GetOptionsDiagnostics()), 0)
+	assert.Assert(t, !program.SourceFileMayBeEmitted(file, false))
+	assert.Assert(t, !program.SourceFileMayBeEmitted(file.SupplementalSourceFiles()[0], false))
+	assert.Assert(t, program.SourceFileMayBeEmitted(program.GetSourceFile("/home/project/test.ts"), false))
+}
+
 func TestContentMapperParallelFileLoading(t *testing.T) {
 	t.Parallel()
 	files := map[string]any{
@@ -228,10 +268,15 @@ func TestContentMapperInProject(t *testing.T) {
 		ls, err := session.GetLanguageService(context.Background(), "file:///home/project/main.ts")
 		assert.NilError(t, err)
 
-		// Without workspace trust, the content mapper gate drops the mappers, so .box is not a recognized
-		// extension and app.box never enters the program.
-		boxFile := ls.GetProgram().GetSourceFile("/home/project/app.box")
-		assert.Assert(t, boxFile == nil, "app.box should not be loaded without trust")
+		// Without workspace trust, app.box is still part of the project, but its mapper is not run.
+		program := ls.GetProgram()
+		boxFile := program.GetSourceFile("/home/project/app.box")
+		assert.Assert(t, boxFile != nil, "expected app.box to be loaded into the program")
+		assert.Equal(t, boxFile.Text(), "")
+		expectedCode := diagnostics.Content_mappers_require_the_runExternalCode_command_line_flag_to_be_enabled.Code()
+		assert.Assert(t, slices.ContainsFunc(program.GetProgramDiagnostics(), func(d *ast.Diagnostic) bool {
+			return d.Code() == expectedCode && d.File() != nil && d.File().FileName() == "/home/project/tsconfig.json"
+		}), "expected diagnostic %d in tsconfig.json", expectedCode)
 
 		// No content mapper extensions should be registered without trust.
 		session.WaitForBackgroundTasks()

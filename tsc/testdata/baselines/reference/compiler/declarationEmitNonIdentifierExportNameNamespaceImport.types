@@ -1,0 +1,205 @@
+//// [tests/cases/compiler/declarationEmitNonIdentifierExportNameNamespaceImport.ts] ////
+
+=== /dep.ts ===
+interface A { x: number }
+>x : number
+
+interface C { y: number }
+>y : number
+
+export { A as "a b", C as "a c", C as Ok };
+>A : any
+>"a b" : any
+>C : any
+>"a c" : any
+>C : any
+>Ok : any
+
+=== /mid.ts ===
+import { "a b" as B, "a c" as C } from "./dep";
+>B : any
+>C : any
+
+export declare function f(): B;
+>f : () => B
+
+export declare function g(): C;
+>g : () => C
+
+=== /main1.ts ===
+import * as dep from "./dep";
+>dep : typeof dep
+
+import { f } from "./mid";
+>f : () => A
+
+export const v = f();
+>v : A
+>f() : A
+>f : () => A
+
+=== /main2.ts ===
+import * as dep from "./dep";
+>dep : typeof dep
+
+import { g } from "./mid";
+>g : () => dep.Ok
+
+export const w = g();
+>w : dep.Ok
+>g() : dep.Ok
+>g : () => dep.Ok
+
+=== /inner.ts ===
+export declare function foo(): void;
+>foo : () => void
+
+=== /values.ts ===
+declare const sym: unique symbol;
+>sym : unique symbol
+
+declare function fn(): void;
+>fn : () => void
+
+declare enum E { A }
+>E : E
+>A : E.A
+
+declare namespace N { const z: number; }
+>N : typeof N
+>z : number
+
+export { sym as "s t", fn as "f g", E as "c d", N as "n m" };
+>sym : unique symbol
+>"s t" : unique symbol
+>fn : () => void
+>"f g" : () => void
+>E : typeof E
+>"c d" : typeof E
+>N : typeof N
+>"n m" : typeof N
+
+export * as "x y" from "./inner";
+>"x y" : typeof import("./inner")
+
+=== /valuesMid.ts ===
+import { "f g" as F, "c d" as E, "n m" as N, "x y" as X } from "./values";
+>F : () => void
+>E : typeof E
+>N : typeof N
+>X : typeof X
+
+export declare const fnRef: typeof F;
+>fnRef : () => void
+>F : () => void
+
+export declare const enumMember: E.A;
+>enumMember : E
+>E : any
+
+export declare const nested: typeof N.z;
+>nested : number
+>N.z : number
+>N : typeof N
+>z : number
+
+export declare const viaNamespace: typeof X.foo;
+>viaNamespace : () => void
+>X.foo : () => void
+>X : typeof X
+>foo : () => void
+
+=== /main3.ts ===
+import * as values from "./values";
+>values : typeof values
+
+export const k = { [values["s t"]]: 1 };
+>k : { [values["s t"]]: number; }
+>{ [values["s t"]]: 1 } : { [values["s t"]]: number; }
+>[values["s t"]] : number
+>values["s t"] : unique symbol
+>values : typeof values
+>"s t" : "s t"
+>1 : 1
+
+export const a = values["c d"].A;
+>a : E.A
+>values["c d"].A : E
+>values["c d"] : (typeof values)["c d"]
+>values : typeof values
+>"c d" : "c d"
+>A : E
+
+=== /main4.ts ===
+import * as values from "./values";
+>values : typeof values
+
+import { fnRef, nested, viaNamespace } from "./valuesMid";
+>fnRef : () => void
+>nested : number
+>viaNamespace : () => void
+
+export const f = fnRef;
+>f : () => void
+>fnRef : () => void
+
+export const n = nested;
+>n : number
+>nested : number
+
+export const x = viaNamespace;
+>x : () => void
+>viaNamespace : () => void
+
+=== /main5.ts ===
+import * as values from "./values";
+>values : typeof values
+
+import { enumMember } from "./valuesMid";
+>enumMember : E
+
+export const e = enumMember;
+>e : E
+>enumMember : E
+
+=== /statics.ts ===
+export declare class S { static readonly "a b": unique symbol; }
+>S : S
+>"a b" : unique symbol
+
+export declare namespace M {
+>M : typeof M
+
+    class D { static readonly "c d": unique symbol; }
+>D : D
+>"c d" : unique symbol
+}
+
+=== /staticsMid.ts ===
+import { S, M } from "./statics";
+>S : typeof S
+>M : typeof M
+
+export const obj = { s: S["a b"], d: M.D["c d"] } as const;
+>obj : { readonly s: unique symbol; readonly d: unique symbol; }
+>{ s: S["a b"], d: M.D["c d"] } as const : { readonly s: unique symbol; readonly d: unique symbol; }
+>{ s: S["a b"], d: M.D["c d"] } : { readonly s: unique symbol; readonly d: unique symbol; }
+>s : unique symbol
+>S["a b"] : unique symbol
+>S : typeof S
+>"a b" : "a b"
+>d : unique symbol
+>M.D["c d"] : unique symbol
+>M.D : typeof M.D
+>M : typeof M
+>D : typeof M.D
+>"c d" : "c d"
+
+=== /main6.ts ===
+import { obj } from "./staticsMid";
+>obj : { readonly s: unique symbol; readonly d: unique symbol; }
+
+export const o = obj;
+>o : { readonly s: unique symbol; readonly d: unique symbol; }
+>obj : { readonly s: unique symbol; readonly d: unique symbol; }
+

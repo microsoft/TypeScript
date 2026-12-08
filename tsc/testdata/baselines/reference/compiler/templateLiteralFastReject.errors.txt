@@ -1,0 +1,165 @@
+templateLiteralFastReject.ts(5,7): error TS2322: Type '"bad-ok-suf"' is not assignable to type '`pre-${string}-suf`'.
+templateLiteralFastReject.ts(6,7): error TS2322: Type '"pre-ok-bad"' is not assignable to type '`pre-${string}-suf`'.
+templateLiteralFastReject.ts(12,7): error TS2322: Type '"aba"' is not assignable to type '`ab${string}ba`'.
+templateLiteralFastReject.ts(13,7): error TS2322: Type '"ab"' is not assignable to type '`ab${string}ba`'.
+templateLiteralFastReject.ts(19,7): error TS2322: Type '"acbd"' is not assignable to type '`a${string}b${string}c${string}d`'.
+templateLiteralFastReject.ts(20,7): error TS2322: Type '"abd"' is not assignable to type '`a${string}b${string}c${string}d`'.
+templateLiteralFastReject.ts(21,7): error TS2322: Type '"acd"' is not assignable to type '`a${string}b${string}c${string}d`'.
+templateLiteralFastReject.ts(26,7): error TS2322: Type '"abc"' is not assignable to type '`${string}ab${string}bc${string}`'.
+templateLiteralFastReject.ts(30,7): error TS2322: Type '"acb"' is not assignable to type '`a${string}b${string}c`'.
+templateLiteralFastReject.ts(35,7): error TS2322: Type '"ab"' is not assignable to type '`a${string}${string}b`'.
+templateLiteralFastReject.ts(39,7): error TS2322: Type '"axb"' is not assignable to type '`a${string}${string}x${string}b`'.
+templateLiteralFastReject.ts(40,7): error TS2322: Type '"a1b"' is not assignable to type '`a${string}${string}x${string}b`'.
+templateLiteralFastReject.ts(49,7): error TS2322: Type '`bar-${number}`' is not assignable to type '`foo-${string}`'.
+templateLiteralFastReject.ts(51,7): error TS2322: Type '`foo-${number}-bad`' is not assignable to type '`foo-${string}-end`'.
+templateLiteralFastReject.ts(52,7): error TS2322: Type '`foo-${number}`' is not assignable to type '`foo-${string}-end`'.
+templateLiteralFastReject.ts(62,14): error TS2367: This comparison appears to be unintentional because the types '`a-${number}`' and '`b-${number}`' have no overlap.
+templateLiteralFastReject.ts(63,14): error TS2367: This comparison appears to be unintentional because the types '`${number}-x`' and '`${number}-y`' have no overlap.
+templateLiteralFastReject.ts(70,14): error TS2678: Type '`bar-${number}`' is not comparable to type '`foo-${number}`'.
+templateLiteralFastReject.ts(78,11): error TS2322: Type 'T' is not assignable to type '`bar-${string}`'.
+  Type '`foo-${string}`' is not assignable to type '`bar-${string}`'.
+templateLiteralFastReject.ts(81,11): error TS2322: Type '`${T}-end`' is not assignable to type '`bar-${string}-end`'.
+templateLiteralFastReject.ts(91,11): error TS2322: Type '`${T}-a`' is not assignable to type '`${string}-b`'.
+templateLiteralFastReject.ts(92,17): error TS2367: This comparison appears to be unintentional because the types '`${T}-a`' and '`${T}-b`' have no overlap.
+
+
+==== templateLiteralFastReject.ts (22 errors) ====
+    // Prefix, suffix, and middle spans
+    type PrefixSuffix = `pre-${string}-suf`;
+    const ps1: PrefixSuffix = "pre-ok-suf";
+    const ps2: PrefixSuffix = "pre--suf";
+    const ps3: PrefixSuffix = "bad-ok-suf"; // error
+          ~~~
+!!! error TS2322: Type '"bad-ok-suf"' is not assignable to type '`pre-${string}-suf`'.
+    const ps4: PrefixSuffix = "pre-ok-bad"; // error
+          ~~~
+!!! error TS2322: Type '"pre-ok-bad"' is not assignable to type '`pre-${string}-suf`'.
+    
+    // Shorter than prefix + suffix
+    type OverlapEnds = `ab${string}ba`;
+    const oe1: OverlapEnds = "abba";
+    const oe2: OverlapEnds = "abxba";
+    const oe3: OverlapEnds = "aba"; // error
+          ~~~
+!!! error TS2322: Type '"aba"' is not assignable to type '`ab${string}ba`'.
+    const oe4: OverlapEnds = "ab"; // error
+          ~~~
+!!! error TS2322: Type '"ab"' is not assignable to type '`ab${string}ba`'.
+    
+    // Multiple middle spans: matching, missing, out-of-order, and overlapping
+    type MultiMid = `a${string}b${string}c${string}d`;
+    const mm1: MultiMid = "abcd";
+    const mm2: MultiMid = "a1b2c3d";
+    const mm3: MultiMid = "acbd"; // error: out of order
+          ~~~
+!!! error TS2322: Type '"acbd"' is not assignable to type '`a${string}b${string}c${string}d`'.
+    const mm4: MultiMid = "abd"; // error: missing middle span
+          ~~~
+!!! error TS2322: Type '"abd"' is not assignable to type '`a${string}b${string}c${string}d`'.
+    const mm5: MultiMid = "acd"; // error: missing middle span
+          ~~~
+!!! error TS2322: Type '"acd"' is not assignable to type '`a${string}b${string}c${string}d`'.
+    
+    type OverlapMid = `${string}ab${string}bc${string}`;
+    const om1: OverlapMid = "abbc";
+    const om2: OverlapMid = "xab1bcy";
+    const om3: OverlapMid = "abc"; // error: overlapping middle spans cannot share 'b'
+          ~~~
+!!! error TS2322: Type '"abc"' is not assignable to type '`${string}ab${string}bc${string}`'.
+    
+    type OrderMid = `a${string}b${string}c`;
+    const ord1: OrderMid = "abc";
+    const ord2: OrderMid = "acb"; // error
+          ~~~~
+!!! error TS2322: Type '"acb"' is not assignable to type '`a${string}b${string}c`'.
+    
+    // Empty middle spans
+    type EmptyMid = `a${string}${string}b`;
+    const em1: EmptyMid = "axb";
+    const em2: EmptyMid = "ab"; // error: empty middle span needs at least one char
+          ~~~
+!!! error TS2322: Type '"ab"' is not assignable to type '`a${string}${string}b`'.
+    
+    type EmptyAndNonEmptyMid = `a${string}${string}x${string}b`;
+    const enm1: EmptyAndNonEmptyMid = "a1xb";
+    const enm2: EmptyAndNonEmptyMid = "axb"; // error
+          ~~~~
+!!! error TS2322: Type '"axb"' is not assignable to type '`a${string}${string}x${string}b`'.
+    const enm3: EmptyAndNonEmptyMid = "a1b"; // error
+          ~~~~
+!!! error TS2322: Type '"a1b"' is not assignable to type '`a${string}${string}x${string}b`'.
+    
+    // Concrete template literal sources: assignable relation
+    declare const tFooNum: `foo-${number}`;
+    declare const tBarNum: `bar-${number}`;
+    declare const tFooNumEnd: `foo-${number}-end`;
+    declare const tFooNumBadEnd: `foo-${number}-bad`;
+    
+    const assign1: `foo-${string}` = tFooNum;
+    const assign2: `foo-${string}` = tBarNum; // error
+          ~~~~~~~
+!!! error TS2322: Type '`bar-${number}`' is not assignable to type '`foo-${string}`'.
+    const assign3: `foo-${string}-end` = tFooNumEnd;
+    const assign4: `foo-${string}-end` = tFooNumBadEnd; // error
+          ~~~~~~~
+!!! error TS2322: Type '`foo-${number}-bad`' is not assignable to type '`foo-${string}-end`'.
+    const assign5: `foo-${string}-end` = tFooNum; // error
+          ~~~~~~~
+!!! error TS2322: Type '`foo-${number}`' is not assignable to type '`foo-${string}-end`'.
+    
+    // Concrete template literal sources: comparable relation (=== and switch)
+    declare const tA: `a-${number}`;
+    declare const tAB: `a-b-${number}`;
+    declare const tB: `b-${number}`;
+    declare const tEndX: `${number}-x`;
+    declare const tEndY: `${number}-y`;
+    
+    const cmp1 = tA === tAB; // ok: prefixes overlap ("a-" vs "a-b-")
+    const cmp2 = tA === tB; // error: prefixes disagree
+                 ~~~~~~~~~
+!!! error TS2367: This comparison appears to be unintentional because the types '`a-${number}`' and '`b-${number}`' have no overlap.
+    const cmp3 = tEndX === tEndY; // error: suffixes disagree
+                 ~~~~~~~~~~~~~~~
+!!! error TS2367: This comparison appears to be unintentional because the types '`${number}-x`' and '`${number}-y`' have no overlap.
+    const cmp4 = tA === tEndX; // ok: empty prefix/suffix on opposite ends
+    
+    function switchTemplate(x: `foo-${number}`) {
+        switch (x) {
+            case tFooNumEnd:
+                break;
+            case tBarNum: // error
+                 ~~~~~~~
+!!! error TS2678: Type '`bar-${number}`' is not comparable to type '`foo-${number}`'.
+                break;
+        }
+    }
+    
+    // Generic template literal sources must not be fast-rejected
+    function genericSource<T extends `foo-${string}`>(x: T) {
+        const a: `foo-${string}` = x;
+        const b: `bar-${string}` = x; // error
+              ~
+!!! error TS2322: Type 'T' is not assignable to type '`bar-${string}`'.
+!!! error TS2322:   Type '`foo-${string}`' is not assignable to type '`bar-${string}`'.
+        const c: `${T}-end` = `${x}-end`;
+        const d: `${string}-end` = c;
+        const e: `bar-${string}-end` = c; // error
+              ~
+!!! error TS2322: Type '`${T}-end`' is not assignable to type '`bar-${string}-end`'.
+    }
+    
+    type Wrap<T extends string | number> = { v: `a-${T}` };
+    declare let wNum: Wrap<number>;
+    declare let wStr: Wrap<string>;
+    wStr = wNum;
+    
+    function genericVariance<T extends string>(x: `${T}-a`, y: `${T}-b`) {
+        const ok: `${string}-a` = x;
+        const err: `${string}-b` = x; // error
+              ~~~
+!!! error TS2322: Type '`${T}-a`' is not assignable to type '`${string}-b`'.
+        const cmp = x === y; // error
+                    ~~~~~~~
+!!! error TS2367: This comparison appears to be unintentional because the types '`${T}-a`' and '`${T}-b`' have no overlap.
+    }
+    

@@ -35,8 +35,46 @@ function bar() { return "b"; }`,
 	}
 	assert.DeepEqual(
 		t,
-		makeUnitsFromTest(code, "simpleTest.ts"),
+		makeUnitsFromTest(code, "simpleTest.ts", nil),
 		testContent,
 		cmp.AllowUnexported(testCaseContent{}, testUnit{}),
 	)
+}
+
+func TestMakeUnitsFromTestGlobalOptionValidation(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		name        string
+		code        string
+		shouldPanic bool
+	}{
+		{"identical duplicate", "// @strict: true\n// @strict: true\nlet x = 1;", false},
+		{"conflicting duplicate", "// @strict: true\n// @strict: false\nlet x = 1;", true},
+		{"illegal enum value", "// @module: commojs\nlet x = 1;", true},
+		{"illegal boolean value", "// @strict: yes\nlet x = 1;", true},
+		{"empty value", "// @strict:\nlet x = 1;", true},
+		{"variations and exclusions", "// @target: es5, es2015, -es3\n// @module: *\nlet x = 1;", false},
+		{"unknown harness directive", "// @noImplicitReferences: whatever\nlet x = 1;", false},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			parse := func() { makeUnitsFromTest(c.code, "test.ts", nil) }
+			if c.shouldPanic {
+				assert.Assert(t, panics(parse))
+			} else {
+				assert.Assert(t, !panics(parse))
+			}
+		})
+	}
+}
+
+func panics(f func()) (didPanic bool) {
+	defer func() {
+		if recover() != nil {
+			didPanic = true
+		}
+	}()
+	f()
+	return false
 }

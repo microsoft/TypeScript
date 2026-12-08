@@ -172,7 +172,10 @@ func (l *LanguageService) newSourceDefResolver(
 			Host:            &sourceDefResolutionHost{fs: program.Host().FS(), currentDirectory: program.BaseDirectory()},
 			CompilerOptions: noDtsOptions,
 			TypingsLocation: program.GetGlobalTypingsCacheLocation(),
-			ExtraExtensions: program.CommandLine().ContentMapperExtensions(),
+			ContentMappers: &module.ContentMapperResolution{
+				Extensions:  program.CommandLine().ContentMapperExtensions(),
+				FileMatcher: program.CommandLine().ContentMapperFileMatcher(),
+			},
 		}),
 	}
 }

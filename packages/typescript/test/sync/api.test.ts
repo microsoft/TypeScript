@@ -32,6 +32,9 @@ import {
     isInterfaceDeclaration,
     isJSDoc,
     isJSDocParameterTag,
+    isJSDocPropertyTag,
+    isJSDocTypedefTag,
+    isJSDocTypeLiteral,
     isJsxSelfClosingElement,
     isMethodDeclaration,
     isModuleDeclaration,
@@ -134,6 +137,7 @@ import {
     type InterfaceType,
     type IntrinsicType,
     isErrorType,
+    isUniqueESSymbolType,
     JsxEmit,
     type LiteralType,
     type MappedType,
@@ -164,6 +168,7 @@ import {
     TypePredicateKind,
     type TypeReference,
     type UnionOrIntersectionType,
+    type UniqueESSymbolType,
     type UserPreferences,
 } from "@typescript/typescript/sync";
 import assert from "node:assert";
@@ -1319,6 +1324,28 @@ describe("API", { concurrency }, () => {
         });
         assert.deepEqual([...repeatedCallback.getProgram(callbackProgramId)!.getSourceFileNames()].sort(), [providedA, root]);
         assert.equal(callbackCalls, 1);
+    });
+
+    test("module resolvers normalize URI document identifiers", () => {
+        const resolvedFileName = "/workspace/sub/node_modules/pkg/index.d.ts";
+        using api = spawnAPI({
+            "/workspace/sub/node_modules/pkg/package.json": JSON.stringify({ name: "pkg", version: "1.0.0", types: "index.d.ts" }),
+            [resolvedFileName]: "export {};",
+        });
+        const resolver = api.createModuleResolver({
+            typeRoots: [],
+            moduleResolution: ModuleResolutionKind.NodeNext,
+        });
+        for (const prefix of ["file:///", "file:/", "file:", "/"]) {
+            const directory = { uri: `${prefix}workspace/sub/src` };
+            const file = { uri: `${prefix}workspace/sub/src/index.ts` };
+            assert.equal((resolver.resolveModuleName("pkg", directory)).resolvedModule?.resolvedFileName, resolvedFileName, directory.uri);
+            assert.equal(
+                (resolver.resolveTypeReferenceDirective("pkg", file)).resolvedTypeReferenceDirective?.resolvedFileName,
+                resolvedFileName,
+                file.uri,
+            );
+        }
     });
 
     test("type reference resolver uses configured roots independently of module overrides", () => {
@@ -4923,6 +4950,104 @@ export const tuple: readonly [number, string?, ...boolean[]] = [1];
         assert.equal(type.isIntersectionType(), false);
     });
 
+    test("UnionType.getOrigin() preserves named unions without fabricating origins", () => {
+        const source = `
+export type Size = "small" | "medium" | "large";
+export declare const orNull: Size | null;
+export declare const plain: string | number;
+`;
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
+            "/index.ts": source,
+        });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const sizeSymbol = project.checker.getSymbolAtPosition("/index.ts", source.indexOf("Size"));
+        assert.ok(sizeSymbol);
+        const size = project.checker.getDeclaredTypeOfSymbol(sizeSymbol);
+        const symbol = project.checker.getSymbolAtPosition("/index.ts", source.indexOf("orNull"));
+        assert.ok(symbol);
+        const type = project.checker.getTypeOfSymbol(symbol);
+        assert.ok(type.isUnionType());
+        const members = type.getTypes();
+        assert.equal(members.length, 4);
+        assert.ok(members.every(member => member.isStringLiteralType() || member.flags === TypeFlags.Null));
+
+        const origin = type.getOrigin();
+        assert.ok(origin?.isUnionType());
+        assert.notStrictEqual(origin, type);
+        assert.strictEqual(type.getOrigin(), origin);
+        const originalMembers = origin.getTypes();
+        assert.equal(originalMembers.length, 2);
+        assert.ok(originalMembers.includes(size));
+        assert.ok(originalMembers.some(member => member.flags === TypeFlags.Null));
+        assert.strictEqual(size.getAliasSymbol(), sizeSymbol);
+        assert.ok(size.isUnionType());
+        assert.equal(size.getOrigin(), undefined);
+        assert.equal(origin.getOrigin(), undefined);
+
+        const plainSymbol = project.checker.getSymbolAtPosition("/index.ts", source.indexOf("plain"));
+        assert.ok(plainSymbol);
+        const plain = project.checker.getTypeOfSymbol(plainSymbol);
+        assert.ok(plain.isUnionType());
+        assert.equal(plain.getOrigin(), undefined);
+    });
+
+    test("UniqueESSymbolType exposes escaped names and supports narrowing guards", () => {
+        const source = `
+export declare const __key: unique symbol;
+export declare const other: unique symbol;
+export interface Keyed { [__key]: number; [other]: string; }
+export declare const either: typeof __key | typeof other;
+declare class Holder { static readonly [__key]: unique symbol; }
+export declare const nested: typeof Holder[typeof __key];
+`;
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true, target: "esnext" } }),
+            "/index.ts": source,
+        });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const keySymbol = project.checker.getSymbolAtPosition("/index.ts", source.indexOf("__key"));
+        const otherSymbol = project.checker.getSymbolAtPosition("/index.ts", source.indexOf("other"));
+        const keyedSymbol = project.checker.getSymbolAtPosition("/index.ts", source.indexOf("Keyed"));
+        const eitherSymbol = project.checker.getSymbolAtPosition("/index.ts", source.indexOf("either"));
+        assert.ok(keySymbol && otherSymbol && keyedSymbol && eitherSymbol);
+        const key = project.checker.getTypeOfSymbol(keySymbol);
+        const other = project.checker.getTypeOfSymbol(otherSymbol);
+        assert.ok(key.isUniqueESSymbolType());
+        assert.ok(isUniqueESSymbolType(other));
+        const narrowedKey: UniqueESSymbolType = key;
+        const narrowedOther: UniqueESSymbolType = other;
+        const escapedName: __String = narrowedKey.escapedName;
+        assert.match(escapedName, /^__@__key@\d+$/);
+        assert.match(narrowedOther.escapedName, /^__@other@\d+$/);
+        assert.notEqual(escapedName, narrowedOther.escapedName);
+        assert.strictEqual(key.getSymbol(), keySymbol);
+        assert.equal(key.isLiteralType(), false);
+        const keyed = project.checker.getDeclaredTypeOfSymbol(keyedSymbol);
+        const properties = keyed.getProperties();
+        assert.deepEqual(properties.map(property => property.escapedName).sort(), [escapedName, other.escapedName].sort());
+
+        const nestedSymbol = project.checker.getSymbolAtPosition("/index.ts", source.indexOf("nested"));
+        assert.ok(nestedSymbol);
+        const nested = project.checker.getTypeOfSymbol(nestedSymbol);
+        assert.ok(nested.isUniqueESSymbolType());
+        assert.match(nested.escapedName, /^__@__@__key@\d+@\d+$/);
+        assert.ok(nested.escapedName.includes(escapedName));
+
+        const negatives = [
+            project.checker.getESSymbolType(),
+            project.checker.getStringLiteralType("key"),
+            keyed,
+            project.checker.getTypeOfSymbol(eitherSymbol),
+        ];
+        for (const type of negatives) {
+            assert.equal(type.isUniqueESSymbolType(), false);
+            assert.equal(isUniqueESSymbolType(type), false);
+        }
+    });
+
     test("UnionOrIntersectionType.getTypes() returns intersection members", () => {
         const { type, api: disposableAPI } = getTypeAtName(spawnAPI(typeFiles), "intersection:");
         using _api = disposableAPI;
@@ -5010,6 +5135,40 @@ export const tuple: readonly [number, string?, ...boolean[]] = [1];
         assert.ok(checkType);
         const extendsType = cond.getExtendsType();
         assert.ok(extendsType);
+    });
+
+    test("ConditionalType.getRoot() exposes the original definition", context => {
+        const source = `
+            type Unwrap<T> = T extends { value: infer U } ? U : never;
+            type Deferred<X> = Unwrap<X>;
+        `;
+        using api = spawnAPI({ ...typeFiles, "/src/types.ts": source });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = (snapshot.getConfiguredProject("/tsconfig.json"))!;
+        const checker = project.checker;
+        const type = checker.getTypeAtPosition("/src/types.ts", source.indexOf("Unwrap"));
+        assert.ok(type?.isConditionalType());
+        const root = type.getRoot();
+        assert.equal((root.node.resolve())?.kind, SyntaxKind.ConditionalType);
+        assert.equal(root.isDistributive, true);
+        assert.equal(root.checkType, type.getCheckType());
+        assert.equal(root.extendsType, type.getExtendsType());
+        assert.equal(root.inferTypeParameters.length, 1);
+        assert.ok(root.inferTypeParameters[0].isTypeParameter());
+        assert.equal(root.outerTypeParameters.length, 1);
+        assert.ok(root.outerTypeParameters[0].isTypeParameter());
+        assert.ok(root.alias);
+        assert.equal(root.alias.symbol, type.getAliasSymbol());
+        assert.equal(root.alias.typeArguments[0], (type.getAliasTypeArguments())[0]);
+
+        const deferred = checker.getTypeAtPosition("/src/types.ts", source.indexOf("Deferred"));
+        assert.ok(deferred?.isConditionalType());
+        assert.notEqual(deferred, type);
+        // @ts-ignore -- Internal client requests are exercised by source tests.
+        const client = api.client;
+        const request = context.mock.method(client, "apiRequest");
+        assert.equal(deferred.getRoot(), root);
+        assert.equal(request.mock.callCount(), 0);
     });
 
     test("ConditionalType.getTrueType() and getFalseType()", () => {
@@ -7702,6 +7861,64 @@ const cast = /** @type {number} */ (someValue);
         const castDecl = statements[1].declarationList.declarations[0];
         assert.deepEqual(getJSDocTags(castDecl).map(t => t.tagName.text), []);
     });
+
+    test("@param and @property tag children are visited in source order", () => {
+        using api = spawnAPI();
+        using lease = api.createSourceFile(
+            "/test.ts",
+            `
+/**
+ * @param {string} a
+ * @param b {number} b comment
+ */
+function f(a, b) {}
+
+/**
+ * @typedef {object} T
+ * @property {string} c
+ * @property d {number}
+ */
+const v = 0;
+`,
+        );
+        const { sourceFile } = lease;
+        const fn = sourceFile.statements.find(isFunctionDeclaration);
+        assert.ok(fn);
+        const variable = sourceFile.statements.find(isVariableStatement);
+        assert.ok(variable);
+        const typedef = getJSDocTags(variable)[0];
+        assert.ok(typedef && isJSDocTypedefTag(typedef));
+        const typeLiteral = typedef.typeExpression;
+        assert.ok(typeLiteral && isJSDocTypeLiteral(typeLiteral));
+        const tags: Node[] = [...getJSDocTags(fn)];
+        typeLiteral.forEachChild(tag => void tags.push(tag));
+
+        const childKinds = (node: Node) => {
+            const kinds: SyntaxKind[] = [];
+            node.forEachChild(child => void kinds.push(child.kind));
+            return kinds;
+        };
+        const { Identifier, JSDocTypeExpression, JSDocText } = SyntaxKind;
+        assert.deepEqual(tags.map(childKinds), [
+            [Identifier, JSDocTypeExpression, Identifier],
+            [Identifier, Identifier, JSDocTypeExpression, JSDocText],
+            [Identifier, JSDocTypeExpression, Identifier],
+            [Identifier, Identifier, JSDocTypeExpression],
+        ]);
+        assert.deepEqual(
+            tags.map(tag => {
+                assert.ok(isJSDocParameterTag(tag) || isJSDocPropertyTag(tag));
+                assert.ok(isIdentifier(tag.name));
+                return [tag.isNameFirst, tag.name.text, tag.typeExpression?.kind];
+            }),
+            [
+                [false, "a", SyntaxKind.JSDocTypeExpression],
+                [true, "b", SyntaxKind.JSDocTypeExpression],
+                [false, "c", SyntaxKind.JSDocTypeExpression],
+                [true, "d", SyntaxKind.JSDocTypeExpression],
+            ],
+        );
+    });
 });
 
 describe("ast - getJSDocCommentsAndTags", { concurrency }, () => {
@@ -9515,20 +9732,29 @@ export const obj = { m: 1, s: "hi", b: true };
     });
 
     test("symbolToTypeParameterDeclarations preserves constraints and defaults", () => {
-        const source = `interface Box<T extends string = "default", U = T> {} interface Plain {}`;
+        const source = `
+            interface Box<T extends string = "default", U = T> {}
+            type Alias<T extends string = "default", U = T> = { value: T; other: U };
+            interface Plain {}
+            type PlainAlias = string;
+        `;
         using api = spawnAPI({ "/tsconfig.json": "{}", "/main.ts": source });
         const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
         const project = snapshot.getConfiguredProject("/tsconfig.json")!;
-        const symbol = project.checker.getSymbolAtPosition("/main.ts", source.indexOf("Box"));
-        assert.ok(symbol);
-        const declarations = project.checker.symbolToTypeParameterDeclarations(symbol);
-        assert.ok(declarations);
-        assert.equal(declarations.length, 2);
-        assert.equal(api.printer.printNode(declarations[0]), `T extends string = "default"`);
-        assert.equal(api.printer.printNode(declarations[1]), "U = T");
-        const plain = project.checker.getSymbolAtPosition("/main.ts", source.indexOf("Plain"));
-        assert.ok(plain);
-        assert.equal(project.checker.symbolToTypeParameterDeclarations(plain), undefined);
+        for (const name of ["Box", "Alias"]) {
+            const symbol = project.checker.getSymbolAtPosition("/main.ts", source.indexOf(name));
+            assert.ok(symbol);
+            const declarations = project.checker.symbolToTypeParameterDeclarations(symbol);
+            assert.ok(declarations, name);
+            assert.equal(declarations.length, 2);
+            assert.equal(api.printer.printNode(declarations[0]), `T extends string = "default"`);
+            assert.equal(api.printer.printNode(declarations[1]), "U = T");
+        }
+        for (const name of ["Plain", "PlainAlias"]) {
+            const plain = project.checker.getSymbolAtPosition("/main.ts", source.indexOf(name));
+            assert.ok(plain);
+            assert.equal(project.checker.symbolToTypeParameterDeclarations(plain), undefined);
+        }
     });
 
     test("typeParameterToDeclaration preserves constraints and defaults", () => {

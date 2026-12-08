@@ -179,11 +179,10 @@ type CachedSignatureKey struct {
 }
 
 var (
-	SignatureKeyErased    = CacheHashKey(xxh3.HashString128("-"))
-	SignatureKeyCanonical = CacheHashKey(xxh3.HashString128("*"))
-	SignatureKeyBase      = CacheHashKey(xxh3.HashString128("#"))
-	SignatureKeyInner     = CacheHashKey(xxh3.HashString128("<"))
-	SignatureKeyOuter     = CacheHashKey(xxh3.HashString128(">"))
+	SignatureKeyErased = CacheHashKey(xxh3.HashString128("-"))
+	SignatureKeyBase   = CacheHashKey(xxh3.HashString128("#"))
+	SignatureKeyInner  = CacheHashKey(xxh3.HashString128("<"))
+	SignatureKeyOuter  = CacheHashKey(xxh3.HashString128(">"))
 )
 
 // StringMappingKey
@@ -11995,7 +11994,7 @@ func (c *Checker) checkPropertyNotUsedBeforeDeclaration(prop *ast.Symbol, node *
 		!(ast.IsAccessExpression(node) && ast.IsAccessExpression(node.Expression())) &&
 		!c.isBlockScopedNameDeclaredBeforeUse(valueDeclaration, right) &&
 		!(ast.IsMethodDeclaration(valueDeclaration) && c.getCombinedModifierFlagsCached(valueDeclaration)&ast.ModifierFlagsStatic != 0) &&
-		(c.compilerOptions.GetUseDefineForClassFields() || !c.isPropertyDeclaredInAncestorClass(prop)) {
+		(c.compilerOptions.GetUseDefineForClassFields() && !isAmbientInstancePropertyDeclaration(valueDeclaration) || !c.isPropertyDeclaredInAncestorClass(prop)) {
 		diagnostic = c.error(right, diagnostics.Property_0_is_used_before_its_initialization, declarationName)
 	} else if ast.IsClassDeclaration(valueDeclaration) && !ast.IsTypeReferenceNode(node.Parent) && valueDeclaration.Flags&ast.NodeFlagsAmbient == 0 && !c.isBlockScopedNameDeclaredBeforeUse(valueDeclaration, right) {
 		diagnostic = c.error(right, diagnostics.Class_0_used_before_its_declaration, declarationName)
@@ -12007,6 +12006,11 @@ func (c *Checker) checkPropertyNotUsedBeforeDeclaration(prop *ast.Symbol, node *
 
 func (c *Checker) isOptionalPropertyDeclaration(node *ast.Node) bool {
 	return ast.IsPropertyDeclaration(node) && !ast.HasAccessorModifier(node) && ast.IsQuestionToken(node.PostfixToken())
+}
+
+// A `declare` instance property emits nothing, so it leaves an inherited property as the ancestor class initialized it.
+func isAmbientInstancePropertyDeclaration(node *ast.Node) bool {
+	return ast.IsPropertyDeclaration(node) && ast.HasAmbientModifier(node) && !ast.HasStaticModifier(node)
 }
 
 func (c *Checker) isPropertyDeclaredInAncestorClass(prop *ast.Symbol) bool {
@@ -15796,6 +15800,12 @@ func (c *Checker) resolveExternalModule(
 		return nil
 	}
 
+	// Content-mapped sources have non-TS extensions but are typed through their mapper, so an
+	// unbuilt project reference output takes precedence over the untyped-module error.
+	if moduleNotFoundError != nil && resolvedModule.IsResolved() && resolvedModule.ResolvedUsingExtraExtensions && c.reportUnbuiltProjectReferenceOutput(errorNode, resolvedModule) {
+		return nil
+	}
+
 	if resolvedModule.IsResolved() && !resolutionExtensionIsTSOrJson(resolvedModule.Extension) && resolutionDiagnostic == nil || resolutionDiagnostic == diagnostics.Could_not_find_a_declaration_file_for_module_0_1_implicitly_has_an_any_type {
 		if isForAugmentation {
 			c.error(
@@ -15812,23 +15822,14 @@ func (c *Checker) resolveExternalModule(
 
 	if moduleNotFoundError != nil {
 		// See if this was possibly a projectReference redirect
-		if resolvedModule.IsResolved() {
-			redirect := c.program.GetProjectReferenceFromSource(
-				resolvedModule.ResolvedPath,
-			)
-			if redirect != nil && redirect.OutputDts != "" {
-				c.error(
-					errorNode,
-					diagnostics.Output_file_0_has_not_been_built_from_source_file_1,
-					redirect.OutputDts,
-					resolvedModule.ResolvedFileName,
-				)
-				return nil
-			}
+		if resolvedModule.IsResolved() && c.reportUnbuiltProjectReferenceOutput(errorNode, resolvedModule) {
+			return nil
 		}
 
 		if resolutionDiagnostic != nil {
 			c.error(errorNode, resolutionDiagnostic, moduleReference, resolvedModule.ResolvedFileName)
+		} else if resolvedModule != nil && resolvedModule.UnclaimedContentMapperFile != "" {
+			c.error(errorNode, diagnostics.File_0_has_a_registered_content_mapper_extension_but_does_not_match_any_content_mapper_s_include, resolvedModule.UnclaimedContentMapperFile)
 		} else {
 			isExtensionlessRelativePathImport := tspath.PathIsRelative(moduleReference) && !tspath.HasExtension(moduleReference)
 			resolutionIsNode16OrNext := c.moduleResolutionKind == core.ModuleResolutionKindNode16 || c.moduleResolutionKind == core.ModuleResolutionKindNodeNext
@@ -15910,6 +15911,20 @@ func (c *Checker) tryResolvePatternAmbientModule(resolvedSymbol *ast.Symbol, mod
 		}
 	}
 	return resolvedSymbol
+}
+
+func (c *Checker) reportUnbuiltProjectReferenceOutput(errorNode *ast.Node, resolvedModule *module.ResolvedModule) bool {
+	redirect := c.program.GetProjectReferenceFromSource(resolvedModule.ResolvedPath)
+	if redirect == nil || redirect.OutputDts == "" {
+		return false
+	}
+	c.error(
+		errorNode,
+		diagnostics.Output_file_0_has_not_been_built_from_source_file_1,
+		redirect.OutputDts,
+		resolvedModule.ResolvedFileName,
+	)
+	return true
 }
 
 func resolutionExtensionIsTSOrJson(ext string) bool {
@@ -17986,39 +18001,33 @@ func (b *keyBuilder) writeAlias(alias *TypeAlias) {
 	}
 }
 
-func (b *keyBuilder) writeGenericTypeReferences(source *Type, target *Type, ignoreConstraints bool) bool {
-	var constrained bool
+func (b *keyBuilder) writeGenericTypeReferences(source *Type, target *Type) {
 	typeParameters := make([]*Type, 0, 8)
-	var writeTypeReference func(*Type, int)
-	writeTypeReference = func(ref *Type, depth int) {
+	var writeTypeReference func(*Type)
+	writeTypeReference = func(ref *Type) {
 		b.writeType(ref.Target())
 		for _, t := range ref.AsTypeReference().resolvedTypeArguments {
 			if t.flags&TypeFlagsTypeParameter != 0 {
-				if ignoreConstraints || t.checker.getConstraintOfTypeParameter(t) == nil {
-					index := slices.Index(typeParameters, t)
-					if index < 0 {
-						index = len(typeParameters)
-						typeParameters = append(typeParameters, t)
-					}
-					b.writeByte('=')
-					b.writeInt(index)
-					continue
+				index := slices.Index(typeParameters, t)
+				if index < 0 {
+					index = len(typeParameters)
+					typeParameters = append(typeParameters, t)
 				}
-				constrained = true
-			} else if depth < 4 && isTypeReferenceWithGenericArguments(t) {
+				b.writeByte('=')
+				b.writeInt(index)
+			} else if !t.checker.couldContainTypeVariables(t) {
+				b.writeByte('-')
+				b.writeType(t)
+			} else {
 				b.writeByte('<')
-				writeTypeReference(t, depth+1)
+				writeTypeReference(t)
 				b.writeByte('>')
-				continue
 			}
-			b.writeByte('-')
-			b.writeType(t)
 		}
 	}
-	writeTypeReference(source, 0)
+	writeTypeReference(source)
 	b.writeByte(',')
-	writeTypeReference(target, 0)
-	return constrained
+	writeTypeReference(target)
 }
 
 func (b *keyBuilder) writeNodeId(id ast.NodeId) {
@@ -18152,11 +18161,11 @@ func getRelationKey(source *Type, target *Type, intersectionState IntersectionSt
 	if isIdentity && source.id > target.id {
 		source, target = target, source
 	}
-	var b keyBuilder
 	var constrained bool
-	if isTypeReferenceWithGenericArguments(source) && isTypeReferenceWithGenericArguments(target) {
+	var b keyBuilder
+	if isTypeReferenceWithGenericArguments(source, 4, ignoreConstraints, &constrained) && isTypeReferenceWithGenericArguments(target, 4, ignoreConstraints, &constrained) && !constrained {
 		b.writeByte('g')
-		constrained = b.writeGenericTypeReferences(source, target, ignoreConstraints)
+		b.writeGenericTypeReferences(source, target)
 	} else {
 		b.writeByte('s')
 		b.writeType(source)
@@ -18166,40 +18175,31 @@ func getRelationKey(source *Type, target *Type, intersectionState IntersectionSt
 	return b.hash(), constrained
 }
 
-func getNodeListKey(nodes []*ast.Node) CacheHashKey {
-	var b keyBuilder
-	b.writeInt(len(nodes))
-	for _, n := range nodes {
-		b.writeNode(n)
+// Return true if the given type is a non-deferred type reference for which every type argument is either
+// a type parameter, a type that doesn't contain type variables, or itself a non-deferred type reference
+// that satisfies these conditions. When ignoreConstraints is false, record in the constrained flag whether
+// any type argument has a constraint.
+func isTypeReferenceWithGenericArguments(t *Type, maxDepth int, ignoreConstraints bool, constrained *bool) bool {
+	if !isNonDeferredTypeReference(t) {
+		return false
 	}
-	return b.hash()
-}
-
-func isTypeReferenceWithGenericArguments(t *Type) bool {
-	return isNonDeferredTypeReference(t) && core.Some(t.checker.getTypeArguments(t), func(t *Type) bool {
-		return t.flags&TypeFlagsTypeParameter != 0 || isTypeReferenceWithGenericArguments(t)
-	})
+	for _, t := range t.checker.getTypeArguments(t) {
+		if t.flags&TypeFlagsTypeParameter != 0 {
+			if !ignoreConstraints && t.checker.getConstraintOfTypeParameter(t) != nil {
+				*constrained = true
+			}
+			continue
+		}
+		if !t.checker.couldContainTypeVariables(t) || (maxDepth > 0 && isTypeReferenceWithGenericArguments(t, maxDepth-1, ignoreConstraints, constrained)) {
+			continue
+		}
+		return false
+	}
+	return true
 }
 
 func isNonDeferredTypeReference(t *Type) bool {
 	return t.objectFlags&ObjectFlagsReference != 0 && t.AsTypeReference().node == nil
-}
-
-// Return true if type parameter originates in an unconstrained declaration in a type parameter list
-func isUnconstrainedTypeParameter(tp *Type) bool {
-	target := tp.Target()
-	if target == nil {
-		target = tp
-	}
-	if target.symbol == nil {
-		return false
-	}
-	for _, d := range target.symbol.Declarations() {
-		if ast.IsTypeParameterDeclaration(d) && (d.AsTypeParameterDeclaration().Constraint != nil || ast.IsMappedTypeNode(d.Parent) || ast.IsInferTypeNode(d.Parent)) {
-			return false
-		}
-	}
-	return true
 }
 
 func (c *Checker) isNullOrUndefined(node *ast.Node) bool {
@@ -20154,35 +20154,6 @@ func (c *Checker) getErasedSignature(signature *Signature) *Signature {
 	return erased
 }
 
-func (c *Checker) getCanonicalSignature(signature *Signature) *Signature {
-	if len(signature.TypeParameters()) == 0 {
-		return signature
-	}
-	key := CachedSignatureKey{sig: signature, key: SignatureKeyCanonical}
-	canonical := c.cachedSignatures[key]
-	if canonical == nil {
-		canonical = c.createCanonicalSignature(signature)
-		c.cachedSignatures[key] = canonical
-	}
-	return canonical
-}
-
-func (c *Checker) createCanonicalSignature(signature *Signature) *Signature {
-	// Create an instantiation of the signature where each unconstrained type parameter is replaced with
-	// its original. When a generic class or interface is instantiated, each generic method in the class or
-	// interface is instantiated with a fresh set of cloned type parameters (which we need to handle scenarios
-	// where different generations of the same type parameter are in scope). This leads to a lot of new type
-	// identities, and potentially a lot of work comparing those identities, so here we create an instantiation
-	// that uses the original type identities for all unconstrained type parameters.
-	typeArguments := core.Map(signature.TypeParameters(), func(tp *Type) *Type {
-		if tp.Target() != nil && c.getConstraintOfTypeParameter(tp.Target()) == nil {
-			return tp.Target()
-		}
-		return tp
-	})
-	return c.getSignatureInstantiation(signature, typeArguments, ast.IsInJSFile(signature.declaration), nil /*inferredTypeParameters*/)
-}
-
 func (c *Checker) getBaseSignature(signature *Signature) *Signature {
 	typeParameters := signature.TypeParameters()
 	if len(typeParameters) == 0 {
@@ -20235,7 +20206,9 @@ func (c *Checker) instantiateSignatureInContextOf(signature *Signature, contextu
 		// Type parameters from outer context referenced by source type are fixed by instantiation of the source type
 		c.inferTypes(context.inferences, source, target, InferencePriorityNone, false)
 	})
-	if inferenceContext == nil {
+	// Inferences from return types have lower priority than inferences from parameter types, so they can only
+	// affect type parameters for which the parameters provided no inferences.
+	if inferenceContext == nil && core.Some(context.inferences, func(info *InferenceInfo) bool { return info.priority >= InferencePriorityReturnType }) {
 		c.applyToReturnTypes(contextualSignature, signature, func(source *Type, target *Type) {
 			c.inferTypes(context.inferences, source, target, InferencePriorityReturnType, false)
 		})
@@ -21092,7 +21065,9 @@ func (c *Checker) checkAndAggregateYieldOperandTypes(fn *ast.Node, checkMode Che
 		if yieldExpr.Expression() != nil && c.isConstContext(yieldExpr.Expression()) {
 			yieldExprType = c.getRegularTypeOfLiteralType(yieldExprType)
 		}
-		yieldTypes = core.AppendIfUnique(yieldTypes, c.getYieldedTypeOfYieldExpression(yieldExpr, yieldExprType, c.anyType, isAsync))
+		if yieldedType := c.getYieldedTypeOfYieldExpression(yieldExpr, yieldExprType, c.anyType, isAsync); yieldedType != nil {
+			yieldTypes = core.AppendIfUnique(yieldTypes, yieldedType)
+		}
 		var nextType *Type
 		if yieldExpr.AsYieldExpression().AsteriskToken != nil {
 			iterationTypes := c.getIterationTypesOfIterable(yieldExprType, core.IfElse(isAsync, IterationUseAsyncYieldStar, IterationUseYieldStar), yieldExpr.Expression())
@@ -23784,6 +23759,14 @@ func (c *Checker) getTypeFromTypeNodeWorker(node *ast.Node) *Type {
 		return c.getTypeFromInferTypeNode(node)
 	case ast.KindImportType:
 		return c.getTypeFromImportTypeNode(node)
+	case ast.KindIdentifier, ast.KindQualifiedName, ast.KindPropertyAccessExpression:
+		// These aren't valid TypeNodes, but we treat them as such because `IsPartOfTypeNode` returns `true` for them
+		// when they name a type. Callers should first ensure the node is a type expression by calling `IsPartOfTypeNode`.
+		symbol := c.getSymbolAtLocation(node, false /*ignoreErrors*/)
+		if symbol != nil {
+			return c.getDeclaredTypeOfSymbol(symbol)
+		}
+		return c.errorType
 	default:
 		return c.errorType
 	}
@@ -26733,9 +26716,16 @@ func (c *Checker) getUnionTypeWorker(types []*Type, unionReduction UnionReductio
 	}
 	if origin == nil && includes&TypeFlagsUnion != 0 {
 		namedUnions := c.addNamedUnions(nil, types)
+		// CompareTypes only returns 0 for identical types, so membership is a pointer lookup.
+		var namedTypes collections.Set[*Type]
+		for _, u := range namedUnions {
+			for _, t := range u.Types() {
+				namedTypes.Add(t)
+			}
+		}
 		var reducedTypes []*Type
 		for _, t := range typeSet {
-			if !core.Some(namedUnions, func(u *Type) bool { return containsType(u.Types(), t) }) {
+			if !namedTypes.Has(t) {
 				reducedTypes = append(reducedTypes, t)
 			}
 		}
@@ -28519,7 +28509,29 @@ func (c *Checker) getBaseConstraintOfType(t *Type) *Type {
 	return nil
 }
 
-func (c *Checker) getResolvedBaseConstraint(t *Type, stack []RecursionId) *Type {
+// baseConstraintFrame records a type's recursion identity and type ID on the
+// getResolvedBaseConstraint stack.
+type baseConstraintFrame struct {
+	identity RecursionId
+	id       TypeId
+}
+
+// repeatsInBaseConstraintWalk reports whether the candidate type shares a
+// recursion identity with a frame on stack and has an equal or higher type ID.
+// Type IDs are assigned in creation order: expanding instantiations
+// (Foo<T> -> Foo<Foo<T>>) create types with higher IDs, while walking into
+// component types with the same identity, such as the object type of an
+// indexed access (T["a"]["a"] -> T["a"]), moves to lower IDs and terminates.
+func repeatsInBaseConstraintWalk(identity RecursionId, id TypeId, stack []baseConstraintFrame) bool {
+	for _, f := range stack {
+		if f.identity == identity && id >= f.id {
+			return true
+		}
+	}
+	return false
+}
+
+func (c *Checker) getResolvedBaseConstraint(t *Type, stack []baseConstraintFrame) *Type {
 	constrained := t.AsConstrainedType()
 	if constrained == nil {
 		return t
@@ -28538,8 +28550,8 @@ func (c *Checker) getResolvedBaseConstraint(t *Type, stack []RecursionId) *Type 
 	// yet triggered the deeply nested limiter. We have no test cases that actually get to 50 levels of
 	// nesting, so it is effectively just a safety stop.
 	identity := getRecursionIdentity(t)
-	if len(stack) < 10 || len(stack) < 50 && !slices.Contains(stack, identity) {
-		constraint = c.computeBaseConstraint(c.getSimplifiedType(t /*writing*/, false), append(stack, identity))
+	if len(stack) < 10 || len(stack) < 50 && !repeatsInBaseConstraintWalk(identity, t.id, stack) {
+		constraint = c.computeBaseConstraint(c.getSimplifiedType(t /*writing*/, false), append(stack, baseConstraintFrame{identity, t.id}))
 	}
 	if !c.popTypeResolution() {
 		if t.flags&TypeFlagsTypeParameter != 0 {
@@ -28562,7 +28574,7 @@ func (c *Checker) getResolvedBaseConstraint(t *Type, stack []RecursionId) *Type 
 	return constraint
 }
 
-func (c *Checker) computeBaseConstraint(t *Type, stack []RecursionId) *Type {
+func (c *Checker) computeBaseConstraint(t *Type, stack []baseConstraintFrame) *Type {
 	switch {
 	case t.flags&TypeFlagsTypeParameter != 0:
 		constraint := c.getConstraintFromTypeParameter(t)
@@ -28665,7 +28677,7 @@ func (c *Checker) computeBaseConstraint(t *Type, stack []RecursionId) *Type {
 	return t
 }
 
-func (c *Checker) getNextBaseConstraint(t *Type, stack []RecursionId) *Type {
+func (c *Checker) getNextBaseConstraint(t *Type, stack []baseConstraintFrame) *Type {
 	if t == nil {
 		return nil
 	}

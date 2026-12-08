@@ -849,8 +849,7 @@ func (tx *DeclarationTransformer) transformVariableDeclaration(input *ast.Variab
 		if canTransformCjsRequireToImport(input.AsNode()) {
 			return tx.transformCjsRequireVariableDeclaration(input)
 		}
-		// bindings with dynamic property names can't be named imports, so declare those and any nested or rest
-		// bindings with their types; the remaining bindings are imported by transformVariableStatement
+		// Declare dynamic, nested and rest bindings with their types; the remaining bindings are imported by transformVariableStatement.
 		return tx.recreateBindingElements(core.Filter(input.Name().AsBindingPattern().Elements.Nodes, func(elem *ast.Node) bool {
 			return !isCjsRequireImportableBinding(elem)
 		}))
@@ -891,7 +890,7 @@ func canTransformCjsRequireToImport(decl *ast.Node) bool {
 		return true
 	}
 	for _, elem := range name.AsBindingPattern().Elements.Nodes {
-		if propertyName := elem.PropertyName(); propertyName != nil && ast.IsDynamicName(propertyName) {
+		if !isCjsRequireImportableBinding(elem) {
 			return false
 		}
 	}
@@ -2918,9 +2917,12 @@ func (tx *DeclarationTransformer) transformExpandoAssignment(node *ast.BinaryExp
 		return
 	}
 
+	isRenamed := localName.Text() != exportName.Text()
+
 	var varModifiers *ast.ModifierList
 
-	if preexistingExpandoHasExport {
+	// A renamed local is only exposed through its `export { local as name }` alias, so it must stay private
+	if preexistingExpandoHasExport && !isRenamed {
 		varModifiers = tx.Factory().NewModifierList(ast.CreateModifiersFromModifierFlags(ast.ModifierFlagsExport, tx.Factory().NewModifier))
 	}
 
@@ -2950,7 +2952,7 @@ func (tx *DeclarationTransformer) transformExpandoAssignment(node *ast.BinaryExp
 		),
 	}
 
-	if localName.Text() != exportName.Text() {
+	if isRenamed {
 		namedExports := tx.Factory().NewNamedExports(tx.Factory().NewNodeList(
 			[]*ast.Node{
 				tx.Factory().NewExportSpecifier(false /*isTypeOnly*/, localName, exportName),
@@ -3016,12 +3018,33 @@ func (tx *DeclarationTransformer) transformExpandoHost(name *ast.Node, declarati
 		fn := declaration.Initializer()
 		typeParameters, parameters, asteriskToken := extractExpandoHostParams(fn)
 		replacement = append(replacement, tx.Factory().NewFunctionDeclaration(modifiers, asteriskToken, tx.Factory().NewIdentifier(name.Text()), tx.ensureTypeParams(fn, typeParameters), tx.updateParamList(fn, parameters), tx.ensureType(fn, false), nil /*fullSignature*/, nil /*body*/))
+	} else if defaultExport && ast.IsClassDeclaration(declaration) {
+		// The namespace holding the expando members copies the host's modifiers, and `export default namespace` is invalid,
+		// so a default-exported class is emitted as `declare class C {}` followed by `export default C;`, like functions are.
+		result := tx.transformTopLevelDeclaration(declaration)
+		if result == nil {
+			tx.expandoHosts[id] = nil
+			return
+		}
+		statements := []*ast.Node{result}
+		if result.Kind == ast.KindSyntaxList {
+			statements = result.AsSyntaxList().Children // the class may be preceded by a synthesized `_base` variable for its `extends` clause
+		}
+		for _, statement := range statements {
+			if ast.IsClassDeclaration(statement) {
+				classDecl := statement.AsClassDeclaration()
+				statement = tx.Factory().UpdateClassDeclaration(classDecl, modifiers, classDecl.Name(), classDecl.TypeParameters, classDecl.HeritageClauses, classDecl.Members)
+			}
+			replacement = append(replacement, statement)
+		}
 	} else {
 		tx.expandoHosts[id] = tx.transformTopLevelDeclaration(declaration)
 		return
 	}
 
-	tx.state.reportExpandoFunctionErrors(declaration)
+	if !ast.IsClassDeclaration(declaration) {
+		tx.state.reportExpandoFunctionErrors(declaration)
+	}
 
 	if defaultExport {
 		if ast.IsSourceFile(declaration.Parent) {

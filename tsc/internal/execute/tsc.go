@@ -235,6 +235,12 @@ func tscCompilation(ctx context.Context, sys tsc.System, commandLine *tsoptions.
 
 	reportErrorSummary := tsc.CreateReportErrorSummary(sys, locale, configForCompilation.CompilerOptions())
 	if compilerOptionsFromCommandLine.ShowConfig.IsTrue() {
+		if len(configForCompilation.Errors) != 0 {
+			for _, e := range configForCompilation.Errors {
+				reportDiagnostic(e)
+			}
+			return tsc.CommandLineResult{Status: tsc.ExitStatusDiagnosticsPresent_OutputsSkipped}
+		}
 		showConfig(sys, configForCompilation, configFileName)
 		return tsc.CommandLineResult{Status: tsc.ExitStatusSuccess}
 	}
