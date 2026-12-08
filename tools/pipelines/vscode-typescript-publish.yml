@@ -38,7 +38,10 @@ extends:
 
   parameters:
     sdl:
-      sourceAnalysisPool: VSEngSS-MicroBuild2022-1ES
+      eslint:
+        enabled: false
+        justificationForDisabling: "Guardian's ESLint npm install is broken."
+      sourceAnalysisPool: VSEng-MicroBuildVSStable
     pool:
       name: AzurePipelines-EO
       image: 1ESPT-Ubuntu22.04

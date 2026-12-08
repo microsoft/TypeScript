@@ -26,12 +26,15 @@ extends:
     settings:
       networkIsolationPolicy: Permissive,CFSClean
     sdl:
+      eslint:
+        enabled: false
+        justificationForDisabling: "Guardian's ESLint npm install is broken."
       git:
         submodules: false
         fetchDepth: 0
         fetchTags: false
         retryCount: 3
-      sourceAnalysisPool: VSEngSS-MicroBuild2022-1ES
+      sourceAnalysisPool: VSEng-MicroBuildVSStable
     pool:
       name: AzurePipelines-EO
       image: 1ESPT-Ubuntu22.04
@@ -112,7 +115,7 @@ extends:
 
               - template: /tools/pipelines/steps/setup-node-npm-ci.yml@self
 
-              - bash: npm test -w native-preview
+              - bash: npm test -w packages/vscode-typescript
                 displayName: Test extension
 
               - bash: npx hereby vscode-typescript:release --forRelease --vscodeTypescriptRelease

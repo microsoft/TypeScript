@@ -26,8 +26,10 @@ func (l *LanguageService) ProvideDocumentHighlights(ctx context.Context, documen
 	// Extract highlights for the current file only.
 	var documentHighlights []*lsproto.DocumentHighlight
 	if result.MultiDocumentHighlights != nil {
+		caseSensitivity := l.CaseSensitivity()
+		documentPath := documentUri.PathKey(caseSensitivity)
 		for _, mh := range *result.MultiDocumentHighlights {
-			if mh.Uri == documentUri {
+			if mh.Uri.PathKey(caseSensitivity) == documentPath {
 				documentHighlights = append(documentHighlights, mh.Highlights...)
 			}
 		}
@@ -278,7 +280,7 @@ func (l *LanguageService) getFromAllDeclarations(nodeTest func(*ast.Node) bool, 
 		var symbolDecls []*ast.Node
 		if ast.CanHaveSymbol(decl) {
 			if symbol := decl.Symbol(); symbol != nil {
-				for _, d := range symbol.Declarations {
+				for _, d := range symbol.Declarations() {
 					if nodeTest(d) {
 					outer:
 						for _, c := range getChildrenFromNonJSDocNode(d, sourceFile) {

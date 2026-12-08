@@ -1,6 +1,5 @@
 import type {
     BinaryExpression,
-    BindingElement,
     CallExpression,
     ClassDeclaration,
     ClassElement,
@@ -17,14 +16,19 @@ import type {
     ObjectBindingPattern,
     ObjectLiteralElement,
     ObjectLiteralExpression,
+    Scanner,
     SourceFile,
     StringLiteralLikeNode,
     TypeElement,
     VariableStatement,
-} from "@typescript/typescript/unstable/ast";
+} from "@typescript/typescript/ast";
+import * as astModule from "@typescript/typescript/ast";
 import {
+    formatSyntaxKind,
+    getChildren,
     getCombinedModifierFlags,
     getNameOfDeclaration,
+    getOriginalNode,
     getTokenAtPosition,
     isClassDeclaration,
     isExternalModule,
@@ -37,11 +41,12 @@ import {
     NodeFlags,
     SyntaxKind,
     TokenFlags,
-} from "@typescript/typescript/unstable/ast";
+} from "@typescript/typescript/ast";
 import {
     getSynthesizedDeepClone,
     getSynthesizedDeepClones,
-} from "@typescript/typescript/unstable/ast/clone";
+} from "@typescript/typescript/ast/clone";
+import * as factory from "@typescript/typescript/ast/factory";
 import {
     cloneNode,
     createBinaryExpression,
@@ -50,24 +55,24 @@ import {
     createFunctionDeclaration,
     createIdentifier,
     createIfStatement,
+    createIndexSignatureDeclaration,
     createMissingDeclaration,
     createNodeArray,
     createNumericLiteral,
-    createSourceFile,
     createStringLiteral,
     createToken,
-    NodeObject,
-} from "@typescript/typescript/unstable/ast/factory";
+} from "@typescript/typescript/ast/factory";
 import {
     visitEachChild,
     visitNode,
     visitNodes,
-} from "@typescript/typescript/unstable/ast/visitor";
+} from "@typescript/typescript/ast/visitor";
 import {
-    API,
     Checker,
+    isRemoteNode,
+    SignatureKind,
     TypeFlags,
-} from "@typescript/typescript/unstable/sync";
+} from "@typescript/typescript/sync";
 import assert from "node:assert";
 import {
     describe,
@@ -78,9 +83,216 @@ import {
     areTestsFiltered,
     createVirtualFileSystem,
 } from "../testUtils.ts";
+import { API } from "./api.testUtils.ts";
 import { runBenchmarks } from "./ast.bench.ts";
 
 const concurrency = areTestsFiltered();
+
+test("canHaveModifiers includes the reparsed import kind in its narrowed type", () => {
+    using api = spawnAPI();
+    const source = api.createSourceFile("/imports.js", '/** @import { Foo } from "./foo" */\nlet value;').sourceFile;
+    const node: Node = source.statements[0];
+    assert.ok(astModule.canHaveModifiers(node));
+    if (node.kind === SyntaxKind.JSImportDeclaration) {
+        assert.strictEqual(node.moduleSpecifier.kind, SyntaxKind.StringLiteral);
+        assert.strictEqual(node.importClause?.namedBindings?.kind, SyntaxKind.NamedImports);
+    }
+    else {
+        assert.fail("Expected the reparsed JSDoc import");
+    }
+});
+
+test("Node.getModifiers excludes decorators on parsed, synthesized, and cloned nodes", () => {
+    using api = spawnAPI();
+    const source = api.createSourceFile(
+        "/nodeModifiers.ts",
+        "@dec export class C { @dec public static method() {} } @dec class Decorated {} class Plain {}",
+    ).sourceFile;
+    const declaration = source.statements[0];
+    assert.ok(astModule.isClassDeclaration(declaration));
+    const node: Node = declaration;
+    const modifiers: readonly astModule.Modifier[] | undefined = node.getModifiers();
+    assert.deepStrictEqual(modifiers?.map(modifier => modifier.kind), [SyntaxKind.ExportKeyword]);
+    assert.deepStrictEqual(
+        declaration.members[0].getModifiers()?.map(modifier => modifier.kind),
+        [SyntaxKind.PublicKeyword, SyntaxKind.StaticKeyword],
+    );
+    assert.strictEqual(source.statements[1].getModifiers(), /*expected*/ undefined);
+    assert.strictEqual(source.statements[2].getModifiers(), /*expected*/ undefined);
+    assert.strictEqual(source.getModifiers(), /*expected*/ undefined);
+    const synthesized = factory.createClassDeclaration(declaration.modifiers, declaration.name, /*typeParameters*/ undefined, /*heritageClauses*/ undefined, []);
+    assert.deepStrictEqual(synthesized.getModifiers()?.map(modifier => modifier.kind), [SyntaxKind.ExportKeyword]);
+    assert.deepStrictEqual(cloneNode(synthesized).getModifiers()?.map(modifier => modifier.kind), [SyntaxKind.ExportKeyword]);
+    assert.strictEqual(factory.createClassDeclaration([], /*name*/ undefined, /*typeParameters*/ undefined, /*heritageClauses*/ undefined, []).getModifiers(), /*expected*/ undefined);
+    const recovery = factory.createMissingDeclaration([
+        factory.createDecorator(factory.createIdentifier("dec")),
+        factory.createToken(SyntaxKind.ExportKeyword),
+    ]);
+    assert.strictEqual(astModule.canHaveModifiers(recovery), /*expected*/ false);
+    assert.deepStrictEqual(recovery.getModifiers()?.map(modifier => modifier.kind), [SyntaxKind.ExportKeyword]);
+});
+
+test("hasRestParameter handles syntax, JSDoc signatures, and empty parameter lists", () => {
+    using api = spawnAPI();
+    const source = api.createSourceFile(
+        "/rest.ts",
+        "function empty() {} function ordinary(value: string) {} function rest(first: number, ...values: string[]) {} type F = (...values: string[]) => void;",
+    ).sourceFile;
+    const functions = source.statements.filter(astModule.isFunctionDeclaration);
+    assert.deepStrictEqual(functions.map(astModule.hasRestParameter), [false, false, true]);
+    const alias = source.statements[3];
+    assert.ok(astModule.isTypeAliasDeclaration(alias));
+    assert.ok(astModule.isFunctionTypeNode(alias.type));
+    assert.strictEqual(astModule.hasRestParameter(alias.type), /*expected*/ true);
+
+    const js = api.createSourceFile(
+        "/rest.js",
+        `/**
+ * @callback Callback
+ * @param {...string} values
+ */
+function callback() {}
+`,
+    ).sourceFile;
+    const callback = js.statements.find(astModule.isFunctionDeclaration)?.jsDoc?.[0];
+    assert.ok(callback && astModule.isJSDoc(callback));
+    const tag = callback.tags?.[0];
+    assert.ok(tag && astModule.isJSDocCallbackTag(tag) && astModule.isJSDocSignature(tag.typeExpression));
+    assert.strictEqual(astModule.hasRestParameter(tag.typeExpression), /*expected*/ true);
+    const variadic = factory.createJSDocVariadicType(factory.createKeywordTypeNode(SyntaxKind.NumberKeyword));
+    const parameter = factory.createParameterDeclaration(/*modifiers*/ undefined, /*dotDotDotToken*/ undefined, factory.createIdentifier("values"), /*questionToken*/ undefined, variadic);
+    const fnType = factory.createFunctionTypeNode(/*typeParameters*/ undefined, [parameter], factory.createKeywordTypeNode(SyntaxKind.VoidKeyword));
+    assert.strictEqual(astModule.hasRestParameter(fnType), /*expected*/ true);
+    assert.strictEqual(astModule.hasRestParameter(factory.createJSDocSignature(/*typeParameters*/ undefined, [], /*type*/ undefined)), /*expected*/ false);
+});
+
+test("getCombinedNodeFlags follows binding declarations to their list and statement", () => {
+    using api = spawnAPI();
+    const source = api.createSourceFile(
+        "/flags.ts",
+        "/** @deprecated */ export const [{ value }] = input; let other = 1; var plain = 2;",
+    ).sourceFile;
+    for (const statement of source.statements) {
+        assert.ok(astModule.isVariableStatement(statement));
+        const list = statement.declarationList;
+        const declaration = list.declarations[0];
+        const expected = declaration.flags | list.flags | statement.flags;
+        assert.strictEqual(astModule.getCombinedNodeFlags(declaration), expected);
+        assert.strictEqual(astModule.getCombinedNodeFlags(list), list.flags | statement.flags);
+        assert.strictEqual(astModule.getCombinedNodeFlags(statement), statement.flags);
+        declaration.forEachChild(function walk(node) {
+            if (astModule.isBindingElement(node)) {
+                assert.strictEqual(astModule.getCombinedNodeFlags(node), expected);
+            }
+            node.forEachChild(walk);
+        });
+    }
+    assert.strictEqual(astModule.getCombinedNodeFlags(source), source.flags);
+    const detached = factory.createVariableDeclaration(factory.createIdentifier("detached"));
+    assert.strictEqual(astModule.getCombinedNodeFlags(detached), detached.flags);
+});
+
+test("canHaveModifiers recognizes declarations without an existing modifier list", () => {
+    using api = spawnAPI();
+    const source = api.createSourceFile(
+        "/modifiers.ts",
+        `
+export class C<T> {
+    property;
+    method(parameter) {}
+    constructor() {}
+    get value() {}
+    set value(v) {}
+    [key: string]: any;
+}
+interface I { property: string; method(): void; }
+const fn = async () => {};
+import x from "x";
+export { x };
+`,
+    ).sourceFile;
+    const supported = new Set([
+        SyntaxKind.ClassDeclaration,
+        SyntaxKind.TypeParameter,
+        SyntaxKind.PropertyDeclaration,
+        SyntaxKind.MethodDeclaration,
+        SyntaxKind.Parameter,
+        SyntaxKind.Constructor,
+        SyntaxKind.GetAccessor,
+        SyntaxKind.SetAccessor,
+        SyntaxKind.IndexSignature,
+        SyntaxKind.InterfaceDeclaration,
+        SyntaxKind.PropertySignature,
+        SyntaxKind.MethodSignature,
+        SyntaxKind.VariableStatement,
+        SyntaxKind.ArrowFunction,
+        SyntaxKind.ImportDeclaration,
+        SyntaxKind.ExportDeclaration,
+    ]);
+    const seen = new Set<SyntaxKind>();
+    function walk(node: Node): void {
+        assert.strictEqual(astModule.canHaveModifiers(node), supported.has(node.kind), formatSyntaxKind(node.kind));
+        if (astModule.canHaveModifiers(node)) {
+            const declaration: astModule.CanHaveModifiers = node;
+            seen.add(declaration.kind);
+        }
+        node.forEachChild(walk);
+    }
+    walk(source);
+    assert.deepStrictEqual(seen, supported);
+});
+
+test("canHaveDecorators narrows all supported declarations, even without decorators", () => {
+    using api = spawnAPI();
+    const source = api.createSourceFile(
+        "/decorators.ts",
+        "class C { property; method(parameter) {} get value() {} set value(v) {} } const expression = class {};",
+    ).sourceFile;
+    const supported = new Set([
+        SyntaxKind.Parameter,
+        SyntaxKind.PropertyDeclaration,
+        SyntaxKind.MethodDeclaration,
+        SyntaxKind.GetAccessor,
+        SyntaxKind.SetAccessor,
+        SyntaxKind.ClassExpression,
+        SyntaxKind.ClassDeclaration,
+    ]);
+    const seen = new Set<SyntaxKind>();
+    function walk(node: Node): void {
+        assert.strictEqual(astModule.canHaveDecorators(node), supported.has(node.kind));
+        if (astModule.canHaveDecorators(node)) {
+            const declaration: astModule.CanHaveDecorators = node;
+            assert.strictEqual(declaration.modifiers, /*expected*/ undefined);
+            seen.add(node.kind);
+        }
+        node.forEachChild(walk);
+    }
+    walk(source);
+    assert.deepStrictEqual(seen, supported);
+});
+
+test("findAncestor visits the starting node and supports narrowing and early termination", () => {
+    using api = spawnAPI();
+    const source = api.createSourceFile("/ancestor.ts", "class C { method() { return 1; } }").sourceFile;
+    const declaration = source.statements[0];
+    assert.ok(astModule.isClassDeclaration(declaration));
+    const member = declaration.members[0];
+    assert.ok(astModule.isMethodDeclaration(member));
+    const ancestor: ClassDeclaration | undefined = astModule.findAncestor(member, astModule.isClassDeclaration);
+    assert.strictEqual(ancestor, declaration);
+    assert.strictEqual(astModule.findAncestor(member, node => node === member), member);
+    const visited: Node[] = [];
+    assert.strictEqual(
+        astModule.findAncestor(member, node => {
+            visited.push(node);
+            return node === declaration ? "quit" : false;
+        }),
+        /*expected*/ undefined,
+    );
+    assert.deepStrictEqual(visited, [member, declaration]);
+    assert.strictEqual(astModule.findAncestor(source, () => false), /*expected*/ undefined);
+    assert.strictEqual(astModule.findAncestor(/*node*/ undefined, () => true), /*expected*/ undefined);
+});
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -99,6 +311,396 @@ describe("NodeObject + childrenIter", { concurrency }, () => {
     test("skips absent optional child lists", () => {
         const node = createMissingDeclaration();
         assert.deepStrictEqual([...node.childrenIter()], []);
+    });
+});
+
+test("index signatures allow an omitted type", () => {
+    using api = spawnAPI();
+    const source = api.createSourceFile("/repro.ts", "interface I { [key: string]; next: number; }").sourceFile;
+    const declaration = source.statements[0];
+    assert.ok(astModule.isInterfaceDeclaration(declaration));
+    const signature = declaration.members[0];
+    assert.ok(astModule.isIndexSignatureDeclaration(signature));
+    const type: astModule.TypeNode | undefined = signature.type;
+    assert.strictEqual(type, /*expected*/ undefined);
+    assert.strictEqual(createIndexSignatureDeclaration(/*modifiers*/ undefined, signature.parameters).type, /*expected*/ undefined);
+    assert.strictEqual(declaration.members.length, 2);
+});
+
+describe("JSDoc helpers", { concurrency }, () => {
+    test("isJSDocLinkLike narrows all three link kinds", () => {
+        const isLink: (node: Node) => node is astModule.JSDocLink | astModule.JSDocLinkCode | astModule.JSDocLinkPlain = astModule.isJSDocLinkLike;
+        const nodes: Node[] = [
+            factory.createJSDocLink(createIdentifier("target"), "link text"),
+            factory.createJSDocLinkCode(createIdentifier("target"), "code text"),
+            factory.createJSDocLinkPlain(createIdentifier("target"), "plain text"),
+            factory.createJSDocText("ordinary text"),
+            factory.createJSDocNameReference(createIdentifier("target")),
+            createIdentifier("target"),
+        ];
+        const links = nodes.filter(isLink);
+        assert.deepStrictEqual(links, nodes.slice(0, 3));
+        assert.deepStrictEqual(links.map(link => link.text), ["link text", "code text", "plain text"]);
+    });
+
+    test("getJSDocParameterTags matches identifiers by name", () => {
+        using api = spawnAPI();
+        const source = api.createSourceFile(
+            "/parameters.ts",
+            `/**
+ * @param second the second parameter
+ * @param first the first parameter
+ * @param first another description
+ * @param first.property a nested property
+ */
+function f(first: object, second: string, undocumented: number) {}
+`,
+        ).sourceFile;
+        const declaration = source.statements[0];
+        assert.ok(astModule.isFunctionDeclaration(declaration));
+        const tags = astModule.getJSDocTags(declaration).filter(astModule.isJSDocParameterTag);
+        assert.deepStrictEqual(astModule.getJSDocParameterTags(declaration.parameters[0]), [tags[1], tags[2]]);
+        assert.deepStrictEqual(astModule.getJSDocParameterTags(declaration.parameters[1]), [tags[0]]);
+        assert.deepStrictEqual(astModule.getJSDocParameterTags(declaration.parameters[2]), []);
+    });
+
+    test("getJSDocTypeParameterTags matches names within template tags", () => {
+        using api = spawnAPI();
+        const source = api.createSourceFile(
+            "/templates.ts",
+            `/**
+ * @template U, V shared description
+ * @template T the first description
+ * @template T another description
+ * @template Other an unrelated type parameter
+ */
+function f<T, U, V, Undocumented>() {}
+`,
+        ).sourceFile;
+        const declaration = source.statements[0];
+        assert.ok(astModule.isFunctionDeclaration(declaration));
+        const parameters = declaration.typeParameters;
+        assert.ok(parameters);
+        const tags = astModule.getJSDocTags(declaration).filter(astModule.isJSDocTemplateTag);
+        assert.deepStrictEqual(astModule.getJSDocTypeParameterTags(parameters[0]), [tags[1], tags[2]]);
+        assert.deepStrictEqual(astModule.getJSDocTypeParameterTags(parameters[1]), [tags[0]]);
+        assert.deepStrictEqual(astModule.getJSDocTypeParameterTags(parameters[2]), [tags[0]]);
+        assert.deepStrictEqual(astModule.getJSDocTypeParameterTags(parameters[3]), []);
+    });
+
+    test("getJSDocParameterTags matches binding patterns by position", () => {
+        using api = spawnAPI();
+        const source = api.createSourceFile(
+            "/bindings.js",
+            `/**
+ * @param {string} named a named parameter
+ * @param {object} options an object parameter
+ * @param {Array} entries an array parameter
+ */
+function f(named, { value }, [entry], { undocumented }) {}
+`,
+        ).sourceFile;
+        const declaration = source.statements[0];
+        assert.ok(astModule.isFunctionDeclaration(declaration));
+        const tags = astModule.getJSDocTags(declaration).filter(astModule.isJSDocParameterTag);
+        assert.deepStrictEqual(astModule.getJSDocParameterTags(declaration.parameters[1]), [tags[1]]);
+        assert.deepStrictEqual(astModule.getJSDocParameterTags(declaration.parameters[2]), [tags[2]]);
+        assert.deepStrictEqual(astModule.getJSDocParameterTags(declaration.parameters[3]), []);
+    });
+});
+
+describe("AST property contracts", { concurrency }, () => {
+    test("JSDoc typedefs expose type nodes", () => {
+        using api = spawnAPI();
+        const source = api.createSourceFile(
+            "/typedef.js",
+            `/** @typedef {string} Text */
+function text() {}
+/**
+ * @typedef {Object} Options
+ * @property {string} name
+ */
+function options() {}
+/** @typedef Missing */
+function missing() {}
+`,
+        ).sourceFile;
+        const kinds = [SyntaxKind.JSDocTypeExpression, SyntaxKind.JSDocTypeLiteral, undefined];
+        const declarations = source.statements.filter(astModule.isFunctionDeclaration);
+        assert.strictEqual(declarations.length, kinds.length);
+        for (const [index, declaration] of declarations.entries()) {
+            const docs: readonly JSDoc[] | undefined = declaration.jsDoc;
+            const tag = docs?.[0].tags?.[0];
+            assert.ok(tag && astModule.isJSDocTypedefTag(tag));
+            const type: astModule.JSDocTypeExpression | astModule.JSDocTypeLiteral | undefined = tag.typeExpression;
+            assert.strictEqual(type?.kind, kinds[index]);
+            assert.strictEqual(visitEachChild(tag, node => node), tag);
+            assert.strictEqual(getSynthesizedDeepClone(tag).typeExpression?.kind, kinds[index]);
+        }
+
+        const tagName = factory.createIdentifier("typedef");
+        const notAType = factory.createTypeReferenceNode(factory.createIdentifier("notAType"));
+        // @ts-expect-error A typedef type expression must be a JSDoc type expression or literal.
+        factory.createJSDocTypedefTag(tagName, notAType);
+    });
+
+    test("JSDoc signatures expose tags rather than declaration children", () => {
+        using api = spawnAPI();
+        const source = api.createSourceFile(
+            "/callback.js",
+            `/**
+ * @callback Callback
+ * @this {Object}
+ * @param {string} value
+ * @returns {number}
+ */
+function f() {}
+`,
+        ).sourceFile;
+        const declaration = source.statements.find(astModule.isFunctionDeclaration);
+        assert.ok(declaration);
+        const doc = declaration.jsDoc?.[0];
+        assert.ok(doc && astModule.isJSDoc(doc));
+        const callback = doc.tags?.[0];
+        assert.ok(callback && astModule.isJSDocCallbackTag(callback));
+        const signature = callback.typeExpression;
+        assert.ok(astModule.isJSDocSignature(signature));
+        const parameters: astModule.NodeArray<astModule.JSDocParameterTag | astModule.JSDocThisTag> = signature.parameters;
+        const result: astModule.JSDocReturnTag | undefined = signature.type;
+        assert.strictEqual(parameters[0].kind, SyntaxKind.JSDocThisTag);
+        assert.strictEqual(parameters[1].kind, SyntaxKind.JSDocParameterTag);
+        assert.strictEqual(result?.kind, SyntaxKind.JSDocReturnTag);
+        assert.strictEqual(visitEachChild(signature, node => node), signature);
+
+        const template = factory.createJSDocTemplateTag(factory.createIdentifier("template"), /*constraint*/ undefined, []);
+        const typeParameters: readonly astModule.JSDocTemplateTag[] = [template];
+        const synthesized = factory.createJSDocSignature(typeParameters, parameters, result);
+        const clone = getSynthesizedDeepClone(synthesized);
+        assert.strictEqual(clone.typeParameters?.[0].kind, SyntaxKind.JSDocTemplateTag);
+        assert.deepStrictEqual(clone.parameters.map(parameter => parameter.kind), [SyntaxKind.JSDocThisTag, SyntaxKind.JSDocParameterTag]);
+        assert.strictEqual(clone.type?.kind, SyntaxKind.JSDocReturnTag);
+        assert.strictEqual(visitEachChild(clone, node => node), clone);
+        assert.strictEqual(visitEachChild(synthesized, node => node), synthesized);
+    });
+
+    test("JSDoc namespace bodies include their final identifier", () => {
+        using api = spawnAPI();
+        const source = api.createSourceFile(
+            "/namespace.js",
+            `/** @typedef {string} Outer.Inner.Value */
+function f() {}
+`,
+        ).sourceFile;
+        const declaration = source.statements.find(astModule.isFunctionDeclaration);
+        assert.ok(declaration);
+        const doc = declaration.jsDoc?.[0];
+        assert.ok(doc && astModule.isJSDoc(doc));
+        const tag = doc.tags?.[0];
+        assert.ok(tag && astModule.isJSDocTypedefTag(tag));
+        const outer = tag.name;
+        assert.ok(outer && astModule.isModuleDeclaration(outer));
+        const inner = outer.body;
+        assert.ok(inner && astModule.isModuleDeclaration(inner));
+        const body: astModule.ModuleBody = factory.createIdentifier("Value");
+        assert.ok(astModule.isModuleBody(body));
+        assert.ok(inner.body && astModule.isIdentifier(inner.body));
+        assert.strictEqual(inner.body.text, "Value");
+        assert.strictEqual(visitEachChild(inner, node => node), inner);
+        assert.deepStrictEqual(collectKinds(getSynthesizedDeepClone(outer)), collectKinds(outer));
+    });
+
+    test("absent parser children have optional types", () => {
+        const absent: {
+            exportType: astModule.ExportAssignment["type"];
+            propertyType: astModule.PropertyAssignment["type"];
+            shorthandType: astModule.ShorthandPropertyAssignment["type"];
+            signatureType: astModule.PropertySignatureDeclaration["type"];
+            signatureInitializer: astModule.PropertySignatureDeclaration["initializer"];
+            questionDotToken: astModule.TaggedTemplateExpression["questionDotToken"];
+            constraint: astModule.JSDocTemplateTag["constraint"];
+            nameExpression: astModule.JSDocSeeTag["nameExpression"];
+        } = {
+            exportType: undefined,
+            propertyType: undefined,
+            shorthandType: undefined,
+            signatureType: undefined,
+            signatureInitializer: undefined,
+            questionDotToken: undefined,
+            constraint: undefined,
+            nameExpression: undefined,
+        };
+        using api = spawnAPI();
+        const seen: Record<string, unknown> = {};
+        function walk(node: Node): void {
+            if (astModule.isDefaultClause(node)) assert.strictEqual((node as { expression?: unknown; }).expression, /*expected*/ undefined);
+            if (astModule.isExportAssignment(node)) seen.exportType = node.type;
+            if (astModule.isPropertyAssignment(node)) seen.propertyType = node.type;
+            if (astModule.isShorthandPropertyAssignment(node)) seen.shorthandType = node.type;
+            if (astModule.isPropertySignatureDeclaration(node)) {
+                seen.signatureType = node.type;
+                seen.signatureInitializer = node.initializer;
+            }
+            if (astModule.isTaggedTemplateExpression(node)) seen.questionDotToken = node.questionDotToken;
+            if (astModule.isJSDocTemplateTag(node)) seen.constraint = node.constraint;
+            if (astModule.isJSDocSeeTag(node)) seen.nameExpression = node.nameExpression;
+            node.forEachChild(walk);
+            node.jsDoc?.forEach(walk);
+        }
+        walk(
+            api.createSourceFile(
+                "/repro.ts",
+                `
+    switch (x) { default: break; }
+    export default 0;
+    const object = { x, y: 1 };
+    interface I { p; [key: string]; }
+    tag\`text\`;
+    `,
+            ).sourceFile,
+        );
+        walk(
+            api.createSourceFile(
+                "/repro.js",
+                `
+    /** @see */ function a() {}
+    /** @template T */ function b() {}
+    `,
+            ).sourceFile,
+        );
+        assert.deepStrictEqual(Object.keys(seen).sort(), Object.keys(absent).sort());
+        for (const name of Object.keys(absent)) {
+            assert.strictEqual(seen[name] === undefined, /*expected*/ true, name);
+        }
+    });
+
+    test("synthesized arrows have an equalsGreaterThanToken", () => {
+        using programAPI = spawnAPI({
+            "/tsconfig.json": "{}",
+            "/src/index.ts": "declare function f(): number;",
+        });
+        const [source, checker] = getRemoteSourceFileAndChecker(programAPI, "/tsconfig.json", "/src/index.ts");
+        const signature = checker.getSignaturesOfType(checker.getTypeAtLocation(source.statements[0]), SignatureKind.Call)[0];
+        const arrow = checker.signatureToSignatureDeclaration(signature, SyntaxKind.ArrowFunction);
+        assert.ok(arrow && astModule.isArrowFunction(arrow));
+        const remoteToken: astModule.EqualsGreaterThanToken = arrow.equalsGreaterThanToken;
+        assert.strictEqual(remoteToken.kind, SyntaxKind.EqualsGreaterThanToken);
+
+        const body = factory.createBlock([]);
+        const local = factory.createArrowFunction(/*modifiers*/ undefined, /*typeParameters*/ undefined, [], /*type*/ undefined, /*equalsGreaterThanToken*/ undefined, body);
+        const localToken: astModule.EqualsGreaterThanToken = local.equalsGreaterThanToken;
+        assert.strictEqual(localToken.kind, SyntaxKind.EqualsGreaterThanToken);
+        assert.strictEqual(cloneNode(local).equalsGreaterThanToken, local.equalsGreaterThanToken);
+        const explicitToken = factory.createToken(SyntaxKind.EqualsGreaterThanToken);
+        const explicit = factory.createArrowFunction(/*modifiers*/ undefined, /*typeParameters*/ undefined, [], /*type*/ undefined, explicitToken, body);
+        assert.strictEqual(explicit.equalsGreaterThanToken, explicitToken);
+    });
+
+    test("required parser children and binding holes retain their contracts", () => {
+        using api = spawnAPI();
+        const source = api.createSourceFile(
+            "/repro.ts",
+            `
+    switch (x) { case 0: break; }
+    type F = () => number;
+    type C = new () => object;
+    const [,, x] = value;
+    `,
+        ).sourceFile;
+        let cases = 0;
+        let returns = 0;
+        let holes = 0;
+        function walk(node: Node): void {
+            if (astModule.isCaseClause(node)) {
+                const expression: astModule.Expression = node.expression;
+                assert.strictEqual(expression.kind, SyntaxKind.NumericLiteral);
+                cases++;
+            }
+            if (astModule.isFunctionTypeNode(node) || astModule.isConstructorTypeNode(node)) {
+                const type: astModule.TypeNode = node.type;
+                assert.ok(type);
+                returns++;
+            }
+            if (astModule.isBindingElement(node) && !node.name) holes++;
+            node.forEachChild(walk);
+        }
+        walk(source);
+        const docs = api.createSourceFile("/repro.js", "/** @see */ function f() {}").sourceFile.statements[0].jsDoc;
+        assert.ok(docs && astModule.isJSDoc(docs[0]));
+        assert.strictEqual(docs[0].comment.length, 0);
+        assert.deepStrictEqual({ cases, returns, holes }, { cases: 1, returns: 2, holes: 2 });
+    });
+
+    test("factory scalar defaults agree with their declared types", () => {
+        const type = factory.createKeywordTypeNode(SyntaxKind.UnknownKeyword);
+        assert.deepStrictEqual({
+            block: factory.createBlock([]).multiLine,
+            array: factory.createArrayLiteralExpression([]).multiLine,
+            object: factory.createObjectLiteralExpression([]).multiLine,
+            attributes: factory.createImportAttributes(SyntaxKind.WithKeyword, []).multiLine,
+            export: factory.createExportDeclaration().isTypeOnly,
+            spread: factory.createSyntheticExpression(type).isSpread,
+            whitespace: factory.createJsxText("text").containsOnlyTriviaWhiteSpaces,
+            arrayType: factory.createJSDocTypeLiteral().isArrayType,
+        }, {
+            block: false,
+            array: false,
+            object: false,
+            attributes: false,
+            export: false,
+            spread: false,
+            whitespace: false,
+            arrayType: false,
+        });
+        assert.strictEqual(factory.createNodeArray([]).transformFlags, 0);
+    });
+
+    test("factory modifierFlags are computed from modifiers", () => {
+        assert.strictEqual(factory.createExportDeclaration().modifierFlags, ModifierFlags.None);
+        const declaration = factory.createFunctionDeclaration(
+            [factory.createToken(SyntaxKind.ExportKeyword), factory.createToken(SyntaxKind.AsyncKeyword)],
+            /*asteriskToken*/ undefined,
+            factory.createIdentifier("f"),
+            /*typeParameters*/ undefined,
+            [],
+        );
+        assert.strictEqual(declaration.modifierFlags, ModifierFlags.Export | ModifierFlags.Async);
+        assert.strictEqual(cloneNode(declaration).modifierFlags, declaration.modifierFlags);
+    });
+
+    test("factory scalar accessors preserve explicit values", () => {
+        assert.strictEqual(factory.createBlock([], /*multiLine*/ true).multiLine, /*expected*/ true);
+        assert.strictEqual(factory.createArrayLiteralExpression([], /*multiLine*/ true).multiLine, /*expected*/ true);
+        assert.strictEqual(factory.createObjectLiteralExpression([], /*multiLine*/ true).multiLine, /*expected*/ true);
+        assert.strictEqual(factory.createImportAttributes(SyntaxKind.WithKeyword, [], /*multiLine*/ true).multiLine, /*expected*/ true);
+        assert.strictEqual(factory.createJsxText(" ", /*containsOnlyTriviaWhiteSpaces*/ true).containsOnlyTriviaWhiteSpaces, /*expected*/ true);
+        assert.strictEqual(factory.createJSDocTypeLiteral(/*jsdocPropertyTags*/ undefined, /*isArrayType*/ true).isArrayType, /*expected*/ true);
+        assert.strictEqual(factory.createExportDeclaration(/*modifiers*/ undefined, /*isTypeOnly*/ true).isTypeOnly, /*expected*/ true);
+        assert.strictEqual(factory.createSyntheticExpression(factory.createKeywordTypeNode(SyntaxKind.UnknownKeyword), /*isSpread*/ true).isSpread, /*expected*/ true);
+    });
+
+    test("optional factory children survive cloning and visiting", () => {
+        const name = factory.createIdentifier("p");
+        const property = factory.createPropertySignatureDeclaration(/*modifiers*/ undefined, name);
+        assert.strictEqual(property.type, /*expected*/ undefined);
+        assert.strictEqual(property.initializer, /*expected*/ undefined);
+        assert.deepStrictEqual(collectKinds(getSynthesizedDeepClone(property)), [SyntaxKind.PropertySignature, SyntaxKind.Identifier]);
+
+        const clause = factory.createDefaultClause([]);
+        const hasExpression: "expression" extends keyof astModule.DefaultClause ? true : false = false;
+        assert.strictEqual(hasExpression, /*expected*/ false);
+        assert.strictEqual((clause as { expression?: unknown; }).expression, /*expected*/ undefined);
+        assert.deepStrictEqual([...clause.childrenIter()], []);
+        assert.strictEqual(visitEachChild(clause, node => node), clause);
+
+        const type = factory.createKeywordTypeNode(SyntaxKind.StringKeyword);
+        const initializer = factory.createStringLiteral("value", TokenFlags.None);
+        const populated = factory.createPropertySignatureDeclaration(/*modifiers*/ undefined, name, /*postfixToken*/ undefined, type, initializer);
+        assert.deepStrictEqual(collectKinds(getSynthesizedDeepClone(populated)), [
+            SyntaxKind.PropertySignature,
+            SyntaxKind.Identifier,
+            SyntaxKind.StringKeyword,
+            SyntaxKind.StringLiteral,
+        ]);
     });
 });
 
@@ -152,7 +754,7 @@ describe("cloneNode", { concurrency }, () => {
         const left = createIdentifier("a");
         const right = createIdentifier("b");
         const op = createToken(SyntaxKind.PlusToken);
-        const bin = createBinaryExpression(undefined, left, undefined, op, right);
+        const bin = createBinaryExpression(/*modifiers*/ undefined, left, /*type*/ undefined, op, right);
         const clone = cloneNode(bin);
 
         assert.notStrictEqual(clone, bin);
@@ -164,7 +766,7 @@ describe("cloneNode", { concurrency }, () => {
     test("clone has no parent", () => {
         const id = createIdentifier("x");
         const clone = cloneNode(id);
-        assert.strictEqual(clone.parent, undefined);
+        assert.strictEqual(clone.parent, /*expected*/ undefined);
     });
 
     test("clones a token", () => {
@@ -184,7 +786,7 @@ describe("visitNode", { concurrency }, () => {
     test("returns undefined for undefined input", () => {
         const nothing: Node | undefined = undefined;
         const result = visitNode(nothing, () => undefined);
-        assert.strictEqual(result, undefined);
+        assert.strictEqual(result, /*expected*/ undefined);
     });
 
     test("returns visitor result", () => {
@@ -197,7 +799,7 @@ describe("visitNode", { concurrency }, () => {
     test("visitor can return undefined to remove node", () => {
         const id = createIdentifier("x");
         const result = visitNode(id, () => undefined);
-        assert.strictEqual(result, undefined);
+        assert.strictEqual(result, /*expected*/ undefined);
     });
 });
 
@@ -205,7 +807,7 @@ describe("visitNodes", { concurrency }, () => {
     test("returns undefined for undefined input", () => {
         const nothing: NodeArray<Node> | undefined = undefined;
         const result = visitNodes(nothing, () => undefined);
-        assert.strictEqual(result, undefined);
+        assert.strictEqual(result, /*expected*/ undefined);
     });
 
     test("returns same array if nothing changed", () => {
@@ -251,7 +853,7 @@ describe("visitEachChild", { concurrency }, () => {
         const left = createIdentifier("a");
         const right = createIdentifier("b");
         const op = createToken(SyntaxKind.PlusToken);
-        const bin = createBinaryExpression(undefined, left, undefined, op, right);
+        const bin = createBinaryExpression(/*modifiers*/ undefined, left, /*type*/ undefined, op, right);
 
         const result = visitEachChild(bin, node => node);
         assert.strictEqual(result, bin);
@@ -260,14 +862,14 @@ describe("visitEachChild", { concurrency }, () => {
     test("returns undefined for undefined input", () => {
         const nothing: Node | undefined = undefined;
         const result = visitEachChild(nothing, node => node);
-        assert.strictEqual(result, undefined);
+        assert.strictEqual(result, /*expected*/ undefined);
     });
 
     test("creates new node when child changes", () => {
         const left = createIdentifier("a");
         const right = createIdentifier("b");
         const op = createToken(SyntaxKind.PlusToken);
-        const bin = createBinaryExpression(undefined, left, undefined, op, right);
+        const bin = createBinaryExpression(/*modifiers*/ undefined, left, /*type*/ undefined, op, right);
 
         const newRight = createIdentifier("c");
         const result = visitEachChild(bin, node => {
@@ -284,7 +886,7 @@ describe("visitEachChild", { concurrency }, () => {
     test("works on if statement with optional else", () => {
         const cond = createIdentifier("ok");
         const thenBranch = createBlock([]);
-        const ifStmt = createIfStatement(cond, thenBranch, undefined);
+        const ifStmt = createIfStatement(cond, thenBranch, /*elseStatement*/ undefined);
 
         const newCond = createIdentifier("notOk");
         const result = visitEachChild(ifStmt, node => {
@@ -295,7 +897,7 @@ describe("visitEachChild", { concurrency }, () => {
         assert.notStrictEqual(result, ifStmt);
         assert.strictEqual(result.expression, newCond);
         assert.strictEqual(result.thenStatement, thenBranch);
-        assert.strictEqual(result.elseStatement, undefined);
+        assert.strictEqual(result.elseStatement, /*expected*/ undefined);
     });
 
     test("works on nodes with NodeArray children", () => {
@@ -341,21 +943,11 @@ describe("getSynthesizedDeepClone", { concurrency }, () => {
         assert.strictEqual(clone.text, "hello");
     });
 
-    test("deeply clones identifier without trivia", () => {
-        const id = createIdentifier("hello");
-        const clone = getSynthesizedDeepClone(id, /*includeTrivia*/ false);
-
-        assert.strictEqual(clone.kind, SyntaxKind.Identifier);
-        assert.strictEqual(clone.text, "hello");
-        assert.strictEqual(clone.pos, -1);
-        assert.strictEqual(clone.end, -1);
-    });
-
     test("deeply clones binary expression", () => {
         const left = createIdentifier("a");
         const right = createNumericLiteral("42", TokenFlags.None);
         const op = createToken(SyntaxKind.PlusToken);
-        const bin = createBinaryExpression(undefined, left, undefined, op, right);
+        const bin = createBinaryExpression(/*modifiers*/ undefined, left, /*type*/ undefined, op, right);
 
         const clone = getSynthesizedDeepClone(bin);
 
@@ -380,7 +972,7 @@ describe("getSynthesizedDeepClone", { concurrency }, () => {
         const left = createIdentifier("a");
         const right = createIdentifier("b");
         const op = createToken(SyntaxKind.PlusToken);
-        const bin = createBinaryExpression(undefined, left, undefined, op, right);
+        const bin = createBinaryExpression(/*modifiers*/ undefined, left, /*type*/ undefined, op, right);
 
         const clone = getSynthesizedDeepClone(bin);
 
@@ -389,15 +981,31 @@ describe("getSynthesizedDeepClone", { concurrency }, () => {
         assert.strictEqual(clone.operatorToken.parent, clone);
     });
 
+    test("records each cloned node's original", () => {
+        const left = createIdentifier("a");
+        const right = createNumericLiteral("42", TokenFlags.None);
+        const op = createToken(SyntaxKind.PlusToken);
+        const bin = createBinaryExpression(/*modifiers*/ undefined, left, /*type*/ undefined, op, right);
+
+        const clone = getSynthesizedDeepClone(bin);
+        const cloneOfClone = getSynthesizedDeepClone(clone);
+
+        assert.strictEqual(getOriginalNode(clone), bin);
+        assert.strictEqual(getOriginalNode(clone.left), left);
+        assert.strictEqual(getOriginalNode(clone.right), right);
+        assert.strictEqual(getOriginalNode(cloneOfClone.operatorToken), op);
+        assert.strictEqual(getOriginalNode(bin), bin);
+    });
+
     test("returns undefined for undefined input", () => {
-        const result = getSynthesizedDeepClone(undefined);
-        assert.strictEqual(result, undefined);
+        const result = getSynthesizedDeepClone(/*node*/ undefined);
+        assert.strictEqual(result, /*expected*/ undefined);
     });
 
     test("deeply clones if statement with optional else", () => {
         const cond = createIdentifier("ok");
         const thenBlock = createBlock([]);
-        const ifStmt = createIfStatement(cond, thenBlock, undefined);
+        const ifStmt = createIfStatement(cond, thenBlock, /*elseStatement*/ undefined);
 
         const clone = getSynthesizedDeepClone(ifStmt);
 
@@ -407,7 +1015,7 @@ describe("getSynthesizedDeepClone", { concurrency }, () => {
         assert.strictEqual(clone.expression.kind, SyntaxKind.Identifier);
         assert.notStrictEqual(clone.thenStatement, thenBlock);
         assert.strictEqual(clone.thenStatement.kind, SyntaxKind.Block);
-        assert.strictEqual(clone.elseStatement, undefined);
+        assert.strictEqual(clone.elseStatement, /*expected*/ undefined);
     });
 
     test("preserves tree structure with nested children", () => {
@@ -452,7 +1060,7 @@ describe("getSynthesizedDeepClone", { concurrency }, () => {
         const left = createIdentifier("x");
         const right = createNumericLiteral("1", TokenFlags.None);
         const op = createToken(SyntaxKind.PlusToken);
-        const bin = createBinaryExpression(undefined, left, undefined, op, right);
+        const bin = createBinaryExpression(/*modifiers*/ undefined, left, /*type*/ undefined, op, right);
         const stmt = createExpressionStatement(bin);
 
         const clone = getSynthesizedDeepClone(stmt);
@@ -481,8 +1089,8 @@ describe("getSynthesizedDeepClones", { concurrency }, () => {
     });
 
     test("returns undefined for undefined input", () => {
-        const result = getSynthesizedDeepClones(undefined);
-        assert.strictEqual(result, undefined);
+        const result = getSynthesizedDeepClones(/*nodes*/ undefined);
+        assert.strictEqual(result, /*expected*/ undefined);
     });
 
     test("preserves pos and end on NodeArray", () => {
@@ -617,7 +1225,7 @@ function spawnAPI(files: Record<string, string> = {
 }
 
 function getRemoteSourceFileAndChecker(api: API, configPath: string, filePath: string) {
-    const snapshot = api.createSnapshot({ openProject: configPath });
+    const snapshot = api.createSnapshot({ openProjects: [configPath] });
     const project = snapshot.getConfiguredProject(configPath)!;
     return [project.program.getSourceFile(filePath)!, project.checker] as const;
 }
@@ -652,11 +1260,11 @@ describe("declaration utilities", { concurrency }, () => {
     test("getCombinedModifierFlags includes modifiers on factory nodes", () => {
         const declaration = createFunctionDeclaration(
             [createToken(SyntaxKind.ExportKeyword), createToken(SyntaxKind.AsyncKeyword)],
-            undefined,
+            /*asteriskToken*/ undefined,
             createIdentifier("f"),
-            undefined,
+            /*typeParameters*/ undefined,
             [],
-            undefined,
+            /*type*/ undefined,
             createBlock([]),
         );
 
@@ -674,7 +1282,7 @@ describe("declaration utilities", { concurrency }, () => {
         const sf = getRemoteSourceFile(api, "/tsconfig.json", "/src/index.ts");
         const statement = sf.statements[0] as VariableStatement;
         const declaration = statement.declarationList.declarations[0];
-        const binding = (declaration.name as ObjectBindingPattern).elements[0] as BindingElement;
+        const binding = (declaration.name as ObjectBindingPattern).elements[0];
 
         assert.strictEqual(
             getCombinedModifierFlags(binding),
@@ -719,7 +1327,7 @@ export default declared;
         assert.strictEqual(getNameOfDeclaration(sf.statements[0] as FunctionDeclaration)?.getText(), "declared");
         assert.strictEqual(getNameOfDeclaration(classExpression)?.getText(), "assigned");
         assert.strictEqual(getNameOfDeclaration(sf.statements[2] as ExportAssignment)?.getText(), "declared");
-        assert.strictEqual(getNameOfDeclaration(undefined), undefined);
+        assert.strictEqual(getNameOfDeclaration(/*declaration*/ undefined), /*expected*/ undefined);
     });
 
     test("getNameOfDeclaration returns JavaScript assignment declaration names", () => {
@@ -755,13 +1363,13 @@ export const x = 1;`,
         });
         try {
             const sf = getRemoteSourceFile(api, "/tsconfig.json", "/src/index.ts");
-            const jsDoc = sf.statements[0].jsDoc?.[0] as JSDoc | undefined;
+            const jsDoc = sf.statements[0].jsDoc?.[0];
             assert.ok(jsDoc?.kind === SyntaxKind.JSDoc);
             const comment = jsDoc.comment;
             assert.ok(typeof comment !== "string");
             const link = comment?.[1];
             assert.ok(link && isJSDocLink(link));
-            assert.strictEqual(link.name, undefined);
+            assert.strictEqual(link.name, /*expected*/ undefined);
         }
         finally {
             api.close();
@@ -791,13 +1399,14 @@ interface I extends Parent<boolean> {}
         }
     });
 
-    test("cloneNode produces a NodeObject from a RemoteNode", () => {
+    test("cloneNode produces a synthesized node from a remote node", () => {
         const api = spawnAPI();
         try {
             const sf = getRemoteSourceFile(api, "/tsconfig.json", "/src/foo.ts");
             const clone = cloneNode(sf);
             assert.notStrictEqual(clone, sf);
-            assert.ok(clone instanceof NodeObject);
+            assert.ok(isRemoteNode(sf));
+            assert.ok(!isRemoteNode(clone));
             assert.strictEqual(clone.statements, sf.statements);
             assert.strictEqual(clone.text, sf.text);
             assert.strictEqual(clone.fileName, sf.fileName);
@@ -852,12 +1461,91 @@ interface I extends Parent<boolean> {}
 
             const clone = cloneNode(fooName);
             assert.strictEqual(clone.kind, SyntaxKind.Identifier);
-            assert.strictEqual((clone as Identifier).text, "foo");
+            assert.strictEqual(clone.text, "foo");
         }
         finally {
             api.close();
         }
     });
+});
+
+describe("text ranges of updated and cloned nodes", { concurrency }, () => {
+    const text = `import { foo } from "./foo";\nfunction f(a: number) {\n    return a + foo;\n}\n`;
+
+    function collectRanges(node: Node): [SyntaxKind, number, number][] {
+        const ranges: [SyntaxKind, number, number][] = [[node.kind, node.pos, node.end]];
+        node.forEachChild(child => {
+            ranges.push(...collectRanges(child));
+            return undefined;
+        });
+        return ranges;
+    }
+
+    test("update functions preserve the original node's range", () => {
+        using api = spawnAPI();
+        using lease = api.createSourceFile("/test.ts", text);
+        const fn = lease.sourceFile.statements[1] as FunctionDeclaration;
+        function rename(node: Node): Node {
+            if (node.kind === SyntaxKind.Identifier && (node as Identifier).text === "foo") return createIdentifier("bar");
+            return visitEachChild(node, rename);
+        }
+        const updated = visitEachChild(fn, rename);
+
+        assert.notStrictEqual(updated, fn);
+        assert.strictEqual(updated.pos, fn.pos);
+        assert.strictEqual(updated.end, fn.end);
+        const statement = updated.body!.statements[0];
+        assert.notStrictEqual(statement, fn.body!.statements[0]);
+        assert.strictEqual(statement.pos, fn.body!.statements[0].pos);
+        assert.strictEqual(statement.end, fn.body!.statements[0].end);
+    });
+
+    test("updateSourceFile preserves the original source file's range", () => {
+        using api = spawnAPI();
+        using lease = api.createSourceFile("/test.ts", text);
+        const { sourceFile } = lease;
+        const updated = factory.updateSourceFile(sourceFile, createNodeArray(sourceFile.statements.slice(1)), sourceFile.endOfFileToken);
+
+        assert.notStrictEqual(updated, sourceFile);
+        assert.strictEqual(updated.pos, sourceFile.pos);
+        assert.strictEqual(updated.end, sourceFile.end);
+    });
+
+    test("getSynthesizedDeepClone preserves ranges of every node", () => {
+        using api = spawnAPI();
+        using lease = api.createSourceFile("/test.ts", text);
+        const { sourceFile } = lease;
+        const clone = getSynthesizedDeepClone(sourceFile);
+
+        assert.deepStrictEqual(collectRanges(clone), collectRanges(sourceFile));
+        const statement = clone.statements[1] as FunctionDeclaration;
+        assert.strictEqual(statement.parameters.pos, (sourceFile.statements[1] as FunctionDeclaration).parameters.pos);
+        assert.strictEqual(statement.parameters.end, (sourceFile.statements[1] as FunctionDeclaration).parameters.end);
+    });
+});
+
+describe("JSDoc parameter tag visiting", { concurrency }, () => {
+    for (
+        const [description, tagText, expected] of [
+            ["type first", "@param {string} x comment", [SyntaxKind.Identifier, SyntaxKind.JSDocTypeExpression, SyntaxKind.Identifier, SyntaxKind.JSDocText]],
+            ["name first", "@param x {string} comment", [SyntaxKind.Identifier, SyntaxKind.Identifier, SyntaxKind.JSDocTypeExpression, SyntaxKind.JSDocText]],
+        ] as const
+    ) {
+        test(`visitEachChild visits children in source order (${description})`, () => {
+            using api = spawnAPI();
+            using lease = api.createSourceFile("/test.js", `/** ${tagText} */\nfunction f(x) {}\n`);
+            const declaration = lease.sourceFile.statements[0] as FunctionDeclaration;
+            const tag = astModule.getJSDocTags(declaration).find(astModule.isJSDocParameterTag);
+            assert.ok(tag);
+
+            const visitOrder: SyntaxKind[] = [];
+            visitEachChild(tag, child => {
+                visitOrder.push(child.kind);
+                return child;
+            });
+            assert.deepStrictEqual(visitOrder, expected);
+        });
+    }
 });
 
 describe("RemoteNode + visitEachChild", { concurrency }, () => {
@@ -877,7 +1565,7 @@ describe("RemoteNode + visitEachChild", { concurrency }, () => {
         }
     });
 
-    test("visitor can transform remote tree into NodeObject tree", () => {
+    test("visitor can transform a remote tree into a synthesized tree", () => {
         const api = spawnAPI();
         try {
             const sf = getRemoteSourceFile(api, "/tsconfig.json", "/src/index.ts");
@@ -956,7 +1644,7 @@ describe("RemoteNode + getSynthesizedDeepClone", { concurrency }, () => {
         }
     });
 
-    test("deep clone of remote tree produces independent NodeObject tree", () => {
+    test("deep clone of remote tree produces an independent synthesized tree", () => {
         const api = spawnAPI();
         try {
             const sf = getRemoteSourceFile(api, "/tsconfig.json", "/src/foo.ts");
@@ -970,7 +1658,7 @@ describe("RemoteNode + getSynthesizedDeepClone", { concurrency }, () => {
 
             // But be entirely separate objects
             clone.forEachChild(function visit(node) {
-                assert.ok(node instanceof NodeObject);
+                assert.ok(!isRemoteNode(node));
                 node.forEachChild(visit);
             });
         }
@@ -1316,8 +2004,8 @@ describe("RemoteNode + child/token getters", { concurrency }, () => {
             const ifToken = stmt.getFirstToken()!;
             assert.strictEqual(ifToken.getChildCount(), 0);
             assert.deepStrictEqual(ifToken.getChildren(), []);
-            assert.strictEqual(ifToken.getFirstToken(), undefined);
-            assert.strictEqual(ifToken.getLastToken(), undefined);
+            assert.strictEqual(ifToken.getFirstToken(), /*expected*/ undefined);
+            assert.strictEqual(ifToken.getLastToken(), /*expected*/ undefined);
         });
     });
 
@@ -1327,7 +2015,7 @@ describe("RemoteNode + child/token getters", { concurrency }, () => {
             assert.ok(arr, "expected an array literal");
             const list = arr.getChildren().find(c => c.kind === SyntaxKind.SyntaxList);
             assert.ok(list, "array literal children should include a SyntaxList");
-            assert.deepStrictEqual(list!.getChildren().map(c => c.getText()), ["1", ",", "2", ",", "3"]);
+            assert.deepStrictEqual(list.getChildren().map(c => c.getText()), ["1", ",", "2", ",", "3"]);
         });
     });
 
@@ -1434,7 +2122,7 @@ describe("RemoteNode + child/token getters", { concurrency }, () => {
             for (let i = 0; i < children.length; i++) {
                 assert.strictEqual(node.getChildAt(i, sf), children[i]);
             }
-            assert.strictEqual(node.getChildAt(children.length, sf), undefined);
+            assert.strictEqual(node.getChildAt(children.length, sf), /*expected*/ undefined);
             assert.strictEqual(node.getChildren(sf), children, "getChildren should be cached");
 
             // JSDoc nodes don't synthesize tokens, so the token/tiling invariants don't apply.
@@ -1490,6 +2178,7 @@ describe("RemoteNode + child/token getters", { concurrency }, () => {
             "export function greet(name: string, count = 1): string {",
             "    const parts: string[] = [];",
             "    for (let i = 0; i < count; i++) {",
+            // eslint-disable-next-line no-template-curly-in-string -- This string is TypeScript source.
             "        parts.push(`hi ${name}`);",
             "    }",
             "    if (parts.length) {",
@@ -1505,7 +2194,7 @@ describe("RemoteNode + child/token getters", { concurrency }, () => {
 
     // Representative constructs, each exercising a distinct structural path of getChildren
     // (token synthesis, SyntaxList wrapping, empty lists, decorator lists, JSDoc, JSX, nesting).
-    const corpus: Array<{ name: string; source: string; jsx?: boolean; js?: boolean; }> = [
+    const corpus: { name: string; source: string; jsx?: boolean; js?: boolean; }[] = [
         { name: "variable declarations", source: "const a = 1; let b: number = 2; var c, d = 3;" },
         { name: "function with optional, default and rest params", source: "function f(a: number, b?: string, c = 1, ...d: any[]): void {}" },
         { name: "class with members", source: "class C { x = 1; #y = 2; static s = 3; readonly r: string; constructor(public p: number) {} m() {} get g() { return 1; } set v(x) {} static {} }" },
@@ -1518,6 +2207,7 @@ describe("RemoteNode + child/token getters", { concurrency }, () => {
         { name: "for variants", source: "for (let i = 0; i < n; i++) {} for (const k in o) {} for (const v of a) {} for (;;) { break; }" },
         { name: "switch with an empty case clause", source: "switch (x) { case 1: y(); break; case 2: case 3: z(); default: w(); }" },
         { name: "object literal with all member kinds", source: "const o = { a: 1, b, [c]: 2, ...d, m() {}, get g() { return 1; }, set s(v) {}, async am() {}, *gm() {} };" },
+        // eslint-disable-next-line no-template-curly-in-string -- This string is TypeScript source.
         { name: "tagged and nested template literals", source: "const r = tag`a${b}c${`inner${d}`}e`;" },
         { name: "comments and jsdoc with tags", source: "// line\n/* block */\n/**\n * @param a the a\n * @returns nothing\n */\nfunction f(a: number) {} // trailing" },
         { name: "empty constructs", source: "function f() {} class C {} interface I {} enum E {} { } ; namespace N {}" },
@@ -1548,4 +2238,249 @@ describe("RemoteNode + child/token getters", { concurrency }, () => {
             checkSource(entry.source, { jsx: entry.jsx ?? false, js: entry.js ?? false });
         });
     }
+});
+
+describe("getChildren scanner reuse", { concurrency }, () => {
+    // Not part of the public declarations; reached through the module namespace for tests.
+    const getPooledScanners = (astModule as unknown as {
+        getPooledScannersForTesting(sourceFile: SourceFile): readonly Scanner[];
+    }).getPooledScannersForTesting;
+
+    type TreeSnapshot = [kind: string, pos: number, end: number, children: TreeSnapshot[]];
+
+    function snapshotTree(node: Node, sf: SourceFile): TreeSnapshot {
+        const children = node.getChildren(sf);
+        return [formatSyntaxKind(node.kind), node.pos, node.end, children.map(child => snapshotTree(child, sf))];
+    }
+
+    function leafTokenTexts(node: Node, sf: SourceFile): string[] {
+        const children = node.getChildren(sf);
+        if (children.length === 0) {
+            return [node.getText(sf)];
+        }
+        return children.flatMap(child => leafTokenTexts(child, sf));
+    }
+
+    function withSourceFiles(files: Record<string, string>, fn: (sourceFiles: SourceFile[]) => void): void {
+        const tsconfig = { compilerOptions: { jsx: "react-jsx", allowJs: true, checkJs: true } };
+        const api = spawnAPI({ "/tsconfig.json": JSON.stringify(tsconfig), ...files });
+        try {
+            const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+            const program = snapshot.getConfiguredProject("/tsconfig.json")!.program;
+            fn(Object.keys(files).map(fileName => program.getSourceFile(fileName)!));
+        }
+        finally {
+            api.close();
+        }
+    }
+
+    // Snapshots each file in isolation (its own API process) so results can't depend on pooling.
+    function referenceSnapshot(fileName: string, text: string): TreeSnapshot {
+        let result!: TreeSnapshot;
+        withSourceFiles({ [fileName]: text }, ([sf]) => {
+            result = snapshotTree(sf, sf);
+        });
+        return result;
+    }
+
+    // Wraps `node` so that `during` runs right after forEachChild visits its first child,
+    // i.e. while getChildren has a scanner checked out for the wrapped node mid-traversal.
+    // Methods are bound to the real node, so pass the wrapper to the free getChildren.
+    function interceptForEachChild(node: Node, during: () => void): Node {
+        return new Proxy(node, {
+            get(target, prop) {
+                if (prop === "forEachChild") {
+                    return <T>(visitor: (node: Node) => T, visitArray?: (nodes: NodeArray<Node>) => T) => {
+                        let ran = false;
+                        return target.forEachChild(child => {
+                            const result = visitor(child);
+                            if (!ran) {
+                                ran = true;
+                                during();
+                            }
+                            return result;
+                        }, visitArray);
+                    };
+                }
+                const value = Reflect.get(target, prop, target);
+                return typeof value === "function" ? value.bind(target) : value;
+            },
+        });
+    }
+
+    function assertIdle(scanner: Scanner, sf: SourceFile): void {
+        assert.strictEqual(scanner.getText(), sf.text);
+        assert.strictEqual(scanner.getToken(), SyntaxKind.Unknown);
+        assert.strictEqual(scanner.getTokenFullStart(), 0);
+        assert.strictEqual(scanner.getTokenEnd(), 0);
+        assert.strictEqual(scanner.getTokenValue(), /*expected*/ undefined);
+        assert.strictEqual(scanner.getTokenFlags(), TokenFlags.None);
+        assert.strictEqual(scanner.getCommentDirectives(), /*expected*/ undefined);
+    }
+
+    const sample = [
+        "/** docs */",
+        "export function f(a: number, b = [1, 2]): number {",
+        "    if (a) { return b[0]; } else { return a ?? 0; }",
+        "}",
+        "",
+    ].join("\n");
+
+    test("a full traversal and repeated cached calls reuse a single scanner", () => {
+        withSourceFiles({ "/src/a.ts": sample }, ([sf]) => {
+            assert.strictEqual(getPooledScanners(sf).length, 0);
+            const first = snapshotTree(sf, sf);
+            const pool = getPooledScanners(sf);
+            assert.strictEqual(pool.length, 1);
+            const scanner = pool[0];
+
+            assert.deepStrictEqual(snapshotTree(sf, sf), first);
+            const stmt = sf.statements[0];
+            assert.strictEqual(stmt.getChildren(sf), stmt.getChildren(sf));
+            assert.deepStrictEqual(getPooledScanners(sf), [scanner]);
+
+            // Token lookups that scan between AST children check out the same pooled scanner.
+            for (let pos = 0; pos <= sf.end; pos++) {
+                getTokenAtPosition(sf, pos);
+            }
+            assert.deepStrictEqual(getPooledScanners(sf), [scanner]);
+            assertIdle(scanner, sf);
+
+            assert.deepStrictEqual(first, referenceSnapshot("/src/a.ts", sample));
+        });
+    });
+
+    test("nested child creation uses a distinct scanner and does not disturb the outer one", () => {
+        const text = "if (a) { x(1, 2); } else { y[0] = 3; }\nwhile (b) { z(); }\n";
+        const reference = referenceSnapshot("/src/n.ts", text);
+        withSourceFiles({ "/src/n.ts": text }, ([sf]) => {
+            const [ifStmt, whileStmt] = sf.statements;
+            let nestedRuns = 0;
+            let poolSizeDuringNested = -1;
+            const wrapped = interceptForEachChild(ifStmt, () => {
+                nestedRuns++;
+                // The outer scanner is still checked out, so the pool is empty here.
+                poolSizeDuringNested = getPooledScanners(sf).length;
+                // Materialize a whole other subtree, including its own nested getChildren calls.
+                snapshotTree(whileStmt, sf);
+            });
+
+            const outerChildren = getChildren(wrapped, sf);
+            assert.strictEqual(nestedRuns, 1);
+            assert.strictEqual(poolSizeDuringNested, 0);
+            assert.deepStrictEqual(
+                outerChildren.map(c => [formatSyntaxKind(c.kind), c.pos, c.end]),
+                reference[3][0][3][0][3].map(([kind, pos, end]) => [kind, pos, end]),
+            );
+            assert.deepStrictEqual(snapshotTree(whileStmt, sf), reference[3][0][3][1]);
+
+            const pool = getPooledScanners(sf);
+            assert.strictEqual(pool.length, 2);
+            assert.notStrictEqual(pool[0], pool[1]);
+            for (const scanner of pool) {
+                assertIdle(scanner, sf);
+            }
+        });
+    });
+
+    test("a scanner is returned to the pool when child creation throws", () => {
+        const text = "if (a) { b(); } else { c(); }\n";
+        withSourceFiles({ "/src/t.ts": text }, ([sf]) => {
+            const stmt = sf.statements[0];
+            const throwing = interceptForEachChild(stmt, () => {
+                throw new Error("boom");
+            });
+            assert.throws(() => getChildren(throwing, sf), /boom/);
+            const pool = getPooledScanners(sf);
+            assert.strictEqual(pool.length, 1);
+            assertIdle(pool[0], sf);
+
+            // A failed attempt is not cached, and the pooled scanner works for later calls.
+            assert.throws(() => getChildren(throwing, sf), /boom/);
+            assert.strictEqual(getPooledScanners(sf).length, 1);
+            assert.deepStrictEqual(stmt.getChildren(sf).map(c => c.getText(sf)), ["if", "(", "a", ")", "{ b(); }", "else", "{ c(); }"]);
+            assert.strictEqual(getPooledScanners(sf).length, 1);
+        });
+    });
+
+    test("trivia, comment directives and JSDoc do not leak state between uses", () => {
+        const text = [
+            "/** leading doc */",
+            "function f(/* a */ a: number /* b */, b: string) // @ts-ignore",
+            "{",
+            "    // @ts-expect-error",
+            "    return a /* mid */ + 1;",
+            "}",
+            "/** @type {number} */",
+            "const x = /* @ts-ignore */ (1);",
+            "",
+        ].join("\n");
+        const reference = referenceSnapshot("/src/c.ts", text);
+        withSourceFiles({ "/src/c.ts": text }, ([sf]) => {
+            const fn = sf.statements[0];
+            assert.strictEqual(fn.getChildren(sf)[0].kind, SyntaxKind.JSDoc);
+            assert.strictEqual(sf.statements[1].getChildren(sf)[0].kind, SyntaxKind.JSDoc);
+            assert.deepStrictEqual(snapshotTree(sf, sf), reference);
+            // Leaf tokens absorb all interior trivia (including JSDoc, which is also exposed
+            // as its own child), so their full texts tile the file.
+            const leaves: Node[] = [];
+            const collect = (node: Node): void => {
+                if (node.kind === SyntaxKind.JSDoc) {
+                    return;
+                }
+                const children = node.getChildren(sf);
+                if (children.length === 0) {
+                    leaves.push(node);
+                    return;
+                }
+                children.forEach(collect);
+            };
+            collect(sf);
+            assert.strictEqual(leaves.map(leaf => leaf.getFullText(sf)).join(""), sf.text);
+
+            const pool = getPooledScanners(sf);
+            assert.strictEqual(pool.length, 1);
+            assertIdle(pool[0], sf);
+        });
+    });
+
+    test("token boundaries between adjacent tokens are exact", () => {
+        const text = "a?.b!(c)[d] ??= e=>f;x>>=y>>>z;q=<T,>(v:T)=>v\n";
+        withSourceFiles({ "/src/b.ts": text }, ([sf]) => {
+            const expected = "a ?. b ! ( c ) [ d ] ??= e => f ; x >>= y >>> z ; q = < T , > ( v : T ) => v".split(" ");
+            // The trailing EndOfFile token is empty.
+            assert.deepStrictEqual(leafTokenTexts(sf, sf), [...expected, ""]);
+            assert.strictEqual(getPooledScanners(sf).length, 1);
+        });
+    });
+
+    test("source files with different language variants keep independent scanners", () => {
+        const files = {
+            "/src/plain.ts": "const a = <number>x;\nconst f = <T,>(v: T) => v;\nlet c = a < b && b > c;\n",
+            "/src/element.tsx": 'const e = <div id="a" {...p}>hi {name}<br /></div>;\nconst g = <T,>(v: T) => v;\n',
+            "/src/component.jsx": "/** @param {string} s */\nexport const h = s => <span title={s}>{s}</span>;\n",
+        };
+        const references = Object.entries(files).map(([fileName, text]) => referenceSnapshot(fileName, text));
+        withSourceFiles(files, sourceFiles => {
+            // Interleave materialization across files so each file's scanner is used between
+            // uses of the others.
+            const queues = sourceFiles.map(sf => [sf as Node]);
+            while (queues.some(queue => queue.length > 0)) {
+                queues.forEach((queue, i) => {
+                    const node = queue.shift();
+                    if (node) {
+                        queue.push(...node.getChildren(sourceFiles[i]));
+                    }
+                });
+            }
+            sourceFiles.forEach((sf, i) => {
+                assert.deepStrictEqual(snapshotTree(sf, sf), references[i]);
+                const pool = getPooledScanners(sf);
+                assert.strictEqual(pool.length, 1);
+                assertIdle(pool[0], sf);
+            });
+            const scanners = new Set(sourceFiles.map(sf => getPooledScanners(sf)[0]));
+            assert.strictEqual(scanners.size, sourceFiles.length);
+        });
+    });
 });

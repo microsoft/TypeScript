@@ -24,7 +24,7 @@ func (noopClient) WatchFiles(ctx context.Context, id WatcherID, watchers []*lspr
 
 func (noopClient) UnwatchFiles(ctx context.Context, id WatcherID) error { return nil }
 
-func (noopClient) RegisterContentMapperExtensions(ctx context.Context, extensions []string) error {
+func (noopClient) RegisterContentMapperSelectors(ctx context.Context, selectors []ContentMapperSelector) error {
 	return nil
 }
 
@@ -203,7 +203,7 @@ func TestExtendedConfigCacheOwnership(t *testing.T) {
 		fsFromMap := vfstest.FromMap(files, tspath.CaseInsensitive /*caseSensitivity*/)
 		fs := bundled.WrapFS(fsFromMap)
 
-		cmd, diags := tsoptions.GetParsedCommandLineOfConfigFile("/project/tsconfig.json", nil, nil, fs, nil /*extendedConfigCache*/)
+		cmd, diags := tsoptions.GetParsedCommandLineOfConfigFile("/project/tsconfig.json", nil, nil, tsoptions.NewDefaultParseConfigHost(fs), nil /*extendedConfigCache*/)
 		assert.Equal(t, len(diags), 0)
 		assert.Assert(t, cmd != nil)
 

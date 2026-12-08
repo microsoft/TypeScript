@@ -8,6 +8,7 @@ export interface Disposable {
 }
 
 export interface Event<T> {
+    // eslint-disable-next-line @typescript-eslint/prefer-function-type -- Preserve declaration merging for this exported interface.
     (listener: (event: T) => unknown, thisArgs?: unknown, disposables?: Disposable[] | undefined): Disposable;
 }
 
@@ -24,10 +25,12 @@ export interface ContentMapperManifest {
     readonly cwd?: ContentMapperUri | undefined;
     readonly compilerOptions?: readonly string[] | undefined;
     readonly dynamicConfig?: boolean | undefined;
+    readonly outputExtensions?: Readonly<Record<string, string>> | undefined;
+    readonly extensions?: readonly string[] | undefined;
 }
 
 export interface ContentMapperContribution {
-    readonly extensions: readonly string[];
+    readonly extensions?: readonly string[] | undefined;
     readonly inferredProjectContribution?: {
         readonly options?: Readonly<Record<string, unknown>> | undefined;
         readonly manifest: ContentMapperManifest;
@@ -40,7 +43,9 @@ export type DeepReadonly<T> = unknown extends T ? unknown : T extends object ? {
 
 export type LspMiddlewareResult<M extends LspMiddlewareMethod> = LspMiddlewareRequests[M]["result"];
 
-export type LspMiddlewareContext<M extends LspMiddlewareMethod> = { readonly params: DeepReadonly<LspMiddlewareRequests[M]["params"]>; };
+export interface LspMiddlewareContext<M extends LspMiddlewareMethod> {
+    readonly params: DeepReadonly<LspMiddlewareRequests[M]["params"]>;
+}
 
 export type LspMiddlewareTransformer<M extends LspMiddlewareMethod> = (
     result: LspMiddlewareResult<M>,
@@ -48,18 +53,18 @@ export type LspMiddlewareTransformer<M extends LspMiddlewareMethod> = (
 ) => LspMiddlewareResult<M> | PromiseLike<LspMiddlewareResult<M>>;
 
 export interface APIModules {
-    "typescript/unstable/async": typeof import("../api/async/api.ts");
-    "typescript/unstable/sync": typeof import("../api/sync/api.ts");
-    "typescript/unstable/fs": typeof import("../api/fs.ts");
-    "typescript/unstable/path": typeof import("../api/typedPaths.ts");
-    "typescript/unstable/proto": typeof import("../api/proto.ts");
-    "typescript/unstable/ast": typeof import("../ast/index.ts");
-    "typescript/unstable/ast/is": typeof import("../ast/is.ts");
-    "typescript/unstable/ast/factory": typeof import("../ast/factory.generated.ts");
-    "typescript/unstable/ast/utils": typeof import("../ast/utils.ts");
-    "typescript/unstable/ast/scanner": typeof import("../ast/scanner.ts");
-    "typescript/unstable/ast/visitor": typeof import("../ast/visitor.ts");
-    "typescript/unstable/ast/clone": typeof import("../ast/clone.ts");
+    "typescript/async": typeof import("../api/async/api.ts");
+    "typescript/sync": typeof import("../api/sync/api.ts");
+    "typescript/fs": typeof import("../api/fs.ts");
+    "typescript/path": typeof import("../api/typedPaths.ts");
+    "typescript/proto": typeof import("../api/proto.ts");
+    "typescript/ast": typeof import("../ast/index.ts");
+    "typescript/ast/is": typeof import("../ast/is.ts");
+    "typescript/ast/factory": typeof import("../ast/factory.generated.ts");
+    "typescript/ast/utils": typeof import("../ast/utils.ts");
+    "typescript/ast/scanner": typeof import("../ast/scanner.ts");
+    "typescript/ast/visitor": typeof import("../ast/visitor.ts");
+    "typescript/ast/clone": typeof import("../ast/clone.ts");
     [exportPath: string]: unknown;
 }
 

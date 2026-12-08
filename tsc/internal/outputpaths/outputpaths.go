@@ -2,21 +2,24 @@ package outputpaths
 
 import (
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
+	"github.com/microsoft/TypeScript/tsc/internal/contentmapper"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
 )
 
 type OutputPathsHost interface {
 	CommonSourceDirectory() tspath.RootedDirectoryPath
-	ContentMapperExtensions() []string
+	ContentMapperExtensionForFileName(fileName tspath.RootedFilePath) string
+	ContentMapperExtensionRewrites() []tspath.ExtensionRewrite
 	CaseSensitivity() tspath.CaseSensitivity
 }
 
 type OutputPaths struct {
-	jsFilePath          tspath.RootedFilePath
-	sourceMapFilePath   tspath.RootedFilePath
-	declarationFilePath tspath.RootedFilePath
-	declarationMapPath  tspath.RootedFilePath
+	jsFilePath             tspath.RootedFilePath
+	sourceMapFilePath      tspath.RootedFilePath
+	declarationFilePath    tspath.RootedFilePath
+	declarationMapPath     tspath.RootedFilePath
+	externalOutputFilePath tspath.RootedFilePath
 }
 
 // DeclarationFilePath implements declarations.OutputPaths.
@@ -37,6 +40,10 @@ func (o *OutputPaths) DeclarationMapPath() tspath.RootedFilePath {
 	return o.declarationMapPath
 }
 
+func (o *OutputPaths) ExternalOutputFilePath() tspath.RootedFilePath {
+	return o.externalOutputFilePath
+}
+
 type ForceEmitPaths struct {
 	Dts            bool
 	Js             bool
@@ -51,6 +58,9 @@ func GetOutputPathsFor(sourceFile *ast.SourceFile, options *core.CompilerOptions
 	isJsonEmittedToSameLocation := isJsonFile &&
 		host.CaseSensitivity().CompareFilePaths(fileName, ownOutputFilePath) == 0
 	paths := &OutputPaths{}
+	if sourceFile.ContentMapper() != "" {
+		paths.externalOutputFilePath = GetExternalOutputFileName(sourceFile.FileName(), options, host)
+	}
 	if sourceFile.ContentMapper() == "" && (force.Js || options.EmitDeclarationOnly != core.TSTrue) && !isJsonEmittedToSameLocation {
 		paths.jsFilePath = ownOutputFilePath
 		if !ast.IsJsonSourceFile(sourceFile) {
@@ -66,9 +76,27 @@ func GetOutputPathsFor(sourceFile *ast.SourceFile, options *core.CompilerOptions
 	return paths
 }
 
-func ForEachEmittedFile(host OutputPathsHost, options *core.CompilerOptions, action func(emitFileNames *OutputPaths, sourceFile *ast.SourceFile) bool, sourceFiles []*ast.SourceFile, forceDtsEmit bool) bool {
+func ForEachEmittedFile(
+	host OutputPathsHost,
+	options *core.CompilerOptions,
+	action func(emitFileNames *OutputPaths, sourceFile *ast.SourceFile) bool,
+	sourceFiles []*ast.SourceFile,
+	externalOutputSourceFiles []*ast.SourceFile,
+	forceDtsEmit bool,
+) bool {
+	seen := make(map[*ast.SourceFile]struct{}, len(sourceFiles))
 	for _, sourceFile := range sourceFiles {
+		seen[sourceFile] = struct{}{}
 		if action(GetOutputPathsFor(sourceFile, options, host, ForceEmitPaths{Dts: forceDtsEmit}), sourceFile) {
+			return true
+		}
+	}
+	for _, sourceFile := range externalOutputSourceFiles {
+		if _, ok := seen[sourceFile]; ok {
+			continue
+		}
+		paths := &OutputPaths{externalOutputFilePath: GetExternalOutputFileName(sourceFile.FileName(), options, host)}
+		if action(paths, sourceFile) {
 			return true
 		}
 	}
@@ -89,7 +117,7 @@ func GetOutputJSFileName(inputFileName tspath.RootedFilePath, options *core.Comp
 }
 
 func isContentMappedFileName(fileName tspath.RootedFilePath, host OutputPathsHost) bool {
-	return fileName.LongestExtension(host.ContentMapperExtensions(), host.CaseSensitivity()) != ""
+	return host.ContentMapperExtensionForFileName(fileName) != ""
 }
 
 func GetOutputJSFileNameWorker(inputFileName tspath.RootedFilePath, options *core.CompilerOptions, host OutputPathsHost) tspath.RootedFilePath {
@@ -103,7 +131,20 @@ func GetOutputDeclarationFileNameWorker(inputFileName tspath.RootedFilePath, opt
 		dir = options.OutDir
 	}
 	path := getOutputFileNameWithoutChangingExtension(inputFileName, dir, host)
-	return ChangeToDeclarationExtension(path, host)
+	return changeToDeclarationExtensionForSource(path, inputFileName, host)
+}
+
+func GetExternalOutputFileName(inputFileName tspath.RootedFilePath, options *core.CompilerOptions, host OutputPathsHost) tspath.RootedFilePath {
+	extension := host.ContentMapperExtensionForFileName(inputFileName)
+	if extension == "" {
+		return ""
+	}
+	outputPath := getOutputFileNameWithoutChangingExtension(inputFileName, options.OutDir, host)
+	rewritten, ok := rewriteContentMapperExtension(outputPath, extension, host)
+	if !ok {
+		return ""
+	}
+	return rewritten
 }
 
 func GetOutputExtension(fileName string, jsx core.JsxEmit) string {
@@ -134,13 +175,14 @@ func getDeclarationEmitOutputFilePathForFileName(file tspath.RootedFilePath, opt
 	}
 
 	if outputDir != "" {
-		return ChangeToDeclarationExtension(
+		return changeToDeclarationExtensionForSource(
 			GetSourceFileNameInNewDir(
 				file,
 				outputDir,
 				host.CommonSourceDirectory(),
 				host.CaseSensitivity(),
 			),
+			file,
 			host,
 		)
 	}
@@ -148,9 +190,26 @@ func getDeclarationEmitOutputFilePathForFileName(file tspath.RootedFilePath, opt
 }
 
 func ChangeToDeclarationExtension(path tspath.RootedFilePath, host OutputPathsHost) tspath.RootedFilePath {
-	if extension := path.LongestExtension(host.ContentMapperExtensions(), tspath.CaseSensitive); extension != "" {
-		return path.RemoveExtension(extension).AppendSuffix(".d" + extension + ".ts")
+	return changeToDeclarationExtensionForSource(path, path, host)
+}
+
+func rewriteContentMapperExtension(path tspath.RootedFilePath, extension string, host OutputPathsHost) (tspath.RootedFilePath, bool) {
+	rewrites := contentmapper.FilterExtensionRewrites(host.ContentMapperExtensionRewrites(), extension, host.CaseSensitivity())
+	return path.RewriteExtension(rewrites, host.CaseSensitivity())
+}
+
+func changeToDeclarationExtensionForSource(path, source tspath.RootedFilePath, host OutputPathsHost) tspath.RootedFilePath {
+	extension := host.ContentMapperExtensionForFileName(source)
+	if extension == "" {
+		return changeToDeclarationExtension(path)
 	}
+	if rewritten, ok := rewriteContentMapperExtension(path, extension, host); ok {
+		return changeToDeclarationExtension(rewritten)
+	}
+	return path.RemoveExtension(extension).AppendSuffix(".d" + extension + ".ts")
+}
+
+func changeToDeclarationExtension(path tspath.RootedFilePath) tspath.RootedFilePath {
 	pathWithoutExtension := path.RemoveFileExtension()
 	if pathWithoutExtension.AsString() == path.AsString() {
 		if extension := path.AnyExtension(nil, tspath.CaseSensitive); extension != "" {

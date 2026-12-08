@@ -3,6 +3,7 @@ package ls
 import (
 	"context"
 	"slices"
+	"strings"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/checker"
@@ -11,9 +12,11 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/debug"
 	"github.com/microsoft/TypeScript/tsc/internal/ls/change"
 	"github.com/microsoft/TypeScript/tsc/internal/ls/lsconv"
+	"github.com/microsoft/TypeScript/tsc/internal/ls/lsutil"
 	"github.com/microsoft/TypeScript/tsc/internal/lsp/lsproto"
 	"github.com/microsoft/TypeScript/tsc/internal/modulespecifiers"
 	"github.com/microsoft/TypeScript/tsc/internal/scanner"
+	"github.com/microsoft/TypeScript/tsc/internal/stringutil"
 	"github.com/microsoft/TypeScript/tsc/internal/tsoptions"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
 )
@@ -196,7 +199,8 @@ func tryUpdateConfigString(configFile *ast.SourceFile, configDir tspath.RootedDi
 	textRange := core.NewTextRange(scanner.GetTokenPosOfNode(element, configFile, false)+1, element.End()-1)
 	lspRange, fidelity := converters.ToLSPRange(configFile, textRange)
 	debug.Assert(fidelity.IsExact(), "config files are not content-mapped")
-	changeTracker.ReplaceRangeWithText(configFile, lspRange, relativePathFromDirectory(configDir, updated, caseSensitivity).AsString())
+	newText := escapeJSONString(relativePathFromDirectory(configDir, updated, caseSensitivity).AsString(), lsutil.QuoteCharOfLiteral(element))
+	changeTracker.ReplaceRangeWithText(configFile, lspRange, newText)
 	return true
 }
 
@@ -236,14 +240,16 @@ func (l *LanguageService) updateImportsForFileRename(program *compiler.Program, 
 			}
 			updated := l.updateRelativePath(oldToNew, oldFileName, newImportFromPath, tspath.ToModuleSpecifier(ref.FileName))
 			if updated.AsString() != ref.FileName {
-				changeTracker.ReplaceTextRangeWithText(sourceFile, ref.TextRange, updated.AsString())
+				if textRange, newText, ok := getReferencePathEdit(sourceFile, ref, updated.AsString()); ok {
+					changeTracker.ReplaceTextRangeWithText(sourceFile, textRange, newText)
+				}
 			}
 		}
 
 		for _, importStringLiteral := range sourceFile.Imports() {
 			updated := l.getUpdatedImportSpecifier(program, checker, sourceFile, importStringLiteral, oldToNew, movedFiles, newImportFromPath, fileMoved, moduleSpecifierPreferences)
 			if updated != "" && updated != importStringLiteral.Text() {
-				changeTracker.ReplaceTextRangeWithText(sourceFile, createStringTextRange(sourceFile, importStringLiteral), updated)
+				changeTracker.ReplaceTextRangeWithText(sourceFile, createStringTextRange(sourceFile, importStringLiteral), lsutil.EscapeString(updated, lsutil.QuoteCharOfLiteral(importStringLiteral)))
 			}
 		}
 	}
@@ -358,6 +364,28 @@ func createStringTextRange(sourceFile *ast.SourceFile, node *ast.LiteralLikeNode
 	return core.NewTextRange(scanner.GetTokenPosOfNode(node, sourceFile, false)+1, node.End()-1)
 }
 
+// Reference directive paths have no escape syntax. A path containing the
+// directive's quote is written with the other quote character instead, and a
+// path containing both quotes or a line terminator cannot be written at all.
+func getReferencePathEdit(sourceFile *ast.SourceFile, ref *ast.FileReference, path string) (core.TextRange, string, bool) {
+	if stringutil.ContainsLineBreak(path) {
+		return core.TextRange{}, "", false
+	}
+	text := sourceFile.Text()
+	quote := text[ref.Pos()-1]
+	if !strings.ContainsRune(path, rune(quote)) {
+		return ref.TextRange, path, true
+	}
+	otherQuote := byte('"')
+	if quote == '"' {
+		otherQuote = '\''
+	}
+	if strings.ContainsRune(path, rune(otherQuote)) || ref.End() >= len(text) || text[ref.End()] != quote {
+		return core.TextRange{}, "", false
+	}
+	return core.NewTextRange(ref.Pos()-1, ref.End()+1), string(otherQuote) + path + string(otherQuote), true
+}
+
 func getTsConfigObjectLiteralExpression(tsConfigSourceFile *ast.SourceFile) *ast.ObjectLiteralExpression {
 	if tsConfigSourceFile != nil && tsConfigSourceFile.Statements != nil && len(tsConfigSourceFile.Statements.Nodes) > 0 {
 		expression := tsConfigSourceFile.Statements.Nodes[0].Expression()
@@ -400,5 +428,5 @@ func isAmbientModuleSymbol(symbol *ast.Symbol) bool {
 	if symbol == nil {
 		return false
 	}
-	return slices.ContainsFunc(symbol.Declarations, ast.IsModuleWithStringLiteralName)
+	return slices.ContainsFunc(symbol.Declarations(), ast.IsModuleWithStringLiteralName)
 }

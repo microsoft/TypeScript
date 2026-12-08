@@ -16,6 +16,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/jsnum"
 	"github.com/microsoft/TypeScript/tsc/internal/locale"
 	"github.com/microsoft/TypeScript/tsc/internal/module"
+	"github.com/microsoft/TypeScript/tsc/internal/nativepath"
 	"github.com/microsoft/TypeScript/tsc/internal/parser"
 	"github.com/microsoft/TypeScript/tsc/internal/scanner"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
@@ -24,13 +25,15 @@ import (
 )
 
 type extendsResult struct {
-	options             *parsedCompilerOptions
-	include             []any
-	exclude             []any
-	files               []any
-	contentMappers      []any
-	compileOnSave       bool
-	extendedSourceFiles collections.Set[tspath.RootedFilePath]
+	options                  *parsedCompilerOptions
+	include                  []any
+	exclude                  []any
+	files                    []any
+	contentMappers           []any
+	contentMappersConfigFile tspath.RootedFilePath
+	contentMapperSourceFile  *ast.SourceFile
+	compileOnSave            bool
+	extendedSourceFiles      collections.Set[tspath.RootedFilePath]
 }
 
 type configFileSpecs struct {
@@ -84,10 +87,12 @@ func (e *ExtendedConfigCacheEntry) ExtendedFileNames() []tspath.RootedFilePath {
 }
 
 type parsedTsconfig struct {
-	raw                 any
-	options             *parsedCompilerOptions
-	typeAcquisition     *core.TypeAcquisition
-	extendedConfigPaths []tspath.RootedFilePath
+	raw                      any
+	options                  *parsedCompilerOptions
+	typeAcquisition          *core.TypeAcquisition
+	extendedConfigPaths      []tspath.RootedFilePath
+	contentMappersConfigFile tspath.RootedFilePath
+	contentMapperSourceFile  *ast.SourceFile
 }
 
 type parsedCompilerOptions struct {
@@ -198,10 +203,11 @@ func parseOwnConfigOfJsonSourceFile(
 		))
 	}
 	return &parsedTsconfig{
-		raw:                 json,
-		options:             compilerOptions,
-		typeAcquisition:     typeAcquisition,
-		extendedConfigPaths: extendedConfigPaths,
+		raw:                      json,
+		options:                  compilerOptions,
+		typeAcquisition:          typeAcquisition,
+		extendedConfigPaths:      extendedConfigPaths,
+		contentMappersConfigFile: configFileName,
 	}, errors
 }
 
@@ -344,7 +350,7 @@ func convertJsonOptionOfListType(
 		filteredValues := mappedValues
 		if !option.listPreserveFalsyValues {
 			filteredValues = core.Filter(mappedValues, func(v any) bool {
-				return (v != nil && v != false && v != 0 && v != "")
+				return (v != nil && v != false && v != float64(0) && v != "")
 			})
 		}
 		return filteredValues, errors
@@ -370,6 +376,14 @@ func normalizeNonListOptionValue(option *CommandLineOption, basePath tspath.Root
 		return path
 	}
 	return value
+}
+
+// isNetworkPathValue reports whether a path written in a config file refers
+// to a network location once resolved against basePath. Checking the resolved
+// path matches what the file system refuses to access, since normalization
+// can add or remove a `/??/` prefix.
+func isNetworkPathValue(value string, basePath tspath.RootedDirectoryPath) bool {
+	return nativepath.IsNetworkPath(tspath.GetNormalizedAbsolutePath(value, basePath))
 }
 
 func convertJsonOption(
@@ -411,6 +425,8 @@ func convertJsonOption(
 		validatedValue, errors := validateJsonOptionValue(opt, value, valueExpression, sourceFile)
 		if len(errors) > 0 || validatedValue == nil {
 			return validatedValue, errors
+		} else if path, ok := validatedValue.(string); ok && opt.PathKind.IsRooted() && isNetworkPathValue(path, basePath) {
+			return nil, []*ast.Diagnostic{CreateDiagnosticForNodeInSourceFileOrCompilerDiagnostic(sourceFile, valueExpression, diagnostics.Network_path_0_is_not_supported, path)}
 		} else {
 			return normalizeNonListOptionValue(opt, basePath, validatedValue), errors
 		}
@@ -451,14 +467,14 @@ func getExtendsConfigPathOrArray(
 			if valueExpression != nil {
 				expression = valueExpression.Elements()[index]
 			}
-			if reflect.TypeOf(fileName).Kind() == reflect.String {
+			if isStringValue(fileName) {
 				val, err := getExtendsConfigPath(fileName.(string), fs, newBase, expression, sourceFile)
 				if val != "" {
 					extendedConfigPathArray = append(extendedConfigPathArray, val)
 				}
 				errors = append(errors, err...)
 			} else {
-				_, err := convertJsonOption(extendsOptionDeclaration.Elements(), value, basePath, propertyAssignment, expression, sourceFile)
+				_, err := convertJsonOption(extendsOptionDeclaration.Elements(), fileName, basePath, propertyAssignment, expression, sourceFile)
 				errors = append(errors, err...)
 			}
 		}
@@ -480,6 +496,10 @@ func getExtendsConfigPath(
 	var errorFile *ast.SourceFile
 	if sourceFile != nil {
 		errorFile = sourceFile
+	}
+	if isNetworkPathValue(extendedConfig, basePath) {
+		errors = append(errors, CreateDiagnosticForNodeInSourceFileOrCompilerDiagnostic(errorFile, valueExpression, diagnostics.Network_path_0_is_not_supported, extendedConfig))
+		return "", errors
 	}
 	if tspath.IsRootedDiskPath(extendedConfig) || strings.HasPrefix(extendedConfig, "./") || strings.HasPrefix(extendedConfig, "../") {
 		extendedConfigPath := tspath.ToRootedFilePath(extendedConfig, basePath)
@@ -622,9 +642,31 @@ func ParseConfigFileTextToJson(fileName tspath.RootedFilePath, path tspath.PathK
 	return config, errors
 }
 
+type ParseConfigHost interface {
+	FS() vfs.FS
+	IsContentMapperPackageAllowed(packageDirectory tspath.RootedDirectoryPath) bool
+}
+
+type defaultParseConfigHost struct {
+	fs vfs.FS
+}
+
+// NewDefaultParseConfigHost creates a host that allows content mapper packages from any location.
+func NewDefaultParseConfigHost(fs vfs.FS) ParseConfigHost {
+	return &defaultParseConfigHost{fs: fs}
+}
+
+func (h *defaultParseConfigHost) FS() vfs.FS {
+	return h.fs
+}
+
+func (h *defaultParseConfigHost) IsContentMapperPackageAllowed(packageDirectory tspath.RootedDirectoryPath) bool {
+	return true
+}
+
 func ParseJsonSourceFileConfigFileContent(
 	sourceFile *TsConfigSourceFile,
-	fs vfs.FS,
+	host ParseConfigHost,
 	basePath tspath.RootedDirectoryPath,
 	existingOptions *core.CompilerOptions,
 	existingOptionsRaw *collections.OrderedMap[string, any],
@@ -632,7 +674,7 @@ func ParseJsonSourceFileConfigFileContent(
 	extendedConfigCache ExtendedConfigCache,
 ) *ParsedCommandLine {
 	// tracing?.push(tracing.Phase.Parse, "parseJsonSourceFileConfigFileContent", { path: sourceFile.fileName });
-	result := parseJsonConfigFileContentWorker(nil /*json*/, sourceFile, fs, basePath, existingOptions, existingOptionsRaw, sourceFile.SourceFile.FileName(), resolutionStack, extendedConfigCache)
+	result := parseJsonConfigFileContentWorker(nil /*json*/, sourceFile, host, basePath, existingOptions, existingOptionsRaw, sourceFile.SourceFile.FileName(), resolutionStack, extendedConfigCache)
 	// tracing?.pop();
 	return result
 }
@@ -765,15 +807,15 @@ func convertPropertyValueToJson(sourceFile *ast.SourceFile, valueExpression *ast
 
 // ParseJsonConfigFileContent parses the contents of a config file (tsconfig.json).
 // jsonNode: The contents of the config file to parse
-// fs: File system used to resolve and enumerate config inputs.
+// host: File system and content mapper authorization used to parse config inputs.
 // basePath: A root directory to resolve relative path entries in the config file to. e.g. outDir
-func ParseJsonConfigFileContent(json any, fs vfs.FS, basePath tspath.RootedDirectoryPath, existingOptions *core.CompilerOptions, configFileName tspath.RootedFilePath, resolutionStack []tspath.PathKey, extendedConfigCache ExtendedConfigCache) *ParsedCommandLine {
+func ParseJsonConfigFileContent(json any, host ParseConfigHost, basePath tspath.RootedDirectoryPath, existingOptions *core.CompilerOptions, configFileName tspath.RootedFilePath, resolutionStack []tspath.PathKey, extendedConfigCache ExtendedConfigCache) *ParsedCommandLine {
 	normalized := normalizeJsonValue(json)
 	jsonObject, ok := normalized.(*collections.OrderedMap[string, any])
 	if !ok {
 		jsonObject = &collections.OrderedMap[string, any]{}
 	}
-	result := parseJsonConfigFileContentWorker(jsonObject, nil /*sourceFile*/, fs, basePath, existingOptions, nil /*existingOptionsRaw*/, configFileName, resolutionStack, extendedConfigCache)
+	result := parseJsonConfigFileContentWorker(jsonObject, nil /*sourceFile*/, host, basePath, existingOptions, nil /*existingOptionsRaw*/, configFileName, resolutionStack, extendedConfigCache)
 	return result
 }
 
@@ -864,10 +906,11 @@ func parseOwnConfigOfJson(
 		errors = append(errors, err...)
 	}
 	parsedConfig := &parsedTsconfig{
-		raw:                 json,
-		options:             options,
-		typeAcquisition:     typeAcquisition,
-		extendedConfigPaths: extendedConfigPaths,
+		raw:                      json,
+		options:                  options,
+		typeAcquisition:          typeAcquisition,
+		extendedConfigPaths:      extendedConfigPaths,
+		contentMappersConfigFile: configFileName,
 	}
 	return parsedConfig, errors
 }
@@ -975,8 +1018,8 @@ func parseConfig(
 	var errors []*ast.Diagnostic
 	if slices.Contains(resolutionStack, resolvedPath) {
 		var result *parsedTsconfig
-		errors = append(errors, ast.NewCompilerDiagnostic(diagnostics.Circularity_detected_while_resolving_configuration_Colon_0))
-		if json.Size() == 0 {
+		errors = append(errors, ast.NewCompilerDiagnostic(diagnostics.Circularity_detected_while_resolving_configuration_Colon_0, strings.Join(append(core.Map(resolutionStack[slices.Index(resolutionStack, resolvedPath):], tspath.PathKey.AsString), resolvedPath.AsString()), " -> ")))
+		if json != nil {
 			result = &parsedTsconfig{raw: json}
 		} else {
 			rawResult, err := convertToObject(sourceFile.SourceFile)
@@ -994,6 +1037,7 @@ func parseConfig(
 		ownConfig, err = parseOwnConfigOfJsonSourceFile(tsconfigToSourceFile(sourceFile), fs, basePath, configFileName)
 	}
 	errors = append(errors, err...)
+	ownConfig.contentMapperSourceFile = tsconfigToSourceFile(sourceFile)
 	if ownConfig.options != nil && ownConfig.options.Paths != nil {
 		// If we end up needing to resolve relative paths from 'paths' relative to
 		// the config file location, we'll need to know where that config file was.
@@ -1008,6 +1052,18 @@ func parseConfig(
 		if extendedConfig != nil && extendedConfig.options != nil {
 			extendsRaw := extendedConfig.raw
 			relativeDifference := ""
+			rebaseExtendedSpecs := func(specs []any) []any {
+				return core.Map(specs, func(value any) any {
+					spec, isString := value.(string)
+					if !isString || startsWithConfigDirTemplate(spec) || tspath.IsRootedDiskPath(spec) {
+						return value
+					}
+					if relativeDifference == "" {
+						relativeDifference = tspath.ConvertToRelativePath(extendedConfigPath.Directory().AsString(), basePath, caseSensitivity)
+					}
+					return tspath.CombinePaths(relativeDifference, spec)
+				})
+			}
 			setPropertyValue := func(propertyName string) {
 				if rawMap, ok := ownConfig.raw.(*collections.OrderedMap[string, any]); ok && rawMap.Has(propertyName) {
 					return
@@ -1015,24 +1071,7 @@ func parseConfig(
 				if propertyName == "include" || propertyName == "exclude" || propertyName == "files" {
 					if rawMap, ok := extendsRaw.(*collections.OrderedMap[string, any]); ok && rawMap.Has(propertyName) {
 						if slice, _ := rawMap.GetOrZero(propertyName).([]any); slice != nil {
-							value := core.Map(slice, func(path any) any {
-								pathStr, isString := path.(string)
-								if !isString {
-									return path
-								}
-								if startsWithConfigDirTemplate(pathStr) || tspath.IsRootedDiskPath(pathStr) {
-									return pathStr
-								} else {
-									if relativeDifference == "" {
-										relativeDifference = tspath.ConvertToRelativePath(
-											extendedConfigPath.Directory().AsString(),
-											basePath,
-											caseSensitivity,
-										)
-									}
-									return tspath.CombinePaths(relativeDifference, pathStr)
-								}
-							})
+							value := rebaseExtendedSpecs(slice)
 							if propertyName == "include" {
 								result.include = value
 							} else if propertyName == "exclude" {
@@ -1049,7 +1088,22 @@ func parseConfig(
 			setPropertyValue("exclude")
 			setPropertyValue("files")
 			if extendedRawMap, ok := extendsRaw.(*collections.OrderedMap[string, any]); ok && extendedRawMap.Has("contentMappers") {
+				result.contentMapperSourceFile = extendedConfig.contentMapperSourceFile
 				result.contentMappers, _ = extendedRawMap.GetOrZero("contentMappers").([]any)
+				result.contentMappersConfigFile = extendedConfig.contentMappersConfigFile
+				result.contentMappers = core.Map(result.contentMappers, func(value any) any {
+					mapper, isMapper := value.(*collections.OrderedMap[string, any])
+					if !isMapper {
+						return value
+					}
+					include, hasInclude := mapper.GetOrZero("include").([]any)
+					if !hasInclude {
+						return value
+					}
+					mapper = mapper.Clone()
+					mapper.Set("include", rebaseExtendedSpecs(include))
+					return mapper
+				})
 			}
 			if extendedRawMap, ok := extendsRaw.(*collections.OrderedMap[string, any]); ok && extendedRawMap.Has("compileOnSave") {
 				if compileOnSave, ok := extendedRawMap.GetOrZero("compileOnSave").(bool); ok {
@@ -1083,13 +1137,17 @@ func parseConfig(
 		}
 		if result.contentMappers != nil && !ownConfig.raw.(*collections.OrderedMap[string, any]).Has("contentMappers") {
 			ownConfig.raw.(*collections.OrderedMap[string, any]).Set("contentMappers", result.contentMappers)
+			ownConfig.contentMappersConfigFile = result.contentMappersConfigFile
+			ownConfig.contentMapperSourceFile = result.contentMapperSourceFile
 		}
 		if result.compileOnSave && !ownConfig.raw.(*collections.OrderedMap[string, any]).Has("compileOnSave") {
 			ownConfig.raw.(*collections.OrderedMap[string, any]).Set("compileOnSave", result.compileOnSave)
 		}
 		if sourceFile != nil {
 			for extendedSourceFile := range result.extendedSourceFiles.Keys() {
-				sourceFile.ExtendedSourceFiles = core.InsertSorted(sourceFile.ExtendedSourceFiles, extendedSourceFile, cmp.Compare)
+				if caseSensitivity.PathKey(extendedSourceFile.AsPath()) != resolvedPath {
+					sourceFile.ExtendedSourceFiles = core.InsertSorted(sourceFile.ExtendedSourceFiles, extendedSourceFile, cmp.Compare)
+				}
 			}
 		}
 		ownConfig.options = mergeParsedCompilerOptions(result.options, ownConfig.options, ownConfig.raw)
@@ -1118,7 +1176,7 @@ func isStringValue(value any) bool {
 func parseJsonConfigFileContentWorker(
 	json *collections.OrderedMap[string, any],
 	sourceFile *TsConfigSourceFile,
-	fs vfs.FS,
+	host ParseConfigHost,
 	basePath tspath.RootedDirectoryPath,
 	existingOptions *core.CompilerOptions,
 	existingOptionsRaw *collections.OrderedMap[string, any],
@@ -1126,6 +1184,7 @@ func parseJsonConfigFileContentWorker(
 	resolutionStack []tspath.PathKey,
 	extendedConfigCache ExtendedConfigCache,
 ) *ParsedCommandLine {
+	fs := host.FS()
 	debug.Assert((json == nil && sourceFile != nil) || (json != nil && sourceFile == nil))
 
 	baseDirectory := basePath
@@ -1217,7 +1276,7 @@ func parseJsonConfigFileContentWorker(
 	// file system.
 	if includeSpecs.sliceValue != nil {
 		var err []*ast.Diagnostic
-		validatedIncludeSpecsBeforeSubstitution, err = validateSpecs(includeSpecs.sliceValue, true /*disallowTrailingRecursion*/, tsconfigToSourceFile(sourceFile), "include")
+		validatedIncludeSpecsBeforeSubstitution, err = validateSpecs(includeSpecs.sliceValue, true /*disallowTrailingRecursion*/, basePathForFileNames, tsconfigToSourceFile(sourceFile), "include")
 		errors = append(errors, err...)
 		if validatedIncludeSpecs = getSubstitutedStringArrayWithConfigDirTemplate(validatedIncludeSpecsBeforeSubstitution, basePathForFileNames); validatedIncludeSpecs == nil {
 			validatedIncludeSpecs = validatedIncludeSpecsBeforeSubstitution
@@ -1225,7 +1284,7 @@ func parseJsonConfigFileContentWorker(
 	}
 	if excludeSpecs.sliceValue != nil {
 		var err []*ast.Diagnostic
-		validatedExcludeSpecs, err = validateSpecs(excludeSpecs.sliceValue, false /*disallowTrailingRecursion*/, tsconfigToSourceFile(sourceFile), "exclude")
+		validatedExcludeSpecs, err = validateSpecs(excludeSpecs.sliceValue, false /*disallowTrailingRecursion*/, basePathForFileNames, tsconfigToSourceFile(sourceFile), "exclude")
 		errors = append(errors, err...)
 		if validatedExcludeSpecsWithSubstitution := getSubstitutedStringArrayWithConfigDirTemplate(validatedExcludeSpecs, basePathForFileNames); validatedExcludeSpecsWithSubstitution != nil {
 			validatedExcludeSpecs = validatedExcludeSpecsWithSubstitution
@@ -1235,6 +1294,10 @@ func parseJsonConfigFileContentWorker(
 		fileSpecs := core.Filter(fileSpecs.sliceValue, isStringValue)
 		for _, spec := range fileSpecs {
 			if spec, ok := spec.(string); ok {
+				if isNetworkPathValue(spec, basePathForFileNames) {
+					errors = append(errors, createDiagnosticForSpec(tsconfigToSourceFile(sourceFile), "files", diagnostics.Network_path_0_is_not_supported, spec))
+					continue
+				}
 				validatedFilesSpecBeforeSubstitution = append(validatedFilesSpecBeforeSubstitution, tspath.ToFileSpec(spec))
 			}
 		}
@@ -1276,12 +1339,16 @@ func parseJsonConfigFileContentWorker(
 		sourceFile.configFileSpecs = &configFileSpecs
 	}
 
-	var contentMapperSourceFile *ast.SourceFile
-	if sourceFile != nil {
-		contentMapperSourceFile = sourceFile.SourceFile
-	}
+	contentMapperSourceFile := parsedConfig.contentMapperSourceFile
 	var contentMappers []*contentmapper.Mapper
-	var contentMapperIndices []int
+	contentMapperIndices := make(map[*contentmapper.Mapper]int)
+	containingFile := parsedConfig.contentMappersConfigFile
+	if containingFile == "" {
+		containingFile = configFileName
+		if containingFile == "" {
+			containingFile = basePathForFileNames.ResolveFile("tsconfig.json")
+		}
+	}
 	contentMappersOfRaw := getPropFromRaw("contentMappers", func(element any) bool { return reflect.TypeOf(element) == orderedMapType }, "object")
 	for i, element := range contentMappersOfRaw.sliceValue {
 		mapper, mapperErrors := parseContentMapper(element)
@@ -1289,8 +1356,36 @@ func parseJsonConfigFileContentWorker(
 			errors = append(errors, setContentMapperDiagnosticLocation(mapperError, contentMapperSourceFile, getContentMapperSyntax(contentMapperSourceFile, i, "")))
 		}
 		if mapper != nil {
+			rawMapper := element.(*collections.OrderedMap[string, any])
+			manifest, packageDirectory, diagnostic := resolveContentMapperManifest(host, containingFile, mapper.Package)
+			mapper.PackageDirectory = packageDirectory
+			if diagnostic != nil {
+				errors = append(errors, setContentMapperDiagnosticLocation(diagnostic, contentMapperSourceFile, getContentMapperSyntax(contentMapperSourceFile, i, "package")))
+			} else {
+				mapper.Manifest = manifest
+				if mapper.Extensions == nil {
+					mapper.Extensions = slices.Clone(manifest.DefaultExtensions)
+					if mapper.Extensions == nil {
+						errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(
+							diagnostics.Content_mapper_0_must_specify_extensions_in_tsconfig_or_its_package_manifest, mapper.Package,
+						), contentMapperSourceFile, getContentMapperSyntax(contentMapperSourceFile, i, "package")))
+						continue
+					}
+				}
+				if !rawMapper.Has("outputExtensions") {
+					mapper.Definition.OutputExtensions = maps.Clone(manifest.DefaultOutputExtensions)
+				}
+			}
+			for _, spec := range mapper.Include {
+				if diagnostic := specToDiagnostic(spec, true, basePathForFileNames); diagnostic != nil {
+					errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostic, spec), contentMapperSourceFile, getContentMapperSyntax(contentMapperSourceFile, i, "include")))
+				}
+			}
+			if substituted := getSubstitutedStringArrayWithConfigDirTemplate(mapper.Include, basePathForFileNames); substituted != nil {
+				mapper.Include = substituted
+			}
 			contentMappers = append(contentMappers, mapper)
-			contentMapperIndices = append(contentMapperIndices, i)
+			contentMapperIndices[mapper] = i
 		}
 	}
 	totalContentMapperExtensions := 0
@@ -1299,56 +1394,81 @@ func parseJsonConfigFileContentWorker(
 	}
 	seenContentMapperExtensions := make(map[string]struct{}, totalContentMapperExtensions)
 	contentMapperExtensions := make([]string, 0, totalContentMapperExtensions)
-	nativeExtensions := core.Flatten(tspath.AllSupportedExtensionsWithJson)
 	canonicalExtension := func(extension string) string {
 		return fs.CaseSensitivity().Canonicalize(extension)
 	}
-	for j, mapper := range contentMappers {
+	for _, mapper := range contentMappers {
+		index := contentMapperIndices[mapper]
+		rawMapper := contentMappersOfRaw.sliceValue[index].(*collections.OrderedMap[string, any])
 		validExtensions := make([]string, 0, len(mapper.Definition.Extensions))
+		seenMapperExtensions := make(map[string]struct{}, len(mapper.Definition.Extensions))
 		for _, ext := range mapper.Definition.Extensions {
-			extNode := getContentMapperExtensionSyntax(contentMapperSourceFile, contentMapperIndices[j], ext)
+			extNode := getContentMapperExtensionSyntax(contentMapperSourceFile, index, ext)
+			if !rawMapper.Has("extensions") {
+				extNode = getContentMapperSyntax(contentMapperSourceFile, index, "package")
+			}
 			canonicalExt := canonicalExtension(ext)
 			switch {
 			case !strings.HasPrefix(ext, "."):
 				errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mapper_file_extension_0_must_begin_with_a, ext), contentMapperSourceFile, extNode))
-			case slices.ContainsFunc(nativeExtensions, func(nativeExtension string) bool {
-				return strings.EqualFold(nativeExtension, ext)
-			}):
-				errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mapper_file_extension_0_is_a_built_in_extension_and_cannot_be_registered_by_a_content_mapper, ext), contentMapperSourceFile, extNode))
+			case strings.ContainsAny(ext, "/\\"):
+				errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mapper_extension_0_must_not_contain_path_separators, ext), contentMapperSourceFile, extNode))
+			case contentmapper.HasReservedSourceExtension(ext):
+				errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mapper_file_extension_0_cannot_be_registered_because_it_ends_in_a_built_in_extension, ext), contentMapperSourceFile, extNode))
 			default:
-				if _, seen := seenContentMapperExtensions[canonicalExt]; seen {
+				_, seenByMapper := seenMapperExtensions[canonicalExt]
+				_, seenByFallback := seenContentMapperExtensions[canonicalExt]
+				if seenByMapper || seenByFallback && mapper.Include == nil {
 					errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mapper_file_extension_0_is_registered_by_more_than_one_content_mapper, ext), contentMapperSourceFile, extNode))
 				} else {
-					seenContentMapperExtensions[canonicalExt] = struct{}{}
+					seenMapperExtensions[canonicalExt] = struct{}{}
+					if mapper.Include == nil {
+						seenContentMapperExtensions[canonicalExt] = struct{}{}
+					}
 					contentMapperExtensions = append(contentMapperExtensions, ext)
 					validExtensions = append(validExtensions, ext)
 				}
 			}
 		}
 		mapper.Definition.Extensions = validExtensions
-	}
-	if len(contentMappers) > 0 && !(parsedConfig.options != nil && parsedConfig.options.RunExternalCode.IsTrue()) {
-		errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mappers_require_the_runExternalCode_command_line_flag_to_be_enabled), contentMapperSourceFile, getContentMappersKeySyntax(contentMapperSourceFile)))
-		// Without the flag the mappers are not trusted to run, so drop them entirely: their extensions are
-		// not registered and their files are not intercepted (they are treated as unknown foreign files).
-		contentMappers = nil
-		contentMapperExtensions = nil
-	} else if len(contentMappers) > 0 {
-		// Resolve each mapper's package.json now so its name, version, and run command are available to
-		// everything downstream (diagnostics, build-info staleness) without executing anything.
-		containingFile := configFileName
-		if containingFile == "" {
-			containingFile = basePathForFileNames.ResolveFile("tsconfig.json")
+		for _, sourceExtension := range slices.Sorted(maps.Keys(mapper.Definition.OutputExtensions)) {
+			outputExtension := mapper.Definition.OutputExtensions[sourceExtension]
+			outputExtensionsNode := getContentMapperSyntax(contentMapperSourceFile, index, "outputExtensions")
+			if strings.ContainsAny(sourceExtension, "/\\") {
+				errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mapper_extension_0_must_not_contain_path_separators, sourceExtension), contentMapperSourceFile, outputExtensionsNode))
+			} else if !contentmapper.IsValidExtension(sourceExtension) {
+				errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mapper_output_extension_0_must_be_non_empty_and_begin_with_a, sourceExtension), contentMapperSourceFile, outputExtensionsNode))
+			}
+			if strings.ContainsAny(outputExtension, "/\\") {
+				errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mapper_extension_0_must_not_contain_path_separators, outputExtension), contentMapperSourceFile, outputExtensionsNode))
+			} else if !contentmapper.IsValidExtension(outputExtension) {
+				errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mapper_output_extension_0_must_be_non_empty_and_begin_with_a, outputExtension), contentMapperSourceFile, outputExtensionsNode))
+			}
+			if rawMapper.Has("outputExtensions") && !slices.ContainsFunc(validExtensions, func(extension string) bool {
+				return canonicalExtension(extension) == canonicalExtension(sourceExtension)
+			}) {
+				errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mapper_output_extension_mapping_source_0_is_not_registered_by_this_content_mapper, sourceExtension), contentMapperSourceFile, outputExtensionsNode))
+			}
 		}
+	}
+	if len(contentMappers) > 0 {
 		resolvedContentMappers := make([]*contentmapper.Mapper, 0, len(contentMappers))
-		for j, mapper := range contentMappers {
-			manifest, packageDirectory, diagnostic := resolveContentMapperManifest(fs, containingFile, mapper.Package)
-			mapper.PackageDirectory = packageDirectory
-			if diagnostic != nil {
-				errors = append(errors, setContentMapperDiagnosticLocation(diagnostic, contentMapperSourceFile, getContentMapperSyntax(contentMapperSourceFile, contentMapperIndices[j], "package")))
+		for _, mapper := range contentMappers {
+			if mapper.Name == "" {
+				// Manifest resolution failed.
 				continue
 			}
-			mapper.Manifest = manifest
+			for _, sourceExtension := range mapper.Definition.Extensions {
+				outputExtension, ok := getContentMapperOutputExtension(mapper.Definition.OutputExtensions, sourceExtension, fs.CaseSensitivity().IsCaseInsensitive())
+				identity := sourceExtension == outputExtension || fs.CaseSensitivity().IsCaseInsensitive() && strings.EqualFold(sourceExtension, outputExtension)
+				if ok && !identity && !parsedConfig.options.RewriteRelativeImportExtensions.IsTrue() {
+					errors = append(errors, setContentMapperDiagnosticLocation(
+						ast.NewCompilerDiagnostic(diagnostics.Content_mapper_output_extension_mapping_from_0_to_1_requires_rewriteRelativeImportExtensions_to_be_enabled, sourceExtension, outputExtension),
+						contentMapperSourceFile,
+						getContentMapperSyntax(contentMapperSourceFile, contentMapperIndices[mapper], ""),
+					))
+				}
+			}
 			resolvedContentMappers = append(resolvedContentMappers, mapper)
 		}
 		contentMappers = resolvedContentMappers
@@ -1356,10 +1476,64 @@ func parseJsonConfigFileContentWorker(
 			return mapper.Definition.Extensions
 		})
 	}
+	type extensionOutput struct {
+		extension, output string
+		mapper            *contentmapper.Mapper
+		mapped            bool
+	}
+	var extensionOutputs []extensionOutput
+	for _, mapper := range contentMappers {
+		for _, extension := range mapper.Extensions {
+			output, ok := getContentMapperOutputExtension(mapper.Definition.OutputExtensions, extension, fs.CaseSensitivity().IsCaseInsensitive())
+			if !ok {
+				output = extension
+			}
+			extensionOutputs = append(extensionOutputs, extensionOutput{
+				extension: canonicalExtension(extension), output: canonicalExtension(output), mapper: mapper, mapped: ok,
+			})
+		}
+	}
+	for i, extension := range extensionOutputs {
+		for _, other := range extensionOutputs[i+1:] {
+			if extension.mapper == other.mapper {
+				continue
+			}
+			longer, shorter := extension, other
+			if len(longer.extension) < len(shorter.extension) {
+				longer, shorter = shorter, longer
+			}
+			if !strings.HasSuffix(longer.extension, shorter.extension) || longer.mapper.Include == nil && shorter.mapper.Include == nil {
+				continue
+			}
+			// A runtime rewrite cannot select an include filter. Compare resulting names:
+			// .part.vue -> .js and .vue -> .js remove different amounts of the source name.
+			if longer.output != strings.TrimSuffix(longer.extension, shorter.extension)+shorter.output {
+				message := diagnostics.Content_mapper_0_is_also_registered_for_the_extension_1_but_has_a_conflicting_outputExtensions_mapping_Each_registration_for_this_extension_must_produce_the_same_output_file_name
+				if !extension.mapped {
+					message = diagnostics.Content_mapper_0_is_also_registered_for_the_extension_1_but_has_no_outputExtensions_mapping_Each_registration_for_this_extension_must_produce_the_same_output_file_name
+				}
+				index := contentMapperIndices[extension.mapper]
+				rawMapper := contentMappersOfRaw.sliceValue[index].(*collections.OrderedMap[string, any])
+				relatedMessage := diagnostics.The_conflicting_mapper_registration_is_declared_here
+				if extension.mapped && !rawMapper.Has("outputExtensions") {
+					relatedMessage = diagnostics.The_conflicting_mapper_registration_is_declared_here_Its_outputExtensions_setting_is_inherited_from_the_mapper_s_package_json
+				}
+				diagnostic := setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(
+					message, extension.mapper.Package, extension.extension,
+				), contentMapperSourceFile, getContentMapperSyntax(contentMapperSourceFile, contentMapperIndices[other.mapper], ""))
+				diagnostic.AddRelatedInfo(setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(
+					relatedMessage,
+				), contentMapperSourceFile, getContentMapperSyntax(contentMapperSourceFile, index, "")))
+				errors = append(errors, diagnostic)
+			}
+		}
+	}
 
+	contentMapperExtensions = core.Deduplicate(contentMapperExtensions)
+	mapperMatcher := contentmapper.NewFileMatcher(contentMappers, basePathForFileNames, fs.CaseSensitivity())
 	getFileNames := func(basePath tspath.RootedDirectoryPath) ([]tspath.RootedFilePath, int) {
 		parsedConfigOptions := parsedConfig.options
-		fileNames, literalFileNamesLen := getFileNamesFromConfigSpecs(configFileSpecs, basePath, parsedConfigOptions.CompilerOptions, fs, contentMapperExtensions)
+		fileNames, literalFileNamesLen := getFileNamesFromConfigSpecs(configFileSpecs, basePath, parsedConfigOptions.CompilerOptions, fs, contentMapperExtensions, mapperMatcher)
 		if shouldReportNoInputFiles(fileNames, canJsonReportNoInputFiles(rawConfig), resolutionStack) {
 			includeSpecs := configFileSpecs.includeSpecs
 			excludeSpecs := configFileSpecs.excludeSpecs
@@ -1390,6 +1564,10 @@ func parseJsonConfigFileContentWorker(
 				}
 				if ref.path == "" {
 					errors = append(errors, createDiagnosticAtProjectReferenceProperty(sourceFile, index, "path", diagnostics.Compiler_option_0_cannot_be_given_an_empty_string, "reference.path"))
+					continue
+				}
+				if isNetworkPathValue(ref.path, basePath) {
+					errors = append(errors, createDiagnosticAtProjectReferenceProperty(sourceFile, index, "path", diagnostics.Network_path_0_is_not_supported, ref.path))
 					continue
 				}
 				if ref.hasCircular && !ref.circularValid {
@@ -1442,15 +1620,16 @@ func shouldReportNoInputFiles(fileNames []tspath.RootedFilePath, canJsonReportNo
 	return len(fileNames) == 0 && canJsonReportNoInputFiles && len(resolutionStack) == 0
 }
 
-func validateSpecs(specs any, disallowTrailingRecursion bool, jsonSourceFile *ast.SourceFile, specKey string) ([]tspath.PathPattern, []*ast.Diagnostic) {
-	createDiagnostic := func(message *diagnostics.Message, spec string) *ast.Diagnostic {
-		element := GetTsConfigPropArrayElementValue(jsonSourceFile, specKey, spec)
-		var node *ast.Node
-		if element != nil {
-			node = element.AsNode()
-		}
-		return CreateDiagnosticForNodeInSourceFileOrCompilerDiagnostic(jsonSourceFile, node, message, spec)
+func createDiagnosticForSpec(jsonSourceFile *ast.SourceFile, specKey string, message *diagnostics.Message, spec string) *ast.Diagnostic {
+	element := GetTsConfigPropArrayElementValue(jsonSourceFile, specKey, spec)
+	var node *ast.Node
+	if element != nil {
+		node = element.AsNode()
 	}
+	return CreateDiagnosticForNodeInSourceFileOrCompilerDiagnostic(jsonSourceFile, node, message, spec)
+}
+
+func validateSpecs(specs any, disallowTrailingRecursion bool, basePath tspath.RootedDirectoryPath, jsonSourceFile *ast.SourceFile, specKey string) ([]tspath.PathPattern, []*ast.Diagnostic) {
 	var errors []*ast.Diagnostic
 	var finalSpecs []tspath.PathPattern
 	for _, value := range specs.([]any) {
@@ -1458,9 +1637,9 @@ func validateSpecs(specs any, disallowTrailingRecursion bool, jsonSourceFile *as
 		if !ok {
 			continue
 		}
-		diag := specToDiagnostic(spec, disallowTrailingRecursion)
+		diag := specToDiagnostic(spec, disallowTrailingRecursion, basePath)
 		if diag != nil {
-			errors = append(errors, createDiagnostic(diag, spec))
+			errors = append(errors, createDiagnosticForSpec(jsonSourceFile, specKey, diag, spec))
 		} else {
 			finalSpecs = append(finalSpecs, tspath.ToPathPattern(spec))
 		}
@@ -1468,7 +1647,12 @@ func validateSpecs(specs any, disallowTrailingRecursion bool, jsonSourceFile *as
 	return finalSpecs, errors
 }
 
-func specToDiagnostic(spec string, disallowTrailingRecursion bool) *diagnostics.Message {
+func specToDiagnostic(spec string, disallowTrailingRecursion bool, basePath tspath.RootedDirectoryPath) *diagnostics.Message {
+	// `?` is a wildcard in specs, so only UNC and device roots can name a
+	// network path; a `/??/` spec matches local directories.
+	if strings.HasPrefix(tspath.GetNormalizedAbsolutePath(spec, basePath), "//") {
+		return diagnostics.Network_path_0_is_not_supported
+	}
 	if disallowTrailingRecursion && invalidTrailingRecursion(spec) {
 		return diagnostics.File_specification_cannot_end_in_a_recursive_directory_wildcard_Asterisk_Asterisk_Colon_0
 	}
@@ -1605,6 +1789,26 @@ func getContentMapperSyntax(sourceFile *ast.SourceFile, index int, subKey string
 	})
 }
 
+// GetContentMapperDiagnosticLocation returns the location of the contentMappers key in config's own
+// tsconfig, or nil when config does not declare mapper.
+func GetContentMapperDiagnosticLocation(config *ParsedCommandLine, mapper *contentmapper.Mapper) (*ast.SourceFile, core.TextRange) {
+	if config == nil || config.ConfigFile == nil {
+		return nil, core.UndefinedTextRange()
+	}
+	index := slices.Index(config.ContentMappers(), mapper)
+	if index < 0 {
+		return nil, core.UndefinedTextRange()
+	}
+	file := config.ConfigFile.SourceFile
+	node := ForEachTsConfigPropArray(file, "contentMappers", func(property *ast.PropertyAssignment) *ast.Node {
+		return property.Name()
+	})
+	if node == nil {
+		return nil, core.UndefinedTextRange()
+	}
+	return file, core.NewTextRange(scanner.SkipTrivia(file.Text(), node.Pos()), node.End())
+}
+
 func GetContentMapperOptionDiagnosticLocation(config *ParsedCommandLine, mapper *contentmapper.Mapper, path []contentmapper.OptionPathSegment) (*ast.SourceFile, core.TextRange) {
 	if config == nil || config.ConfigFile == nil {
 		return nil, core.UndefinedTextRange()
@@ -1638,17 +1842,6 @@ func GetContentMapperOptionDiagnosticLocation(config *ParsedCommandLine, mapper 
 	}
 	file := config.ConfigFile.SourceFile
 	return file, core.NewTextRange(scanner.SkipTrivia(file.Text(), node.Pos()), node.End())
-}
-
-// getContentMappersKeySyntax returns the "contentMappers" property key node, used to attribute a
-// diagnostic about the setting as a whole rather than a specific mapper.
-func getContentMappersKeySyntax(sourceFile *ast.SourceFile) *ast.Node {
-	if sourceFile == nil {
-		return nil
-	}
-	return ForEachTsConfigPropArray(sourceFile, "contentMappers", func(property *ast.PropertyAssignment) *ast.Node {
-		return property.Name()
-	})
 }
 
 // getContentMapperExtensionSyntax returns the node for a specific extension string within the content
@@ -1723,57 +1916,71 @@ func getSubstitutedStringArrayWithConfigDirTemplate[T ~string](list []T, basePat
 	return nil
 }
 
+// extensionSiblings computes keys of files that differ from file only by extension.
+type extensionSiblings struct {
+	file tspath.RootedFilePath
+	key  tspath.PathKey
+	ext  string
+	// keyMapper is set when sibling keys cannot be derived from the file's key.
+	keyMapper func(tspath.RootedFilePath) tspath.PathKey
+}
+
+func newExtensionSiblings(file tspath.RootedFilePath, key tspath.PathKey, keyMapper func(tspath.RootedFilePath) tspath.PathKey) extensionSiblings {
+	ext := file.Extension()
+	if ext == "" || tspath.IsEncodedDynamicFileName(string(file)) || !strings.HasSuffix(key.AsString(), ext) {
+		return extensionSiblings{file: file, keyMapper: keyMapper}
+	}
+	return extensionSiblings{file: file, key: key, ext: ext}
+}
+
+func (s *extensionSiblings) siblingKey(ext string) tspath.PathKey {
+	if s.keyMapper != nil {
+		return s.keyMapper(s.file.ChangeExtension(ext))
+	}
+	return s.key.ReplaceCanonicalExtension(s.ext, ext)
+}
+
 // hasFileWithHigherPriorityExtension determines whether a literal or wildcard file has already been included that has a higher extension priority.
-// file is the path to the file.
-func hasFileWithHigherPriorityExtension(file tspath.RootedFilePath, extensions [][]string, hasFile func(fileName tspath.RootedFilePath) bool) bool {
-	var extensionGroup []string
+func hasFileWithHigherPriorityExtension(siblings *extensionSiblings, extensions [][]string, hasFile func(key tspath.PathKey) bool) bool {
+	file := siblings.file
 	for _, group := range extensions {
-		if file.ExtensionIsOneOf(group) {
-			extensionGroup = append(extensionGroup, group...)
+		if !file.ExtensionIsOneOf(group) {
+			continue
 		}
-	}
-	if len(extensionGroup) == 0 {
-		return false
-	}
-	for _, ext := range extensionGroup {
-		// d.ts files match with .ts extension and with case sensitive sorting the file order for same files with ts tsx and dts extension is
-		// d.ts, .ts, .tsx in that order so we need to handle tsx and dts of same same name case here and in remove files with same extensions
-		// So dont match .d.ts files with .ts extension
-		if file.ExtensionIs(ext) && (ext != tspath.ExtensionTs || !file.ExtensionIs(tspath.ExtensionDts)) {
-			return false
-		}
-		if hasFile(file.ChangeExtension(ext)) {
-			if ext == tspath.ExtensionDts && (file.ExtensionIs(tspath.ExtensionJs) || file.ExtensionIs(tspath.ExtensionJsx)) {
-				// LEGACY BEHAVIOR: An off-by-one bug somewhere in the extension priority system for wildcard module loading allowed declaration
-				// files to be loaded alongside their js(x) counterparts. We regard this as generally undesirable, but retain the behavior to
-				// prevent breakage.
-				continue
+		for _, ext := range group {
+			// d.ts files match with .ts extension and with case sensitive sorting the file order for same files with ts tsx and dts extension is
+			// d.ts, .ts, .tsx in that order so we need to handle tsx and dts of same same name case here and in remove files with same extensions
+			// So dont match .d.ts files with .ts extension
+			if file.ExtensionIs(ext) && (ext != tspath.ExtensionTs || !file.ExtensionIs(tspath.ExtensionDts)) {
+				return false
 			}
-			return true
+			if hasFile(siblings.siblingKey(ext)) {
+				if ext == tspath.ExtensionDts && (file.ExtensionIs(tspath.ExtensionJs) || file.ExtensionIs(tspath.ExtensionJsx)) {
+					// LEGACY BEHAVIOR: An off-by-one bug somewhere in the extension priority system for wildcard module loading allowed declaration
+					// files to be loaded alongside their js(x) counterparts. We regard this as generally undesirable, but retain the behavior to
+					// prevent breakage.
+					continue
+				}
+				return true
+			}
 		}
 	}
 	return false
 }
 
 // Removes files included via wildcard expansion with a lower extension priority that have already been included.
-// file is the path to the file.
-func removeWildcardFilesWithLowerPriorityExtension[V any](file tspath.RootedFilePath, wildcardFiles *collections.OrderedMap[tspath.PathKey, V], extensions [][]string, keyMapper func(value tspath.RootedFilePath) tspath.PathKey) {
-	var extensionGroup []string
-	for _, group := range extensions {
-		if file.ExtensionIsOneOf(group) {
-			extensionGroup = append(extensionGroup, group...)
+func removeWildcardFilesWithLowerPriorityExtension[V any](siblings *extensionSiblings, wildcardFiles *collections.OrderedMap[tspath.PathKey, V], extensions [][]string) {
+	file := siblings.file
+	for _, group := range slices.Backward(extensions) {
+		if !file.ExtensionIsOneOf(group) {
+			continue
 		}
-	}
-	if extensionGroup == nil {
-		return
-	}
-	for _, ext := range slices.Backward(extensionGroup) {
-
-		if file.ExtensionIs(ext) {
-			return
+		for _, ext := range slices.Backward(group) {
+			if file.ExtensionIs(ext) {
+				return
+			}
+			wildcardFiles.Delete(siblings.siblingKey(ext))
 		}
-		lowerPriorityPath := keyMapper(file.ChangeExtension(ext))
-		wildcardFiles.Delete(lowerPriorityPath)
 	}
 }
 
@@ -1790,6 +1997,7 @@ func getFileNamesFromConfigSpecs(
 	options *core.CompilerOptions,
 	host vfs.FS,
 	extraExtensions []string,
+	mapperMatcher *contentmapper.FileMatcher,
 ) ([]tspath.RootedFilePath, int) {
 	keyMapper := func(fileName tspath.RootedFilePath) tspath.PathKey {
 		return host.CaseSensitivity().PathKey(fileName.AsPath())
@@ -1817,13 +2025,27 @@ func getFileNamesFromConfigSpecs(
 	// Literal files are always included verbatim. An "include" or "exclude" specification cannot
 	// remove a literal file.
 	for i := range validatedFilesSpec {
+		if mapperMatcher.IsUnclaimed(validatedFileNames[i]) {
+			continue
+		}
 		literalFileMap.Set(keyMapper(validatedFileNames[i]), validatedFileNames[i])
+	}
+
+	hasFile := func(key tspath.PathKey) bool {
+		return literalFileMap.Has(key) || wildcardFileMap.Has(key)
 	}
 
 	var jsonOnlyIncludeMatchers *vfsmatch.SpecMatcher
 	if len(validatedIncludeSpecs) > 0 {
-		files := vfsmatch.ReadDirectory(host, basePath, core.Flatten(supportedExtensionsWithJsonIfResolveJsonModule), validatedExcludeSpecs, validatedIncludeSpecs, vfsmatch.UnlimitedDepth)
+		readDirectory := vfsmatch.ReadDirectory[tspath.PathPattern]
+		if options.SingleThreaded.IsTrue() {
+			readDirectory = vfsmatch.ReadDirectorySingleThreaded[tspath.PathPattern]
+		}
+		files := readDirectory(host, basePath, core.Flatten(supportedExtensionsWithJsonIfResolveJsonModule), validatedExcludeSpecs, validatedIncludeSpecs, vfsmatch.UnlimitedDepth)
 		for _, file := range files {
+			if mapperMatcher.IsUnclaimed(file) {
+				continue
+			}
 			if file.ExtensionIs(tspath.ExtensionJson) {
 				if jsonOnlyIncludeMatchers == nil {
 					includes := core.Filter(validatedIncludeSpecs, func(include tspath.PathPattern) bool {
@@ -1849,18 +2071,16 @@ func getFileNamesFromConfigSpecs(
 			// This handles cases where we may encounter both <file>.ts and
 			// <file>.d.ts (or <file>.js if "allowJs" is enabled) in the same
 			// directory when they are compilation outputs.
-			if hasFileWithHigherPriorityExtension(file, supportedExtensions, func(fileName tspath.RootedFilePath) bool {
-				canonicalFileName := keyMapper(fileName)
-				return literalFileMap.Has(canonicalFileName) || wildcardFileMap.Has(canonicalFileName)
-			}) {
+			key := keyMapper(file)
+			siblings := newExtensionSiblings(file, key, keyMapper)
+			if hasFileWithHigherPriorityExtension(&siblings, supportedExtensions, hasFile) {
 				continue
 			}
 			// We may have included a wildcard path with a lower priority
 			// extension due to the user-defined order of entries in the
 			// "include" array. If there is a lower priority extension in the
 			// same directory, we should remove it.
-			removeWildcardFilesWithLowerPriorityExtension(file, &wildcardFileMap, supportedExtensions, keyMapper)
-			key := keyMapper(file)
+			removeWildcardFilesWithLowerPriorityExtension(&siblings, &wildcardFileMap, supportedExtensions)
 			if !literalFileMap.Has(key) && !wildcardFileMap.Has(key) {
 				wildcardFileMap.Set(key, file)
 			}
@@ -1921,10 +2141,10 @@ func GetParsedCommandLineOfConfigFile(
 	configFileName tspath.RootedFilePath,
 	options *core.CompilerOptions,
 	optionsRaw *collections.OrderedMap[string, any],
-	fs vfs.FS,
+	host ParseConfigHost,
 	extendedConfigCache ExtendedConfigCache,
 ) (*ParsedCommandLine, []*ast.Diagnostic) {
-	return GetParsedCommandLineOfConfigFilePath(configFileName, fs.CaseSensitivity().PathKey(configFileName.AsPath()), options, optionsRaw, fs, extendedConfigCache)
+	return GetParsedCommandLineOfConfigFilePath(configFileName, host.FS().CaseSensitivity().PathKey(configFileName.AsPath()), options, optionsRaw, host, extendedConfigCache)
 }
 
 func GetParsedCommandLineOfConfigFilePath(
@@ -1932,11 +2152,11 @@ func GetParsedCommandLineOfConfigFilePath(
 	path tspath.PathKey,
 	options *core.CompilerOptions,
 	optionsRaw *collections.OrderedMap[string, any],
-	fs vfs.FS,
+	host ParseConfigHost,
 	extendedConfigCache ExtendedConfigCache,
 ) (*ParsedCommandLine, []*ast.Diagnostic) {
 	errors := []*ast.Diagnostic{}
-	configFileText, errors := tryReadFile(configFileName, fs.ReadFile, errors)
+	configFileText, errors := tryReadFile(configFileName, host.FS().ReadFile, errors)
 	if len(errors) > 0 {
 		// these are unrecoverable errors--exit to report them as diagnostics
 		return nil, errors
@@ -1947,7 +2167,7 @@ func GetParsedCommandLineOfConfigFilePath(
 	// tsConfigSourceFile.originalFileName = tsConfigSourceFile.FileName()
 	return ParseJsonSourceFileConfigFileContent(
 		tsConfigSourceFile,
-		fs,
+		host,
 		configFileName.Directory(),
 		options,
 		optionsRaw,

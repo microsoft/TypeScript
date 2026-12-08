@@ -17,6 +17,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/ls/lsconv"
 	"github.com/microsoft/TypeScript/tsc/internal/ls/lsutil"
 	"github.com/microsoft/TypeScript/tsc/internal/lsp/lsproto"
+	"github.com/microsoft/TypeScript/tsc/internal/printer"
 	"github.com/microsoft/TypeScript/tsc/internal/scanner"
 	"github.com/microsoft/TypeScript/tsc/internal/spanmap"
 	"github.com/microsoft/TypeScript/tsc/internal/stringutil"
@@ -24,6 +25,10 @@ import (
 )
 
 var quoteReplacer = strings.NewReplacer("'", `\'`, `\"`, `"`)
+
+// JSON leaves line and paragraph separators raw, but they are invisible in
+// source and terminate string literals before ES2019.
+var lineSeparatorReplacer = strings.NewReplacer("\u2028", `\u2028`, "\u2029", `\u2029`)
 
 func IsInString(sourceFile *ast.SourceFile, position int, previousToken *ast.Node) bool {
 	if previousToken != nil && ast.IsStringTextContainingNode(previousToken) {
@@ -60,11 +65,11 @@ func isModuleSpecifierLike(node *ast.Node) bool {
 }
 
 func getNonModuleSymbolOfMergedModuleSymbol(symbol *ast.Symbol) *ast.Symbol {
-	if len(symbol.Declarations) == 0 || (symbol.Flags&(ast.SymbolFlagsModule|ast.SymbolFlagsTransient)) == 0 {
+	if len(symbol.Declarations()) == 0 || (symbol.Flags()&(ast.SymbolFlagsModule|ast.SymbolFlagsTransient)) == 0 {
 		return nil
 	}
 
-	if decl := core.Find(symbol.Declarations, func(d *ast.Node) bool { return !ast.IsSourceFile(d) && !ast.IsModuleDeclaration(d) }); decl != nil {
+	if decl := core.Find(symbol.Declarations(), func(d *ast.Node) bool { return !ast.IsSourceFile(d) && !ast.IsModuleDeclaration(d) }); decl != nil {
 		return decl.Symbol()
 	}
 	return nil
@@ -311,12 +316,40 @@ func (l *LanguageService) createLspPosition(position int, file *ast.SourceFile) 
 
 func quote(file *ast.SourceFile, preferences lsutil.UserPreferences, text string) string {
 	// Editors can pass in undefined or empty string - we want to infer the preference in those cases.
-	quotePreference := lsutil.GetQuotePreference(file, preferences)
-	quoted, _ := core.StringifyJson(text, "" /*prefix*/, "" /*indent*/)
-	if quotePreference == lsutil.QuotePreferenceSingle {
-		quoted = "'" + quoteReplacer.Replace(stringutil.StripQuotes(quoted)) + "'"
+	return lsutil.QuoteString(text, lsutil.GetQuotePreference(file, preferences).QuoteChar())
+}
+
+// escapeJSONString escapes text for a string literal delimited by quoteChar
+// using only escapes that both JSON and JavaScript accept, for JSON files
+// such as tsconfig.json.
+func escapeJSONString(text string, quoteChar printer.QuoteChar) string {
+	escaped := mapLoneSurrogates(text, func(s string) string {
+		quoted, _ := core.StringifyJson(s, "" /*prefix*/, "" /*indent*/)
+		return lineSeparatorReplacer.Replace(stringutil.StripQuotes(quoted))
+	})
+	if quoteChar == printer.QuoteCharSingleQuote {
+		escaped = quoteReplacer.Replace(escaped)
 	}
-	return quoted
+	return escaped
+}
+
+// mapLoneSurrogates applies f to the text between the lone surrogates in s and
+// writes each lone surrogate as a \uXXXX escape, as JSON.stringify does, since
+// neither JSON nor LSP can carry one as raw text.
+func mapLoneSurrogates(s string, f func(string) string) string {
+	var b strings.Builder
+	start := 0
+	for i := 0; i < len(s); {
+		ch, size := stringutil.DecodeJSStringRune(s[i:])
+		if stringutil.IsSurrogate(ch) {
+			b.WriteString(f(s[start:i]))
+			fmt.Fprintf(&b, `\u%04x`, ch)
+			start = i + size
+		}
+		i += size
+	}
+	b.WriteString(f(s[start:]))
+	return b.String()
 }
 
 var typeKeywords *collections.Set[ast.Kind] = collections.NewSetFromItems(
@@ -386,10 +419,10 @@ func isRightSideOfPropertyAccess(node *ast.Node) bool {
 }
 
 func isStaticSymbol(symbol *ast.Symbol) bool {
-	if symbol.ValueDeclaration == nil {
+	if symbol.ValueDeclaration() == nil {
 		return false
 	}
-	modifierFlags := symbol.ValueDeclaration.ModifierFlags()
+	modifierFlags := symbol.ValueDeclaration().ModifierFlags()
 	return modifierFlags&ast.ModifierFlagsStatic != 0
 }
 
@@ -704,7 +737,7 @@ func getAdjustedLocationForDeclaration(node *ast.Node, forRename bool, sourceFil
 	case ast.KindClassDeclaration, ast.KindFunctionDeclaration:
 		// for class and function declarations, use the `default` modifier
 		// when the declaration is unnamed.
-		return core.Find(node.ModifierNodes(), func(*ast.Node) bool { return node.Kind == ast.KindDefaultKeyword })
+		return core.Find(node.ModifierNodes(), func(modifier *ast.Node) bool { return modifier.Kind == ast.KindDefaultKeyword })
 	case ast.KindClassExpression:
 		// for class expressions, use the `class` keyword when the class is unnamed
 		return astnav.FindChildOfKind(node, ast.KindClassKeyword, sourceFile)
@@ -884,7 +917,7 @@ func getIntersectingMeaningFromDeclarations(node *ast.Node, symbol *ast.Symbol, 
 	}
 
 	meaning := getMeaningFromLocation(node)
-	declarations := symbol.Declarations
+	declarations := symbol.Declarations()
 	if len(declarations) == 0 {
 		return meaning
 	}
@@ -943,11 +976,11 @@ func getParentSymbolsOfPropertyAccess(location *ast.Node, symbol *ast.Symbol, ch
 	var possibleSymbols []*checker.Type
 	if lhsType.Flags()&checker.TypeFlagsUnionOrIntersection != 0 {
 		possibleSymbols = lhsType.Types()
-	} else if lhsType.Symbol() != symbol.Parent {
+	} else if lhsType.Symbol() != symbol.Parent() {
 		possibleSymbols = []*checker.Type{lhsType}
 	}
 	return core.MapNonNil(possibleSymbols, func(t *checker.Type) *ast.Symbol {
-		if t.Symbol() != nil && t.Symbol().Flags&(ast.SymbolFlagsClass|ast.SymbolFlagsInterface) != 0 {
+		if t.Symbol() != nil && t.Symbol().Flags()&(ast.SymbolFlagsClass|ast.SymbolFlagsInterface) != 0 {
 			return t.Symbol()
 		}
 		return nil
@@ -968,10 +1001,10 @@ func getPropertySymbolsFromBaseTypes(symbol *ast.Symbol, propertyName string, ch
 		//      interface C extends C {
 		//          /*findRef*/propName: string;
 		//      }
-		if symbol.Flags&(ast.SymbolFlagsClass|ast.SymbolFlagsInterface) == 0 || !seen.AddIfAbsent(symbol) {
+		if symbol.Flags()&(ast.SymbolFlagsClass|ast.SymbolFlagsInterface) == 0 || !seen.AddIfAbsent(symbol) {
 			return nil
 		}
-		for _, declaration := range symbol.Declarations {
+		for _, declaration := range symbol.Declarations() {
 			for _, typeReference := range getAllSuperTypeNodes(declaration) {
 				if propertyType := checker.GetTypeAtLocation(typeReference); propertyType != nil && propertyType.Symbol() != nil {
 					// Visit the typeReference as well to see if it directly or indirectly uses that property
@@ -1070,7 +1103,7 @@ func (c *caseClauseTrackerState) hasValue(value trackerHasValue) bool {
 	}
 }
 
-func newCaseClauseTracker(typeChecker *checker.Checker, clauses []*ast.CaseOrDefaultClauseNode) caseClauseTracker {
+func newCaseClauseTracker(typeChecker *checker.Checker, clauses []*ast.CaseOrDefaultClause) caseClauseTracker {
 	c := &caseClauseTrackerState{
 		existingStrings: collections.Set[string]{},
 		existingNumbers: collections.Set[jsnum.Number]{},
@@ -1090,8 +1123,8 @@ func newCaseClauseTracker(typeChecker *checker.Checker, clauses []*ast.CaseOrDef
 				}
 			} else {
 				symbol := typeChecker.GetSymbolAtLocation(clause.Expression())
-				if symbol != nil && symbol.ValueDeclaration != nil && ast.IsEnumMember(symbol.ValueDeclaration) {
-					enumValue := typeChecker.GetConstantValue(symbol.ValueDeclaration)
+				if symbol != nil && symbol.ValueDeclaration() != nil && ast.IsEnumMember(symbol.ValueDeclaration()) {
+					enumValue := typeChecker.GetConstantValue(symbol.ValueDeclaration())
 					if enumValue != nil {
 						c.addValue(enumValue)
 					}
@@ -1161,12 +1194,13 @@ func findPrecedingMatchingToken(token *ast.Node, matchingTokenKind ast.Kind, sou
 	matchingTokenText := scanner.TokenToString(matchingTokenKind)
 	// Text-scan based fast path - can be bamboozled by comments and other trivia, but often provides
 	// a good, fast approximation without too much extra work in the cases where it fails.
-	bestGuessIndex := strings.LastIndex(sourceFile.Text(), matchingTokenText)
+	precedingText := sourceFile.Text()[:token.Pos()]
+	bestGuessIndex := strings.LastIndex(precedingText, matchingTokenText)
 	if bestGuessIndex == -1 {
 		return nil // if the token text doesn't appear in the file, there can't be a match - super fast bail
 	}
 	// we can only use the textual result directly if we didn't have to count any close tokens within the range
-	if strings.LastIndex(sourceFile.Text(), closeTokenText) < bestGuessIndex {
+	if strings.LastIndex(precedingText, closeTokenText) < bestGuessIndex {
 		nodeAtGuess := astnav.FindPrecedingToken(sourceFile, bestGuessIndex+1)
 		if nodeAtGuess != nil && nodeAtGuess.Kind == matchingTokenKind {
 			return nodeAtGuess
@@ -1397,11 +1431,14 @@ func getContextualTypeFromParentOrAncestorTypeNode(node *ast.Expression, typeChe
 
 func getAncestorTypeNode(node *ast.Node) *ast.Node {
 	var lastTypeNode *ast.TypeNode
+	// A heritage clause element such as Base<T> is an ExpressionWithTypeArguments,
+	// and its type arguments are written in a type position.
+	isTypeNode := func(n *ast.Node) bool { return ast.IsTypeNode(n) || ast.IsExpressionWithTypeArguments(n) }
 	ast.FindAncestor(node, func(n *ast.Node) bool {
-		if ast.IsTypeNode(n) {
+		if isTypeNode(n) {
 			lastTypeNode = n
 		}
-		return !ast.IsQualifiedName(n.Parent) && !ast.IsTypeNode(n.Parent) && !ast.IsTypeElement(n.Parent)
+		return !ast.IsQualifiedName(n.Parent) && !isTypeNode(n.Parent) && !ast.IsTypeElement(n.Parent)
 	})
 	return lastTypeNode
 }

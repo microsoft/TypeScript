@@ -1,4 +1,4 @@
-import { createTypeScriptModuleLoader } from "@typescript/typescript/unstable/vscode";
+import { createTypeScriptModuleLoader } from "@typescript/typescript/vscode";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -7,16 +7,46 @@ import test, { describe } from "node:test";
 import {
     acquireTypeScriptSDK,
     createTypeScriptSDK,
+    findWorkspaceTypeScriptVersions,
     hasModifiedAcquiredTypeScriptInstallation,
     isSameTypeScriptInstallation,
     resolvePackageExecutable,
     TypeScriptPackageChangedError,
 } from "../src/tsdkPackage";
 
-const platformPackage = `typescript-${process.platform}-${process.arch}`;
+const platformPackageBaseName = `typescript-${process.platform}-${process.arch}`;
+const platformPackage = `@typescript/${platformPackageBaseName}`;
 const exeSuffix = process.platform === "win32" ? ".exe" : "";
 const exeName = `tsc${exeSuffix}`;
 const nativeExeName = `tsgo${exeSuffix}`;
+
+describe("workspace TypeScript versions", () => {
+    test("includes configured SDKs outside the conventional package locations", async () => {
+        const tsdkPath = path.join("sdk", "custom-typescript");
+        const exe = { path: path.join(tsdkPath, exeName), version: "7.1.0" };
+        assert.deepEqual(
+            await findWorkspaceTypeScriptVersions([tsdkPath], ["/workspace"], async candidate => candidate === tsdkPath ? exe : undefined),
+            [{ tsdkPath, exePath: exe.path, version: exe.version }],
+        );
+    });
+
+    test("detects current packages and legacy native-preview packages across workspace folders", async () => {
+        const tsdkPaths = [
+            path.join("/first", "node_modules", "typescript"),
+            path.join("/second", "node_modules", "@typescript", "native"),
+            path.join("/third", "node_modules", "@typescript", "native-preview"),
+        ];
+        const versions = await findWorkspaceTypeScriptVersions([], ["/first", "/second", "/third"], async candidate => tsdkPaths.includes(candidate) ? { path: path.join(candidate, exeName), version: "7.1.0" } : undefined);
+        assert.deepEqual(versions.map(version => version.tsdkPath), tsdkPaths);
+    });
+
+    test("keeps the configured path when aliases resolve to the same executable", async () => {
+        const configuredPath = "./node_modules/@typescript/native";
+        const exe = { path: "/workspace/node_modules/@typescript/typescript-linux-x64/lib/tsc", version: "7.1.0" };
+        const versions = await findWorkspaceTypeScriptVersions([configuredPath], ["/workspace"], async () => exe);
+        assert.deepEqual(versions, [{ tsdkPath: configuredPath, exePath: exe.path, version: exe.version }]);
+    });
+});
 
 describe("same-client restart eligibility", () => {
     const installation = { path: "/typescript/lib/tsc", version: "7.0.2", apiPackageJsonPath: "/typescript/package.json" };
@@ -104,50 +134,51 @@ function testResolution(name: string, resolutionCase: ResolutionCase): void {
 describe("tsdk package resolution", { concurrency: true }, () => {
     testResolution("resolves the TypeScript 7 package", {
         packagePath: "node_modules/typescript",
-        platformPath: `node_modules/@typescript/${platformPackage}`,
+        platformPath: `node_modules/${platformPackage}`,
     });
 
     testResolution("resolves the TypeScript 7 scoped alias recommended in the 7.0 release post", {
         packagePath: "node_modules/@typescript/native",
-        platformPath: `node_modules/@typescript/${platformPackage}`,
+        platformPath: `node_modules/${platformPackage}`,
     });
 
     testResolution("resolves an unscoped TypeScript 7 alias", {
         packagePath: "node_modules/typescript-next",
-        platformPath: `node_modules/@typescript/${platformPackage}`,
+        platformPath: `node_modules/${platformPackage}`,
     });
 
-    const nativePlatformPackage = `native-preview-${process.platform}-${process.arch}`;
+    const nativePlatformPackageBaseName = `native-preview-${process.platform}-${process.arch}`;
+    const nativePlatformPackage = `@typescript/${nativePlatformPackageBaseName}`;
     testResolution("resolves the native-preview package", {
         packagePath: "node_modules/@typescript/typescript",
-        platformPath: `node_modules/@typescript/${nativePlatformPackage}`,
+        platformPath: `node_modules/${nativePlatformPackage}`,
         platformPackage: nativePlatformPackage,
         exeName: nativeExeName,
     });
 
     testResolution("resolves a non-hoisted platform package", {
         packagePath: "node_modules/@typescript/native",
-        platformPath: `node_modules/@typescript/native/node_modules/@typescript/${platformPackage}`,
+        platformPath: `node_modules/@typescript/native/node_modules/${platformPackage}`,
     });
 
     testResolution("resolves a platform package hoisted above a workspace", {
         packagePath: "packages/app/node_modules/@typescript/native",
-        platformPath: `node_modules/@typescript/${platformPackage}`,
+        platformPath: `node_modules/${platformPackage}`,
     });
 
     const pnpmStore = "node_modules/.pnpm/typescript@7.0.2/node_modules";
     testResolution("resolves a pnpm virtual-store package", {
         packagePath: `${pnpmStore}/typescript`,
-        platformPath: `node_modules/.pnpm/@typescript+${platformPackage}@7.0.2/node_modules/@typescript/${platformPackage}`,
-        dependencyLink: `${pnpmStore}/@typescript/${platformPackage}`,
+        platformPath: `node_modules/.pnpm/@typescript+${platformPackageBaseName}@7.0.2/node_modules/${platformPackage}`,
+        dependencyLink: `${pnpmStore}/${platformPackage}`,
     });
 
     const nativePreviewVersion = "7.0.0-dev.20260707.2";
     const pnpmNativePreviewStore = `node_modules/.pnpm/@typescript+native-preview@${nativePreviewVersion}/node_modules`;
     testResolution("resolves a pnpm native-preview virtual-store package", {
         packagePath: `${pnpmNativePreviewStore}/@typescript/typescript`,
-        platformPath: `node_modules/.pnpm/@typescript+${nativePlatformPackage}@${nativePreviewVersion}/node_modules/@typescript/${nativePlatformPackage}`,
-        dependencyLink: `${pnpmNativePreviewStore}/@typescript/${nativePlatformPackage}`,
+        platformPath: `node_modules/.pnpm/@typescript+${nativePlatformPackageBaseName}@${nativePreviewVersion}/node_modules/${nativePlatformPackage}`,
+        dependencyLink: `${pnpmNativePreviewStore}/${nativePlatformPackage}`,
         platformPackage: nativePlatformPackage,
         exeName: nativeExeName,
     });
@@ -155,8 +186,8 @@ describe("tsdk package resolution", { concurrency: true }, () => {
     const npmStore = "node_modules/.store/typescript@7.0.2-hash/node_modules";
     testResolution("resolves an npm linked-store package", {
         packagePath: `${npmStore}/typescript`,
-        platformPath: `node_modules/.store/@typescript+${platformPackage}@7.0.2-hash/node_modules/@typescript/${platformPackage}`,
-        dependencyLink: `${npmStore}/@typescript/${platformPackage}`,
+        platformPath: `node_modules/.store/@typescript+${platformPackageBaseName}@7.0.2-hash/node_modules/${platformPackage}`,
+        dependencyLink: `${npmStore}/${platformPackage}`,
     });
 
     test("throws when the platform package is missing", t => {
@@ -213,7 +244,7 @@ describe("TypeScript API module loading", { concurrency: true }, () => {
                     name: "typescript-selected",
                     version,
                     type: "module",
-                    exports: { "./unstable/test": "./api.js", "./unstable/other": "./other.js" },
+                    exports: { "./test": "./api.js", "./other": "./other.js" },
                 }),
             );
         writeManifest("1");
@@ -221,12 +252,12 @@ describe("TypeScript API module loading", { concurrency: true }, () => {
         fs.writeFileSync(path.join(root, "api.js"), 'export { version } from "./dependency.js";');
         fs.writeFileSync(path.join(root, "other.js"), 'export { version } from "./dependency.js";');
         const originalSDK = packageSDK(packageJsonPath, "1");
-        assert.equal((await originalSDK.importModule("typescript/unstable/test") as { version: number; }).version, 1);
+        assert.equal((await originalSDK.importModule("typescript/test") as { version: number; }).version, 1);
 
         writeManifest("2");
         fs.writeFileSync(path.join(root, "dependency.js"), "export const version = 2;");
-        await assert.rejects(originalSDK.importModule("typescript/unstable/test"), TypeScriptPackageChangedError);
-        await assert.rejects(originalSDK.importModule("typescript/unstable/other"), TypeScriptPackageChangedError);
+        await assert.rejects(originalSDK.importModule("typescript/test"), TypeScriptPackageChangedError);
+        await assert.rejects(originalSDK.importModule("typescript/other"), TypeScriptPackageChangedError);
 
         let pipes = 0;
         const sdk = createTypeScriptSDK(
@@ -238,7 +269,7 @@ describe("TypeScript API module loading", { concurrency: true }, () => {
             },
             () => true,
         );
-        await assert.rejects(sdk.importModule("typescript/unstable/test"), TypeScriptPackageChangedError);
+        await assert.rejects(sdk.importModule("typescript/test"), TypeScriptPackageChangedError);
         await assert.rejects(sdk.initializeAPIConnection(), TypeScriptPackageChangedError);
         assert.equal(pipes, 0);
         const replacement = path.join(root, "replacement");
@@ -247,7 +278,7 @@ describe("TypeScript API module loading", { concurrency: true }, () => {
         for (const file of ["api.js", "other.js", "dependency.js"]) {
             fs.copyFileSync(path.join(root, file), path.join(replacement, file));
         }
-        assert.equal((await packageSDK(path.join(replacement, "package.json"), "2").importModule("typescript/unstable/test") as { version: number; }).version, 2);
+        assert.equal((await packageSDK(path.join(replacement, "package.json"), "2").importModule("typescript/test") as { version: number; }).version, 2);
     });
 
     test("imports an exported module relative to the selected package", async t => {
@@ -261,7 +292,7 @@ describe("TypeScript API module loading", { concurrency: true }, () => {
                 name: "typescript-selected",
                 type: "module",
                 exports: {
-                    "./unstable/test": "./dist/async.js",
+                    "./test": "./dist/async.js",
                 },
             }),
         );
@@ -271,46 +302,46 @@ describe("TypeScript API module loading", { concurrency: true }, () => {
             assert.fail("Loading an API module must not open a pipe.");
         }, () => true);
         assert.equal(sdk.packageJsonPath, packageJsonPath);
-        const loaded = await sdk.importModule("typescript/unstable/test");
+        const loaded = await sdk.importModule("typescript/test");
         assert.equal((loaded as { selected: boolean; }).selected, true);
-        assert.equal(await sdk.importModule("typescript/unstable/test"), loaded);
+        assert.equal(await sdk.importModule("typescript/test"), loaded);
         const loader = createTypeScriptModuleLoader(packageJsonPath);
-        assert.equal(await loader.importModule("typescript/unstable/test"), loaded);
-        await assert.rejects(loader.importModule("unstable/test"), /Invalid TypeScript API module export path/);
+        assert.equal(await loader.importModule("typescript/test"), loaded);
+        await assert.rejects(loader.importModule("test"), /Invalid TypeScript API module export path/);
     });
 
     type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
 
     function checkType<T extends true>(_equal: T): void {}
 
-    async function checkPublicTypes(connection: TypeScriptSDK, exportPath: string, knownExportPath: "typescript/unstable/async" | "typescript/unstable/ast"): Promise<void> {
-        const asyncModule = connection.importModule("typescript/unstable/async");
-        checkType<Equal<typeof asyncModule, Promise<typeof import("@typescript/typescript/unstable/async")>>>(true);
-        const syncModule = connection.importModule("typescript/unstable/sync");
-        checkType<Equal<typeof syncModule, Promise<typeof import("@typescript/typescript/unstable/sync")>>>(true);
-        const fsModule = connection.importModule("typescript/unstable/fs");
-        checkType<Equal<typeof fsModule, Promise<typeof import("@typescript/typescript/unstable/fs")>>>(true);
-        const pathModule = connection.importModule("typescript/unstable/path");
-        checkType<Equal<typeof pathModule, Promise<typeof import("@typescript/typescript/unstable/path")>>>(true);
-        const protoModule = connection.importModule("typescript/unstable/proto");
-        checkType<Equal<typeof protoModule, Promise<typeof import("@typescript/typescript/unstable/proto")>>>(true);
-        const astModule = connection.importModule("typescript/unstable/ast");
-        checkType<Equal<typeof astModule, Promise<typeof import("@typescript/typescript/unstable/ast")>>>(true);
-        const isModule = connection.importModule("typescript/unstable/ast/is");
-        checkType<Equal<typeof isModule, Promise<typeof import("@typescript/typescript/unstable/ast/is")>>>(true);
-        const factoryModule = connection.importModule("typescript/unstable/ast/factory");
-        checkType<Equal<typeof factoryModule, Promise<typeof import("@typescript/typescript/unstable/ast/factory")>>>(true);
-        const utilsModule = connection.importModule("typescript/unstable/ast/utils");
-        checkType<Equal<typeof utilsModule, Promise<typeof import("@typescript/typescript/unstable/ast/utils")>>>(true);
-        const scannerModule = connection.importModule("typescript/unstable/ast/scanner");
-        checkType<Equal<typeof scannerModule, Promise<typeof import("@typescript/typescript/unstable/ast/scanner")>>>(true);
-        const visitorModule = connection.importModule("typescript/unstable/ast/visitor");
-        checkType<Equal<typeof visitorModule, Promise<typeof import("@typescript/typescript/unstable/ast/visitor")>>>(true);
-        const cloneModule = connection.importModule("typescript/unstable/ast/clone");
-        checkType<Equal<typeof cloneModule, Promise<typeof import("@typescript/typescript/unstable/ast/clone")>>>(true);
+    async function checkPublicTypes(connection: TypeScriptSDK, exportPath: string, knownExportPath: "typescript/async" | "typescript/ast"): Promise<void> {
+        const asyncModule = connection.importModule("typescript/async");
+        checkType<Equal<typeof asyncModule, Promise<typeof import("@typescript/typescript/async")>>>(true);
+        const syncModule = connection.importModule("typescript/sync");
+        checkType<Equal<typeof syncModule, Promise<typeof import("@typescript/typescript/sync")>>>(true);
+        const fsModule = connection.importModule("typescript/fs");
+        checkType<Equal<typeof fsModule, Promise<typeof import("@typescript/typescript/fs")>>>(true);
+        const pathModule = connection.importModule("typescript/path");
+        checkType<Equal<typeof pathModule, Promise<typeof import("@typescript/typescript/path")>>>(true);
+        const protoModule = connection.importModule("typescript/proto");
+        checkType<Equal<typeof protoModule, Promise<typeof import("@typescript/typescript/proto")>>>(true);
+        const astModule = connection.importModule("typescript/ast");
+        checkType<Equal<typeof astModule, Promise<typeof import("@typescript/typescript/ast")>>>(true);
+        const isModule = connection.importModule("typescript/ast/is");
+        checkType<Equal<typeof isModule, Promise<typeof import("@typescript/typescript/ast/is")>>>(true);
+        const factoryModule = connection.importModule("typescript/ast/factory");
+        checkType<Equal<typeof factoryModule, Promise<typeof import("@typescript/typescript/ast/factory")>>>(true);
+        const utilsModule = connection.importModule("typescript/ast/utils");
+        checkType<Equal<typeof utilsModule, Promise<typeof import("@typescript/typescript/ast/utils")>>>(true);
+        const scannerModule = connection.importModule("typescript/ast/scanner");
+        checkType<Equal<typeof scannerModule, Promise<typeof import("@typescript/typescript/ast/scanner")>>>(true);
+        const visitorModule = connection.importModule("typescript/ast/visitor");
+        checkType<Equal<typeof visitorModule, Promise<typeof import("@typescript/typescript/ast/visitor")>>>(true);
+        const cloneModule = connection.importModule("typescript/ast/clone");
+        checkType<Equal<typeof cloneModule, Promise<typeof import("@typescript/typescript/ast/clone")>>>(true);
         const knownModule = connection.importModule(knownExportPath);
-        checkType<Equal<typeof knownModule, Promise<typeof import("@typescript/typescript/unstable/async") | typeof import("@typescript/typescript/unstable/ast")>>>(true);
-        const unknownModule = connection.importModule("typescript/unstable/future");
+        checkType<Equal<typeof knownModule, Promise<typeof import("@typescript/typescript/async") | typeof import("@typescript/typescript/ast")>>>(true);
+        const unknownModule = connection.importModule("typescript/future");
         checkType<Equal<typeof unknownModule, Promise<unknown>>>(true);
         const dynamicModule = connection.importModule(exportPath);
         checkType<Equal<typeof dynamicModule, Promise<unknown>>>(true);
@@ -344,7 +375,7 @@ describe("TypeScript API module loading", { concurrency: true }, () => {
         assert.equal(sdk.packageJsonPath, undefined);
         assert.equal(await sdk.initializeAPIConnection("custom-pipe"), "custom-pipe");
         assert.equal(calls, 1);
-        await assert.rejects(sdk.importModule("typescript/unstable/async"), /does not provide a matching JavaScript API package/);
+        await assert.rejects(sdk.importModule("typescript/async"), /does not provide a matching JavaScript API package/);
     });
 
     test("SDK connection creation awaits the lifecycle scheduler's result", async () => {
@@ -373,7 +404,7 @@ describe("TypeScript API module loading", { concurrency: true }, () => {
         const packageJsonPath = path.join(root, "package.json");
         fs.writeFileSync(packageJsonPath, JSON.stringify({ name: "typescript-selected" }));
 
-        for (const exportPath of ["", "unstable/async", "typescript/", "@typescript/typescript/unstable/async", "./unstable/async", "../async", "/unstable/async", "typescript/unstable\\async", "typescript/../async"]) {
+        for (const exportPath of ["", "async", "typescript/", "@typescript/typescript/async", "./async", "../async", "/async", "typescript/unstable\\async", "typescript/../async"]) {
             await assert.rejects(
                 packageSDK(packageJsonPath).importModule(exportPath),
                 new Error(`Invalid TypeScript API module export path '${exportPath}'.`),
@@ -387,7 +418,7 @@ describe("TypeScript API module loading", { concurrency: true }, () => {
         fs.writeFileSync(packageJsonPath, "{}");
 
         await assert.rejects(
-            packageSDK(packageJsonPath).importModule("typescript/unstable/async"),
+            packageSDK(packageJsonPath).importModule("typescript/async"),
             new Error(`TypeScript API package manifest at '${packageJsonPath}' does not contain a package name.`),
         );
     });
@@ -395,4 +426,4 @@ describe("TypeScript API module loading", { concurrency: true }, () => {
 import type {
     ExtensionAPI,
     TypeScriptSDK,
-} from "@typescript/typescript/unstable/vscode";
+} from "@typescript/typescript/vscode";

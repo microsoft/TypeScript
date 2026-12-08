@@ -8,6 +8,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/astnav"
@@ -20,7 +21,6 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/module"
 	"github.com/microsoft/TypeScript/tsc/internal/modulespecifiers"
 	"github.com/microsoft/TypeScript/tsc/internal/packagejson"
-	"github.com/microsoft/TypeScript/tsc/internal/printer"
 	"github.com/microsoft/TypeScript/tsc/internal/scanner"
 	"github.com/microsoft/TypeScript/tsc/internal/stringutil"
 	"github.com/microsoft/TypeScript/tsc/internal/tsoptions"
@@ -65,7 +65,7 @@ func (l *LanguageService) getStringLiteralCompletions(
 ) *CompletionList {
 	if isInReferenceComment(file, position) {
 		completion := l.getTripleSlashReferenceCompletions(file, position, l.GetProgram(), checker)
-		return l.convertPathCompletions(ctx, completion, file, position)
+		return l.convertPathCompletions(ctx, completion, nil, file, position)
 	}
 	if IsInString(file, position, contextToken) {
 		if contextToken == nil || !ast.IsStringLiteralLike(contextToken) {
@@ -109,7 +109,7 @@ func (l *LanguageService) convertStringLiteralCompletions(
 	optionalReplacementRange := l.createRangeFromStringLiteralLikeContent(file, contextToken, position)
 	switch {
 	case completion.fromPaths != nil:
-		return l.convertPathCompletions(ctx, completion.fromPaths, file, position)
+		return l.convertPathCompletions(ctx, completion.fromPaths, contextToken, file, position)
 	case completion.fromProperties != nil:
 		completion := completion.fromProperties
 		data := &completionDataData{
@@ -148,25 +148,39 @@ func (l *LanguageService) convertStringLiteralCompletions(
 		}
 	case completion.fromTypes != nil:
 		completion := completion.fromTypes
-		var quoteChar printer.QuoteChar
-		if contextToken.Kind == ast.KindNoSubstitutionTemplateLiteral {
-			quoteChar = printer.QuoteCharBacktick
-		} else if strings.HasPrefix(contextToken.Text(), "'") {
-			quoteChar = printer.QuoteCharSingleQuote
-		} else {
-			quoteChar = printer.QuoteCharDoubleQuote
-		}
-		items := core.Map(completion.types, func(t *checker.StringLiteralType) *CompletionItem {
-			name := printer.EscapeString(t.AsLiteralType().Value().(string), quoteChar)
+		quoteChar := lsutil.QuoteCharOfLiteral(contextToken)
+		isJsxAttribute := ast.IsJsxAttribute(contextToken.Parent)
+		items := core.MapNonNil(completion.types, func(t *checker.StringLiteralType) *CompletionItem {
+			value := t.AsLiteralType().Value().(string)
+			name := mapLoneSurrogates(value, func(s string) string { return s })
+			insertText := ""
+			filterText := ""
+			replacementSpan := l.getReplacementRangeForContextToken(file, contextToken, position)
+			if !isJsxAttribute {
+				name = lsutil.EscapeString(value, quoteChar)
+			} else if !jsxAttributeStringCanContain(value, byte(quoteChar)) {
+				// JSX attribute strings have no escape sequences, so replace the
+				// string with an expression container holding the value.
+				if ast.IsUnterminatedLiteral(contextToken) {
+					return nil
+				}
+				lspRange, fidelity := l.createLspRangeFromNode(contextToken, file)
+				if !fidelity.IsExact() {
+					return nil
+				}
+				replacementSpan = &lspRange
+				insertText = jsxExpressionContainerText(file, l.UserPreferences(), value)
+				filterText = string(quoteChar) + name
+			}
 			lspItem := l.createLSPCompletionItem(
 				ctx,
 				name,
-				"", /*insertText*/
-				"", /*filterText*/
+				insertText,
+				filterText,
 				SortTextLocationPriority,
 				lsutil.ScriptElementKindString,
 				lsutil.ScriptElementKindModifierNone,
-				l.getReplacementRangeForContextToken(file, contextToken, position),
+				replacementSpan,
 				nil, /*commitCharacters*/
 				nil, /*labelDetails*/
 				file,
@@ -203,9 +217,48 @@ func (l *LanguageService) convertStringLiteralCompletions(
 	}
 }
 
+// JSX attribute strings have no escape sequences and their character references
+// are decoded only during emit, so values containing the quote character, a
+// possible character reference, or a lone surrogate must be written as an
+// expression instead.
+func jsxAttributeStringCanContain(value string, quoteChar byte) bool {
+	if strings.IndexByte(value, quoteChar) >= 0 {
+		return false
+	}
+	if amp := strings.IndexByte(value, '&'); amp >= 0 && strings.IndexByte(value[amp:], ';') >= 0 {
+		return false
+	}
+	for i := 0; i < len(value); {
+		ch, size := stringutil.DecodeJSStringRune(value[i:])
+		if stringutil.IsSurrogate(ch) || ch == utf8.RuneError && size == 1 {
+			return false
+		}
+		i += size
+	}
+	return true
+}
+
+func jsxExpressionContainerText(file *ast.SourceFile, preferences lsutil.UserPreferences, value string) string {
+	return "{" + lsutil.QuoteString(value, lsutil.GetQuotePreference(file, preferences).QuoteChar()) + "}"
+}
+
+func jsxAttributeInitializerText(file *ast.SourceFile, preferences lsutil.UserPreferences, value string) string {
+	quoteChar, otherQuoteChar := byte('"'), byte('\'')
+	if lsutil.GetQuotePreference(file, preferences) == lsutil.QuotePreferenceSingle {
+		quoteChar, otherQuoteChar = otherQuoteChar, quoteChar
+	}
+	for _, q := range []byte{quoteChar, otherQuoteChar} {
+		if jsxAttributeStringCanContain(value, q) {
+			return string(q) + value + string(q)
+		}
+	}
+	return jsxExpressionContainerText(file, preferences, value)
+}
+
 func (l *LanguageService) convertPathCompletions(
 	ctx context.Context,
 	completion *pathCompletions,
+	contextToken *ast.StringLiteralLike,
 	file *ast.SourceFile,
 	position int,
 ) *CompletionList {
@@ -219,10 +272,17 @@ func (l *LanguageService) convertPathCompletions(
 		if !strings.HasSuffix(pathCompletion.name, pathCompletion.extension) {
 			detail += pathCompletion.extension
 		}
+		insertText := ""
+		if contextToken != nil {
+			escaped := lsutil.EscapeString(pathCompletion.name, lsutil.QuoteCharOfLiteral(contextToken))
+			if escaped != pathCompletion.name {
+				insertText = escaped
+			}
+		}
 		lspItem := l.createLSPCompletionItem(
 			ctx,
 			pathCompletion.name,
-			"", /*insertText*/
+			insertText,
 			"", /*filterText*/
 			SortTextLocationPriority,
 			pathCompletion.kind,
@@ -384,9 +444,9 @@ func (l *LanguageService) getStringLiteralCompletionEntries(
 		namedImportsOrExports := specifier.Parent
 		var moduleSpecifier *ast.Node
 		if namedImportsOrExports.Kind == ast.KindNamedImports {
-			moduleSpecifier = namedImportsOrExports.Parent.Parent
+			moduleSpecifier = namedImportsOrExports.Parent.Parent.ModuleSpecifier()
 		} else {
-			moduleSpecifier = namedImportsOrExports.Parent
+			moduleSpecifier = namedImportsOrExports.Parent.ModuleSpecifier()
 		}
 		if moduleSpecifier == nil {
 			return nil
@@ -400,7 +460,7 @@ func (l *LanguageService) getStringLiteralCompletionEntries(
 			return n.PropertyNameOrName().Text()
 		})...)
 		uniques := core.Filter(exports, func(e *ast.Symbol) bool {
-			return e.Name != ast.InternalSymbolNameDefault && !existing.Has(e.Name)
+			return e.Name() != ast.InternalSymbolNameDefault && !existing.Has(e.Name())
 		})
 		return &stringLiteralCompletions{
 			fromProperties: &completionsFromProperties{
@@ -415,7 +475,7 @@ func (l *LanguageService) getStringLiteralCompletionEntries(
 			return &stringLiteralCompletions{
 				fromProperties: &completionsFromProperties{
 					symbols: core.Filter(properties, func(s *ast.Symbol) bool {
-						return s.ValueDeclaration == nil || !ast.IsPrivateIdentifierClassElementDeclaration(s.ValueDeclaration)
+						return s.ValueDeclaration() == nil || !ast.IsPrivateIdentifierClassElementDeclaration(s.ValueDeclaration())
 					}),
 					hasIndexSignature: false,
 				},
@@ -522,7 +582,7 @@ func fromUnionableLiteralType(
 				fromProperties: &completionsFromProperties{
 					symbols: core.Filter(
 						result.symbols,
-						func(s *ast.Symbol) bool { return !slices.Contains(alreadyUsedTypes, s.Name) },
+						func(s *ast.Symbol) bool { return !slices.Contains(alreadyUsedTypes, s.Name()) },
 					),
 					hasIndexSignature: result.hasIndexSignature,
 				},
@@ -578,7 +638,7 @@ func stringLiteralCompletionsForObjectLiteral(
 func stringLiteralCompletionsFromProperties(t *checker.Type, typeChecker *checker.Checker) *completionsFromProperties {
 	return &completionsFromProperties{
 		symbols: core.Filter(typeChecker.GetApparentProperties(t), func(s *ast.Symbol) bool {
-			return !(s.ValueDeclaration != nil && ast.IsPrivateIdentifierClassElementDeclaration(s.ValueDeclaration))
+			return !(s.ValueDeclaration() != nil && ast.IsPrivateIdentifierClassElementDeclaration(s.ValueDeclaration()))
 		}),
 		hasIndexSignature: hasIndexSignature(t, typeChecker),
 	}
@@ -590,8 +650,7 @@ func (l *LanguageService) getStringLiteralCompletionsFromModuleNames(
 	program *compiler.Program,
 	checker *checker.Checker,
 ) *stringLiteralCompletions {
-	textStart := astnav.GetStartOfNode(node, file, false /*includeJSDoc*/) + 1
-	replacementSpan, ok := l.pathCompletionReplacementSpan(file, getDirectoryFragmentRange(node.Text(), textStart))
+	replacementSpan, ok := l.pathCompletionReplacementSpan(file, getDirectoryFragmentRangeOfLiteral(file, node))
 	if !ok {
 		return nil
 	}
@@ -658,6 +717,33 @@ func getDirectoryFragmentRange(text string, textStart int) *core.TextRange {
 		return nil
 	}
 	return new(core.NewTextRange(textStart+offset, textStart+offset+length))
+}
+
+// Like getDirectoryFragmentRange, but measures the fragment in the source text
+// of a string literal, whose escape sequences may differ in length from their values.
+func getDirectoryFragmentRangeOfLiteral(file *ast.SourceFile, node *ast.LiteralExpression) *core.TextRange {
+	start := astnav.GetStartOfNode(node, file, false /*includeJSDoc*/)
+	end := node.End()
+	if !ast.IsUnterminatedLiteral(node) {
+		end--
+	}
+	rawText := file.Text()[start+1 : max(start+1, end)]
+	text := node.Text()
+	if rawText == text {
+		return getDirectoryFragmentRange(text, start+1)
+	}
+	index := strings.LastIndexFunc(text, isAnyDirectorySeparator)
+	offset := 0
+	if index != -1 {
+		offset = scanner.GetStringLiteralSourceOffset(rawText, index+1, node.Kind == ast.KindNoSubstitutionTemplateLiteral)
+		if offset == -1 {
+			return nil
+		}
+	}
+	if offset == len(rawText) {
+		return nil
+	}
+	return new(core.NewTextRange(start+1+offset, start+1+len(rawText)))
 }
 
 func (l *LanguageService) getStringLiteralCompletionsFromModuleNamesWorker(
@@ -929,7 +1015,7 @@ func getAmbientModuleName(symbol *ast.Symbol) string {
 	if declaration != nil && ast.IsModuleWithStringLiteralName(declaration) {
 		return declaration.Name().Text()
 	}
-	return stringutil.StripQuotes(symbol.Name)
+	return stringutil.StripQuotes(symbol.Name())
 }
 
 func (l *LanguageService) getCompletionEntriesFromTypings(
@@ -1041,9 +1127,9 @@ func (l *LanguageService) getExtensionOptions(
 	checker *checker.Checker,
 ) *extensionOptions {
 	extensionsToSearch := getSupportedExtensionsForModuleResolution(options, l.GetProgram().CommandLine().ContentMapperExtensions(), checker)
-
 	return &extensionOptions{
 		extensionsToSearch:  extensionsToSearch,
+		ambientExtensions:   getAmbientModuleExtensions(checker),
 		referenceKind:       referenceKind,
 		importingSourceFile: file,
 		endingPreference:    l.UserPreferences().ImportModuleSpecifierEnding,
@@ -1051,8 +1137,7 @@ func (l *LanguageService) getExtensionOptions(
 	}
 }
 
-func getSupportedExtensionsForModuleResolution(options *core.CompilerOptions, extraExtensions []string, checker *checker.Checker) []string {
-	/** file extensions from ambient modules declarations e.g. *.css */
+func getAmbientModuleExtensions(checker *checker.Checker) []string {
 	var extensions []string
 	if checker != nil {
 		ambientModules := checker.GetAmbientModules()
@@ -1064,6 +1149,11 @@ func getSupportedExtensionsForModuleResolution(options *core.CompilerOptions, ex
 			extensions = append(extensions, name[1:])
 		}
 	}
+	return extensions
+}
+
+func getSupportedExtensionsForModuleResolution(options *core.CompilerOptions, extraExtensions []string, checker *checker.Checker) []string {
+	extensions := getAmbientModuleExtensions(checker)
 	supportedExtensions := tsoptions.GetSupportedExtensions(options, extraExtensions)
 	for _, ext := range supportedExtensions {
 		extensions = append(extensions, ext...)
@@ -1238,10 +1328,16 @@ func (s *moduleCompletionNameAndKindSet) add(entry moduleCompletionNameAndKind) 
 
 type extensionOptions struct {
 	extensionsToSearch  []string
+	ambientExtensions   []string
 	referenceKind       referenceKind
 	importingSourceFile *ast.SourceFile
 	endingPreference    modulespecifiers.ImportModuleSpecifierEndingPreference
 	resolutionMode      core.ResolutionMode
+}
+
+func (o *extensionOptions) shouldIncludeFile(fileName tspath.RootedFilePath, program *compiler.Program) bool {
+	return !program.CommandLine().ContentMapperFileMatcher().IsUnclaimed(fileName) ||
+		fileName.LongestExtension(o.ambientExtensions, program.CaseSensitivity()) != ""
 }
 
 type referenceKind int
@@ -1275,7 +1371,11 @@ func (l *LanguageService) getCompletionEntriesForDirectoryFragment(
 
 	fragment = tspath.EnsureTrailingDirectorySeparator(fragment)
 
-	baseDirectory := scriptDirectory.ResolveDirectory(fragment)
+	baseDirectory, ok := scriptDirectory.TryResolveDirectory(fragment)
+	if !ok {
+		// A URL with a query or fragment (e.g. "https://example.com/a?b/") can't name a directory.
+		return result
+	}
 	if !moduleSpecifierIsRelative {
 		// Check for a version redirect.
 		packageJsonDirectory := program.GetNearestAncestorDirectoryWithPackageJson(baseDirectory)
@@ -1317,6 +1417,9 @@ func (l *LanguageService) getCompletionEntriesForDirectoryFragment(
 	)
 
 	for _, filePath := range files {
+		if !extensionOptions.shouldIncludeFile(filePath, program) {
+			continue
+		}
 		if exclude == program.PathKeyForFileName(filePath) {
 			continue // Avoid self-imports
 		}
@@ -1751,6 +1854,9 @@ func (l *LanguageService) getModulesForPathsPattern(
 
 		var result []moduleCompletionNameAndKind
 		for _, match := range matches {
+			if !extensionOptions.shouldIncludeFile(match, program) {
+				continue
+			}
 			trimmedWithPattern := trimPrefixAndSuffix(match.AsString(), completePrefix)
 			if trimmedWithPattern != "" {
 				if containsSlash(trimmedWithPattern) {
@@ -2089,7 +2195,7 @@ func (l *LanguageService) stringLiteralCompletionDetails(
 	case completion.fromProperties != nil:
 		properties := completion.fromProperties
 		for _, symbol := range properties.symbols {
-			if symbol.Name == name {
+			if symbol.Name() == name {
 				return l.createCompletionDetailsForSymbol(item, symbol, checker, location, position, docFormat)
 			}
 		}
@@ -2241,6 +2347,11 @@ func (l *LanguageService) getTripleSlashReferenceCompletions(
 		l.getCompletionEntriesFromTypings(program, scriptDirectory, getFragmentDirectory(toComplete), extensionOptions, result)
 		names = slices.Collect(maps.Values(result.names))
 	}
+	// Triple-slash directive values cannot contain their own quote character.
+	quoteChar := prefix[len(prefix)-1]
+	names = slices.DeleteFunc(names, func(name moduleCompletionNameAndKind) bool {
+		return strings.IndexByte(name.name, quoteChar) >= 0
+	})
 
 	return &pathCompletions{
 		entries:         toPathCompletions(names),

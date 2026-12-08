@@ -11,11 +11,13 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/compiler"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/diagnostics"
+	"github.com/microsoft/TypeScript/tsc/internal/jsnum"
 	"github.com/microsoft/TypeScript/tsc/internal/locale"
 	"github.com/microsoft/TypeScript/tsc/internal/ls/lsconv"
 	"github.com/microsoft/TypeScript/tsc/internal/ls/lsutil"
 	"github.com/microsoft/TypeScript/tsc/internal/lsp/lsproto"
 	"github.com/microsoft/TypeScript/tsc/internal/module"
+	"github.com/microsoft/TypeScript/tsc/internal/scanner"
 	"github.com/microsoft/TypeScript/tsc/internal/spanmap"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
 )
@@ -110,18 +112,40 @@ func (l *LanguageService) symbolAndEntriesToRename(ctx context.Context, params *
 		return lsproto.WorkspaceEditOrNull{}, nil
 	}
 
-	entries := core.FlatMap(data.SymbolsAndEntries, func(s *SymbolAndEntries) []*ReferenceEntry { return s.references })
 	var mappedEdits []mappedRenameEdit
 	ch, done := program.GetTypeChecker(ctx)
 	defer done()
 
 	quotePreference := lsutil.GetQuotePreference(sourceFile, l.UserPreferences())
 	useAliasesForRename := l.UserPreferences().ProvidePrefixAndSuffixTextForRename.IsTrueOrUnknown()
+	renameToNonIdentifier := useAliasesForRename && !scanner.IsIdentifierText(params.NewName, core.LanguageVariantStandard)
+
+	var entries []*ReferenceEntry
+	for _, symbolAndEntries := range data.SymbolsAndEntries {
+		// A non-identifier name cannot be bound as a local, so `import { foo }` becomes
+		// `import { "new-name" as foo }` and uses of the local `foo` are left alone.
+		if renameToNonIdentifier && symbolAndEntries.definition != nil && symbolAndEntries.definition.symbol != nil {
+			if spec := ast.GetDeclarationOfKind(symbolAndEntries.definition.symbol, ast.KindImportSpecifier); spec != nil && spec.PropertyName() == nil && !isRenamingImportSpecifierLocal(data.OriginalNode, spec, ch) {
+				for _, entry := range symbolAndEntries.references {
+					if entry.kind != entryKindRange && entry.node != nil && ast.GetReparsedNodeForNode(entry.node) == spec.Name() {
+						entries = append(entries, entry)
+					}
+				}
+				continue
+			}
+		}
+		entries = append(entries, symbolAndEntries.references...)
+	}
 
 	for _, entry := range entries {
 		uri := l.getFileNameOfEntry(entry)
 		if l.UserPreferences().AllowRenameOfImportPath != core.TSTrue && entry.node != nil && ast.IsStringLiteralLike(entry.node) && ast.TryGetImportFromModuleSpecifier(entry.node) != nil {
 			continue
+		}
+		var jsxAttributeText string
+		if entry.kind != entryKindRange && entry.node != nil && ast.IsStringLiteral(entry.node) && ast.IsJsxAttribute(entry.node.Parent) {
+			// JSX attribute strings have no escapes, so a name the quotes cannot hold replaces the whole initializer.
+			jsxAttributeText = l.getJsxAttributeTextForRename(entry, params.NewName)
 		}
 		rng, ok := l.renameEditRange(entry)
 		if !ok {
@@ -129,9 +153,13 @@ func (l *LanguageService) symbolAndEntriesToRename(ctx context.Context, params *
 			// written back to the original text. Skip it and keep renaming the remaining occurrences.
 			continue
 		}
+		newText := jsxAttributeText
+		if newText == "" {
+			newText = l.getTextForRename(data.OriginalNode, entry, params.NewName, ch, quotePreference, useAliasesForRename)
+		}
 		textEdit := &lsproto.TextEdit{
 			Range:   rng,
-			NewText: l.getTextForRename(data.OriginalNode, entry, params.NewName, ch, quotePreference, useAliasesForRename),
+			NewText: newText,
 		}
 		mappedEdits = append(mappedEdits, mappedRenameEdit{uri: uri, edit: textEdit})
 	}
@@ -144,6 +172,22 @@ func (l *LanguageService) symbolAndEntriesToRename(ctx context.Context, params *
 			Changes: &changes,
 		},
 	}, nil
+}
+
+// getJsxAttributeTextForRename returns the text for a renamed JSX attribute string. When its quotes
+// can contain the new name, the edit keeps the entry's range inside the quotes; otherwise the entry's
+// range widens to the whole string so the edit can replace the initializer.
+func (l *LanguageService) getJsxAttributeTextForRename(entry *ReferenceEntry, newName string) string {
+	sourceFile := ast.GetSourceFileOfNode(entry.node)
+	start := scanner.GetTokenPosOfNode(entry.node, sourceFile, false /*includeJSDoc*/)
+	if jsxAttributeStringCanContain(newName, sourceFile.Text()[start]) {
+		return newName
+	}
+	textRange := core.NewTextRange(start, entry.node.End())
+	entry.sourceFile = sourceFile
+	entry.textRange = &textRange
+	entry.lspRange = nil
+	return jsxAttributeInitializerText(sourceFile, l.UserPreferences(), newName)
 }
 
 // renameEditRange returns the LSP range at which a rename occurrence should be edited. For occurrences in
@@ -188,7 +232,7 @@ func (l *LanguageService) getRenameInfoForNode(ctx context.Context, newName stri
 	}
 
 	// Only allow a symbol to be renamed if it actually has at least one declaration.
-	if len(symbol.Declarations) == 0 {
+	if len(symbol.Declarations()) == 0 {
 		return RenameInfo{}, false
 	}
 
@@ -227,14 +271,14 @@ func nodeIsEligibleForRename(node *ast.Node) bool {
 // renameBlockedReason returns a non-nil diagnostic message if the rename should be blocked
 // because the symbol is a library definition, a default keyword, or would cross node_modules boundaries.
 func (l *LanguageService) renameBlockedReason(sourceFile *ast.SourceFile, node *ast.Node, symbol *ast.Symbol, ch *checker.Checker, program *compiler.Program) *diagnostics.Message {
-	for _, declaration := range symbol.Declarations {
+	for _, declaration := range symbol.Declarations() {
 		if isDefinedInLibraryFile(program, declaration) {
 			return diagnostics.You_cannot_rename_elements_that_are_defined_in_the_standard_TypeScript_library
 		}
 	}
 
 	// Cannot rename `default` as in `import { default as foo } from "./someModule"`
-	if ast.IsIdentifier(node) && node.Text() == "default" && symbol.Parent != nil && symbol.Parent.Flags&ast.SymbolFlagsModule != 0 {
+	if ast.IsIdentifier(node) && node.Text() == "default" && symbol.Parent() != nil && symbol.Parent().Flags()&ast.SymbolFlagsModule != 0 {
 		return diagnostics.You_cannot_rename_this_element
 	}
 
@@ -254,14 +298,14 @@ func isDefinedInLibraryFile(program *compiler.Program, declaration *ast.Node) bo
 // wouldRenameInOtherNodeModules checks if renaming the symbol would affect node_modules.
 func wouldRenameInOtherNodeModules(originalFile *ast.SourceFile, symbol *ast.Symbol, ch *checker.Checker, preferences lsutil.UserPreferences) *diagnostics.Message {
 	sym := symbol
-	if !preferences.ProvidePrefixAndSuffixTextForRename.IsTrueOrUnknown() && sym.Flags&ast.SymbolFlagsAlias != 0 {
-		importSpecifier := core.Find(sym.Declarations, ast.IsImportSpecifier)
+	if !preferences.ProvidePrefixAndSuffixTextForRename.IsTrueOrUnknown() && sym.Flags()&ast.SymbolFlagsAlias != 0 {
+		importSpecifier := core.Find(sym.Declarations(), ast.IsImportSpecifier)
 		if importSpecifier != nil && importSpecifier.AsImportSpecifier().PropertyName == nil {
 			sym = ch.GetAliasedSymbol(sym)
 		}
 	}
 
-	declarations := sym.Declarations
+	declarations := sym.Declarations()
 	if len(declarations) == 0 {
 		return nil
 	}
@@ -308,7 +352,7 @@ func (l *LanguageService) getRenameInfoForModule(ctx context.Context, newName st
 		return getRenameInfoError(ctx, diagnostics.File_rename_is_not_supported_by_the_editor), true
 	}
 
-	moduleSourceFile := core.Find(moduleSymbol.Declarations, ast.IsSourceFile)
+	moduleSourceFile := core.Find(moduleSymbol.Declarations(), ast.IsSourceFile)
 	if moduleSourceFile == nil {
 		return RenameInfo{}, false
 	}
@@ -380,6 +424,7 @@ func (l *LanguageService) getTextForRename(originalNode *ast.Node, entry *Refere
 		kind := entry.kind
 		parent := node.Parent
 		name := originalNode.Text()
+		propertyText := quoteNonIdentifierName(newText, quotePreference)
 		isShorthandAssignment := ast.IsShorthandPropertyAssignment(parent)
 		switch {
 		case isShorthandAssignment || (isObjectBindingElementWithoutPropertyName(parent) && parent.Name() == node && parent.AsBindingElement().DotDotDotToken == nil):
@@ -387,7 +432,7 @@ func (l *LanguageService) getTextForRename(originalNode *ast.Node, entry *Refere
 				return name + ": " + newText
 			}
 			if kind == entryKindSearchedPropertyFoundLocal {
-				return newText + ": " + name
+				return propertyText + ": " + name
 			}
 			// In `const o = { x }; o.x`, symbolAtLocation at `x` in `{ x }` is the property symbol.
 			// For a binding element `const { x } = o;`, symbolAtLocation at `x` is the property symbol.
@@ -396,44 +441,105 @@ func (l *LanguageService) getTextForRename(originalNode *ast.Node, entry *Refere
 				if ast.IsObjectLiteralExpression(grandParent) && ast.IsBinaryExpression(grandParent.Parent) && ast.IsModuleExportsAccessExpression(grandParent.Parent.AsBinaryExpression().Left) {
 					return name + ": " + newText
 				}
-				return newText + ": " + name
+				return propertyText + ": " + name
 			}
 			return name + ": " + newText
 		case ast.IsImportSpecifier(parent) && parent.PropertyName() == nil:
 			// If the original symbol was using this alias, just rename the alias.
-			var originalSymbol *ast.Symbol
-			if ast.IsExportSpecifier(originalNode.Parent) {
-				originalSymbol = ch.GetExportSpecifierLocalTargetSymbol(originalNode.Parent)
-			} else {
-				originalSymbol = ch.GetSymbolAtLocation(originalNode)
-			}
-			if originalSymbol != nil && slices.Contains(originalSymbol.Declarations, parent) {
+			if isRenamingImportSpecifierLocal(originalNode, parent, ch) {
 				return name + " as " + newText
+			}
+			if propertyText != newText {
+				return propertyText + " as " + name
 			}
 			return newText
 		case ast.IsExportSpecifier(parent) && parent.PropertyName() == nil:
 			// If the symbol for the node is same as declared node symbol use prefix text
-			if originalNode == entry.node || ch.GetSymbolAtLocation(originalNode) == ch.GetSymbolAtLocation(entry.node) {
-				return name + " as " + newText
+			usePrefix := originalNode == entry.node || ch.GetSymbolAtLocation(originalNode) == ch.GetSymbolAtLocation(entry.node)
+			if ast.IsStringLiteralLike(node) {
+				// For `export { "a b" } from "m"`, the edit range covers the literal's contents
+				// between its quotes, so the text closes and reopens them around " as ".
+				quoteChar := lsutil.QuoteCharOfLiteral(node)
+				exportName, localName := newText, name
+				if usePrefix {
+					exportName, localName = name, newText
+				}
+				return stringLiteralRenameText(node, lsutil.EscapeString(exportName, quoteChar)+string(quoteChar)+" as "+string(quoteChar)+lsutil.EscapeString(localName, quoteChar))
 			}
-			return newText + " as " + name
+			if usePrefix {
+				return name + " as " + propertyText
+			}
+			return propertyText + " as " + name
 		}
+	}
+
+	if entry.kind != entryKindRange && ast.IsStringLiteralLike(entry.node) {
+		return stringLiteralRenameText(entry.node, lsutil.EscapeString(newText, lsutil.QuoteCharOfLiteral(entry.node)))
 	}
 
 	// If the node is a numerical indexing literal, then add quotes around the property access.
 	if entry.kind != entryKindRange && ast.IsNumericLiteral(entry.node) && ast.IsAccessExpression(entry.node.Parent) {
-		quote := getQuoteFromPreference(quotePreference)
-		return quote + newText + quote
+		return lsutil.QuoteString(newText, quotePreference.QuoteChar())
+	}
+
+	// A numeric property name, as in `{ 0: x }`, keeps a new name that is a non-negative number
+	// and must be quoted when the new name is not an identifier.
+	if entry.kind != entryKindRange && ast.IsNumericLiteral(entry.node) && ast.IsDeclarationName(entry.node) {
+		if !strings.HasPrefix(newText, "-") && jsnum.IsNumericLiteralName(newText) {
+			return newText
+		}
+		return quoteNonIdentifierName(newText, quotePreference)
+	}
+
+	if entry.kind != entryKindRange && ast.IsIdentifier(entry.node) && isModuleExportNameOfSpecifier(entry.node) {
+		return quoteNonIdentifierName(newText, quotePreference)
 	}
 
 	return newText
 }
 
-func getQuoteFromPreference(quotePreference lsutil.QuotePreference) string {
-	if quotePreference == lsutil.QuotePreferenceSingle {
-		return "'"
+func isRenamingImportSpecifierLocal(originalNode *ast.Node, importSpecifier *ast.Node, ch *checker.Checker) bool {
+	var originalSymbol *ast.Symbol
+	if ast.IsExportSpecifier(originalNode.Parent) {
+		originalSymbol = ch.GetExportSpecifierLocalTargetSymbol(originalNode.Parent)
+	} else {
+		originalSymbol = ch.GetSymbolAtLocation(originalNode)
 	}
-	return `"`
+	return originalSymbol != nil && slices.Contains(originalSymbol.Declarations(), importSpecifier)
+}
+
+// isModuleExportNameOfSpecifier reports whether node names a module export, which may be
+// written as a string literal: `a` in `import { a as b }` and `export { b as a }`, and both
+// names in `export { a as b } from "m"`.
+func isModuleExportNameOfSpecifier(node *ast.Node) bool {
+	parent := node.Parent
+	switch {
+	case ast.IsImportSpecifier(parent):
+		return parent.PropertyName() == node
+	case ast.IsExportSpecifier(parent):
+		return parent.Name() == node || parent.Parent.Parent.AsExportDeclaration().ModuleSpecifier != nil
+	case ast.IsNamespaceExport(parent):
+		return true
+	}
+	return false
+}
+
+func quoteNonIdentifierName(name string, quotePreference lsutil.QuotePreference) string {
+	if scanner.IsIdentifierText(name, core.LanguageVariantStandard) {
+		return name
+	}
+	return lsutil.QuoteString(name, quotePreference.QuoteChar())
+}
+
+// stringLiteralRenameText returns the edit text that gives a string literal the
+// already escaped contents. The rename range of an empty literal includes its
+// quotes, so the text includes them too.
+func stringLiteralRenameText(node *ast.StringLiteralLike, contents string) string {
+	if node.End()-scanner.GetTokenPosOfNode(node, ast.GetSourceFileOfNode(node), false /*includeJSDoc*/) <= 2 {
+		quoteChar := string(lsutil.QuoteCharOfLiteral(node))
+		return quoteChar + contents + quoteChar
+	}
+	return contents
 }
 
 func getRenameInfoError(ctx context.Context, message *diagnostics.Message) RenameInfo {

@@ -8,6 +8,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/astnav"
 	"github.com/microsoft/TypeScript/tsc/internal/compiler"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
+	"github.com/microsoft/TypeScript/tsc/internal/printer"
 	"github.com/microsoft/TypeScript/tsc/internal/scanner"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
 )
@@ -88,6 +89,37 @@ func ShouldUseUriStyleNodeCoreModules(file *ast.SourceFile, program *compiler.Pr
 	return program.UsesUriStyleNodeCoreModules()
 }
 
+// EscapeString escapes s for the contents of a string literal delimited by
+// quoteChar. It also escapes comment terminators, so the literal is safe to
+// write anywhere, including in a JSDoc comment.
+func EscapeString(s string, quoteChar printer.QuoteChar) string {
+	return strings.ReplaceAll(printer.EscapeString(s, quoteChar), "*/", `*\/`)
+}
+
+// QuoteString returns s as a string literal delimited by quoteChar.
+func QuoteString(s string, quoteChar printer.QuoteChar) string {
+	return string(quoteChar) + EscapeString(s, quoteChar) + string(quoteChar)
+}
+
+// QuoteCharOfLiteral returns the quote character delimiting a string literal
+// or a template literal without substitutions.
+func QuoteCharOfLiteral(node *ast.StringLiteralLike) printer.QuoteChar {
+	if node.Kind == ast.KindNoSubstitutionTemplateLiteral {
+		return printer.QuoteCharBacktick
+	}
+	if node.AsStringLiteral().TokenFlags&ast.TokenFlagsSingleQuote != 0 {
+		return printer.QuoteCharSingleQuote
+	}
+	return printer.QuoteCharDoubleQuote
+}
+
+func (q QuotePreference) QuoteChar() printer.QuoteChar {
+	if q == QuotePreferenceSingle {
+		return printer.QuoteCharSingleQuote
+	}
+	return printer.QuoteCharDoubleQuote
+}
+
 func QuotePreferenceFromString(str *ast.StringLiteral) QuotePreference {
 	if str.TokenFlags&ast.TokenFlagsSingleQuote != 0 {
 		return QuotePreferenceSingle
@@ -113,7 +145,7 @@ func GetQuotePreference(sourceFile *ast.SourceFile, preferences UserPreferences)
 }
 
 func ModuleSymbolToValidIdentifier(moduleSymbol *ast.Symbol, forceCapitalize bool) string {
-	moduleName := moduleSymbol.Name
+	moduleName := moduleSymbol.Name()
 	if ambientModuleName, ok := ast.TryGetAmbientModuleNameFromSymbolName(moduleName); ok {
 		moduleName = ambientModuleName
 	}

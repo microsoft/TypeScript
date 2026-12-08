@@ -267,7 +267,7 @@ func (tx *classFieldsTransformer) visitForSubstitution(node *ast.Node) *ast.Node
 		return tx.visitIdentifier(node.AsIdentifier())
 	}
 	if node.Kind == ast.KindPropertyAccessExpression && ast.IsIdentifier(node.AsPropertyAccessExpression().Name()) {
-		return tx.visitPropertyAccessExpressionForSubstitution(node.AsPropertyAccessExpression())
+		return tx.visitPropertyAccessExpressionForSubstitution(node.AsPropertyAccessExpression(), tx.substitutionVisitor)
 	}
 	return tx.substitutionVisitor.VisitEachChild(node)
 }
@@ -1097,7 +1097,7 @@ func (tx *classFieldsTransformer) visitPropertyAccessExpression(node *ast.Proper
 	// Private identifier names are still visited through VisitEachChild so they can be
 	// transformed by visitPrivateIdentifier.
 	if ast.IsIdentifier(node.Name()) {
-		return tx.visitPropertyAccessExpressionForSubstitution(node)
+		return tx.visitPropertyAccessExpressionForSubstitution(node, tx.Visitor())
 	}
 	return tx.Visitor().VisitEachChild(node.AsNode())
 }
@@ -1105,8 +1105,8 @@ func (tx *classFieldsTransformer) visitPropertyAccessExpression(node *ast.Proper
 // visitPropertyAccessExpressionForSubstitution visits only the expression of a PropertyAccessExpression,
 // leaving the name unchanged. This prevents the name from being treated as a standalone identifier
 // reference and incorrectly substituted with a class alias.
-func (tx *classFieldsTransformer) visitPropertyAccessExpressionForSubstitution(node *ast.PropertyAccessExpression) *ast.Node {
-	expression := tx.Visitor().VisitNode(node.Expression)
+func (tx *classFieldsTransformer) visitPropertyAccessExpressionForSubstitution(node *ast.PropertyAccessExpression, visitor *ast.NodeVisitor) *ast.Node {
+	expression := visitor.VisitNode(node.Expression)
 	if expression != node.Expression {
 		return tx.Factory().UpdatePropertyAccessExpression(node, expression, node.QuestionDotToken, node.Name(), node.Flags)
 	}
@@ -1169,7 +1169,7 @@ func (tx *classFieldsTransformer) visitPreOrPostfixUnaryExpression(node *ast.Nod
 				if initializeExpression != nil {
 					assignReceiver = initializeExpression
 				}
-				expression = tx.createPrivateIdentifierAssignment(info, assignReceiver, expression, ast.KindEqualsToken)
+				expression = tx.createPrivateIdentifierAssignment(info, assignReceiver, expression, ast.KindEqualsToken, false)
 				tx.EmitContext().SetOriginal(expression, node)
 				expression.Loc = node.Loc
 				if temp != nil {
@@ -1281,13 +1281,14 @@ func (tx *classFieldsTransformer) createCopiableReceiverExpr(receiver *ast.Expre
 }
 
 func (tx *classFieldsTransformer) visitCallExpression(node *ast.CallExpression) *ast.Node {
-	if ast.IsPropertyAccessExpression(node.Expression) && ast.IsPrivateIdentifier(node.Expression.AsPropertyAccessExpression().Name()) &&
-		tx.accessPrivateIdentifier(node.Expression.AsPropertyAccessExpression().Name()) != nil {
+	expression := ast.SkipOuterExpressions(node.Expression, ast.OEKAll)
+	if ast.IsPropertyAccessExpression(expression) && ast.IsPrivateIdentifier(expression.AsPropertyAccessExpression().Name()) &&
+		tx.accessPrivateIdentifier(expression.AsPropertyAccessExpression().Name()) != nil {
 		// obj.#x()
 
 		// Transform call expressions of private names to properly bind the `this` parameter.
-		thisArg, target := tx.createCallBinding(node.Expression)
-		visitedTarget := tx.Visitor().VisitNode(target)
+		thisArg, target := tx.createCallBinding(expression)
+		visitedTarget := tx.Factory().RestoreOuterExpressions(node.Expression, tx.Visitor().VisitNode(target), ast.OEKAll)
 		visitedThisArg := tx.Visitor().VisitNode(thisArg)
 		visitedArgs := tx.Visitor().VisitNodes(node.Arguments)
 		allArgs := make([]*ast.Node, 0, 1+len(visitedArgs.Nodes))
@@ -1336,12 +1337,14 @@ func (tx *classFieldsTransformer) visitCallExpression(node *ast.CallExpression) 
 }
 
 func (tx *classFieldsTransformer) visitTaggedTemplateExpression(node *ast.TaggedTemplateExpression) *ast.Node {
-	if ast.IsPropertyAccessExpression(node.Tag) && ast.IsPrivateIdentifier(node.Tag.AsPropertyAccessExpression().Name()) &&
-		tx.accessPrivateIdentifier(node.Tag.AsPropertyAccessExpression().Name()) != nil {
+	tag := ast.SkipOuterExpressions(node.Tag, ast.OEKAll)
+	if ast.IsPropertyAccessExpression(tag) && ast.IsPrivateIdentifier(tag.AsPropertyAccessExpression().Name()) &&
+		tx.accessPrivateIdentifier(tag.AsPropertyAccessExpression().Name()) != nil {
 		// Bind the `this` correctly for tagged template literals when the tag is a private identifier property access.
-		thisArg, target := tx.createCallBinding(node.Tag)
+		thisArg, target := tx.createCallBinding(tag)
+		visitedTarget := tx.Factory().RestoreOuterExpressions(node.Tag, tx.Visitor().VisitNode(target), ast.OEKAll)
 		bindExpr := tx.Factory().NewCallExpression(
-			tx.Factory().NewPropertyAccessExpression(tx.Visitor().VisitNode(target), nil, tx.Factory().NewIdentifier("bind"), ast.NodeFlagsNone),
+			tx.Factory().NewPropertyAccessExpression(visitedTarget, nil, tx.Factory().NewIdentifier("bind"), ast.NodeFlagsNone),
 			nil, /*questionDotToken*/
 			nil, /*typeArguments*/
 			tx.Factory().NewNodeList([]*ast.Node{tx.Visitor().VisitNode(thisArg)}),
@@ -1512,7 +1515,7 @@ func (tx *classFieldsTransformer) visitBinaryExpression(node *ast.BinaryExpressi
 			// obj.#x = ...
 			info := tx.accessPrivateIdentifier(left.Name())
 			if info != nil {
-				result := tx.createPrivateIdentifierAssignment(info, left.Expression(), node.Right, node.OperatorToken.Kind)
+				result := tx.createPrivateIdentifierAssignment(info, left.Expression(), node.Right, node.OperatorToken.Kind, false)
 				tx.EmitContext().SetOriginal(result, node.AsNode())
 				result.Loc = node.Loc
 				return result
@@ -1624,8 +1627,22 @@ func (tx *classFieldsTransformer) visitParenthesizedExpression(node *ast.Parenth
 	return tx.Factory().UpdateParenthesizedExpression(node, expression)
 }
 
-func (tx *classFieldsTransformer) createPrivateIdentifierAssignment(info *privateIdentifierInfo, receiver *ast.Expression, right *ast.Expression, operator ast.Kind) *ast.Expression {
+func (tx *classFieldsTransformer) createPrivateIdentifierAssignment(info *privateIdentifierInfo, receiver *ast.Expression, right *ast.Expression, operator ast.Kind, suppressReceiverComments bool) *ast.Expression {
 	receiver = tx.Visitor().VisitNode(receiver)
+	if ast.IsLogicalOrCoalescingAssignmentOperator(operator) {
+		readExpression, initializeExpression := tx.createCopiableReceiverExpr(receiver)
+		if initializeExpression == nil {
+			initializeExpression = readExpression
+		}
+		setterReceiver := readExpression.Clone(tx.Factory())
+		return tx.Factory().NewBinaryExpression(
+			nil,
+			tx.createPrivateIdentifierAccessHelper(info, initializeExpression),
+			nil,
+			tx.Factory().NewToken(transformers.GetNonAssignmentOperatorForCompoundAssignment(operator)),
+			tx.createPrivateIdentifierAssignment(info, setterReceiver, right, ast.KindEqualsToken, true),
+		)
+	}
 	right = tx.Visitor().VisitNode(right)
 
 	if ast.IsCompoundAssignment(operator) {
@@ -1645,6 +1662,9 @@ func (tx *classFieldsTransformer) createPrivateIdentifierAssignment(info *privat
 	}
 
 	tx.EmitContext().SetCommentRange(receiver, core.NewTextRange(-1, receiver.End()))
+	if suppressReceiverComments {
+		tx.EmitContext().AddEmitFlags(receiver, printer.EFNoComments)
+	}
 
 	switch info.kind {
 	case printer.PrivateIdentifierKindAccessor:
@@ -2040,23 +2060,22 @@ func (tx *classFieldsTransformer) visitClassExpressionInNewClassLexicalEnvironme
 	}
 
 	staticPropertiesOrClassStaticBlocks := tx.getStaticPropertiesAndClassStaticBlock(node)
+	hasTransformableStatics := (tx.shouldTransformPrivateElementsOrClassStaticBlocks ||
+		tx.nodeHasTransformPrivateStaticElementsFlag(node)) &&
+		core.Some(staticPropertiesOrClassStaticBlocks, func(n *ast.Node) bool {
+			return ast.IsClassStaticBlockDeclaration(n) ||
+				ast.IsPrivateIdentifierClassElementDeclaration(n) ||
+				(tx.shouldTransformInitializers && ast.IsInitializedProperty(n))
+		})
 
 	// Pre-compute whether the class expression will need a temp variable wrapper.
 	// Strada registers class aliases AFTER transformClassMembers (since onSubstituteNode runs
 	// at emit time), but we must predict this before visiting members since we substitute
 	// eagerly. This requires pre-detecting willHavePrivatePendingExpressions.
 	isClassWithConstructorReference := false
-	hasTransformableStatics := false
 	deferTempDeclaration := false
 	if !isDecoratedClassDeclaration {
 		isClassWithConstructorReference = tx.classContainsConstructorReference(node)
-		hasTransformableStatics = (tx.shouldTransformPrivateElementsOrClassStaticBlocks ||
-			tx.nodeHasTransformPrivateStaticElementsFlag(node)) &&
-			core.Some(staticPropertiesOrClassStaticBlocks, func(n *ast.Node) bool {
-				return ast.IsClassStaticBlockDeclaration(n) ||
-					ast.IsPrivateIdentifierClassElementDeclaration(n) ||
-					(tx.shouldTransformInitializers && ast.IsInitializedProperty(n))
-			})
 
 		// Private instance elements (fields, methods, accessors) transformed to
 		// WeakMap/WeakSet will add initialization expressions to pendingExpressions
@@ -2139,7 +2158,7 @@ func (tx *classFieldsTransformer) visitClassExpressionInNewClassLexicalEnvironme
 		} else {
 			expressions = append(expressions, classExpression)
 		}
-	} else {
+	} else if hasTransformableStatics || len(tx.pendingExpressions) > 0 {
 		// Decorated class declaration path: emit static properties as separate statements
 		// via pendingStatements, matching the class declaration output structure.
 
@@ -2167,6 +2186,8 @@ func (tx *classFieldsTransformer) visitClassExpressionInNewClassLexicalEnvironme
 		} else {
 			expressions = append(expressions, classExpression)
 		}
+	} else {
+		expressions = append(expressions, classExpression)
 	}
 
 	if len(expressions) > 1 {
@@ -3213,7 +3234,7 @@ func (tx *classFieldsTransformer) wrapPrivateIdentifierForDestructuringTarget(no
 			tx.Factory().NewAssignmentExpression(receiver, tx.Visitor().VisitNode(prop.Expression)),
 		)
 	}
-	assignExpr := tx.createPrivateIdentifierAssignment(info, receiver, parameter, ast.KindEqualsToken)
+	assignExpr := tx.createPrivateIdentifierAssignment(info, receiver, parameter, ast.KindEqualsToken, false)
 	return tx.Factory().NewAssignmentTargetWrapper(parameter, assignExpr)
 }
 

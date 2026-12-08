@@ -1,0 +1,201 @@
+//// [tests/cases/compiler/declarationEmitNonIdentifierExportNameNamespaceImport.ts] ////
+
+=== /dep.ts ===
+interface A { x: number }
+>A : Symbol(A, Decl(dep.ts, 0, 0))
+>x : Symbol(A.x, Decl(dep.ts, 0, 13))
+
+interface C { y: number }
+>C : Symbol(C, Decl(dep.ts, 0, 25))
+>y : Symbol(C.y, Decl(dep.ts, 1, 13))
+
+export { A as "a b", C as "a c", C as Ok };
+>A : Symbol(A, Decl(dep.ts, 0, 0))
+>"a b" : Symbol("a b", Decl(dep.ts, 2, 8))
+>C : Symbol(C, Decl(dep.ts, 0, 25))
+>"a c" : Symbol("a c", Decl(dep.ts, 2, 20))
+>C : Symbol(C, Decl(dep.ts, 0, 25))
+>Ok : Symbol(Ok, Decl(dep.ts, 2, 32))
+
+=== /mid.ts ===
+import { "a b" as B, "a c" as C } from "./dep";
+>B : Symbol(B, Decl(mid.ts, 0, 8))
+>C : Symbol(C, Decl(mid.ts, 0, 20))
+
+export declare function f(): B;
+>f : Symbol(f, Decl(mid.ts, 0, 47))
+>B : Symbol(B, Decl(mid.ts, 0, 8))
+
+export declare function g(): C;
+>g : Symbol(g, Decl(mid.ts, 1, 31))
+>C : Symbol(C, Decl(mid.ts, 0, 20))
+
+=== /main1.ts ===
+import * as dep from "./dep";
+>dep : Symbol(dep, Decl(main1.ts, 0, 6))
+
+import { f } from "./mid";
+>f : Symbol(f, Decl(main1.ts, 1, 8))
+
+export const v = f();
+>v : Symbol(v, Decl(main1.ts, 2, 12))
+>f : Symbol(f, Decl(main1.ts, 1, 8))
+
+=== /main2.ts ===
+import * as dep from "./dep";
+>dep : Symbol(dep, Decl(main2.ts, 0, 6))
+
+import { g } from "./mid";
+>g : Symbol(g, Decl(main2.ts, 1, 8))
+
+export const w = g();
+>w : Symbol(w, Decl(main2.ts, 2, 12))
+>g : Symbol(g, Decl(main2.ts, 1, 8))
+
+=== /inner.ts ===
+export declare function foo(): void;
+>foo : Symbol(foo, Decl(inner.ts, 0, 0))
+
+=== /values.ts ===
+declare const sym: unique symbol;
+>sym : Symbol(sym, Decl(values.ts, 0, 13))
+
+declare function fn(): void;
+>fn : Symbol(fn, Decl(values.ts, 0, 33))
+
+declare enum E { A }
+>E : Symbol(E, Decl(values.ts, 1, 28))
+>A : Symbol(E.A, Decl(values.ts, 2, 16))
+
+declare namespace N { const z: number; }
+>N : Symbol(N, Decl(values.ts, 2, 20))
+>z : Symbol(z, Decl(values.ts, 3, 27))
+
+export { sym as "s t", fn as "f g", E as "c d", N as "n m" };
+>sym : Symbol(sym, Decl(values.ts, 0, 13))
+>"s t" : Symbol("s t", Decl(values.ts, 4, 8))
+>fn : Symbol(fn, Decl(values.ts, 0, 33))
+>"f g" : Symbol("f g", Decl(values.ts, 4, 22))
+>E : Symbol(E, Decl(values.ts, 1, 28))
+>"c d" : Symbol("c d", Decl(values.ts, 4, 35))
+>N : Symbol(N, Decl(values.ts, 2, 20))
+>"n m" : Symbol("n m", Decl(values.ts, 4, 47))
+
+export * as "x y" from "./inner";
+>"x y" : Symbol("x y", Decl(values.ts, 5, 6))
+
+=== /valuesMid.ts ===
+import { "f g" as F, "c d" as E, "n m" as N, "x y" as X } from "./values";
+>F : Symbol(F, Decl(valuesMid.ts, 0, 8))
+>E : Symbol(E, Decl(valuesMid.ts, 0, 20))
+>N : Symbol(N, Decl(valuesMid.ts, 0, 32))
+>X : Symbol(X, Decl(valuesMid.ts, 0, 44))
+
+export declare const fnRef: typeof F;
+>fnRef : Symbol(fnRef, Decl(valuesMid.ts, 1, 20))
+>F : Symbol(F, Decl(valuesMid.ts, 0, 8))
+
+export declare const enumMember: E.A;
+>enumMember : Symbol(enumMember, Decl(valuesMid.ts, 2, 20))
+>E : Symbol(E, Decl(valuesMid.ts, 0, 20))
+>A : Symbol(E.A, Decl(values.ts, 2, 16))
+
+export declare const nested: typeof N.z;
+>nested : Symbol(nested, Decl(valuesMid.ts, 3, 20))
+>N.z : Symbol(N.z, Decl(values.ts, 3, 27))
+>N : Symbol(N, Decl(valuesMid.ts, 0, 32))
+>z : Symbol(N.z, Decl(values.ts, 3, 27))
+
+export declare const viaNamespace: typeof X.foo;
+>viaNamespace : Symbol(viaNamespace, Decl(valuesMid.ts, 4, 20))
+>X.foo : Symbol(X.foo, Decl(inner.ts, 0, 0))
+>X : Symbol(X, Decl(valuesMid.ts, 0, 44))
+>foo : Symbol(X.foo, Decl(inner.ts, 0, 0))
+
+=== /main3.ts ===
+import * as values from "./values";
+>values : Symbol(values, Decl(main3.ts, 0, 6))
+
+export const k = { [values["s t"]]: 1 };
+>k : Symbol(k, Decl(main3.ts, 1, 12))
+>[values["s t"]] : Symbol([values["s t"]], Decl(main3.ts, 1, 18))
+>values : Symbol(values, Decl(main3.ts, 0, 6))
+>"s t" : Symbol(values["s t"], Decl(values.ts, 4, 8))
+
+export const a = values["c d"].A;
+>a : Symbol(a, Decl(main3.ts, 2, 12))
+>values["c d"].A : Symbol(E.A, Decl(values.ts, 2, 16))
+>values : Symbol(values, Decl(main3.ts, 0, 6))
+>"c d" : Symbol(values["c d"], Decl(values.ts, 4, 35))
+>A : Symbol(E.A, Decl(values.ts, 2, 16))
+
+=== /main4.ts ===
+import * as values from "./values";
+>values : Symbol(values, Decl(main4.ts, 0, 6))
+
+import { fnRef, nested, viaNamespace } from "./valuesMid";
+>fnRef : Symbol(fnRef, Decl(main4.ts, 1, 8))
+>nested : Symbol(nested, Decl(main4.ts, 1, 15))
+>viaNamespace : Symbol(viaNamespace, Decl(main4.ts, 1, 23))
+
+export const f = fnRef;
+>f : Symbol(f, Decl(main4.ts, 2, 12))
+>fnRef : Symbol(fnRef, Decl(main4.ts, 1, 8))
+
+export const n = nested;
+>n : Symbol(n, Decl(main4.ts, 3, 12))
+>nested : Symbol(nested, Decl(main4.ts, 1, 15))
+
+export const x = viaNamespace;
+>x : Symbol(x, Decl(main4.ts, 4, 12))
+>viaNamespace : Symbol(viaNamespace, Decl(main4.ts, 1, 23))
+
+=== /main5.ts ===
+import * as values from "./values";
+>values : Symbol(values, Decl(main5.ts, 0, 6))
+
+import { enumMember } from "./valuesMid";
+>enumMember : Symbol(enumMember, Decl(main5.ts, 1, 8))
+
+export const e = enumMember;
+>e : Symbol(e, Decl(main5.ts, 2, 12))
+>enumMember : Symbol(enumMember, Decl(main5.ts, 1, 8))
+
+=== /statics.ts ===
+export declare class S { static readonly "a b": unique symbol; }
+>S : Symbol(S, Decl(statics.ts, 0, 0))
+>"a b" : Symbol(S["a b"], Decl(statics.ts, 0, 24))
+
+export declare namespace M {
+>M : Symbol(M, Decl(statics.ts, 0, 64))
+
+    class D { static readonly "c d": unique symbol; }
+>D : Symbol(D, Decl(statics.ts, 1, 28))
+>"c d" : Symbol(D["c d"], Decl(statics.ts, 2, 13))
+}
+
+=== /staticsMid.ts ===
+import { S, M } from "./statics";
+>S : Symbol(S, Decl(staticsMid.ts, 0, 8))
+>M : Symbol(M, Decl(staticsMid.ts, 0, 11))
+
+export const obj = { s: S["a b"], d: M.D["c d"] } as const;
+>obj : Symbol(obj, Decl(staticsMid.ts, 1, 12))
+>s : Symbol(s, Decl(staticsMid.ts, 1, 20))
+>S : Symbol(S, Decl(staticsMid.ts, 0, 8))
+>"a b" : Symbol(S["a b"], Decl(statics.ts, 0, 24))
+>d : Symbol(d, Decl(staticsMid.ts, 1, 33))
+>M.D : Symbol(M.D, Decl(statics.ts, 1, 28))
+>M : Symbol(M, Decl(staticsMid.ts, 0, 11))
+>D : Symbol(M.D, Decl(statics.ts, 1, 28))
+>"c d" : Symbol(M.D["c d"], Decl(statics.ts, 2, 13))
+>const : Symbol(const)
+
+=== /main6.ts ===
+import { obj } from "./staticsMid";
+>obj : Symbol(obj, Decl(main6.ts, 0, 8))
+
+export const o = obj;
+>o : Symbol(o, Decl(main6.ts, 1, 12))
+>obj : Symbol(obj, Decl(main6.ts, 0, 8))
+

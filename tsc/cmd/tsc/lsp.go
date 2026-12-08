@@ -5,9 +5,6 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"os/exec"
-	"os/signal"
-	"syscall"
 	"time"
 
 	"github.com/microsoft/TypeScript/tsc/internal/bundled"
@@ -18,54 +15,68 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/vfs/osvfs"
 )
 
-func runLSP(args []string) int {
-	flag := flag.NewFlagSet("lsp", flag.ContinueOnError)
-	stdio := flag.Bool("stdio", false, "use stdio for communication")
-	pprofDir := flag.String("pprofDir", "", "Generate pprof CPU/memory profiles to the given directory.")
-	pipe := flag.String("pipe", "", "use named pipe for communication")
-	_ = pipe
-	socket := flag.String("socket", "", "use socket for communication")
-	_ = socket
-	clientProcessID := flag.Int("clientProcessId", 0, "use the given PID for the parent process watchdog")
-	if err := flag.Parse(args); err != nil {
+type lspFlags struct {
+	stdio           bool
+	pprofDir        string
+	pipe            string
+	socket          string
+	clientProcessID int
+	runExternalCode bool
+}
+
+func parseLSPFlags(args []string) (lspFlags, error) {
+	flags := flag.NewFlagSet("lsp", flag.ContinueOnError)
+	result := lspFlags{}
+	flags.BoolVar(&result.stdio, "stdio", false, "use stdio for communication")
+	flags.StringVar(&result.pprofDir, "pprofDir", "", "Generate pprof CPU/memory profiles to the given directory.")
+	flags.StringVar(&result.pipe, "pipe", "", "use named pipe for communication")
+	flags.StringVar(&result.socket, "socket", "", "use socket for communication")
+	flags.IntVar(&result.clientProcessID, "clientProcessId", 0, "use the given PID for the parent process watchdog")
+	flags.BoolVar(&result.runExternalCode, "runExternalCode", false, "allow projects to execute configured external plugins")
+	if err := flags.Parse(args); err != nil {
+		return lspFlags{}, err
+	}
+	return result, nil
+}
+
+func runLSP(ctx context.Context, args []string) int {
+	flags, err := parseLSPFlags(args)
+	if err != nil {
 		return 2
 	}
 
-	if !*stdio {
+	if !flags.stdio {
 		fmt.Fprintln(os.Stderr, "only stdio is supported")
 		return 1
 	}
 
-	if *pprofDir != "" {
-		fmt.Fprintf(os.Stderr, "pprof profiles will be written to: %v\n", *pprofDir)
-		profileSession := pprof.BeginProfiling(*pprofDir, os.Stderr)
+	if flags.pprofDir != "" {
+		fmt.Fprintf(os.Stderr, "pprof profiles will be written to: %v\n", flags.pprofDir)
+		profileSession := pprof.BeginProfiling(flags.pprofDir, os.Stderr)
 		defer profileSession.Stop()
 	}
 
 	fs := bundled.WrapFS(osvfs.FS())
 	defaultLibraryPath := bundled.LibPath()
 	typingsLocation := osvfs.GetGlobalTypingsCacheLocation()
-	cwd := tspath.RootedDirectoryPathFromAbsolute(core.Must(os.Getwd()))
+	cwd := tspath.RootedDirectoryPathFromAbsolute(core.Must(getCurrentDirectory()))
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	ctx, stop := context.WithCancel(ctx)
 	defer stop()
 
 	s := lsp.NewServer(&lsp.ServerOptions{
-		In:                 lsp.ToReader(os.Stdin),
+		In:                 lsp.ToReader(stdioStdin),
 		Out:                lsp.ToWriter(os.Stdout),
 		Err:                os.Stderr,
 		Cwd:                cwd,
 		FS:                 fs,
 		DefaultLibraryPath: defaultLibraryPath,
-		TypingsLocation:    tspath.ToRootedDirectoryPath(typingsLocation, cwd),
-		NpmInstall: func(ctx context.Context, cwd string, args []string) ([]byte, error) {
-			cmd := exec.CommandContext(ctx, "npm", args...)
-			cmd.Dir = cwd
-			return cmd.Output()
-		},
-		Spawn:              spawnProcess,
+		TypingsLocation:    typingsLocation,
+		NpmInstall:         getNpmInstall(),
+		Spawn:              getLSPSpawn(),
 		ProgressDelay:      250 * time.Millisecond,
-		SetParentProcessID: newParentProcessWatchdog(ctx, stop, *clientProcessID),
+		SetParentProcessID: newParentProcessWatchdog(ctx, stop, flags.clientProcessID),
+		RunExternalCode:    flags.runExternalCode,
 	})
 
 	if err := s.Run(ctx); err != nil {

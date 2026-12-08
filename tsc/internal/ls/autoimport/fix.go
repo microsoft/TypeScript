@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/astnav"
@@ -60,6 +61,7 @@ func (f *Fix) Edits(
 	formatOptions lsutil.FormatCodeSettings,
 	converters *lsconv.Converters,
 	preferences lsutil.UserPreferences,
+	includeSymbolNameInDescription bool,
 ) ([]*lsproto.TextEdit, string, bool) {
 	locale := locale.FromContext(ctx)
 	tracker := change.NewTracker(ctx, compilerOptions, formatOptions, converters)
@@ -75,6 +77,9 @@ func (f *Fix) Edits(
 		existingFix := getAddToExistingImportFix(file, f)
 		addToExistingImport(tracker, file, existingFix.importClauseOrBindingPattern, existingFix.defaultImport, core.SingleElementSlice(existingFix.namedImport), preferences)
 		edits, safe := fileEdits(tracker, file)
+		if includeSymbolNameInDescription {
+			return edits, diagnostics.Import_0_from_1.Localize(locale, f.Name, f.ModuleSpecifier), safe
+		}
 		return edits, diagnostics.Update_import_from_0.Localize(locale, f.ModuleSpecifier), safe
 	case lsproto.AutoImportFixKindAddNew:
 		var declarations []*ast.Statement
@@ -107,6 +112,9 @@ func (f *Fix) Edits(
 		// 	addNamespaceQualifier(tracker, file, qualification)
 		// }
 		edits, safe := fileEdits(tracker, file)
+		if includeSymbolNameInDescription {
+			return edits, diagnostics.Import_0_from_1.Localize(locale, f.Name, f.ModuleSpecifier), safe
+		}
 		return edits, diagnostics.Add_import_from_0.Localize(locale, f.ModuleSpecifier), safe
 	case lsproto.AutoImportFixKindPromoteTypeOnly:
 		promotedDeclaration := promoteFromTypeOnly(tracker, f.TypeOnlyAliasDeclaration, compilerOptions, file, preferences)
@@ -139,12 +147,8 @@ func addImportType(f *Fix, file *ast.SourceFile, preferences lsutil.UserPreferen
 	if f.UsagePosition == nil {
 		panic("UsagePosition must be set for JSDoc type import fix")
 	}
-	quotePreference := lsutil.GetQuotePreference(file, preferences)
-	quoteChar := "\""
-	if quotePreference == lsutil.QuotePreferenceSingle {
-		quoteChar = "'"
-	}
-	importTypePrefix := fmt.Sprintf("import(%s%s%s).", quoteChar, f.ModuleSpecifier, quoteChar)
+	quoteChar := lsutil.GetQuotePreference(file, preferences).QuoteChar()
+	importTypePrefix := "import(" + lsutil.QuoteString(f.ModuleSpecifier, quoteChar) + ")."
 	tracker.InsertText(file, *f.UsagePosition, importTypePrefix)
 	return diagnostics.Change_0_to_1.Localize(locale, f.Name, importTypePrefix+f.Name)
 }
@@ -595,10 +599,10 @@ func (v *View) GetFixes(export *Export, forJSX bool, isValidTypeOnlyUseSite bool
 	addAsTypeOnly := getAddAsTypeOnly(isValidTypeOnlyUseSite, export, v.program.Options())
 
 	name := export.Name()
-	startsWithUpper := unicode.IsUpper(rune(name[0]))
-	if forJSX && !startsWithUpper {
+	if forJSX && scanner.IsIntrinsicJsxName(name) {
 		if export.IsRenameable() {
-			name = fmt.Sprintf("%c%s", unicode.ToUpper(rune(name[0])), name[1:])
+			first, size := utf8.DecodeRuneInString(name)
+			name = string(unicode.ToUpper(first)) + name[size:]
 		} else {
 			return nil
 		}
@@ -1030,18 +1034,14 @@ func (v *View) compareModuleSpecifiersForRanking(a, b *Fix) int {
 	if comparison := compareModuleSpecifierRelativity(a, b, v.preferences); comparison != 0 {
 		return comparison
 	}
-	if a.ModuleSpecifierKind == modulespecifiers.ResultKindAmbient && b.ModuleSpecifierKind == modulespecifiers.ResultKindAmbient {
-		if comparison := v.compareNodeCoreModuleSpecifiers(a.ModuleSpecifier, b.ModuleSpecifier, v.importingFile, v.program); comparison != 0 {
-			return comparison
-		}
+	if comparison := v.compareNodeCoreModuleSpecifiers(a.ModuleSpecifier, b.ModuleSpecifier, v.importingFile, v.program); comparison != 0 {
+		return comparison
 	}
-	if a.ModuleSpecifierKind == modulespecifiers.ResultKindRelative && b.ModuleSpecifierKind == modulespecifiers.ResultKindRelative {
-		if comparison := core.CompareBooleans(
-			isFixPossiblyReExportingImportingFile(a, v.importingFile.FileName(), v.program.CaseSensitivity()),
-			isFixPossiblyReExportingImportingFile(b, v.importingFile.FileName(), v.program.CaseSensitivity()),
-		); comparison != 0 {
-			return comparison
-		}
+	if comparison := core.CompareBooleans(
+		isFixPossiblyReExportingImportingFile(a, v.importingFile.FileName(), v.program.CaseSensitivity()),
+		isFixPossiblyReExportingImportingFile(b, v.importingFile.FileName(), v.program.CaseSensitivity()),
+	); comparison != 0 {
+		return comparison
 	}
 	if comparison := tspath.CompareNumberOfDirectorySeparators(a.ModuleSpecifier, b.ModuleSpecifier); comparison != 0 {
 		return comparison
@@ -1130,7 +1130,7 @@ func promoteFromTypeOnly(
 					// Create a synthetic specifier with isTypeOnly=false to compute sorted position
 					var propertyName *ast.Node
 					if spec.PropertyName != nil {
-						propertyName = changes.NodeFactory.NewIdentifier(spec.PropertyName.Text()).AsIdentifier().AsNode()
+						propertyName = changes.NodeFactory.DeepCloneNode(spec.PropertyName)
 					}
 					newSpecifier := changes.NodeFactory.NewImportSpecifier(
 						false, // isTypeOnly = false

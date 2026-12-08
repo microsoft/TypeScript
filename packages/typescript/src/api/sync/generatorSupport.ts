@@ -23,21 +23,41 @@ export function* apiRequest(method: PropertyKey, params: unknown): Generator<{ m
     return yield { method, params };
 }
 const deferredGeneratorMarker: unique symbol = Symbol();
+// Marks executed generators on the generator itself: a WeakSet holding every generator of a long-running batch is
+// costly to grow and to process during GC
+const executedMarker: unique symbol = Symbol();
+interface ExecutedGenerator {
+    [executedMarker]?: true;
+}
+const executedNonExtensibleGenerators = new WeakSet<AnyAPIRequestGenerator>();
+
+/** Marks the generator as executed, returning false if it already was. */
+function markExecuted(generator: AnyAPIRequestGenerator): boolean {
+    if (!Object.isExtensible(generator)) {
+        if (executedNonExtensibleGenerators.has(generator)) return false;
+        executedNonExtensibleGenerators.add(generator);
+        return true;
+    }
+    const target = generator as ExecutedGenerator;
+    if (target[executedMarker]) return false;
+    target[executedMarker] = true;
+    return true;
+}
 const allGeneratorMarker: unique symbol = Symbol();
-interface DeferredAPIRequest {
+export interface DeferredAPIRequest {
     readonly method: "__defer";
     readonly deferred: APIRequestGenerator;
 }
-interface AllAPIRequest {
+export interface AllAPIRequest {
     readonly method: "__all";
     readonly generators: readonly AnyAPIRequestGenerator[];
 }
-type APIRequestGeneratorYield = APIRequest | readonly APIRequest[] | DeferredAPIRequest | AllAPIRequest;
+export type APIRequestGeneratorYield = APIRequest | readonly APIRequest[] | DeferredAPIRequest | AllAPIRequest;
 export type APIRequestGenerator<Return = any> = Generator<APIRequestGeneratorYield, Return, any>;
 export type DeferredAPIRequestGenerator = Generator<DeferredAPIRequest, void, unknown> & { readonly [deferredGeneratorMarker]: true; };
 export type AllAPIRequestGenerator<Return = any> = Generator<AllAPIRequest, Return, Return>;
 export type AnyAPIRequestGenerator<Return = any> = APIRequestGenerator<Return> | DeferredAPIRequestGenerator | AllAPIRequestGenerator<Return>;
-type GeneratorReturn<T> = T extends Generator<any, infer R, any> ? R : never;
+export type GeneratorReturn<T> = T extends Generator<any, infer R, any> ? R : never;
 export type ExecutedGeneratorsResults<T extends readonly AnyAPIRequestGenerator[]> = number extends T["length"] ? GeneratorReturn<Exclude<T[number], DeferredAPIRequestGenerator>>[]
     : T extends readonly [infer Head extends AnyAPIRequestGenerator, ...infer Tail extends readonly AnyAPIRequestGenerator[]] ? Head extends DeferredAPIRequestGenerator ? ExecutedGeneratorsResults<Tail> : [GeneratorReturn<Head>, ...ExecutedGeneratorsResults<Tail>]
     : [];
@@ -125,7 +145,6 @@ export function executeRequestGenerators<T extends readonly AnyAPIRequestGenerat
     requestGenerators: T,
     executeRequests: (requests: APIRequest[]) => readonly GeneratorResponse[],
 ): ExecutedGeneratorsResults<T> {
-    const registeredGenerators = new WeakSet<AnyAPIRequestGenerator>();
     let firstGenerator: GeneratorState | undefined;
     let lastGenerator: GeneratorState | undefined;
     const root = startGroup(requestGenerators);
@@ -220,13 +239,12 @@ export function executeRequestGenerators<T extends readonly AnyAPIRequestGenerat
     }
 
     function addGenerator(generator: AnyAPIRequestGenerator, parent?: GeneratorGroup): void {
-        if (registeredGenerators.has(generator)) {
+        if (!markExecuted(generator)) {
             const error = new Error("Cannot execute the same generator instance more than once");
             if (!parent) throw error;
             failGroup(parent, error);
             return;
         }
-        registeredGenerators.add(generator);
         const next = parent?.parent;
         const previous = next ? next.previous : lastGenerator;
         const state: GeneratorState = {
@@ -261,16 +279,15 @@ export function executeRequestGenerators<T extends readonly AnyAPIRequestGenerat
         if (parent) parent.group = group;
         while (parent && generators.length === 1) {
             const generator = generators[0];
-            if (!(allGeneratorMarker in generator)) break;
+            if (!(generator as AllRequestGenerator<unknown>)[allGeneratorMarker]) break;
             const wrapper = generator as AllRequestGenerator<unknown>;
             const pending = wrapper.generators;
             if (!pending) break;
-            if (registeredGenerators.has(wrapper)) {
+            if (!markExecuted(wrapper)) {
                 failGroup(group, new Error("Cannot execute the same generator instance more than once"));
                 group.initializing = false;
                 return group;
             }
-            registeredGenerators.add(wrapper);
             wrapper.next();
             (group.wrappers ??= []).push(wrapper);
             generators = pending;
@@ -314,7 +331,7 @@ export function executeRequestGenerators<T extends readonly AnyAPIRequestGenerat
         }
         if (!group.initializing) {
             if (!group.parent) throw error;
-            advanceGenerator(group.parent, undefined, { error });
+            advanceGenerator(group.parent, /*value*/ undefined, { error });
         }
     }
 
@@ -327,7 +344,7 @@ export function executeRequestGenerators<T extends readonly AnyAPIRequestGenerat
 }
 
 function isDeferredGenerator(generator: AnyAPIRequestGenerator): generator is DeferredAPIRequestGenerator {
-    return deferredGeneratorMarker in generator;
+    return !!(generator as DeferredAPIRequestGenerator)[deferredGeneratorMarker];
 }
 
 function isRequestGroup(request: APIRequestGeneratorYield): request is readonly APIRequest[] {
@@ -384,6 +401,6 @@ class DeferredRequestGenerator implements DeferredAPIRequestGenerator {
     }
 
     [Symbol.dispose](): void {
-        this.return(undefined);
+        this.return(/*value*/ undefined);
     }
 }

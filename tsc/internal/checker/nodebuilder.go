@@ -186,7 +186,7 @@ func (b *NodeBuilder) ExpandSymbolForHover(symbol *ast.Symbol, meaning ast.Symbo
 }
 
 func simplifyClassDeclaration(f *ast.NodeFactory, classDecl *ast.Node, symbol *ast.Symbol) *ast.Node {
-	classDeclarations := core.Filter(symbol.Declarations, ast.IsClassLike)
+	classDeclarations := core.Filter(symbol.Declarations(), ast.IsClassLike)
 	var originalClassDecl *ast.Node
 	if len(classDeclarations) > 0 {
 		originalClassDecl = classDeclarations[0]
@@ -210,7 +210,7 @@ func simplifyClassDeclaration(f *ast.NodeFactory, classDecl *ast.Node, symbol *a
 }
 
 func simplifyModifiers(f *ast.NodeFactory, newDecl *ast.Node, isDeclKind func(*ast.Node) bool, symbol *ast.Symbol) *ast.Node {
-	decls := core.Filter(symbol.Declarations, isDeclKind)
+	decls := core.Filter(symbol.Declarations(), isDeclKind)
 	var declWithModifiers *ast.Node
 	if len(decls) > 0 {
 		declWithModifiers = decls[0]
@@ -288,6 +288,10 @@ func NewNodeBuilderEx(ch *Checker, e *printer.EmitContext, idToSymbol map[*ast.I
 func (c *Checker) getNodeBuilder() (*NodeBuilder, func()) {
 	releaseNodes := func() {
 		c.typeToStringNodebuilder.EmitContext().Factory.ReleaseArenas() // Allow any allocated nodes to be freed if they're no longer in a cache
+		if c.typeToStringNodebuilder.impl.ctx == nil {
+			// Nested operations return during the outermost operation, so only the outermost one clears.
+			c.typeToStringNodebuilder.EmitContext().ClearDisplayTypeArguments()
+		}
 	}
 	if c.typeToStringNodebuilder != nil {
 		return c.typeToStringNodebuilder, releaseNodes

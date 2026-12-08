@@ -1,16 +1,13 @@
 package checker
 
 import (
-	"maps"
 	"slices"
-	"strings"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/astnav"
 	"github.com/microsoft/TypeScript/tsc/internal/collections"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/debug"
-	"github.com/microsoft/TypeScript/tsc/internal/scanner"
 )
 
 func (c *Checker) GetSymbolsInScope(location *ast.Node, meaning ast.SymbolFlags) []*ast.Symbol {
@@ -23,26 +20,26 @@ func (c *Checker) getSymbolsInScope(location *ast.Node, meaning ast.SymbolFlags)
 		return nil
 	}
 
-	symbols := make(ast.SymbolTable)
+	symbols := ast.NewSymbolTable()
 	isStaticSymbol := false
 
 	// Copy the given symbol into symbol tables if the symbol has the given meaning
 	// and it doesn't already exists in the symbol table.
 	copySymbol := func(symbol *ast.Symbol, meaning ast.SymbolFlags) {
 		if symbol.CombinedLocalAndExportSymbolFlags()&meaning != 0 {
-			id := symbol.Name
+			id := symbol.Name()
 			// We will copy all symbol regardless of its reserved name because
 			// symbolsToArray will check whether the key is a reserved name and
 			// it will not copy symbol with reserved name to the array
-			if _, ok := symbols[id]; !ok {
-				symbols[id] = symbol
+			if _, ok := symbols.Lookup(id); !ok {
+				symbols.Set(id, symbol)
 			}
 		}
 	}
 
 	copySymbols := func(source ast.SymbolTable, meaning ast.SymbolFlags) {
 		if meaning != 0 {
-			for _, symbol := range source {
+			for _, symbol := range source.All() {
 				copySymbol(symbol, meaning)
 			}
 		}
@@ -50,11 +47,11 @@ func (c *Checker) getSymbolsInScope(location *ast.Node, meaning ast.SymbolFlags)
 
 	copyLocallyVisibleExportSymbols := func(source ast.SymbolTable, meaning ast.SymbolFlags) {
 		if meaning != 0 {
-			for _, symbol := range source {
+			for _, symbol := range source.All() {
 				// Similar condition as in `resolveNameHelper`
 				if ast.GetDeclarationOfKind(symbol, ast.KindExportSpecifier) == nil &&
 					ast.GetDeclarationOfKind(symbol, ast.KindNamespaceExport) == nil &&
-					symbol.Name != ast.InternalSymbolNameDefault {
+					symbol.Name() != ast.InternalSymbolNameDefault {
 					copySymbol(symbol, meaning)
 				}
 			}
@@ -84,9 +81,9 @@ func (c *Checker) getSymbolsInScope(location *ast.Node, meaning ast.SymbolFlags)
 				}
 				fallthrough
 			case ast.KindModuleDeclaration:
-				copyLocallyVisibleExportSymbols(c.getSymbolOfDeclaration(location).Exports, meaning&ast.SymbolFlagsModuleMember)
+				copyLocallyVisibleExportSymbols(c.getSymbolOfDeclaration(location).Exports(), meaning&ast.SymbolFlagsModuleMember)
 			case ast.KindEnumDeclaration:
-				copySymbols(c.getSymbolOfDeclaration(location).Exports, meaning&ast.SymbolFlagsEnumMember)
+				copySymbols(c.getSymbolOfDeclaration(location).Exports(), meaning&ast.SymbolFlagsEnumMember)
 			case ast.KindClassExpression:
 				className := location.AsClassExpression().Name()
 				if className != nil {
@@ -124,7 +121,7 @@ func (c *Checker) getSymbolsInScope(location *ast.Node, meaning ast.SymbolFlags)
 
 	populateSymbols()
 
-	delete(symbols, ast.InternalSymbolNameThis) // Not a symbol, a keyword
+	symbols.Delete(ast.InternalSymbolNameThis) // Not a symbol, a keyword
 	return symbolsToArray(symbols)
 }
 
@@ -133,7 +130,7 @@ func (c *Checker) GetExportsOfModule(symbol *ast.Symbol) []*ast.Symbol {
 }
 
 func (c *Checker) ForEachExportAndPropertyOfModule(moduleSymbol *ast.Symbol, cb func(*ast.Symbol, string)) {
-	for key, exportedSymbol := range c.getExportsOfModule(moduleSymbol) {
+	for key, exportedSymbol := range c.getExportsOfModule(moduleSymbol).All() {
 		if !isReservedMemberName(key) {
 			cb(exportedSymbol, key)
 		}
@@ -154,11 +151,23 @@ func (c *Checker) ForEachExportAndPropertyOfModule(moduleSymbol *ast.Symbol, cb 
 	if reducedType.flags&TypeFlagsStructuredType == 0 {
 		return
 	}
-	for name, symbol := range c.resolveStructuredTypeMembers(reducedType).members {
+	for name, symbol := range c.resolveStructuredTypeMembers(reducedType).getMembers().All() {
 		if c.isNamedMember(symbol, name) {
 			cb(symbol, name)
 		}
 	}
+}
+
+func (c *Checker) IsOptionalParameter(node *ast.Node) bool {
+	return c.isOptionalParameter(node)
+}
+
+func (c *Checker) GetTypeArgumentsForResolvedSignature(signature *Signature) []*Type {
+	if signature.mapper == nil {
+		return nil
+	}
+	target := core.OrElse(signature.target, signature)
+	return c.instantiateTypes(target.TypeParameters(), signature.mapper)
 }
 
 func (c *Checker) IsValidPropertyAccess(node *ast.Node, propertyName string) bool {
@@ -212,20 +221,20 @@ func (c *Checker) GetAllPossiblePropertiesOfTypes(types []*Type) []*ast.Symbol {
 		return c.getAugmentedPropertiesOfType(unionType)
 	}
 
-	props := make(ast.SymbolTable)
+	props := ast.NewSymbolTable()
 	for _, memberType := range types {
 		augmentedProps := c.getAugmentedPropertiesOfType(memberType)
 		for _, p := range augmentedProps {
-			if _, ok := props[p.Name]; !ok {
-				prop := c.createUnionOrIntersectionProperty(unionType, p.Name, false /*skipObjectFunctionPropertyAugment*/)
+			if _, ok := props.Lookup(p.Name()); !ok {
+				prop := c.createUnionOrIntersectionProperty(unionType, p.Name(), false /*skipObjectFunctionPropertyAugment*/)
 				// May be undefined if the property is private
 				if prop != nil {
-					props[p.Name] = prop
+					props.Set(p.Name(), prop)
 				}
 			}
 		}
 	}
-	return slices.Collect(maps.Values(props))
+	return slices.Collect(props.Values())
 }
 
 func (c *Checker) IsUnknownSymbol(symbol *ast.Symbol) bool {
@@ -280,16 +289,16 @@ func (c *Checker) getAugmentedPropertiesOfType(t *Type) []*ast.Symbol {
 	}
 
 	if propsByName == nil {
-		propsByName = make(ast.SymbolTable)
+		propsByName = ast.NewSymbolTable()
 	}
 	if functionType != nil {
 		for _, p := range c.getPropertiesOfType(functionType) {
-			if _, ok := propsByName[p.Name]; !ok {
-				propsByName[p.Name] = p
+			if _, ok := propsByName.Lookup(p.Name()); !ok {
+				propsByName.Set(p.Name(), p)
 			}
 		}
 	}
-	return c.getNamedMembers(propsByName, nil)
+	return c.getNamedMembers(propsByName)
 }
 
 func (c *Checker) TryGetMemberInModuleExportsAndProperties(memberName string, moduleSymbol *ast.Symbol) *ast.Symbol {
@@ -312,7 +321,7 @@ func (c *Checker) TryGetMemberInModuleExportsAndProperties(memberName string, mo
 
 func (c *Checker) TryGetMemberInModuleExports(memberName string, moduleSymbol *ast.Symbol) *ast.Symbol {
 	symbolTable := c.getExportsOfModule(moduleSymbol)
-	return symbolTable[memberName]
+	return symbolTable.Get(memberName)
 }
 
 func (c *Checker) shouldTreatPropertiesOfExternalModuleAsExports(resolvedExternalModuleType *Type) bool {
@@ -393,7 +402,7 @@ func (c *Checker) runWithoutResolvedSignatureCaching[T any](node *ast.Node, fn f
 }
 
 func (c *Checker) SkipAlias(symbol *ast.Symbol) *ast.Symbol {
-	if symbol.Flags&ast.SymbolFlagsAlias != 0 {
+	if symbol.Flags()&ast.SymbolFlagsAlias != 0 {
 		return c.GetAliasedSymbol(symbol)
 	}
 	return symbol
@@ -413,21 +422,21 @@ func (c *Checker) GetRootSymbols(symbol *ast.Symbol) []*ast.Symbol {
 
 func (c *Checker) GetMappedTypeSymbolOfProperty(symbol *ast.Symbol) *ast.Symbol {
 	if valueLinks := c.valueSymbolLinks.TryGet(symbol); valueLinks != nil {
-		return valueLinks.containingType.symbol
+		return valueLinks.getContainingType().symbol
 	}
 	return nil
 }
 
 func (c *Checker) getImmediateRootSymbols(symbol *ast.Symbol) []*ast.Symbol {
-	if symbol.CheckFlags&ast.CheckFlagsSynthetic != 0 {
+	if symbol.CheckFlags()&ast.CheckFlagsSynthetic != 0 {
 		return core.MapNonNil(
-			c.valueSymbolLinks.Get(symbol).containingType.Types(),
+			c.valueSymbolLinks.Get(symbol).getContainingType().Types(),
 			func(t *Type) *ast.Symbol {
-				return c.getPropertyOfType(t, symbol.Name)
+				return c.getPropertyOfType(t, symbol.Name())
 			},
 		)
 	}
-	if symbol.Flags&ast.SymbolFlagsTransient != 0 {
+	if symbol.Flags()&ast.SymbolFlagsTransient != 0 {
 		if c.spreadLinks.Has(symbol) {
 			leftSpread := c.spreadLinks.Get(symbol).leftSpread
 			rightSpread := c.spreadLinks.Get(symbol).rightSpread
@@ -469,7 +478,7 @@ func (c *Checker) tryGetTarget(symbol *ast.Symbol) *ast.Symbol {
 }
 
 func (c *Checker) GetExportSymbolOfSymbol(symbol *ast.Symbol) *ast.Symbol {
-	return c.getMergedSymbol(core.IfElse(symbol.ExportSymbol != nil, symbol.ExportSymbol, symbol))
+	return c.getMergedSymbol(core.IfElse(symbol.ExportSymbol() != nil, symbol.ExportSymbol(), symbol))
 }
 
 func (c *Checker) GetExportSpecifierLocalTargetSymbol(node *ast.Node) *ast.Symbol {
@@ -554,7 +563,7 @@ func (c *Checker) IsSymbolReferencedInFile(
 	symbol *ast.Symbol,
 ) bool {
 	identifierText := definition.Text
-	for _, token := range getPossibleSymbolReferenceNodes(sourceFile, identifierText, sourceFile.AsNode()) {
+	for _, token := range astnav.GetPossibleSymbolReferenceNodes(sourceFile, identifierText, sourceFile.AsNode()) {
 		if !ast.IsIdentifier(token) {
 			continue
 		}
@@ -587,9 +596,9 @@ func (c *Checker) GetReferencesToSymbolInFile(
 	sourceFile *ast.SourceFile,
 	symbol *ast.Symbol,
 ) []*ast.Node {
-	identifierText := symbol.Name
+	identifierText := symbol.Name()
 	var result []*ast.Node
-	for _, token := range getPossibleSymbolReferenceNodes(sourceFile, identifierText, sourceFile.AsNode()) {
+	for _, token := range astnav.GetPossibleSymbolReferenceNodes(sourceFile, identifierText, sourceFile.AsNode()) {
 		if !ast.IsIdentifier(token) {
 			continue
 		}
@@ -642,60 +651,6 @@ func isExportSpecifierAlias(referenceLocation *ast.Identifier, exportSpecifier *
 	}
 }
 
-func getPossibleSymbolReferenceNodes(sourceFile *ast.SourceFile, symbolName string, container *ast.Node) []*ast.Node {
-	return core.MapNonNil(getPossibleSymbolReferencePositions(sourceFile, symbolName, container), func(pos int) *ast.Node {
-		if referenceLocation := astnav.GetTouchingPropertyName(sourceFile, pos); referenceLocation != sourceFile.AsNode() {
-			return referenceLocation
-		}
-		return nil
-	})
-}
-
-func getPossibleSymbolReferencePositions(sourceFile *ast.SourceFile, symbolName string, container *ast.Node) []int {
-	positions := []int{}
-
-	// TODO: Cache symbol existence for files to save text search
-	// Also, need to make this work for unicode escapes.
-
-	// Be resilient in the face of a symbol with no name or zero length name
-	if symbolName == "" {
-		return positions
-	}
-
-	text := sourceFile.Text()
-	sourceLength := len(text)
-	symbolNameLength := len(symbolName)
-
-	if container == nil {
-		container = sourceFile.AsNode()
-	}
-
-	position := strings.Index(text[container.Pos():], symbolName)
-	endPos := container.End()
-	for position >= 0 && position < endPos {
-		// We found a match.  Make sure it's not part of a larger word (i.e. the char
-		// before and after it have to be a non-identifier char).
-		endPosition := position + symbolNameLength
-
-		if (position == 0 || !scanner.IsIdentifierPart(rune(text[position-1]))) &&
-			(endPosition == sourceLength || !scanner.IsIdentifierPart(rune(text[endPosition]))) {
-			// Found a real match.  Keep searching.
-			positions = append(positions, position)
-		}
-		startIndex := position + symbolNameLength + 1
-		if startIndex > len(text) {
-			break
-		}
-		if foundIndex := strings.Index(text[startIndex:], symbolName); foundIndex != -1 {
-			position = startIndex + foundIndex
-		} else {
-			break
-		}
-	}
-
-	return positions
-}
-
 func (c *Checker) GetTypeArgumentConstraint(node *ast.Node) *Type {
 	if !ast.IsTypeNode(node) {
 		return nil
@@ -726,10 +681,10 @@ func (c *Checker) getUninstantiatedSignatures(node *ast.Node) []*Signature {
 func (c *Checker) getTypeParameterConstraintForPositionAcrossSignatures(signatures []*Signature, position int) *Type {
 	var relevantConstraints []*Type
 	for _, signature := range signatures {
-		if position >= len(signature.typeParameters) {
+		if position >= len(signature.TypeParameters()) {
 			continue
 		}
-		relevantTypeParameter := signature.typeParameters[position]
+		relevantTypeParameter := signature.TypeParameters()[position]
 		relevantConstraint := c.getConstraintOfTypeParameter(relevantTypeParameter)
 		if relevantConstraint != nil {
 			relevantConstraints = append(relevantConstraints, relevantConstraint)
@@ -884,9 +839,9 @@ func (c *Checker) GetConstantValue(node *ast.Node) any {
 			nil,   /*location*/
 		)
 	}
-	if symbol != nil && symbol.Flags&ast.SymbolFlagsEnumMember != 0 {
+	if symbol != nil && symbol.Flags()&ast.SymbolFlagsEnumMember != 0 {
 		// inline property\index accesses only for const enums
-		member := symbol.ValueDeclaration
+		member := symbol.ValueDeclaration()
 		if ast.IsEnumConst(member.Parent) {
 			return c.getEnumMemberValue(member).Value
 		}
@@ -1005,14 +960,14 @@ func isKnownGenericTypeName(name string) bool {
 }
 
 func (c *Checker) GetFirstTypeArgumentFromKnownType(t *Type) *Type {
-	if t.objectFlags&ObjectFlagsReference != 0 && t.symbol != nil && isKnownGenericTypeName(t.symbol.Name) {
-		symbol := c.getGlobalSymbol(t.symbol.Name, ast.SymbolFlagsType, nil)
+	if t.objectFlags&ObjectFlagsReference != 0 && t.symbol != nil && isKnownGenericTypeName(t.symbol.Name()) {
+		symbol := c.getGlobalSymbol(t.symbol.Name(), ast.SymbolFlagsType, nil)
 		if symbol != nil && symbol == t.Target().symbol {
 			return core.FirstOrNil(c.getTypeArguments(t))
 		}
 	}
-	if t.alias != nil && isKnownGenericTypeName(t.alias.symbol.Name) {
-		symbol := c.getGlobalSymbol(t.alias.symbol.Name, ast.SymbolFlagsType, nil)
+	if t.alias != nil && isKnownGenericTypeName(t.alias.symbol.Name()) {
+		symbol := c.getGlobalSymbol(t.alias.symbol.Name(), ast.SymbolFlagsType, nil)
 		if symbol != nil && symbol == t.alias.symbol {
 			return core.FirstOrNil(t.alias.typeArguments)
 		}
@@ -1085,6 +1040,10 @@ func (c *Checker) GetPropertySymbolOfDestructuringAssignment(location *ast.Node)
 // [ a ] from
 //
 //	[a] = [ some array ...]
+func (c *Checker) GetTypeOfAssignmentPattern(expr *ast.Node) *Type {
+	return c.getTypeOfAssignmentPattern(expr)
+}
+
 func (c *Checker) getTypeOfAssignmentPattern(expr *ast.Node) *Type {
 	// If this is from "for of"
 	//     for ( { a } of elems) {
@@ -1124,7 +1083,7 @@ func (c *Checker) IsLibSymbolForHoverVerbosity(symbol *ast.Symbol) bool {
 	if symbol == nil {
 		return false
 	}
-	for _, decl := range symbol.Declarations {
+	for _, decl := range symbol.Declarations() {
 		sf := ast.GetSourceFileOfNode(decl)
 		if sf != nil && c.program.IsSourceFileDefaultLibrary(sf.PathKey()) {
 			return true

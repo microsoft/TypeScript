@@ -4,12 +4,18 @@ import path from "node:path";
 import { test } from "node:test";
 import { repoRoot } from "../gen/utils.mts";
 import {
+    generateContentMapper,
+    readSchema as readContentMapperSchema,
+    schemaFile as contentMapperSchemaFile,
+} from "./generate-contentmapper.ts";
+import {
     enumDefs,
     generateEnum,
 } from "./generate-enums.ts";
 import {
     compilerDeclarations,
     generateCompilerOptionsAPI,
+    generateCompilerOptionsSchema,
     generateConfigSchema,
     generateOptionComparisons,
     generateOptions,
@@ -31,6 +37,18 @@ test("semantic diagnostic options must be stored in build info", () => {
     const model = structuredClone(options);
     model.compilerOptions.find(option => option.name === "noImplicitAny")!.declaration!.affectsBuildInfo = false;
     assert.throws(() => validateOptions(model), /Semantic diagnostics must affect build info: noImplicitAny/);
+});
+
+test("emit options must be stored in build info", () => {
+    for (const flag of ["affectsEmit", "affectsDeclarationPath"] as const) {
+        const model = structuredClone(options);
+        const declaration = model.compilerOptions.find(option => option.name === "jsxFragmentFactory")!.declaration!;
+        declaration.affectsSemanticDiagnostics = false;
+        declaration.affectsEmit = false;
+        declaration.affectsBuildInfo = false;
+        declaration[flag] = true;
+        assert.throws(() => validateOptions(model), /Emit options must affect build info: jsxFragmentFactory/);
+    }
 });
 
 test("compiler test variations accept finite options without requiring affects metadata", () => {
@@ -171,8 +189,8 @@ test("metadata enum artifacts are current and use the shared alias ordering", ()
     for (const def of enumDefs.filter(def => def.metadata)) {
         const { code } = generateEnum(def);
         const name = def.name[0].toLowerCase() + def.name.slice(1);
-        const actual = fs.readFileSync(path.join(repoRoot, def.outDir, `${name}.enum.ts`), "utf8");
-        assert.equal(actual.replaceAll("\r\n", "\n"), code, def.name);
+        const actual = fs.readFileSync(path.join(repoRoot, def.outDir, `${name}.d.ts`), "utf8");
+        assert.equal(actual.replaceAll("\r\n", "\n"), code.replace("export enum ", "export declare enum "), def.name);
     }
     const def = enumDefs.find(def => def.name === "SyntaxKind")!;
     const { members } = generateEnum({
@@ -186,12 +204,22 @@ test("metadata enum artifacts are current and use the shared alias ordering", ()
     assert.deepEqual(members, [{ name: "Value", value: "7" }, { name: "Alias", value: "Value" }]);
 });
 
-test("option comparisons reject types that require deep equality", () => {
-    for (const name of ["maxNodeModuleJsDepth", "types", "paths", "plugins"]) {
-        const model = structuredClone(options);
+test("option comparisons use value equality for every stored option type", () => {
+    const model = structuredClone(options);
+    for (const name of ["maxNodeModuleJsDepth", "types", "paths", "plugins", "rootDirs"]) {
         model.compilerOptions.find(option => option.name === name)!.declaration!.affectsEmit = true;
-        assert.throws(() => generateOptionComparisons(model), new RegExp(`Unsupported comparison type for ${name}:`));
     }
+    const source = generateOptionComparisons(model);
+    assert.match(source, /oldOptions.MaxNodeModuleJsDepth != newOptions.MaxNodeModuleJsDepth && \(oldOptions.MaxNodeModuleJsDepth == nil/);
+    for (const name of ["Types", "Plugins", "RootDirs"]) {
+        assert(source.includes(`(oldOptions.${name} == nil) != (newOptions.${name} == nil) || !slices.Equal(oldOptions.${name}, newOptions.${name})`));
+    }
+    assert.match(source, /!oldOptions.Paths.EqualFunc\(newOptions.Paths, func\(a, b \[\]string\) bool/);
+    assert.equal(source.split('oldOptions.GetPathsBasePath("") != newOptions.GetPathsBasePath("")').length - 1, 2);
+    assert.match(source, /return \(a == nil\) == \(b == nil\) && slices.Equal\(a, b\)/);
+    assert.match(source, /oldOptions.GetStrictOptionValue\(oldOptions.StrictNullChecks\) != newOptions.GetStrictOptionValue\(newOptions.StrictNullChecks\)/);
+    assert.match(source, /if \(oldOptions.ModuleSuffixes/);
+    assert.doesNotMatch(source, / \|\|\noldOptions/);
 });
 
 test("option section headings are detached line comments", () => {
@@ -262,7 +290,7 @@ test("schemas retain historical options as deprecated", () => {
 
 // Evaluate only the validation keywords emitted by this generator. Unknown keywords
 // fail the test so new schema features must also get acceptance/rejection coverage.
-function accepts(schema: JSONSchema, value: unknown, root: JSONSchema): boolean {
+function accepts(schema: JSONSchema, value: unknown, root: JSONSchema, baseDir?: string): boolean {
     for (const key of Object.keys(schema)) {
         assert(
             [
@@ -279,7 +307,9 @@ function accepts(schema: JSONSchema, value: unknown, root: JSONSchema): boolean 
                 "required",
                 "items",
                 "anyOf",
+                "oneOf",
                 "allOf",
+                "const",
                 "enum",
                 "enumDescriptions",
                 "pattern",
@@ -295,17 +325,32 @@ function accepts(schema: JSONSchema, value: unknown, root: JSONSchema): boolean 
         );
     }
     if (schema.$ref) {
+        if (!schema.$ref.startsWith("#")) {
+            assert(baseDir, `External reference requires base directory: ${schema.$ref}`);
+            const [relativeFile, pointer = ""] = schema.$ref.split("#");
+            const externalFile = path.resolve(baseDir, relativeFile);
+            const externalRoot: JSONSchema = JSON.parse(fs.readFileSync(externalFile, "utf8"));
+            let referenced = externalRoot;
+            if (pointer) {
+                const match = /^\/definitions\/(\w+)$/.exec(pointer);
+                assert(match && externalRoot.definitions?.[match[1]], `Missing external reference: ${schema.$ref}`);
+                referenced = externalRoot.definitions[match[1]];
+            }
+            return accepts(referenced, value, externalRoot, path.dirname(externalFile));
+        }
         assert.match(schema.$ref, /^#\/definitions\/\w+$/);
         const referenced = root.definitions?.[schema.$ref.slice("#/definitions/".length)];
         assert(referenced, `Missing reference: ${schema.$ref}`);
-        return accepts(referenced, value, root);
+        return accepts(referenced, value, root, baseDir);
     }
-    if (schema.anyOf && !schema.anyOf.some(branch => accepts(branch, value, root))) return false;
-    if (schema.allOf && !schema.allOf.every(branch => accepts(branch, value, root))) return false;
+    if (schema.anyOf && !schema.anyOf.some(branch => accepts(branch, value, root, baseDir))) return false;
+    if (schema.oneOf && schema.oneOf.filter(branch => accepts(branch, value, root, baseDir)).length !== 1) return false;
+    if (schema.allOf && !schema.allOf.every(branch => accepts(branch, value, root, baseDir))) return false;
+    if (schema.const !== undefined && value !== schema.const) return false;
     if (schema.type) {
         const types = Array.isArray(schema.type) ? schema.type : [schema.type];
         const type = value === null ? "null" : Array.isArray(value) ? "array" : typeof value;
-        if (!types.includes(type)) return false;
+        if (!types.some(expected => expected === "integer" ? typeof value === "number" && Number.isInteger(value) : expected === type)) return false;
     }
     if (schema.enum && !schema.enum.some(item => item === value)) return false;
     if (typeof value === "string") {
@@ -313,16 +358,16 @@ function accepts(schema: JSONSchema, value: unknown, root: JSONSchema): boolean 
         if (schema.minLength !== undefined && value.length < schema.minLength) return false;
     }
     if (typeof value === "number" && schema.minimum !== undefined && value < schema.minimum) return false;
-    if (Array.isArray(value) && schema.items && !value.every(item => accepts(schema.items!, item, root))) return false;
+    if (Array.isArray(value) && schema.items && !value.every(item => accepts(schema.items!, item, root, baseDir))) return false;
     if (typeof value === "object" && value !== null && !Array.isArray(value)) {
         if (schema.required?.some(name => !Object.hasOwn(value, name))) return false;
         for (const [name, property] of Object.entries(value)) {
             const child = schema.properties?.[name];
             if (child) {
-                if (!accepts(child, property, root)) return false;
+                if (!accepts(child, property, root, baseDir)) return false;
             }
             else if (schema.additionalProperties === false) return false;
-            else if (typeof schema.additionalProperties === "object" && !accepts(schema.additionalProperties, property, root)) return false;
+            else if (typeof schema.additionalProperties === "object" && !accepts(schema.additionalProperties, property, root, baseDir)) return false;
         }
     }
     return true;
@@ -352,6 +397,10 @@ test("schemas accept representative valid configs and reject malformed configs",
         { compilerOptions: { paths: { "@/*": ["src/*"] }, plugins: [{ name: "some-plugin", customSetting: true }], moduleSuffixes: ["", ".native"] } },
         { typeAcquisition: { enable: true, include: ["node"], exclude: [] } },
         { contentMappers: [{ package: "mapper", extensions: [".vue"], options: { customSetting: true } }] },
+        { contentMappers: [{ package: "mapper" }] },
+        { contentMappers: [{ package: "mapper", include: ["src", "**/blob.toml"] }] },
+        { contentMappers: [{ package: "mapper", include: [], outputExtensions: { ".vue": ".js" } }] },
+        { contentMappers: [{ package: "mapper", outputExtensions: null }] },
         { "$schema": "./tsconfig.schema.json", "tool-specific": { anything: true } },
     ];
     const invalid = [
@@ -378,8 +427,10 @@ test("schemas accept representative valid configs and reject malformed configs",
         { references: [{ path: "" }] },
         { references: [{ path: null }] },
         { contentMappers: [{ package: "", extensions: [] }] },
-        { contentMappers: [{ package: "mapper" }] },
         { contentMappers: [{ package: "mapper", extensions: [1] }] },
+        { contentMappers: [{ package: "mapper", include: "src" }] },
+        { contentMappers: [{ package: "mapper", include: [1] }] },
+        { contentMappers: [{ package: "mapper", outputExtensions: { ".vue": 1 } }] },
         { contentMappers: [{ package: "mapper", extensions: [], options: null }] },
     ];
     for (const kind of ["tsconfig", "jsconfig"] as const) {
@@ -522,4 +573,128 @@ test("jsconfig defaults are distinct from tsconfig defaults", () => {
     }
     assert.equal(js.definitions.typeAcquisition.properties.enable.default, true);
     assert.equal(ts.definitions.typeAcquisition.properties.enable.default, false);
+});
+
+test("resolved compiler options schema matches API compiler options", () => {
+    const schema = generateCompilerOptionsSchema();
+    const compilerOptions = schema.definitions.CompilerOptions;
+    const expectedOptions = options.compilerOptions.filter(option => !option.internal && !option.deprecated).map(option => option.name);
+    assert.deepEqual(Object.keys(compilerOptions.properties), expectedOptions);
+    assert.deepEqual(Object.keys(schema.definitions), [
+        "CompilerOptions",
+        "PluginImport",
+        "RootedDirectoryPath",
+        "RootedFilePath",
+        "RootedPath",
+        "JsxEmit",
+        "ModuleDetectionKind",
+        "ModuleKind",
+        "ModuleResolutionKind",
+        "NewLineKind",
+        "ScriptTarget",
+    ]);
+    assert.deepEqual(compilerOptions.properties.configFilePath, { $ref: "#/definitions/RootedFilePath" });
+    assert.deepEqual(compilerOptions.properties.outDir.allOf, [{ $ref: "#/definitions/RootedDirectoryPath" }]);
+    assert(compilerOptions.properties.outDir.description);
+    assert.deepEqual(compilerOptions.properties.rootDirs.items, { $ref: "#/definitions/RootedDirectoryPath" });
+    assert.deepEqual(compilerOptions.properties.project.allOf, [{ $ref: "#/definitions/RootedPath" }]);
+    assert.deepEqual(compilerOptions.properties.target, { $ref: "#/definitions/ScriptTarget" });
+    assert.deepEqual(
+        schema.definitions.ScriptTarget.oneOf?.map(variant => variant.title),
+        options.enums.find(enumDef => enumDef.name === "ScriptTarget")!.members
+            .filter(member => !member.excludeFromAPI && typeof member.value === "number")
+            .map(member => member.name),
+    );
+
+    const model = structuredClone(options);
+    model.compilerOptions.push(
+        { name: "newAPIOption", type: "Tristate" },
+        { name: "newPathOption", type: "string", pathKind: "file" },
+        { name: "newInternalOption", type: "Tristate", internal: true },
+    );
+    const mutatedSchema = generateCompilerOptionsSchema(model);
+    assert.deepEqual(mutatedSchema.definitions.CompilerOptions.properties.newAPIOption, { type: "boolean" });
+    assert.deepEqual(mutatedSchema.definitions.CompilerOptions.properties.newPathOption, { $ref: "#/definitions/RootedFilePath" });
+    assert.equal(mutatedSchema.definitions.CompilerOptions.properties.newInternalOption, undefined);
+
+    const valid = [
+        {},
+        {
+            strict: true,
+            allowJs: false,
+            target: 7,
+            module: 199,
+            moduleResolution: 100,
+            moduleDetection: 1,
+            jsx: 4,
+            newLine: 2,
+            lib: ["lib.es2020.d.ts", "lib.dom.d.ts"],
+            paths: { "@/*": ["src/*"] },
+            plugins: [{ name: "my-plugin" }],
+            outDir: "/repo/dist",
+            rootDirs: ["/repo/src", "/repo/generated"],
+            configFilePath: "/repo/tsconfig.json",
+            pathsBasePath: "/repo",
+            runExternalCode: true,
+            maxNodeModuleJsDepth: 0,
+        },
+        { target: 2, module: 2, moduleResolution: 1, baseUrl: "/repo" },
+    ];
+    const invalid = [
+        null,
+        [],
+        { target: "es2020" },
+        { module: "nodenext" },
+        { moduleResolution: "bundler" },
+        { jsx: "react-jsx" },
+        { newLine: "lf" },
+        { moduleDetection: "auto" },
+        { target: 0 },
+        { target: 1 },
+        { target: 999 },
+        { strict: null },
+        { target: null },
+        { outDir: null },
+        { lib: null },
+        { paths: null },
+        { maxNodeModuleJsDepth: 1.5 },
+        { plugins: [{}] },
+    ];
+    for (const value of valid) assert(accepts(schema, value, schema), JSON.stringify(value));
+    for (const value of invalid) assert(!accepts(schema, value, schema), JSON.stringify(value));
+});
+
+test("content mapper OpenProjectParams schema validates options object and resolved compilerOptions", () => {
+    const schemaPath = path.join(repoRoot, contentMapperSchemaFile);
+    const schema = readContentMapperSchema();
+    const openProjectParams = schema.definitions.OpenProjectParams as JSONSchema;
+    const baseDir = path.dirname(schemaPath);
+    assert.equal(openProjectParams.properties?.options?.type, "object");
+    assert.deepEqual(openProjectParams.properties?.compilerOptions?.allOf, [{ $ref: "./compileroptions.schema.json#/definitions/CompilerOptions" }]);
+    assert.equal(openProjectParams.properties?.compilerOptions?.description, "Project's effective compiler options, serialized by the host.");
+
+    const valid = [
+        { configFileName: "", projectHandle: "mapper:0", compilerOptions: {} },
+        {
+            configFileName: "/repo/tsconfig.json",
+            projectHandle: "mapper:1",
+            options: { strictTemplates: true },
+            compilerOptions: { target: 7, strict: true, lib: ["lib.es2020.d.ts"], configFilePath: "/repo/tsconfig.json" },
+        },
+    ];
+    const invalid = [
+        { configFileName: "/repo/tsconfig.json", projectHandle: "mapper:0" },
+        { configFileName: "/repo/tsconfig.json", projectHandle: "mapper:0", compilerOptions: null },
+        { configFileName: "/repo/tsconfig.json", projectHandle: "mapper:0", compilerOptions: { target: "es2020" } },
+        { configFileName: "/repo/tsconfig.json", projectHandle: "mapper:0", compilerOptions: { strict: null } },
+        { configFileName: "/repo/tsconfig.json", projectHandle: "mapper:0", options: null, compilerOptions: {} },
+        { configFileName: "/repo/tsconfig.json", projectHandle: "mapper:0", options: "invalid", compilerOptions: {} },
+        { configFileName: "/repo/tsconfig.json", projectHandle: "mapper:0", options: [], compilerOptions: {} },
+    ];
+    for (const value of valid) assert(accepts(openProjectParams, value, schema as unknown as JSONSchema, baseDir), JSON.stringify(value));
+    for (const value of invalid) assert(!accepts(openProjectParams, value, schema as unknown as JSONSchema, baseDir), JSON.stringify(value));
+
+    const actual = fs.readFileSync(path.join(repoRoot, "tsc/internal/contentmapper/protocol_generated.go"), "utf8");
+    const tokens = (source: string) => source.match(/"(?:\\.|[^"\\])*"|`[^`]*`|\/\/[^\r\n]*|[^\s]/g);
+    assert.deepEqual(tokens(actual), tokens(generateContentMapper(schema)));
 });

@@ -254,7 +254,8 @@ const (
 //
 // If a node has fewer children than its type allows, additional data is needed to determine which properties the children
 // correspond to. The last byte of the 4-byte data field is a bitmask representing the child properties of the node type,
-// in visitor order, where `1` indicates that the child at that property is present and `0` indicates that the property is
+// in member order (which is also visitor order, except for JSDocParameterTag and JSDocPropertyTag, whose visitor order
+// depends on IsNameFirst), where `1` indicates that the child at that property is present and `0` indicates that the property is
 // nil. For example, a `MethodDeclaration` has the following child properties:
 //
 // | Property name  | Bit position |
@@ -363,6 +364,21 @@ func (t *NodeIndexTable) GetIndex(node *ast.Node) uint32 {
 	return 0
 }
 
+// visitChildrenInEncodingOrder visits the children of node in the order of its
+// child property mask bits, which is not always the order VisitEachChild uses.
+func visitChildrenInEncodingOrder(v *ast.NodeVisitor, node *ast.Node) {
+	switch node.Kind {
+	case ast.KindJSDocParameterTag, ast.KindJSDocPropertyTag:
+		tag := node.AsJSDocParameterOrPropertyTag()
+		v.VisitNode(tag.TagName)
+		v.VisitNode(tag.Name())
+		v.VisitNode(tag.TypeExpression)
+		v.Hooks.VisitNodes(tag.Comment, v)
+	default:
+		v.VisitEachChild(node)
+	}
+}
+
 // BuildNodeIndexTable walks the AST in the same order as encodeTree and builds
 // a NodeIndexTable without performing the full binary encoding. This is used to
 // eagerly create index tables for files that need node handles before getSourceFile
@@ -393,7 +409,7 @@ func BuildNodeIndexTable(sourceFile *ast.SourceFile) *NodeIndexTable {
 	visitor.Visit = func(node *ast.Node) *ast.Node {
 		nodeCount++
 		nodeTable = append(nodeTable, node)
-		visitor.VisitEachChild(node)
+		visitChildrenInEncodingOrder(visitor, node)
 		for _, jsdoc := range node.JSDoc(sourceFile) {
 			visitor.Visit(jsdoc)
 		}
@@ -405,7 +421,7 @@ func BuildNodeIndexTable(sourceFile *ast.SourceFile) *NodeIndexTable {
 	nodeCount++
 	nodeTable = append(nodeTable, rootNode)
 
-	visitor.VisitEachChild(rootNode)
+	visitChildrenInEncodingOrder(visitor, rootNode)
 	for _, jsdoc := range rootNode.JSDoc(sourceFile) {
 		visitor.Visit(jsdoc)
 	}
@@ -567,7 +583,7 @@ func encodeTree(rootNode *ast.Node, sourceFile *ast.SourceFile) ([]byte, *NodeIn
 		currentIndex := nodeCount
 		prevIndex = 0
 		parentIndex = currentIndex
-		visitor.VisitEachChild(node)
+		visitChildrenInEncodingOrder(visitor, node)
 		if sourceFile != nil {
 			for _, jsdoc := range node.JSDoc(sourceFile) {
 				visitor.Visit(jsdoc)
@@ -587,7 +603,7 @@ func encodeTree(rootNode *ast.Node, sourceFile *ast.SourceFile) ([]byte, *NodeIn
 	sfExtendedDataOffset = len(extendedData)
 	nodes = appendUint32s(nodes, uint32(rootNode.Kind), utf16(rootNode.Pos()), utf16(rootNode.End()), 0, 0, getNodeData(rootNode, strs, positionMap, &extendedData, &structuredData), uint32(rootNode.Flags))
 
-	visitor.VisitEachChild(rootNode)
+	visitChildrenInEncodingOrder(visitor, rootNode)
 	if sourceFile != nil {
 		for _, jsdoc := range rootNode.JSDoc(sourceFile) {
 			visitor.Visit(jsdoc)

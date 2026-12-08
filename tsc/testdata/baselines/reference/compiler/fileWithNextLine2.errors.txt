@@ -1,0 +1,12 @@
+fileWithNextLine2.ts(3,8): error TS1127: Invalid character.
+fileWithNextLine2.ts(3,9): error TS1134: Variable declaration expected.
+
+
+==== fileWithNextLine2.ts (2 errors) ====
+    // Note: there is a nextline (0x85) char between the = and the 0.
+    // NEL is not ECMAScript whitespace, so it should be reported as an invalid character
+    var v =0;
+           ~
+!!! error TS1127: Invalid character.
+            ~
+!!! error TS1134: Variable declaration expected.

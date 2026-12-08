@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 test("close shuts down the API process cleanly", async () => {
     const script = `
-        import { API } from "@typescript/typescript/unstable/sync";
+        import { API } from "@typescript/typescript/sync";
         const api = new API({ cwd: process.cwd() });
         api.parseCommandLine([]);
         api.close();
@@ -17,6 +17,7 @@ test("close shuts down the API process cleanly", async () => {
     }
 });
 
+// eslint-disable-next-line no-restricted-syntax -- Node reports a null exit code when a process is killed by a signal.
 function runNode(script: string): Promise<{ status: number | null; stderr: string; }> {
     return new Promise((resolve, reject) => {
         const child = spawn(process.execPath, [

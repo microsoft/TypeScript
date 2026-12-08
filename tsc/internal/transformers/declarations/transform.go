@@ -8,6 +8,7 @@ import (
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/collections"
+	"github.com/microsoft/TypeScript/tsc/internal/contentmapper"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/debug"
 	"github.com/microsoft/TypeScript/tsc/internal/diagnostics"
@@ -33,6 +34,7 @@ type OutputPaths interface {
 // Used to be passed in the TransformationContext, which is now just an EmitContext
 type DeclarationEmitHost interface {
 	modulespecifiers.ModuleSpecifierGenerationHost
+	ContentMapperExtensionRewrites() []tspath.ExtensionRewrite
 	CaseSensitivity() tspath.CaseSensitivity
 	GetSourceFileFromReference(origin *ast.SourceFile, ref *ast.FileReference) *ast.SourceFile
 
@@ -118,8 +120,8 @@ func NewDeclarationTransformer(host DeclarationEmitHost, resolver printer.EmitRe
 		}
 		props := resolver.GetPropertiesOfContainerFunction(node)
 		for _, p := range props {
-			if ast.IsExpandoPropertyDeclaration(p.ValueDeclaration) {
-				errorTarget := p.ValueDeclaration
+			if ast.IsExpandoPropertyDeclaration(p.ValueDeclaration()) {
+				errorTarget := p.ValueDeclaration()
 				if ast.IsBinaryExpression(errorTarget) {
 					errorTarget = errorTarget.AsBinaryExpression().Left
 				}
@@ -218,7 +220,7 @@ const declarationEmitNodeBuilderFlags = nodebuilder.FlagsMultilineObjectLiterals
 	nodebuilder.FlagsGenerateNamesForShadowedTypeParams |
 	nodebuilder.FlagsNoTruncation
 
-const declarationEmitInternalNodeBuilderFlags = nodebuilder.InternalFlagsAllowUnresolvedNames
+const declarationEmitInternalNodeBuilderFlags = nodebuilder.InternalFlagsAllowUnresolvedNames | nodebuilder.InternalFlagsRewriteModuleSpecifiers
 
 // functions as both `visitDeclarationStatements` and `transformRoot`, utilitzing SyntaxList nodes
 func (tx *DeclarationTransformer) visit(node *ast.Node) *ast.Node {
@@ -285,7 +287,7 @@ func (tx *DeclarationTransformer) visitSourceFile(node *ast.SourceFile) *ast.Nod
 	tx.needsScopeFixMarker = false
 	tx.resultHasScopeMarker = false
 	tx.enclosingDeclaration = node.AsNode()
-	tx.state.getSymbolAccessibilityDiagnostic = throwDiagnostic
+	tx.state.diagnosticContext = symbolAccessibilityDiagnosticContext{}
 	tx.resultHasExternalModuleIndicator = false
 	tx.suppressNewDiagnosticContexts = false
 	tx.state.lateMarkedStatements = make([]*ast.Node, 0)
@@ -354,8 +356,8 @@ func (tx *DeclarationTransformer) transformSourceFile(node *ast.SourceFile) *ast
 	combinedStatements.Loc = statements.Loc // setTextRange
 	if ast.IsExternalOrCommonJSModule(node) {
 		if ast.IsInJSFile(node.AsNode()) {
-			if exportEquals := node.Symbol.Exports[ast.InternalSymbolNameExportEquals]; exportEquals != nil && len(exportEquals.Declarations) > 1 {
-				for _, node := range exportEquals.Declarations {
+			if exportEquals := node.Symbol.Exports().Get(ast.InternalSymbolNameExportEquals); exportEquals != nil && len(exportEquals.Declarations()) > 1 {
+				for _, node := range exportEquals.Declarations() {
 					tx.state.addDiagnostic(createDiagnosticForNode(node, diagnostics.Multiple_module_exports_assignments_cannot_be_serialized_for_declaration_emit))
 				}
 			}
@@ -542,26 +544,36 @@ func (tx *DeclarationTransformer) getTypeReferences() (result []*ast.FileReferen
 	return result
 }
 
-func (tx *DeclarationTransformer) setupDiagnosticContext(input *ast.Node) (bool, func()) {
+type savedDiagnosticContext struct {
+	diagnosticContext             symbolAccessibilityDiagnosticContext
+	errorNameNode                 *ast.Node
+	suppressNewDiagnosticContexts bool
+}
+
+func (tx *DeclarationTransformer) setupDiagnosticContext(input *ast.Node) (bool, savedDiagnosticContext) {
 	canProduceDiagnostic := canProduceDiagnostics(input)
-	oldWithinObjectLiteralType := tx.suppressNewDiagnosticContexts
+	saved := savedDiagnosticContext{
+		diagnosticContext:             tx.state.diagnosticContext,
+		errorNameNode:                 tx.state.errorNameNode,
+		suppressNewDiagnosticContexts: tx.suppressNewDiagnosticContexts,
+	}
 	shouldEnterSuppressNewDiagnosticsContextContext := (input.Kind == ast.KindTypeLiteral || input.Kind == ast.KindMappedType) && !(input.Parent.Kind == ast.KindTypeAliasDeclaration || input.Parent.Kind == ast.KindJSTypeAliasDeclaration)
 
-	oldDiag := tx.state.getSymbolAccessibilityDiagnostic
 	if canProduceDiagnostic && !tx.suppressNewDiagnosticContexts {
-		tx.state.getSymbolAccessibilityDiagnostic = createGetSymbolAccessibilityDiagnosticForNode(input)
+		tx.state.diagnosticContext = diagnosticContextForNode(input)
 	}
-	oldName := tx.state.errorNameNode
 
 	if shouldEnterSuppressNewDiagnosticsContextContext {
 		tx.suppressNewDiagnosticContexts = true
 	}
 
-	return canProduceDiagnostic, func() {
-		tx.state.getSymbolAccessibilityDiagnostic = oldDiag
-		tx.state.errorNameNode = oldName
-		tx.suppressNewDiagnosticContexts = oldWithinObjectLiteralType
-	}
+	return canProduceDiagnostic, saved
+}
+
+func (tx *DeclarationTransformer) restoreDiagnosticContext(saved savedDiagnosticContext) {
+	tx.state.diagnosticContext = saved.diagnosticContext
+	tx.state.errorNameNode = saved.errorNameNode
+	tx.suppressNewDiagnosticContexts = saved.suppressNewDiagnosticContexts
 }
 
 func (tx *DeclarationTransformer) visitDeclarationSubtree(input *ast.Node) *ast.Node {
@@ -610,8 +622,8 @@ func (tx *DeclarationTransformer) visitDeclarationSubtree(input *ast.Node) *ast.
 		tx.enclosingDeclaration = input
 	}
 
-	canProduceDiagnostic, cleanupDiagnosticContext := tx.setupDiagnosticContext(input)
-	defer cleanupDiagnosticContext()
+	canProduceDiagnostic, savedDiag := tx.setupDiagnosticContext(input)
+	defer tx.restoreDiagnosticContext(savedDiag)
 
 	var result *ast.Node
 
@@ -700,16 +712,16 @@ func (tx *DeclarationTransformer) visitDeclarationSubtree(input *ast.Node) *ast.
 }
 
 func (tx *DeclarationTransformer) checkName(node *ast.Node) {
-	oldDiag := tx.state.getSymbolAccessibilityDiagnostic
+	oldDiag := tx.state.diagnosticContext
 	if !tx.suppressNewDiagnosticContexts {
-		tx.state.getSymbolAccessibilityDiagnostic = createGetSymbolAccessibilityDiagnosticForNodeName(node)
+		tx.state.diagnosticContext = diagnosticContextForNodeName(node)
 	}
 	tx.state.errorNameNode = node.Name()
 	debug.Assert(ast.HasDynamicName(node)) // Should only be called with dynamic names
 	entityName := node.Name().Expression()
 	tx.checkEntityNameVisibility(entityName, tx.enclosingDeclaration)
 	if !tx.suppressNewDiagnosticContexts {
-		tx.state.getSymbolAccessibilityDiagnostic = oldDiag
+		tx.state.diagnosticContext = oldDiag
 	}
 	tx.state.errorNameNode = nil
 }
@@ -834,7 +846,13 @@ func (tx *DeclarationTransformer) transformTypeParameterDeclaration(input *ast.T
 
 func (tx *DeclarationTransformer) transformVariableDeclaration(input *ast.VariableDeclaration) *ast.Node {
 	if tx.state.currentSourceFile.CommonJSModuleIndicator != nil && ast.IsVariableDeclarationInitializedToRequire(input.AsNode()) {
-		return tx.transformCjsRequireVariableDeclaration(input)
+		if canTransformCjsRequireToImport(input.AsNode()) {
+			return tx.transformCjsRequireVariableDeclaration(input)
+		}
+		// Declare dynamic, nested and rest bindings with their types; the remaining bindings are imported by transformVariableStatement.
+		return tx.recreateBindingElements(core.Filter(input.Name().AsBindingPattern().Elements.Nodes, func(elem *ast.Node) bool {
+			return !isCjsRequireImportableBinding(elem)
+		}))
 	}
 	if ast.IsBindingPattern(input.Name()) && hasAnyBindingInitializers(input.Name().AsBindingPattern()) {
 		return tx.recreateBindingPattern(input.Name().AsBindingPattern())
@@ -866,6 +884,24 @@ func hasAnyBindingInitializers(bindingPattern *ast.BindingPattern) bool {
 	return false
 }
 
+func canTransformCjsRequireToImport(decl *ast.Node) bool {
+	name := decl.Name()
+	if !ast.IsObjectBindingPattern(name) {
+		return true
+	}
+	for _, elem := range name.AsBindingPattern().Elements.Nodes {
+		if !isCjsRequireImportableBinding(elem) {
+			return false
+		}
+	}
+	return true
+}
+
+func isCjsRequireImportableBinding(elem *ast.Node) bool {
+	propertyName := elem.PropertyName()
+	return ast.IsIdentifier(elem.Name()) && elem.AsBindingElement().DotDotDotToken == nil && (propertyName == nil || !ast.IsDynamicName(propertyName))
+}
+
 func (tx *DeclarationTransformer) transformCjsRequireVariableDeclaration(input *ast.VariableDeclaration) *ast.Node {
 	specifier := tx.rewriteModuleSpecifier(input.AsNode(), input.Initializer.AsCallExpression().Arguments.Nodes[0])
 	if ast.IsIdentifier(input.Name()) {
@@ -878,12 +914,33 @@ func (tx *DeclarationTransformer) transformCjsRequireVariableDeclaration(input *
 
 		// `const {x, y: z} = require("something")` -> `import {x, y as z} from "something"`
 		b := input.Name().AsBindingPattern()
+		importsAllBindings := canTransformCjsRequireToImport(input.AsNode())
 		var importSpecifiers []*ast.Node
 		for _, elem := range b.Elements.Nodes {
 			if !ast.IsIdentifier(elem.Name()) {
 				continue // nested destructuring, bail
 			}
-			importSpecifiers = append(importSpecifiers, tx.Factory().NewImportSpecifier(false, elem.PropertyName(), elem.Name()))
+			if !importsAllBindings && !isCjsRequireImportableBinding(elem) {
+				continue // declared as a variable by transformVariableDeclaration
+			}
+			propertyName := elem.PropertyName()
+			if propertyName != nil && !ast.IsIdentifier(propertyName) && !ast.IsStringLiteral(propertyName) {
+				// numeric and literal computed keys aren't valid import names, so normalize them to an identifier or string
+				text := ast.GetPropertyNameForPropertyNameNode(propertyName)
+				if ast.IsComputedPropertyName(propertyName) && ast.IsSignedNumericLiteral(propertyName.Expression()) {
+					// the property key is the string form of the number, so `[-0]` names property "0"
+					text = jsnum.FromString(text).String()
+				}
+				if scanner.IsIdentifierText(text, core.LanguageVariantStandard) {
+					propertyName = tx.Factory().NewIdentifier(text)
+				} else {
+					propertyName = tx.Factory().NewStringLiteral(text, ast.TokenFlagsNone)
+				}
+			}
+			importSpecifiers = append(importSpecifiers, tx.Factory().NewImportSpecifier(false, propertyName, elem.Name()))
+		}
+		if !importsAllBindings && len(importSpecifiers) == 0 {
+			return nil
 		}
 		return tx.Factory().NewImportDeclaration(
 			nil,
@@ -899,8 +956,12 @@ func (tx *DeclarationTransformer) transformCjsRequireVariableDeclaration(input *
 }
 
 func (tx *DeclarationTransformer) recreateBindingPattern(input *ast.BindingPattern) *ast.Node {
+	return tx.recreateBindingElements(input.Elements.Nodes)
+}
+
+func (tx *DeclarationTransformer) recreateBindingElements(elements []*ast.Node) *ast.Node {
 	var results []*ast.Node
-	for _, elem := range input.Elements.Nodes {
+	for _, elem := range elements {
 		result := tx.recreateBindingElement(elem.AsBindingElement())
 		if result == nil {
 			continue
@@ -1088,7 +1149,7 @@ func (tx *DeclarationTransformer) transformConstructSignatureDeclaration(input *
 }
 
 func (tx *DeclarationTransformer) omitPrivateMethodType(input *ast.Node) *ast.Node {
-	if input.Symbol() != nil && len(input.Symbol().Declarations) > 0 && input.Symbol().Declarations[0] != input {
+	if input.Symbol() != nil && len(input.Symbol().Declarations()) > 0 && input.Symbol().Declarations()[0] != input {
 		return nil
 	}
 	var result *ast.Node
@@ -1230,12 +1291,12 @@ func (tx *DeclarationTransformer) transformExportAssignment(input *ast.Node, ass
 		return exportAssignment
 	}
 
-	tx.state.getSymbolAccessibilityDiagnostic = func(_ printer.SymbolAccessibilityResult) *SymbolAccessibilityDiagnostic {
+	tx.state.diagnosticContext = customDiagnosticContext(func(_ printer.SymbolAccessibilityResult) *SymbolAccessibilityDiagnostic {
 		return &SymbolAccessibilityDiagnostic{
 			diagnosticMessage: diagnostics.Default_export_of_the_module_has_or_is_using_private_name_0,
 			errorNode:         input,
 		}
-	}
+	})
 	tx.tracker.PushErrorFallbackNode(assignment)
 
 	// Check if the expression is a class expression - emit as a class declaration + export assignment
@@ -1468,12 +1529,12 @@ func (tx *DeclarationTransformer) transformCommonJSExportWorker(input *ast.Node,
 		if name.Text() == "default" {
 			// const _default: Type; export default _default;
 			newId := tx.Factory().NewUniqueNameEx("_default", printer.AutoGenerateOptions{Flags: printer.GeneratedIdentifierFlagsOptimistic})
-			tx.state.getSymbolAccessibilityDiagnostic = func(_ printer.SymbolAccessibilityResult) *SymbolAccessibilityDiagnostic {
+			tx.state.diagnosticContext = customDiagnosticContext(func(_ printer.SymbolAccessibilityResult) *SymbolAccessibilityDiagnostic {
 				return &SymbolAccessibilityDiagnostic{
 					diagnosticMessage: diagnostics.Default_export_of_the_module_has_or_is_using_private_name_0,
 					errorNode:         input,
 				}
-			}
+			})
 			tx.tracker.PushErrorFallbackNode(input)
 			type_ := tx.ensureType(input, false)
 			varDecl := tx.Factory().NewVariableDeclaration(newId, nil, type_, nil)
@@ -1509,12 +1570,12 @@ func (tx *DeclarationTransformer) transformCommonJSExportWorker(input *ast.Node,
 	}
 	// const _exported: Type; export {_exported as "name"};
 	newId := tx.Factory().NewUniqueNameEx("_exported", printer.AutoGenerateOptions{Flags: printer.GeneratedIdentifierFlagsOptimistic})
-	tx.state.getSymbolAccessibilityDiagnostic = func(_ printer.SymbolAccessibilityResult) *SymbolAccessibilityDiagnostic {
+	tx.state.diagnosticContext = customDiagnosticContext(func(_ printer.SymbolAccessibilityResult) *SymbolAccessibilityDiagnostic {
 		return &SymbolAccessibilityDiagnostic{
 			diagnosticMessage: diagnostics.Default_export_of_the_module_has_or_is_using_private_name_0,
 			errorNode:         input,
 		}
-	}
+	})
 	tx.tracker.PushErrorFallbackNode(input)
 	type_ := tx.ensureType(input, false)
 	varDecl := tx.Factory().NewVariableDeclaration(newId, nil, type_, nil)
@@ -1562,7 +1623,7 @@ func (tx *DeclarationTransformer) wrapInCJSExportNamespace(content *ast.Node) *a
 
 func isCommonJSAliasExport(node *ast.Node) bool {
 	if ast.IsBinaryExpression(node) && ast.IsIdentifier(node.AsBinaryExpression().Right) {
-		if symbol := node.Symbol(); symbol != nil && len(symbol.Declarations) == 1 {
+		if symbol := node.Symbol(); symbol != nil && len(symbol.Declarations()) == 1 {
 			return true
 		}
 	}
@@ -1604,6 +1665,21 @@ func (tx *DeclarationTransformer) rewriteModuleSpecifier(parent *ast.Node, input
 		return nil
 	}
 	tx.resultHasExternalModuleIndicator = tx.resultHasExternalModuleIndicator || (parent.Kind != ast.KindModuleDeclaration && parent.Kind != ast.KindImportType)
+	if ast.IsStringLiteral(input) && tx.compilerOptions.RewriteRelativeImportExtensions.IsTrue() {
+		specifier := tspath.ToModuleSpecifier(input.Text())
+		rewrites := tx.host.ContentMapperExtensionRewrites()
+		caseSensitivity := tx.host.CaseSensitivity()
+		rewrites = contentmapper.RewritesForImport(rewrites, tx.state.currentSourceFile.FileName(), specifier, tx.host.ContentMapperExtensionForFileName, caseSensitivity)
+		if !specifier.ShouldRewriteExtension(rewrites, caseSensitivity) {
+			return input
+		}
+		if rewritten, ok := specifier.RewriteExtension(rewrites, caseSensitivity); ok {
+			result := tx.Factory().NewStringLiteral(rewritten.AsString(), input.AsStringLiteral().TokenFlags)
+			tx.EmitContext().SetOriginal(result, input)
+			tx.EmitContext().AssignCommentAndSourceMapRanges(result, input)
+			return result
+		}
+	}
 	return input
 }
 
@@ -1668,11 +1744,11 @@ func (tx *DeclarationTransformer) ensureType(node *ast.Node, ignorePrivate bool)
 
 	oldErrorNameNode := tx.state.errorNameNode
 	tx.state.errorNameNode = node.Name()
-	var oldDiag GetSymbolAccessibilityDiagnostic
+	var oldDiag symbolAccessibilityDiagnosticContext
 	if !tx.suppressNewDiagnosticContexts {
-		oldDiag = tx.state.getSymbolAccessibilityDiagnostic
+		oldDiag = tx.state.diagnosticContext
 		if canProduceDiagnostics(node) {
-			tx.state.getSymbolAccessibilityDiagnostic = createGetSymbolAccessibilityDiagnosticForNode(node)
+			tx.state.diagnosticContext = diagnosticContextForNode(node)
 		}
 	}
 	var typeNode *ast.Node
@@ -1691,7 +1767,7 @@ func (tx *DeclarationTransformer) ensureType(node *ast.Node, ignorePrivate bool)
 
 	tx.state.errorNameNode = oldErrorNameNode
 	if !tx.suppressNewDiagnosticContexts {
-		tx.state.getSymbolAccessibilityDiagnostic = oldDiag
+		tx.state.diagnosticContext = oldDiag
 	}
 	if typeNode == nil {
 		return tx.Factory().NewKeywordTypeNode(ast.KindAnyKeyword)
@@ -1723,9 +1799,12 @@ func (tx *DeclarationTransformer) transformTopLevelDeclaration(input *ast.Node) 
 	if input.Kind == ast.KindImportDeclaration || input.Kind == ast.KindJSImportDeclaration {
 		res := tx.transformImportDeclaration(input.AsImportDeclaration())
 		if res != nil && res.Kind != ast.KindImportDeclaration {
-			res := res.Clone(tx.Factory())
-			res.Kind = ast.KindImportDeclaration
-			return res
+			decl := res.AsImportDeclaration()
+			replacement := tx.Factory().NewImportDeclaration(decl.Modifiers(), decl.ImportClause, decl.ModuleSpecifier, decl.Attributes)
+			replacement.Flags = res.Flags
+			replacement.Loc = res.Loc
+			tx.EmitContext().SetOriginal(replacement, res)
+			return replacement
 		}
 		return res
 	}
@@ -1754,10 +1833,10 @@ func (tx *DeclarationTransformer) transformTopLevelDeclaration(input *ast.Node) 
 	}
 
 	canProduceDiagnostic := canProduceDiagnostics(input)
-	oldDiag := tx.state.getSymbolAccessibilityDiagnostic
+	oldDiag := tx.state.diagnosticContext
 	oldName := tx.state.errorNameNode
 	if canProduceDiagnostic {
-		tx.state.getSymbolAccessibilityDiagnostic = createGetSymbolAccessibilityDiagnosticForNode(input)
+		tx.state.diagnosticContext = diagnosticContextForNode(input)
 	}
 	saveNeedsDeclare := tx.needsDeclare
 
@@ -1783,7 +1862,7 @@ func (tx *DeclarationTransformer) transformTopLevelDeclaration(input *ast.Node) 
 	}
 
 	tx.enclosingDeclaration = previousEnclosingDeclaration
-	tx.state.getSymbolAccessibilityDiagnostic = oldDiag
+	tx.state.diagnosticContext = oldDiag
 	tx.needsDeclare = saveNeedsDeclare
 	tx.state.errorNameNode = oldName
 	return result
@@ -1791,12 +1870,17 @@ func (tx *DeclarationTransformer) transformTopLevelDeclaration(input *ast.Node) 
 
 func (tx *DeclarationTransformer) transformTypeAliasDeclaration(input *ast.TypeAliasDeclaration) *ast.Node {
 	tx.needsDeclare = false
+	t := tx.Visitor().Visit(input.Type)
+	if t == nil {
+		// stripInternal can elide an @internal type RHS; fall back like index signatures
+		t = tx.Factory().NewKeywordTypeNode(ast.KindAnyKeyword)
+	}
 	return tx.Factory().UpdateTypeAliasDeclaration(
 		input,
 		tx.ensureModifiers(input.AsNode()),
 		input.Name(),
 		tx.Visitor().VisitNodes(input.TypeParameters),
-		tx.Visitor().Visit(input.Type),
+		t,
 	)
 }
 
@@ -1932,12 +2016,12 @@ func (tx *DeclarationTransformer) buildClassMembers(classNode *ast.Node, extraMe
 	ctor := ast.GetFirstConstructorWithBody(classNode)
 	var parameterProperties []*ast.Node
 	if ctor != nil {
-		oldDiag := tx.state.getSymbolAccessibilityDiagnostic
+		oldDiag := tx.state.diagnosticContext
 		for _, param := range ctor.AsConstructorDeclaration().Parameters.Nodes {
 			if !ast.HasSyntacticModifier(param, ast.ModifierFlagsParameterPropertyModifier) || tx.shouldStripInternal(param) {
 				continue
 			}
-			tx.state.getSymbolAccessibilityDiagnostic = createGetSymbolAccessibilityDiagnosticForNode(param)
+			tx.state.diagnosticContext = diagnosticContextForNode(param)
 			if param.Name().Kind == ast.KindIdentifier {
 				updated := tx.Factory().NewPropertyDeclaration(
 					tx.ensureModifiers(param),
@@ -1953,7 +2037,7 @@ func (tx *DeclarationTransformer) buildClassMembers(classNode *ast.Node, extraMe
 				parameterProperties = append(parameterProperties, tx.walkBindingPattern(param.Name().AsBindingPattern(), param)...)
 			}
 		}
-		tx.state.getSymbolAccessibilityDiagnostic = oldDiag
+		tx.state.diagnosticContext = oldDiag
 	}
 
 	// When the class has at least one private identifier, create a unique constant identifier to retain the nominal typing behavior
@@ -2007,7 +2091,7 @@ func (tx *DeclarationTransformer) transformClassDeclaration(input *ast.ClassDecl
 
 	members := tx.buildClassMembers(input.AsNode(), extraMembers...)
 
-	extendsClause := getEffectiveBaseTypeNode(input.AsNode())
+	extendsClause := ast.GetClassExtendsHeritageElement(input.AsNode())
 
 	if extendsClause != nil && !ast.IsEntityNameExpression(extendsClause.AsExpressionWithTypeArguments().Expression) && extendsClause.AsExpressionWithTypeArguments().Expression.Kind != ast.KindNullKeyword {
 		tx.tracker.ReportInferenceFallback(extendsClause.AsExpressionWithTypeArguments().Expression) // Add an isolated declarations error on this extends clause
@@ -2016,13 +2100,13 @@ func (tx *DeclarationTransformer) transformClassDeclaration(input *ast.ClassDecl
 			oldId = input.Name().Text()
 		}
 		newId := tx.Factory().NewUniqueNameEx(oldId+"_base", printer.AutoGenerateOptions{Flags: printer.GeneratedIdentifierFlagsOptimistic})
-		tx.state.getSymbolAccessibilityDiagnostic = func(_ printer.SymbolAccessibilityResult) *SymbolAccessibilityDiagnostic {
+		tx.state.diagnosticContext = customDiagnosticContext(func(_ printer.SymbolAccessibilityResult) *SymbolAccessibilityDiagnostic {
 			return &SymbolAccessibilityDiagnostic{
 				diagnosticMessage: diagnostics.X_extends_clause_of_exported_class_0_has_or_is_using_private_name_1,
 				errorNode:         extendsClause,
 				typeName:          input.Name(),
 			}
-		}
+		})
 
 		varDecl := tx.Factory().NewVariableDeclaration(
 			newId,
@@ -2087,13 +2171,13 @@ func (tx *DeclarationTransformer) visitThisPropertyAssignments(node *ast.Node) *
 	thisContainer := ast.GetThisContainer(node, false, false)
 	thisTarget = thisContainer.Parent
 	if thisTarget == nil {
-		return nil // thisContainer was source file, can't have expando-this
+		return node // thisContainer was source file, can't have expando-this
 	}
 	if ast.HasStaticModifier(thisContainer) || ast.IsClassStaticBlockDeclaration(thisContainer) {
 		isStatic = true
 	}
 	if thisTarget != tx.enclosingDeclaration {
-		return nil // stop searching within new `this` contexts
+		return node // stop searching within new `this` contexts
 	}
 caseBlock:
 	switch ast.GetAssignmentDeclarationKind(node) {
@@ -2118,9 +2202,13 @@ caseBlock:
 			}
 		}
 
-		var mods *ast.ModifierList
+		modifierFlags := tx.ensureModifierFlags(node)
 		if isStatic {
-			mods = tx.Factory().NewModifierList([]*ast.Node{tx.Factory().NewModifier(ast.KindStaticKeyword)})
+			modifierFlags |= ast.ModifierFlagsStatic
+		}
+		var mods *ast.ModifierList
+		if modifierFlags != ast.ModifierFlagsNone {
+			mods = tx.Factory().NewModifierList(ast.CreateModifiersFromModifierFlags(modifierFlags, tx.Factory().NewModifier))
 		}
 		if ast.HasDynamicName(node) {
 			if !transformers.IsSimpleInlineableExpression(name) {
@@ -2229,15 +2317,29 @@ func (tx *DeclarationTransformer) transformVariableStatement(input *ast.Variable
 	if tx.state.currentSourceFile.CommonJSModuleIndicator != nil {
 		var normalDeclarations []*ast.Node
 		var imports []*ast.Node
+		var partialImports []*ast.Node
 		for _, n := range inputNodes {
-			if ast.IsVariableDeclarationInitializedToRequire(n) {
+			if !ast.IsVariableDeclarationInitializedToRequire(n) {
+				normalDeclarations = append(normalDeclarations, n)
+			} else if canTransformCjsRequireToImport(n) {
 				imports = append(imports, n)
 			} else {
+				// dynamic, nested and rest bindings are declared as variables, and static identifier bindings are imported
 				normalDeclarations = append(normalDeclarations, n)
+				partialImports = append(partialImports, n)
 			}
 		}
 		inputNodes = normalDeclarations
 		extraImports, _ = tx.Visitor().VisitSlice(imports)
+		for _, n := range partialImports {
+			// match visitDeclarationSubtree's @internal and visibility checks
+			if tx.shouldStripInternal(n) || isDeclarationAndNotVisible(tx.EmitContext(), tx.resolver, n) {
+				continue
+			}
+			if imp := tx.transformCjsRequireVariableDeclaration(n.AsVariableDeclaration()); imp != nil {
+				extraImports = append(extraImports, imp)
+			}
+		}
 	}
 
 	nodes, _ := tx.Visitor().VisitSlice(inputNodes)
@@ -2365,11 +2467,11 @@ func (tx *DeclarationTransformer) ensureTypeParams(node *ast.Node, params *ast.T
 	}
 	oldErrorNameNode := tx.state.errorNameNode
 	tx.state.errorNameNode = node.Name()
-	var oldDiag GetSymbolAccessibilityDiagnostic
+	var oldDiag symbolAccessibilityDiagnosticContext
 	if !tx.suppressNewDiagnosticContexts {
-		oldDiag = tx.state.getSymbolAccessibilityDiagnostic
+		oldDiag = tx.state.diagnosticContext
 		if canProduceDiagnostics(node) {
-			tx.state.getSymbolAccessibilityDiagnostic = createGetSymbolAccessibilityDiagnosticForNode(node)
+			tx.state.diagnosticContext = diagnosticContextForNode(node)
 		}
 	}
 
@@ -2384,7 +2486,7 @@ func (tx *DeclarationTransformer) ensureTypeParams(node *ast.Node, params *ast.T
 
 	tx.state.errorNameNode = oldErrorNameNode
 	if !tx.suppressNewDiagnosticContexts {
-		tx.state.getSymbolAccessibilityDiagnostic = oldDiag
+		tx.state.diagnosticContext = oldDiag
 	}
 	return typeParameters
 }
@@ -2401,9 +2503,9 @@ func (tx *DeclarationTransformer) updateParamList(node *ast.Node, params *ast.Pa
 }
 
 func (tx *DeclarationTransformer) ensureParameter(p *ast.ParameterDeclaration) *ast.Node {
-	oldDiag := tx.state.getSymbolAccessibilityDiagnostic
+	oldDiag := tx.state.diagnosticContext
 	if !tx.suppressNewDiagnosticContexts {
-		tx.state.getSymbolAccessibilityDiagnostic = createGetSymbolAccessibilityDiagnosticForNode(p.AsNode())
+		tx.state.diagnosticContext = diagnosticContextForNode(p.AsNode())
 	}
 	var questionToken *ast.TokenNode
 	if tx.resolver.IsOptionalParameter(p.AsNode()) {
@@ -2422,7 +2524,7 @@ func (tx *DeclarationTransformer) ensureParameter(p *ast.ParameterDeclaration) *
 		tx.ensureType(p.AsNode(), true),
 		tx.ensureNoInitializer(p.AsNode()),
 	)
-	tx.state.getSymbolAccessibilityDiagnostic = oldDiag
+	tx.state.diagnosticContext = oldDiag
 	return result
 }
 
@@ -2468,10 +2570,10 @@ func (tx *DeclarationTransformer) transformImportEqualsDeclaration(decl *ast.Imp
 			tx.Factory().UpdateExternalModuleReference(decl.ModuleReference.AsExternalModuleReference(), tx.rewriteModuleSpecifier(decl.AsNode(), specifier)),
 		)
 	} else {
-		oldDiag := tx.state.getSymbolAccessibilityDiagnostic
-		tx.state.getSymbolAccessibilityDiagnostic = createGetSymbolAccessibilityDiagnosticForNode(decl.AsNode())
+		oldDiag := tx.state.diagnosticContext
+		tx.state.diagnosticContext = diagnosticContextForNode(decl.AsNode())
 		tx.checkEntityNameVisibility(decl.ModuleReference, tx.enclosingDeclaration)
-		tx.state.getSymbolAccessibilityDiagnostic = oldDiag
+		tx.state.diagnosticContext = oldDiag
 		return decl.AsNode()
 	}
 }
@@ -2655,6 +2757,10 @@ func (tx *DeclarationTransformer) getNameExpressionPreferringIdentifier(nameExpr
 			return result
 		}
 	}
+	if ast.IsNoSubstitutionTemplateLiteral(nameExpr) {
+		// template literals aren't valid module export names
+		return tx.Factory().NewStringLiteral(nameExpr.Text(), ast.TokenFlagsNone)
+	}
 	return nameExpr
 }
 
@@ -2679,8 +2785,8 @@ func (tx *DeclarationTransformer) stripDeclareModifiers(node *ast.Node) *ast.Nod
 
 func (tx *DeclarationTransformer) visitCJSExportAssignments(expression *ast.Node) *ast.Node {
 	if expression != nil {
-		_, cleanupDiagnosticContext := tx.setupDiagnosticContext(expression)
-		defer cleanupDiagnosticContext()
+		_, savedDiag := tx.setupDiagnosticContext(expression)
+		defer tx.restoreDiagnosticContext(savedDiag)
 		switch ast.GetAssignmentDeclarationKind(expression) {
 		case ast.JSDeclarationKindModuleExports:
 			if tx.state.currentSourceFile.CommonJSModuleIndicator != nil {
@@ -2699,8 +2805,8 @@ func (tx *DeclarationTransformer) visitCJSExportAssignments(expression *ast.Node
 
 func (tx *DeclarationTransformer) visitNestedExpression(expression *ast.Node) *ast.Node {
 	if expression != nil {
-		_, cleanupDiagnosticContext := tx.setupDiagnosticContext(expression)
-		defer cleanupDiagnosticContext()
+		_, savedDiag := tx.setupDiagnosticContext(expression)
+		defer tx.restoreDiagnosticContext(savedDiag)
 		switch ast.GetAssignmentDeclarationKind(expression) {
 		case ast.JSDeclarationKindProperty:
 			tx.transformExpandoAssignment(expression.AsBinaryExpression())
@@ -2728,7 +2834,7 @@ func (tx *DeclarationTransformer) transformExpandoAssignment(node *ast.BinaryExp
 	left := node.Left
 
 	symbol := node.Symbol
-	if symbol == nil || symbol.Flags&ast.SymbolFlagsAssignment == 0 {
+	if symbol == nil || symbol.Flags()&ast.SymbolFlagsAssignment == 0 {
 		return
 	}
 
@@ -2796,8 +2902,8 @@ func (tx *DeclarationTransformer) transformExpandoAssignment(node *ast.BinaryExp
 		localName = tx.Factory().NewGeneratedNameForNode(node.AsNode())
 	}
 
-	_, cleanupDiagnosticContext := tx.setupDiagnosticContext(node.AsNode())
-	defer cleanupDiagnosticContext()
+	_, savedDiag := tx.setupDiagnosticContext(node.AsNode())
+	defer tx.restoreDiagnosticContext(savedDiag)
 
 	preexistingExpandoHasExport := core.Some(tx.expandoMembers[hostId], ast.IsExportDeclaration)
 
@@ -2811,9 +2917,12 @@ func (tx *DeclarationTransformer) transformExpandoAssignment(node *ast.BinaryExp
 		return
 	}
 
+	isRenamed := localName.Text() != exportName.Text()
+
 	var varModifiers *ast.ModifierList
 
-	if preexistingExpandoHasExport {
+	// A renamed local is only exposed through its `export { local as name }` alias, so it must stay private
+	if preexistingExpandoHasExport && !isRenamed {
 		varModifiers = tx.Factory().NewModifierList(ast.CreateModifiersFromModifierFlags(ast.ModifierFlagsExport, tx.Factory().NewModifier))
 	}
 
@@ -2822,8 +2931,8 @@ func (tx *DeclarationTransformer) transformExpandoAssignment(node *ast.BinaryExp
 	declarationData := synthesizedNamespace.DeclarationData()
 	declarationData.Symbol = host
 	containerData := synthesizedNamespace.LocalsContainerData()
-	containerData.Locals = make(ast.SymbolTable, 0)
-	containerData.Locals[localName.Text()] = symbol
+	containerData.Locals = ast.NewSymbolTable()
+	containerData.Locals.Set(localName.Text(), symbol)
 
 	oldEnclosing := tx.enclosingDeclaration
 	tx.enclosingDeclaration = synthesizedNamespace
@@ -2843,7 +2952,7 @@ func (tx *DeclarationTransformer) transformExpandoAssignment(node *ast.BinaryExp
 		),
 	}
 
-	if localName.Text() != exportName.Text() {
+	if isRenamed {
 		namedExports := tx.Factory().NewNamedExports(tx.Factory().NewNodeList(
 			[]*ast.Node{
 				tx.Factory().NewExportSpecifier(false /*isTypeOnly*/, localName, exportName),
@@ -2896,8 +3005,8 @@ func (tx *DeclarationTransformer) transformExpandoHost(name *ast.Node, declarati
 		modifierFlags ^= ast.ModifierFlagsExport
 	}
 
-	_, cleanupDiagnosticContext := tx.setupDiagnosticContext(declaration)
-	defer cleanupDiagnosticContext()
+	_, savedDiag := tx.setupDiagnosticContext(declaration)
+	defer tx.restoreDiagnosticContext(savedDiag)
 
 	modifiers := tx.Factory().NewModifierList(ast.CreateModifiersFromModifierFlags(modifierFlags, tx.Factory().NewModifier))
 	replacement := make([]*ast.Node, 0)
@@ -2909,12 +3018,33 @@ func (tx *DeclarationTransformer) transformExpandoHost(name *ast.Node, declarati
 		fn := declaration.Initializer()
 		typeParameters, parameters, asteriskToken := extractExpandoHostParams(fn)
 		replacement = append(replacement, tx.Factory().NewFunctionDeclaration(modifiers, asteriskToken, tx.Factory().NewIdentifier(name.Text()), tx.ensureTypeParams(fn, typeParameters), tx.updateParamList(fn, parameters), tx.ensureType(fn, false), nil /*fullSignature*/, nil /*body*/))
+	} else if defaultExport && ast.IsClassDeclaration(declaration) {
+		// The namespace holding the expando members copies the host's modifiers, and `export default namespace` is invalid,
+		// so a default-exported class is emitted as `declare class C {}` followed by `export default C;`, like functions are.
+		result := tx.transformTopLevelDeclaration(declaration)
+		if result == nil {
+			tx.expandoHosts[id] = nil
+			return
+		}
+		statements := []*ast.Node{result}
+		if result.Kind == ast.KindSyntaxList {
+			statements = result.AsSyntaxList().Children // the class may be preceded by a synthesized `_base` variable for its `extends` clause
+		}
+		for _, statement := range statements {
+			if ast.IsClassDeclaration(statement) {
+				classDecl := statement.AsClassDeclaration()
+				statement = tx.Factory().UpdateClassDeclaration(classDecl, modifiers, classDecl.Name(), classDecl.TypeParameters, classDecl.HeritageClauses, classDecl.Members)
+			}
+			replacement = append(replacement, statement)
+		}
 	} else {
 		tx.expandoHosts[id] = tx.transformTopLevelDeclaration(declaration)
 		return
 	}
 
-	tx.state.reportExpandoFunctionErrors(declaration)
+	if !ast.IsClassDeclaration(declaration) {
+		tx.state.reportExpandoFunctionErrors(declaration)
+	}
 
 	if defaultExport {
 		if ast.IsSourceFile(declaration.Parent) {

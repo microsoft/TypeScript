@@ -1,13 +1,13 @@
 import {
     API as AsyncAPI,
     type Project as AsyncProject,
-} from "@typescript/typescript/unstable/async";
+} from "@typescript/typescript/async";
 import {
     all,
     API as SyncAPI,
     defer,
     type Project as SyncProject,
-} from "@typescript/typescript/unstable/sync";
+} from "@typescript/typescript/sync";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -56,6 +56,7 @@ export async function runBenchmarks(options?: { filter?: string; singleIteration
     addGeneratorBenchmarks();
     addExecutorBenchmarks();
     addDeferBenchmarks();
+    addLongBatchBenchmarks();
 
     if (filter) {
         const pattern = filter.toLowerCase();
@@ -68,7 +69,8 @@ export async function runBenchmarks(options?: { filter?: string; singleIteration
 
     await bench.run();
     for (const task of bench.tasks) {
-        if (task.result && "error" in task.result) throw task.result.error;
+        const error = (task.result as { error?: unknown; } | undefined)?.error;
+        if (error) throw error;
     }
     console.table(bench.table());
 
@@ -157,17 +159,17 @@ export async function runBenchmarks(options?: { filter?: string; singleIteration
     function addExecutorBenchmarks() {
         for (const rounds of [1, flightCount]) {
             for (const depth of [0, 1, 4, 16]) {
-                bench.add(`executor only - ${rounds} flights (${depth ? `all depth ${depth}` : "direct batch"})`, () => run(false), {
+                bench.add(`executor only - ${rounds} flights (${depth ? `all depth ${depth}` : "direct batch"})`, () => run(/*verify*/ false), {
                     async: false,
                     beforeAll: () => {
-                        run(true);
+                        run(/*verify*/ true);
                     },
                 });
                 if (depth && rounds > 1) {
-                    bench.add(`executor only - ${rounds} flights (repeated all depth ${depth})`, () => run(false, true), {
+                    bench.add(`executor only - ${rounds} flights (repeated all depth ${depth})`, () => run(/*verify*/ false, /*repeatedJoins*/ true), {
                         async: false,
                         beforeAll: () => {
-                            run(true, true);
+                            run(/*verify*/ true, /*repeatedJoins*/ true);
                         },
                     });
                 }
@@ -212,6 +214,7 @@ export async function runBenchmarks(options?: { filter?: string; singleIteration
     }
 
     function addDeferBenchmarks() {
+        // eslint-disable-next-line require-yield -- This child must never start.
         const child = (function* () {
             assert.fail("Lifecycle benchmark must not start the child");
         })();
@@ -234,10 +237,10 @@ export async function runBenchmarks(options?: { filter?: string; singleIteration
 
         for (const rounds of [1, flightCount]) {
             for (const mode of ["direct", "batch defer", "yield* defer"] as const) {
-                bench.add(`executor defer - ${rounds} flights (${mode})`, () => run(false), {
+                bench.add(`executor defer - ${rounds} flights (${mode})`, () => run(/*verify*/ false), {
                     async: false,
                     beforeAll: () => {
-                        run(true);
+                        run(/*verify*/ true);
                     },
                 });
 
@@ -285,6 +288,62 @@ export async function runBenchmarks(options?: { filter?: string; singleIteration
 
                     function* schedule() {
                         for (const generator of generators) yield* defer(generator);
+                    }
+                }
+            }
+        }
+    }
+
+    function addLongBatchBenchmarks() {
+        // Enough short-lived generators in a single executor run that per-generator bookkeeping dominates
+        const generatorCount = 100_000;
+        const rounds = 100;
+        const generatorsPerRound = generatorCount / rounds;
+        for (const mode of ["direct", "yield* defer"] as const) {
+            bench.add(`executor long batch - ${generatorCount} generators (${mode})`, () => run(/*verify*/ false), {
+                async: false,
+                beforeAll: () => {
+                    run(/*verify*/ true);
+                },
+            });
+
+            function run(verify: boolean) {
+                let completed = 0;
+                let executedRequests = 0;
+                let executedRounds = 0;
+                const results = executeRequestGenerators(
+                    mode === "direct" ? Array.from({ length: generatorCount }, (_, index) => runRequest(index)) : [schedule()],
+                    requests => {
+                        executedRequests += requests.length;
+                        executedRounds++;
+                        return requests.map(request => ({ result: request.params }));
+                    },
+                );
+                if (verify) {
+                    assert.equal(completed, generatorCount);
+                    if (mode === "direct") {
+                        assert.equal(executedRequests, generatorCount);
+                        assert.equal(executedRounds, 1);
+                        assert.equal(results.length, generatorCount);
+                    }
+                    else {
+                        assert.equal(executedRequests, generatorCount + rounds);
+                        assert.equal(executedRounds, rounds);
+                        assert.deepEqual(results, [undefined]);
+                    }
+                }
+
+                function* runRequest(index: number): APIRequestGenerator<number> {
+                    const result = yield { method: "benchmark", params: index } as unknown as APIRequest;
+                    completed++;
+                    return result;
+                }
+
+                // A long-running scheduler that keeps spawning new generators across many request rounds
+                function* schedule(): APIRequestGenerator {
+                    for (let round = 0; round < rounds; round++) {
+                        for (let lane = 0; lane < generatorsPerRound; lane++) yield* defer(runRequest(round * generatorsPerRound + lane));
+                        yield { method: "benchmark", params: round } as unknown as APIRequest;
                     }
                 }
             }
@@ -357,7 +416,7 @@ export async function runBenchmarks(options?: { filter?: string; singleIteration
 
     function createSyncContext(): SyncContext {
         const api = new SyncAPI({ cwd: repoRoot });
-        const snapshot = api.createSnapshot({ openProject: "tsc/testdata/fixtures/compiler/tsconfig.json" });
+        const snapshot = api.createSnapshot({ openProjects: ["tsc/testdata/fixtures/compiler/tsconfig.json"] });
         const project = snapshot.getProjects()[0];
         project.checker.getSymbolAtPosition("core.ts", 0);
         return { api, project };
@@ -365,7 +424,7 @@ export async function runBenchmarks(options?: { filter?: string; singleIteration
 
     async function createAsyncContext(): Promise<AsyncContext> {
         const api = new AsyncAPI({ cwd: repoRoot });
-        const snapshot = await api.createSnapshot({ openProject: "tsc/testdata/fixtures/compiler/tsconfig.json" });
+        const snapshot = await api.createSnapshot({ openProjects: ["tsc/testdata/fixtures/compiler/tsconfig.json"] });
         const project = snapshot.getProjects()[0];
         await project.checker.getSymbolAtPosition("core.ts", 0);
         return { api, project };
@@ -373,7 +432,7 @@ export async function runBenchmarks(options?: { filter?: string; singleIteration
 
     function createGeneratorContext(): SyncContext {
         const api = new SyncAPI({ cwd: repoRoot });
-        const [snapshot] = api.batch(api.createSnapshot.gen({ openProject: "tsc/testdata/fixtures/compiler/tsconfig.json" }));
+        const [snapshot] = api.batch(api.createSnapshot.gen({ openProjects: ["tsc/testdata/fixtures/compiler/tsconfig.json"] }));
         const project = snapshot.getProjects()[0];
         api.batch(project.checker.getSymbolAtPosition.gen("core.ts", 0));
         return { api, project };
@@ -391,7 +450,7 @@ interface AsyncContext {
 }
 
 function collectIdentifierPositions(fileName: string, count: number): number[] {
-    const sourceFile = ts.createSourceFile(fileName, readFileSync(fileName, "utf8"), ts.ScriptTarget.Latest, true);
+    const sourceFile = ts.createSourceFile(fileName, readFileSync(fileName, "utf8"), ts.ScriptTarget.Latest, /*setParentNodes*/ true);
     const positions: number[] = [];
     sourceFile.forEachChild(function visit(node) {
         if (node.kind === ts.SyntaxKind.Identifier) {

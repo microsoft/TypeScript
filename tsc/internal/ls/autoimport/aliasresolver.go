@@ -161,8 +161,11 @@ func (r *aliasResolver) CommonSourceDirectory() tspath.RootedDirectoryPath {
 	panic("unimplemented")
 }
 
-// ContentMapperExtensions implements checker.Program.
-func (r *aliasResolver) ContentMapperExtensions() []string {
+func (r *aliasResolver) ContentMapperExtensionForFileName(tspath.RootedFilePath) string {
+	return ""
+}
+
+func (r *aliasResolver) ContentMapperExtensionRewrites() []tspath.ExtensionRewrite {
 	return nil
 }
 

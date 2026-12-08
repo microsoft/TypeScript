@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"iter"
+	"maps"
 	"math/rand/v2"
 	"runtime/debug"
 	"slices"
@@ -55,6 +56,10 @@ type ServerOptions struct {
 	Spawn              func(command []string, dir string, stderr io.Writer) (io.ReadWriteCloser, error)
 	ProgressDelay      time.Duration // delay before showing progress UI; 0 means no delay
 	SetParentProcessID func(parentPID int)
+	// RunExternalCode allows configured content mappers to launch external plugin processes,
+	// as with the --runExternalCode command line flag. It is enabled if either this option or
+	// the runExternalCode initialization option is set.
+	RunExternalCode bool
 }
 
 func NewServer(opts *ServerOptions) *Server {
@@ -80,6 +85,7 @@ func NewServer(opts *ServerOptions) *Server {
 		startWatchdog:         opts.SetParentProcessID,
 		initComplete:          make(chan struct{}),
 		progressDelay:         opts.ProgressDelay,
+		runExternalCode:       opts.RunExternalCode,
 	}
 	s.logger = newLogger(s)
 
@@ -189,6 +195,7 @@ type Server struct {
 	fs                 vfs.FS
 	defaultLibraryPath tspath.RootedDirectoryPath
 	typingsLocation    tspath.RootedDirectoryPath
+	runExternalCode    bool
 
 	initializeParams      *lsproto.InitializeParams
 	initializationOptions *lsproto.InitializationOptions
@@ -205,7 +212,7 @@ type Server struct {
 	watcherID        atomic.Uint32
 	watchers         collections.SyncSet[project.WatcherID]
 
-	// contentMapperRegistrationMu serializes RegisterContentMapperExtensions so the method is correctly
+	// contentMapperRegistrationMu serializes RegisterContentMapperSelectors so the method is correctly
 	// synchronized on its own rather than relying on callers to serialize it. It guards
 	// contentMapperExtensionsRegistered and the ordered unregister/register requests the method sends.
 	contentMapperRegistrationMu sync.Mutex
@@ -451,11 +458,24 @@ func (s *Server) supportsContentMapperRegistration(id string) bool {
 	}
 }
 
-// RegisterContentMapperExtensions implements project.Client. It dynamically registers text document
-// synchronization and pull diagnostics for the given otherwise unsupported file extensions so the editor forwards their
-// open/change/close notifications to the server and requests diagnostics for them. It is called with the
-// full desired set each time it changes; an empty slice removes any prior registration.
-func (s *Server) RegisterContentMapperExtensions(ctx context.Context, extensions []string) error {
+func contentMapperDocumentPattern(selector project.ContentMapperSelector, relativePatternSupport bool) lsproto.PatternOrRelativePattern {
+	if selector.Base == "" {
+		return lsproto.PatternOrRelativePattern{Pattern: new(selector.Pattern)}
+	}
+	if !relativePatternSupport {
+		return lsproto.PatternOrRelativePattern{Pattern: new(tspath.CombinePaths(selector.Base.AsString(), selector.Pattern))}
+	}
+	baseURI := lsproto.URI(lsconv.FileNameToDocumentURI(tspath.RootedFilePathFromPath(selector.Base.AsPath())))
+	return lsproto.PatternOrRelativePattern{
+		RelativePattern: &lsproto.RelativePattern{
+			BaseUri: lsproto.WorkspaceFolderOrURI{URI: &baseURI},
+			Pattern: selector.Pattern,
+		},
+	}
+}
+
+// RegisterContentMapperSelectors replaces the client registrations; an empty slice removes them.
+func (s *Server) RegisterContentMapperSelectors(ctx context.Context, selectors []project.ContentMapperSelector) error {
 	if !s.clientCapabilities.TextDocument.Synchronization.DynamicRegistration {
 		return nil
 	}
@@ -503,25 +523,29 @@ func (s *Server) RegisterContentMapperExtensions(ctx context.Context, extensions
 		s.contentMapperExtensionsRegistered = false
 	}
 
-	if len(extensions) == 0 {
+	if len(selectors) == 0 {
 		return nil
 	}
 
-	filters := make([]lsproto.TextDocumentFilterLanguageOrSchemeOrPattern, 0, len(extensions))
-	for _, ext := range extensions {
+	filters := make([]lsproto.TextDocumentFilterLanguageOrSchemeOrPattern, 0, len(selectors))
+	for _, selector := range selectors {
 		filters = append(filters, lsproto.TextDocumentFilterLanguageOrSchemeOrPattern{
 			Pattern: &lsproto.TextDocumentFilterPattern{
-				Pattern: lsproto.PatternOrRelativePattern{Pattern: new("**/*" + ext)},
+				Pattern: contentMapperDocumentPattern(selector, s.clientCapabilities.TextDocument.Filters.RelativePatternSupport),
 			},
 		})
 	}
 	selector := lsproto.DocumentSelectorOrNull{DocumentSelector: &filters}
-	contentMapperFileRenameFilters := make([]*lsproto.FileOperationFilter, 0, len(extensions))
-	for _, extension := range extensions {
+	contentMapperFileRenameFilters := make([]*lsproto.FileOperationFilter, 0, len(selectors))
+	var seenExtensions collections.Set[string]
+	for _, selector := range selectors {
+		if !seenExtensions.AddIfAbsent(selector.Extension) {
+			continue
+		}
 		contentMapperFileRenameFilters = append(contentMapperFileRenameFilters, &lsproto.FileOperationFilter{
 			Scheme: new("file"),
 			Pattern: &lsproto.FileOperationPattern{
-				Glob: "**/*" + extension,
+				Glob: project.ContentMapperExtensionPattern(selector.Extension),
 			},
 		})
 	}
@@ -1188,7 +1212,7 @@ func (s *Server) handleRequestOrNotification(ctx context.Context, req *lsproto.R
 			idStr = " (" + req.ID.String() + ")"
 		}
 		if err != nil {
-			if resp, ok := contentMapperFallbackResponse(req.Method, err); ok {
+			if resp, ok := contentMapperFallbackResponse(req.Method, req.Params, err); ok {
 				if !s.logger.IsTracing() {
 					s.logger.Info("handled method '", req.Method, "'", idStr, " in ", time.Since(start))
 				}
@@ -1231,7 +1255,7 @@ func (s *Server) handleRequestOrNotification(ctx context.Context, req *lsproto.R
 // unknown file types not handled by any content mapper. This typically serves a
 // short window in time between when the server has unregistered content mapper
 // extensions and when the client has stopped sending requests for those file types.
-func contentMapperFallbackResponse(method lsproto.Method, err error) (any, bool) {
+func contentMapperFallbackResponse(method lsproto.Method, params any, err error) (any, bool) {
 	if !errors.Is(err, project.ErrNoProjectForUnknownScriptKind) {
 		return nil, false
 	}
@@ -1242,6 +1266,8 @@ func contentMapperFallbackResponse(method lsproto.Method, err error) (any, bool)
 				Items: []*lsproto.Diagnostic{},
 			},
 		}, true
+	case lsproto.MethodCompletionItemResolve:
+		return params, true
 	case lsproto.MethodTextDocumentHover,
 		lsproto.MethodTextDocumentSignatureHelp,
 		lsproto.MethodTextDocumentDefinition,
@@ -1250,7 +1276,23 @@ func contentMapperFallbackResponse(method lsproto.Method, err error) (any, bool)
 		lsproto.MethodTextDocumentReferences,
 		lsproto.MethodTextDocumentDocumentHighlight,
 		lsproto.MethodTextDocumentCompletion,
-		lsproto.MethodTextDocumentRename:
+		lsproto.MethodTextDocumentRename,
+		lsproto.MethodTextDocumentCodeAction,
+		lsproto.MethodTextDocumentSemanticTokensFull,
+		lsproto.MethodTextDocumentSemanticTokensRange,
+		lsproto.MethodTextDocumentDocumentSymbol,
+		lsproto.MethodTextDocumentFoldingRange,
+		lsproto.MethodTextDocumentSelectionRange,
+		lsproto.MethodTextDocumentInlayHint,
+		lsproto.MethodTextDocumentCodeLens,
+		lsproto.MethodTextDocumentFormatting,
+		lsproto.MethodTextDocumentRangeFormatting,
+		lsproto.MethodTextDocumentOnTypeFormatting,
+		lsproto.MethodTextDocumentLinkedEditingRange,
+		lsproto.MethodTextDocumentPrepareCallHierarchy,
+		lsproto.MethodTextDocumentPrepareRename,
+		lsproto.MethodCallHierarchyIncomingCalls,
+		lsproto.MethodCallHierarchyOutgoingCalls:
 		return lsproto.Null{}, true
 	default:
 		return nil, false
@@ -1719,9 +1761,9 @@ func (s *Server) handleInitialized(ctx context.Context, params *lsproto.Initiali
 	if s.initializationOptions.EnableTelemetry != nil {
 		enableTelemetry = *s.initializationOptions.EnableTelemetry
 	}
-	var runExternalCode bool
-	if s.initializationOptions.RunExternalCode != nil {
-		runExternalCode = *s.initializationOptions.RunExternalCode
+	runExternalCode := s.runExternalCode
+	if s.initializationOptions.RunExternalCode != nil && *s.initializationOptions.RunExternalCode {
+		runExternalCode = true
 	}
 	hasDynamicWatchRegistration := s.clientCapabilities.Workspace.DidChangeWatchedFiles.DynamicRegistration
 	if hasDynamicWatchRegistration {
@@ -1742,6 +1784,24 @@ func (s *Server) handleInitialized(ctx context.Context, params *lsproto.Initiali
 		// The client cannot watch files and the builtin watcher backend lacks
 		// efficient recursive watching, so file watching is disabled.
 		s.logger.Logf("file watching: disabled (client lacks dynamic watch registration and builtin watcher backend is not fast-recursive)")
+	}
+
+	workspaceRoots := getInitialWorkspaceRoots(s.initializeParams)
+	var workspaceFolders []ls.WorkspaceFolder
+	if s.initializeParams.WorkspaceFolders != nil && s.initializeParams.WorkspaceFolders.WorkspaceFolders != nil {
+		for _, folder := range *s.initializeParams.WorkspaceFolders.WorkspaceFolders {
+			workspaceFolders = append(workspaceFolders, ls.WorkspaceFolder{
+				Path: tspath.RootedDirectoryPathFromPath(lsproto.DocumentUri(folder.Uri).Path()),
+				Name: folder.Name,
+			})
+		}
+	} else {
+		for _, root := range workspaceRoots {
+			workspaceFolders = append(workspaceFolders, ls.WorkspaceFolder{
+				Path: root,
+				Name: root.BaseName(),
+			})
+		}
 	}
 
 	cwd := s.cwd
@@ -1767,16 +1827,18 @@ func (s *Server) handleInitialized(ctx context.Context, params *lsproto.Initiali
 	s.session = project.NewSession(&project.SessionInit{
 		BackgroundCtx: lsproto.WithClientCapabilities(s.backgroundCtx, &s.clientCapabilities),
 		Options: &project.SessionOptions{
-			CurrentDirectory:       cwd,
-			DefaultLibraryPath:     s.defaultLibraryPath,
-			TypingsLocation:        s.typingsLocation,
-			PositionEncoding:       s.positionEncoding,
-			WatchEnabled:           s.watchEnabled,
-			LoggingEnabled:         true,
-			TelemetryEnabled:       enableTelemetry,
-			DebounceDelay:          500 * time.Millisecond,
-			PushDiagnosticsEnabled: !disablePushDiagnostics,
-			RunExternalCode:        runExternalCode,
+			CurrentDirectory:        cwd,
+			DefaultLibraryPath:      s.defaultLibraryPath,
+			TypingsLocation:         s.typingsLocation,
+			PositionEncoding:        s.positionEncoding,
+			WatchEnabled:            s.watchEnabled,
+			LoggingEnabled:          true,
+			TelemetryEnabled:        enableTelemetry,
+			DebounceDelay:           500 * time.Millisecond,
+			PushDiagnosticsEnabled:  !disablePushDiagnostics,
+			RunExternalCode:         runExternalCode,
+			InitialWorkspaceRoots:   workspaceRoots,
+			InitialWorkspaceFolders: workspaceFolders,
 		},
 		FS:                  s.fs,
 		Logger:              s.logger,
@@ -1835,6 +1897,23 @@ func (s *Server) handleShutdown(ctx context.Context, _ lsproto.NoParams, _ *lspr
 
 func (s *Server) handleExit(ctx context.Context, _ lsproto.NoParams) error {
 	return io.EOF
+}
+
+func getInitialWorkspaceRoots(params *lsproto.InitializeParams) []tspath.RootedDirectoryPath {
+	workspaceRoots := []tspath.RootedDirectoryPath{}
+	if params.WorkspaceFolders != nil && params.WorkspaceFolders.WorkspaceFolders != nil {
+		for _, folder := range *params.WorkspaceFolders.WorkspaceFolders {
+			uri := lsproto.DocumentUri(folder.Uri)
+			if strings.HasPrefix(string(uri), "file://") {
+				workspaceRoots = append(workspaceRoots, tspath.RootedDirectoryPathFromPath(uri.Path()))
+			}
+		}
+	} else if params.RootUri.DocumentUri != nil && strings.HasPrefix(string(*params.RootUri.DocumentUri), "file://") {
+		workspaceRoots = append(workspaceRoots, tspath.RootedDirectoryPathFromPath(params.RootUri.DocumentUri.Path()))
+	} else if params.RootPath != nil && params.RootPath.String != nil && tspath.PathIsAbsolute(*params.RootPath.String) {
+		workspaceRoots = append(workspaceRoots, tspath.RootedDirectoryPathFromAbsolute(*params.RootPath.String))
+	}
+	return workspaceRoots
 }
 
 func (s *Server) handleDidChangeWorkspaceConfiguration(ctx context.Context, params *lsproto.DidChangeConfigurationParams) error {
@@ -2340,15 +2419,13 @@ func (s *Server) handleInitializeAPISession(ctx context.Context, params *lsproto
 
 	apiSession := api.NewLSPSession(s.session, nil)
 
-	// Use provided pipe path or generate a unique one
-	var pipePath string
+	var transport *ipc.PipeTransport
+	var err error
 	if params.Pipe != nil && *params.Pipe != "" {
-		pipePath = *params.Pipe
+		transport, err = ipc.NewPipeTransport(*params.Pipe)
 	} else {
-		pipePath = s.generateAPIPipePath()
+		transport, err = ipc.NewPrivatePipeTransport(s.generateAPIPipeName())
 	}
-
-	transport, err := ipc.NewPipeTransport(pipePath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create API transport: %w", err)
 	}
@@ -2403,15 +2480,14 @@ func (s *Server) handleInitializeAPISession(ctx context.Context, params *lsproto
 
 	return &lsproto.InitializeAPISessionResult{
 		SessionId: apiSession.ID(),
-		Pipe:      pipePath,
+		Pipe:      transport.Path(),
 	}, nil
 }
 
-func (s *Server) generateAPIPipePath() string {
-	// Generate a high-entropy path using time and random source
+func (s *Server) generateAPIPipeName() string {
 	now := time.Now().UnixNano()
 	rnd := rand.Uint64()
-	return ipc.GeneratePipePath(fmt.Sprintf("tsgo-api-%x-%x", now, rnd))
+	return fmt.Sprintf("typescript-api-%x-%x", now, rnd)
 }
 
 func (s *Server) removeAPISession(id string) {
@@ -2541,8 +2617,12 @@ func parseContentMapperContributions(values []*lsproto.ContentMapperContribution
 			return result, errors.New("content mapper contribution requires a contributorId")
 		}
 		identity := fmt.Sprintf("%s[%d]", value.ContributorId, index)
-		validExtensions := make([]string, 0, len(value.Extensions))
-		for _, extension := range value.Extensions {
+		extensions := valueOrZero(value.Extensions)
+		if len(extensions) == 0 && value.InferredProjectContribution != nil && value.InferredProjectContribution.Manifest != nil {
+			extensions = valueOrZero(value.InferredProjectContribution.Manifest.Extensions)
+		}
+		validExtensions := make([]string, 0, len(extensions))
+		for _, extension := range extensions {
 			if !isValidContributedContentMapperExtension(extension) {
 				return result, fmt.Errorf("content mapper contribution %q has invalid extension %q", identity, extension)
 			}
@@ -2559,6 +2639,11 @@ func parseContentMapperContributions(values []*lsproto.ContentMapperContribution
 		for _, option := range valueOrZero(manifest.CompilerOptions) {
 			if tsoptions.CommandLineCompilerOptionsMap.Get(option) == nil {
 				return result, fmt.Errorf("content mapper contribution %q requests unknown compiler option %q", identity, option)
+			}
+		}
+		for source, output := range valueOrZero(manifest.OutputExtensions) {
+			if !contentmapper.IsValidExtension(source) || !contentmapper.IsValidExtension(output) {
+				return result, fmt.Errorf("content mapper contribution %q has invalid output extension mapping from %q to %q", identity, source, output)
 			}
 		}
 		for _, extension := range validExtensions {
@@ -2584,6 +2669,9 @@ func parseContentMapperContributions(values []*lsproto.ContentMapperContribution
 			DynamicConfig:   valueOrZero(manifest.DynamicConfig),
 			ContributionID:  identity,
 		}
+		mapper.Manifest.DefaultExtensions = slices.Clone(valueOrZero(manifest.Extensions))
+		mapper.Manifest.DefaultOutputExtensions = maps.Clone(valueOrZero(manifest.OutputExtensions))
+		mapper.Definition.OutputExtensions = maps.Clone(mapper.Manifest.DefaultOutputExtensions)
 		if manifest.Cwd != nil {
 			if !tspath.PathIsAbsolute(*manifest.Cwd) {
 				return result, fmt.Errorf("content mapper contribution %q has non-absolute cwd", identity)
@@ -2597,12 +2685,10 @@ func parseContentMapperContributions(values []*lsproto.ContentMapperContribution
 }
 
 func isValidContributedContentMapperExtension(extension string) bool {
-	if len(extension) <= 1 || extension[0] != '.' || tspath.GetAnyExtensionFromPath("file"+extension, nil, tspath.CaseSensitive) != extension {
+	if !contentmapper.IsValidExtension(extension) {
 		return false
 	}
-	return !slices.ContainsFunc(core.Flatten(tspath.AllSupportedExtensionsWithJson), func(nativeExtension string) bool {
-		return strings.EqualFold(nativeExtension, extension)
-	})
+	return !contentmapper.HasReservedSourceExtension(extension)
 }
 
 func valueOrZero[T any](value *T) T {

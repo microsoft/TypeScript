@@ -150,7 +150,10 @@ func createGetSymbolAccessibilityDiagnosticForNode(node *ast.Node) GetSymbolAcce
 		return wrapSimpleDiagnosticSelector(node, getParameterDeclarationTypeVisibilityDiagnosticMessage)
 	} else if ast.IsTypeParameterDeclaration(node) {
 		return wrapSimpleDiagnosticSelector(node, getTypeParameterConstraintVisibilityDiagnosticMessage)
-	} else if ast.IsExpressionWithTypeArguments(node) {
+	} else if ast.IsExpressionWithTypeArguments(node) ||
+		(ast.IsTypeReferenceNode(node) &&
+			ast.IsHeritageClause(node.Parent) &&
+			!ast.IsClassExpression(node.Parent.Parent)) {
 		// unique node selection behavior, inline closure
 		return func(symbolAccessibilityResult printer.SymbolAccessibilityResult) *SymbolAccessibilityDiagnostic {
 			var diagnosticMessage *diagnostics.Message
@@ -158,7 +161,11 @@ func createGetSymbolAccessibilityDiagnosticForNode(node *ast.Node) GetSymbolAcce
 			if ast.IsClassDeclaration(node.Parent.Parent) {
 				// Class or Interface implemented/extended is inaccessible
 				if ast.IsHeritageClause(node.Parent) && node.Parent.AsHeritageClause().Token == ast.KindImplementsKeyword {
-					diagnosticMessage = diagnostics.Implements_clause_of_exported_class_0_has_or_is_using_private_name_1
+					if node.Parent.Parent.Name() != nil {
+						diagnosticMessage = diagnostics.Implements_clause_of_exported_class_0_has_or_is_using_private_name_1
+					} else {
+						diagnosticMessage = diagnostics.Default_export_of_the_module_has_or_is_using_private_name_0
+					}
 				} else {
 					if node.Parent.Parent.Name() != nil {
 						diagnosticMessage = diagnostics.X_extends_clause_of_exported_class_0_has_or_is_using_private_name_1
@@ -584,7 +591,7 @@ func addParentDeclarationRelatedInfo(node *ast.Node, diag *ast.Diagnostic) {
 }
 
 func createAccessorTypeError(node *ast.Node) *ast.Diagnostic {
-	allDeclarations := ast.GetAllAccessorDeclarationsForDeclaration(node, node.Symbol().Declarations)
+	allDeclarations := ast.GetAllAccessorDeclarationsForDeclaration(node, node.Symbol().Declarations())
 	getAccessor := allDeclarations.GetAccessor
 	setAccessor := allDeclarations.SetAccessor
 	targetNode := node
@@ -732,5 +739,39 @@ func createGetIsolatedDeclarationErrors(resolver printer.EmitResolver) func(node
 		default:
 			return createExpressionError(node)
 		}
+	}
+}
+
+// symbolAccessibilityDiagnosticContext describes how to produce a symbol accessibility diagnostic
+// for the declaration currently being emitted. Diagnostics are rarely reported, so for the common
+// node-based contexts the selector closure is only created once a diagnostic is actually needed.
+type symbolAccessibilityDiagnosticContext struct {
+	node        *ast.Node
+	forNodeName bool
+	custom      GetSymbolAccessibilityDiagnostic
+}
+
+func diagnosticContextForNode(node *ast.Node) symbolAccessibilityDiagnosticContext {
+	return symbolAccessibilityDiagnosticContext{node: node}
+}
+
+func diagnosticContextForNodeName(node *ast.Node) symbolAccessibilityDiagnosticContext {
+	return symbolAccessibilityDiagnosticContext{node: node, forNodeName: true}
+}
+
+func customDiagnosticContext(fn GetSymbolAccessibilityDiagnostic) symbolAccessibilityDiagnosticContext {
+	return symbolAccessibilityDiagnosticContext{custom: fn}
+}
+
+func (c symbolAccessibilityDiagnosticContext) getDiagnostic(symbolAccessibilityResult printer.SymbolAccessibilityResult) *SymbolAccessibilityDiagnostic {
+	switch {
+	case c.custom != nil:
+		return c.custom(symbolAccessibilityResult)
+	case c.node == nil:
+		return throwDiagnostic(symbolAccessibilityResult)
+	case c.forNodeName:
+		return createGetSymbolAccessibilityDiagnosticForNodeName(c.node)(symbolAccessibilityResult)
+	default:
+		return createGetSymbolAccessibilityDiagnosticForNode(c.node)(symbolAccessibilityResult)
 	}
 }

@@ -14,11 +14,15 @@ import {
     type DeclarationGroup,
     fieldName,
     type GoValue,
+    type OptionEnum,
     optionKind,
     type OptionsModel,
     type StoredDeclaration,
 } from "./options-model.ts";
-import { generateConfigSchema } from "./options-schema.ts";
+import {
+    generateConfigSchema,
+    type JSONSchema,
+} from "./options-schema.ts";
 import {
     options,
     pluginImportFields,
@@ -83,6 +87,9 @@ export function validateOptions(model: OptionsModel): void {
         fields.add(fieldName(option));
         if (option.declaration?.affectsSemanticDiagnostics) {
             assert(option.declaration.affectsBuildInfo, `Semantic diagnostics must affect build info: ${option.name}`);
+        }
+        if (option.declaration?.affectsEmit || option.declaration?.affectsDeclarationPath) {
+            assert(option.declaration.affectsBuildInfo, `Emit options must affect build info: ${option.name}`);
         }
         if (option.transpile) {
             const { value, declarationValue, unless } = option.transpile;
@@ -192,9 +199,17 @@ ${optionsEquality("CompilerOptions", options.compilerOptions.map(option => ({ na
 `;
 }
 
-export function generateCompilerOptionsAPI(model = options): string {
+const rootedPathDescriptions = {
+    RootedDirectoryPath: "A rooted, normalized path intended to be used as a directory path.",
+    RootedFilePath: "A rooted, normalized path intended to be used as a file path.",
+    RootedPath: "A rooted, slash-normalized, lexically normalized path that may represent either a file or a directory.",
+} as const;
+
+type RootedPathTypeName = keyof typeof rootedPathDescriptions;
+
+function compilerOptionsAPIModel(model: OptionsModel) {
     const imports = new Set<string>();
-    function typeName(option: CompilerOption): string {
+    function typeName(option: Pick<CompilerOption, "type" | "pathKind">): string {
         switch (option.pathKind) {
             case "file":
                 imports.add("RootedFilePath");
@@ -227,15 +242,24 @@ export function generateCompilerOptionsAPI(model = options): string {
                 return option.type;
         }
     }
-    const fields = model.compilerOptions.filter(option => !option.internal && !option.deprecated).map(option => {
-        const comment = option.comment ? `/** ${option.comment.replaceAll("*/", "*\\/").replaceAll("\n", "\n * ")} */\n` : "";
-        return `${sectionComment(option.section)}${comment}${option.name}?: ${typeName(option)} | undefined;`;
-    });
-    const pluginFields = pluginImportFields.map(field => `${field.name}: ${typeName(field)};`);
+    const fields = model.compilerOptions
+        .filter(option => !option.internal && !option.deprecated)
+        .map(option => ({ option, type: typeName(option) }));
+    const pluginFields = pluginImportFields.map(field => ({ field, type: typeName(field) }));
     const enumNames = [...imports].sort();
-    const pathTypes = enumNames.filter(name => name.startsWith("Rooted"));
-    const optionEnums = enumNames.filter(name => !name.startsWith("Rooted"));
-    const enumPath = (name: string) => `#enums/${name[0].toLowerCase() + name.slice(1)}`;
+    const pathTypes = enumNames.filter((name): name is RootedPathTypeName => Object.hasOwn(rootedPathDescriptions, name));
+    const optionEnums = enumNames.filter(name => !Object.hasOwn(rootedPathDescriptions, name));
+    return { fields, pluginFields, pathTypes, optionEnums };
+}
+
+export function generateCompilerOptionsAPI(model = options): string {
+    const { fields, pluginFields, pathTypes, optionEnums } = compilerOptionsAPIModel(model);
+    const renderedFields = fields.map(({ option, type }) => {
+        const comment = option.comment ? `/** ${option.comment.replaceAll("*/", "*\\/").replaceAll("\n", "\n * ")} */\n` : "";
+        return `${sectionComment(option.section)}${comment}${option.name}?: ${type} | undefined;`;
+    });
+    const renderedPluginFields = pluginFields.map(({ field, type }) => `${field.name}: ${type};`);
+    const enumPath = (name: string) => `../../enums/${name[0].toLowerCase() + name.slice(1)}.js`;
     return `${header}
 ${optionEnums.map(name => `import type { ${name} } from "${enumPath(name)}";`).join("\n")}
 ${pathTypes.length ? `import type {\n    ${pathTypes.join(",\n    ")},\n} from "../ast/index.ts";` : ""}
@@ -244,13 +268,123 @@ ${optionEnums.map(name => `export { ${name} } from "${enumPath(name)}";`).join("
 
 /** CompilerOptions contains the compiler options exposed by the API. */
 export interface CompilerOptions {
-${fields.join("\n")}
+${renderedFields.join("\n")}
 }
 
 export interface PluginImport {
-${pluginFields.join("\n")}
+${renderedPluginFields.join("\n")}
 }
 `;
+}
+
+function apiTypeSchema(type: string): JSONSchema {
+    if (type.endsWith("[]")) {
+        return { type: "array", items: apiTypeSchema(type.slice(0, -2)) };
+    }
+    const record = /^Record<string, (.+)>$/.exec(type);
+    if (record) {
+        return { type: "object", additionalProperties: apiTypeSchema(record[1]) };
+    }
+    switch (type) {
+        case "boolean":
+            return { type: "boolean" };
+        case "string":
+            return { type: "string" };
+        case "number":
+            return { type: "integer" };
+        default:
+            return { $ref: `#/definitions/${type}` };
+    }
+}
+
+function apiEnumSchema(enumDef: OptionEnum, model: OptionsModel): JSONSchema {
+    const option = model.compilerOptions.find(current => current.type === enumDef.name);
+    const enumMap = option ? model.enumMaps[option.name] : undefined;
+    const deprecatedKeys = new Set(enumMap?.deprecatedKeys ?? []);
+    const values = new Set<number>();
+    const oneOf: JSONSchema[] = [];
+    for (const member of enumDef.members) {
+        if (member.excludeFromAPI || typeof member.value !== "number") continue;
+        assert(!values.has(member.value), `Duplicate ${enumDef.name} enum value: ${member.value}`);
+        values.add(member.value);
+        const constant = `core.${enumDef.name}${member.name}`;
+        const entries = enumMap?.values.filter(entry => typeof entry.value === "object" && entry.value.go === constant) ?? [];
+        const variant: JSONSchema = { const: member.value, title: member.name };
+        if (entries.length > 0 && entries.every(entry => deprecatedKeys.has(entry.name))) {
+            variant.deprecated = true;
+        }
+        oneOf.push(variant);
+    }
+    assert(oneOf.length > 0, `Missing ${enumDef.name} enum members`);
+    const description = option?.declaration?.schemaDescription ?? option?.declaration?.description?.text;
+    return {
+        type: "integer",
+        ...(description !== undefined ? { description } : {}),
+        oneOf,
+    };
+}
+
+export function generateCompilerOptionsSchema(model = options) {
+    const { fields, pluginFields, pathTypes, optionEnums } = compilerOptionsAPIModel(model);
+    const supportingDefinitions: Record<string, JSONSchema> = {
+        PluginImport: {
+            type: "object",
+            properties: Object.fromEntries(pluginFields.map(({ field, type }) => [field.name, apiTypeSchema(type)])),
+            required: pluginFields.map(({ field }) => field.name),
+        },
+    };
+    for (const name of pathTypes) {
+        supportingDefinitions[name] = {
+            type: "string",
+            description: rootedPathDescriptions[name],
+        };
+    }
+    for (const name of optionEnums) {
+        const enumDef = model.enums.find(definition => definition.name === name);
+        assert(enumDef, `Missing API enum: ${name}`);
+        supportingDefinitions[name] = apiEnumSchema(enumDef, model);
+    }
+    const properties: Record<string, JSONSchema> = {};
+    for (const { option, type } of fields) {
+        let schema = apiTypeSchema(type);
+        if (schema.type === "integer" && option.declaration?.minValue !== undefined) {
+            schema.minimum = option.declaration.minValue;
+        }
+        const description = option.declaration?.schemaDescription ?? option.declaration?.description?.text ?? option.comment;
+        if (description !== undefined) {
+            if (schema.$ref) {
+                if (description !== supportingDefinitions[type]?.description) {
+                    schema = { allOf: [schema], description };
+                }
+            }
+            else {
+                schema.description = description;
+            }
+        }
+        properties[option.name] = schema;
+    }
+    const definitions: Record<string, JSONSchema> & {
+        CompilerOptions: JSONSchema & { properties: Record<string, JSONSchema>; };
+    } = {
+        CompilerOptions: {
+            type: "object",
+            description: "Resolved TypeScript compiler options exposed by the API.",
+            properties,
+        },
+        ...supportingDefinitions,
+    };
+    return {
+        $schema: "http://json-schema.org/draft-07/schema#",
+        $comment: "Generated by tools/scripts/tsc/generate-options.ts. DO NOT EDIT.",
+        title: "TypeScript compiler options",
+        description: "Resolved TypeScript compiler options exposed by the API.",
+        allOf: [
+            {
+                $ref: "#/definitions/CompilerOptions",
+            },
+        ],
+        definitions,
+    };
 }
 
 export function generatePrepareCompilerOptionsAPI(model = options): string {
@@ -294,6 +428,23 @@ export function prepareCompilerOptions(options: RawCompilerOptions, currentDirec
 `;
 }
 
+function optionValuesDiffer(type: GoCompilerOptionType, a: string, b: string): string {
+    switch (type) {
+        case "*int":
+            return `${a} != ${b} && (${a} == nil || ${b} == nil || *${a} != *${b})`;
+        case "[]string":
+        case "[]PluginImport":
+        case "[]tspath.RootedDirectoryPath":
+            return `(${a} == nil) != (${b} == nil) || !slices.Equal(${a}, ${b})`;
+        case "*collections.OrderedMap[string, []string]":
+            return `!${a}.EqualFunc(${b}, func(a, b []string) bool {
+    return (a == nil) == (b == nil) && slices.Equal(a, b)
+})`;
+        default:
+            return `${a} != ${b}`;
+    }
+}
+
 function optionsEquality(name: string, fields: { name: string; type: GoCompilerOptionType; }[]): string {
     return `func (options *${name}) Equals(other *${name}) bool {
     if options == other { return true }
@@ -302,24 +453,7 @@ function optionsEquality(name: string, fields: { name: string; type: GoCompilerO
         fields.map(field => {
             const a = `options.${field.name}`;
             const b = `other.${field.name}`;
-            let differs: string;
-            switch (field.type) {
-                case "*int":
-                    differs = `${a} != ${b} && (${a} == nil || ${b} == nil || *${a} != *${b})`;
-                    break;
-                case "[]string":
-                case "[]PluginImport":
-                case "[]tspath.RootedDirectoryPath":
-                    differs = `(${a} == nil) != (${b} == nil) || !slices.Equal(${a}, ${b})`;
-                    break;
-                case "*collections.OrderedMap[string, []string]":
-                    differs = `!${a}.EqualFunc(${b}, func(a, b []string) bool {
-    return (a == nil) == (b == nil) && slices.Equal(a, b)
-})`;
-                    break;
-                default:
-                    differs = `${a} != ${b}`;
-            }
+            const differs = optionValuesDiffer(field.type, a, b);
             return `if ${differs} { return false }`;
         }).join("\n")
     }
@@ -351,70 +485,70 @@ function showConfig(): string {
     return `func serializeCompilerOptions(options *core.CompilerOptions, configFilePath tspath.RootedFilePath, caseSensitivity tspath.CaseSensitivity) *collections.OrderedMap[string, any] {
     result := collections.NewOrderedMapWithSizeHint[string, any](32)
 ${
-        serializedOptions.map(option => {
-            const field = `options.${fieldName(option)}`;
-            const name = JSON.stringify(option.name);
-            const declaration = option.declaration!;
-            let value = field;
-            let condition = `${field} != ${zeroValue(option)}`;
-            switch (optionKind(option)) {
-                case "Enum":
-                    return `if ${condition} {
+    serializedOptions.map(option => {
+        const field = `options.${fieldName(option)}`;
+        const name = JSON.stringify(option.name);
+        const declaration = option.declaration!;
+        let value = field;
+        let condition = `${field} != ${zeroValue(option)}`;
+        switch (optionKind(option)) {
+            case "Enum":
+                return `if ${condition} {
     if value := serializeCompilerOptionEnum(${field}); value != "" {
         result.Set(${name}, value)
     }
 }`;
-                case "Boolean":
-                    condition = `${field} == core.TSTrue || ${field} == core.TSFalse`;
-                    value = `${field} == core.TSTrue`;
-                    break;
-                case "String":
-                    if (option.pathKind === "file" || option.pathKind === "directory") {
-                        value = `serializeCompilerOptionPath(${field}.AsPath(), configFilePath, caseSensitivity)`;
-                    }
-                    else if (option.pathKind === "fileOrDirectory") {
-                        value = `serializeCompilerOptionPath(${field}, configFilePath, caseSensitivity)`;
-                    }
-                    break;
-                case "List": {
-                    const element = options.elements[option.name];
-                    if (option.pathKind === "directory") {
-                        assert.equal(option.type, "[]string", `Unsupported file path list: ${option.name}`);
-                        value = `core.Map(${field}, func(value tspath.RootedDirectoryPath) string {
+            case "Boolean":
+                condition = `${field} == core.TSTrue || ${field} == core.TSFalse`;
+                value = `${field} == core.TSTrue`;
+                break;
+            case "String":
+                if (option.pathKind === "file" || option.pathKind === "directory") {
+                    value = `serializeCompilerOptionPath(${field}.AsPath(), configFilePath, caseSensitivity)`;
+                }
+                else if (option.pathKind === "fileOrDirectory") {
+                    value = `serializeCompilerOptionPath(${field}, configFilePath, caseSensitivity)`;
+                }
+                break;
+            case "List": {
+                const element = options.elements[option.name];
+                if (option.pathKind === "directory") {
+                    assert.equal(option.type, "[]string", `Unsupported file path list: ${option.name}`);
+                    value = `core.Map(${field}, func(value tspath.RootedDirectoryPath) string {
     if value == "" { return "" }
     return serializeCompilerOptionPath(value.AsPath(), configFilePath, caseSensitivity)
 })`;
-                    }
-                    else if (element?.kind === "Enum") {
-                        assert.equal(option.type, "[]string", `Unsupported enum list: ${option.name}`);
-                        value = `serializeCompilerOptionEnumList(${field}, ${options.enumMaps[option.name].goName})`;
-                    }
-                    break;
                 }
+                else if (element?.kind === "Enum") {
+                    assert.equal(option.type, "[]string", `Unsupported enum list: ${option.name}`);
+                    value = `serializeCompilerOptionEnumList(${field}, ${options.enumMaps[option.name].goName})`;
+                }
+                break;
             }
-            return `if ${condition} {
+        }
+        return `if ${condition} {
     result.Set(${name}, ${value})
 }`;
-        }).join("\n")
-    }
+    }).join("\n")
+}
     return result
 }
 
 func serializeCompilerOptionEnum(value any) string {
     switch value := value.(type) {
 ${
-        enumOptions.map(option => {
-            const seen = new Set<string>();
-            const entries = options.enumMaps[option.name].values.filter(entry => {
-                const value = goValue(entry.value);
-                if (seen.has(value)) return false;
-                seen.add(value);
-                return true;
-            });
-            return `case core.${option.type}:
+    enumOptions.map(option => {
+        const seen = new Set<string>();
+        const entries = options.enumMaps[option.name].values.filter(entry => {
+            const value = goValue(entry.value);
+            if (seen.has(value)) return false;
+            seen.add(value);
+            return true;
+        });
+        return `case core.${option.type}:
 ${entries.map(entry => `if value == ${goValue(entry.value)} { return ${JSON.stringify(entry.name)} }`).join("\n")}`;
-        }).join("\n")
-    }
+    }).join("\n")
+}
     }
     return ""
 }
@@ -426,19 +560,19 @@ function configDirSubstitution(): string {
     return `func handleOptionConfigDirTemplateSubstitution(compilerOptions *parsedCompilerOptions, basePath tspath.RootedDirectoryPath) {
     if compilerOptions == nil { return }
 ${
-        substitutedOptions.map(option => {
-            const field = `compilerOptions.${fieldName(option)}`;
-            switch (option.type) {
-                case "string":
-                    return `if startsWithConfigDirTemplate(${field}) {
+    substitutedOptions.map(option => {
+        const field = `compilerOptions.${fieldName(option)}`;
+        switch (option.type) {
+            case "string":
+                return `if startsWithConfigDirTemplate(${field}) {
     ${field} = getSubstitutedPathWithConfigDirTemplate(${field}, basePath)
 }`;
-                case "[]string":
-                    return `if substitution := getSubstitutedStringArrayWithConfigDirTemplate(${field}, basePath); substitution != nil {
+            case "[]string":
+                return `if substitution := getSubstitutedStringArrayWithConfigDirTemplate(${field}, basePath); substitution != nil {
     ${field} = substitution
 }`;
-                case "*collections.OrderedMap[string, []string]":
-                    return `{
+            case "*collections.OrderedMap[string, []string]":
+                return `{
     var paths *collections.OrderedMap[string, []string]
     for k, v := range ${field}.Entries() {
         if substitution := getSubstitutedStringArrayWithConfigDirTemplate(v, basePath); substitution != nil {
@@ -450,11 +584,11 @@ ${
         }
     }
 }`;
-                default:
-                    throw new Error(`Unsupported configDir substitution type for ${option.name}: ${option.type}`);
-            }
-        }).join("\n")
-    }
+            default:
+                throw new Error(`Unsupported configDir substitution type for ${option.name}: ${option.type}`);
+        }
+    }).join("\n")
+}
     for key, value := range compilerOptions.unresolvedPaths {
         option := CommandLineCompilerOptionsMap.Get(key)
         if option.Kind == CommandLineOptionTypeList {
@@ -474,16 +608,16 @@ ${
 function mergeCompilerOptions(): string {
     return `func mergeCompilerOptionFields(targetOptions, sourceOptions *core.CompilerOptions, explicitNullFields collections.Set[string]) {
 ${
-        options.compilerOptions.map(option => {
-            const field = fieldName(option);
-            const zero = zeroValue(option);
-            return `if explicitNullFields.Has(${JSON.stringify(option.name)}) {
+    options.compilerOptions.map(option => {
+        const field = fieldName(option);
+        const zero = zeroValue(option);
+        return `if explicitNullFields.Has(${JSON.stringify(option.name)}) {
     targetOptions.${field} = ${zero}
 } else if sourceOptions.${field} != ${zero} {
     targetOptions.${field} = sourceOptions.${field}
 }`;
-        }).join("\n")
-    }
+    }).join("\n")
+}
 }
 `;
 }
@@ -497,17 +631,17 @@ import "github.com/microsoft/TypeScript/tsc/internal/core"
 
 func setOptionsForTranspile(options *core.CompilerOptions, declaration bool) {
 ${
-        transformedOptions.map(option => {
-            const { value, declarationValue, unless } = option.transpile!;
-            const field = `options.${fieldName(option)}`;
-            const assigned = value === "clear" ? zeroValue(option) : value ? "core.TSTrue" : "core.TSFalse";
-            let code = `${field} = ${assigned}`;
-            if (declarationValue === "preserve") code = `if !declaration { ${code} }`;
-            else if (declarationValue !== undefined) code = `if declaration { ${field} = ${declarationValue ? "core.TSTrue" : "core.TSFalse"} } else { ${code} }`;
-            if (unless) code = `if !options.${fieldName(options.compilerOptions.find(option => option.name === unless)!)}.IsTrue() { ${code} }`;
-            return code;
-        }).join("\n")
-    }
+    transformedOptions.map(option => {
+        const { value, declarationValue, unless } = option.transpile!;
+        const field = `options.${fieldName(option)}`;
+        const assigned = value === "clear" ? zeroValue(option) : value ? "core.TSTrue" : "core.TSFalse";
+        let code = `${field} = ${assigned}`;
+        if (declarationValue === "preserve") code = `if !declaration { ${code} }`;
+        else if (declarationValue !== undefined) code = `if declaration { ${field} = ${declarationValue ? "core.TSTrue" : "core.TSFalse"} } else { ${code} }`;
+        if (unless) code = `if !options.${fieldName(options.compilerOptions.find(option => option.name === unless)!)}.IsTrue() { ${code} }`;
+        return code;
+    }).join("\n")
+}
 }
 `;
 }
@@ -517,12 +651,10 @@ function generateBuildInfoOptions(): string {
     return `// ForEachCompilerOptionAffectingBuildInfo visits nonzero options in CompilerOptions field order.
 func ForEachCompilerOptionAffectingBuildInfo(options *core.CompilerOptions, fn func(option *CommandLineOption, value any)) {
 ${
-        storedOptions.map(option =>
-            `if options.${fieldName(option)} != ${zeroValue(option)} {
+    storedOptions.map(option => `if options.${fieldName(option)} != ${zeroValue(option)} {
     fn(CommandLineCompilerOptionsMap.Get(${JSON.stringify(option.name)}), options.${fieldName(option)})
-}`
-        ).join("\n")
-    }
+}`).join("\n")
+}
 }
 `;
 }
@@ -538,19 +670,22 @@ export function generateOptionComparisons(model = options): string {
             const expressions = model.compilerOptions.flatMap(option => {
                 const declaration = option.declaration;
                 if (!declaration?.[flag]) return [];
-                const kind = optionKind(option);
-                assert(kind === "Boolean" || kind === "String" || kind === "Enum", `Unsupported comparison type for ${option.name}: ${option.type}`);
                 const value = (receiver: string) => {
                     const field = `${receiver}.${fieldName(option)}`;
                     if (declaration.strictFlag) return `${receiver}.GetStrictOptionValue(${field})`;
                     return field;
                 };
-                return [`${value("oldOptions")} != ${value("newOptions")}`];
+                const expressions = [optionValuesDiffer(goType(option), value("oldOptions"), value("newOptions"))];
+                if (option.name === "paths") {
+                    expressions.push('oldOptions.GetPathsBasePath("") != newOptions.GetPathsBasePath("")');
+                }
+                return expressions;
             });
             return `func CompilerOptionsAffect${name}(oldOptions *core.CompilerOptions, newOptions *core.CompilerOptions) bool {
     if oldOptions == newOptions { return false }
     if oldOptions == nil || newOptions == nil { return true }
-    return ${expressions.join(" ||\n") || "false"}
+    ${expressions.map(expression => `if ${expression} { return true }`).join("\n")}
+    return false
 }
 `;
         }).join("\n")
@@ -566,13 +701,13 @@ function enumStrings(): string {
     case 0:
         panic("should not use zero value of ${enumDef.name}")
     ${
-            enumDef.members.filter(member => typeof member.value === "number" && member.value !== 0).map(member => {
-                const constant = `${enumDef.name}${member.name}`;
-                const text = stringer === "name" ? member.name : options.enumMaps[stringer.enumMap].values.find(entry => typeof entry.value === "object" && entry.value.go === `core.${constant}`)?.name;
-                assert(text, `Missing display name for ${constant}`);
-                return `case ${constant}: return ${JSON.stringify(text)}`;
-            }).join("\n")
-        }
+        enumDef.members.filter(member => typeof member.value === "number" && member.value !== 0).map(member => {
+            const constant = `${enumDef.name}${member.name}`;
+            const text = stringer === "name" ? member.name : options.enumMaps[stringer.enumMap].values.find(entry => typeof entry.value === "object" && entry.value.go === `core.${constant}`)?.name;
+            assert(text, `Missing display name for ${constant}`);
+            return `case ${constant}: return ${JSON.stringify(text)}`;
+        }).join("\n")
+    }
     default:
         panic("unhandled case in ${enumDef.name}.String")
     }
@@ -583,14 +718,12 @@ function enumStrings(): string {
 
 function numericEnums(): string {
     return `${
-        options.enums.map(enumDef =>
-            `type ${enumDef.name} int32
+        options.enums.map(enumDef => `type ${enumDef.name} int32
 
 const (
 ${enumDef.members.map(member => `${member.comment ? "// " + member.comment.replaceAll("\n", "\n// ") + "\n" : ""}${enumDef.name}${member.name} ${enumDef.name} = ${typeof member.value === "number" ? member.value : enumDef.name + member.value}${member.trailingComment ? " // " + member.trailingComment : ""}`).join("\n")}
 )
-`
-        ).join("\n")
+`).join("\n")
     }
 
 var ModuleKindToModuleResolutionKind = map[ModuleKind]ModuleResolutionKind{
@@ -752,12 +885,12 @@ func getDefaultCompilerOptions(configFileName tspath.RootedFilePath) *parsedComp
    if configFileName != "" && configFileName.BaseName() == "jsconfig.json" {
        options = &core.CompilerOptions{
         ${
-        options.compilerOptions.filter(option => option.jsconfigDefault !== undefined).map(option => {
-            const value = option.jsconfigDefault!;
-            const expression = typeof value === "boolean" ? `core.TS${value ? "True" : "False"}` : typeof value === "number" ? `new(${value})` : JSON.stringify(value);
-            return `${fieldName(option)}: ${expression},`;
-        }).join("\n")
-    }
+            options.compilerOptions.filter(option => option.jsconfigDefault !== undefined).map(option => {
+                const value = option.jsconfigDefault!;
+                const expression = typeof value === "boolean" ? `core.TS${value ? "True" : "False"}` : typeof value === "number" ? `new(${value})` : JSON.stringify(value);
+                return `${fieldName(option)}: ${expression},`;
+            }).join("\n")
+        }
         }
     }
     return &parsedCompilerOptions{
@@ -796,6 +929,7 @@ function storedParser(name: string, declarations: StoredDeclaration[]): string {
 
 export function generateOptions(): Map<string, string> {
     validateOptions(options);
+    const comparisons = generateOptionComparisons();
     const buildOptions = options.buildOptions.filter((option): option is StoredDeclaration => option.field !== undefined);
     return new Map([
         ["packages/typescript/src/api/compilerOptions.generated.ts", generateCompilerOptionsAPI()],
@@ -846,6 +980,7 @@ ${enumMaps()}
 package tsoptions
 
 import (
+    ${comparisons.includes("slices.") ? '"slices"\n' : ""}
     "github.com/microsoft/TypeScript/tsc/internal/collections"
     "github.com/microsoft/TypeScript/tsc/internal/core"
     "github.com/microsoft/TypeScript/tsc/internal/tspath"
@@ -854,7 +989,7 @@ import (
 ${parser()}
 ${storedParser("TypeAcquisition", options.typeAcquisition)}
 ${storedParser("BuildOptions", buildOptions)}
-${generateOptionComparisons()}
+${comparisons}
 ${generateBuildInfoOptions()}
 ${mergeCompilerOptions()}
 ${configDirSubstitution()}
@@ -870,15 +1005,16 @@ import "github.com/microsoft/TypeScript/tsc/internal/collections"
 
 var compilerVaryBy = collections.NewSetFromItems(
 ${
-                options.compilerOptions.filter(option =>
-                    option.declaration && !option.declaration.isCommandLineOnly &&
-                    (optionKind(option) === "Boolean" || optionKind(option) === "Enum")
-                ).map(option => option.name.toLowerCase()).sort().map(name => `${JSON.stringify(name)},`).join("\n")
-            }
+    options.compilerOptions.filter(option =>
+        option.declaration && !option.declaration.isCommandLineOnly &&
+        (optionKind(option) === "Boolean" || optionKind(option) === "Enum")
+    ).map(option => option.name.toLowerCase()).sort().map(name => `${JSON.stringify(name)},`).join("\n")
+}
 )
 `,
         ],
         ...(["tsconfig", "jsconfig"] as const).map(name => [`packages/typescript/schemas/${name}.schema.json`, JSON.stringify(generateConfigSchema(name), null, 4) + "\n"] as [string, string]),
+        ["packages/typescript/schemas/compileroptions.schema.json", JSON.stringify(generateCompilerOptionsSchema(), null, 4) + "\n"],
     ]);
 }
 

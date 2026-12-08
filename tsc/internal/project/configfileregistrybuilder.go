@@ -15,7 +15,10 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/vfs"
 )
 
-var _ tsoptions.ExtendedConfigCache = (*configFileRegistryBuilder)(nil)
+var (
+	_ tsoptions.ParseConfigHost     = (*configFileRegistryBuilder)(nil)
+	_ tsoptions.ExtendedConfigCache = (*configFileRegistryBuilder)(nil)
+)
 
 // configFileRegistryBuilder tracks changes made on top of a previous
 // configFileRegistry, producing a new clone with `finalize()` after
@@ -149,13 +152,7 @@ func (c *configFileRegistryBuilder) reloadIfNeeded(entry *configFileEntry, fileN
 		entry.commandLine = entry.commandLine.ReloadFileNamesOfParsedCommandLine(c.fs)
 	case PendingReloadFull:
 		logger.Log("Loading config file: " + fileName.AsString())
-		// When the workspace is trusted, enable external content mappers so a config's contentMappers pass
-		// the runExternalCode gate and register, as they would with the CLI flag.
-		var existingOptions *core.CompilerOptions
-		if c.sessionOptions.RunExternalCode {
-			existingOptions = &core.CompilerOptions{RunExternalCode: core.TSTrue}
-		}
-		entry.commandLine, _ = tsoptions.GetParsedCommandLineOfConfigFilePath(fileName, path, existingOptions, nil /*optionsRaw*/, c.fs, c)
+		entry.commandLine, _ = tsoptions.GetParsedCommandLineOfConfigFilePath(fileName, path, nil /*existingOptions*/, nil /*optionsRaw*/, c, c)
 		c.updateExtendingConfigs(path, entry.commandLine, oldCommandLine)
 		c.updateRootFilesWatch(fileName, entry)
 		logger.Log("Finished loading config file")
@@ -786,6 +783,29 @@ func (c *configFileRegistryBuilder) getAncestorConfigFileName(fileName tspath.Ro
 		})
 	}
 	return result
+}
+
+func (c *configFileRegistryBuilder) FS() vfs.FS {
+	return c.fs
+}
+
+func (c *configFileRegistryBuilder) IsContentMapperPackageAllowed(packageDirectory tspath.RootedDirectoryPath) bool {
+	if c.sessionOptions.InitialWorkspaceRoots == nil {
+		return true
+	}
+	caseSensitivity := c.fs.CaseSensitivity()
+	if slices.ContainsFunc(c.sessionOptions.InitialWorkspaceRoots, func(root tspath.RootedDirectoryPath) bool {
+		return caseSensitivity.ContainsPath(root, packageDirectory.AsPath())
+	}) {
+		return true
+	}
+	_, nodeModulesPath, ok := tspath.RootedFilePathFromPath(packageDirectory.AsPath()).SplitAtLastComponent("node_modules")
+	if !ok {
+		return false
+	}
+	return slices.ContainsFunc(c.sessionOptions.InitialWorkspaceRoots, func(root tspath.RootedDirectoryPath) bool {
+		return caseSensitivity.ContainsPath(root, nodeModulesPath.AsPath())
+	})
 }
 
 // GetExtendedConfig implements tsoptions.ExtendedConfigCache.

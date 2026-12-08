@@ -1,4 +1,4 @@
-import { SymbolOwnerKind } from "#enums/symbolOwnerKind";
+import { SymbolOwnerKind } from "../../enums/symbolOwnerKind.js";
 import {
     documentURIToFileName,
     fileNameToDocumentURI,
@@ -7,7 +7,6 @@ import type {
     APIMethodInfo,
     CreateSnapshotParams as CoreCreateSnapshotParams,
     DocumentIdentifier,
-    ProjectId,
     SignatureResponse,
     SourceFileDescriptor,
     SourceFileResponse,
@@ -16,6 +15,7 @@ import type {
     TypeResponse,
 } from "./proto.generated.ts";
 export type { ConfigFileResponse as ParsedCommandLine, DiagnosticResponse as Diagnostic } from "./proto.generated.ts";
+export type { CreateBuildOrchestratorParams as ProtocolCreateBuildOrchestratorParams, CreateSnapshotParams as ProtocolCreateSnapshotParams, SymbolOwner as ProtocolSymbolOwner, SymbolReference as ProtocolSymbolReference } from "./proto.generated.ts";
 export type { ProtocolSymbolResponse };
 
 export * from "./proto.generated.ts";
@@ -32,7 +32,7 @@ export interface SnapshotSymbolOwner {
     readonly kind: typeof SymbolOwnerKind.Snapshot;
     readonly file?: never;
     readonly snapshot: number;
-    readonly project: ProjectId;
+    readonly project: number;
 }
 
 export type SymbolOwner = FileSymbolOwner | SnapshotSymbolOwner;
@@ -70,9 +70,9 @@ export type SymbolsPropertyMethod = APIMethodsReturning<ProtocolSymbolResponse[]
 export type SignaturePropertyMethod = APIMethodsReturning<SignatureResponse>;
 export type TypePropertyMethod = Exclude<APIMethodsReturning<TypeResponse>, IntrinsicTypeMethod>;
 export type TypesPropertyMethod = APIMethodsReturning<TypeResponse[]>;
-export type IntrinsicTypeMethod = "getAnyType" | "getBigIntType" | "getBooleanType" | "getESSymbolType" | "getNeverType" | "getNonPrimitiveType" | "getNullType" | "getNumberType" | "getStringType" | "getUndefinedType" | "getUnknownType" | "getVoidType";
+export type IntrinsicTypeMethod = "getAnyType" | "getBigIntType" | "getBooleanType" | "getESSymbolType" | "getFalseType" | "getNeverType" | "getNonPrimitiveType" | "getNullType" | "getNumberType" | "getStringType" | "getTrueType" | "getUndefinedType" | "getUnknownType" | "getVoidType";
 
-type BatchableAPIMethod = Exclude<keyof APIMethodInfo, "batchRequests">;
+export type BatchableAPIMethod = Exclude<keyof APIMethodInfo, "batchRequests">;
 export type APIRequest = { [K in BatchableAPIMethod]: { method: K; params: APIMethodInfo[K]["params"]; }; }[BatchableAPIMethod];
 export type APIResponse<Request extends APIRequest = APIRequest> = Request extends APIRequest ?
         & {
@@ -82,6 +82,7 @@ export type APIResponse<Request extends APIRequest = APIRequest> = Request exten
             result: APIMethodInfo[Request["method"]]["result"];
             error?: undefined;
         } | {
+            // eslint-disable-next-line no-restricted-syntax -- Failed batch responses carry a null result.
             result: null;
             error: string;
         }) :
@@ -108,8 +109,8 @@ export function resolveFileName(identifier: DocumentIdentifier): string {
     if (typeof identifier === "string") {
         return identifier;
     }
-    if (typeof identifier !== "object" || identifier === null || typeof identifier.uri !== "string") {
-        const received = typeof identifier === "object" && identifier !== null
+    if (typeof identifier !== "object" || identifier == undefined || typeof identifier.uri !== "string") {
+        const received = typeof identifier === "object" && identifier != undefined
             ? `an object with keys: ${Object.keys(identifier).join(", ")}`
             : String(identifier);
         throw new TypeError(`Expected a string or { uri } for the document, received ${received}`);
@@ -128,33 +129,9 @@ export function resolveDocumentURI(identifier: DocumentIdentifier): string {
     return identifier.uri;
 }
 
-/**
- * Parameters for createSnapshot, including deprecated members handled by `toCreateSnapshotRequest`
- */
-export interface CreateSnapshotParams extends CoreCreateSnapshotParams {
-    /**
-     * @deprecated Use {@link openProjects} instead.
-     * Path to a tsconfig.json file to open in the new snapshot.
-     */
-    openProject?: string | undefined;
-}
+export type CreateSnapshotParams = CoreCreateSnapshotParams;
 
 export interface CreateBuildOrchestratorParams {
+    // eslint-disable-next-line no-restricted-syntax -- The protocol permits a null rootNames list.
     rootNames: readonly string[] | null;
-}
-
-/**
- * Builds the wire request for createSnapshot, applying the deprecated `openProject`
- * compatibility shim: a single `openProject` is folded into `openProjects` and is
- * never sent on the wire.
- */
-export function toCreateSnapshotRequest(params?: CreateSnapshotParams): CreateSnapshotParams {
-    const { openProject, openProjects, ...rest } = params ?? {};
-    const mergedOpenProjects = openProject !== undefined
-        ? [resolveFileName(openProject), ...(openProjects ?? [])]
-        : openProjects;
-    return {
-        ...rest,
-        openProjects: mergedOpenProjects,
-    };
 }

@@ -45,6 +45,53 @@ func TestStaticContentMapperTransformIdentity(t *testing.T) {
 	assert.Assert(t, optionsA.TransformIdentity(&core.CompilerOptions{}) != optionsB.TransformIdentity(&core.CompilerOptions{}))
 }
 
+func TestContentMapperOutputExtensionsAffectIdentity(t *testing.T) {
+	t.Parallel()
+	mapper := &contentmapper.Mapper{Name: "mapper", Version: "1.0.0", Extensions: []string{".astro"}}
+	identityMapping := mapper.TransformIdentity(&core.CompilerOptions{})
+	mapper.Manifest.DefaultOutputExtensions = map[string]string{".astro": ".js"}
+	assert.Equal(t, mapper.TransformIdentity(&core.CompilerOptions{}), identityMapping)
+	mapper.Definition.OutputExtensions = map[string]string{".astro": ".js"}
+	jsIdentity := mapper.TransformIdentity(&core.CompilerOptions{})
+	mapper.Definition.OutputExtensions[".astro"] = ".jsx"
+	jsxIdentity := mapper.TransformIdentity(&core.CompilerOptions{})
+	assert.Assert(t, jsIdentity != jsxIdentity)
+	mapper.Definition.OutputExtensions = map[string]string{".astro": ".js"}
+	assert.Equal(t, mapper.TransformIdentity(&core.CompilerOptions{}), jsIdentity)
+	mapper.Definition.OutputExtensions[".astro"] = ".jsx"
+	assert.Equal(t, mapper.TransformIdentity(&core.CompilerOptions{}), jsxIdentity)
+	mapper.Definition.OutputExtensions = nil
+	assert.Equal(t, mapper.TransformIdentity(&core.CompilerOptions{}), identityMapping)
+	mapper.Definition.OutputExtensions = map[string]string{".astro": ".js", ".vue": ".mjs", ".svelte": ".cjs"}
+	identity := mapper.TransformIdentity(&core.CompilerOptions{})
+	for range 100 {
+		assert.Equal(t, mapper.TransformIdentity(&core.CompilerOptions{}), identity)
+	}
+}
+
+func TestContentMapperIncludeAffectsIdentity(t *testing.T) {
+	t.Parallel()
+	mapper := &contentmapper.Mapper{
+		Name: "mapper", Version: "1.0.0", Extensions: []string{".toml"},
+		OutputExtensions: map[string]string{".toml": ".js"},
+	}
+	options := &core.CompilerOptions{}
+	unfiltered := mapper.TransformIdentity(options)
+	mapper.Include = []string{}
+	empty := mapper.TransformIdentity(options)
+	assert.Assert(t, empty != unfiltered)
+	mapper.Include = []string{"**/*.toml"}
+	all := mapper.TransformIdentity(options)
+	assert.Assert(t, all != unfiltered)
+	assert.Assert(t, all != empty)
+	mapper.Include = []string{"src/**/*.toml"}
+	assert.Assert(t, mapper.TransformIdentity(options) != all)
+	mapper.Include = []string{"**/*.toml"}
+	assert.Equal(t, mapper.TransformIdentity(options), all)
+	mapper.Include = nil
+	assert.Equal(t, mapper.TransformIdentity(options), unfiltered)
+}
+
 type fakeBuildInfoReader struct {
 	buildInfo *incremental.BuildInfo
 }

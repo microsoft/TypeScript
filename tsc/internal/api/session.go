@@ -34,9 +34,11 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/ls"
 	"github.com/microsoft/TypeScript/tsc/internal/ls/autoimport"
 	"github.com/microsoft/TypeScript/tsc/internal/ls/lsconv"
+	"github.com/microsoft/TypeScript/tsc/internal/ls/lsutil"
 	"github.com/microsoft/TypeScript/tsc/internal/lsp/lsproto"
 	"github.com/microsoft/TypeScript/tsc/internal/module"
 	"github.com/microsoft/TypeScript/tsc/internal/nodebuilder"
+	"github.com/microsoft/TypeScript/tsc/internal/outputpaths"
 	"github.com/microsoft/TypeScript/tsc/internal/pprof"
 	"github.com/microsoft/TypeScript/tsc/internal/printer"
 	"github.com/microsoft/TypeScript/tsc/internal/project"
@@ -57,7 +59,7 @@ func getSourceFileSymbolIndex(sourceFile *ast.SourceFile) map[SymbolID]*ast.Symb
 		index := make(map[SymbolID]*ast.Symbol, file.SymbolCount)
 		var addSymbol func(*ast.Symbol)
 		addSymbol = func(symbol *ast.Symbol) {
-			if symbol == nil || symbol.Flags&ast.SymbolFlagsTransient != 0 {
+			if symbol == nil || symbol.Flags()&ast.SymbolFlagsTransient != 0 {
 				return
 			}
 			compilerdebug.Assert(ast.GetSourceFileOfSymbol(symbol) == file)
@@ -67,10 +69,10 @@ func getSourceFileSymbolIndex(sourceFile *ast.SourceFile) map[SymbolID]*ast.Symb
 				return
 			}
 			index[id] = symbol
-			addSymbol(symbol.Parent)
-			addSymbol(symbol.ExportSymbol)
-			for _, table := range []ast.SymbolTable{symbol.Members, symbol.Exports} {
-				for _, child := range table {
+			addSymbol(symbol.Parent())
+			addSymbol(symbol.ExportSymbol())
+			for _, table := range []ast.SymbolTable{symbol.Members(), symbol.Exports()} {
+				for _, child := range table.All() {
 					addSymbol(child)
 				}
 			}
@@ -81,11 +83,11 @@ func getSourceFileSymbolIndex(sourceFile *ast.SourceFile) map[SymbolID]*ast.Symb
 			}
 			addSymbol(node.Symbol())
 			addSymbol(node.LocalSymbol())
-			for _, symbol := range node.Locals() {
+			for _, symbol := range node.Locals().All() {
 				addSymbol(symbol)
 			}
 		}
-		for _, symbol := range file.GlobalExports {
+		for _, symbol := range file.GlobalExports.All() {
 			addSymbol(symbol)
 		}
 		for _, module := range file.PatternAmbientModules {
@@ -121,9 +123,9 @@ type snapshotData struct {
 	// a project context (e.g. member/export ordering, node handle resolution) but don't
 	// receive one from the caller default to this canonical project. First-writer wins so
 	// the choice is stable. Guarded by symbolRegistryMu.
-	symbolCanonicalProjects map[SymbolID]project.ID
+	symbolCanonicalProjects map[SymbolID]project.Handle
 
-	projectRegistries   map[project.ID]*projectRegistryData
+	projectRegistries   map[project.Handle]*projectRegistryData
 	projectRegistriesMu sync.RWMutex
 }
 
@@ -147,7 +149,7 @@ type projectRegistryData struct {
 }
 
 // getProgram looks up a program from a project handle within this snapshot.
-func (sd *snapshotData) getProgram(projectHandle project.ID) (*compiler.Program, error) {
+func (sd *snapshotData) getProgram(projectHandle project.Handle) (*compiler.Program, error) {
 	proj, err := sd.getProject(projectHandle)
 	if err != nil {
 		return nil, err
@@ -161,23 +163,23 @@ func (sd *snapshotData) getProgram(projectHandle project.ID) (*compiler.Program,
 }
 
 // getProject looks up a project from a project handle within this snapshot.
-func (sd *snapshotData) getProject(projectHandle project.ID) (*project.Project, error) {
-	proj := sd.snapshot.ProjectCollection.GetProject(projectHandle)
+func (sd *snapshotData) getProject(projectHandle project.Handle) (*project.Project, error) {
+	proj := sd.snapshot.ProjectCollection.GetProjectByHandle(projectHandle)
 	if proj == nil {
-		return nil, fmt.Errorf("%w: project %s not found", ErrClientError, projectHandle)
+		return nil, fmt.Errorf("%w: project %d not found", ErrClientError, projectHandle)
 	}
 	return proj, nil
 }
 
-// nodeHandleFrom creates an index-based node handle (index.kind.path), building a node index table
+// nodeHandleFrom creates an exact-AST response handle (index.kind.#fileID.path), building a node index table
 // for the file on-demand if needed.
 func (sd *snapshotData) nodeHandleFrom(node *ast.Node) NodeHandle {
 	return nodeHandleFrom(node)
 }
 
 // getOrCreateProjectRegistry returns the registry for the given project, creating it if needed.
-func (sd *snapshotData) getOrCreateProjectRegistry(projectID project.ID) *projectRegistryData {
-	if projectID == "" {
+func (sd *snapshotData) getOrCreateProjectRegistry(projectID project.Handle) *projectRegistryData {
+	if projectID == 0 {
 		panic("getOrCreateProjectRegistry: empty project ID")
 	}
 	// Fast path: registry already exists — read lock only.
@@ -203,7 +205,7 @@ func (sd *snapshotData) getOrCreateProjectRegistry(projectID project.ID) *projec
 // symbol is owned by its snapshot. Content-mapped outputs live in a cache that cannot yet be
 // addressed by file key, so their binder symbols remain snapshot-owned.
 func symbolOwnerFile(symbol *ast.Symbol) *ast.SourceFile {
-	if symbol.Flags&ast.SymbolFlagsTransient != 0 {
+	if symbol.Flags()&ast.SymbolFlagsTransient != 0 {
 		return nil
 	}
 	file := ast.GetSourceFileOfSymbol(symbol)
@@ -216,7 +218,7 @@ func symbolOwnerFile(symbol *ast.Symbol) *ast.SourceFile {
 // newSymbolResponse classifies a symbol's ownership before exposing its identity to a client.
 // Only snapshot-owned symbols are registered in the snapshot; file-owned symbols are resolved
 // through their source file.
-func (sd *snapshotData) newSymbolResponse(symbol *ast.Symbol, canonicalProject project.ID) *SymbolResponse {
+func (sd *snapshotData) newSymbolResponse(symbol *ast.Symbol, canonicalProject project.Handle) *SymbolResponse {
 	if symbol == nil {
 		return nil
 	}
@@ -248,25 +250,25 @@ func newFileSymbolResponse(symbol *ast.Symbol) *SymbolResponse {
 func buildSymbolResponse(symbol *ast.Symbol, reference SymbolReference, owner *ast.SourceFile) *SymbolResponse {
 	resp := &SymbolResponse{
 		Reference:    reference,
-		Name:         ast.EscapeSymbolName(symbol.Name),
-		Flags:        uint32(symbol.Flags),
-		CheckFlags:   uint32(symbol.CheckFlags),
-		Parent:       newSymbolReference(symbol.Parent),
-		ExportSymbol: newSymbolReference(symbol.ExportSymbol),
+		Name:         ast.EscapeSymbolName(symbol.Name()),
+		Flags:        uint32(symbol.Flags()),
+		CheckFlags:   uint32(symbol.CheckFlags()),
+		Parent:       newSymbolReference(symbol.Parent()),
+		ExportSymbol: newSymbolReference(symbol.ExportSymbol()),
 	}
 	if owner != nil {
 		// A client resolves a file-owned symbol's relationships through its own source file.
-		compilerdebug.Assert(symbol.Parent == nil || symbolOwnerFile(symbol.Parent) == owner, "File-owned symbol parent belongs to another owner")
-		compilerdebug.Assert(symbol.ExportSymbol == nil || symbolOwnerFile(symbol.ExportSymbol) == owner, "File-owned export symbol belongs to another owner")
+		compilerdebug.Assert(symbol.Parent() == nil || symbolOwnerFile(symbol.Parent()) == owner, "File-owned symbol parent belongs to another owner")
+		compilerdebug.Assert(symbol.ExportSymbol() == nil || symbolOwnerFile(symbol.ExportSymbol()) == owner, "File-owned export symbol belongs to another owner")
 	}
-	if len(symbol.Declarations) > 0 {
-		resp.Declarations = make([]NodeHandle, len(symbol.Declarations))
-		for i, decl := range symbol.Declarations {
+	if len(symbol.Declarations()) > 0 {
+		resp.Declarations = make([]NodeHandle, len(symbol.Declarations()))
+		for i, decl := range symbol.Declarations() {
 			resp.Declarations[i] = symbolNodeHandleFrom(decl, owner)
 		}
 	}
-	if symbol.ValueDeclaration != nil {
-		resp.ValueDeclaration = symbolNodeHandleFrom(symbol.ValueDeclaration, owner)
+	if symbol.ValueDeclaration() != nil {
+		resp.ValueDeclaration = symbolNodeHandleFrom(symbol.ValueDeclaration(), owner)
 	}
 	return resp
 }
@@ -295,7 +297,7 @@ func nodeHandleFrom(node *ast.Node) NodeHandle {
 	sourceFile := ast.GetSourceFileOfNode(node)
 	table := encoder.GetNodeIndexTable(sourceFile)
 	idx := table.GetIndex(node)
-	return NodeHandle(fmt.Sprintf("%d.%d.%s", idx, node.Kind, sourceFile.PathKey()))
+	return NodeHandle(fmt.Sprintf("%d.%d.#%d.%s", idx, node.Kind, sourceFileNodeID(sourceFile), sourceFile.PathKey()))
 }
 
 // registerSymbol registers a symbol in the snapshot's registry and returns its handle along with
@@ -303,11 +305,11 @@ func nodeHandleFrom(node *ast.Node) NodeHandle {
 // (first writer wins for stability) and is always non-empty: every symbol handed to a client must
 // carry a project so that project-scoped follow-up lookups (members/exports, parent, node
 // resolution) have a default context. Callers must supply a non-empty project.
-func (sd *snapshotData) registerSymbol(symbol *ast.Symbol, canonicalProject project.ID) (SymbolID, project.ID) {
+func (sd *snapshotData) registerSymbol(symbol *ast.Symbol, canonicalProject project.Handle) (SymbolID, project.Handle) {
 	if symbol == nil {
-		return 0, project.ID("")
+		return 0, project.Handle(0)
 	}
-	if canonicalProject == "" {
+	if canonicalProject == 0 {
 		panic("registerSymbol requires a non-empty canonical project")
 	}
 	id := SymbolHandle(symbol)
@@ -330,11 +332,14 @@ func (sd *snapshotData) registerSymbol(symbol *ast.Symbol, canonicalProject proj
 }
 
 // newTypeResponse registers a type in the project's registry and returns the response.
-func (sd *snapshotData) newTypeResponse(projectID project.ID, t *checker.Type, c *checker.Checker) *TypeResponse {
+func (sd *snapshotData) newTypeResponse(projectID project.Handle, t *checker.Type, c *checker.Checker) *TypeResponse {
 	if t == nil {
 		return nil
 	}
 	resp := newTypeResponse(t, sd.registerType(projectID, t))
+	if t.Flags()&checker.TypeFlagsConditional != 0 {
+		resp.ConditionalRootNode = sd.nodeHandleFrom(t.AsConditionalType().Root().Node())
+	}
 	resp.Symbol = newSymbolReference(t.Symbol())
 	if t.Alias() != nil {
 		resp.AliasSymbol = newSymbolReference(t.Alias().Symbol())
@@ -361,7 +366,7 @@ func (sd *snapshotData) newTypeResponse(projectID project.ID, t *checker.Type, c
 	return resp
 }
 
-func (sd *snapshotData) registerType(projectID project.ID, t *checker.Type) TypeID {
+func (sd *snapshotData) registerType(projectID project.Handle, t *checker.Type) TypeID {
 	if t == nil {
 		return 0
 	}
@@ -401,46 +406,46 @@ func (sd *snapshotData) resolveSymbolHandle(handle SymbolID) (*ast.Symbol, error
 // resolveSymbolReference resolves a symbol without a semantic context. A file reference holds the
 // exact cached AST until the returned release function is called; a snapshot reference also returns
 // the snapshot and canonical project that own the symbol.
-func (s *Session) resolveSymbolReference(ref SymbolReference) (*ast.Symbol, *snapshotData, project.ID, func(), error) {
+func (s *Session) resolveSymbolReference(ref SymbolReference) (*ast.Symbol, *snapshotData, project.Handle, func(), error) {
 	switch ref.Kind {
 	case SymbolOwnerKindFile:
-		if ref.File == nil || ref.Snapshot != 0 || ref.Project != "" {
-			return nil, nil, "", nil, fmt.Errorf("%w: invalid file symbol reference", ErrClientError)
+		if ref.File == nil || ref.Snapshot != 0 || ref.Project != 0 {
+			return nil, nil, 0, nil, fmt.Errorf("%w: invalid file symbol reference", ErrClientError)
 		}
 		lease, err := s.acquireCachedSourceFile(*ref.File)
 		if err != nil {
-			return nil, nil, "", nil, err
+			return nil, nil, 0, nil, err
 		}
 		symbol := getSourceFileSymbolIndex(lease.SourceFile())[ref.Id]
 		if symbol == nil {
 			lease.Release()
-			return nil, nil, "", nil, fmt.Errorf("%w: symbol %d not found in source file", ErrClientError, ref.Id)
+			return nil, nil, 0, nil, fmt.Errorf("%w: symbol %d not found in source file", ErrClientError, ref.Id)
 		}
-		return symbol, nil, "", lease.Release, nil
+		return symbol, nil, 0, lease.Release, nil
 	case SymbolOwnerKindSnapshot:
-		if ref.File != nil || ref.Snapshot == 0 || ref.Project == "" {
-			return nil, nil, "", nil, fmt.Errorf("%w: invalid snapshot symbol reference", ErrClientError)
+		if ref.File != nil || ref.Snapshot == 0 || ref.Project == 0 {
+			return nil, nil, 0, nil, fmt.Errorf("%w: invalid snapshot symbol reference", ErrClientError)
 		}
 		sd, err := s.getSnapshotData(ref.Snapshot)
 		if err != nil {
-			return nil, nil, "", nil, err
+			return nil, nil, 0, nil, err
 		}
 		symbol, err := sd.resolveSymbolHandle(ref.Id)
 		if err != nil {
-			return nil, nil, "", nil, err
+			return nil, nil, 0, nil, err
 		}
 		return symbol, sd, ref.Project, func() {}, nil
 	default:
-		return nil, nil, "", nil, fmt.Errorf("%w: invalid symbol reference kind %d", ErrClientError, ref.Kind)
+		return nil, nil, 0, nil, fmt.Errorf("%w: invalid symbol reference kind %d", ErrClientError, ref.Kind)
 	}
 }
 
 // resolveTypeHandle resolves a type handle within the project's registry.
-func (sd *snapshotData) resolveTypeHandle(projectID project.ID, handle TypeID) (*checker.Type, error) {
+func (sd *snapshotData) resolveTypeHandle(projectID project.Handle, handle TypeID) (*checker.Type, error) {
 	if handle == 0 {
 		return nil, fmt.Errorf("%w: empty type handle", ErrClientError)
 	}
-	if projectID == "" {
+	if projectID == 0 {
 		return nil, fmt.Errorf("%w: empty project ID for type handle %d", ErrClientError, handle)
 	}
 
@@ -449,7 +454,7 @@ func (sd *snapshotData) resolveTypeHandle(projectID project.ID, handle TypeID) (
 	sd.projectRegistriesMu.RUnlock()
 
 	if reg == nil {
-		return nil, fmt.Errorf("%w: type handle %d not found (no registry for project %s)", ErrClientError, handle, projectID)
+		return nil, fmt.Errorf("%w: type handle %d not found (no registry for project %d)", ErrClientError, handle, projectID)
 	}
 
 	reg.typeRegistryMu.RLock()
@@ -464,11 +469,11 @@ func (sd *snapshotData) resolveTypeHandle(projectID project.ID, handle TypeID) (
 }
 
 // resolveSignatureHandle resolves a signature handle within the project's registry.
-func (sd *snapshotData) resolveSignatureHandle(projectID project.ID, handle SignatureID) (*checker.Signature, error) {
+func (sd *snapshotData) resolveSignatureHandle(projectID project.Handle, handle SignatureID) (*checker.Signature, error) {
 	if handle == 0 {
 		return nil, fmt.Errorf("%w: empty signature handle", ErrClientError)
 	}
-	if projectID == "" {
+	if projectID == 0 {
 		return nil, fmt.Errorf("%w: empty project ID for signature handle %d", ErrClientError, handle)
 	}
 
@@ -477,7 +482,7 @@ func (sd *snapshotData) resolveSignatureHandle(projectID project.ID, handle Sign
 	sd.projectRegistriesMu.RUnlock()
 
 	if reg == nil {
-		return nil, fmt.Errorf("%w: signature handle %d not found (no registry for project %s)", ErrClientError, handle, projectID)
+		return nil, fmt.Errorf("%w: signature handle %d not found (no registry for project %d)", ErrClientError, handle, projectID)
 	}
 
 	reg.signatureRegistryMu.RLock()
@@ -492,7 +497,7 @@ func (sd *snapshotData) resolveSignatureHandle(projectID project.ID, handle Sign
 }
 
 // newSignatureResponse registers a signature in the project's registry and returns the response.
-func (sd *snapshotData) newSignatureResponse(projectID project.ID, sig *checker.Signature) *SignatureResponse {
+func (sd *snapshotData) newSignatureResponse(projectID project.Handle, sig *checker.Signature) *SignatureResponse {
 	if sig == nil {
 		return nil
 	}
@@ -527,7 +532,7 @@ func (sd *snapshotData) newSignatureResponse(projectID project.ID, sig *checker.
 	return resp
 }
 
-func (sd *snapshotData) registerSignature(projectID project.ID, sig *checker.Signature) SignatureID {
+func (sd *snapshotData) registerSignature(projectID project.Handle, sig *checker.Signature) SignatureID {
 	if sig == nil {
 		return 0
 	}
@@ -561,7 +566,7 @@ type Session struct {
 
 	closeOnce sync.Once
 
-	// This is set to true when using MessagePackProtocol.
+	// This is set to true when using TupleProtocol.
 	useBinaryResponses      bool
 	batchResponsePages      sync.Map
 	nextBatchResponsePageID atomic.Uint64
@@ -747,7 +752,7 @@ type checkerSetup struct {
 	program   *compiler.Program
 	checker   *checker.Checker
 	done      func()
-	projectID project.ID
+	projectID project.Handle
 }
 
 func (setup checkerSetup) newSymbolResponse(sym *ast.Symbol) *SymbolResponse {
@@ -784,7 +789,7 @@ func (setup checkerSetup) resolveSymbolHandle(ref SymbolReference) (*ast.Symbol,
 		}
 		return setup.sd.resolveSymbolHandle(ref.Id)
 	} else if ref.Kind == SymbolOwnerKindFile {
-		if ref.File == nil || ref.Snapshot != 0 || ref.Project != "" {
+		if ref.File == nil || ref.Snapshot != 0 || ref.Project != 0 {
 			return nil, fmt.Errorf("%w: invalid file symbol reference", ErrClientError)
 		}
 		sourceFile := setup.program.GetSourceFileByPath(ref.File.Path)
@@ -823,7 +828,7 @@ func (setup checkerSetup) resolveLocation(handle NodeHandle, file *DocumentIdent
 
 // setupChecker resolves snapshot, program, and type checker for a project.
 // Callers must defer setup.done() to release the checker.
-func (s *Session) setupChecker(ctx context.Context, snapshot SnapshotID, projectHandle project.ID) (checkerSetup, error) {
+func (s *Session) setupChecker(ctx context.Context, snapshot SnapshotID, projectHandle project.Handle) (checkerSetup, error) {
 	sd, err := s.getSnapshotData(snapshot)
 	if err != nil {
 		return checkerSetup{}, err
@@ -856,10 +861,10 @@ func (s *Session) setupChecker(ctx context.Context, snapshot SnapshotID, project
 // are produced on the persistent API checker and stay resolvable. Only safe when the
 // LS operation acquires a checker exactly once; nested acquisitions (e.g. find-all-
 // references) would deadlock on the single-slot persistent checker.
-func (s *Session) setupLanguageService(snapshot *project.Snapshot, program *compiler.Program, projectHandle project.ID, activeFile string) (*ls.LanguageService, error) {
-	proj := snapshot.ProjectCollection.GetProject(projectHandle)
+func (s *Session) setupLanguageService(snapshot *project.Snapshot, program *compiler.Program, projectHandle project.Handle, activeFile string) (*ls.LanguageService, error) {
+	proj := snapshot.ProjectCollection.GetProjectByHandle(projectHandle)
 	if proj == nil {
-		return nil, fmt.Errorf("%w: project %s not found", ErrClientError, projectHandle)
+		return nil, fmt.Errorf("%w: project %d not found", ErrClientError, projectHandle)
 	}
 	return ls.NewLanguageService(proj.ID(), program, snapshot, activeFile), nil
 }
@@ -901,6 +906,8 @@ func (s *Session) HandleRequest(ctx context.Context, method string, params json.
 		return s.handleGetSymbolOfDeclaration(parsed.(*GetSymbolOfDeclarationParams))
 	case string(MethodInitialize):
 		return s.handleInitialize(ctx)
+	case string(MethodGetDefaultFormatCodeSettings):
+		return s.handleGetDefaultFormatCodeSettings()
 	case string(MethodCreateSnapshot):
 		return s.handleCreateSnapshot(ctx, parsed.(*CreateSnapshotParams))
 	case string(MethodUpdateSnapshot):
@@ -913,10 +920,18 @@ func (s *Session) HandleRequest(ctx context.Context, method string, params json.
 		return s.handleReleaseModuleResolver(parsed.(*ReleaseModuleResolverParams))
 	case string(MethodResolveModuleName):
 		return s.handleResolveModuleName(ctx, parsed.(*ResolveModuleNameParams))
+	case string(MethodResolveTypeReferenceDirective):
+		return s.handleResolveTypeReferenceDirective(ctx, parsed.(*ResolveTypeReferenceDirectiveParams))
+	case string(MethodGetEffectiveTypeRoots):
+		return s.handleGetEffectiveTypeRoots(parsed.(*CompilerOptionsParams))
+	case string(MethodGetTsBuildInfoEmitOutputFilePath):
+		return s.handleGetTsBuildInfoEmitOutputFilePath(parsed.(*CompilerOptionsParams))
 	case string(MethodParseCommandLine):
 		return s.handleParseCommandLine(ctx, parsed.(*ParseCommandLineParams))
 	case string(MethodReadConfigFile):
 		return s.handleReadConfigFile(ctx, parsed.(*ReadConfigFileParams))
+	case string(MethodParseConfigFileTextToJson):
+		return s.handleParseConfigFileTextToJson(ctx, parsed.(*ParseConfigFileTextToJsonParams))
 	case string(MethodParseJsonConfigFile):
 		return s.handleParseJsonConfigFileContent(ctx, parsed.(*ParseJsonConfigFileContentParams))
 	case string(MethodParseConfigFile):
@@ -951,6 +966,8 @@ func (s *Session) HandleRequest(ctx context.Context, method string, params json.
 		return s.handleGetSourceFile(ctx, parsed.(*GetSourceFileParams))
 	case string(MethodGetSourceFileNames):
 		return s.handleGetSourceFileNames(ctx, parsed.(*GetSourceFileNamesParams))
+	case string(MethodGetProgramStatistics):
+		return s.handleGetProgramStatistics(ctx, parsed.(*GetProjectDiagnosticsParams))
 	case string(MethodGetSourceFileMetadata):
 		return s.handleGetSourceFileMetadata(ctx, parsed.(*GetSourceFileParams))
 	case string(MethodGetModeForUsageLocation):
@@ -1021,6 +1038,8 @@ func (s *Session) HandleRequest(ctx context.Context, method string, params json.
 		return s.handleGetFreshTypeOfType(ctx, parsed.(*GetTypePropertyParams))
 	case string(MethodGetRegularTypeOfType):
 		return s.handleGetRegularTypeOfType(ctx, parsed.(*GetTypePropertyParams))
+	case string(MethodGetOriginOfType):
+		return s.handleGetOriginOfType(ctx, parsed.(*GetTypePropertyParams))
 	case string(MethodGetTypesOfType):
 		return s.handleGetTypesOfType(ctx, parsed.(*GetTypePropertyParams))
 	case string(MethodGetTypeParametersOfType):
@@ -1043,6 +1062,8 @@ func (s *Session) HandleRequest(ctx context.Context, method string, params json.
 		return s.handleGetCheckTypeOfType(ctx, parsed.(*GetTypePropertyParams))
 	case string(MethodGetExtendsTypeOfType):
 		return s.handleGetExtendsTypeOfType(ctx, parsed.(*GetTypePropertyParams))
+	case string(MethodGetRootOfConditionalType):
+		return s.handleGetRootOfConditionalType(ctx, parsed.(*GetTypePropertyParams))
 	case string(MethodGetBaseTypeOfType):
 		return s.handleGetBaseTypeOfType(ctx, parsed.(*GetTypePropertyParams))
 	case string(MethodGetConstraintOfType):
@@ -1061,6 +1082,8 @@ func (s *Session) HandleRequest(ctx context.Context, method string, params json.
 		return s.handleGetFalseTypeOfConditionalType(ctx, parsed.(*GetTypePropertyParams))
 	case string(MethodGetTypeParametersOfSignature):
 		return s.handleGetTypeParametersOfSignature(ctx, parsed.(*GetSignaturePropertyParams))
+	case string(MethodGetTypeArgumentsForResolvedSignature):
+		return s.handleGetTypeArgumentsForResolvedSignature(ctx, parsed.(*GetSignaturePropertyParams))
 	case string(MethodGetParametersOfSignature):
 		return s.handleGetParametersOfSignature(ctx, parsed.(*GetSignaturePropertyParams))
 	case string(MethodGetThisParameterOfSignature):
@@ -1069,6 +1092,14 @@ func (s *Session) HandleRequest(ctx context.Context, method string, params json.
 		return s.handleGetTargetOfSignature(ctx, parsed.(*GetSignaturePropertyParams))
 	case string(MethodGetContextualType):
 		return s.handleGetContextualType(ctx, parsed.(*GetContextualTypeParams))
+	case string(MethodIsOptionalParameter):
+		return s.handleIsOptionalParameter(ctx, parsed.(*CheckerNodeParams))
+	case string(MethodGetTypeOfAssignmentPattern):
+		return s.handleGetTypeOfAssignmentPattern(ctx, parsed.(*CheckerNodeParams))
+	case string(MethodIsValidPropertyAccess):
+		return s.handleIsValidPropertyAccess(ctx, parsed.(*IsValidPropertyAccessParams))
+	case string(MethodGetSymbolsOfParameterPropertyDeclaration):
+		return s.handleGetSymbolsOfParameterPropertyDeclaration(ctx, parsed.(*CheckerNodeParams))
 	case string(MethodGetContextualTypeForArgument):
 		return s.handleGetContextualTypeForArgument(ctx, parsed.(*GetContextualTypeForArgumentParams))
 	case string(MethodGetAwaitedType):
@@ -1077,6 +1108,18 @@ func (s *Session) HandleRequest(ctx context.Context, method string, params json.
 		return s.handleGetBaseTypeOfLiteralType(ctx, parsed.(*GetBaseTypeOfLiteralTypeParams))
 	case string(MethodGetNonNullableType):
 		return s.handleGetNonNullableType(ctx, parsed.(*GetTypePropertyParams))
+	case string(MethodGetNullableType):
+		return s.handleGetNullableType(ctx, parsed.(*GetNullableTypeParams))
+	case string(MethodGetStringLiteralType):
+		return s.handleGetStringLiteralType(ctx, parsed.(*GetStringLiteralTypeParams))
+	case string(MethodGetNumberLiteralType):
+		return s.handleGetNumberLiteralType(ctx, parsed.(*GetNumberLiteralTypeParams))
+	case string(MethodGetBigIntLiteralType):
+		return s.handleGetBigIntLiteralType(ctx, parsed.(*GetBigIntLiteralTypeParams))
+	case string(MethodGetJsxIntrinsicTagNamesAt):
+		return s.handleGetJsxIntrinsicTagNamesAt(ctx, parsed.(*CheckerNodeParams))
+	case string(MethodGetPrivateIdentifierPropertyOfType):
+		return s.handleGetPrivateIdentifierPropertyOfType(ctx, parsed.(*GetPrivateIdentifierPropertyOfTypeParams))
 	case string(MethodGetTypeFromTypeNode):
 		return s.handleGetTypeFromTypeNode(ctx, parsed.(*GetTypeFromTypeNodeParams))
 	case string(MethodGetWidenedType):
@@ -1099,10 +1142,26 @@ func (s *Session) HandleRequest(ctx context.Context, method string, params json.
 		return s.handleSignatureToSignatureDeclaration(ctx, parsed.(*SignatureToSignatureDeclarationParams))
 	case string(MethodTypeToString):
 		return s.handleTypeToString(ctx, parsed.(*TypeToTypeNodeParams))
+	case string(MethodSymbolToString):
+		return s.handleSymbolToString(ctx, parsed.(*SymbolToStringParams))
+	case string(MethodSymbolToEntityName):
+		return s.handleSymbolToEntityName(ctx, parsed.(*SymbolToNodeParams))
+	case string(MethodSymbolToExpression):
+		return s.handleSymbolToExpression(ctx, parsed.(*SymbolToNodeParams))
+	case string(MethodSymbolToParameterDeclaration):
+		return s.handleSymbolToParameterDeclaration(ctx, parsed.(*SymbolToDeclarationParams))
+	case string(MethodSymbolToTypeParameterDeclarations):
+		return s.handleSymbolToTypeParameterDeclarations(ctx, parsed.(*SymbolToDeclarationParams))
+	case string(MethodTypeParameterToDeclaration):
+		return s.handleTypeParameterToDeclaration(ctx, parsed.(*TypeToTypeNodeParams))
+	case string(MethodIndexInfoToIndexSignatureDeclaration):
+		return s.handleIndexInfoToIndexSignatureDeclaration(ctx, parsed.(*IndexInfoToIndexSignatureDeclarationParams))
+	case string(MethodTypePredicateToString):
+		return s.handleTypePredicateToString(ctx, parsed.(*TypePredicateToStringParams))
+	case string(MethodSignatureToString):
+		return s.handleSignatureToString(ctx, parsed.(*SignatureToStringParams))
 	case string(MethodPrintNode):
 		return s.handlePrintNode(ctx, parsed.(*PrintNodeParams))
-	case string(MethodFormatNodeForInsertion):
-		return s.handleFormatNodeForInsertion(ctx, parsed.(*FormatNodeForInsertionParams))
 	case string(MethodEmit):
 		return s.handleEmit(ctx, parsed.(*EmitParams))
 	case string(MethodEmitToString):
@@ -1161,6 +1220,8 @@ func (s *Session) HandleRequest(ctx context.Context, method string, params json.
 		return s.handleMethodGetTargetSymbol(ctx, parsed.(*CheckerSymbolParams))
 	case string(MethodGetMergedSymbol):
 		return s.handleGetMergedSymbol(ctx, parsed.(*CheckerSymbolParams))
+	case string(MethodGetRootSymbols):
+		return s.handleGetRootSymbols(ctx, parsed.(*CheckerSymbolParams))
 	case string(MethodGetSymbolOfNode):
 		return s.handleGetSymbolOfNode(ctx, parsed.(*CheckerNodeParams))
 	case string(MethodGetSymbolOfDeclarationForChecker):
@@ -1183,6 +1244,12 @@ func (s *Session) HandleRequest(ctx context.Context, method string, params json.
 		return s.handleIsArrayType(ctx, parsed.(*CheckerTypeParams))
 	case string(MethodIsReadonlySymbol):
 		return s.handleIsReadonlySymbol(ctx, parsed.(*CheckerSymbolParams))
+	case string(MethodIsImplementationOfOverload):
+		return s.handleIsImplementationOfOverload(ctx, parsed.(*CheckerNodeParams))
+	case string(MethodGetPropertySymbolOfDestructuringAssignment):
+		return s.handleGetPropertySymbolOfDestructuringAssignment(ctx, parsed.(*CheckerNodeParams))
+	case string(MethodGetAmbientModules):
+		return s.handleGetAmbientModules(ctx, parsed.(*GetIntrinsicTypeParams))
 	case string(MethodGetAnyType):
 		return s.handleGetIntrinsicType(ctx, parsed.(*GetIntrinsicTypeParams), (*checker.Checker).GetAnyType)
 	case string(MethodGetStringType):
@@ -1207,6 +1274,10 @@ func (s *Session) HandleRequest(ctx context.Context, method string, params json.
 		return s.handleGetIntrinsicType(ctx, parsed.(*GetIntrinsicTypeParams), (*checker.Checker).GetESSymbolType)
 	case string(MethodGetNonPrimitiveType):
 		return s.handleGetIntrinsicType(ctx, parsed.(*GetIntrinsicTypeParams), (*checker.Checker).GetNonPrimitiveType)
+	case string(MethodGetFalseType):
+		return s.handleGetIntrinsicType(ctx, parsed.(*GetIntrinsicTypeParams), (*checker.Checker).GetFalseType)
+	case string(MethodGetTrueType):
+		return s.handleGetIntrinsicType(ctx, parsed.(*GetIntrinsicTypeParams), (*checker.Checker).GetTrueType)
 	case string(MethodGetWellKnownSymbols):
 		return s.handleGetWellKnownSymbols(ctx, parsed.(*GetIntrinsicTypeParams))
 	case string(MethodGetWellKnownSignatures):
@@ -1241,6 +1312,8 @@ func (s *Session) HandleRequest(ctx context.Context, method string, params json.
 		return s.handleGetSignatureUsages(ctx, parsed.(*GetSignatureUsagesParams))
 	case string(MethodGetCompletionsAtPosition):
 		return s.handleGetCompletionsAtPosition(ctx, parsed.(*GetCompletionsAtPositionParams))
+	case string(MethodFormatNodeForInsertion):
+		return s.handleFormatNodeForInsertion(ctx, parsed.(*FormatNodeForInsertionParams))
 	default:
 		return nil, fmt.Errorf("unknown method: %s", method)
 	}
@@ -1362,6 +1435,11 @@ func isSourceFileResponseMethod(method Method) bool {
 		MethodGetCachedSourceFile,
 		MethodGetConfigSourceFile,
 		MethodTypeToTypeNode,
+		MethodSymbolToEntityName,
+		MethodSymbolToExpression,
+		MethodSymbolToParameterDeclaration,
+		MethodTypeParameterToDeclaration,
+		MethodIndexInfoToIndexSignatureDeclaration,
 		MethodSignatureToSignatureDeclaration:
 		return true
 	default:
@@ -1413,6 +1491,11 @@ func (s *Session) handleInitialize(ctx context.Context) (*InitializeResponse, er
 	}, nil
 }
 
+func (s *Session) handleGetDefaultFormatCodeSettings() (*lsutil.FormatCodeSettings, error) {
+	settings := lsutil.GetDefaultFormatCodeSettings()
+	return &settings, nil
+}
+
 // handleCreateSnapshot creates a new independent snapshot.
 func (s *Session) handleCreateSnapshot(ctx context.Context, params *CreateSnapshotParams) (*CreateSnapshotResponse, error) {
 	apiRequest, err := s.toAPISnapshotRequest(ctx, &params.SnapshotRequestChangesParams)
@@ -1428,13 +1511,13 @@ func (s *Session) handleCreateSnapshot(ctx context.Context, params *CreateSnapsh
 	fileChanges := s.toFileChangeSummary(params.FileNotifications)
 	var snapshotFileSystem vfs.FS
 	if params.FileSystem != nil {
-		fileSystem, fileSystemErr := requestfilesystem.NewForUpdate(params.FileSystem, s.FS(), s.GetCurrentDirectory(), &fileChanges)
+		fileSystem, fileSystemErr := s.createRequestFileSystem(params.FileSystem, s.FS(), s.FS(), &fileChanges)
 		if fileSystemErr != nil {
 			return nil, fmt.Errorf("%w: %w", ErrClientError, fileSystemErr)
 		}
 		snapshotFileSystem = fileSystem
 		apiRequest.FileSystem = fileSystem
-		apiRequest.ReplaceFileSystem = params.FileSystem.Kind == requestfilesystem.KindFull
+		apiRequest.ReplaceFileSystem = params.FileSystem.ReplacesFileSystem()
 	}
 	root := s.snapshotHost.NewRootSnapshot()
 	snapshot, err := s.snapshotHost.CloneSnapshot(ctx, root, fileChanges, apiRequest)
@@ -1484,7 +1567,7 @@ func (s *Session) handleUpdateSnapshot(ctx context.Context, params *UpdateSnapsh
 		if baseFileSystem == nil {
 			baseFileSystem = s.FS()
 		}
-		fileSystem, fileSystemErr := requestfilesystem.NewForUpdate(changes.FileSystem, baseFileSystem, s.GetCurrentDirectory(), &fileChanges)
+		fileSystem, fileSystemErr := s.createRequestFileSystem(changes.FileSystem, baseFileSystem, baseSD.snapshot.FS(), &fileChanges)
 		if fileSystemErr != nil {
 			return nil, fmt.Errorf("%w: %w", ErrClientError, fileSystemErr)
 		}
@@ -1492,7 +1575,7 @@ func (s *Session) handleUpdateSnapshot(ctx context.Context, params *UpdateSnapsh
 	}
 	if snapshotFileSystem != nil {
 		apiRequest.FileSystem = snapshotFileSystem
-		apiRequest.ReplaceFileSystem = changes.FileSystem != nil && changes.FileSystem.Kind == requestfilesystem.KindFull
+		apiRequest.ReplaceFileSystem = changes.FileSystem.ReplacesFileSystem()
 	}
 	snapshot, err := s.snapshotHost.CloneSnapshot(ctx, baseSD.snapshot, fileChanges, apiRequest)
 	if err != nil {
@@ -1511,6 +1594,32 @@ func (s *Session) handleUpdateSnapshot(ctx context.Context, params *UpdateSnapsh
 	response := s.createSnapshotResponse(snapshot, baseSD.snapshot, &changes.SnapshotRequestChangesParams)
 	s.registerSnapshot(snapshot, openState, snapshotFileSystem)
 	return response, nil
+}
+
+func (s *Session) createRequestFileSystem(params *requestfilesystem.RequestFileSystem, base vfs.FS, baseContents vfs.FS, fileChanges *project.FileChangeSummary) (vfs.FS, error) {
+	if params.Kind == requestfilesystem.KindSnapshot {
+		if len(params.Files) != 0 || len(params.Directories) != 0 || len(params.Symlinks) != 0 || len(params.RemovedPaths) != 0 {
+			return nil, fmt.Errorf("%w: snapshot filesystem entries must be supplied in fileSystem", ErrClientError)
+		}
+		if params.FileSystem != nil && params.FileSystem.Kind != requestfilesystem.KindLayer && params.FileSystem.Kind != requestfilesystem.KindFull {
+			return nil, fmt.Errorf("%w: only a layer or full filesystem can be applied on top of a snapshot filesystem", ErrClientError)
+		}
+		snapshotID := SnapshotID(params.Snapshot)
+		source, err := s.retainSnapshotData(snapshotID)
+		if err != nil {
+			return nil, err
+		}
+		defer func() { _ = s.releaseSnapshot(snapshotID) }()
+		base = requestfilesystem.Rebase(source.fileSystem, base, baseContents, fileChanges)
+		params = params.FileSystem
+		if params == nil {
+			return base, nil
+		}
+	}
+	if params.Snapshot != 0 || params.FileSystem != nil {
+		return nil, fmt.Errorf("%w: snapshot and fileSystem are only valid for a snapshot filesystem", ErrClientError)
+	}
+	return requestfilesystem.NewForUpdate(params, base, s.GetCurrentDirectory(), fileChanges)
 }
 
 func (s *Session) toAPISnapshotRequest(ctx context.Context, changes *SnapshotRequestChangesParams) (*project.APISnapshotRequest, error) {
@@ -1780,8 +1889,8 @@ func (s *Session) registerSnapshot(snapshot *project.Snapshot, openState snapsho
 			openProjects:            *openState.openProjects.Clone(),
 			openFiles:               *openState.openFiles.Clone(),
 			symbolRegistry:          make(map[SymbolID]*ast.Symbol),
-			symbolCanonicalProjects: make(map[SymbolID]project.ID),
-			projectRegistries:       make(map[project.ID]*projectRegistryData),
+			symbolCanonicalProjects: make(map[SymbolID]project.Handle),
+			projectRegistries:       make(map[project.Handle]*projectRegistryData),
 		}
 		s.snapshots[handle] = sd
 	}
@@ -1923,7 +2032,7 @@ func (s *Session) handleCleanBuild(ctx context.Context, params *CleanBuildParams
 	if s.buildOrchestrators[params.BuildOrchestratorID] == nil {
 		return nil, fmt.Errorf("build orchestrator not found while cleaning %s", params.Project)
 	}
-	result := s.buildOrchestrators[params.BuildOrchestratorID].Clean(params.Project)
+	result := s.buildOrchestrators[params.BuildOrchestratorID].Clean(ctx, params.Project)
 	return &CleanBuildResponse{
 		Status:       result.Result.Status,
 		Diagnostics:  NewDiagnosticResponses(result.Errors),
@@ -1938,7 +2047,7 @@ func (s *Session) handleCleanReferences(ctx context.Context, params *CleanBuildP
 	if s.buildOrchestrators[params.BuildOrchestratorID] == nil {
 		return nil, fmt.Errorf("build orchestrator not found while cleaning references for %s", params.Project)
 	}
-	result := s.buildOrchestrators[params.BuildOrchestratorID].CleanReferences(params.Project)
+	result := s.buildOrchestrators[params.BuildOrchestratorID].CleanReferences(ctx, params.Project)
 	return &CleanBuildResponse{
 		Status:       result.Result.Status,
 		Diagnostics:  NewDiagnosticResponses(result.Errors),
@@ -1986,6 +2095,20 @@ func (s *apiBuildSystem) Spawn(command []string, dir string, stderr io.Writer) (
 func (s *apiBuildSystem) Now() time.Time            { return time.Now() }
 func (s *apiBuildSystem) SinceStart() time.Duration { return time.Since(s.start) }
 
+func (s *Session) handleGetEffectiveTypeRoots(params *CompilerOptionsParams) ([]tspath.RootedDirectoryPath, error) {
+	roots, _ := params.CompilerOptions.GetEffectiveTypeRoots(s.GetCurrentDirectory())
+	return roots, nil
+}
+
+// @gen-proto-nullable
+func (s *Session) handleGetTsBuildInfoEmitOutputFilePath(params *CompilerOptionsParams) (*tspath.RootedFilePath, error) {
+	path := outputpaths.GetBuildInfoFileName(&params.CompilerOptions, s.caseSensitivity())
+	if path == "" {
+		return nil, nil
+	}
+	return &path, nil
+}
+
 // handleParseCommandLine parses command-line arguments.
 func (s *Session) handleParseCommandLine(ctx context.Context, params *ParseCommandLineParams) (*ConfigFileResponse, error) {
 	return NewConfigFileResponse(tsoptions.ParseCommandLine(params.CommandLine, s.snapshotHost.FS(), s.currentDirectory())), nil
@@ -2014,6 +2137,21 @@ func (s *Session) handleReadConfigFile(ctx context.Context, params *ReadConfigFi
 	return response, nil
 }
 
+// handleParseConfigFileTextToJson parses a string (contents of a JSON file) into a ParsedCommandLine
+func (s *Session) handleParseConfigFileTextToJson(ctx context.Context, params *ParseConfigFileTextToJsonParams) (*ReadConfigFileResponse, error) {
+	fileName := tspath.ToRootedFilePath(params.FileName, s.currentDirectory())
+	config, parseErrors := tsoptions.ParseConfigFileTextToJson(
+		fileName,
+		s.pathKey(fileName),
+		params.JSONText,
+	)
+	response := &ReadConfigFileResponse{Config: config}
+	if len(parseErrors) > 0 {
+		response.Error = NewDiagnosticResponse(parseErrors[0])
+	}
+	return response, nil
+}
+
 // handleParseJsonConfigFileContent parses an in-memory JSON configuration.
 func (s *Session) handleParseJsonConfigFileContent(ctx context.Context, params *ParseJsonConfigFileContentParams) (*ConfigFileResponse, error) {
 	if (params.ConfigDirectory == nil) == (params.ConfigFileName == nil) {
@@ -2031,7 +2169,7 @@ func (s *Session) handleParseJsonConfigFileContent(ctx context.Context, params *
 
 	parsedCommandLine := tsoptions.ParseJsonConfigFileContent(
 		jsonValueToAny(params.JSON),
-		s.snapshotHost.FS(),
+		tsoptions.NewDefaultParseConfigHost(s.snapshotHost.FS()),
 		basePath,
 		nil, /*existingOptions*/
 		configFileName,
@@ -2057,7 +2195,7 @@ func (s *Session) handleParseConfigFile(ctx context.Context, params *ParseConfig
 	)
 	parsedCommandLine := tsoptions.ParseJsonSourceFileConfigFileContent(
 		tsConfigSourceFile,
-		s.snapshotHost.FS(),
+		tsoptions.NewDefaultParseConfigHost(s.snapshotHost.FS()),
 		configDir,
 		nil, /*existingOptions*/
 		nil, /*existingOptionsRaw*/
@@ -2161,6 +2299,7 @@ func (s *Session) handleGetCachedSourceFile(params *GetCachedSourceFileParams) (
 	return s.encodeSourceFileResponse(lease.SourceFile())
 }
 
+// @gen-proto-nullable
 func (s *Session) handleGetSymbolOfDeclaration(params *GetSymbolOfDeclarationParams) (*SymbolResponse, error) {
 	lease, err := s.acquireCachedSourceFile(params.File)
 	if err != nil {
@@ -2173,12 +2312,12 @@ func (s *Session) handleGetSymbolOfDeclaration(params *GetSymbolOfDeclarationPar
 		return nil, fmt.Errorf("%w: declaration node index %d is out of range", ErrClientError, params.Index)
 	}
 	node := table.Nodes[params.Index]
-	if node == nil || !ast.IsDeclaration(node) {
-		return nil, fmt.Errorf("%w: node index %d is not a declaration", ErrClientError, params.Index)
+	if node == nil {
+		return nil, fmt.Errorf("%w: node index %d is not a node", ErrClientError, params.Index)
 	}
 	symbol := node.Symbol()
 	if symbol == nil {
-		return nil, fmt.Errorf("%w: declaration node index %d has no binder symbol", ErrClientError, params.Index)
+		return nil, nil
 	}
 	return newFileSymbolResponse(symbol), nil
 }
@@ -2346,6 +2485,26 @@ func transpileOutput(ctx context.Context, input string, options TranspileOptions
 		Diagnostics:   NewDiagnosticResponses(output.Diagnostics),
 		SourceMapText: output.SourceMapText,
 	}, nil
+}
+
+func (s *Session) handleGetProgramStatistics(ctx context.Context, params *GetProjectDiagnosticsParams) (*ProgramStatisticsResponse, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return nil, err
+	}
+	defer setup.done()
+	result := &ProgramStatisticsResponse{
+		SymbolCount:        int(setup.checker.SymbolCount),
+		TypeCount:          setup.checker.TypeCount,
+		InstantiationCount: setup.checker.TotalInstantiationCount,
+		RelationCacheSizes: setup.checker.GetRelationCacheSizes(),
+	}
+	for _, file := range setup.program.GetSourceFiles() {
+		result.NodeCount += file.NodeCount
+		result.IdentifierCount += file.IdentifierCount
+		result.SymbolCount += file.SymbolCount
+	}
+	return result, nil
 }
 
 // handleGetSourceFile returns a source file from a project within a snapshot.
@@ -3071,26 +3230,26 @@ func (s *Session) handleGetTypesAtPositions(ctx context.Context, params *GetType
 
 // @gen-proto-nullable
 func (s *Session) handleGetParentOfSymbol(_ context.Context, params *GetSymbolPropertyParams) (*SymbolResponse, error) {
-	return s.resolveSymbolPropertyOfSymbol(params, func(sym *ast.Symbol) *ast.Symbol { return sym.Parent })
+	return s.resolveSymbolPropertyOfSymbol(params, func(sym *ast.Symbol) *ast.Symbol { return sym.Parent() })
 }
 
 // @gen-proto-nullable
 func (s *Session) handleGetMembersOfSymbol(ctx context.Context, params *GetSymbolPropertyParams) ([]*SymbolResponse, error) {
 	return s.resolveSymbolTablePropertyOfSymbol(ctx, params, func(symbol *ast.Symbol) ast.SymbolTable {
-		return symbol.Members
+		return symbol.Members()
 	})
 }
 
 // @gen-proto-nullable
 func (s *Session) handleGetExportsOfSymbol(ctx context.Context, params *GetSymbolPropertyParams) ([]*SymbolResponse, error) {
 	return s.resolveSymbolTablePropertyOfSymbol(ctx, params, func(symbol *ast.Symbol) ast.SymbolTable {
-		return symbol.Exports
+		return symbol.Exports()
 	})
 }
 
 // @gen-proto-nullable
 func (s *Session) handleGetExportSymbolOfSymbol(_ context.Context, params *GetSymbolPropertyParams) (*SymbolResponse, error) {
-	return s.resolveSymbolPropertyOfSymbol(params, func(sym *ast.Symbol) *ast.Symbol { return sym.ExportSymbol })
+	return s.resolveSymbolPropertyOfSymbol(params, func(sym *ast.Symbol) *ast.Symbol { return sym.ExportSymbol() })
 }
 
 // @gen-proto-nullable
@@ -3110,6 +3269,11 @@ func (s *Session) handleGetFreshTypeOfType(ctx context.Context, params *GetTypeP
 // @gen-proto-nullable
 func (s *Session) handleGetRegularTypeOfType(ctx context.Context, params *GetTypePropertyParams) (*TypeResponse, error) {
 	return s.resolveTypePropertyOfType(ctx, params, func(t *checker.Type) *checker.Type { return t.AsLiteralType().RegularType() })
+}
+
+// @gen-proto-nullable
+func (s *Session) handleGetOriginOfType(ctx context.Context, params *GetTypePropertyParams) (*TypeResponse, error) {
+	return s.resolveTypePropertyOfType(ctx, params, func(t *checker.Type) *checker.Type { return t.AsUnionType().Origin() })
 }
 
 // @gen-proto-nullable
@@ -3173,6 +3337,38 @@ func (s *Session) handleGetExtendsTypeOfType(ctx context.Context, params *GetTyp
 	return s.resolveTypePropertyOfType(ctx, params, func(t *checker.Type) *checker.Type { return t.AsConditionalType().ExtendsType() })
 }
 
+func (s *Session) handleGetRootOfConditionalType(ctx context.Context, params *GetTypePropertyParams) (*ConditionalTypeRootResponse, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return nil, err
+	}
+	defer setup.done()
+
+	t, err := setup.sd.resolveTypeHandle(params.Project, params.Type)
+	if err != nil {
+		return nil, err
+	}
+	if t.Flags()&checker.TypeFlagsConditional == 0 {
+		return nil, fmt.Errorf("%w: type %d is not conditional", ErrClientError, params.Type)
+	}
+
+	root := t.AsConditionalType().Root()
+	resp := &ConditionalTypeRootResponse{
+		CheckType:           *setup.sd.newTypeResponse(setup.projectID, root.CheckType(), setup.checker),
+		ExtendsType:         *setup.sd.newTypeResponse(setup.projectID, root.ExtendsType(), setup.checker),
+		IsDistributive:      root.IsDistributive(),
+		InferTypeParameters: setup.newTypeResponses(root.InferTypeParameters()),
+		OuterTypeParameters: setup.newTypeResponses(root.OuterTypeParameters()),
+	}
+	if alias := root.Alias(); alias != nil {
+		resp.Alias = &TypeAliasResponse{
+			Symbol:        *setup.newSymbolResponse(alias.Symbol()),
+			TypeArguments: setup.newTypeResponses(alias.TypeArguments()),
+		}
+	}
+	return resp, nil
+}
+
 func (s *Session) handleGetBaseTypeOfType(ctx context.Context, params *GetTypePropertyParams) (*TypeResponse, error) {
 	return s.resolveTypePropertyOfType(ctx, params, func(t *checker.Type) *checker.Type { return t.AsSubstitutionType().BaseType() })
 }
@@ -3227,6 +3423,11 @@ func (s *Session) handleGetImportAdderEdits(ctx context.Context, params *GetImpo
 	}
 
 	projectID := params.Project
+	proj, err := sd.getProject(projectID)
+	if err != nil {
+		return nil, err
+	}
+	logicalProjectID := proj.ID()
 	workingSnapshot := sd.snapshot
 	program, err := sd.getProgram(params.Project)
 	if err != nil {
@@ -3239,7 +3440,7 @@ func (s *Session) handleGetImportAdderEdits(ctx context.Context, params *GetImpo
 
 	userPreferences := workingSnapshot.UserPreferences()
 	if registry := workingSnapshot.AutoImportRegistry(); registry == nil ||
-		!registry.IsPreparedForImportingFile(sourceFile.FileName(), projectID, userPreferences) {
+		!registry.IsPreparedForImportingFile(sourceFile.FileName(), logicalProjectID, userPreferences) {
 		preparedSnapshot := s.snapshotHost.CloneSnapshotWithAutoImports(ctx, workingSnapshot, lsconv.FileNameToDocumentURI(sourceFile.FileName()), nil)
 		if s.projectSession != nil {
 			s.projectSession.TryAdoptSnapshotInBackground(workingSnapshot, preparedSnapshot)
@@ -3247,9 +3448,9 @@ func (s *Session) handleGetImportAdderEdits(ctx context.Context, params *GetImpo
 		defer preparedSnapshot.Deref()
 
 		workingSnapshot = preparedSnapshot
-		proj := workingSnapshot.ProjectCollection.GetProject(projectID)
+		proj := workingSnapshot.ProjectCollection.GetProjectByHandle(projectID)
 		if proj == nil {
-			return nil, fmt.Errorf("%w: project %s not found", ErrClientError, projectID)
+			return nil, fmt.Errorf("%w: project %d not found", ErrClientError, projectID)
 		}
 		program = proj.GetProgram()
 		if program == nil {
@@ -3273,7 +3474,7 @@ func (s *Session) handleGetImportAdderEdits(ctx context.Context, params *GetImpo
 	view := autoimport.NewView(
 		registry,
 		sourceFile,
-		projectID,
+		logicalProjectID,
 		program,
 		ch,
 		userPreferences.ModuleSpecifierPreferences(),
@@ -3386,16 +3587,19 @@ func (s *Session) resolveTypeArrayPropertyOfType(ctx context.Context, params *Ge
 		return nil, err
 	}
 
-	types := getter(t)
+	return setup.newTypeResponses(getter(t)), nil
+}
+
+func (setup checkerSetup) newTypeResponses(types []*checker.Type) []*TypeResponse {
 	if len(types) == 0 {
-		return nil, nil
+		return nil
 	}
 
 	results := make([]*TypeResponse, len(types))
 	for i, sub := range types {
 		results[i] = setup.sd.newTypeResponse(setup.projectID, sub, setup.checker)
 	}
-	return results, nil
+	return results
 }
 
 // resolveSymbolPropertyOfType resolves a type property of type `Symbol` and returns a symbol response.
@@ -3446,11 +3650,11 @@ func (s *Session) resolveSymbolTablePropertyOfSymbol(ctx context.Context, params
 	defer release()
 
 	symbolTable := getter(symbol)
-	if len(symbolTable) == 0 {
+	if symbolTable.Len() == 0 {
 		return nil, nil
 	}
-	if len(symbolTable) == 1 {
-		for _, sub := range symbolTable {
+	if symbolTable.Len() == 1 {
+		for _, sub := range symbolTable.All() {
 			if sd == nil {
 				return []*SymbolResponse{newFileSymbolResponse(sub)}, nil
 			}
@@ -3458,8 +3662,8 @@ func (s *Session) resolveSymbolTablePropertyOfSymbol(ctx context.Context, params
 		}
 	}
 
-	symbols := make([]*ast.Symbol, 0, len(symbolTable))
-	for _, sub := range symbolTable {
+	symbols := make([]*ast.Symbol, 0, symbolTable.Len())
+	for _, sub := range symbolTable.All() {
 		symbols = append(symbols, sub)
 	}
 	if sd == nil {
@@ -3469,8 +3673,8 @@ func (s *Session) resolveSymbolTablePropertyOfSymbol(ctx context.Context, params
 		slices.SortFunc(symbols, func(left *ast.Symbol, right *ast.Symbol) int {
 			compilerdebug.Assert(ast.GetSourceFileOfSymbol(left) == file)
 			compilerdebug.Assert(ast.GetSourceFileOfSymbol(right) == file)
-			leftHasDeclaration := len(left.Declarations) != 0
-			rightHasDeclaration := len(right.Declarations) != 0
+			leftHasDeclaration := len(left.Declarations()) != 0
+			rightHasDeclaration := len(right.Declarations()) != 0
 			if leftHasDeclaration != rightHasDeclaration {
 				if leftHasDeclaration {
 					return -1
@@ -3478,11 +3682,11 @@ func (s *Session) resolveSymbolTablePropertyOfSymbol(ctx context.Context, params
 				return 1
 			}
 			if leftHasDeclaration {
-				if order := cmp.Compare(left.Declarations[0].Pos(), right.Declarations[0].Pos()); order != 0 {
+				if order := cmp.Compare(left.Declarations()[0].Pos(), right.Declarations()[0].Pos()); order != 0 {
 					return order
 				}
 			}
-			if order := cmp.Compare(left.Name, right.Name); order != 0 {
+			if order := cmp.Compare(left.Name(), right.Name()); order != 0 {
 				return order
 			}
 			return cmp.Compare(ast.GetSymbolId(left), ast.GetSymbolId(right))
@@ -3651,7 +3855,6 @@ func (s *Session) handleGetAwaitedType(ctx context.Context, params *CheckerTypeP
 	return setup.sd.newTypeResponse(setup.projectID, setup.checker.GetAwaitedType(t), setup.checker), nil
 }
 
-// handleGetBaseTypeOfLiteralType returns the base type of a literal type (e.g. number for 42).
 func (s *Session) handleGetBaseTypeOfLiteralType(ctx context.Context, params *GetBaseTypeOfLiteralTypeParams) (*TypeResponse, error) {
 	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
 	if err != nil {
@@ -3683,7 +3886,120 @@ func (s *Session) handleGetNonNullableType(ctx context.Context, params *GetTypeP
 	return setup.sd.newTypeResponse(setup.projectID, setup.checker.GetNonNullableType(t), setup.checker), nil
 }
 
-// handleGetTypeFromTypeNode returns the type for a type node.
+func (s *Session) handleGetNullableType(ctx context.Context, params *GetNullableTypeParams) (*TypeResponse, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return nil, err
+	}
+	defer setup.done()
+
+	t, err := setup.resolveTypeHandle(params.Type)
+	if err != nil {
+		return nil, err
+	}
+
+	result := setup.checker.GetNullableType(t, checker.TypeFlags(params.Flags))
+	return setup.sd.newTypeResponse(setup.projectID, result, setup.checker), nil
+}
+
+func (s *Session) handleGetStringLiteralType(ctx context.Context, params *GetStringLiteralTypeParams) (*TypeResponse, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return nil, err
+	}
+	defer setup.done()
+
+	t := setup.checker.GetStringLiteralType(params.Value)
+	return setup.sd.newTypeResponse(setup.projectID, t, setup.checker), nil
+}
+
+func (s *Session) handleGetNumberLiteralType(ctx context.Context, params *GetNumberLiteralTypeParams) (*TypeResponse, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return nil, err
+	}
+	defer setup.done()
+
+	value, err := numberLiteralValueFromJSON(params.Value)
+	if err != nil {
+		return nil, err
+	}
+
+	t := setup.checker.GetNumberLiteralType(value)
+	return setup.sd.newTypeResponse(setup.projectID, t, setup.checker), nil
+}
+
+func (s *Session) handleGetBigIntLiteralType(ctx context.Context, params *GetBigIntLiteralTypeParams) (*TypeResponse, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return nil, err
+	}
+	defer setup.done()
+
+	value := jsnum.PseudoBigInt{Negative: params.Negative, Base10Value: params.Base10Value}
+	t := setup.checker.GetBigIntLiteralType(value)
+	return setup.sd.newTypeResponse(setup.projectID, t, setup.checker), nil
+}
+
+// @gen-proto-nullable
+func (s *Session) handleGetJsxIntrinsicTagNamesAt(ctx context.Context, params *CheckerNodeParams) ([]*SymbolResponse, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return nil, err
+	}
+	defer setup.done()
+
+	node, err := setup.sd.resolveNodeHandle(setup.program, params.Location)
+	if err != nil {
+		return nil, err
+	}
+	if node == nil {
+		return nil, nil
+	}
+
+	props := setup.checker.GetJsxIntrinsicTagNamesAt(node)
+	if len(props) == 0 {
+		return nil, nil
+	}
+
+	results := make([]*SymbolResponse, len(props))
+	for i, prop := range props {
+		results[i] = setup.newSymbolResponse(prop)
+	}
+	return results, nil
+}
+
+// handleGetPrivateIdentifierPropertyOfType looks up a private identifier (e.g. "#foo") lexically in
+// scope at the given location, and if found, returns the corresponding property of the type.
+// @gen-proto-nullable
+func (s *Session) handleGetPrivateIdentifierPropertyOfType(ctx context.Context, params *GetPrivateIdentifierPropertyOfTypeParams) (*SymbolResponse, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return nil, err
+	}
+	defer setup.done()
+
+	t, err := setup.resolveTypeHandle(params.Type)
+	if err != nil {
+		return nil, err
+	}
+
+	node, err := setup.sd.resolveNodeHandle(setup.program, params.Location)
+	if err != nil {
+		return nil, err
+	}
+	if node == nil {
+		return nil, nil
+	}
+
+	symbol := setup.checker.GetPrivateIdentifierPropertyOfType(t, params.Name, node)
+	if symbol == nil {
+		return nil, nil
+	}
+
+	return setup.newSymbolResponse(symbol), nil
+}
+
 func (s *Session) handleGetTypeFromTypeNode(ctx context.Context, params *GetTypeFromTypeNodeParams) (*TypeResponse, error) {
 	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
 	if err != nil {
@@ -3699,7 +4015,6 @@ func (s *Session) handleGetTypeFromTypeNode(ctx context.Context, params *GetType
 	return setup.sd.newTypeResponse(setup.projectID, setup.checker.GetTypeFromTypeNode(node), setup.checker), nil
 }
 
-// handleGetWidenedType returns the widened type.
 func (s *Session) handleGetWidenedType(ctx context.Context, params *GetWidenedTypeParams) (*TypeResponse, error) {
 	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
 	if err != nil {
@@ -3715,7 +4030,6 @@ func (s *Session) handleGetWidenedType(ctx context.Context, params *GetWidenedTy
 	return setup.sd.newTypeResponse(setup.projectID, setup.checker.GetWidenedType(t), setup.checker), nil
 }
 
-// handleGetParameterType returns the type of a parameter at a given index in a signature.
 func (s *Session) handleGetParameterType(ctx context.Context, params *GetParameterTypeParams) (*TypeResponse, error) {
 	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
 	if err != nil {
@@ -3752,7 +4066,142 @@ func (s *Session) handleGetTypeParameterAtPosition(ctx context.Context, params *
 	return setup.sd.newTypeResponse(setup.projectID, setup.checker.GetTypeParameterAtPosition(sig, int(params.Index)), setup.checker), nil
 }
 
-// handleIsArrayLikeType returns whether a type is array-like.
+func (s *Session) handleIsOptionalParameter(ctx context.Context, params *CheckerNodeParams) (bool, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return false, err
+	}
+	defer setup.done()
+
+	node, err := setup.sd.resolveNodeHandle(setup.program, params.Location)
+	if err != nil {
+		return false, err
+	}
+	if !ast.IsParameterDeclaration(node) {
+		return false, fmt.Errorf("%w: expected a parameter declaration", ErrInvalidRequest)
+	}
+	return setup.checker.IsOptionalParameter(node), nil
+}
+
+func (s *Session) handleGetRootSymbols(ctx context.Context, params *CheckerSymbolParams) ([]*SymbolResponse, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return nil, err
+	}
+	defer setup.done()
+
+	symbol, err := setup.resolveSymbolHandle(params.Symbol)
+	if err != nil {
+		return nil, err
+	}
+	roots := setup.checker.GetRootSymbols(symbol)
+	result := make([]*SymbolResponse, len(roots))
+	for i, root := range roots {
+		result[i] = setup.newSymbolResponse(root)
+	}
+	return result, nil
+}
+
+func (s *Session) handleGetTypeArgumentsForResolvedSignature(ctx context.Context, params *GetSignaturePropertyParams) ([]*TypeResponse, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return nil, err
+	}
+	defer setup.done()
+
+	signature, err := setup.resolveSignatureHandle(params.Signature)
+	if err != nil {
+		return nil, err
+	}
+	types := setup.checker.GetTypeArgumentsForResolvedSignature(signature)
+	result := make([]*TypeResponse, len(types))
+	for i, t := range types {
+		result[i] = setup.sd.newTypeResponse(setup.projectID, t, setup.checker)
+	}
+	return result, nil
+}
+
+// @gen-proto-nullable
+func (s *Session) handleGetTypeOfAssignmentPattern(ctx context.Context, params *CheckerNodeParams) (*TypeResponse, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return nil, err
+	}
+	defer setup.done()
+
+	node, err := setup.sd.resolveNodeHandle(setup.program, params.Location)
+	if err != nil {
+		return nil, err
+	}
+	if !isSupportedAssignmentPattern(node) {
+		return nil, fmt.Errorf("%w: expected an object or array assignment pattern in an assignment or for-of initializer", ErrInvalidRequest)
+	}
+	t := setup.checker.GetTypeOfAssignmentPattern(node)
+	if t == nil {
+		return nil, nil
+	}
+	return setup.sd.newTypeResponse(setup.projectID, t, setup.checker), nil
+}
+
+func isSupportedAssignmentPattern(node *ast.Node) bool {
+	if !ast.IsAssignmentPattern(node) {
+		return false
+	}
+	parent := node.Parent
+	switch parent.Kind {
+	case ast.KindBinaryExpression:
+		return parent.AsBinaryExpression().OperatorToken.Kind == ast.KindEqualsToken && parent.AsBinaryExpression().Left == node
+	case ast.KindForOfStatement:
+		return parent.Initializer() == node
+	case ast.KindPropertyAssignment:
+		return parent.Initializer() == node && isSupportedAssignmentPattern(parent.Parent)
+	case ast.KindArrayLiteralExpression:
+		return isSupportedAssignmentPattern(parent)
+	default:
+		return false
+	}
+}
+
+func (s *Session) handleGetSymbolsOfParameterPropertyDeclaration(ctx context.Context, params *CheckerNodeParams) (*ParameterPropertySymbolsResponse, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return nil, err
+	}
+	defer setup.done()
+
+	node, err := setup.sd.resolveNodeHandle(setup.program, params.Location)
+	if err != nil {
+		return nil, err
+	}
+	if !ast.IsParameterPropertyDeclaration(node, node.Parent) || !ast.IsIdentifier(node.Name()) {
+		return nil, fmt.Errorf("%w: expected a parameter property with an identifier name", ErrInvalidRequest)
+	}
+	parameter, property := setup.checker.GetSymbolsOfParameterPropertyDeclaration(node, node.Name().Text())
+	return &ParameterPropertySymbolsResponse{
+		Parameter: setup.newSymbolResponse(parameter),
+		Property:  setup.newSymbolResponse(property),
+	}, nil
+}
+
+func (s *Session) handleIsValidPropertyAccess(ctx context.Context, params *IsValidPropertyAccessParams) (bool, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return false, err
+	}
+	defer setup.done()
+
+	node, err := setup.sd.resolveNodeHandle(setup.program, params.Location)
+	if err != nil {
+		return false, err
+	}
+	switch node.Kind {
+	case ast.KindPropertyAccessExpression, ast.KindQualifiedName, ast.KindImportType:
+		return setup.checker.IsValidPropertyAccess(node, params.PropertyName), nil
+	default:
+		return false, fmt.Errorf("%w: expected a property access, qualified name, or import type", ErrInvalidRequest)
+	}
+}
+
 func (s *Session) handleIsArrayLikeType(ctx context.Context, params *IsArrayLikeTypeParams) (bool, error) {
 	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
 	if err != nil {
@@ -3768,7 +4217,6 @@ func (s *Session) handleIsArrayLikeType(ctx context.Context, params *IsArrayLike
 	return setup.checker.IsArrayLikeType(t), nil
 }
 
-// handleIsTypeAssignableTo returns whether source is assignable to target.
 func (s *Session) handleIsTypeAssignableTo(ctx context.Context, params *IsTypeAssignableToParams) (bool, error) {
 	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
 	if err != nil {
@@ -3859,6 +4307,9 @@ func (s *Session) handleTypeToTypeNode(ctx context.Context, params *TypeToTypeNo
 
 	typeNode := setup.checker.TypeToTypeNode(t, enclosingDeclaration, nodebuilder.Flags(params.Flags), nil)
 	if typeNode == nil {
+		if s.useBinaryResponses {
+			return RawBinary(nil), nil
+		}
 		return nil, nil
 	}
 
@@ -3899,6 +4350,9 @@ func (s *Session) handleSignatureToSignatureDeclaration(ctx context.Context, par
 
 	node := setup.checker.SignatureToSignatureDeclaration(sig, ast.Kind(params.Kind), enclosingDeclaration, nodebuilder.Flags(params.Flags))
 	if node == nil {
+		if s.useBinaryResponses {
+			return RawBinary(nil), nil
+		}
 		return nil, nil
 	}
 
@@ -3942,9 +4396,62 @@ func (s *Session) handleTypeToString(ctx context.Context, params *TypeToTypeNode
 	return setup.checker.TypeToStringEx(t, enclosingDeclaration, checker.TypeFormatFlagsAllowUniqueESSymbolType|checker.TypeFormatFlagsUseAliasDefinedOutsideCurrentScope, nil), nil
 }
 
+func (s *Session) handleSignatureToString(ctx context.Context, params *SignatureToStringParams) (string, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return "", err
+	}
+	defer setup.done()
+	signature, err := setup.resolveSignatureHandle(params.Signature)
+	if err != nil {
+		return "", err
+	}
+	var location *ast.Node
+	if params.Location != "" {
+		location, err = setup.sd.resolveNodeHandle(setup.program, params.Location)
+		if err != nil {
+			return "", err
+		}
+	}
+	return setup.checker.SignatureToStringEx(signature, location, checker.TypeFormatFlags(params.Flags), nil), nil
+}
+
+func (s *Session) handleSymbolToString(ctx context.Context, params *SymbolToStringParams) (string, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return "", err
+	}
+	defer setup.done()
+	symbol, err := setup.resolveSymbolHandle(params.Symbol)
+	if err != nil {
+		return "", err
+	}
+	var location *ast.Node
+	if params.Location != "" {
+		location, err = setup.sd.resolveNodeHandle(setup.program, params.Location)
+		if err != nil {
+			return "", err
+		}
+	}
+	meaning := ast.SymbolFlagsAll
+	if params.Meaning != nil {
+		meaning = ast.SymbolFlags(*params.Meaning)
+	}
+	flags := checker.SymbolFormatFlagsAllowAnyNodeKind
+	if params.Flags != nil {
+		flags = checker.SymbolFormatFlags(*params.Flags)
+	}
+	return setup.checker.SymbolToStringEx(symbol, location, meaning, flags), nil
+}
+
 // handlePrintNode decodes a binary-encoded AST node and prints it to text.
 func (s *Session) handlePrintNode(_ context.Context, params *PrintNodeParams) (string, error) {
-	node, err := decodePrintNode(params.Data)
+	originals, release, err := s.resolvePrintOriginals(params.OriginalFiles, params.OriginalNodes)
+	if err != nil {
+		return "", err
+	}
+	defer release()
+	node, emitContext, err := decodePrintNode(params.Data, params.EmitNodes, originals)
 	if err != nil {
 		return "", err
 	}
@@ -3953,28 +4460,121 @@ func (s *Session) handlePrintNode(_ context.Context, params *PrintNodeParams) (s
 	if ast.IsSourceFile(node) {
 		sourceFile = node.AsSourceFile()
 	}
-	return newPrinter(params).Emit(node, sourceFile), nil
+	return newPrinter(params, emitContext).Emit(node, sourceFile), nil
 }
 
-func decodePrintNode(encoded string) (*ast.Node, error) {
+func mapComments(comments []PrintSynthesizedComment) []printer.SynthesizedComment {
+	return core.Map(comments, func(c PrintSynthesizedComment) printer.SynthesizedComment {
+		return printer.SynthesizedComment{
+			Kind:               ast.Kind(c.Kind),
+			Loc:                core.NewTextRange(-1, -1),
+			HasLeadingNewLine:  c.HasLeadingNewLine,
+			HasTrailingNewLine: c.HasTrailingNewLine,
+			Text:               c.Text,
+		}
+	})
+}
+
+// resolvePrintOriginals finds the parsed nodes that printed nodes were created from. Originals
+// whose source files are no longer cached are skipped. The returned function releases the
+// source files and must be called once printing is finished.
+func (s *Session) resolvePrintOriginals(files []SourceFileDescriptor, nodes map[int]*PrintOriginalNode) (map[int]*ast.Node, func(), error) {
+	if len(nodes) == 0 {
+		return nil, func() {}, nil
+	}
+	leases := make([]*project.SourceFileLease, len(files))
+	release := func() {
+		for _, lease := range leases {
+			if lease != nil {
+				lease.Release()
+			}
+		}
+	}
+	acquired := make([]bool, len(files))
+	originals := make(map[int]*ast.Node, len(nodes))
+	for index, original := range nodes {
+		if original == nil {
+			continue
+		}
+		if int(original.File) >= len(files) {
+			release()
+			return nil, nil, fmt.Errorf("%w: original node %d references file %d outside of originalFiles", ErrClientError, index, original.File)
+		}
+		if !acquired[original.File] {
+			acquired[original.File] = true
+			if lease, err := s.acquireCachedSourceFile(files[original.File]); err == nil {
+				leases[original.File] = lease
+			}
+		}
+		lease := leases[original.File]
+		if lease == nil {
+			continue
+		}
+		table := encoder.GetNodeIndexTable(lease.SourceFile())
+		if original.Index != 0 && int(original.Index) < len(table.Nodes) {
+			if parsed := table.Nodes[original.Index]; parsed != nil {
+				originals[index] = parsed
+			}
+		}
+	}
+	return originals, release, nil
+}
+
+func decodePrintNode(encoded string, emitNodes map[int]*PrintEmitNode, originals map[int]*ast.Node) (*ast.Node, *printer.EmitContext, error) {
+	emitContext := printer.NewEmitContext()
 	data, err := base64.StdEncoding.DecodeString(encoded)
 	if err != nil {
-		return nil, fmt.Errorf("%w: invalid base64 data: %w", ErrClientError, err)
+		return nil, nil, fmt.Errorf("%w: invalid base64 data: %w", ErrClientError, err)
 	}
-
-	node, err := encoder.DecodeNodes(data)
+	for index, emitNode := range emitNodes {
+		if emitNode == nil {
+			continue
+		}
+		for _, comments := range [][]PrintSynthesizedComment{emitNode.LeadingComments, emitNode.TrailingComments} {
+			for _, comment := range comments {
+				if comment.Kind != int32(ast.KindSingleLineCommentTrivia) && comment.Kind != int32(ast.KindMultiLineCommentTrivia) {
+					return nil, nil, fmt.Errorf("%w: invalid synthetic comment kind %d for node %d", ErrClientError, comment.Kind, index)
+				}
+			}
+		}
+	}
+	usedEmitNodes := 0
+	node, err := encoder.DecodeNodesWithCallback(data, func(node *ast.Node, index int) {
+		// A decoded source file stays its own original so that emit flags set on it
+		// by the client are not hidden behind the cached file.
+		if original := originals[index]; original != nil && original.Kind == node.Kind && !ast.IsSourceFile(node) {
+			emitContext.SetOriginal(node, original)
+		}
+		emitNode, ok := emitNodes[index]
+		if !ok || emitNode == nil {
+			return
+		}
+		usedEmitNodes++
+		emitContext.SetEmitFlags(node, printer.EmitFlags(emitNode.EmitFlags))
+		if len(emitNode.LeadingComments) != 0 {
+			leadingComments := mapComments(emitNode.LeadingComments)
+			emitContext.SetSyntheticLeadingComments(node, leadingComments)
+		}
+		if len(emitNode.TrailingComments) != 0 {
+			trailingComments := mapComments(emitNode.TrailingComments)
+			emitContext.SetSyntheticTrailingComments(node, trailingComments)
+		}
+	})
 	if err != nil {
-		return nil, fmt.Errorf("%w: failed to decode AST: %w", ErrClientError, err)
+		return nil, nil, fmt.Errorf("%w: failed to decode AST: %w", ErrClientError, err)
 	}
-	return node, nil
+	if usedEmitNodes != len(emitNodes) {
+		return nil, nil, fmt.Errorf("%w: emitNodes had indices outside of the actual parsed nodes", ErrClientError)
+	}
+	return node, emitContext, nil
 }
 
-func newPrinter(params *PrintNodeParams) *printer.Printer {
+func newPrinter(params *PrintNodeParams, emitContext *printer.EmitContext) *printer.Printer {
 	return printer.NewPrinter(printer.PrinterOptions{
 		PreserveSourceNewlines:        params.PreserveSourceNewlines,
 		NeverAsciiEscape:              params.NeverAsciiEscape,
 		TerminateUnterminatedLiterals: params.TerminateUnterminatedLiterals,
-	}, printer.PrintHandlers{}, nil)
+	}, printer.PrintHandlers{}, emitContext)
 }
 
 func (s *Session) handleEmit(ctx context.Context, params *EmitParams) (*EmitResponse, error) {
@@ -4098,7 +4698,7 @@ func (s *Session) getEmitOptions(params *EmitParams) (*compiler.Program, compile
 	}, nil
 }
 
-func (s *Session) getEmitProgram(snapshot SnapshotID, projectID project.ID) (*compiler.Program, error) {
+func (s *Session) getEmitProgram(snapshot SnapshotID, projectID project.Handle) (*compiler.Program, error) {
 	sd, err := s.getSnapshotData(snapshot)
 	if err != nil {
 		return nil, err
@@ -4170,7 +4770,7 @@ func (s *Session) handleFormatNodeForInsertion(ctx context.Context, params *Form
 
 	factory := ast.NewNodeFactory(ast.NodeFactoryHooks{})
 	text, nodeWithPos := printer.PrintAndPositionNode(factory, node, nil, newLine, formatOptions.IndentSize, nil)
-	syntheticFile := printer.CreateSyntheticSourceFile(factory, nodeWithPos, text, targetSourceFile.ParseOptions())
+	syntheticFile := printer.CreateSyntheticSourceFile(factory, text, targetSourceFile.ParseOptions())
 
 	isAtLineStart := format.GetLineStartPositionForPosition(pos, targetSourceFile) == pos
 	initialIndentation := format.GetIndentation(pos, targetSourceFile, formatOptions, isAtLineStart)
@@ -4214,9 +4814,9 @@ func (s *Session) handleGetWellKnownSymbols(ctx context.Context, params *GetIntr
 	unknownSymbol := setup.checker.GetUnknownSymbol()
 	undefinedSymbol := setup.checker.GetUndefinedSymbol()
 	argumentsSymbol := setup.checker.GetArgumentsSymbol()
-	compilerdebug.Assert(unknownSymbol.Flags&ast.SymbolFlagsTransient != 0)
-	compilerdebug.Assert(undefinedSymbol.Flags&ast.SymbolFlagsTransient != 0)
-	compilerdebug.Assert(argumentsSymbol.Flags&ast.SymbolFlagsTransient != 0)
+	compilerdebug.Assert(unknownSymbol.Flags()&ast.SymbolFlagsTransient != 0)
+	compilerdebug.Assert(undefinedSymbol.Flags()&ast.SymbolFlagsTransient != 0)
+	compilerdebug.Assert(argumentsSymbol.Flags()&ast.SymbolFlagsTransient != 0)
 	unknown, _ := setup.sd.registerSymbol(unknownSymbol, setup.projectID)
 	undefined, _ := setup.sd.registerSymbol(undefinedSymbol, setup.projectID)
 	arguments, _ := setup.sd.registerSymbol(argumentsSymbol, setup.projectID)
@@ -4353,6 +4953,75 @@ func (s *Session) handleIsReadonlySymbol(ctx context.Context, params *CheckerSym
 	}
 
 	return setup.checker.IsReadonlySymbol(symbol), nil
+}
+
+// handleIsImplementationOfOverload returns whether a function-like declaration is the implementation signature of a set of overloads.
+func (s *Session) handleIsImplementationOfOverload(ctx context.Context, params *CheckerNodeParams) (bool, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return false, err
+	}
+	defer setup.done()
+
+	node, err := setup.sd.resolveNodeHandle(setup.program, params.Location)
+	if err != nil {
+		return false, err
+	}
+	if node == nil {
+		return false, nil
+	}
+
+	if !ast.IsFunctionLike(node) {
+		return false, nil
+	}
+	return setup.checker.NewEmitResolver(printer.NewEmitContext()).IsImplementationOfOverload(node), nil
+}
+
+// @gen-proto-nullable
+func (s *Session) handleGetPropertySymbolOfDestructuringAssignment(ctx context.Context, params *CheckerNodeParams) (*SymbolResponse, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return nil, err
+	}
+	defer setup.done()
+
+	node, err := setup.sd.resolveNodeHandle(setup.program, params.Location)
+	if err != nil {
+		return nil, err
+	}
+	if node == nil {
+		return nil, nil
+	}
+
+	symbol := setup.checker.GetPropertySymbolOfDestructuringAssignment(node)
+	if symbol == nil {
+		return nil, nil
+	}
+
+	return setup.newSymbolResponse(symbol), nil
+}
+
+// handleGetAmbientModules returns all ambient modules declared in the program `declare module "foo" { ... }`.
+// @gen-proto-nullable
+func (s *Session) handleGetAmbientModules(ctx context.Context, params *GetIntrinsicTypeParams) ([]*SymbolResponse, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return nil, err
+	}
+	defer setup.done()
+
+	modules := setup.checker.GetAmbientModules()
+	if len(modules) == 0 {
+		return nil, nil
+	}
+	slices.SortFunc(modules, setup.checker.CompareSymbols)
+
+	results := make([]*SymbolResponse, len(modules))
+	for i, module := range modules {
+		results[i] = setup.newSymbolResponse(module)
+	}
+
+	return results, nil
 }
 
 // handleGetBaseTypes returns the base types of an interface/class type.
@@ -5006,27 +5675,24 @@ func (s *Session) handleGetFalseTypeOfConditionalType(ctx context.Context, param
 
 func (sd *snapshotData) resolveNodeHandle(program *compiler.Program, handle NodeHandle) (*ast.Node, error) {
 	s := string(handle)
-	// Format: "index.kind.path" — we need index and path, kind is informational only.
-	firstDot := strings.IndexByte(s, '.')
-	if firstDot == -1 {
-		return nil, fmt.Errorf("%w: invalid node handle %q", ErrClientError, handle)
-	}
-	secondDot := strings.IndexByte(s[firstDot+1:], '.')
-	if secondDot == -1 {
-		return nil, fmt.Errorf("%w: invalid node handle %q", ErrClientError, handle)
-	}
-	secondDot += firstDot + 1 // adjust to absolute index
-
-	idx, err := strconv.ParseUint(s[:firstDot], 10, 32)
-	if err != nil {
-		return nil, fmt.Errorf("%w: invalid node handle %q: %w", ErrClientError, handle, err)
-	}
-	path, ok := tspath.TryPathKeyFromCanonical(s[secondDot+1:])
+	// Request format: "index.#sourceFileID".
+	indexText, fileKey, ok := strings.Cut(s, ".")
 	if !ok {
 		return nil, fmt.Errorf("%w: invalid node handle %q", ErrClientError, handle)
 	}
+	idx, err := strconv.ParseUint(indexText, 10, 32)
+	if err != nil {
+		return nil, fmt.Errorf("%w: invalid node handle %q: %w", ErrClientError, handle, err)
+	}
 
-	sourceFile := program.GetSourceFileByPath(path)
+	if !strings.HasPrefix(fileKey, "#") {
+		return nil, fmt.Errorf("%w: invalid node handle %q", ErrClientError, handle)
+	}
+	nodeID, err := strconv.ParseUint(fileKey[1:], 10, 64)
+	if err != nil || nodeID == 0 {
+		return nil, fmt.Errorf("%w: invalid node handle %q", ErrClientError, handle)
+	}
+	sourceFile := program.GetSourceFileByNodeID(ast.NodeId(nodeID))
 	if sourceFile == nil {
 		return nil, fmt.Errorf("%w: node handle %q could not be resolved (file may not be loaded or handle may be stale)", ErrClientError, handle)
 	}
@@ -5521,9 +6187,9 @@ func (s *Session) handleGetCompletionsAtPosition(ctx context.Context, params *Ge
 			return nil, err
 		}
 		projectID := params.Project
-		proj := preparedSnapshot.ProjectCollection.GetProject(projectID)
+		proj := preparedSnapshot.ProjectCollection.GetProjectByHandle(projectID)
 		if proj == nil {
-			return nil, fmt.Errorf("%w: project %s not found", ErrClientError, projectID)
+			return nil, fmt.Errorf("%w: project %d not found", ErrClientError, projectID)
 		}
 		program = proj.GetProgram()
 		if program == nil {

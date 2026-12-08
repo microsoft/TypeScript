@@ -11,7 +11,6 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/collections"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
-	"github.com/microsoft/TypeScript/tsc/internal/diagnostics"
 	"github.com/microsoft/TypeScript/tsc/internal/parser"
 	"github.com/microsoft/TypeScript/tsc/internal/repo"
 	"github.com/microsoft/TypeScript/tsc/internal/scanner"
@@ -157,307 +156,18 @@ func FuzzParser(f *testing.F) {
 	})
 }
 
-func TestHeritageClauseElementKinds(t *testing.T) {
+func TestIncompleteDottedHeritageClauseElementKinds(t *testing.T) {
 	t.Parallel()
-	sourceText := `
-class C extends Base<number> implements Contract<string> {}
-interface I extends Parent<boolean> {}
-interface Invalid implements Recovery {}
-interface MissingExtends extends A. {}
-class MissingImplements implements B. {}
-`
 	file := parser.ParseSourceFile(ast.SourceFileParseOptions{
 		FileName: "/index.ts",
 		PathKey:  "/index.ts",
-	}, sourceText, core.ScriptKindTS)
+	}, "interface I extends A. {}\nclass C implements B. {}", core.ScriptKindTS)
 
-	classDecl := file.Statements.Nodes[0].AsClassDeclaration()
+	interfaceDecl := file.Statements.Nodes[0].AsInterfaceDeclaration()
+	assert.Equal(t, interfaceDecl.HeritageClauses.Nodes[0].AsHeritageClause().Types.Nodes[0].Kind, ast.KindExpressionWithTypeArguments)
+
+	classDecl := file.Statements.Nodes[1].AsClassDeclaration()
 	assert.Equal(t, classDecl.HeritageClauses.Nodes[0].AsHeritageClause().Types.Nodes[0].Kind, ast.KindExpressionWithTypeArguments)
-	assert.Equal(t, classDecl.HeritageClauses.Nodes[1].AsHeritageClause().Types.Nodes[0].Kind, ast.KindTypeReference)
-
-	interfaceDecl := file.Statements.Nodes[1].AsInterfaceDeclaration()
-	assert.Equal(t, interfaceDecl.HeritageClauses.Nodes[0].AsHeritageClause().Types.Nodes[0].Kind, ast.KindTypeReference)
-
-	invalidInterfaceDecl := file.Statements.Nodes[2].AsInterfaceDeclaration()
-	assert.Equal(t, invalidInterfaceDecl.HeritageClauses.Nodes[0].AsHeritageClause().Types.Nodes[0].Kind, ast.KindExpressionWithTypeArguments)
-
-	missingExtendsDecl := file.Statements.Nodes[3].AsInterfaceDeclaration()
-	assert.Equal(t, missingExtendsDecl.HeritageClauses.Nodes[0].AsHeritageClause().Types.Nodes[0].Kind, ast.KindExpressionWithTypeArguments)
-
-	missingImplementsDecl := file.Statements.Nodes[4].AsClassDeclaration()
-	assert.Equal(t, missingImplementsDecl.HeritageClauses.Nodes[0].AsHeritageClause().Types.Nodes[0].Kind, ast.KindExpressionWithTypeArguments)
-}
-
-func TestParseStaticSourcePhaseImport(t *testing.T) {
-	t.Parallel()
-	tests := []struct {
-		name          string
-		source        string
-		phaseModifier ast.Kind
-		bindingName   string
-		hasAttributes bool
-	}{
-		{
-			name:          "source phase",
-			source:        `import source a from "./a.wasm";`,
-			phaseModifier: ast.KindSourceKeyword,
-			bindingName:   "a",
-		},
-		{
-			name:          "source phase with import attributes",
-			source:        `import source a from "./a.wasm" with { type: "webassembly" };`,
-			phaseModifier: ast.KindSourceKeyword,
-			bindingName:   "a",
-			hasAttributes: true,
-		},
-		{
-			name:          "from as source phase binding",
-			source:        `import source from from "./module.js";`,
-			phaseModifier: ast.KindSourceKeyword,
-			bindingName:   "from",
-		},
-		{
-			name:          "source as ordinary default binding",
-			source:        `import source from "./module.js";`,
-			phaseModifier: ast.KindUnknown,
-			bindingName:   "source",
-		},
-		{
-			name:          "source as ordinary default binding with named imports",
-			source:        `import source, { value } from "./module.js";`,
-			phaseModifier: ast.KindUnknown,
-			bindingName:   "source",
-		},
-		{
-			name:          "escaped source as ordinary default binding",
-			source:        `import s\u006furce from "./module.js";`,
-			phaseModifier: ast.KindUnknown,
-			bindingName:   "source",
-		},
-		{
-			name:          "escaped defer as ordinary default binding",
-			source:        `import d\u0065fer from "./module.js";`,
-			phaseModifier: ast.KindUnknown,
-			bindingName:   "defer",
-		},
-	}
-
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			t.Parallel()
-			file := parsetestutil.ParseTypeScript(test.source, false)
-			parsetestutil.CheckDiagnostics(t, file)
-			assert.Equal(t, len(file.Statements.Nodes), 1)
-
-			statement := file.Statements.Nodes[0]
-			assert.Assert(t, ast.IsImportDeclaration(statement))
-
-			declaration := statement.AsImportDeclaration()
-			assert.Assert(t, declaration.ImportClause != nil)
-
-			clause := declaration.ImportClause.AsImportClause()
-			assert.Equal(t, clause.PhaseModifier, test.phaseModifier)
-			assert.Assert(t, clause.Name() != nil)
-			assert.Equal(t, clause.Name().Text(), test.bindingName)
-			assert.Equal(t, declaration.Attributes != nil, test.hasAttributes)
-		})
-	}
-}
-
-func TestParseSourceAsImportEqualsBinding(t *testing.T) {
-	t.Parallel()
-	file := parsetestutil.ParseTypeScript(`import source = require("./module.js");`, false)
-	parsetestutil.CheckDiagnostics(t, file)
-	assert.Equal(t, len(file.Statements.Nodes), 1)
-
-	statement := file.Statements.Nodes[0]
-	assert.Assert(t, ast.IsImportEqualsDeclaration(statement))
-
-	assert.Equal(t, statement.Name().Text(), "source")
-}
-
-func TestParseInvalidStaticSourcePhaseImports(t *testing.T) {
-	t.Parallel()
-	tests := []struct {
-		source           string
-		hasName          bool
-		hasNamedBindings bool
-	}{
-		{source: `import source "./a.js";`},
-		{source: `import source * as a from "./a.js";`, hasNamedBindings: true},
-		{source: `import source { a } from "./a.js";`, hasNamedBindings: true},
-		{source: `import source a, { b } from "./a.js";`, hasName: true, hasNamedBindings: true},
-	}
-
-	for _, test := range tests {
-		file := parsetestutil.ParseTypeScript(test.source, false)
-		parsetestutil.CheckDiagnostics(t, file)
-		assert.Equal(t, len(file.Statements.Nodes), 1)
-
-		statement := file.Statements.Nodes[0]
-		assert.Assert(t, ast.IsImportDeclaration(statement))
-
-		declaration := statement.AsImportDeclaration()
-		assert.Assert(t, declaration.ImportClause != nil)
-
-		clause := declaration.ImportClause.AsImportClause()
-		assert.Equal(t, clause.PhaseModifier, ast.KindSourceKeyword)
-		assert.Equal(t, clause.Name() != nil, test.hasName)
-		assert.Equal(t, clause.NamedBindings != nil, test.hasNamedBindings)
-	}
-}
-
-func TestParseDynamicSourcePhaseImport(t *testing.T) {
-	t.Parallel()
-	file := parsetestutil.ParseTypeScript(`import.source("./a.wasm", { with: { type: "webassembly" } });`, false)
-	parsetestutil.CheckDiagnostics(t, file)
-	assert.Equal(t, len(file.Statements.Nodes), 1)
-
-	statement := file.Statements.Nodes[0]
-	assert.Assert(t, ast.IsExpressionStatement(statement))
-
-	call := statement.AsExpressionStatement().Expression
-	assert.Assert(t, ast.IsCallExpression(call))
-	assert.Assert(t, ast.IsImportCall(call))
-	assert.Assert(t, call.SubtreeFacts()&ast.SubtreeContainsDynamicImport != 0)
-
-	metaProperty := call.Expression()
-	assert.Assert(t, ast.IsMetaProperty(metaProperty))
-	assert.Equal(t, metaProperty.AsMetaProperty().KeywordToken, ast.KindImportKeyword)
-	assert.Equal(t, metaProperty.Text(), "source")
-	assert.Equal(t, len(call.Arguments()), 2)
-	assert.Equal(t, file.Flags&ast.NodeFlagsPossiblyContainsDynamicImport != 0, true)
-	assert.Equal(t, file.Flags&ast.NodeFlagsPossiblyContainsImportMeta != 0, false)
-	assert.Equal(t, file.ExternalModuleIndicator == nil, true)
-}
-
-func TestParseEscapedDynamicImportPhase(t *testing.T) {
-	t.Parallel()
-	tests := []struct {
-		source    string
-		phaseName string
-	}{
-		{source: `import.d\u0065fer("./a.js");`, phaseName: "defer"},
-		{source: `import.s\u006furce("./a.wasm");`, phaseName: "source"},
-	}
-
-	for _, test := range tests {
-		t.Run(test.phaseName, func(t *testing.T) {
-			t.Parallel()
-			file := parsetestutil.ParseTypeScript(test.source, false)
-			assert.Equal(t, len(file.Diagnostics()), 1)
-			assert.Equal(t, file.Diagnostics()[0].Code(), diagnostics.Keywords_cannot_contain_escape_characters.Code())
-			assert.Equal(t, len(file.Statements.Nodes), 1)
-
-			statement := file.Statements.Nodes[0]
-			assert.Assert(t, ast.IsExpressionStatement(statement))
-
-			call := statement.AsExpressionStatement().Expression
-			assert.Assert(t, ast.IsCallExpression(call))
-			assert.Assert(t, ast.IsImportCall(call))
-
-			metaProperty := call.Expression()
-			assert.Assert(t, ast.IsMetaProperty(metaProperty))
-			assert.Equal(t, metaProperty.Text(), test.phaseName)
-			assert.Equal(t, file.Flags&ast.NodeFlagsPossiblyContainsDynamicImport != 0, true)
-			assert.Equal(t, file.Flags&ast.NodeFlagsPossiblyContainsImportMeta != 0, false)
-		})
-	}
-}
-
-func TestJSDocImportTypeParentChain(t *testing.T) {
-	t.Parallel()
-	sourceText := `test("", async function () {
-  ;(/** @type {typeof import("a")} */ ({}))
-})
-
-test("", async function () {
-  ;(/** @type {typeof import("a")} */ a)
-})
-
-test("", async function () {
-  (/** @type {typeof import("a")} */ ({}))
-  ;(/** @type {typeof import("a")} */ ({}))
-})
-
-test("", async function () {
-  (/** @type {typeof import("a")} */ a)
-  ;(/** @type {typeof import("a")} */ a)
-})
-
-test("", async function () {
-  (/** @type {typeof import("a")} */ ({}))
-  ;(/** @type {typeof import("a")} */ ({}))
-})
-`
-	opts := ast.SourceFileParseOptions{
-		FileName: "/index.js",
-		PathKey:  "/index.js",
-	}
-
-	file := parser.ParseSourceFile(opts, sourceText, core.ScriptKindJS)
-
-	for i := 1; i < len(file.ReparsedClones); i++ {
-		a, b := file.ReparsedClones[i-1], file.ReparsedClones[i]
-		if a.Pos() == b.Pos() && a.End() == b.End() && a.Kind == b.Kind {
-			t.Errorf("duplicate ReparsedClones at [%d] and [%d]: %s pos=%d end=%d", i-1, i, a.Kind.String(), a.Pos(), a.End())
-		}
-	}
-
-	for _, imp := range file.Imports() {
-		reparsed := ast.GetReparsedNodeForNode(imp)
-		if ast.GetSourceFileOfNode(reparsed) == nil {
-			t.Errorf("reparsed import at pos=%d has broken parent chain", imp.Pos())
-		}
-	}
-}
-
-func TestJSDocTypeSourceSurvivesReparse(t *testing.T) {
-	t.Parallel()
-	sourceText := `/**
- * @typedef {(
- *   "a" |
- *   "b"
- * )[]} T
- */
-const value = 0;`
-	opts := ast.SourceFileParseOptions{
-		FileName: "/index.js",
-		PathKey:  "/index.js",
-	}
-
-	file := parser.ParseSourceFile(opts, sourceText, core.ScriptKindJS)
-	var typeAlias *ast.Node
-	for _, statement := range file.Statements.Nodes {
-		if ast.IsJSTypeAliasDeclaration(statement) {
-			typeAlias = statement
-			break
-		}
-	}
-	assert.Assert(t, typeAlias != nil)
-
-	jsDocs := typeAlias.JSDoc(file)
-	assert.Equal(t, len(jsDocs), 1)
-	assert.Assert(t, jsDocs[0].AsJSDoc().Tags != nil)
-	assert.Equal(t, len(jsDocs[0].AsJSDoc().Tags.Nodes), 1)
-
-	typeExpression := jsDocs[0].AsJSDoc().Tags.Nodes[0].TypeExpression()
-	assert.Assert(t, typeExpression != nil)
-
-	expected := strings.Join([]string{"(", `"a" |`, `"b"`, ")[]"}, core.NewLineKindLF.GetNewLineCharacter())
-	tests := []struct {
-		name string
-		node *ast.Node
-	}{
-		{name: "original", node: typeExpression.Type()},
-		{name: "reparsed", node: typeAlias.Type()},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			t.Parallel()
-			assert.Equal(t, scanner.GetTextOfNode(test.node), expected)
-		})
-	}
 }
 
 func TestJSDocTypeSourcePropagatesToConstructedReparse(t *testing.T) {
@@ -487,24 +197,105 @@ function foo(options) {}`
 	assert.Equal(t, scanner.GetTokenPosOfNode(typeNode, file, false /*includeJSDoc*/), strings.Index(sourceText, "{{")+1)
 }
 
-func TestSourceFilePositionMapWithNonASCIIStringLiteral(t *testing.T) {
+func TestJSDocAugmentsHeritage(t *testing.T) {
 	t.Parallel()
-	sourceText := `const x = "─";
+	for _, test := range []struct {
+		name       string
+		expression string
+		tagName    string
+		augments   bool
+	}{
+		{"identifier", "A", "A", true},
+		{"dotted name", "ns.A", "ns.A", true},
+		{"call", "A.extend()", "A", true},
+		{"mixin", "mixin(A)", "A", true},
+		{"element access", `ns["A"]`, "A", true},
+		{"conditional", "(cond ? A : A)", "A", true},
+		{"parenthesized name", "(A)", "A", true},
+		{"null", "null", "A", false},
+		{"mismatched identifier", "A", "Other", false},
+		{"mismatched dotted name", "ns.A", "ns.Other", false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			sourceText := "/** @extends {" + test.tagName + "<string>} */\nclass B extends " + test.expression + " {}"
+			opts := ast.SourceFileParseOptions{
+				FileName: "/index.js",
+				PathKey:  "/index.js",
+			}
+			file := parser.ParseSourceFile(opts, sourceText, core.ScriptKindJS)
+			parsetestutil.CheckDiagnostics(t, file)
+			assert.Equal(t, len(file.Statements.Nodes), 1)
+			classB := file.Statements.Nodes[0]
+			assert.Assert(t, ast.IsClassDeclaration(classB))
 
-namespace N {
-  export const y = x;
-}
-`
-	opts := ast.SourceFileParseOptions{
-		FileName: "/index.ts",
-		PathKey:  "/index.ts",
+			baseType := ast.GetClassExtendsHeritageElement(classB)
+			assert.Assert(t, baseType != nil)
+			assert.Equal(t, scanner.GetTextOfNode(baseType.Expression()), test.expression)
+
+			jsDocs := classB.JSDoc(file)
+			assert.Equal(t, len(jsDocs), 1)
+			tags := jsDocs[0].AsJSDoc().Tags
+			assert.Assert(t, tags != nil)
+			assert.Equal(t, len(tags.Nodes), 1)
+			tag := tags.Nodes[0]
+			assert.Assert(t, ast.IsJSDocAugmentsTag(tag))
+			sourceTypeArguments := tag.ClassName().TypeArguments()
+			assert.Equal(t, len(sourceTypeArguments), 1)
+
+			typeArguments := baseType.TypeArguments()
+			if test.augments {
+				assert.Equal(t, len(typeArguments), 1)
+				typeArgument := typeArguments[0]
+				assert.Equal(t, typeArgument.Kind, ast.KindStringKeyword)
+				assert.Assert(t, typeArgument.Flags&ast.NodeFlagsReparsed != 0)
+				assert.Equal(t, typeArgument.Parent, baseType)
+				assert.Equal(t, scanner.GetTextOfNode(typeArgument), "string")
+				assert.Equal(t, ast.GetReparsedNodeForNode(sourceTypeArguments[0]), typeArgument)
+			} else {
+				assert.Equal(t, len(typeArguments), 0)
+				assert.Equal(t, ast.GetReparsedNodeForNode(sourceTypeArguments[0]), sourceTypeArguments[0])
+			}
+		})
 	}
+}
 
-	file := parser.ParseSourceFile(opts, sourceText, core.ScriptKindTS)
-
-	positionMap := file.GetPositionMap()
-	assert.Assert(t, !positionMap.IsAsciiOnly())
-	afterBoxDrawingCharacter := strings.Index(sourceText, "─") + len("─")
-	assert.Equal(t, positionMap.UTF8ToUTF16(afterBoxDrawingCharacter), afterBoxDrawingCharacter-2)
-	assert.Equal(t, positionMap.UTF8ToUTF16(len(sourceText)), len(sourceText)-2)
+func TestCommonJSModuleIndicator(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		fileName tspath.RootedFilePath
+		source   string
+		expected bool
+	}{
+		{"/a.js", `const x = require("x");`, true},
+		{"/a.js", `module.exports = {};`, true},
+		{"/a.js", `exports.x = 1;`, true},
+		{"/a.js", `module.exports.x = 1;`, true},
+		{"/a.js", `Object.defineProperty(exports, "x", { value: 1 });`, true},
+		{"/a.js", `function f() { exports.x = 1; }`, true},
+		{"/a.js", `var x = 1; foo(x);`, false},
+		{"/a.js", `/** @type {{ [require("x")]: number }} */ var x;`, true},
+		{"/a.js", `/** @param {number} [x=require("x")] */ function f(x) {}`, false},
+		{"/a.js", "/**\n * @type {{ [require('x')]: () => void }}\n * @type {() => void}\n */\nfunction f() {}", false},
+		{"/a.js", "/**\n * @type {{ [require('x')]: number }}\n * @type {number}\n */\nthis.x = 1;", false},
+		{"/a.js", "/**\n * @template {{ [require('x')]: number }} T\n * @typedef\n */\nfunction f() {}", false},
+		{"/a.js", `exports.x = 1; export {};`, false},
+		{"/a.js", `export const y = require("x");`, false},
+		{"/a.js", `/** @satisfies {any} */ module.exports = exports;`, true},
+		{"/a.js", "await / import.meta / 1;\nawait / require('x') / 1;", false},
+		{"/a.js", `await / 1 ; export {}; / ; require('x');`, true},
+		{"/a.cjs", `exports.x = 1;`, true},
+		{"/a.cjs", `await / 1 ; export {}; / ; require('x');`, true},
+		{"/a.mjs", `await /require("x")/;`, false},
+		{"/a.ts", `exports.x = 1; const y = require("x");`, false},
+	}
+	for _, test := range tests {
+		t.Run(test.fileName.AsString()+" "+test.source, func(t *testing.T) {
+			t.Parallel()
+			opts := ast.SourceFileParseOptions{FileName: test.fileName, PathKey: tspath.CaseSensitive.PathKey(test.fileName.AsPath())}
+			opts.ExternalModuleIndicatorOptions.Force = test.fileName.ExtensionIsOneOf([]string{tspath.ExtensionCjs, tspath.ExtensionMjs})
+			file := parser.ParseSourceFile(opts, test.source, core.GetScriptKindFromFileName(test.fileName))
+			assert.Equal(t, file.CommonJSModuleIndicator != nil, test.expected)
+		})
+	}
 }

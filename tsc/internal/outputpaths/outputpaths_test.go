@@ -10,20 +10,38 @@ import (
 )
 
 type outputPathsHost struct {
-	commonSourceDirectory   tspath.RootedDirectoryPath
-	contentMapperExtensions []string
+	commonSourceDirectory          tspath.RootedDirectoryPath
+	contentMapperExtensions        []string
+	contentMapperExtensionRewrites []tspath.ExtensionRewrite
 }
 
 func (h outputPathsHost) CommonSourceDirectory() tspath.RootedDirectoryPath {
 	return h.commonSourceDirectory
 }
 
-func (h outputPathsHost) ContentMapperExtensions() []string {
-	return h.contentMapperExtensions
+func (h outputPathsHost) ContentMapperExtensionForFileName(fileName tspath.RootedFilePath) string {
+	return fileName.LongestExtension(h.contentMapperExtensions, h.CaseSensitivity())
+}
+
+func (h outputPathsHost) ContentMapperExtensionRewrites() []tspath.ExtensionRewrite {
+	return h.contentMapperExtensionRewrites
 }
 
 func (outputPathsHost) CaseSensitivity() tspath.CaseSensitivity {
 	return tspath.CaseInsensitive
+}
+
+func TestContentMapperOutputExtensionCaseInsensitivePaths(t *testing.T) {
+	t.Parallel()
+	host := outputPathsHost{
+		commonSourceDirectory:          "/src",
+		contentMapperExtensions:        []string{".y.z"},
+		contentMapperExtensionRewrites: []tspath.ExtensionRewrite{{Source: ".y.z", Target: ".mjs"}},
+	}
+	options := &core.CompilerOptions{OutDir: "/dist"}
+	fileName := tspath.RootedFilePath("/src/Widget.Y.Z")
+	assert.Equal(t, outputpaths.GetExternalOutputFileName(fileName, options, host), tspath.RootedFilePath("/dist/Widget.mjs"))
+	assert.Equal(t, outputpaths.GetOutputDeclarationFileNameWorker(fileName, options, host), tspath.RootedFilePath("/dist/Widget.d.mts"))
 }
 
 func TestGetSourceFileNameInNewDirSourceMatchesCommonDirectory(t *testing.T) {
