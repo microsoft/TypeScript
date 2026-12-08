@@ -5,6 +5,7 @@ import (
 
 	"github.com/microsoft/TypeScript/tsc/internal/fourslash"
 	. "github.com/microsoft/TypeScript/tsc/internal/fourslash/tests/util"
+	"github.com/microsoft/TypeScript/tsc/internal/ls"
 	"github.com/microsoft/TypeScript/tsc/internal/ls/lsutil"
 	"github.com/microsoft/TypeScript/tsc/internal/lsp/lsproto"
 	"github.com/microsoft/TypeScript/tsc/internal/testutil"
@@ -233,6 +234,79 @@ f(/*argument*/);`
 		Items: &fourslash.CompletionsExpectedItems{
 			Includes: []fourslash.CompletionsExpectedItem{
 				&lsproto.CompletionItem{Label: `"\uD800"`, CommitCharacters: &[]string{}},
+			},
+		},
+	})
+}
+
+func TestCompletionForNonIdentifierNamesInQualifiedNames(t *testing.T) {
+	t.Parallel()
+	defer testutil.RecoverAndFail(t, "Panic on fourslash test")
+	const content = `// @allowJs: true
+// @checkJs: true
+// @Filename: /dep.ts
+declare class K {}
+export { K as "k*/l", K as kk };
+export declare const obj: { "k*/l": number; kk: number };
+// @Filename: /a.js
+/** @type {import("./dep").k/*jsdoc*/} */
+let x;
+/** @import * as ns from "./dep" */
+/** @type {typeof ns.obj./*jsdocTypeof*/} */
+let z;
+// @Filename: /b.ts
+import * as ns from "./dep";
+let y: ns./*type*/;
+let w: typeof ns.obj./*typeofType*/;
+ns[|./*value*/|];
+`
+	f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
+	defer done()
+	for _, marker := range []string{"jsdoc", "type"} {
+		f.VerifyCompletions(t, marker, &fourslash.CompletionsExpectedList{
+			IsIncomplete: false,
+			ItemDefaults: &fourslash.CompletionsExpectedItemDefaults{
+				CommitCharacters: &DefaultCommitCharacters,
+				EditRange:        Ignored,
+			},
+			Items: &fourslash.CompletionsExpectedItems{
+				Exact: []fourslash.CompletionsExpectedItem{
+					&lsproto.CompletionItem{Label: "k*/l", Kind: new(lsproto.CompletionItemKindVariable), SortText: new(string(ls.SortTextLocationPriority))},
+					&lsproto.CompletionItem{Label: "kk", Kind: new(lsproto.CompletionItemKindVariable), SortText: new(string(ls.SortTextLocationPriority))},
+				},
+			},
+		})
+	}
+	for _, marker := range []string{"jsdocTypeof", "typeofType"} {
+		f.VerifyCompletions(t, marker, &fourslash.CompletionsExpectedList{
+			IsIncomplete: false,
+			ItemDefaults: &fourslash.CompletionsExpectedItemDefaults{
+				CommitCharacters: &DefaultCommitCharacters,
+				EditRange:        Ignored,
+			},
+			Items: &fourslash.CompletionsExpectedItems{
+				Exact: []fourslash.CompletionsExpectedItem{
+					&lsproto.CompletionItem{Label: "k*/l", Kind: new(lsproto.CompletionItemKindField), SortText: new(string(ls.SortTextLocationPriority))},
+					&lsproto.CompletionItem{Label: "kk", Kind: new(lsproto.CompletionItemKindField), SortText: new(string(ls.SortTextLocationPriority))},
+				},
+			},
+		})
+	}
+	f.VerifyCompletions(t, "value", &fourslash.CompletionsExpectedList{
+		IsIncomplete: false,
+		ItemDefaults: &fourslash.CompletionsExpectedItemDefaults{
+			CommitCharacters: &DefaultCommitCharacters,
+			EditRange:        Ignored,
+		},
+		Items: &fourslash.CompletionsExpectedItems{
+			Includes: []fourslash.CompletionsExpectedItem{
+				&lsproto.CompletionItem{
+					Label:      "k*/l",
+					InsertText: new(`["k*\/l"]`),
+					TextEdit: &lsproto.TextEditOrInsertReplaceEdit{
+						TextEdit: &lsproto.TextEdit{NewText: `["k*\/l"]`, Range: f.Ranges()[0].LSRange},
+					},
+				},
 			},
 		},
 	})
