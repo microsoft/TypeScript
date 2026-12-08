@@ -39,6 +39,22 @@ func TestGetContainingList_NamedImports(t *testing.T) {
 	}
 }
 
+func TestGetContainingList_FunctionType(t *testing.T) {
+	t.Parallel()
+
+	sourceFile := parser.ParseSourceFile(ast.SourceFileParseOptions{
+		FileName: "/test.ts",
+		PathKey:  "/test.ts",
+	}, "type F = <T, U>(x: U) => void;", core.ScriptKindTS)
+
+	functionType := sourceFile.Statements.Nodes[0].AsTypeAliasDeclaration().Type.AsFunctionTypeNode()
+	typeParameters := functionType.TypeParameters
+	parameters := functionType.Parameters
+
+	assert.Equal(t, format.GetContainingList(typeParameters.Nodes[0], sourceFile), typeParameters)
+	assert.Equal(t, format.GetContainingList(parameters.Nodes[0], sourceFile), parameters)
+}
+
 func forEachDescendantOfKind(node *ast.Node, kind ast.Kind, action func(*ast.Node)) {
 	node.ForEachChild(func(child *ast.Node) bool {
 		if child.Kind == kind {
