@@ -319,3 +319,92 @@ export const title = "Profile";
 		TextDocument: lsproto.TextDocumentIdentifier{Uri: uri},
 	})
 }
+
+func TestRunExternalCodeServerOptionAndInitializationOption(t *testing.T) {
+	t.Parallel()
+	if !bundled.Embedded {
+		t.Skip("bundled files are not embedded")
+	}
+
+	files := map[string]string{
+		"/home/project/tsconfig.json": `{
+			"compilerOptions": { "target": "es2020", "module": "esnext", "moduleResolution": "bundler", "strict": true },
+			"contentMappers": [ { "package": "mapper", "extensions": [".box"] } ]
+		}`,
+		"/home/project/node_modules/mapper/package.json": contentmappertest.PackageJSON(contentmappertest.TransformingMapper),
+		"/home/project/app.box":                          "export const version = #{target};\n",
+		"/home/project/main.ts":                          "import { version } from \"./app.box\";\nexport const twice: number = version * 2;\n",
+	}
+
+	tests := []struct {
+		name                  string
+		serverOption          bool
+		initializationOption  *bool
+		expectContentMappings bool
+	}{
+		{name: "neither", expectContentMappings: false},
+		{name: "initialization option false", initializationOption: new(false), expectContentMappings: false},
+		{name: "server option", serverOption: true, expectContentMappings: true},
+		{name: "initialization option", initializationOption: new(true), expectContentMappings: true},
+		{name: "both", serverOption: true, initializationOption: new(true), expectContentMappings: true},
+		{name: "server option with initialization option false", serverOption: true, initializationOption: new(false), expectContentMappings: true},
+	}
+
+	onServerRequest := func(_ context.Context, req *lsproto.RequestMessage) *lsproto.ResponseMessage {
+		switch req.Method {
+		case lsproto.MethodWorkspaceConfiguration:
+			return &lsproto.ResponseMessage{ID: req.ID, JSONRPC: req.JSONRPC, Result: []any{nil, nil, nil, nil}}
+		case lsproto.MethodClientRegisterCapability, lsproto.MethodClientUnregisterCapability:
+			return &lsproto.ResponseMessage{ID: req.ID, JSONRPC: req.JSONRPC, Result: lsproto.Null{}}
+		default:
+			return nil
+		}
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			client, closeClient := lsptestutil.NewLSPClient(t, lsp.ServerOptions{
+				Err:                io.Discard,
+				Cwd:                "/home/project",
+				FS:                 bundled.WrapFS(vfstest.FromMap(files, tspath.CaseInsensitive)),
+				DefaultLibraryPath: bundled.LibPath(),
+				Spawn:              contentmappertest.NewSpawner().Spawn,
+				RunExternalCode:    tt.serverOption,
+			}, onServerRequest)
+			t.Cleanup(func() { _ = closeClient() })
+
+			initMsg, _, ok := client.SendRequest(t, lsproto.InitializeInfo, &lsproto.InitializeParams{
+				Capabilities: &lsproto.ClientCapabilities{},
+				RootUri:      lsproto.DocumentUriOrNull{DocumentUri: new(lsproto.DocumentUri("file:///home/project"))},
+				InitializationOptions: &lsproto.InitializationOptionsOrNull{InitializationOptions: &lsproto.InitializationOptions{
+					RunExternalCode: tt.initializationOption,
+				}},
+			})
+			assert.Assert(t, ok && initMsg.AsResponse().Error == nil, "initialize failed")
+			client.SendNotification(t, lsproto.InitializedInfo, &lsproto.InitializedParams{})
+			<-client.Server.InitComplete()
+
+			uri := lsproto.DocumentUri("file:///home/project/main.ts")
+			client.SendNotification(t, lsproto.TextDocumentDidOpenInfo, &lsproto.DidOpenTextDocumentParams{
+				TextDocument: &lsproto.TextDocumentItem{Uri: uri, LanguageId: "typescript", Version: 1, Text: files["/home/project/main.ts"]},
+			})
+			// A request round trip ensures the didOpen notification has been processed.
+			hoverMsg, _, ok := client.SendRequest(t, lsproto.TextDocumentHoverInfo, &lsproto.HoverParams{
+				TextDocument: lsproto.TextDocumentIdentifier{Uri: uri},
+				Position:     lsproto.Position{Line: 1, Character: 13},
+			})
+			assert.Assert(t, ok && hoverMsg.AsResponse().Error == nil)
+
+			languageService, err := client.Server.Session().GetLanguageService(t.Context(), uri)
+			assert.NilError(t, err)
+			boxFile := languageService.GetProgram().GetSourceFile("/home/project/app.box")
+			if tt.expectContentMappings {
+				assert.Assert(t, boxFile != nil, "expected app.box to be loaded through the content mapper")
+				assert.Assert(t, strings.Contains(boxFile.Text(), "export const version = 7;"), "app.box was not transformed: %q", boxFile.Text())
+			} else {
+				assert.Assert(t, boxFile == nil, "app.box should not be loaded without runExternalCode")
+			}
+		})
+	}
+}

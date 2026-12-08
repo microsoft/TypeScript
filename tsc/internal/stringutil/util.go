@@ -14,15 +14,14 @@ func IsWhiteSpaceLike(ch rune) bool {
 }
 
 func IsWhiteSpaceSingleLine(ch rune) bool {
-	// Note: nextLine is in the Zs space, and should be considered to be a whitespace.
-	// It is explicitly not a line-break as it isn't in the exact set specified by EcmaScript.
+	// ECMAScript WhiteSpace: TAB, VT, FF, ZWNBSP, and any code point in general category Zs.
+	// Notably, nextLine (U+0085, Cc) and zeroWidthSpace (U+200B, Cf) are not whitespace.
 	switch ch {
 	case
 		' ',    // space
 		'\t',   // tab
 		'\v',   // verticalTab
 		'\f',   // formFeed
-		0x0085, // nextLine
 		0x00A0, // nonBreakingSpace
 		0x1680, // ogham
 		0x2000, // enQuad
@@ -36,7 +35,6 @@ func IsWhiteSpaceSingleLine(ch rune) bool {
 		0x2008, // punctuationEmSpace
 		0x2009, // thinSpace
 		0x200A, // hairSpace
-		0x200B, // zeroWidthSpace
 		0x202F, // narrowNoBreakSpace
 		0x205F, // mathematicalSpace
 		0x3000, // ideographicSpace

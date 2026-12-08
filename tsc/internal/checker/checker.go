@@ -179,11 +179,10 @@ type CachedSignatureKey struct {
 }
 
 var (
-	SignatureKeyErased    = CacheHashKey(xxh3.HashString128("-"))
-	SignatureKeyCanonical = CacheHashKey(xxh3.HashString128("*"))
-	SignatureKeyBase      = CacheHashKey(xxh3.HashString128("#"))
-	SignatureKeyInner     = CacheHashKey(xxh3.HashString128("<"))
-	SignatureKeyOuter     = CacheHashKey(xxh3.HashString128(">"))
+	SignatureKeyErased = CacheHashKey(xxh3.HashString128("-"))
+	SignatureKeyBase   = CacheHashKey(xxh3.HashString128("#"))
+	SignatureKeyInner  = CacheHashKey(xxh3.HashString128("<"))
+	SignatureKeyOuter  = CacheHashKey(xxh3.HashString128(">"))
 )
 
 // StringMappingKey
@@ -20141,35 +20140,6 @@ func (c *Checker) getErasedSignature(signature *Signature) *Signature {
 	return erased
 }
 
-func (c *Checker) getCanonicalSignature(signature *Signature) *Signature {
-	if len(signature.TypeParameters()) == 0 {
-		return signature
-	}
-	key := CachedSignatureKey{sig: signature, key: SignatureKeyCanonical}
-	canonical := c.cachedSignatures[key]
-	if canonical == nil {
-		canonical = c.createCanonicalSignature(signature)
-		c.cachedSignatures[key] = canonical
-	}
-	return canonical
-}
-
-func (c *Checker) createCanonicalSignature(signature *Signature) *Signature {
-	// Create an instantiation of the signature where each unconstrained type parameter is replaced with
-	// its original. When a generic class or interface is instantiated, each generic method in the class or
-	// interface is instantiated with a fresh set of cloned type parameters (which we need to handle scenarios
-	// where different generations of the same type parameter are in scope). This leads to a lot of new type
-	// identities, and potentially a lot of work comparing those identities, so here we create an instantiation
-	// that uses the original type identities for all unconstrained type parameters.
-	typeArguments := core.Map(signature.TypeParameters(), func(tp *Type) *Type {
-		if tp.Target() != nil && c.getConstraintOfTypeParameter(tp.Target()) == nil {
-			return tp.Target()
-		}
-		return tp
-	})
-	return c.getSignatureInstantiation(signature, typeArguments, ast.IsInJSFile(signature.declaration), nil /*inferredTypeParameters*/)
-}
-
 func (c *Checker) getBaseSignature(signature *Signature) *Signature {
 	typeParameters := signature.TypeParameters()
 	if len(typeParameters) == 0 {
@@ -20222,7 +20192,9 @@ func (c *Checker) instantiateSignatureInContextOf(signature *Signature, contextu
 		// Type parameters from outer context referenced by source type are fixed by instantiation of the source type
 		c.inferTypes(context.inferences, source, target, InferencePriorityNone, false)
 	})
-	if inferenceContext == nil {
+	// Inferences from return types have lower priority than inferences from parameter types, so they can only
+	// affect type parameters for which the parameters provided no inferences.
+	if inferenceContext == nil && core.Some(context.inferences, func(info *InferenceInfo) bool { return info.priority >= InferencePriorityReturnType }) {
 		c.applyToReturnTypes(contextualSignature, signature, func(source *Type, target *Type) {
 			c.inferTypes(context.inferences, source, target, InferencePriorityReturnType, false)
 		})

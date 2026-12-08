@@ -320,7 +320,7 @@ export const cleanBuilt = task({
 const goGenerateActions = [];
 
 async function runGenerateGo() {
-    // Some Go generators load packages that depend on the generated content mapper types.
+    await runGenerateOptionDefinitions();
     await runGenerateContentMapper();
     for (const generate of goGenerateActions) {
         await generate();
@@ -483,6 +483,7 @@ export const generateCompilerOptions = task({
         "packages/typescript/src/api/prepareCompilerOptions.generated.ts",
         "packages/typescript/schemas/tsconfig.schema.json",
         "packages/typescript/schemas/jsconfig.schema.json",
+        "packages/typescript/schemas/compileroptions.schema.json",
         "tsc/internal/core/options_generated.go",
         "tsc/internal/core/modulekind_stringer_generated.go",
         "tsc/internal/core/scripttarget_stringer_generated.go",
@@ -2986,7 +2987,7 @@ async function testTypeScriptPackage(platforms) {
             packed[0].files.some(file => file.path === "dist/wasm/index.js"),
             "Main package is missing the WASM host entrypoint",
         );
-        for (const name of ["tsconfig", "jsconfig", "contentmapper"]) {
+        for (const name of ["tsconfig", "jsconfig", "compileroptions", "contentmapper"]) {
             const schemaPath = `schemas/${name}.schema.json`;
             assert(packed[0].files.some(file => file.path === schemaPath), `Package is missing ${schemaPath}`);
             assert.deepEqual(
@@ -3012,7 +3013,12 @@ async function testTypeScriptPackage(platforms) {
         assert(wasmFiles.has("dist/index.js"), "WASI artifact package is missing its URL helper");
         assert(wasmFiles.has("lib/libFiles.json"), "WASI artifact package is missing its library file list");
 
-        const binPath = path.join(mainPackageDir, "bin", "tsc");
+        const packageJson = JSON.parse(await fs.promises.readFile(path.join(mainPackageDir, "package.json"), "utf8"));
+        const binEntry = typeof packageJson.bin === "string" ? packageJson.bin : packageJson.bin?.tsc;
+        assert(typeof binEntry === "string", "TypeScript package is missing its tsc bin entry");
+        const binPath = path.resolve(mainPackageDir, binEntry);
+        // Node 16/18 cannot load extensionless ESM entrypoints.
+        assert.equal(path.extname(binPath), ".js");
         const { stdout: versionOutput } = await runOutput(process.execPath, [binPath, "--version"]);
         assert.equal(versionOutput.trim(), `Version ${getVersion()}`);
 

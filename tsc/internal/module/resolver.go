@@ -571,6 +571,11 @@ func (r *DefaultResolver) ResolvePackageDirectory(moduleName string, containingF
 func (r *DefaultResolver) tryResolveFromTypingsLocation(moduleName string, containingDirectory tspath.RootedDirectoryPath, originalResult *ResolvedModule, traceBuilder *tracer) *ResolvedModule {
 	if r.typingsLocation == "" ||
 		tspath.IsExternalModuleNameRelative(moduleName) ||
+		// Like the primary node_modules lookup, skip names containing a colon, which look like
+		// absolute URIs or scheme-prefixed specifiers (e.g. "https://esm.sh/pkg?dev", "node:fs",
+		// "jsr:@std/path"). These never map to a package directory in the typings cache; "node:"
+		// builtins are typed via ambient module declarations in @types/node instead.
+		strings.Contains(moduleName, ":") ||
 		(originalResult.ResolvedFileName != "" && tspath.ExtensionIsOneOf(originalResult.Extension, tspath.SupportedTSExtensionsWithJsonFlat)) {
 		return originalResult
 	}
