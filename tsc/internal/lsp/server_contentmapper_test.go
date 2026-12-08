@@ -3,11 +3,14 @@ package lsp_test
 import (
 	"context"
 	"io"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
 
+	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/bundled"
+	"github.com/microsoft/TypeScript/tsc/internal/diagnostics"
 	"github.com/microsoft/TypeScript/tsc/internal/lsp"
 	"github.com/microsoft/TypeScript/tsc/internal/lsp/lsproto"
 	"github.com/microsoft/TypeScript/tsc/internal/testutil/contentmappertest"
@@ -403,7 +406,11 @@ func TestRunExternalCodeServerOptionAndInitializationOption(t *testing.T) {
 				assert.Assert(t, boxFile != nil, "expected app.box to be loaded through the content mapper")
 				assert.Assert(t, strings.Contains(boxFile.Text(), "export const version = 7;"), "app.box was not transformed: %q", boxFile.Text())
 			} else {
-				assert.Assert(t, boxFile == nil, "app.box should not be loaded without runExternalCode")
+				assert.Assert(t, boxFile != nil, "expected app.box to be represented by an empty file without runExternalCode")
+				assert.Equal(t, boxFile.Text(), "")
+				assert.Assert(t, slices.ContainsFunc(languageService.GetProgram().GetProgramDiagnostics(), func(d *ast.Diagnostic) bool {
+					return d.Code() == diagnostics.Content_mappers_require_the_runExternalCode_command_line_flag_to_be_enabled.Code()
+				}), "expected a diagnostic requiring runExternalCode")
 			}
 		})
 	}
