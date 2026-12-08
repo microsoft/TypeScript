@@ -1687,7 +1687,7 @@ func (r *resolutionState) loadModuleFromFileNoImplicitExtensions(extensions exte
 	if !strings.Contains(base, ".") {
 		return continueSearching() // extensionless import, no lookups performed, since we don't support extensionless files
 	}
-	if len(r.resolver.allContentMapperExtensions) > len(r.resolver.contentMappers.Extensions) {
+	if r.extensions&extensionsTypeScript != 0 && len(r.resolver.allContentMapperExtensions) > len(r.resolver.contentMappers.Extensions) {
 		extensionless, extension := candidate.SplitExtension(r.resolver.allContentMapperExtensions)
 		if !slices.Contains(r.resolver.contentMappers.Extensions, extension) && slices.Contains(r.resolver.allContentMapperExtensions, extension) {
 			// Only a referenced project registers this extension, so only its exact mapped sources resolve.
