@@ -69,7 +69,7 @@ func (f *missingMemberFixer) createMemberFromSymbol(symbol *ast.Symbol, enclosin
 	if declaration != nil {
 		kind = declaration.Kind
 	}
-	declarationName := createDeclarationName(f.changeTracker.NodeFactory, f.typeChecker, symbol, declaration)
+	declarationName := createDeclarationName(f.changeTracker.NodeFactory, f.typeChecker, symbol, declaration, quotePreference)
 	modifiers := f.createModifiers(symbol, declaration)
 
 	flags := nodebuilder.FlagsNoTruncation
@@ -687,20 +687,35 @@ func createDummyParameters(factory *ast.NodeFactory, argCount int, names []strin
 	return factory.NewNodeList(parameters)
 }
 
-func createDeclarationName(factory *ast.NodeFactory, typeChecker *checker.Checker, symbol *ast.Symbol, declaration *ast.Node) *ast.PropertyName {
+func createDeclarationName(factory *ast.NodeFactory, typeChecker *checker.Checker, symbol *ast.Symbol, declaration *ast.Node, quotePreference lsutil.QuotePreference) *ast.PropertyName {
 	if symbol != nil && symbol.CheckFlags()&ast.CheckFlagsMapped != 0 {
 		nameType := typeChecker.GetNameTypeOfSymbol(symbol)
+		if nameType != nil && nameType.Flags()&checker.TypeFlagsNumberLiteral != 0 {
+			// Numeric keys keep numeric syntax; a negative key needs a computed name, as in [-1].
+			name := checker.GetPropertyNameFromType(nameType)
+			if digits, ok := strings.CutPrefix(name, "-"); ok {
+				return factory.NewComputedPropertyName(factory.NewPrefixUnaryExpression(ast.KindMinusToken, factory.NewNumericLiteral(digits, ast.TokenFlagsNone)))
+			}
+			return factory.NewNumericLiteral(name, ast.TokenFlagsNone)
+		}
 		if nameType != nil && checker.IsTypeUsableAsPropertyName(nameType) {
-			return factory.NewIdentifier(checker.GetPropertyNameFromType(nameType))
+			return createPropertyNameFromText(factory, checker.GetPropertyNameFromType(nameType), quotePreference)
 		}
 	}
 	if declaration != nil && declaration.Name() != nil {
 		return declaration.Name().Clone(factory)
 	}
 	if symbol != nil {
-		return factory.NewIdentifier(symbol.Name())
+		return createPropertyNameFromText(factory, symbol.Name(), quotePreference)
 	}
 	return nil
+}
+
+func createPropertyNameFromText(factory *ast.NodeFactory, name string, quotePreference lsutil.QuotePreference) *ast.PropertyName {
+	if !scanner.IsIdentifierText(name, core.LanguageVariantStandard) {
+		return factory.NewStringLiteral(name, core.IfElse(quotePreference == lsutil.QuotePreferenceSingle, ast.TokenFlagsSingleQuote, ast.TokenFlagsNone))
+	}
+	return factory.NewIdentifier(name)
 }
 
 func createPropertyName(factory *ast.NodeFactory, node *ast.Node, quotePreference lsutil.QuotePreference) *ast.PropertyName {

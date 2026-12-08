@@ -117,10 +117,11 @@ func TestContentMapperModuleResolverProjectContext(t *testing.T) {
 			"files": ["b.ts"], "compilerOptions": {"noLib": true},
 			"contentMappers": [{"package": "mapper", "extensions": [".toml"]}]
 		}`,
-		"/a/a.ts":        "export {};",
-		"/b/b.ts":        "export {};",
-		"/b/x.blob.toml": "",
-		"/c/x.blob.toml": "",
+		"/a/a.ts":             "export {};",
+		"/b/b.ts":             "export {};",
+		"/b/x.blob.toml":      "",
+		"/c/x.blob.toml":      "",
+		"/c/x.d.blob.toml.ts": "export {};",
 		"/node_modules/mapper/package.json": `{
 			"name": "mapper", "typescript": {"contentMapper": {"exec": ["run"]}}
 		}`,
@@ -136,9 +137,12 @@ func TestContentMapperModuleResolverProjectContext(t *testing.T) {
 		configPath tspath.RootedFilePath
 		extension  string
 		directory  string
+		expected   tspath.RootedFilePath
 	}{
-		{configPath: "/b/tsconfig.json", directory: "/b", extension: ".toml"},
-		{directory: "/c", extension: ".blob.toml"},
+		{configPath: "/a/tsconfig.json", directory: "/b", extension: ".blob.toml", expected: "/b/x.blob.toml"},
+		{configPath: "/a/tsconfig.json", directory: "/c", extension: ".d.blob.toml.ts", expected: "/c/x.d.blob.toml.ts"},
+		{configPath: "/b/tsconfig.json", directory: "/b", extension: ".toml", expected: "/b/x.blob.toml"},
+		{directory: "/c", extension: ".blob.toml", expected: "/c/x.blob.toml"},
 	} {
 		resolver, err := session.handleCreateModuleResolver(&CreateModuleResolverParams{
 			CompilerOptions: core.CompilerOptions{
@@ -153,6 +157,7 @@ func TestContentMapperModuleResolverProjectContext(t *testing.T) {
 		assert.NilError(t, err)
 		assert.Assert(t, result.ResolvedModule != nil)
 		assert.Equal(t, result.ResolvedModule.Extension, test.extension)
+		assert.Equal(t, result.ResolvedModule.ResolvedFileName, test.expected.AsString())
 	}
 }
 

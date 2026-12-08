@@ -114,6 +114,7 @@ export interface APIMethodInfo {
     getTargetOfType: APIMethod<GetTypePropertyParams, TypeResponse>;
     getFreshTypeOfType: APIMethod<GetTypePropertyParams, TypeResponse | null>;
     getRegularTypeOfType: APIMethod<GetTypePropertyParams, TypeResponse | null>;
+    getOriginOfType: APIMethod<GetTypePropertyParams, TypeResponse | null>;
     getTypesOfType: APIMethod<GetTypePropertyParams, TypeResponse[] | null>;
     getTypeParametersOfType: APIMethod<GetTypePropertyParams, TypeResponse[] | null>;
     getOuterTypeParametersOfType: APIMethod<GetTypePropertyParams, TypeResponse[] | null>;
@@ -131,6 +132,7 @@ export interface APIMethodInfo {
     getConstraintTypeOfMappedType: APIMethod<GetTypePropertyParams, TypeResponse>;
     getNameTypeOfMappedType: APIMethod<GetTypePropertyParams, TypeResponse | null>;
     getTemplateTypeOfMappedType: APIMethod<GetTypePropertyParams, TypeResponse>;
+    getRootOfConditionalType: APIMethod<GetTypePropertyParams, ConditionalTypeRootResponse>;
     getTypeParametersOfSignature: APIMethod<GetSignaturePropertyParams, TypeResponse[] | null>;
     getTypeArgumentsForResolvedSignature: APIMethod<GetSignaturePropertyParams, TypeResponse[]>;
     getParametersOfSignature: APIMethod<GetSignaturePropertyParams, SymbolResponse[] | null>;
@@ -590,6 +592,10 @@ export interface TypeResponse {
      * strings because JSON cannot represent bigint; absent values are omitted.
      */
     value?: unknown | undefined;
+    /** UniqueESSymbolType data */
+    escapedName?: string | undefined;
+    /** UnionType data */
+    origin?: number | undefined;
     /** ObjectType / TypeReference / StringMappingType / IndexType target */
     target?: number | undefined;
     /** InterfaceType type parameters */
@@ -607,6 +613,7 @@ export interface TypeResponse {
     /** ConditionalType data */
     checkType?: number | undefined;
     extendsType?: number | undefined;
+    conditionalRootNode?: string | undefined;
     /** SubstitutionType data */
     baseType?: number | undefined;
     substConstraint?: number | undefined;
@@ -830,6 +837,15 @@ export interface GetTypePropertyParams {
     snapshot: number;
     project: number;
     objectId: number;
+}
+
+export interface ConditionalTypeRootResponse {
+    checkType: TypeResponse;
+    extendsType: TypeResponse;
+    isDistributive: boolean;
+    inferTypeParameters?: TypeResponse[] | undefined;
+    outerTypeParameters?: TypeResponse[] | undefined;
+    alias?: TypeAliasResponse | undefined;
 }
 
 /** GetSignaturePropertyParams is used for all signature sub-property endpoints. */
@@ -1415,6 +1431,7 @@ export interface BatchRequest {
         | "getNumberLiteralType"
         | "getNumberType"
         | "getObjectTypeOfType"
+        | "getOriginOfType"
         | "getOuterTypeParametersOfType"
         | "getParameterType"
         | "getParametersOfSignature"
@@ -1437,6 +1454,7 @@ export interface BatchRequest {
         | "getResolvedTypeReferenceDirectiveFromTypeReferenceDirective"
         | "getRestTypeOfSignature"
         | "getReturnTypeOfSignature"
+        | "getRootOfConditionalType"
         | "getRootSymbols"
         | "getSemanticDiagnostics"
         | "getShorthandAssignmentValueSymbol"
@@ -1629,6 +1647,7 @@ export interface BatchResponse {
         | "getNumberLiteralType"
         | "getNumberType"
         | "getObjectTypeOfType"
+        | "getOriginOfType"
         | "getOuterTypeParametersOfType"
         | "getParameterType"
         | "getParametersOfSignature"
@@ -1651,6 +1670,7 @@ export interface BatchResponse {
         | "getResolvedTypeReferenceDirectiveFromTypeReferenceDirective"
         | "getRestTypeOfSignature"
         | "getReturnTypeOfSignature"
+        | "getRootOfConditionalType"
         | "getRootSymbols"
         | "getSemanticDiagnostics"
         | "getShorthandAssignmentValueSymbol"
@@ -1921,6 +1941,11 @@ export interface PackageId {
     subModuleName: string;
     version: string;
     peerDependencies: string;
+}
+
+export interface TypeAliasResponse {
+    symbol: SymbolResponse;
+    typeArguments?: TypeResponse[] | undefined;
 }
 
 export interface ImportAdderAction {

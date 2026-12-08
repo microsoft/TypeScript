@@ -24,26 +24,11 @@ npx hereby lint   # Run linters
 go -C ./tsc test -run='TestLocal/<test name>' ./internal/testrunner
 ```
 
-Always make sure code is formatted, linted, and tested before sending a pull request.
-
-<critical>
-YOU MUST RUN THESE COMMANDS AT THE END OF YOUR SESSION!
-IF THESE COMMANDS FAIL, CI WILL FAIL, AND YOUR PR WILL BE REJECTED OUT OF HAND.
-FIXING ERRORS FROM THESE COMMANDS IS YOUR HIGHEST PRIORITY.
-ENSURE YOU DO THE RIGHT THINGS TO MAKE THEM PASS.
-```sh
-npx hereby validate # Build, test, lint, and format the project
-```
-</critical>
-
 If you are writing or testing TS API features (eg, code in packages/typescript/src/api/async/api.ts), additionally, you need to run
 ```sh
 npx hereby validate --api # Also run the TypeScript API tests
 ```
 instead. API tests are not run by `npx hereby validate` without `--api`.
-
-If as part of your change you edit tools, benchmarks, or other ancillary parts of the repository, you should instead run `npx hereby validate --all` to ensure *everything* is working correctly. This will
-most accurately approximate the results of a full CI run.
 
 ## Go Concurrency Tests
 

@@ -1,0 +1,77 @@
+/main1.ts(3,14): error TS4023: Exported variable 'v' has or is using name 'A' from external module "/dep" but cannot be named.
+/main5.ts(3,14): error TS4023: Exported variable 'e' has or is using name 'E' from external module "/values" but cannot be named.
+
+
+==== /dep.ts (0 errors) ====
+    interface A { x: number }
+    interface C { y: number }
+    export { A as "a b", C as "a c", C as Ok };
+    
+==== /mid.ts (0 errors) ====
+    import { "a b" as B, "a c" as C } from "./dep";
+    export declare function f(): B;
+    export declare function g(): C;
+    
+==== /main1.ts (1 errors) ====
+    import * as dep from "./dep";
+    import { f } from "./mid";
+    export const v = f();
+                 ~
+!!! error TS4023: Exported variable 'v' has or is using name 'A' from external module "/dep" but cannot be named.
+    
+==== /main2.ts (0 errors) ====
+    import * as dep from "./dep";
+    import { g } from "./mid";
+    export const w = g();
+    
+==== /inner.ts (0 errors) ====
+    export declare function foo(): void;
+    
+==== /values.ts (0 errors) ====
+    declare const sym: unique symbol;
+    declare function fn(): void;
+    declare enum E { A }
+    declare namespace N { const z: number; }
+    export { sym as "s t", fn as "f g", E as "c d", N as "n m" };
+    export * as "x y" from "./inner";
+    
+==== /valuesMid.ts (0 errors) ====
+    import { "f g" as F, "c d" as E, "n m" as N, "x y" as X } from "./values";
+    export declare const fnRef: typeof F;
+    export declare const enumMember: E.A;
+    export declare const nested: typeof N.z;
+    export declare const viaNamespace: typeof X.foo;
+    
+==== /main3.ts (0 errors) ====
+    import * as values from "./values";
+    export const k = { [values["s t"]]: 1 };
+    export const a = values["c d"].A;
+    
+==== /main4.ts (0 errors) ====
+    import * as values from "./values";
+    import { fnRef, nested, viaNamespace } from "./valuesMid";
+    export const f = fnRef;
+    export const n = nested;
+    export const x = viaNamespace;
+    
+==== /main5.ts (1 errors) ====
+    import * as values from "./values";
+    import { enumMember } from "./valuesMid";
+    export const e = enumMember;
+                 ~
+!!! error TS4023: Exported variable 'e' has or is using name 'E' from external module "/values" but cannot be named.
+    
+==== /statics.ts (0 errors) ====
+    export declare class S { static readonly "a b": unique symbol; }
+    export declare namespace M {
+        class D { static readonly "c d": unique symbol; }
+    }
+    
+==== /staticsMid.ts (0 errors) ====
+    import { S, M } from "./statics";
+    export const obj = { s: S["a b"], d: M.D["c d"] } as const;
+    
+==== /main6.ts (0 errors) ====
+    import { obj } from "./staticsMid";
+    export const o = obj;
+    

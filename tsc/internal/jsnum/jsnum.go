@@ -163,8 +163,9 @@ func (base Number) Exponentiate(exponent Number) Number {
 	// This won't exactly match every engine (V8's fdlibm-compiled pow can
 	// round halfway ties differently), but will always be within 1 ULP
 	// (unit in the last place, i.e. the least significant bit of the result).
-	if b >= math.MinInt64 && b <= math.MaxInt64 && b == math.Trunc(b) &&
-		e >= 0 && e <= math.MaxInt64 && e == math.Trunc(e) && !math.IsInf(e, 0) {
+	// The upper bound is exclusive because MaxInt64 rounds to 2^63 as a float64.
+	if b >= math.MinInt64 && b < 0x1p63 && b == math.Trunc(b) &&
+		e >= 0 && e < 0x1p63 && e == math.Trunc(e) && !math.IsInf(e, 0) {
 		magnitude := e * math.Log2(math.Abs(b))
 		if magnitude > 53 && magnitude <= math.Log2(math.MaxFloat64) {
 			ri := new(big.Int).Exp(big.NewInt(int64(b)), big.NewInt(int64(e)), nil)

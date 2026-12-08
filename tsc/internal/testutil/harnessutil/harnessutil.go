@@ -203,15 +203,17 @@ func CompileFilesEx(
 
 	var configFile *tsoptions.TsConfigSourceFile
 	var errors []*ast.Diagnostic
+	var projectReferences []*core.ProjectReference
 	if tsconfig != nil {
 		configFile = tsconfig.ConfigFile
 		errors = tsconfig.Errors
+		projectReferences = tsconfig.ProjectReferences()
 	}
 	baseDirectory := currentDirectory
 	if tsconfig != nil && tsconfig.BaseDirectory() != "" {
 		baseDirectory = tsconfig.BaseDirectory()
 	}
-	config := tsoptions.NewParsedCommandLine(compilerOptions, programFileNames, nil, baseDirectory, harnessOptions.CaseSensitivity)
+	config := tsoptions.NewParsedCommandLine(compilerOptions, programFileNames, projectReferences, baseDirectory, harnessOptions.CaseSensitivity)
 	config.ParsedConfig.ContentMappers = contentMappers
 	config.ConfigFile = configFile
 	config.Errors = errors

@@ -1,0 +1,56 @@
+//// [tests/cases/compiler/nonWhitespaceUnicodeSeparators.ts] ////
+
+=== a.ts ===
+varnel;
+>nel : any
+
+var​zwsp;
+>zwsp : any
+
+var᠎mvs;
+>mvs : any
+
+var a = 1;var b = 2;
+>a : number
+>1 : 1
+>b : number
+>2 : 2
+
+var c = 1;​var d = 2;
+>c : number
+>1 : 1
+>d : number
+>2 : 2
+
+=== b.js ===
+varnel;
+>nel : any
+
+var​zwsp;
+>zwsp : any
+
+=== c.tsx ===
+declare var React: any;
+>React : any
+
+declare namespace JSX { interface IntrinsicElements { [x: string]: any } }
+>x : string
+
+const x = <div>
+>x : any
+><div>    ​text​</div> : any
+>div : any
+
+    ​text​
+</div>;
+>div : any
+
+const y = <div>
+>y : any
+><div>    text</div> : any
+>div : any
+
+    text
+</div>;
+>div : any
+
