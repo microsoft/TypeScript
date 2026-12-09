@@ -336,9 +336,29 @@ func addReferencedFilesFromSymbol(file *ast.SourceFile, referencedFiles *collect
 }
 
 // Get the module source file and all augmenting files from the import name node from file
-func addReferencedFilesFromImportLiteral(file *ast.SourceFile, referencedFiles *collections.Set[tspath.PathKey], checker *checker.Checker, importName *ast.LiteralLikeNode) {
+func addReferencedFilesFromImportLiteral(program *compiler.Program, file *ast.SourceFile, referencedFiles *collections.Set[tspath.PathKey], checker *checker.Checker, importName *ast.LiteralLikeNode) {
 	symbol := checker.GetSymbolAtLocation(importName)
+	if symbol == nil {
+		// The import can resolve to a file of the program that is not a module (e.g. a file whose
+		// contents were removed), so there is no module symbol. The importing file still depends on it:
+		// keep the reference so that changes to that file invalidate the files that use its types.
+		addReferencedFileFromResolvedModule(program, file, referencedFiles, importName)
+		return
+	}
 	addReferencedFilesFromSymbol(file, referencedFiles, symbol)
+}
+
+func addReferencedFileFromResolvedModule(program *compiler.Program, file *ast.SourceFile, referencedFiles *collections.Set[tspath.PathKey], importName *ast.LiteralLikeNode) {
+	if !ast.IsStringLiteralLike(importName) {
+		return
+	}
+	resolved := program.GetResolvedModuleFromModuleSpecifier(file, importName)
+	if resolved == nil || !resolved.IsResolved() {
+		return
+	}
+	if resolvedFile := program.GetSourceFileForResolvedModule(resolved); resolvedFile != nil && resolvedFile != file {
+		referencedFiles.Add(resolvedFile.PathKey())
+	}
 }
 
 // Gets the path to reference file from file name, it could be resolvedPath if present otherwise path.
@@ -360,7 +380,7 @@ func getReferencedFiles(program *compiler.Program, file *ast.SourceFile) *collec
 	checker, done := program.GetTypeCheckerForFileExclusive(context.TODO(), file)
 	defer done()
 	for _, importName := range file.Imports() {
-		addReferencedFilesFromImportLiteral(file, &referencedFiles, checker, importName)
+		addReferencedFilesFromImportLiteral(program, file, &referencedFiles, checker, importName)
 	}
 
 	sourceFileDirectory := file.FileName().Directory()
@@ -387,7 +407,7 @@ func getReferencedFiles(program *compiler.Program, file *ast.SourceFile) *collec
 		if !ast.IsStringLiteral(moduleName) {
 			continue
 		}
-		addReferencedFilesFromImportLiteral(file, &referencedFiles, checker, moduleName)
+		addReferencedFilesFromImportLiteral(program, file, &referencedFiles, checker, moduleName)
 	}
 
 	// From ambient modules
