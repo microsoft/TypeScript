@@ -35,7 +35,7 @@ function bar() { return "b"; }`,
 	}
 	assert.DeepEqual(
 		t,
-		makeUnitsFromTest(code, "simpleTest.ts"),
+		makeUnitsFromTest(code, "simpleTest.ts", nil),
 		testContent,
 		cmp.AllowUnexported(testCaseContent{}, testUnit{}),
 	)
@@ -59,7 +59,7 @@ func TestMakeUnitsFromTestGlobalOptionValidation(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			t.Parallel()
-			parse := func() { makeUnitsFromTest(c.code, "test.ts") }
+			parse := func() { makeUnitsFromTest(c.code, "test.ts", nil) }
 			if c.shouldPanic {
 				assert.Assert(t, panics(parse))
 			} else {

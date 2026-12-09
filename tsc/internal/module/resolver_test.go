@@ -53,7 +53,7 @@ func TestExtraExtensionResolution(t *testing.T) {
 			resolver := NewResolver(ResolverOptions{
 				Host:            host,
 				CompilerOptions: &core.CompilerOptions{ModuleResolution: core.ModuleResolutionKindBundler},
-				ExtraExtensions: []string{".toml", ".part.toml"},
+				ContentMappers:  &ContentMapperResolution{Extensions: []string{".toml", ".part.toml"}},
 			})
 			for _, rebound := range []*DefaultResolver{resolver, resolver.GetResolutionData().Clone().NewResolver(host)} {
 				mapped, _, err := rebound.ResolveModuleName("./blob.toml", "/project/main.ts", core.ModuleKindESNext, nil)
@@ -103,7 +103,7 @@ func TestExtraExtensionTypeReferenceDirectives(t *testing.T) {
 		resolver := NewResolver(ResolverOptions{
 			Host:            host,
 			CompilerOptions: &core.CompilerOptions{TypeRoots: test.typeRoots},
-			ExtraExtensions: []string{".box"},
+			ContentMappers:  &ContentMapperResolution{Extensions: []string{".box"}},
 		})
 		result, _ := resolver.ResolveTypeReferenceDirective(test.name, "/project/main.ts", core.ModuleKindNone, nil)
 		assert.Equal(t, result.ResolvedFileName, test.expected, test.name)
@@ -136,10 +136,12 @@ func TestExtraExtensionIncludeModuleSuffixes(t *testing.T) {
 					ModuleResolution: core.ModuleResolutionKindBundler,
 					ModuleSuffixes:   []string{".native", ""},
 				},
-				ExtraExtensions: []string{".toml"},
-				ContentMapperFileMatcher: contentmapper.NewFileMatcher([]*contentmapper.Mapper{{
-					Extensions: []string{".toml"}, Include: test.include,
-				}}, "/project", fs.CaseSensitivity()),
+				ContentMappers: &ContentMapperResolution{
+					Extensions: []string{".toml"},
+					FileMatcher: contentmapper.NewFileMatcher([]*contentmapper.Mapper{{
+						Extensions: []string{".toml"}, Include: test.include,
+					}}, "/project", fs.CaseSensitivity()),
+				},
 			})
 			for _, rebound := range []*DefaultResolver{resolver, resolver.GetResolutionData().Clone().NewResolver(host)} {
 				result, _, err := rebound.ResolveModuleName("./blob.toml", "/project/main.ts", core.ModuleKindESNext, nil)
@@ -162,7 +164,7 @@ func TestExtraExtensionModuleFromTypeRoots(t *testing.T) {
 			ModuleResolution: core.ModuleResolutionKindBundler,
 			TypeRoots:        []tspath.RootedDirectoryPath{"/project/types"},
 		},
-		ExtraExtensions: []string{".box"},
+		ContentMappers: &ContentMapperResolution{Extensions: []string{".box"}},
 	})
 	result, _, err := resolver.ResolveModuleName("data.box", "/project/main.ts", core.ModuleKindESNext, nil)
 	assert.NilError(t, err)
@@ -195,7 +197,7 @@ func TestExtraExtensionModuleSuffixes(t *testing.T) {
 					ModuleResolution: core.ModuleResolutionKindBundler,
 					ModuleSuffixes:   []string{".native", ""},
 				},
-				ExtraExtensions: []string{".toml"},
+				ContentMappers: &ContentMapperResolution{Extensions: []string{".toml"}},
 			})
 			result, _, err := resolver.ResolveModuleName("./blob.toml", "/project/main.ts", core.ModuleKindESNext, nil)
 			assert.NilError(t, err)
@@ -246,7 +248,7 @@ func TestCompoundExtraExtensionModuleSuffixes(t *testing.T) {
 					ModuleResolution: core.ModuleResolutionKindBundler,
 					ModuleSuffixes:   test.suffixes,
 				},
-				ExtraExtensions: []string{".toml", ".part.toml"},
+				ContentMappers: &ContentMapperResolution{Extensions: []string{".toml", ".part.toml"}},
 			})
 			result, _, err := resolver.ResolveModuleName("./blob.part.toml", "/project/main.ts", core.ModuleKindESNext, nil)
 			assert.NilError(t, err)

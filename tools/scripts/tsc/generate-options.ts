@@ -14,11 +14,15 @@ import {
     type DeclarationGroup,
     fieldName,
     type GoValue,
+    type OptionEnum,
     optionKind,
     type OptionsModel,
     type StoredDeclaration,
 } from "./options-model.ts";
-import { generateConfigSchema } from "./options-schema.ts";
+import {
+    generateConfigSchema,
+    type JSONSchema,
+} from "./options-schema.ts";
 import {
     options,
     pluginImportFields,
@@ -195,9 +199,17 @@ ${optionsEquality("CompilerOptions", options.compilerOptions.map(option => ({ na
 `;
 }
 
-export function generateCompilerOptionsAPI(model = options): string {
+const rootedPathDescriptions = {
+    RootedDirectoryPath: "A rooted, normalized path intended to be used as a directory path.",
+    RootedFilePath: "A rooted, normalized path intended to be used as a file path.",
+    RootedPath: "A rooted, slash-normalized, lexically normalized path that may represent either a file or a directory.",
+} as const;
+
+type RootedPathTypeName = keyof typeof rootedPathDescriptions;
+
+function compilerOptionsAPIModel(model: OptionsModel) {
     const imports = new Set<string>();
-    function typeName(option: CompilerOption): string {
+    function typeName(option: Pick<CompilerOption, "type" | "pathKind">): string {
         switch (option.pathKind) {
             case "file":
                 imports.add("RootedFilePath");
@@ -230,14 +242,23 @@ export function generateCompilerOptionsAPI(model = options): string {
                 return option.type;
         }
     }
-    const fields = model.compilerOptions.filter(option => !option.internal && !option.deprecated).map(option => {
-        const comment = option.comment ? `/** ${option.comment.replaceAll("*/", "*\\/").replaceAll("\n", "\n * ")} */\n` : "";
-        return `${sectionComment(option.section)}${comment}${option.name}?: ${typeName(option)} | undefined;`;
-    });
-    const pluginFields = pluginImportFields.map(field => `${field.name}: ${typeName(field)};`);
+    const fields = model.compilerOptions
+        .filter(option => !option.internal && !option.deprecated)
+        .map(option => ({ option, type: typeName(option) }));
+    const pluginFields = pluginImportFields.map(field => ({ field, type: typeName(field) }));
     const enumNames = [...imports].sort();
-    const pathTypes = enumNames.filter(name => name.startsWith("Rooted"));
-    const optionEnums = enumNames.filter(name => !name.startsWith("Rooted"));
+    const pathTypes = enumNames.filter((name): name is RootedPathTypeName => Object.hasOwn(rootedPathDescriptions, name));
+    const optionEnums = enumNames.filter(name => !Object.hasOwn(rootedPathDescriptions, name));
+    return { fields, pluginFields, pathTypes, optionEnums };
+}
+
+export function generateCompilerOptionsAPI(model = options): string {
+    const { fields, pluginFields, pathTypes, optionEnums } = compilerOptionsAPIModel(model);
+    const renderedFields = fields.map(({ option, type }) => {
+        const comment = option.comment ? `/** ${option.comment.replaceAll("*/", "*\\/").replaceAll("\n", "\n * ")} */\n` : "";
+        return `${sectionComment(option.section)}${comment}${option.name}?: ${type} | undefined;`;
+    });
+    const renderedPluginFields = pluginFields.map(({ field, type }) => `${field.name}: ${type};`);
     const enumPath = (name: string) => `../../enums/${name[0].toLowerCase() + name.slice(1)}.js`;
     return `${header}
 ${optionEnums.map(name => `import type { ${name} } from "${enumPath(name)}";`).join("\n")}
@@ -247,13 +268,123 @@ ${optionEnums.map(name => `export { ${name} } from "${enumPath(name)}";`).join("
 
 /** CompilerOptions contains the compiler options exposed by the API. */
 export interface CompilerOptions {
-${fields.join("\n")}
+${renderedFields.join("\n")}
 }
 
 export interface PluginImport {
-${pluginFields.join("\n")}
+${renderedPluginFields.join("\n")}
 }
 `;
+}
+
+function apiTypeSchema(type: string): JSONSchema {
+    if (type.endsWith("[]")) {
+        return { type: "array", items: apiTypeSchema(type.slice(0, -2)) };
+    }
+    const record = /^Record<string, (.+)>$/.exec(type);
+    if (record) {
+        return { type: "object", additionalProperties: apiTypeSchema(record[1]) };
+    }
+    switch (type) {
+        case "boolean":
+            return { type: "boolean" };
+        case "string":
+            return { type: "string" };
+        case "number":
+            return { type: "integer" };
+        default:
+            return { $ref: `#/definitions/${type}` };
+    }
+}
+
+function apiEnumSchema(enumDef: OptionEnum, model: OptionsModel): JSONSchema {
+    const option = model.compilerOptions.find(current => current.type === enumDef.name);
+    const enumMap = option ? model.enumMaps[option.name] : undefined;
+    const deprecatedKeys = new Set(enumMap?.deprecatedKeys ?? []);
+    const values = new Set<number>();
+    const oneOf: JSONSchema[] = [];
+    for (const member of enumDef.members) {
+        if (member.excludeFromAPI || typeof member.value !== "number") continue;
+        assert(!values.has(member.value), `Duplicate ${enumDef.name} enum value: ${member.value}`);
+        values.add(member.value);
+        const constant = `core.${enumDef.name}${member.name}`;
+        const entries = enumMap?.values.filter(entry => typeof entry.value === "object" && entry.value.go === constant) ?? [];
+        const variant: JSONSchema = { const: member.value, title: member.name };
+        if (entries.length > 0 && entries.every(entry => deprecatedKeys.has(entry.name))) {
+            variant.deprecated = true;
+        }
+        oneOf.push(variant);
+    }
+    assert(oneOf.length > 0, `Missing ${enumDef.name} enum members`);
+    const description = option?.declaration?.schemaDescription ?? option?.declaration?.description?.text;
+    return {
+        type: "integer",
+        ...(description !== undefined ? { description } : {}),
+        oneOf,
+    };
+}
+
+export function generateCompilerOptionsSchema(model = options) {
+    const { fields, pluginFields, pathTypes, optionEnums } = compilerOptionsAPIModel(model);
+    const supportingDefinitions: Record<string, JSONSchema> = {
+        PluginImport: {
+            type: "object",
+            properties: Object.fromEntries(pluginFields.map(({ field, type }) => [field.name, apiTypeSchema(type)])),
+            required: pluginFields.map(({ field }) => field.name),
+        },
+    };
+    for (const name of pathTypes) {
+        supportingDefinitions[name] = {
+            type: "string",
+            description: rootedPathDescriptions[name],
+        };
+    }
+    for (const name of optionEnums) {
+        const enumDef = model.enums.find(definition => definition.name === name);
+        assert(enumDef, `Missing API enum: ${name}`);
+        supportingDefinitions[name] = apiEnumSchema(enumDef, model);
+    }
+    const properties: Record<string, JSONSchema> = {};
+    for (const { option, type } of fields) {
+        let schema = apiTypeSchema(type);
+        if (schema.type === "integer" && option.declaration?.minValue !== undefined) {
+            schema.minimum = option.declaration.minValue;
+        }
+        const description = option.declaration?.schemaDescription ?? option.declaration?.description?.text ?? option.comment;
+        if (description !== undefined) {
+            if (schema.$ref) {
+                if (description !== supportingDefinitions[type]?.description) {
+                    schema = { allOf: [schema], description };
+                }
+            }
+            else {
+                schema.description = description;
+            }
+        }
+        properties[option.name] = schema;
+    }
+    const definitions: Record<string, JSONSchema> & {
+        CompilerOptions: JSONSchema & { properties: Record<string, JSONSchema>; };
+    } = {
+        CompilerOptions: {
+            type: "object",
+            description: "Resolved TypeScript compiler options exposed by the API.",
+            properties,
+        },
+        ...supportingDefinitions,
+    };
+    return {
+        $schema: "http://json-schema.org/draft-07/schema#",
+        $comment: "Generated by tools/scripts/tsc/generate-options.ts. DO NOT EDIT. This schema is a permanent backward-compatibility contract. Non-backward-compatible changes are never allowed, including changes to existing numeric enum values.",
+        title: "TypeScript compiler options",
+        description: "Resolved TypeScript compiler options exposed by the API.",
+        allOf: [
+            {
+                $ref: "#/definitions/CompilerOptions",
+            },
+        ],
+        definitions,
+    };
 }
 
 export function generatePrepareCompilerOptionsAPI(model = options): string {
@@ -594,7 +725,7 @@ function numericEnums(): string {
     return `${
         options.enums.map(enumDef => `type ${enumDef.name} int32
 
-const (
+${enumDef.api ? "// These numeric values are part of the content mapper protocol's permanent backward-compatibility contract.\n// Existing numeric values must never be changed or reused.\n" : ""}const (
 ${enumDef.members.map(member => `${member.comment ? "// " + member.comment.replaceAll("\n", "\n// ") + "\n" : ""}${enumDef.name}${member.name} ${enumDef.name} = ${typeof member.value === "number" ? member.value : enumDef.name + member.value}${member.trailingComment ? " // " + member.trailingComment : ""}`).join("\n")}
 )
 `).join("\n")
@@ -888,6 +1019,7 @@ ${
 `,
         ],
         ...(["tsconfig", "jsconfig"] as const).map(name => [`packages/typescript/schemas/${name}.schema.json`, JSON.stringify(generateConfigSchema(name), null, 4) + "\n"] as [string, string]),
+        ["packages/typescript/schemas/compileroptions.schema.json", JSON.stringify(generateCompilerOptionsSchema(), null, 4) + "\n"],
     ]);
 }
 
