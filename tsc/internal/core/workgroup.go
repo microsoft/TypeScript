@@ -36,18 +36,17 @@ func WorkGroupConcurrency(singleThreaded bool) int {
 }
 
 type parallelWorkGroup struct {
+	mu        sync.Mutex
+	started   atomic.Bool
 	done      atomic.Bool
+	first     func()
 	wg        sync.WaitGroup
 	semaphore Semaphore
 }
 
 var _ WorkGroup = (*parallelWorkGroup)(nil)
 
-func (w *parallelWorkGroup) Queue(fn func()) {
-	if w.done.Load() {
-		panic("Queue called after RunAndWait returned")
-	}
-
+func (w *parallelWorkGroup) goRun(fn func()) {
 	w.wg.Go(func() {
 		// Running functions call Queue, so waiting for a slot there would deadlock at the limit.
 		defer w.semaphore.Acquire()()
@@ -55,8 +54,53 @@ func (w *parallelWorkGroup) Queue(fn func()) {
 	})
 }
 
+func (w *parallelWorkGroup) Queue(fn func()) {
+	if w.done.Load() {
+		panic("Queue called after RunAndWait returned")
+	}
+	if w.started.Load() {
+		w.goRun(fn)
+		return
+	}
+
+	w.mu.Lock()
+	if w.done.Load() {
+		w.mu.Unlock()
+		panic("Queue called after RunAndWait returned")
+	}
+	if w.started.Load() {
+		w.mu.Unlock()
+		w.goRun(fn)
+		return
+	}
+	if w.first == nil {
+		w.first = fn
+		w.mu.Unlock()
+		return
+	}
+	first := w.first
+	w.first = nil
+	w.started.Store(true)
+	w.goRun(first)
+	w.goRun(fn)
+	w.mu.Unlock()
+}
+
 func (w *parallelWorkGroup) RunAndWait() {
 	defer w.done.Store(true)
+
+	w.mu.Lock()
+	first := w.first
+	w.first = nil
+	w.started.Store(true)
+	w.mu.Unlock()
+
+	if first != nil {
+		func() {
+			defer w.semaphore.Acquire()()
+			first()
+		}()
+	}
 	w.wg.Wait()
 }
 

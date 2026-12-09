@@ -50,3 +50,19 @@ func TestWorkGroupConcurrencyLimit(t *testing.T) {
 	assert.Equal(t, completed.Load(), int32(limit*(1+children+children*children)))
 	assert.Equal(t, maxRunning.Load(), int32(limit))
 }
+
+func TestWorkGroupSingleTaskWithChildren(t *testing.T) {
+	t.Parallel()
+	wg := core.NewWorkGroup(0)
+	var completed atomic.Int32
+	wg.Queue(func() {
+		completed.Add(1)
+		for range 4 {
+			wg.Queue(func() {
+				completed.Add(1)
+			})
+		}
+	})
+	wg.RunAndWait()
+	assert.Equal(t, completed.Load(), int32(5))
+}
