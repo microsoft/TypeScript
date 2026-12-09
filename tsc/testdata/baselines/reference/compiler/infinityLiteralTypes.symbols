@@ -263,11 +263,11 @@ export const computedProps = {
 >[-1e500] : Symbol([-1e500], Decl(basic.ts, 77, 30))
 
     [1e500]: 2,
->[1e500] : Symbol([1e500], Decl(basic.ts, 78, 16))
->1e500 : Symbol([1e500], Decl(basic.ts, 78, 16))
+>[1e500] : Symbol([1e500], Decl(basic.ts, 78, 16), Decl(basic.ts, 79, 15))
+>1e500 : Symbol([1e500], Decl(basic.ts, 78, 16), Decl(basic.ts, 79, 15))
 
     [Infinity]: 3,
->[Infinity] : Symbol([Infinity], Decl(basic.ts, 79, 15))
+>[Infinity] : Symbol([1e500], Decl(basic.ts, 78, 16), Decl(basic.ts, 79, 15))
 >Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --))
 
     [-Infinity]: 4,

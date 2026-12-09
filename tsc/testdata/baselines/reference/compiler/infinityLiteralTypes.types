@@ -11,41 +11,41 @@ export type BothInf = Infinity | -Infinity;
 >BothInf : BothInf
 
 export const pos = Infinity;
->pos : number
->Infinity : number
+>pos : Infinity
+>Infinity : Infinity
 
 export const neg = -Infinity;
->neg : number
->-Infinity : number
->Infinity : number
+>neg : -Infinity
+>-Infinity : -Infinity
+>Infinity : Infinity
 
 export const plusPos = +Infinity;
->plusPos : number
->+Infinity : number
->Infinity : number
+>plusPos : Infinity
+>+Infinity : Infinity
+>Infinity : Infinity
 
 export const numPos = Number.POSITIVE_INFINITY;
->numPos : number
->Number.POSITIVE_INFINITY : number
+>numPos : Infinity
+>Number.POSITIVE_INFINITY : Infinity
 >Number : NumberConstructor
->POSITIVE_INFINITY : number
+>POSITIVE_INFINITY : Infinity
 
 export const numNeg = Number.NEGATIVE_INFINITY;
->numNeg : number
->Number.NEGATIVE_INFINITY : number
+>numNeg : -Infinity
+>Number.NEGATIVE_INFINITY : -Infinity
 >Number : NumberConstructor
->NEGATIVE_INFINITY : number
+>NEGATIVE_INFINITY : -Infinity
 
 export const globalPos = globalThis.Infinity;
->globalPos : number
->globalThis.Infinity : number
+>globalPos : Infinity
+>globalThis.Infinity : Infinity
 >globalThis : typeof globalThis
->Infinity : number
+>Infinity : Infinity
 
 // Freshness & widening
 export let letPos = Infinity;
 >letPos : number
->Infinity : number
+>Infinity : Infinity
 
 letPos = 42;
 >letPos = 42 : 42
@@ -54,8 +54,8 @@ letPos = 42;
 
 export let letNeg = -Infinity;
 >letNeg : number
->-Infinity : number
->Infinity : number
+>-Infinity : -Infinity
+>Infinity : Infinity
 
 letNeg = 42;
 >letNeg = 42 : 42
@@ -64,9 +64,9 @@ letNeg = 42;
 
 export let letNumPos = Number.POSITIVE_INFINITY;
 >letNumPos : number
->Number.POSITIVE_INFINITY : number
+>Number.POSITIVE_INFINITY : Infinity
 >Number : NumberConstructor
->POSITIVE_INFINITY : number
+>POSITIVE_INFINITY : Infinity
 
 letNumPos = 42;
 >letNumPos = 42 : 42
@@ -75,9 +75,9 @@ letNumPos = 42;
 
 export let letNumNeg = Number.NEGATIVE_INFINITY;
 >letNumNeg : number
->Number.NEGATIVE_INFINITY : number
+>Number.NEGATIVE_INFINITY : -Infinity
 >Number : NumberConstructor
->NEGATIVE_INFINITY : number
+>NEGATIVE_INFINITY : -Infinity
 
 letNumNeg = 42;
 >letNumNeg = 42 : 42
@@ -86,9 +86,9 @@ letNumNeg = 42;
 
 export let letGlobalPos = globalThis.Infinity;
 >letGlobalPos : number
->globalThis.Infinity : number
+>globalThis.Infinity : Infinity
 >globalThis : typeof globalThis
->Infinity : number
+>Infinity : Infinity
 
 letGlobalPos = 42;
 >letGlobalPos = 42 : 42
@@ -98,36 +98,36 @@ letGlobalPos = 42;
 export const arrWidened = [Infinity, -Infinity];
 >arrWidened : number[]
 >[Infinity, -Infinity] : number[]
->Infinity : number
->-Infinity : number
->Infinity : number
+>Infinity : Infinity
+>-Infinity : -Infinity
+>Infinity : Infinity
 
 export const arrConst = [Infinity, -Infinity] as const;
->arrConst : readonly [number, number]
->[Infinity, -Infinity] as const : readonly [number, number]
->[Infinity, -Infinity] : readonly [number, number]
->Infinity : number
->-Infinity : number
->Infinity : number
+>arrConst : readonly [Infinity, -Infinity]
+>[Infinity, -Infinity] as const : readonly [Infinity, -Infinity]
+>[Infinity, -Infinity] : readonly [Infinity, -Infinity]
+>Infinity : Infinity
+>-Infinity : -Infinity
+>Infinity : Infinity
 
 export const objWidened = { min: -Infinity, max: Infinity };
 >objWidened : { min: number; max: number; }
 >{ min: -Infinity, max: Infinity } : { min: number; max: number; }
 >min : number
->-Infinity : number
->Infinity : number
+>-Infinity : -Infinity
+>Infinity : Infinity
 >max : number
->Infinity : number
+>Infinity : Infinity
 
 export const objConst = { min: -Infinity, max: Infinity } as const;
->objConst : { readonly min: number; readonly max: number; }
->{ min: -Infinity, max: Infinity } as const : { readonly min: number; readonly max: number; }
->{ min: -Infinity, max: Infinity } : { readonly min: number; readonly max: number; }
->min : number
->-Infinity : number
->Infinity : number
->max : number
->Infinity : number
+>objConst : { readonly min: -Infinity; readonly max: Infinity; }
+>{ min: -Infinity, max: Infinity } as const : { readonly min: -Infinity; readonly max: Infinity; }
+>{ min: -Infinity, max: Infinity } : { readonly min: -Infinity; readonly max: Infinity; }
+>min : -Infinity
+>-Infinity : -Infinity
+>Infinity : Infinity
+>max : Infinity
+>Infinity : Infinity
 
 // Assignability & equivalence with overflowing numeric literals
 export const a: Infinity = 1e999;
@@ -141,23 +141,23 @@ export const b: -Infinity = -1e999;
 
 export const c: 1e999 = Infinity;
 >c : Infinity
->Infinity : number
+>Infinity : Infinity
 
 export const d: -1e999 = -Infinity;
 >d : -Infinity
 >-1e999 : -Infinity
 >1e999 : Infinity
->-Infinity : number
->Infinity : number
+>-Infinity : -Infinity
+>Infinity : Infinity
 
 export const bad1: Infinity = -Infinity;
 >bad1 : Infinity
->-Infinity : number
->Infinity : number
+>-Infinity : -Infinity
+>Infinity : Infinity
 
 export const bad2: -Infinity = Infinity;
 >bad2 : -Infinity
->Infinity : number
+>Infinity : Infinity
 
 export const bad3: Infinity = 0;
 >bad3 : Infinity
@@ -172,7 +172,7 @@ export function range(start: bigint, end: bigint | Infinity) {
     if (end === Infinity) {
 >end === Infinity : boolean
 >end : bigint | Infinity
->Infinity : number
+>Infinity : Infinity
 
         const e: Infinity = end;
 >e : Infinity
@@ -184,7 +184,7 @@ export function range(start: bigint, end: bigint | Infinity) {
     } else {
         const b: bigint = end;
 >b : bigint
->end : bigint | Infinity
+>end : bigint
 
         return b;
 >b : bigint
@@ -198,11 +198,11 @@ export function checkNumber(x: number) {
     if (x === Infinity) {
 >x === Infinity : boolean
 >x : number
->Infinity : number
+>Infinity : Infinity
 
         const p: Infinity = x;
 >p : Infinity
->x : number
+>x : Infinity
 
         return p;
 >p : Infinity
@@ -210,12 +210,12 @@ export function checkNumber(x: number) {
     if (x === -Infinity) {
 >x === -Infinity : boolean
 >x : number
->-Infinity : number
->Infinity : number
+>-Infinity : -Infinity
+>Infinity : Infinity
 
         const n: -Infinity = x;
 >n : -Infinity
->x : number
+>x : -Infinity
 
         return n;
 >n : -Infinity
@@ -223,13 +223,13 @@ export function checkNumber(x: number) {
     if (x === Number.POSITIVE_INFINITY) {
 >x === Number.POSITIVE_INFINITY : boolean
 >x : number
->Number.POSITIVE_INFINITY : number
+>Number.POSITIVE_INFINITY : Infinity
 >Number : NumberConstructor
->POSITIVE_INFINITY : number
+>POSITIVE_INFINITY : Infinity
 
         const p: Infinity = x;
 >p : Infinity
->x : number
+>x : Infinity
 
         return p;
 >p : Infinity
@@ -237,13 +237,13 @@ export function checkNumber(x: number) {
     if (x === Number.NEGATIVE_INFINITY) {
 >x === Number.NEGATIVE_INFINITY : boolean
 >x : number
->Number.NEGATIVE_INFINITY : number
+>Number.NEGATIVE_INFINITY : -Infinity
 >Number : NumberConstructor
->NEGATIVE_INFINITY : number
+>NEGATIVE_INFINITY : -Infinity
 
         const n: -Infinity = x;
 >n : -Infinity
->x : number
+>x : -Infinity
 
         return n;
 >n : -Infinity
@@ -281,8 +281,8 @@ export const posBig = 1e999;
 >1e999 : Infinity
 
 export const computedProps = {
->computedProps : { [x: number]: number; [-1e999]: number; Infinity: number; }
->{    [-1e500]: 1,    [1e500]: 2,    [Infinity]: 3,    [-Infinity]: 4,} : { [x: number]: number; [-1e999]: number; Infinity: number; }
+>computedProps : { Infinity: number; [-1e999]: number; }
+>{    [-1e500]: 1,    [1e500]: 2,    [Infinity]: 3,    [-Infinity]: 4,} : { Infinity: number; [-1e999]: number; }
 
     [-1e500]: 1,
 >[-1e500] : number
@@ -297,13 +297,13 @@ export const computedProps = {
 
     [Infinity]: 3,
 >[Infinity] : number
->Infinity : number
+>Infinity : Infinity
 >3 : 3
 
     [-Infinity]: 4,
 >[-Infinity] : number
->-Infinity : number
->Infinity : number
+>-Infinity : -Infinity
+>Infinity : Infinity
 >4 : 4
 
 };

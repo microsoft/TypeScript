@@ -11144,6 +11144,17 @@ func (c *Checker) checkPrefixUnaryExpression(node *ast.Node) *Type {
 		if expr.Operator == ast.KindMinusToken {
 			return c.getFreshTypeOfLiteralType(c.getBigIntLiteralType(jsnum.NewPseudoBigInt(jsnum.ParsePseudoBigInt(expr.Operand.Text()), true /*negative*/)))
 		}
+	case ast.KindIdentifier:
+		if operandType.flags&TypeFlagsNumberLiteral != 0 && c.getResolvedSymbol(expr.Operand) == c.globals.Get("Infinity") {
+			if value := operandType.AsLiteralType().value.(jsnum.Number); value.IsInf() {
+				switch expr.Operator {
+				case ast.KindMinusToken:
+					return c.getFreshTypeOfLiteralType(c.getNumberLiteralType(-value))
+				case ast.KindPlusToken:
+					return c.getFreshTypeOfLiteralType(c.getNumberLiteralType(+value))
+				}
+			}
+		}
 	}
 	switch expr.Operator {
 	case ast.KindPlusToken, ast.KindMinusToken, ast.KindTildeToken:
@@ -11470,6 +11481,9 @@ func (c *Checker) checkIdentifier(node *ast.Node, checkMode CheckMode) *Type {
 		// Identifier is target of a compound assignment
 		return c.getBaseTypeOfLiteralType(flowType)
 	}
+	if localOrExportSymbol == c.globals.Get("Infinity") && flowType.flags&TypeFlagsNumberLiteral != 0 && flowType.AsLiteralType().value.(jsnum.Number).IsInf() {
+		return c.getFreshTypeOfLiteralType(flowType)
+	}
 	return flowType
 }
 
@@ -11659,6 +11673,13 @@ func (c *Checker) checkPropertyAccessExpressionOrQualifiedName(node *ast.Node, l
 		default:
 			propType = c.getTypeOfSymbol(prop)
 		}
+	}
+	if ast.IsPropertyAccessExpression(node) && assignmentKind == AssignmentKindNone &&
+		propType.flags&TypeFlagsNumberLiteral != 0 && propType.AsLiteralType().value.(jsnum.Number).IsInf() &&
+		((prop != nil && prop == c.globals.Get("Infinity")) ||
+			((right.Text() == "POSITIVE_INFINITY" || right.Text() == "NEGATIVE_INFINITY") &&
+				apparentType.symbol == c.globals.Get("NumberConstructor"))) {
+		propType = c.getFreshTypeOfLiteralType(propType)
 	}
 	return c.getFlowTypeOfAccessExpression(node, prop, propType, right, checkMode)
 }

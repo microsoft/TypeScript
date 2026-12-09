@@ -261,26 +261,26 @@ export const inlinedB = -Infinity /* ShadowedConstEnum.B */;
 export type PosInf = Infinity;
 export type NegInf = -Infinity;
 export type BothInf = Infinity | -Infinity;
-export declare const pos: number;
-export declare const neg: number;
-export declare const plusPos: number;
-export declare const numPos: number;
-export declare const numNeg: number;
-export declare const globalPos: number;
+export declare const pos = 1e999;
+export declare const neg = -1e999;
+export declare const plusPos = 1e999;
+export declare const numPos = 1e999;
+export declare const numNeg = -1e999;
+export declare const globalPos = 1e999;
 export declare let letPos: number;
 export declare let letNeg: number;
 export declare let letNumPos: number;
 export declare let letNumNeg: number;
 export declare let letGlobalPos: number;
 export declare const arrWidened: number[];
-export declare const arrConst: readonly [number, number];
+export declare const arrConst: readonly [1e999, -1e999];
 export declare const objWidened: {
     min: number;
     max: number;
 };
 export declare const objConst: {
-    readonly min: number;
-    readonly max: number;
+    readonly min: -1e999;
+    readonly max: 1e999;
 };
 export declare const a: Infinity;
 export declare const b: -Infinity;
@@ -298,9 +298,8 @@ export declare const posConst: 1e999;
 export declare const negBig = -1e999;
 export declare const posBig = 1e999;
 export declare const computedProps: {
-    [x: number]: number;
-    [-1e999]: number;
     Infinity: number;
+    [-1e999]: number;
 };
 export declare class WithDecorators {
     pos: Infinity;

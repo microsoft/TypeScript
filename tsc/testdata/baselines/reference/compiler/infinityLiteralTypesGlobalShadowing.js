@@ -32,10 +32,10 @@ const checkNumNeg = numNeg;
 //// [infinityLiteralTypesGlobalShadowing.d.ts]
 type Infinity = string;
 declare const s: Infinity;
-declare const pos: number;
-declare const neg: number;
-declare const numPos: number;
-declare const numNeg: number;
+declare const pos = 1e999;
+declare const neg = -1e999;
+declare const numPos = 1e999;
+declare const numNeg = -1e999;
 declare const unionVal: "a" | 1e999;
 declare const checkPos: 1e999;
 declare const checkNumPos: 1e999;

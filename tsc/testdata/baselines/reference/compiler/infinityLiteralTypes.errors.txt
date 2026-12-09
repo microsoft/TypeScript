@@ -1,19 +1,13 @@
-basic.ts(32,14): error TS2322: Type 'number' is not assignable to type 'Infinity'.
-basic.ts(33,14): error TS2322: Type 'number' is not assignable to type '-Infinity'.
-basic.ts(34,14): error TS2322: Type 'number' is not assignable to type 'Infinity'.
-basic.ts(35,14): error TS2322: Type 'number' is not assignable to type '-Infinity'.
+basic.ts(34,14): error TS2322: Type '-Infinity' is not assignable to type 'Infinity'.
+basic.ts(35,14): error TS2322: Type 'Infinity' is not assignable to type '-Infinity'.
 basic.ts(36,14): error TS2322: Type '0' is not assignable to type 'Infinity'.
-basic.ts(44,15): error TS2322: Type 'bigint | Infinity' is not assignable to type 'bigint'.
-  Type 'number' is not assignable to type 'bigint'.
-basic.ts(51,15): error TS2322: Type 'number' is not assignable to type 'Infinity'.
-basic.ts(55,15): error TS2322: Type 'number' is not assignable to type '-Infinity'.
-basic.ts(59,15): error TS2322: Type 'number' is not assignable to type 'Infinity'.
-basic.ts(63,15): error TS2322: Type 'number' is not assignable to type '-Infinity'.
+basic.ts(81,5): error TS1117: An object literal cannot have multiple properties with the same name.
+basic.ts(82,5): error TS1117: An object literal cannot have multiple properties with the same name.
 valueShadowing.ts(9,9): error TS2477: 'const' enum member initializer was evaluated to a non-finite value.
 valueShadowing.ts(10,9): error TS2477: 'const' enum member initializer was evaluated to a non-finite value.
 
 
-==== basic.ts (10 errors) ====
+==== basic.ts (5 errors) ====
     export type PosInf = Infinity;
     export type NegInf = -Infinity;
     export type BothInf = Infinity | -Infinity;
@@ -46,17 +40,13 @@ valueShadowing.ts(10,9): error TS2477: 'const' enum member initializer was evalu
     export const a: Infinity = 1e999;
     export const b: -Infinity = -1e999;
     export const c: 1e999 = Infinity;
-                 ~
-!!! error TS2322: Type 'number' is not assignable to type 'Infinity'.
     export const d: -1e999 = -Infinity;
-                 ~
-!!! error TS2322: Type 'number' is not assignable to type '-Infinity'.
     export const bad1: Infinity = -Infinity;
                  ~~~~
-!!! error TS2322: Type 'number' is not assignable to type 'Infinity'.
+!!! error TS2322: Type '-Infinity' is not assignable to type 'Infinity'.
     export const bad2: -Infinity = Infinity;
                  ~~~~
-!!! error TS2322: Type 'number' is not assignable to type '-Infinity'.
+!!! error TS2322: Type 'Infinity' is not assignable to type '-Infinity'.
     export const bad3: Infinity = 0;
                  ~~~~
 !!! error TS2322: Type '0' is not assignable to type 'Infinity'.
@@ -68,9 +58,6 @@ valueShadowing.ts(10,9): error TS2477: 'const' enum member initializer was evalu
             return e;
         } else {
             const b: bigint = end;
-                  ~
-!!! error TS2322: Type 'bigint | Infinity' is not assignable to type 'bigint'.
-!!! error TS2322:   Type 'number' is not assignable to type 'bigint'.
             return b;
         }
     }
@@ -78,26 +65,18 @@ valueShadowing.ts(10,9): error TS2477: 'const' enum member initializer was evalu
     export function checkNumber(x: number) {
         if (x === Infinity) {
             const p: Infinity = x;
-                  ~
-!!! error TS2322: Type 'number' is not assignable to type 'Infinity'.
             return p;
         }
         if (x === -Infinity) {
             const n: -Infinity = x;
-                  ~
-!!! error TS2322: Type 'number' is not assignable to type '-Infinity'.
             return n;
         }
         if (x === Number.POSITIVE_INFINITY) {
             const p: Infinity = x;
-                  ~
-!!! error TS2322: Type 'number' is not assignable to type 'Infinity'.
             return p;
         }
         if (x === Number.NEGATIVE_INFINITY) {
             const n: -Infinity = x;
-                  ~
-!!! error TS2322: Type 'number' is not assignable to type '-Infinity'.
             return n;
         }
         return x;
@@ -116,7 +95,11 @@ valueShadowing.ts(10,9): error TS2477: 'const' enum member initializer was evalu
         [-1e500]: 1,
         [1e500]: 2,
         [Infinity]: 3,
+        ~~~~~~~~~~
+!!! error TS1117: An object literal cannot have multiple properties with the same name.
         [-Infinity]: 4,
+        ~~~~~~~~~~~
+!!! error TS1117: An object literal cannot have multiple properties with the same name.
     };
     
     // Decorator metadata

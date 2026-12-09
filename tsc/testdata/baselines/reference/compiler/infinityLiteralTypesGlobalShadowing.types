@@ -9,25 +9,25 @@ const s: Infinity = "shadowed";
 >"shadowed" : "shadowed"
 
 const pos = Infinity;
->pos : number
->Infinity : number
+>pos : 1e999
+>Infinity : 1e999
 
 const neg = -Infinity;
->neg : number
->-Infinity : number
->Infinity : number
+>neg : -Infinity
+>-Infinity : -Infinity
+>Infinity : 1e999
 
 const numPos = Number.POSITIVE_INFINITY;
->numPos : number
->Number.POSITIVE_INFINITY : number
+>numPos : 1e999
+>Number.POSITIVE_INFINITY : 1e999
 >Number : NumberConstructor
->POSITIVE_INFINITY : number
+>POSITIVE_INFINITY : 1e999
 
 const numNeg = Number.NEGATIVE_INFINITY;
->numNeg : number
->Number.NEGATIVE_INFINITY : number
+>numNeg : -Infinity
+>Number.NEGATIVE_INFINITY : -Infinity
 >Number : NumberConstructor
->NEGATIVE_INFINITY : number
+>NEGATIVE_INFINITY : -Infinity
 
 const unionVal = Math.random() > 0.5 ? (1e999 as const) : ("a" as const);
 >unionVal : "a" | 1e999
@@ -47,17 +47,17 @@ const unionVal = Math.random() > 0.5 ? (1e999 as const) : ("a" as const);
 
 const checkPos: 1e999 = pos;
 >checkPos : 1e999
->pos : number
+>pos : 1e999
 
 const checkNumPos: 1e999 = numPos;
 >checkNumPos : 1e999
->numPos : number
+>numPos : 1e999
 
 const checkNeg: -Infinity = neg;
 >checkNeg : -Infinity
->neg : number
+>neg : -Infinity
 
 const checkNumNeg: -Infinity = numNeg;
 >checkNumNeg : -Infinity
->numNeg : number
+>numNeg : -Infinity
 
