@@ -64,6 +64,11 @@ func (r *DefaultResolver) loadPackageMap() {
 	for key, pkg := range r.packageMap.Packages {
 		path := r.baseDirectory.ResolveDirectory(pkg.Url)
 		pkg.rootedURL = path
-		r.packageMap.pathToKey[path] = key
+		// https://github.com/nodejs/node/blob/1beb398481a6ce4f0faa5bda1682cc23e1194d06/lib/internal/modules/package_map.js#L123-L124
+		if other, exists := r.packageMap.pathToKey[path]; exists {
+			panic(fmt.Sprintf("packages %q and %q have the same URL %q; this will be supported in the future", other, key, path))
+		} else {
+			r.packageMap.pathToKey[path] = key
+		}
 	}
 }
