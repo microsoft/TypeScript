@@ -65,6 +65,53 @@ f.fn = fn;
 f.enumObject = E;
 f.annotated = annotated;
 
+// @filename: enclosingNamespace.ts
+function helper() {}
+function helperNs() {}
+function helperType() {}
+function helperImport() {}
+export namespace N {
+    export interface helper {}
+    export namespace helperNs { export type T = number; }
+    export type helperType = number;
+    export import helperImport = helperNs.T;
+    export function f() {}
+    f.fromInterface = helper;
+    f.fromNamespace = helperNs;
+    f.fromType = helperType;
+    f.fromImport = helperImport;
+}
+
+// @filename: mergedFunction.ts
+let x = "";
+export function f() {}
+export namespace f { export let x = 1; }
+f.outer = x;
+
+export function fSelf() {}
+export namespace fSelf { export let fSelf = 1; }
+fSelf.self = fSelf;
+
+// @filename: mergedArrow.ts
+function x() {}
+export const f = () => {};
+export namespace f { export interface x {} }
+f.outer = x;
+
+// @filename: mergedDefault.ts
+let x = "";
+function f() {}
+namespace f { export let x = 1; }
+f.outer = x;
+export default f;
+
+// @filename: exportedTargets.ts
+export function exportedHelper() {}
+export default function defaultHelper() {}
+export function f() {}
+f.named = exportedHelper;
+f.other = defaultHelper;
+
 // @filename: consumer.d.ts
 import { f } from "./lib";
 import { N } from "./values";

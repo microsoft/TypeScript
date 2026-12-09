@@ -61,6 +61,53 @@ f.fn = fn;
 f.enumObject = E;
 f.annotated = annotated;
 
+//// [enclosingNamespace.ts]
+function helper() {}
+function helperNs() {}
+function helperType() {}
+function helperImport() {}
+export namespace N {
+    export interface helper {}
+    export namespace helperNs { export type T = number; }
+    export type helperType = number;
+    export import helperImport = helperNs.T;
+    export function f() {}
+    f.fromInterface = helper;
+    f.fromNamespace = helperNs;
+    f.fromType = helperType;
+    f.fromImport = helperImport;
+}
+
+//// [mergedFunction.ts]
+let x = "";
+export function f() {}
+export namespace f { export let x = 1; }
+f.outer = x;
+
+export function fSelf() {}
+export namespace fSelf { export let fSelf = 1; }
+fSelf.self = fSelf;
+
+//// [mergedArrow.ts]
+function x() {}
+export const f = () => {};
+export namespace f { export interface x {} }
+f.outer = x;
+
+//// [mergedDefault.ts]
+let x = "";
+function f() {}
+namespace f { export let x = 1; }
+f.outer = x;
+export default f;
+
+//// [exportedTargets.ts]
+export function exportedHelper() {}
+export default function defaultHelper() {}
+export function f() {}
+f.named = exportedHelper;
+f.other = defaultHelper;
+
 //// [consumer.d.ts]
 import { f } from "./lib";
 import { N } from "./values";
@@ -138,3 +185,69 @@ declare enum E {
 }
 declare const annotated: string;
 export {};
+//// [enclosingNamespace.d.ts]
+declare function helper(): void;
+declare function helperNs(): void;
+declare function helperType(): void;
+declare function helperImport(): void;
+export declare namespace N {
+    interface helper {
+    }
+    namespace helperNs {
+        type T = number;
+    }
+    type helperType = number;
+    export import helperImport = helperNs.T;
+    function f(): void;
+    namespace f {
+        var fromInterface: typeof helper;
+        var fromNamespace: typeof helperNs;
+        var fromType: typeof helperType;
+        var fromImport: typeof helperImport;
+    }
+}
+export {};
+//// [mergedFunction.d.ts]
+export declare function f(): void;
+export declare namespace f {
+    var outer: string;
+}
+export declare namespace f {
+    let x: number;
+}
+export declare function fSelf(): void;
+export declare namespace fSelf {
+    var _a: typeof import("./mergedFunction").fSelf;
+    export { _a as self };
+}
+export declare namespace fSelf {
+    let fSelf: number;
+}
+//// [mergedArrow.d.ts]
+declare function x(): void;
+export declare function f(): void;
+export declare namespace f {
+    var outer: typeof x;
+}
+export declare namespace f {
+    interface x {
+    }
+}
+export {};
+//// [mergedDefault.d.ts]
+declare function f(): void;
+declare namespace f {
+    var outer: string;
+}
+declare namespace f {
+    let x: number;
+}
+export default f;
+//// [exportedTargets.d.ts]
+export declare function exportedHelper(): void;
+export default function defaultHelper(): void;
+export declare function f(): void;
+export declare namespace f {
+    export { exportedHelper as named };
+    export { defaultHelper as other };
+}

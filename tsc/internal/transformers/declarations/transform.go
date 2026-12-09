@@ -2906,15 +2906,23 @@ func (tx *DeclarationTransformer) transformExpandoAssignment(node *ast.BinaryExp
 
 	preexistingExpandoHasExport := core.Some(tx.expandoMembers[hostId], ast.IsExportDeclaration)
 
-	if ast.IsIdentifier(node.Right) && tx.resolver.CanDeclareExpandoAssignmentAsAlias(node.AsNode(), hostContainer) {
+	synthesizedNamespace := tx.Factory().NewModuleDeclaration(nil /*modifiers*/, ast.KindNamespaceKeyword, name, nil, tx.Factory().NewModuleBlock(tx.Factory().NewNodeList([]*ast.Node{})))
+	synthesizedNamespace.Flags |= ast.NodeFlagsAmbient
+	synthesizedNamespace.Parent = hostContainer
+	synthesizedNamespace.DeclarationData().Symbol = host
+
+	oldEnclosing := tx.enclosingDeclaration
+	tx.enclosingDeclaration = synthesizedNamespace
+	defer func() {
+		tx.enclosingDeclaration = oldEnclosing
+	}()
+
+	if ast.IsIdentifier(node.Right) && tx.resolver.CanDeclareExpandoAssignmentAsAlias(node.AsNode(), synthesizedNamespace) {
 		if !preexistingExpandoHasExport {
 			tx.addExportModifierToExpandoMembers(hostId)
 		}
 		// alias-like, emit an `export {name}` or `export {name as alias}`
-		oldEnclosing := tx.enclosingDeclaration
-		tx.enclosingDeclaration = hostContainer
 		result := tx.transformBinaryExpressionToExportDeclaration(node.AsNode(), exportName)
-		tx.enclosingDeclaration = oldEnclosing
 		tx.expandoMembers[hostId] = append(tx.expandoMembers[hostId], result)
 		return
 	}
@@ -2932,19 +2940,9 @@ func (tx *DeclarationTransformer) transformExpandoAssignment(node *ast.BinaryExp
 		varModifiers = tx.Factory().NewModifierList(ast.CreateModifiersFromModifierFlags(ast.ModifierFlagsExport, tx.Factory().NewModifier))
 	}
 
-	synthesizedNamespace := tx.Factory().NewModuleDeclaration(nil /*modifiers*/, ast.KindNamespaceKeyword, name, nil, tx.Factory().NewModuleBlock(tx.Factory().NewNodeList([]*ast.Node{})))
-	synthesizedNamespace.Parent = hostContainer
-	declarationData := synthesizedNamespace.DeclarationData()
-	declarationData.Symbol = host
 	containerData := synthesizedNamespace.LocalsContainerData()
 	containerData.Locals = ast.NewSymbolTable()
 	containerData.Locals.Set(localName.Text(), symbol)
-
-	oldEnclosing := tx.enclosingDeclaration
-	tx.enclosingDeclaration = synthesizedNamespace
-	defer func() {
-		tx.enclosingDeclaration = oldEnclosing
-	}()
 
 	statements := []*ast.Statement{
 		tx.Factory().NewVariableStatement(

@@ -250,6 +250,164 @@ f.annotated = annotated;
 >annotated : string
 >annotated : string
 
+=== enclosingNamespace.ts ===
+function helper() {}
+>helper : () => void
+
+function helperNs() {}
+>helperNs : () => void
+
+function helperType() {}
+>helperType : () => void
+
+function helperImport() {}
+>helperImport : () => void
+
+export namespace N {
+>N : typeof N
+
+    export interface helper {}
+    export namespace helperNs { export type T = number; }
+>T : number
+
+    export type helperType = number;
+>helperType : number
+
+    export import helperImport = helperNs.T;
+>helperImport : any
+>helperNs : any
+>T : number
+
+    export function f() {}
+>f : { (): void; fromInterface: () => void; fromNamespace: () => void; fromType: () => void; fromImport: () => void; }
+
+    f.fromInterface = helper;
+>f.fromInterface = helper : () => void
+>f.fromInterface : () => void
+>f : { (): void; fromInterface: () => void; fromNamespace: () => void; fromType: () => void; fromImport: () => void; }
+>fromInterface : () => void
+>helper : () => void
+
+    f.fromNamespace = helperNs;
+>f.fromNamespace = helperNs : () => void
+>f.fromNamespace : () => void
+>f : { (): void; fromInterface: () => void; fromNamespace: () => void; fromType: () => void; fromImport: () => void; }
+>fromNamespace : () => void
+>helperNs : () => void
+
+    f.fromType = helperType;
+>f.fromType = helperType : () => void
+>f.fromType : () => void
+>f : { (): void; fromInterface: () => void; fromNamespace: () => void; fromType: () => void; fromImport: () => void; }
+>fromType : () => void
+>helperType : () => void
+
+    f.fromImport = helperImport;
+>f.fromImport = helperImport : () => void
+>f.fromImport : () => void
+>f : { (): void; fromInterface: () => void; fromNamespace: () => void; fromType: () => void; fromImport: () => void; }
+>fromImport : () => void
+>helperImport : () => void
+}
+
+=== mergedFunction.ts ===
+let x = "";
+>x : string
+>"" : ""
+
+export function f() {}
+>f : typeof f
+
+export namespace f { export let x = 1; }
+>f : typeof f
+>x : number
+>1 : 1
+
+f.outer = x;
+>f.outer = x : string
+>f.outer : string
+>f : typeof f
+>outer : string
+>x : string
+
+export function fSelf() {}
+>fSelf : typeof fSelf
+
+export namespace fSelf { export let fSelf = 1; }
+>fSelf : typeof import("./mergedFunction").fSelf
+>fSelf : number
+>1 : 1
+
+fSelf.self = fSelf;
+>fSelf.self = fSelf : typeof fSelf
+>fSelf.self : typeof fSelf
+>fSelf : typeof fSelf
+>self : typeof fSelf
+>fSelf : typeof fSelf
+
+=== mergedArrow.ts ===
+function x() {}
+>x : () => void
+
+export const f = () => {};
+>f : { (): void; outer: () => void; }
+>() => {} : { (): void; outer: () => void; }
+
+export namespace f { export interface x {} }
+f.outer = x;
+>f.outer = x : () => void
+>f.outer : () => void
+>f : { (): void; outer: () => void; }
+>outer : () => void
+>x : () => void
+
+=== mergedDefault.ts ===
+let x = "";
+>x : string
+>"" : ""
+
+function f() {}
+>f : typeof f
+
+namespace f { export let x = 1; }
+>f : typeof f
+>x : number
+>1 : 1
+
+f.outer = x;
+>f.outer = x : string
+>f.outer : string
+>f : typeof f
+>outer : string
+>x : string
+
+export default f;
+>f : typeof f
+
+=== exportedTargets.ts ===
+export function exportedHelper() {}
+>exportedHelper : () => void
+
+export default function defaultHelper() {}
+>defaultHelper : () => void
+
+export function f() {}
+>f : { (): void; named: () => void; other: () => void; }
+
+f.named = exportedHelper;
+>f.named = exportedHelper : () => void
+>f.named : () => void
+>f : { (): void; named: () => void; other: () => void; }
+>named : () => void
+>exportedHelper : () => void
+
+f.other = defaultHelper;
+>f.other = defaultHelper : () => void
+>f.other : () => void
+>f : { (): void; named: () => void; other: () => void; }
+>other : () => void
+>defaultHelper : () => void
+
 === consumer.d.ts ===
 import { f } from "./lib";
 >f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }

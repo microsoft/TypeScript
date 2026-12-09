@@ -385,15 +385,17 @@ func (r *EmitResolver) CanDeclareExpandoAssignmentAsAlias(node *ast.Node, locati
 	if target == nil || target == c.unknownSymbol {
 		return false
 	}
-	resolved := c.resolveName(location, right.Text(), ast.SymbolFlagsValue|ast.SymbolFlagsExportValue, nil, false, false)
-	if resolved != target {
+	// The emitted export specifier also sees types, namespaces, and aliases that a value reference may skip.
+	resolved := c.resolveName(location, right.Text(), ast.SymbolFlagsValue|ast.SymbolFlagsType|ast.SymbolFlagsNamespace|ast.SymbolFlagsAlias, nil, false, false)
+	targetSymbol := c.getExportSymbolOfValueSymbolIfExported(target)
+	if resolved == nil || c.getMergedSymbol(resolved) != targetSymbol {
 		return false
 	}
 	// As in checkExportSpecifier, only local declarations can be exported.
 	if resolved == c.undefinedSymbol || resolved == c.globalThisSymbol || len(resolved.Declarations()) > 0 && ast.IsGlobalSourceFile(ast.GetDeclarationContainer(resolved.Declarations()[0])) {
 		return false
 	}
-	return c.isTypeIdenticalTo(c.getTypeOfSymbol(member), c.getTypeOfSymbol(c.getExportSymbolOfValueSymbolIfExported(target)))
+	return c.isTypeIdenticalTo(c.getTypeOfSymbol(member), c.getTypeOfSymbol(targetSymbol))
 }
 
 func (r *EmitResolver) isSymbolAccessible(symbol *ast.Symbol, enclosingDeclaration *ast.Node, meaning ast.SymbolFlags, shouldComputeAliasToMarkVisible bool) printer.SymbolAccessibilityResult {
