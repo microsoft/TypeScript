@@ -2,11 +2,11 @@ name: CI
 
 on:
   push:
-    branches: [main, main-ts7, ts7-release, 'release-*', 'weswigham/*']
+    branches: [main, main-ts7, ts7-release, 'release-*', 'weswigham/*', 'required-checks']
   pull_request:
-    branches: [main, main-ts7, ts7-release, 'release-*', 'weswigham/*']
+    branches: [main, main-ts7, ts7-release, 'release-*', 'weswigham/*', 'required-checks']
   merge_group:
-    branches: [main, main-ts7, ts7-release, 'release-*', 'weswigham/*']
+    branches: [main, main-ts7, ts7-release, 'release-*', 'weswigham/*', 'required-checks']
 
 permissions:
   contents: read
