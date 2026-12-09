@@ -207,7 +207,12 @@ configuration. The Go port is pure Go on all platforms:
   it. Teardown invalidates the stream and uses a `dispatch_sync_f` barrier on
   the stream's serial queue before closing the pipe, releasing the queue, and
   unpinning the callback state.
-- **Windows**: direct `x/sys/windows` syscalls.
+- **Windows**: direct `x/sys/windows` syscalls. Each watch has its own
+  goroutine locked to its OS thread, and every `ReadDirectoryChangesW` for the
+  watch is issued from that thread. `CancelIoEx` waits for a kernel APC on the
+  issuing thread, which Windows doesn't deliver while that thread is blocked in
+  synchronous I/O; issuing reads from arbitrary goroutines let the scheduler
+  reuse the thread for a blocking stdin read and hang `Close`.
 - **Linux/BSD**: direct `x/sys/unix` syscalls.
 
 Cross-compilation works without cgo:
@@ -224,8 +229,8 @@ check, silently dropping it. Go always emits the event.
 ### 2. Windows: race between subscribe and ReadDirectoryChangesW
 
 C++ queues an APC that eventually arms the watch. A filesystem operation between
-`subscribe()` returning and the APC firing is missed. Go arms the first
-`ReadDirectoryChangesW` synchronously before returning.
+`subscribe()` returning and the APC firing is missed. Go waits for the watch's
+goroutine to arm the first `ReadDirectoryChangesW` before returning.
 
 ### 3. kqueue: TOCTOU race and early-return in compareDir
 
