@@ -79,6 +79,37 @@ func (mapper *projectReferenceFileMapper) getProjectReferenceFromSource(path tsp
 	return mapper.sourceToProjectReference[path]
 }
 
+// contentMappedSourcesForOutputRedirects returns the referenced projects' content-mapped source
+// files, along with the content mapper extensions registered by referenced projects. When the program uses referenced projects' outputs, imports of these sources must
+// resolve so they can redirect to the outputs.
+func (mapper *projectReferenceFileMapper) contentMappedSourcesForOutputRedirects() (*collections.Set[tspath.PathKey], []string) {
+	if mapper.useSourceOfProjectReference {
+		return nil, nil
+	}
+	var sources *collections.Set[tspath.PathKey]
+	var extensions []string
+	mapper.rangeResolvedProjectReference(func(_ tspath.PathKey, config *tsoptions.ParsedCommandLine, _ *tsoptions.ParsedCommandLine, _ int) bool {
+		if config == nil {
+			return true
+		}
+		configExtensions := config.ContentMapperExtensions()
+		if len(configExtensions) == 0 {
+			return true
+		}
+		extensions = append(extensions, configExtensions...)
+		for path, ref := range config.SourceToProjectReference() {
+			if ref.Source.LongestExtension(configExtensions, tspath.CaseSensitive) != "" {
+				if sources == nil {
+					sources = &collections.Set[tspath.PathKey]{}
+				}
+				sources.Add(path)
+			}
+		}
+		return true
+	})
+	return sources, extensions
+}
+
 func (mapper *projectReferenceFileMapper) getProjectReferenceFromOutputDts(path tspath.PathKey) *tsoptions.SourceOutputAndProjectReference {
 	return mapper.outputDtsToProjectReference[path]
 }

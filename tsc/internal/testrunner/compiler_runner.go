@@ -184,7 +184,11 @@ func (r *CompilerBaselineRunner) runSingleConfigTest(t *testing.T, testName stri
 	}
 	defer testutil.RecoverAndFail(t, "Panic on compiler test "+test.filename)
 
-	payload := makeUnitsFromTest(test.content, test.filename)
+	var configuration harnessutil.TestConfiguration
+	if config != nil {
+		configuration = config.Config
+	}
+	payload := makeUnitsFromTest(test.content, test.filename, configuration)
 	compilerTest := newCompilerTest(t, testName, test.filename, &payload, config)
 
 	harnessutil.SkipUnsupportedCompilerOptions(t, compilerTest.options)
@@ -205,6 +209,7 @@ func (r *CompilerBaselineRunner) runSingleConfigTest(t *testing.T, testName stri
 var compilerTestVaryBy = func() *collections.Set[string] {
 	s := compilerVaryBy.Clone()
 	s.Add("checkorder")
+	s.Add("runexternalcode")
 	return s
 }()
 
