@@ -201,10 +201,10 @@ func rebaseCompilerOptionPathMapping(value string, relativeBase string) string {
 	if value == "" || tspath.GetEncodedRootLength(value) != 0 {
 		return value
 	}
-	star := strings.IndexByte(value, '*')
+	before, _, ok := strings.Cut(value, "*")
 	prefix, suffix := value, ""
-	if star >= 0 {
-		componentStart := strings.LastIndexAny(value[:star], "/\\") + 1
+	if ok {
+		componentStart := strings.LastIndexAny(before, "/\\") + 1
 		prefix, suffix = value[:componentStart], value[componentStart:]
 	}
 	hadTrailingSep := prefix != "" && tspath.HasTrailingDirectorySeparator(prefix)
