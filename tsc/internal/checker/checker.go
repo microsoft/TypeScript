@@ -32421,8 +32421,10 @@ func (c *Checker) getAwaitedTypeNoAliasEx(t *Type, errorNode *ast.Node, diagnost
 	if awaitedType := c.cachedTypes[key]; awaitedType != nil {
 		return awaitedType
 	}
-	// For a union, get a union of the awaited types of each constituent.
-	if t.flags&TypeFlagsUnion != 0 {
+	// For a union, get a union of the awaited types of each constituent. NoInfer<T> may wrap a union or
+	// a promise, so it is unwrapped and its awaited type is wrapped again to keep blocking inferences.
+	// Both are pushed on the stack so that promises referencing themselves through them are detected.
+	if t.flags&TypeFlagsUnion != 0 || c.isNoInferType(t) {
 		if slices.Contains(c.awaitedTypeStack, t) {
 			if errorNode != nil {
 				c.error(errorNode, diagnostics.Type_is_referenced_directly_or_indirectly_in_the_fulfillment_callback_of_its_own_then_method)
@@ -32430,10 +32432,18 @@ func (c *Checker) getAwaitedTypeNoAliasEx(t *Type, errorNode *ast.Node, diagnost
 			return nil
 		}
 		c.awaitedTypeStack = append(c.awaitedTypeStack, t)
-		mapped := c.mapType(t, func(t *Type) *Type { return c.getAwaitedTypeNoAliasEx(t, errorNode, diagnosticMessage, args...) })
+		var awaitedType *Type
+		if t.flags&TypeFlagsUnion != 0 {
+			awaitedType = c.mapType(t, func(t *Type) *Type { return c.getAwaitedTypeNoAliasEx(t, errorNode, diagnosticMessage, args...) })
+		} else if baseAwaitedType := c.getAwaitedTypeNoAliasEx(t.AsSubstitutionType().baseType, errorNode, diagnosticMessage, args...); baseAwaitedType != nil {
+			awaitedType = c.getNoInferType(baseAwaitedType)
+		}
 		c.awaitedTypeStack = c.awaitedTypeStack[:len(c.awaitedTypeStack)-1]
-		c.cachedTypes[key] = mapped
-		return mapped
+		if awaitedType == nil {
+			return nil
+		}
+		c.cachedTypes[key] = awaitedType
+		return awaitedType
 	}
 	// If `type` is generic and should be wrapped in `Awaited<T>`, return it.
 	if c.isAwaitedTypeNeeded(t) {
