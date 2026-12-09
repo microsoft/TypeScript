@@ -1,0 +1,322 @@
+//// [tests/cases/compiler/declarationEmitExpandoIdentifierValue.ts] ////
+
+=== globals.d.ts ===
+declare let scriptValue: string;
+>scriptValue : string
+
+=== values.ts ===
+export let importedLet = "";
+>importedLet : string
+>"" : ""
+
+export const importedConst = "1.2.3";
+>importedConst : "1.2.3"
+>"1.2.3" : "1.2.3"
+
+export namespace N {
+>N : typeof N
+
+    export let s = "";
+>s : string
+>"" : ""
+
+    export const n = 1;
+>n : 1
+>1 : 1
+
+    export function f() {}
+>f : { (): void; other: string; s: number; }
+
+    f.other = s;
+>f.other = s : string
+>f.other : string
+>f : { (): void; other: string; s: number; }
+>other : string
+>s : string
+
+    f.s = n;
+>f.s = n : 1
+>f.s : number
+>f : { (): void; other: string; s: number; }
+>s : number
+>n : 1
+
+    export const g = () => {};
+>g : { (): void; s: number; other: string; }
+>() => {} : { (): void; s: number; other: string; }
+
+    g.s = n;
+>g.s = n : 1
+>g.s : number
+>g : { (): void; s: number; other: string; }
+>s : number
+>n : 1
+
+    g.other = s;
+>g.other = s : string
+>g.other : string
+>g : { (): void; s: number; other: string; }
+>other : string
+>s : string
+}
+
+=== lib.ts ===
+import { importedLet, importedConst } from "./values";
+>importedLet : string
+>importedConst : "1.2.3"
+
+export function f() {}
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+
+for (const k of ["a", "b"]) {
+>k : string
+>["a", "b"] : string[]
+>"a" : "a"
+>"b" : "b"
+
+    f.last = k;
+>f.last = k : string
+>f.last : string
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>last : string
+>k : string
+}
+export const shadowed = 1;
+>shadowed : 1
+>1 : 1
+{
+    const shadowed = "inner";
+>shadowed : "inner"
+>"inner" : "inner"
+
+    f.shadowedValue = shadowed;
+>f.shadowedValue = shadowed : "inner"
+>f.shadowedValue : string
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>shadowedValue : string
+>shadowed : "inner"
+}
+declare let wide: string | number;
+>wide : string | number
+
+if (typeof wide === "string") {
+>typeof wide === "string" : boolean
+>typeof wide : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>wide : string | number
+>"string" : "string"
+
+    f.narrowed = wide;
+>f.narrowed = wide : string
+>f.narrowed : string
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>narrowed : string
+>wide : string
+}
+const VERSION = "1.2.3";
+>VERSION : "1.2.3"
+>"1.2.3" : "1.2.3"
+
+f.version = VERSION;
+>f.version = VERSION : "1.2.3"
+>f.version : string
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>version : string
+>VERSION : "1.2.3"
+
+f.importedVersion = importedConst;
+>f.importedVersion = importedConst : "1.2.3"
+>f.importedVersion : string
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>importedVersion : string
+>importedConst : "1.2.3"
+
+let initial = 0;
+>initial : number
+>0 : 0
+
+f.n = initial;
+>f.n = initial : number
+>f.n : number
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>n : number
+>initial : number
+
+f.n = 5;
+>f.n = 5 : 5
+>f.n : number
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>n : number
+>5 : 5
+
+const s = "";
+>s : ""
+>"" : ""
+
+f.s = initial;
+>f.s = initial : number
+>f.s : number
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>s : number
+>initial : number
+
+f.s = 2;
+>f.s = 2 : 2
+>f.s : number
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>s : number
+>2 : 2
+
+f.errorCtor = Error;
+>f.errorCtor = Error : ErrorConstructor
+>f.errorCtor : ErrorConstructor
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>errorCtor : ErrorConstructor
+>Error : ErrorConstructor
+
+f.missing = undefined;
+>f.missing = undefined : undefined
+>f.missing : undefined
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>missing : undefined
+>undefined : undefined
+
+f.fromScript = scriptValue;
+>f.fromScript = scriptValue : string
+>f.fromScript : string
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>fromScript : string
+>scriptValue : string
+
+class C {}
+>C : C
+
+function fn() {}
+>fn : () => void
+
+enum E { A }
+>E : E
+>A : E.A
+
+const annotated: string = "";
+>annotated : string
+>"" : ""
+
+f.mutable = initial;
+>f.mutable = initial : number
+>f.mutable : number
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>mutable : number
+>initial : number
+
+f.default = 2;
+>f.default = 2 : 2
+>f.default : number
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>default : number
+>2 : 2
+
+f.importedMutable = importedLet;
+>f.importedMutable = importedLet : string
+>f.importedMutable : string
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>importedMutable : string
+>importedLet : string
+
+f.cls = C;
+>f.cls = C : typeof C
+>f.cls : typeof C
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>cls : typeof C
+>C : typeof C
+
+f.fn = fn;
+>f.fn = fn : () => void
+>f.fn : () => void
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>fn : () => void
+>fn : () => void
+
+f.enumObject = E;
+>f.enumObject = E : typeof E
+>f.enumObject : typeof E
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>enumObject : typeof E
+>E : typeof E
+
+f.annotated = annotated;
+>f.annotated = annotated : string
+>f.annotated : string
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>annotated : string
+>annotated : string
+
+=== consumer.d.ts ===
+import { f } from "./lib";
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+
+import { N } from "./values";
+>N : typeof N
+
+type Check<T extends U, U> = T;
+>Check : T
+
+type Members = Check<typeof f, {
+>Members : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+
+    last: string;
+>last : string
+
+    shadowedValue: string;
+>shadowedValue : string
+
+    narrowed: string;
+>narrowed : string
+
+    default: number;
+>default : number
+
+    errorCtor: ErrorConstructor;
+>errorCtor : ErrorConstructor
+
+    missing: undefined;
+>missing : undefined
+
+    fromScript: string;
+>fromScript : string
+
+}>;
+type Widened = Check<"2.0.0", typeof f.version & typeof f.importedVersion>;
+>Widened : "2.0.0"
+>f.version : string
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>version : string
+>f.importedVersion : string
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>importedVersion : string
+
+type Reassigned = Check<number, typeof f.n & typeof f.s>;
+>Reassigned : number
+>f.n : number
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>n : number
+>f.s : number
+>f : { (): void; last: string; shadowedValue: string; narrowed: string; version: string; importedVersion: string; n: number; s: number; errorCtor: ErrorConstructor; missing: undefined; fromScript: string; mutable: number; default: number; importedMutable: string; cls: typeof C; fn: () => void; enumObject: typeof E; annotated: string; }
+>s : number
+
+type Namespaced = Check<typeof N, {
+>Namespaced : typeof N
+>N : typeof N
+
+    f: { other: string; s: number };
+>f : { other: string; s: number; }
+>other : string
+>s : number
+
+    g: { other: string; s: number };
+>g : { other: string; s: number; }
+>other : string
+>s : number
+
+}>;
+
