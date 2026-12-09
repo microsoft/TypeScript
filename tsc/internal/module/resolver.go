@@ -266,6 +266,8 @@ type resolutionState struct {
 	conditions                              []string
 	extensions                              extensions
 	compilerOptions                         *core.CompilerOptions
+	contentMapperExtensions                 []string
+	contentMapperFileMatcher                *contentmapper.FileMatcher
 	resolvePackageDirectoryOnly             bool
 
 	// state fields
@@ -291,11 +293,17 @@ func newResolutionState(
 	resolver *DefaultResolver, traceBuilder *tracer,
 ) *resolutionState {
 	state := &resolutionState{
-		name:                name,
-		containingDirectory: containingDirectory,
-		compilerOptions:     GetCompilerOptionsWithRedirect(compilerOptions, redirectedReference),
-		resolver:            resolver,
-		tracer:              traceBuilder,
+		name:                     name,
+		containingDirectory:      containingDirectory,
+		compilerOptions:          GetCompilerOptionsWithRedirect(compilerOptions, redirectedReference),
+		resolver:                 resolver,
+		tracer:                   traceBuilder,
+		contentMapperExtensions:  resolver.contentMappers.Extensions,
+		contentMapperFileMatcher: resolver.contentMappers.FileMatcher,
+	}
+	if redirectedReference != nil && redirectedReference.CompilerOptions() != nil {
+		state.contentMapperExtensions = redirectedReference.ContentMapperExtensions()
+		state.contentMapperFileMatcher = redirectedReference.ContentMapperFileMatcher()
 	}
 
 	if isTypeReferenceDirective {
@@ -1682,9 +1690,9 @@ func (r *resolutionState) loadModuleFromFileNoImplicitExtensions(extensions exte
 	if !strings.Contains(base, ".") {
 		return continueSearching() // extensionless import, no lookups performed, since we don't support extensionless files
 	}
-	if r.extensions&extensionsTypeScript != 0 && len(r.resolver.allContentMapperExtensions) > len(r.resolver.contentMappers.Extensions) {
+	if r.extensions&extensionsTypeScript != 0 && len(r.resolver.allContentMapperExtensions) > 0 {
 		extensionless, extension := candidate.SplitExtension(r.resolver.allContentMapperExtensions)
-		if !slices.Contains(r.resolver.contentMappers.Extensions, extension) && slices.Contains(r.resolver.allContentMapperExtensions, extension) {
+		if !slices.Contains(r.contentMapperExtensions, extension) && slices.Contains(r.resolver.allContentMapperExtensions, extension) {
 			// Only a referenced project registers this extension, so only its exact mapped sources resolve.
 			// Other files resolve as if the extension were not registered.
 			if resolved := r.tryMappedProjectReferenceSource(extensionless, extension); !resolved.shouldContinueSearching() {
@@ -1692,7 +1700,7 @@ func (r *resolutionState) loadModuleFromFileNoImplicitExtensions(extensions exte
 			}
 		}
 	}
-	extensionless, extension := candidate.SplitExtension(r.resolver.contentMappers.Extensions)
+	extensionless, extension := candidate.SplitExtension(r.contentMapperExtensions)
 	if r.tracer != nil {
 		r.tracer.write(diagnostics.File_name_0_has_a_1_extension_stripping_it, candidate, extension)
 	}
@@ -1806,7 +1814,7 @@ func (r *resolutionState) tryAddingExtensions(extensionless tspath.FileNameStem,
 		}
 		return continueSearching()
 	default:
-		isExtraExtension := r.extensions&extensionsTypeScript != 0 && slices.Contains(r.resolver.contentMappers.Extensions, originalExtension)
+		isExtraExtension := r.extensions&extensionsTypeScript != 0 && slices.Contains(r.contentMapperExtensions, originalExtension)
 		if isExtraExtension {
 			// A fully specified import of an extraExtension resolves directly to the file.
 			if resolved := r.tryExtension(originalExtension, extensionless, false); !resolved.shouldContinueSearching() {
@@ -1817,7 +1825,7 @@ func (r *resolutionState) tryAddingExtensions(extensionless tspath.FileNameStem,
 		fileName := extensionless.AppendSuffix(originalExtension)
 		if extensions&extensionsDeclaration != 0 && !fileName.IsDeclarationFile() {
 			// Overlapping registrations can emit declaration names using different extensions.
-			for extension := originalExtension; extension != ""; extension = tspath.GetLongestExtensionFromPath(extension[1:], r.resolver.contentMappers.Extensions, tspath.CaseSensitive) {
+			for extension := originalExtension; extension != ""; extension = tspath.GetLongestExtensionFromPath(extension[1:], r.contentMapperExtensions, tspath.CaseSensitive) {
 				if resolved := r.tryExtension(".d"+extension+".ts", fileName.RemoveExtension(extension), false); !resolved.shouldContinueSearching() {
 					return resolved
 				}
@@ -1868,7 +1876,7 @@ func (r *resolutionState) tryFile(fileName resolutionCandidate, extension string
 func (r *resolutionState) tryFileLookup(fileName tspath.RootedFilePath) bool {
 	if r.resolver.fs.FileExists(fileName) {
 		if unclaimed := r.unclaimedContentMapperFile(fileName); unclaimed != "" {
-			if r.resolver.contentMappers.FileMatcher.HasRegisteredExtension(unclaimed) {
+			if r.contentMapperFileMatcher.HasRegisteredExtension(unclaimed) {
 				if r.tracer != nil {
 					r.tracer.write(diagnostics.File_0_has_a_registered_content_mapper_extension_but_does_not_match_any_content_mapper_s_include, unclaimed)
 				}
@@ -1915,15 +1923,17 @@ func (r *resolutionState) tryMappedProjectReferenceSource(extensionless tspath.F
 }
 
 // unclaimedContentMapperFile returns the path the existing file would be loaded under if it has a
-// content mapper extension but neither the root project's mappers nor a referenced project's
-// mappers claim it.
+// content mapper extension but neither the importing project's mappers nor a referenced project's
+// mapped sources claim it.
 func (r *resolutionState) unclaimedContentMapperFile(fileName tspath.RootedFilePath) tspath.RootedFilePath {
-	matcher := r.resolver.contentMappers.FileMatcher
-	if matcher == nil || fileName.LongestExtension(r.resolver.allContentMapperExtensions, tspath.CaseSensitive) == "" {
+	matcher := r.contentMapperFileMatcher
+	if fileName.LongestExtension(r.resolver.allContentMapperExtensions, tspath.CaseSensitive) == "" {
 		return ""
 	}
 	fileName = r.loadedPath(fileName)
-	if matcher.GetMapperForFileName(fileName) != nil || r.isMappedProjectReferenceSource(fileName) {
+	if matcher == nil && fileName.LongestExtension(r.contentMapperExtensions, tspath.CaseSensitive) != "" ||
+		matcher.GetMapperForFileName(fileName) != nil ||
+		r.isMappedProjectReferenceSource(fileName) {
 		return ""
 	}
 	return fileName
@@ -2534,7 +2544,14 @@ func (e *ResolvedEntrypoint) SymlinkOrRealpath() tspath.RootedFilePath {
 func (r *DefaultResolver) GetEntrypointsFromPackageJsonInfo(packageJson *packagejson.InfoCacheEntry, packageName string, enableDirectorySearch bool) []*ResolvedEntrypoint {
 	extensions := extensionsTypeScript | extensionsDeclaration
 	features := NodeResolutionFeaturesAll
-	state := &resolutionState{resolver: r, extensions: extensions, features: features, compilerOptions: r.compilerOptions}
+	state := &resolutionState{
+		resolver:                 r,
+		extensions:               extensions,
+		features:                 features,
+		compilerOptions:          r.compilerOptions,
+		contentMapperExtensions:  r.contentMappers.Extensions,
+		contentMapperFileMatcher: r.contentMappers.FileMatcher,
+	}
 	dynamicPackage := tspath.IsEncodedDynamicFileName(packageJson.PackageDirectory.String())
 	sourcePackageName := packageName
 	if dynamicPackage {

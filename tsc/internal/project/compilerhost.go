@@ -147,15 +147,13 @@ func (c *compilerHost) ContentMapperProject() contentmapper.Project {
 		if c.builder == nil || c.builder.contentMapperHost == nil {
 			return
 		}
-		commandLine := c.project.getCommandLineWithTypingsFiles()
-		if len(commandLine.ContentMappers()) == 0 {
-			return
-		}
-		c.contentMapperProject = c.builder.contentMapperHost.Project(contentmapper.ProjectSpec{
-			ConfigFileName:  commandLine.ConfigName(),
-			Mappers:         commandLine.ContentMappers(),
-			CompilerOptions: commandLine.CompilerOptions(),
-		})
+		c.contentMapperProject = newContentMapperProjects(
+			c.builder.contentMapperHost,
+			c.project.getCommandLineWithTypingsFiles(),
+			func(ref tspath.RootedFilePath) *tsoptions.ParsedCommandLine {
+				return c.GetResolvedProjectReference(ref, c.FS().CaseSensitivity().PathKey(ref.AsPath()))
+			},
+		)
 	})
 	return c.contentMapperProject
 }
