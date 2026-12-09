@@ -576,7 +576,7 @@ func (v *View) GetFixes(export *Export, forJSX bool, isValidTypeOnlyUseSite bool
 	}
 
 	// Check if we need a JSDoc import type fix (for JS files with type-only imports)
-	isJs := v.importingFile.FileName().HasJSFileExtension()
+	isJs := ast.IsSourceFileJS(v.importingFile)
 	importedSymbolHasValueMeaning := export.Flags&ast.SymbolFlagsValue != 0 || export.IsUnresolvedAlias()
 	if !importedSymbolHasValueMeaning && isJs && usagePosition != nil {
 		// For pure types in JS files, use JSDoc import type syntax
