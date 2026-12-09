@@ -10,6 +10,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/json"
 	"github.com/microsoft/TypeScript/tsc/internal/jsonrpc"
 )
@@ -33,7 +34,6 @@ type AsyncConn struct {
 	terminal  error
 	hasCause  bool
 	writeMu   sync.Mutex
-	handlers  sync.WaitGroup
 }
 
 // NewAsyncConn creates a new async connection with the given transport and handler.
@@ -68,10 +68,11 @@ func (c *AsyncConn) SetCollectTiming(enabled bool) {
 func (c *AsyncConn) Run(ctx context.Context) (err error) {
 	handlerCtx, cancelHandlers := context.WithCancel(ctx)
 	requestErrors := make(chan error, 1)
+	workers := core.NewWorkerPool(0)
 	defer func() {
 		c.closePendingCalls(err)
 		cancelHandlers()
-		c.handlers.Wait()
+		workers.Close()
 		select {
 		case requestErr := <-requestErrors:
 			err = errors.Join(err, requestErr)
@@ -95,7 +96,7 @@ func (c *AsyncConn) Run(ctx context.Context) (err error) {
 		if msg.IsResponse() {
 			c.handleResponse(msg)
 		} else if msg.IsRequest() {
-			c.handlers.Go(func() {
+			workers.Go(func() {
 				if requestErr := c.handleRequest(handlerCtx, msg); requestErr != nil {
 					if c.recordRequestError(requestErr, requestErrors) {
 						if c.rwc != nil {
@@ -105,7 +106,7 @@ func (c *AsyncConn) Run(ctx context.Context) (err error) {
 				}
 			})
 		} else if msg.IsNotification() {
-			c.handlers.Go(func() {
+			workers.Go(func() {
 				c.handleNotification(handlerCtx, msg)
 			})
 		}

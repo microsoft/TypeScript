@@ -1027,6 +1027,8 @@ func (s *Server) read() (*lsproto.Message, error) {
 
 func (s *Server) dispatchLoop(ctx context.Context) error {
 	ctx, lspExit := context.WithCancelCause(ctx)
+	workers := core.NewWorkerPool(0)
+	defer workers.Close()
 	defer lspExit(nil)
 	for {
 		req, err := s.requestQueue.Get(ctx)
@@ -1074,12 +1076,12 @@ func (s *Server) dispatchLoop(ctx context.Context) error {
 			handleError(err)
 			removeRequest()
 		} else if doAsyncWork != nil {
-			go func() {
+			workers.Go(func() {
 				if lsError := doAsyncWork(); lsError != nil {
 					handleError(lsError)
 				}
 				removeRequest()
-			}()
+			})
 		} else {
 			removeRequest()
 		}
