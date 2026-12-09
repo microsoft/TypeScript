@@ -423,7 +423,7 @@ jobs:
       - name: Check required jobs Mts
         env:
           EVENT_NAME: ${{ github.event_name }}
-          REPOSITORY: ${{ tighub.repository }}
+          REPOSITORY: ${{ github.repository }}
           NEEDS: ${{ toJson(needs) }}
         run: node tools/scripts/ci/required-checks.mts
 
