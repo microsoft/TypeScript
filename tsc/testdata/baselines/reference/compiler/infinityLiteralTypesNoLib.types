@@ -1,0 +1,27 @@
+//// [tests/cases/compiler/infinityLiteralTypesNoLib.ts] ////
+
+=== infinityLiteralTypesNoLib.ts ===
+export type Pos = Infinity;
+>Pos : Infinity
+
+export type Neg = -Infinity;
+>Neg : any
+>-Infinity : number
+>Infinity : any
+
+export const p: Infinity = 1e999;
+>p : Infinity
+>1e999 : Infinity
+
+export const n: -Infinity = -1e999;
+>n : any
+>-Infinity : number
+>Infinity : any
+>-1e999 : -Infinity
+>1e999 : Infinity
+
+export const bad: Infinity = -1e999;
+>bad : Infinity
+>-1e999 : -Infinity
+>1e999 : Infinity
+

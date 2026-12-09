@@ -1,0 +1,58 @@
+//// [tests/cases/compiler/infinityLiteralTypesGlobalShadowing.ts] ////
+
+=== infinityLiteralTypesGlobalShadowing.ts ===
+type Infinity = string;
+>Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --), Decl(infinityLiteralTypesGlobalShadowing.ts, 0, 0))
+
+const s: Infinity = "shadowed";
+>s : Symbol(s, Decl(infinityLiteralTypesGlobalShadowing.ts, 2, 5))
+>Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --), Decl(infinityLiteralTypesGlobalShadowing.ts, 0, 0))
+
+const pos = Infinity;
+>pos : Symbol(pos, Decl(infinityLiteralTypesGlobalShadowing.ts, 3, 5))
+>Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --), Decl(infinityLiteralTypesGlobalShadowing.ts, 0, 0))
+
+const neg = -Infinity;
+>neg : Symbol(neg, Decl(infinityLiteralTypesGlobalShadowing.ts, 4, 5))
+>Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --), Decl(infinityLiteralTypesGlobalShadowing.ts, 0, 0))
+
+const numPos = Number.POSITIVE_INFINITY;
+>numPos : Symbol(numPos, Decl(infinityLiteralTypesGlobalShadowing.ts, 5, 5))
+>Number.POSITIVE_INFINITY : Symbol(NumberConstructor.POSITIVE_INFINITY, Decl(lib.es5.d.ts, --, --))
+>Number : Symbol(Number, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2020.number.d.ts, --, --))
+>POSITIVE_INFINITY : Symbol(NumberConstructor.POSITIVE_INFINITY, Decl(lib.es5.d.ts, --, --))
+
+const numNeg = Number.NEGATIVE_INFINITY;
+>numNeg : Symbol(numNeg, Decl(infinityLiteralTypesGlobalShadowing.ts, 6, 5))
+>Number.NEGATIVE_INFINITY : Symbol(NumberConstructor.NEGATIVE_INFINITY, Decl(lib.es5.d.ts, --, --))
+>Number : Symbol(Number, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2020.number.d.ts, --, --))
+>NEGATIVE_INFINITY : Symbol(NumberConstructor.NEGATIVE_INFINITY, Decl(lib.es5.d.ts, --, --))
+
+const unionVal = Math.random() > 0.5 ? (1e999 as const) : ("a" as const);
+>unionVal : Symbol(unionVal, Decl(infinityLiteralTypesGlobalShadowing.ts, 7, 5))
+>Math.random : Symbol(Math.random, Decl(lib.es5.d.ts, --, --))
+>Math : Symbol(Math, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2025.float16.d.ts, --, --) ... and 1 more)
+>random : Symbol(Math.random, Decl(lib.es5.d.ts, --, --))
+>const : Symbol(const)
+>const : Symbol(const)
+
+const checkPos: 1e999 = pos;
+>checkPos : Symbol(checkPos, Decl(infinityLiteralTypesGlobalShadowing.ts, 8, 5))
+>pos : Symbol(pos, Decl(infinityLiteralTypesGlobalShadowing.ts, 3, 5))
+
+const checkNumPos: 1e999 = numPos;
+>checkNumPos : Symbol(checkNumPos, Decl(infinityLiteralTypesGlobalShadowing.ts, 9, 5))
+>numPos : Symbol(numPos, Decl(infinityLiteralTypesGlobalShadowing.ts, 5, 5))
+
+const checkNeg: -Infinity = neg;
+>checkNeg : Symbol(checkNeg, Decl(infinityLiteralTypesGlobalShadowing.ts, 10, 5))
+> : Symbol(unknown)
+>Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --), Decl(infinityLiteralTypesGlobalShadowing.ts, 0, 0))
+>neg : Symbol(neg, Decl(infinityLiteralTypesGlobalShadowing.ts, 4, 5))
+
+const checkNumNeg: -Infinity = numNeg;
+>checkNumNeg : Symbol(checkNumNeg, Decl(infinityLiteralTypesGlobalShadowing.ts, 11, 5))
+> : Symbol(unknown)
+>Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --), Decl(infinityLiteralTypesGlobalShadowing.ts, 0, 0))
+>numNeg : Symbol(numNeg, Decl(infinityLiteralTypesGlobalShadowing.ts, 6, 5))
+
