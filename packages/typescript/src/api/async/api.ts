@@ -1877,6 +1877,7 @@ export class Program<Id extends ProjectId = ProjectId> implements FormatDiagnost
     private readonly toPath: (fileName: string, basePath?: string) => PathKey;
     private readonly decoder = new Wtf8Decoder();
     private readonly sourceFileMetadataCache = new Map<PathKey, Promise<SourceFileMetadata | undefined>>();
+    private readonly pendingSourceFiles = new Map<PathKey, Promise<SourceFile | undefined>>(); // @sync-skip
     private ownedSnapshot: Snapshot | undefined;
     private disposePromise: Promise<void> | undefined;
 
@@ -1953,7 +1954,7 @@ export class Program<Id extends ProjectId = ProjectId> implements FormatDiagnost
     async getSourceFile(file: DocumentIdentifier): Promise<SourceFile | undefined> {
         const fileName = resolveFileName(file);
         const path = this.pathKeyForFileName(fileName);
-        return this.getSourceFileWorker(file, path);
+        return this.getSourceFileWithPendingRequest(file, path); // @sync: return this.getSourceFileWorker(file, path);
     }
 
     /**
@@ -1962,8 +1963,19 @@ export class Program<Id extends ProjectId = ProjectId> implements FormatDiagnost
     getSourceFileByPath(path: PathKey): Promise<SourceFile | undefined> {
         // The wire format is a string, but the cache key remains the supplied
         // PathKey and is never treated as a RootedPath.
-        return this.getSourceFileWorker(path, path);
+        return this.getSourceFileWithPendingRequest(path, path); // @sync: return this.getSourceFileWorker(path, path);
     }
+
+    // @sync-skip-block-start
+    private getSourceFileWithPendingRequest(file: DocumentIdentifier, path: PathKey): Promise<SourceFile | undefined> {
+        let pending = this.pendingSourceFiles.get(path);
+        if (!pending) {
+            pending = this.getSourceFileWorker(file, path).finally(() => this.pendingSourceFiles.delete(path));
+            this.pendingSourceFiles.set(path, pending);
+        }
+        return pending;
+    }
+    // @sync-skip-block-end
 
     private async getSourceFileWorker(file: DocumentIdentifier, path: PathKey): Promise<SourceFile | undefined> {
         // Check if we already have a retained cache entry for this (snapshot, project) pair
