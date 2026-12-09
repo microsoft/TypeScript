@@ -491,6 +491,9 @@ func CompilerOptionsAffectSemanticDiagnostics(oldOptions *core.CompilerOptions, 
 	if oldOptions.GetPathsBasePath("") != newOptions.GetPathsBasePath("") {
 		return true
 	}
+	if oldOptions.PackageMap != newOptions.PackageMap {
+		return true
+	}
 	if oldOptions.PreserveConstEnums != newOptions.PreserveConstEnums {
 		return true
 	}
@@ -682,6 +685,9 @@ func CompilerOptionsAffectEmit(oldOptions *core.CompilerOptions, newOptions *cor
 		return true
 	}
 	if oldOptions.GetPathsBasePath("") != newOptions.GetPathsBasePath("") {
+		return true
+	}
+	if oldOptions.PackageMap != newOptions.PackageMap {
 		return true
 	}
 	if oldOptions.PreserveConstEnums != newOptions.PreserveConstEnums {
@@ -916,6 +922,9 @@ func ForEachCompilerOptionAffectingBuildInfo(options *core.CompilerOptions, fn f
 	}
 	if options.Paths != nil {
 		fn(CommandLineCompilerOptionsMap.Get("paths"), options.Paths)
+	}
+	if options.PackageMap != "" {
+		fn(CommandLineCompilerOptionsMap.Get("packageMap"), options.PackageMap)
 	}
 	if options.PreserveConstEnums != core.TSUnknown {
 		fn(CommandLineCompilerOptionsMap.Get("preserveConstEnums"), options.PreserveConstEnums)

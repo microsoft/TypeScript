@@ -903,6 +903,9 @@ export const options: OptionsModel = {
             pathKind: "file",
             declaration: {
                 group: "optionsForCompiler",
+                affectsSemanticDiagnostics: true,
+                affectsEmit: true,
+                affectsBuildInfo: true,
                 category: diagnostic("Modules"),
                 description: diagnostic("Path to a [Node.js package map](https://nodejs.org/api/packages.html#package-maps). When set, packages are located through the package map instead of the `node_modules` hierarchy"),
             },
