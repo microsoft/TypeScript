@@ -2549,7 +2549,14 @@ func (e *ResolvedEntrypoint) SymlinkOrRealpath() tspath.RootedFilePath {
 func (r *DefaultResolver) GetEntrypointsFromPackageJsonInfo(packageJson *packagejson.InfoCacheEntry, packageName string, enableDirectorySearch bool) []*ResolvedEntrypoint {
 	extensions := extensionsTypeScript | extensionsDeclaration
 	features := NodeResolutionFeaturesAll
-	state := &resolutionState{resolver: r, extensions: extensions, features: features, compilerOptions: r.compilerOptions}
+	state := &resolutionState{
+		resolver:                 r,
+		extensions:               extensions,
+		features:                 features,
+		compilerOptions:          r.compilerOptions,
+		contentMapperExtensions:  r.contentMappers.Extensions,
+		contentMapperFileMatcher: r.contentMappers.FileMatcher,
+	}
 	dynamicPackage := tspath.IsEncodedDynamicFileName(packageJson.PackageDirectory.String())
 	sourcePackageName := packageName
 	if dynamicPackage {
