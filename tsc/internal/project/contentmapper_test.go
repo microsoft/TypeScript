@@ -248,13 +248,23 @@ func TestDynamicContentMapperProjectReference(t *testing.T) {
 	files := map[string]any{
 		"/home/project/tsconfig.json": `{
 			"compilerOptions": {"module": "esnext", "moduleResolution": "bundler", "types": []},
-			"files": ["main.ts"], "references": [{"path": "./lib"}]
+			"files": ["main.ts"], "references": [{"path": "./broken"}, {"path": "./lib"}]
+		}`,
+		"/home/project/broken/tsconfig.json": `{
+			"compilerOptions": {"composite": true},
+			"contentMappers": [{"package": "broken-mapper", "extensions": [".foo"]}],
+			"files": ["empty.foo"]
 		}`,
 		"/home/project/lib/tsconfig.json": `{
 			"compilerOptions": {"composite": true, "outDir": "dist", "module": "esnext", "moduleResolution": "bundler", "types": []},
 			"contentMappers": [{"package": "mapper", "extensions": [".foo"], "options": {"plugins": [{"name": 1}]}}],
 			"include": ["*.foo"]
 		}`,
+		"/home/project/node_modules/broken-mapper/package.json": `{
+			"name": "broken-mapper",
+			"typescript": {"contentMapper": {"dynamicConfig": true, "exec": ["unknown-test-mapper"]}}
+		}`,
+		"/home/project/broken/empty.foo":                 "export {};",
 		"/home/project/node_modules/mapper/package.json": contentmappertest.PackageJSON(contentmappertest.DynamicVerbatimMapper),
 		"/home/project/lib/mapper.config.json":           `{}`,
 		"/home/project/lib/greet.foo":                    "export const value = 1;",
@@ -277,6 +287,13 @@ func TestDynamicContentMapperProjectReference(t *testing.T) {
 	assert.Assert(t, slices.ContainsFunc(program.GetProgramDiagnostics(), func(d *ast.Diagnostic) bool {
 		return d.Code() == 123 && d.File() != nil && d.File().FileName() == "/home/project/lib/tsconfig.json"
 	}), "expected the mapper option diagnostic on the referenced config")
+	watchedFiles, err := program.ContentMapperProject().WatchedFiles()
+	assert.Assert(t, err != nil, "expected the broken mapper to fail initialization")
+	assert.DeepEqual(t, watchedFiles, []tspath.RootedFilePath{
+		"/home/project/lib/mapper.config.json",
+		"/home/project/node_modules/broken-mapper/package.json",
+		"/home/project/node_modules/mapper/package.json",
+	})
 	opens, closes := lifecycle.Opens.Load(), lifecycle.Closes.Load()
 	assert.Assert(t, opens > 0)
 	assert.NilError(t, utils.FS().WriteFile("/home/project/lib/mapper.config.json", `{"version": 2}`))

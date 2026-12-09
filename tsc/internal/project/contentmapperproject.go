@@ -43,6 +43,9 @@ func newContentMapperProjects(
 			project := host.Project(contentmapper.ProjectSpec{
 				ConfigFileName: commandLine.ConfigName(), Mappers: mappers, CompilerOptions: commandLine.CompilerOptions(),
 			})
+			if project == nil {
+				return
+			}
 			projects.projects = append(projects.projects, project)
 			for _, mapper := range mappers {
 				projects.byMapper[mapper] = project
@@ -92,15 +95,16 @@ func (p *contentMapperProjects) Identities() ([]string, error) {
 
 func (p *contentMapperProjects) WatchedFiles() ([]tspath.RootedFilePath, error) {
 	result := slices.Clone(p.packages)
+	var errs []error
 	for _, project := range p.projects {
 		files, err := project.WatchedFiles()
 		if err != nil {
-			return nil, err
+			errs = append(errs, err)
 		}
 		result = append(result, files...)
 	}
 	slices.Sort(result)
-	return slices.Compact(result), nil
+	return slices.Compact(result), errors.Join(errs...)
 }
 
 func (p *contentMapperProjects) Diagnostics() []contentmapper.OptionDiagnostic {
