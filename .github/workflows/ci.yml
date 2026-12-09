@@ -420,6 +420,13 @@ jobs:
       - name: Test Required-check policy
         run: node --test tools/scripts/ci/required-checks.tests.mts
 
+      - name: Check required jobs Mts
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REPOSITORY: ${{ tighub.repository }}
+          NEEDS: ${{ toJson(needs) }}
+        run: node tools/scripts/ci/required-checks.mts
+
       - name: Check required jobs
         env:
           NEEDS: ${{ toJson(needs) }}

@@ -36,6 +36,9 @@ export interface PolicyReport {
 }
 
 function isRecord (value: unknown): value is Record<string, unknown> {
+    return typeof value === "object"
+        && value !== null
+        && !Array.isArray(value);
 }
 
 export function isExpectedSkip(
@@ -189,5 +192,12 @@ function main(): void {
         return;
     }
     console.log("Required Checks Passed");
+}
+
+if (
+    process.argv[1]
+        && resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])
+){
+    main();
 }
 
