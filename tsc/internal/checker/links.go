@@ -11,8 +11,6 @@ import (
 // chunks of 256 IDs from a central atomic counter, ensuring that each block of 256 IDs is consecutive and
 // causing Node or Symbol links to be densely packed within a single page.
 
-const maxPageLinkCount = 0x100_0000 // 16M
-
 type nodeLinkStore[V any] struct {
 	gen   ast.NodeIdGenerator
 	links core.LinkStore[uint64, V]
@@ -21,8 +19,10 @@ type nodeLinkStore[V any] struct {
 
 func (s *nodeLinkStore[V]) Get(node *ast.Node) *V {
 	id := uint64(s.gen.GetNodeId(node))
-	if id >= ast.BlockIdOffset && id < ast.BlockIdOffset+maxPageLinkCount {
-		return s.pages.Get(id - ast.BlockIdOffset)
+	if id >= ast.BlockIdOffset {
+		if link := s.pages.Get(id - ast.BlockIdOffset); link != nil {
+			return link
+		}
 	}
 	return s.links.Get(id)
 }
@@ -33,8 +33,10 @@ func (s *nodeLinkStore[V]) Has(node *ast.Node) bool {
 
 func (s *nodeLinkStore[V]) TryGet(node *ast.Node) *V {
 	id := uint64(s.gen.GetNodeId(node))
-	if id >= ast.BlockIdOffset && id < ast.BlockIdOffset+maxPageLinkCount {
-		return s.pages.TryGet(id - ast.BlockIdOffset)
+	if id >= ast.BlockIdOffset {
+		if link := s.pages.TryGet(id - ast.BlockIdOffset); link != nil {
+			return link
+		}
 	}
 	return s.links.TryGet(id)
 }
@@ -47,8 +49,10 @@ type symbolLinkStore[V any] struct {
 
 func (s *symbolLinkStore[V]) Get(symbol *ast.Symbol) *V {
 	id := uint64(s.gen.GetSymbolId(symbol))
-	if id >= ast.BlockIdOffset && id < ast.BlockIdOffset+maxPageLinkCount {
-		return s.pages.Get(id - ast.BlockIdOffset)
+	if id >= ast.BlockIdOffset {
+		if link := s.pages.Get(id - ast.BlockIdOffset); link != nil {
+			return link
+		}
 	}
 	return s.links.Get(id)
 }
@@ -59,8 +63,10 @@ func (s *symbolLinkStore[V]) Has(symbol *ast.Symbol) bool {
 
 func (s *symbolLinkStore[V]) TryGet(symbol *ast.Symbol) *V {
 	id := uint64(s.gen.GetSymbolId(symbol))
-	if id >= ast.BlockIdOffset && id < ast.BlockIdOffset+maxPageLinkCount {
-		return s.pages.TryGet(id - ast.BlockIdOffset)
+	if id >= ast.BlockIdOffset {
+		if link := s.pages.TryGet(id - ast.BlockIdOffset); link != nil {
+			return link
+		}
 	}
 	return s.links.TryGet(id)
 }
