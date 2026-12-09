@@ -543,6 +543,7 @@ func getListByRange(start int, end int, node *ast.Node, sourceFile *ast.SourceFi
 	case ast.KindFunctionDeclaration,
 		ast.KindFunctionExpression,
 		ast.KindArrowFunction,
+		ast.KindFunctionType,
 		ast.KindMethodDeclaration,
 		ast.KindMethodSignature,
 		ast.KindCallSignature,
