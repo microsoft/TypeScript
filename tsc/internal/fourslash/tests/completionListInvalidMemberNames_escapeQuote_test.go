@@ -309,3 +309,50 @@ ns[|./*value*/|];
 		},
 	})
 }
+
+func TestCompletionForJsxNamespacedTagNames(t *testing.T) {
+	t.Parallel()
+	defer testutil.RecoverAndFail(t, "Panic on fourslash test")
+	const content = `// @jsx: preserve
+// @Filename: /a.tsx
+declare namespace JSX {
+    interface IntrinsicElements {
+        "foo:bar": {};
+        "my-tag": { "attr:ns": string; "bad attr": string };
+        "bad>tag": {};
+    }
+}
+const a = </*open*/ />;
+const b = <my-tag /*attr*/ />;
+`
+	f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
+	defer done()
+	f.VerifyCompletions(t, "open", &fourslash.CompletionsExpectedList{
+		IsIncomplete: false,
+		ItemDefaults: &fourslash.CompletionsExpectedItemDefaults{
+			CommitCharacters: &DefaultCommitCharacters,
+			EditRange:        Ignored,
+		},
+		Items: &fourslash.CompletionsExpectedItems{
+			Includes: []fourslash.CompletionsExpectedItem{
+				&lsproto.CompletionItem{Label: "foo:bar"},
+				&lsproto.CompletionItem{Label: "my-tag"},
+			},
+			Excludes: []string{
+				"bad>tag",
+			},
+		},
+	})
+	f.VerifyCompletions(t, "attr", &fourslash.CompletionsExpectedList{
+		IsIncomplete: false,
+		ItemDefaults: &fourslash.CompletionsExpectedItemDefaults{
+			CommitCharacters: &DefaultCommitCharacters,
+			EditRange:        Ignored,
+		},
+		Items: &fourslash.CompletionsExpectedItems{
+			Exact: []fourslash.CompletionsExpectedItem{
+				&lsproto.CompletionItem{Label: "attr:ns"},
+			},
+		},
+	})
+}

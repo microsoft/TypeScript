@@ -3221,8 +3221,9 @@ func getCompletionEntryDisplayNameForSymbol(
 	}
 
 	variant := core.IfElse(isJsxIdentifierExpected, core.LanguageVariantJSX, core.LanguageVariantStandard)
-	// name is a valid identifier or private identifier text
+	// name is a valid identifier, JSX namespaced name, or private identifier text
 	if scanner.IsIdentifierText(name, variant) ||
+		isJsxIdentifierExpected && isJsxNamespacedName(name) ||
 		symbol.ValueDeclaration() != nil && ast.IsPrivateIdentifierClassElementDeclaration(symbol.ValueDeclaration()) {
 		return name, false
 	}
@@ -3252,6 +3253,11 @@ func getCompletionEntryDisplayNameForSymbol(
 	default:
 		panic(fmt.Sprintf("Unexpected completion kind: %v", completionKind))
 	}
+}
+
+func isJsxNamespacedName(name string) bool {
+	ns, local, ok := strings.Cut(name, ":")
+	return ok && scanner.IsIdentifierText(ns, core.LanguageVariantJSX) && scanner.IsIdentifierText(local, core.LanguageVariantJSX)
 }
 
 // !!! refactor symbolOriginInfo so that we can tell the difference between flags and the kind of data it has
