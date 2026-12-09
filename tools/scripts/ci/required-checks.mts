@@ -36,9 +36,6 @@ export interface PolicyReport {
 }
 
 function isRecord (value: unknown): value is Record<string, unknown> {
-    return typeof value === "object"
-        && value !== null
-        && !Array.isArray(value);
 }
 
 export function isExpectedSkip(
@@ -57,7 +54,10 @@ export function isExpectedSkip(
     return false;
 }
 
-export function evaluateRequiredChecks( context: WorkflowContext, needsValue: unknown ): PolicyReport {
+export function evaluateRequiredChecks(
+    context: WorkflowContext,
+    needsValue: unknown,
+): PolicyReport {
     const accepted: string[] = [];
     const expectedSkips: string[] = [];
     const failures: string[] = [];
@@ -68,19 +68,22 @@ export function evaluateRequiredChecks( context: WorkflowContext, needsValue: un
         "merge_group",
     ]);
 
-    if(!supportedEvents.has(context.eventName)) {
-        failures.push(`Unsupported workflow event: ${context.eventName}`);
+    if (!supportedEvents.has(context.eventName)) {
+        failures.push(
+            `Unsupported workflow event: ${context.eventName}`,
+        );
     }
 
-    if(
+    if (
         typeof context.repository !== "string"
         || context.repository.trim().length === 0
-    ){
-        failures.push("Repository Context is missing or invalid")
+    ) {
+        failures.push("Repository context is missing or invalid.");
     }
 
-    if(!isRecord(needsValue)) {
-        failures.push("The needs input must be a valid object")
+    if (!isRecord(needsValue)) {
+        failures.push("The needs input must be a valid object.");
+
         return {
             passed: false,
             accepted,
@@ -90,23 +93,32 @@ export function evaluateRequiredChecks( context: WorkflowContext, needsValue: un
     }
 
     const needs = needsValue;
-    const requiredJobNames = new Set<string>(REQUIRED_JOBS)
+    const requiredJobNames = new Set<string>(REQUIRED_JOBS);
 
     for (const jobName of Object.keys(needs)) {
-        if(!requiredJobNames.has(jobName)) {
-            failures.push(`Unknown dependency found for ${jobName}`);
+        if (!requiredJobNames.has(jobName)) {
+            failures.push(
+                `Unknown dependency found: ${jobName}`,
+            );
         }
     }
 
     for (const jobName of REQUIRED_JOBS) {
-        if(!Object.hasOwn(needs, jobName)) {
-            failures.push(`Required dependency is missing: ${jobName}`);
+        if (!Object.hasOwn(needs, jobName)) {
+            failures.push(
+                `Required dependency is missing: ${jobName}`,
+            );
+
             continue;
         }
 
         const dependency = needs[jobName];
-        if(isRecord(dependency)) {
-            failures.push(`Dependency data is invalid: ${jobName}`);
+
+        if (!isRecord(dependency)) {
+            failures.push(
+                `Dependency data is invalid: ${jobName}`,
+            );
+
             continue;
         }
 
@@ -118,23 +130,29 @@ export function evaluateRequiredChecks( context: WorkflowContext, needsValue: un
         }
 
         if (result === "skipped") {
-            if(isExpectedSkip(jobName, context)) {
+            if (isExpectedSkip(jobName, context)) {
                 expectedSkips.push(jobName);
             }
             else {
-                failures.push(`Unexpected skipped dependency: ${jobName}`);
+                failures.push(
+                    `Unexpected skipped dependency: ${jobName}`,
+                );
             }
+
             continue;
         }
 
-        failures.push(`Dependency ${jobName} returned an unacceptable result:: ${String(result)}`);
+        failures.push(
+            `Dependency ${jobName} returned an unacceptable result: ${String(result)}`,
+        );
     }
+
     return {
         passed: failures.length === 0,
         accepted,
         expectedSkips,
-        failures
-    }
+        failures,
+    };
 }
 
 function main(): void {
@@ -173,8 +191,3 @@ function main(): void {
     console.log("Required Checks Passed");
 }
 
-if (
-    process.argv[1]
-    && resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])){
-    main();
-}
