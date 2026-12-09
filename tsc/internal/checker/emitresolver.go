@@ -367,6 +367,35 @@ func (r *EmitResolver) IsExpandoFunctionDeclaration(node *ast.Node) bool {
 	return r.IsExpandoFunctionDeclarationUnsafe(node)
 }
 
+func (r *EmitResolver) CanDeclareExpandoAssignmentAsAlias(node *ast.Node, location *ast.Node) bool {
+	if !ast.IsParseTreeNode(node) || !ast.IsBinaryExpression(node) || !ast.IsIdentifier(node.AsBinaryExpression().Right) {
+		return false
+	}
+
+	r.checkerMu.Lock()
+	defer r.checkerMu.Unlock()
+
+	member := node.Symbol()
+	if member == nil || len(member.Declarations()) != 1 {
+		return false
+	}
+	c := r.checker
+	right := node.AsBinaryExpression().Right
+	target := c.getResolvedSymbol(right)
+	if target == nil || target == c.unknownSymbol {
+		return false
+	}
+	resolved := c.resolveName(location, right.Text(), ast.SymbolFlagsValue|ast.SymbolFlagsExportValue, nil, false, false)
+	if resolved != target {
+		return false
+	}
+	// As in checkExportSpecifier, only local declarations can be exported.
+	if resolved == c.undefinedSymbol || resolved == c.globalThisSymbol || len(resolved.Declarations()) > 0 && ast.IsGlobalSourceFile(ast.GetDeclarationContainer(resolved.Declarations()[0])) {
+		return false
+	}
+	return c.isTypeIdenticalTo(c.getTypeOfSymbol(member), c.getTypeOfSymbol(c.getExportSymbolOfValueSymbolIfExported(target)))
+}
+
 func (r *EmitResolver) isSymbolAccessible(symbol *ast.Symbol, enclosingDeclaration *ast.Node, meaning ast.SymbolFlags, shouldComputeAliasToMarkVisible bool) printer.SymbolAccessibilityResult {
 	return r.checker.IsSymbolAccessible(symbol, enclosingDeclaration, meaning, shouldComputeAliasToMarkVisible)
 }

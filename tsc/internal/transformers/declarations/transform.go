@@ -79,6 +79,7 @@ type DeclarationTransformer struct {
 	expandoHosts                     map[ast.NodeId]*ast.Node               // store the result of transforming expando hosts so they can be inserted later if the host is actually referenced
 	expandoMembers                   map[ast.NodeId][]*ast.Node             // store any found expando _members_ after transforming them so *if* the host is referenced, they can be emitted alongside it
 	deferredExpandoAssignments       map[ast.NodeId][]*ast.BinaryExpression // expando assignments whose host wasn't visible when collected, processed if the host is late-marked visible
+	emittedExpandoMembers            collections.Set[*ast.Symbol]
 	seenProperties                   collections.Set[thisPropertyAssignmentKey]
 	thisPropertyAssignmentsCollected []*ast.Node
 	rawReferencedFiles               []ReferencedFilePair
@@ -295,6 +296,7 @@ func (tx *DeclarationTransformer) visitSourceFile(node *ast.SourceFile) *ast.Nod
 	tx.expandoHosts = make(map[ast.NodeId]*ast.Node)
 	tx.expandoMembers = make(map[ast.NodeId][]*ast.Node)
 	tx.deferredExpandoAssignments = make(map[ast.NodeId][]*ast.BinaryExpression)
+	tx.emittedExpandoMembers.Clear()
 	tx.rawReferencedFiles = make([]ReferencedFilePair, 0)
 	tx.rawTypeReferenceDirectives = make([]*ast.FileReference, 0)
 	tx.rawLibReferenceDirectives = make([]*ast.FileReference, 0)
@@ -2875,7 +2877,9 @@ func (tx *DeclarationTransformer) transformExpandoAssignment(node *ast.BinaryExp
 		return
 	}
 
-	hostId := tx.getExpandoHostId(declaration)
+	hostRoot := core.IfElse(ast.IsVariableDeclaration(declaration), declaration.Parent.Parent, declaration)
+	hostId := ast.GetNodeId(tx.EmitContext().MostOriginal(hostRoot))
+	hostContainer := hostRoot.Parent
 
 	if ast.IsDeclaration(declaration) && isDeclarationAndNotVisible(tx.EmitContext(), tx.resolver, declaration) {
 		// The host isn't visible (yet) - printing the type of a visible declaration may still
@@ -2889,35 +2893,37 @@ func (tx *DeclarationTransformer) transformExpandoAssignment(node *ast.BinaryExp
 		return
 	}
 
-	tx.transformExpandoHost(name, declaration)
+	// All assignments to the same property on this host share a member symbol and its inferred type.
+	if !tx.emittedExpandoMembers.AddIfAbsent(symbol) {
+		return
+	}
+	tx.transformExpandoHost(name, declaration, hostRoot, hostId)
 
 	exportName := tx.Factory().NewIdentifier(property)
-	localName := tx.tryGetNameOfAssignedExpression(node.AsNode())
-	if localName == nil && !tx.resolver.IsNameResolvable(tx.enclosingDeclaration, property) && !ast.IsNonContextualKeyword(scanner.StringToToken(exportName.Text())) {
-		// use exportName as localName if there won't be any conflicts or keyword issues
-		localName = exportName
-	}
-	if localName == nil || ast.IsNonContextualKeyword(scanner.StringToToken(localName.Text())) {
-		// fallback to a generated name if the localName doesn't exist or is a keyword
-		localName = tx.Factory().NewGeneratedNameForNode(node.AsNode())
-	}
 
 	_, savedDiag := tx.setupDiagnosticContext(node.AsNode())
 	defer tx.restoreDiagnosticContext(savedDiag)
 
 	preexistingExpandoHasExport := core.Some(tx.expandoMembers[hostId], ast.IsExportDeclaration)
 
-	if ast.IsIdentifier(node.Right) {
+	if ast.IsIdentifier(node.Right) && tx.resolver.CanDeclareExpandoAssignmentAsAlias(node.AsNode(), hostContainer) {
 		if !preexistingExpandoHasExport {
 			tx.addExportModifierToExpandoMembers(hostId)
 		}
 		// alias-like, emit an `export {name}` or `export {name as alias}`
+		oldEnclosing := tx.enclosingDeclaration
+		tx.enclosingDeclaration = hostContainer
 		result := tx.transformBinaryExpressionToExportDeclaration(node.AsNode(), exportName)
+		tx.enclosingDeclaration = oldEnclosing
 		tx.expandoMembers[hostId] = append(tx.expandoMembers[hostId], result)
 		return
 	}
 
-	isRenamed := localName.Text() != exportName.Text()
+	localName := exportName
+	isRenamed := ast.IsNonContextualKeyword(scanner.StringToToken(property)) || tx.resolver.IsNameResolvable(hostContainer, property)
+	if isRenamed {
+		localName = tx.Factory().NewGeneratedNameForNode(node.AsNode())
+	}
 
 	var varModifiers *ast.ModifierList
 
@@ -2927,7 +2933,7 @@ func (tx *DeclarationTransformer) transformExpandoAssignment(node *ast.BinaryExp
 	}
 
 	synthesizedNamespace := tx.Factory().NewModuleDeclaration(nil /*modifiers*/, ast.KindNamespaceKeyword, name, nil, tx.Factory().NewModuleBlock(tx.Factory().NewNodeList([]*ast.Node{})))
-	synthesizedNamespace.Parent = tx.enclosingDeclaration
+	synthesizedNamespace.Parent = hostContainer
 	declarationData := synthesizedNamespace.DeclarationData()
 	declarationData.Symbol = host
 	containerData := synthesizedNamespace.LocalsContainerData()
@@ -2977,16 +2983,7 @@ func (tx *DeclarationTransformer) addExportModifierToExpandoMembers(hostId ast.N
 	}
 }
 
-func (tx *DeclarationTransformer) getExpandoHostId(declaration *ast.Declaration) ast.NodeId {
-	root := core.IfElse(ast.IsVariableDeclaration(declaration), declaration.Parent.Parent, declaration)
-	id := ast.GetNodeId(tx.EmitContext().MostOriginal(root))
-	return id
-}
-
-func (tx *DeclarationTransformer) transformExpandoHost(name *ast.Node, declaration *ast.Declaration) {
-	root := core.IfElse(ast.IsVariableDeclaration(declaration), declaration.Parent.Parent, declaration)
-	id := tx.getExpandoHostId(declaration)
-
+func (tx *DeclarationTransformer) transformExpandoHost(name *ast.Node, declaration *ast.Declaration, root *ast.Node, id ast.NodeId) {
 	if _, ok := tx.expandoHosts[id]; ok {
 		return
 	}

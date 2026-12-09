@@ -189,13 +189,6 @@ declare namespace ExpandoExpr {
         x?: undefined;
         y: string;
     };
-    var prop: {
-        x: number;
-        y?: undefined;
-    } | {
-        x?: undefined;
-        y: string;
-    };
     var m: (n: number) => number;
 }
 declare var n: number;
