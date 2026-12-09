@@ -30,27 +30,27 @@ const numNeg = Number.NEGATIVE_INFINITY;
 >NEGATIVE_INFINITY : number
 
 const unionVal = Math.random() > 0.5 ? (1e999 as const) : ("a" as const);
->unionVal : "a" | Infinity
->Math.random() > 0.5 ? (1e999 as const) : ("a" as const) : "a" | Infinity
+>unionVal : "a" | 1e999
+>Math.random() > 0.5 ? (1e999 as const) : ("a" as const) : "a" | 1e999
 >Math.random() > 0.5 : boolean
 >Math.random() : number
 >Math.random : () => number
 >Math : Math
 >random : () => number
 >0.5 : 0.5
->(1e999 as const) : Infinity
->1e999 as const : Infinity
->1e999 : Infinity
+>(1e999 as const) : 1e999
+>1e999 as const : 1e999
+>1e999 : 1e999
 >("a" as const) : "a"
 >"a" as const : "a"
 >"a" : "a"
 
 const checkPos: 1e999 = pos;
->checkPos : Infinity
+>checkPos : 1e999
 >pos : number
 
 const checkNumPos: 1e999 = numPos;
->checkNumPos : Infinity
+>checkNumPos : 1e999
 >numPos : number
 
 const checkNeg: -Infinity = neg;

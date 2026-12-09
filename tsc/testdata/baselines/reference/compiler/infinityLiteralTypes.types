@@ -136,23 +136,23 @@ export const objConst = { min: -Infinity, max: Infinity } as const;
 // Assignability & equivalence with overflowing numeric literals
 export const a: Infinity = 1e999;
 >a : Infinity
->1e999 : Infinity
+>1e999 : 1e999
 
 export const b: -Infinity = -1e999;
 >b : any
 >-Infinity : number
 >Infinity : number
->-1e999 : -Infinity
->1e999 : Infinity
+>-1e999 : -1e999
+>1e999 : 1e999
 
 export const c: 1e999 = Infinity;
->c : Infinity
+>c : 1e999
 >Infinity : number
 
 export const d: -1e999 = -Infinity;
->d : -Infinity
->-1e999 : -Infinity
->1e999 : Infinity
+>d : -1e999
+>-1e999 : -1e999
+>1e999 : 1e999
 >-Infinity : number
 >Infinity : number
 
@@ -308,43 +308,43 @@ export const s: Infinity = "shadowed";
 >"shadowed" : "shadowed"
 
 export const stillPos = 1e999;
->stillPos : Infinity
->1e999 : Infinity
+>stillPos : 1e999
+>1e999 : 1e999
 
 export const stillNeg = -1e999;
->stillNeg : -Infinity
->-1e999 : -Infinity
->1e999 : Infinity
+>stillNeg : -1e999
+>-1e999 : -1e999
+>1e999 : 1e999
 
 export const nonConstPos = Math.random() > 0.5 ? (1e999 as const) : ("a" as const);
->nonConstPos : "a" | Infinity
->Math.random() > 0.5 ? (1e999 as const) : ("a" as const) : "a" | Infinity
+>nonConstPos : "a" | 1e999
+>Math.random() > 0.5 ? (1e999 as const) : ("a" as const) : "a" | 1e999
 >Math.random() > 0.5 : boolean
 >Math.random() : number
 >Math.random : () => number
 >Math : Math
 >random : () => number
 >0.5 : 0.5
->(1e999 as const) : Infinity
->1e999 as const : Infinity
->1e999 : Infinity
+>(1e999 as const) : 1e999
+>1e999 as const : 1e999
+>1e999 : 1e999
 >("a" as const) : "a"
 >"a" as const : "a"
 >"a" : "a"
 
 export const nonConstNeg = Math.random() > 0.5 ? (-1e999 as const) : ("a" as const);
->nonConstNeg : "a" | -Infinity
->Math.random() > 0.5 ? (-1e999 as const) : ("a" as const) : "a" | -Infinity
+>nonConstNeg : "a" | -1e999
+>Math.random() > 0.5 ? (-1e999 as const) : ("a" as const) : "a" | -1e999
 >Math.random() > 0.5 : boolean
 >Math.random() : number
 >Math.random : () => number
 >Math : Math
 >random : () => number
 >0.5 : 0.5
->(-1e999 as const) : -Infinity
->-1e999 as const : -Infinity
->-1e999 : -Infinity
->1e999 : Infinity
+>(-1e999 as const) : -1e999
+>-1e999 as const : -1e999
+>-1e999 : -1e999
+>1e999 : 1e999
 >("a" as const) : "a"
 >"a" as const : "a"
 >"a" : "a"
@@ -353,8 +353,8 @@ export const explicitNeg: -Infinity = -1e999;
 >explicitNeg : any
 >-Infinity : number
 >Infinity : number
->-1e999 : -Infinity
->1e999 : Infinity
+>-1e999 : -1e999
+>1e999 : 1e999
 
 export function genericShadow<Infinity>(x: Infinity): Infinity {
 >genericShadow : <Infinity>(x: Infinity) => Infinity
@@ -385,14 +385,14 @@ export const Infinity = "oops";
 
 export const typedPos: Infinity = 1e999;
 >typedPos : Infinity
->1e999 : Infinity
+>1e999 : 1e999
 
 export const typedNeg: -Infinity = -1e999;
 >typedNeg : any
 >-Infinity : number
 >Infinity : "oops"
->-1e999 : -Infinity
->1e999 : Infinity
+>-1e999 : -1e999
+>1e999 : 1e999
 
 export enum ShadowedEnum {
 >ShadowedEnum : ShadowedEnum

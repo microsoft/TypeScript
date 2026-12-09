@@ -301,10 +301,10 @@ export type NegStr = `${;
 //// [typeShadowing.d.ts]
 export type Infinity = string;
 export declare const s: Infinity;
-export declare const stillPos = Infinity;
-export declare const stillNeg = -Infinity;
-export declare const nonConstPos: "a" | Infinity;
-export declare const nonConstNeg: "a" | -Infinity;
+export declare const stillPos = 1e999;
+export declare const stillNeg = -1e999;
+export declare const nonConstPos: "a" | 1e999;
+export declare const nonConstNeg: "a" | -1e999;
 export declare const explicitNeg: ;
 export declare function genericShadow<Infinity>(x: Infinity): Infinity;
 export declare namespace N {

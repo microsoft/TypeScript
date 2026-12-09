@@ -1,5 +1,5 @@
-infinityLiteralTypesGlobalShadowing.ts(9,7): error TS2322: Type 'number' is not assignable to type 'Infinity'.
-infinityLiteralTypesGlobalShadowing.ts(10,7): error TS2322: Type 'number' is not assignable to type 'Infinity'.
+infinityLiteralTypesGlobalShadowing.ts(9,7): error TS2322: Type 'number' is not assignable to type '1e999'.
+infinityLiteralTypesGlobalShadowing.ts(10,7): error TS2322: Type 'number' is not assignable to type '1e999'.
 infinityLiteralTypesGlobalShadowing.ts(11,17): error TS1110: Type expected.
 infinityLiteralTypesGlobalShadowing.ts(11,27): error TS1005: ';' expected.
 infinityLiteralTypesGlobalShadowing.ts(12,20): error TS1110: Type expected.
@@ -17,10 +17,10 @@ infinityLiteralTypesGlobalShadowing.ts(12,30): error TS1005: ';' expected.
     const unionVal = Math.random() > 0.5 ? (1e999 as const) : ("a" as const);
     const checkPos: 1e999 = pos;
           ~~~~~~~~
-!!! error TS2322: Type 'number' is not assignable to type 'Infinity'.
+!!! error TS2322: Type 'number' is not assignable to type '1e999'.
     const checkNumPos: 1e999 = numPos;
           ~~~~~~~~~~~
-!!! error TS2322: Type 'number' is not assignable to type 'Infinity'.
+!!! error TS2322: Type 'number' is not assignable to type '1e999'.
     const checkNeg: -Infinity = neg;
                     ~
 !!! error TS1110: Type expected.

@@ -30,12 +30,12 @@ export const typed;
 
 
 //// [infinityLiteralTypesIsolatedDeclarations.d.ts]
-export declare const negConst: -Infinity;
-export declare const posConst: Infinity;
-export declare const negBig = -Infinity;
-export declare const posBig = Infinity;
+export declare const negConst: -1e999;
+export declare const posConst: 1e999;
+export declare const negBig = -1e999;
+export declare const posBig = 1e999;
 export declare const obj: {
-    [-Infinity]: number;
+    [-1e999]: number;
     Infinity: number;
 };
 export type Pos = Infinity;

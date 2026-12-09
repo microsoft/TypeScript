@@ -40,7 +40,7 @@ declare const pos: number;
 declare const neg: number;
 declare const numPos: number;
 declare const numNeg: number;
-declare const unionVal: "a" | Infinity;
+declare const unionVal: "a" | 1e999;
 declare const checkPos: 1e999;
 declare const checkNumPos: 1e999;
 declare const checkNeg: ;

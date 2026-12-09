@@ -11,17 +11,17 @@ export type Neg = -Infinity;
 
 export const p: Infinity = 1e999;
 >p : Infinity
->1e999 : Infinity
+>1e999 : 1e999
 
 export const n: -Infinity = -1e999;
 >n : any
 >-Infinity : number
 >Infinity : any
->-1e999 : -Infinity
->1e999 : Infinity
+>-1e999 : -1e999
+>1e999 : 1e999
 
 export const bad: Infinity = -1e999;
 >bad : Infinity
->-1e999 : -Infinity
->1e999 : Infinity
+>-1e999 : -1e999
+>1e999 : 1e999
 
