@@ -68,6 +68,27 @@ func TestProgramLoadingStopsOnCancellation(t *testing.T) {
 	assert.Equal(t, host.reads, 1)
 }
 
+func TestContentMapperConfigForSourceDoesNotDependOnProjectReferenceMode(t *testing.T) {
+	t.Parallel()
+	rootConfig := &tsoptions.ParsedCommandLine{}
+	referencedConfig := &tsoptions.ParsedCommandLine{}
+	sourcePath := tspath.PathKey("/project/lib/source.foo")
+	outputPath := tspath.PathKey("/project/lib/dist/source.d.ts")
+
+	for _, useSourceOfProjectReference := range []bool{false, true} {
+		mapper := &projectReferenceFileMapper{
+			config:                      rootConfig,
+			useSourceOfProjectReference: useSourceOfProjectReference,
+			sourceToProjectReference: map[tspath.PathKey]*tsoptions.SourceOutputAndProjectReference{
+				sourcePath: {Resolved: referencedConfig},
+			},
+		}
+
+		assert.Equal(t, mapper.getContentMapperConfigForSource(sourcePath), referencedConfig)
+		assert.Equal(t, mapper.getContentMapperConfigForSource(outputPath), rootConfig)
+	}
+}
+
 func TestProgramSharedData(t *testing.T) {
 	t.Parallel()
 	// These types use tagged or JSON payloads.

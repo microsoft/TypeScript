@@ -138,7 +138,6 @@ func TestContentMapperProjectReferenceSupplemental(t *testing.T) {
 	files := map[string]any{
 		"/home/project/tsconfig.json": `{
 			"compilerOptions": { "composite": true, "emitDeclarationOnly": true, "outDir": "dist", "module": "esnext", "moduleResolution": "bundler", "strict": true, "types": [] },
-			"contentMappers": [{ "package": "mapper", "extensions": [".foo"] }],
 			"files": ["test.ts"],
 			"references": [{ "path": "./lib" }]
 		}`,
@@ -148,7 +147,8 @@ func TestContentMapperProjectReferenceSupplemental(t *testing.T) {
 			"include": ["*.foo"]
 		}`,
 		"/home/project/node_modules/mapper/package.json": contentmappertest.PackageJSON(contentmappertest.SupplementalMapper),
-		"/home/project/lib/greet.foo":                    "export {};",
+		"/home/project/lib/greet.foo":                    "import './dependency.foo'; export {};",
+		"/home/project/lib/dependency.foo":               "export {};",
 		"/home/project/test.ts":                          `import "./lib/greet.foo"; export {};`,
 	}
 	init, _ := projecttestutil.GetSessionInitOptions(files, &project.SessionOptions{
@@ -167,10 +167,127 @@ func TestContentMapperProjectReferenceSupplemental(t *testing.T) {
 	file := program.GetSourceFile("/home/project/lib/greet.foo")
 	assert.Assert(t, file != nil)
 	assert.Equal(t, len(file.SupplementalSourceFiles()), 1)
+	assert.Assert(t, program.GetSourceFile("/home/project/lib/dependency.foo") != nil)
 	assert.Equal(t, len(program.GetOptionsDiagnostics()), 0)
 	assert.Assert(t, !program.SourceFileMayBeEmitted(file, false))
 	assert.Assert(t, !program.SourceFileMayBeEmitted(file.SupplementalSourceFiles()[0], false))
 	assert.Assert(t, program.SourceFileMayBeEmitted(program.GetSourceFile("/home/project/test.ts"), false))
+}
+
+func TestContentMapperProjectReferenceConfiguration(t *testing.T) {
+	t.Parallel()
+	for name, mappers := range map[string]string{
+		"none":      `[]`,
+		"excluded":  `[{"package": "root-mapper", "extensions": [".foo"], "include": ["src"]}]`,
+		"unrelated": `[{"package": "root-mapper", "extensions": [".bar"]}]`,
+		"same":      `[{"package": "mapper", "extensions": [".foo"]}]`,
+		"different": `[{"package": "root-mapper", "extensions": [".foo"]}]`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			files := map[string]any{
+				"/home/project/tsconfig.json": `{
+					"compilerOptions": {"target": "es2020", "module": "esnext", "moduleResolution": "bundler", "strict": true, "types": []},
+					"contentMappers": ` + mappers + `,
+					"files": ["main.ts"],
+					"references": [{"path": "./lib"}]
+				}`,
+				"/home/project/lib/tsconfig.json": `{
+					"compilerOptions": {"target": "es2022", "composite": true, "outDir": "dist", "module": "esnext", "moduleResolution": "bundler", "strict": true, "types": []},
+					"contentMappers": [{"package": "mapper", "extensions": [".foo"], "include": ["*.foo"]}],
+					"include": ["*.foo", "*.ts"]
+				}`,
+				"/home/project/node_modules/mapper/package.json":      contentmappertest.PackageJSON(contentmappertest.TransformingMapper),
+				"/home/project/node_modules/root-mapper/package.json": contentmappertest.PackageJSON(contentmappertest.VerbatimMapper),
+				"/home/project/main.ts":                               `import { version } from "./lib/greet.foo"; export const result: number = version;`,
+				"/home/project/lib/greet.foo":                         "import './ignored/hidden.foo';\nexport { version } from './helper.foo';\n",
+				"/home/project/lib/helper.foo":                        "export const version = #{target};\n",
+				"/home/project/lib/ignored/hidden.foo":                "export {};",
+			}
+			init, _ := projecttestutil.GetSessionInitOptions(files, &project.SessionOptions{
+				CurrentDirectory: "/home/project", DefaultLibraryPath: bundled.LibPath(),
+				PositionEncoding: lsproto.PositionEncodingKindUTF8, RunExternalCode: true,
+			}, nil)
+			init.Spawner = contentmappertest.NewSpawner()
+			session := project.NewSession(init)
+			defer session.Close()
+			ctx := t.Context()
+			uri := lsproto.DocumentUri("file:///home/project/main.ts")
+			session.DidOpenFile(ctx, uri, 1, files["/home/project/main.ts"].(string), lsproto.LanguageKindTypeScript)
+			verify := func(edited bool) {
+				t.Helper()
+				languageService, err := session.GetLanguageService(ctx, uri)
+				assert.NilError(t, err)
+				program := languageService.GetProgram()
+				file := program.GetSourceFile("/home/project/lib/helper.foo")
+				assert.Assert(t, file != nil, "referenced content-mapped file was not loaded")
+				// The lib mapper adds a preamble and replaces #{target} with es2022 (9).
+				assert.Assert(t, strings.Contains(file.Text(), "export const version = 9;"), "wrong mapper configuration: %q", file.Text())
+				assert.Equal(t, strings.Contains(file.Text(), "export const edited = true;"), edited)
+				mapper := program.GetContentMapper(file)
+				assert.Assert(t, mapper != nil)
+				assert.Equal(t, mapper.Package, "mapper")
+				assert.Equal(t, program.ContentMapperExtensionForFileName(file.FileName()), ".foo")
+				assert.Assert(t, program.GetSourceFile("/home/project/lib/ignored/hidden.foo") == nil, "referenced imports must honor the referenced mapper's include")
+				assert.Equal(t, len(program.GetProgramDiagnostics()), 0)
+				assert.Equal(t, len(program.GetSemanticDiagnostics(ctx, program.GetSourceFile("/home/project/main.ts"))), 0)
+			}
+			verify(false)
+			helperURI := lsproto.DocumentUri("file:///home/project/lib/helper.foo")
+			session.DidOpenFile(ctx, helperURI, 1, files["/home/project/lib/helper.foo"].(string), lsproto.LanguageKind("foo"))
+			session.DidChangeFile(ctx, helperURI, 2, []lsproto.TextDocumentContentChangePartialOrWholeDocument{
+				{WholeDocument: &lsproto.TextDocumentContentChangeWholeDocument{Text: "export const version = #{target};\nexport const edited = true;\n"}},
+			})
+			verify(true)
+		})
+	}
+}
+
+func TestDynamicContentMapperProjectReference(t *testing.T) {
+	t.Parallel()
+	files := map[string]any{
+		"/home/project/tsconfig.json": `{
+			"compilerOptions": {"module": "esnext", "moduleResolution": "bundler", "types": []},
+			"files": ["main.ts"], "references": [{"path": "./lib"}]
+		}`,
+		"/home/project/lib/tsconfig.json": `{
+			"compilerOptions": {"composite": true, "outDir": "dist", "module": "esnext", "moduleResolution": "bundler", "types": []},
+			"contentMappers": [{"package": "mapper", "extensions": [".foo"], "options": {"plugins": [{"name": 1}]}}],
+			"include": ["*.foo"]
+		}`,
+		"/home/project/node_modules/mapper/package.json": contentmappertest.PackageJSON(contentmappertest.DynamicVerbatimMapper),
+		"/home/project/lib/mapper.config.json":           `{}`,
+		"/home/project/lib/greet.foo":                    "export const value = 1;",
+		"/home/project/main.ts":                          `import { value } from "./lib/greet.foo"; value;`,
+	}
+	init, utils := projecttestutil.GetSessionInitOptions(files, &project.SessionOptions{
+		CurrentDirectory: "/home/project", DefaultLibraryPath: bundled.LibPath(),
+		PositionEncoding: lsproto.PositionEncodingKindUTF8, RunExternalCode: true,
+	}, nil)
+	lifecycle := &contentmappertest.ProjectLifecycle{}
+	init.Spawner = contentmappertest.NewSpawnerWithProjectLifecycle(lifecycle)
+	session := project.NewSession(init)
+	defer session.Close()
+	ctx := t.Context()
+	uri := lsproto.DocumentUri("file:///home/project/main.ts")
+	session.DidOpenFile(ctx, uri, 1, files["/home/project/main.ts"].(string), lsproto.LanguageKindTypeScript)
+	languageService, err := session.GetLanguageService(ctx, uri)
+	assert.NilError(t, err)
+	program := languageService.GetProgram()
+	assert.Assert(t, slices.ContainsFunc(program.GetProgramDiagnostics(), func(d *ast.Diagnostic) bool {
+		return d.Code() == 123 && d.File() != nil && d.File().FileName() == "/home/project/lib/tsconfig.json"
+	}), "expected the mapper option diagnostic on the referenced config")
+	opens, closes := lifecycle.Opens.Load(), lifecycle.Closes.Load()
+	assert.Assert(t, opens > 0)
+	assert.NilError(t, utils.FS().WriteFile("/home/project/lib/mapper.config.json", `{"version": 2}`))
+	session.DidChangeWatchedFiles(ctx, []*lsproto.FileEvent{{
+		Uri: "file:///home/project/lib/mapper.config.json", Type: lsproto.FileChangeTypeChanged,
+	}})
+	languageService, err = session.GetLanguageService(ctx, uri)
+	assert.NilError(t, err)
+	assert.Assert(t, languageService.GetProgram() != program)
+	assert.Assert(t, lifecycle.Opens.Load() > opens)
+	assert.Assert(t, lifecycle.Closes.Load() > closes)
 }
 
 func TestContentMapperParallelFileLoading(t *testing.T) {
