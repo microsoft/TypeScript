@@ -56,6 +56,10 @@ type ServerOptions struct {
 	Spawn              func(command []string, dir string, stderr io.Writer) (io.ReadWriteCloser, error)
 	ProgressDelay      time.Duration // delay before showing progress UI; 0 means no delay
 	SetParentProcessID func(parentPID int)
+	// RunExternalCode allows configured content mappers to launch external plugin processes,
+	// as with the --runExternalCode command line flag. It is enabled if either this option or
+	// the runExternalCode initialization option is set.
+	RunExternalCode bool
 }
 
 func NewServer(opts *ServerOptions) *Server {
@@ -81,6 +85,7 @@ func NewServer(opts *ServerOptions) *Server {
 		startWatchdog:         opts.SetParentProcessID,
 		initComplete:          make(chan struct{}),
 		progressDelay:         opts.ProgressDelay,
+		runExternalCode:       opts.RunExternalCode,
 	}
 	s.logger = newLogger(s)
 
@@ -190,6 +195,7 @@ type Server struct {
 	fs                 vfs.FS
 	defaultLibraryPath tspath.RootedDirectoryPath
 	typingsLocation    tspath.RootedDirectoryPath
+	runExternalCode    bool
 
 	initializeParams      *lsproto.InitializeParams
 	initializationOptions *lsproto.InitializationOptions
@@ -1755,9 +1761,9 @@ func (s *Server) handleInitialized(ctx context.Context, params *lsproto.Initiali
 	if s.initializationOptions.EnableTelemetry != nil {
 		enableTelemetry = *s.initializationOptions.EnableTelemetry
 	}
-	var runExternalCode bool
-	if s.initializationOptions.RunExternalCode != nil {
-		runExternalCode = *s.initializationOptions.RunExternalCode
+	runExternalCode := s.runExternalCode
+	if s.initializationOptions.RunExternalCode != nil && *s.initializationOptions.RunExternalCode {
+		runExternalCode = true
 	}
 	hasDynamicWatchRegistration := s.clientCapabilities.Workspace.DidChangeWatchedFiles.DynamicRegistration
 	if hasDynamicWatchRegistration {

@@ -1520,17 +1520,23 @@ func TestInheritedContentMapperPackagePathIsResolvedFromDeclaringConfig(t *testi
 	}
 }
 
-func TestContentMappersRequireFlag(t *testing.T) {
+func TestContentMappersRegisterWithoutRunExternalCode(t *testing.T) {
 	t.Parallel()
 
 	config := testConfig{
 		jsonText:       `{ "contentMappers": [{ "package": "vue-mapper", "extensions": [".vue"] }] }`,
 		configFileName: "tsconfig.json",
 		basePath:       "/",
-		allFileList:    map[string]string{"/app.ts": "export {}"},
+		allFileList: map[string]string{
+			"/app.ts":  "export {}",
+			"/App.vue": "<template />",
+			"/node_modules/vue-mapper/package.json": `{
+				"name": "vue-mapper",
+				"typescript": { "contentMapper": { "exec": ["run"] } }
+			}`,
+		},
 		// existingOptions omitted: --runExternalCode is not set.
 	}
-	expectedCode := diagnostics.Content_mappers_require_the_runExternalCode_command_line_flag_to_be_enabled.Code()
 	for name, getParsed := range map[string]func(testConfig, vfs.FS, tspath.RootedDirectoryPath) *tsoptions.ParsedCommandLine{
 		"json api":           getParsedWithJsonApi,
 		"jsonSourceFile api": getParsedWithJsonSourceFileApi,
@@ -1541,10 +1547,10 @@ func TestContentMappersRequireFlag(t *testing.T) {
 			maps.Copy(allFileLists, config.allFileList)
 			fs := tsoptionstest.NewVFS(allFileLists, tspath.CaseSensitive /*caseSensitivity*/)
 			parsed := getParsed(config, fs, config.basePath)
-			found := slices.ContainsFunc(parsed.Errors, func(d *ast.Diagnostic) bool {
-				return d.Code() == expectedCode
-			})
-			assert.Assert(t, found, "expected diagnostic %d, got errors: %v", expectedCode, parsed.Errors)
+			assert.Equal(t, len(parsed.Errors), 0, "unexpected errors: %v", parsed.Errors)
+			assert.Equal(t, len(parsed.ContentMappers()), 1)
+			assert.DeepEqual(t, parsed.ContentMapperExtensions(), []string{".vue"})
+			assert.Assert(t, slices.Contains(parsed.FileNames(), "/App.vue"), "expected /App.vue in %v", parsed.FileNames())
 		})
 	}
 }

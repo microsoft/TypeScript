@@ -502,8 +502,8 @@ async function evaluateEnumMembers(enumSource: string, enumName: string): Promis
 }
 
 export default async function generateEnums(force = false) {
-    generateContentMapper();
     await generateOptions(force);
+    generateContentMapper();
     const inputs = [
         import.meta.filename,
         path.join(import.meta.dirname, "options.ts"),
