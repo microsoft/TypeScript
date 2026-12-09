@@ -3,11 +3,37 @@ package module
 import (
 	"fmt"
 
+	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/json"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
 )
 
-type packageMap struct {
+func LoadPackageMap(host ResolutionHost, opts *core.CompilerOptions) (*PackageMap, error) {
+	if opts.PackageMap == "" {
+		return nil, nil
+	}
+	raw, ok := host.FS().ReadFile(opts.PackageMap)
+	if !ok {
+		return nil, fmt.Errorf("TODO: failed to read package map file")
+	}
+	pm := &PackageMap{}
+	if err := json.Unmarshal([]byte(raw), &pm); err != nil {
+		return nil, err
+	}
+	pm.pathToKey = make(map[tspath.RootedDirectoryPath]string, len(pm.Packages))
+	for key, pkg := range pm.Packages {
+		path := host.GetCurrentDirectory().ResolveDirectory(pkg.Url)
+		pkg.rootedURL = path
+		// https://github.com/nodejs/node/blob/1beb398481a6ce4f0faa5bda1682cc23e1194d06/lib/internal/modules/package_map.js#L123-L124
+		if other, exists := pm.pathToKey[path]; exists {
+			return nil, fmt.Errorf("packages %q and %q have the same URL %q; this will be supported in the future", other, key, path)
+		}
+		pm.pathToKey[path] = key
+	}
+	return pm, nil
+}
+
+type PackageMap struct {
 	Packages map[string]*packageMapPackage `json:"packages"`
 
 	pathToKey map[tspath.RootedDirectoryPath]string
@@ -49,26 +75,4 @@ func (r *resolutionState) loadModuleFromPackageMap() *ResolvedModule {
 	}
 	resolved := r.nodeLoadModuleByRelativeName(r.extensions, candidate, true)
 	return r.createResolvedModule(resolved, resolved != nil)
-}
-
-func (r *DefaultResolver) loadPackageMap() {
-	contents, ok := r.fs.ReadFile(r.compilerOptions.PackageMap)
-	if !ok {
-		panic("specified package map, but does not exist")
-	}
-	r.packageMap = &packageMap{}
-	if err := json.Unmarshal([]byte(contents), r.packageMap); err != nil {
-		panic(fmt.Sprintf("failure parsing json: %s", err))
-	}
-	r.packageMap.pathToKey = make(map[tspath.RootedDirectoryPath]string, len(r.packageMap.Packages))
-	for key, pkg := range r.packageMap.Packages {
-		path := r.baseDirectory.ResolveDirectory(pkg.Url)
-		pkg.rootedURL = path
-		// https://github.com/nodejs/node/blob/1beb398481a6ce4f0faa5bda1682cc23e1194d06/lib/internal/modules/package_map.js#L123-L124
-		if other, exists := r.packageMap.pathToKey[path]; exists {
-			panic(fmt.Sprintf("packages %q and %q have the same URL %q; this will be supported in the future", other, key, path))
-		} else {
-			r.packageMap.pathToKey[path] = key
-		}
-	}
 }

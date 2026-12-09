@@ -195,10 +195,15 @@ func processAllProgramFiles(
 	if err := ctx.Err(); err != nil {
 		return processedFiles{}, nil, err
 	}
+	packageMap, err := module.LoadPackageMap(loader.projectReferences.host, compilerOptions)
+	if err != nil {
+		return processedFiles{}, nil, err
+	}
 	projectReferenceSources, projectReferenceExtensions := loader.projectReferences.contentMappedSourcesForOutputRedirects()
 	resolverOptions := module.ResolverOptions{
 		Host:            loader.projectReferences.host,
 		CompilerOptions: compilerOptions,
+		PackageMap:      packageMap,
 		TypingsLocation: opts.TypingsLocation,
 		ProjectName:     opts.ProjectName,
 		ContentMappers: &module.ContentMapperResolution{

@@ -361,6 +361,7 @@ type DefaultResolver struct {
 type ResolverOptions struct {
 	Host             ResolutionHost
 	CompilerOptions  *core.CompilerOptions
+	PackageMap       *PackageMap
 	TypingsLocation  tspath.RootedDirectoryPath
 	ProjectName      string
 	ContentMappers   *ContentMapperResolution
@@ -402,15 +403,11 @@ func (d *ResolutionData) NewResolver(host ResolutionHost) *DefaultResolver {
 	if d.packageJsonInfoCache.CaseSensitivity() != fs.CaseSensitivity() {
 		panic("package JSON cache and resolver must use the same case sensitivity")
 	}
-	r := &DefaultResolver{
+	return &DefaultResolver{
 		ResolutionData: d,
 		fs:             fs,
 		baseDirectory:  baseDirectory,
 	}
-	if d.compilerOptions != nil && d.compilerOptions.PackageMap != "" {
-		r.loadPackageMap()
-	}
-	return r
 }
 
 func NewResolverWithOptions(
