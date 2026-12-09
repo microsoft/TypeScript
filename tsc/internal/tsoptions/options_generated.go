@@ -153,6 +153,8 @@ func parseCompilerOptions(key string, value any, allOptions *core.CompilerOption
 		allOptions.OutDir = parseDirectoryName(value)
 	case "paths":
 		allOptions.Paths = parseStringMap(value)
+	case "packageMap":
+		allOptions.PackageMap = parseFileName(value)
 	case "plugins":
 		if plugins, ok := value.([]any); ok {
 			allOptions.Plugins = core.Map(plugins, func(plugin any) core.PluginImport {
@@ -489,6 +491,9 @@ func CompilerOptionsAffectSemanticDiagnostics(oldOptions *core.CompilerOptions, 
 	if oldOptions.GetPathsBasePath("") != newOptions.GetPathsBasePath("") {
 		return true
 	}
+	if oldOptions.PackageMap != newOptions.PackageMap {
+		return true
+	}
 	if oldOptions.PreserveConstEnums != newOptions.PreserveConstEnums {
 		return true
 	}
@@ -680,6 +685,9 @@ func CompilerOptionsAffectEmit(oldOptions *core.CompilerOptions, newOptions *cor
 		return true
 	}
 	if oldOptions.GetPathsBasePath("") != newOptions.GetPathsBasePath("") {
+		return true
+	}
+	if oldOptions.PackageMap != newOptions.PackageMap {
 		return true
 	}
 	if oldOptions.PreserveConstEnums != newOptions.PreserveConstEnums {
@@ -914,6 +922,9 @@ func ForEachCompilerOptionAffectingBuildInfo(options *core.CompilerOptions, fn f
 	}
 	if options.Paths != nil {
 		fn(CommandLineCompilerOptionsMap.Get("paths"), options.Paths)
+	}
+	if options.PackageMap != "" {
+		fn(CommandLineCompilerOptionsMap.Get("packageMap"), options.PackageMap)
 	}
 	if options.PreserveConstEnums != core.TSUnknown {
 		fn(CommandLineCompilerOptionsMap.Get("preserveConstEnums"), options.PreserveConstEnums)
@@ -1351,6 +1362,11 @@ func mergeCompilerOptionFields(targetOptions, sourceOptions *core.CompilerOption
 		targetOptions.Paths = nil
 	} else if sourceOptions.Paths != nil {
 		targetOptions.Paths = sourceOptions.Paths
+	}
+	if explicitNullFields.Has("packageMap") {
+		targetOptions.PackageMap = ""
+	} else if sourceOptions.PackageMap != "" {
+		targetOptions.PackageMap = sourceOptions.PackageMap
 	}
 	if explicitNullFields.Has("plugins") {
 		targetOptions.Plugins = nil
@@ -1911,6 +1927,9 @@ func serializeCompilerOptions(options *core.CompilerOptions, configFilePath tspa
 	}
 	if options.Paths != nil {
 		result.Set("paths", options.Paths)
+	}
+	if options.PackageMap != "" {
+		result.Set("packageMap", serializeCompilerOptionPath(options.PackageMap.AsPath(), configFilePath, caseSensitivity))
 	}
 	if options.Plugins != nil {
 		result.Set("plugins", options.Plugins)

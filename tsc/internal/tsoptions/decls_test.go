@@ -83,6 +83,7 @@ func TestCommandLineOptionPathKinds(t *testing.T) {
 		"pprofDir":           tsoptions.CommandLineOptionPathKindDirectory,
 		"project":            tsoptions.CommandLineOptionPathKindFileOrDirectory,
 		"rootDir":            tsoptions.CommandLineOptionPathKindDirectory,
+		"packageMap":         tsoptions.CommandLineOptionPathKindFile,
 		"sourceRoot":         tsoptions.CommandLineOptionPathKindSourceMapLocation,
 		"tsBuildInfoFile":    tsoptions.CommandLineOptionPathKindFile,
 	}

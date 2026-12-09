@@ -69,6 +69,8 @@ type ResolutionData struct {
 	allContentMapperExtensions []string
 
 	packageJsonInfoCache *packagejson.InfoCache
+
+	packageMap *PackageMap
 }
 
 func newResolutionData(opts ResolverOptions) *ResolutionData {
@@ -77,6 +79,7 @@ func newResolutionData(opts ResolverOptions) *ResolutionData {
 		typingsLocation:      opts.TypingsLocation,
 		projectName:          opts.ProjectName,
 		packageJsonInfoCache: opts.PackageJsonCache,
+		packageMap:           opts.PackageMap,
 	}
 	if opts.ContentMappers != nil {
 		data.contentMappers = *opts.ContentMappers
@@ -100,6 +103,7 @@ func (c *ResolutionData) Clone() *ResolutionData {
 		contentMappers:             c.contentMappers,
 		allContentMapperExtensions: c.allContentMapperExtensions,
 		packageJsonInfoCache:       c.packageJsonInfoCache.Clone(),
+		packageMap:                 c.packageMap,
 	}
 }
 

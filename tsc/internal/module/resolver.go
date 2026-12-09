@@ -361,6 +361,7 @@ type DefaultResolver struct {
 type ResolverOptions struct {
 	Host             ResolutionHost
 	CompilerOptions  *core.CompilerOptions
+	PackageMap       *PackageMap
 	TypingsLocation  tspath.RootedDirectoryPath
 	ProjectName      string
 	ContentMappers   *ContentMapperResolution
@@ -796,6 +797,10 @@ func (r *resolutionState) resolveNodeLikeWorker() *ResolvedModule {
 	}
 
 	if !tspath.IsExternalModuleNameRelative(r.name) {
+		if r.resolver.packageMap != nil {
+			return r.loadModuleFromPackageMap()
+		}
+
 		if r.features&NodeResolutionFeaturesImports != 0 && strings.HasPrefix(r.name, "#") {
 			if resolved := r.loadModuleFromImports(); !resolved.shouldContinueSearching() {
 				return r.createResolvedModuleHandlingSymlink(resolved)
