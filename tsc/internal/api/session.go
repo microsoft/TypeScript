@@ -337,6 +337,9 @@ func (sd *snapshotData) newTypeResponse(projectID project.Handle, t *checker.Typ
 		return nil
 	}
 	resp := newTypeResponse(t, sd.registerType(projectID, t))
+	if t.Flags()&checker.TypeFlagsConditional != 0 {
+		resp.ConditionalRootNode = sd.nodeHandleFrom(t.AsConditionalType().Root().Node())
+	}
 	resp.Symbol = newSymbolReference(t.Symbol())
 	if t.Alias() != nil {
 		resp.AliasSymbol = newSymbolReference(t.Alias().Symbol())
@@ -1035,6 +1038,8 @@ func (s *Session) HandleRequest(ctx context.Context, method string, params json.
 		return s.handleGetFreshTypeOfType(ctx, parsed.(*GetTypePropertyParams))
 	case string(MethodGetRegularTypeOfType):
 		return s.handleGetRegularTypeOfType(ctx, parsed.(*GetTypePropertyParams))
+	case string(MethodGetOriginOfType):
+		return s.handleGetOriginOfType(ctx, parsed.(*GetTypePropertyParams))
 	case string(MethodGetTypesOfType):
 		return s.handleGetTypesOfType(ctx, parsed.(*GetTypePropertyParams))
 	case string(MethodGetTypeParametersOfType):
@@ -1057,6 +1062,8 @@ func (s *Session) HandleRequest(ctx context.Context, method string, params json.
 		return s.handleGetCheckTypeOfType(ctx, parsed.(*GetTypePropertyParams))
 	case string(MethodGetExtendsTypeOfType):
 		return s.handleGetExtendsTypeOfType(ctx, parsed.(*GetTypePropertyParams))
+	case string(MethodGetRootOfConditionalType):
+		return s.handleGetRootOfConditionalType(ctx, parsed.(*GetTypePropertyParams))
 	case string(MethodGetBaseTypeOfType):
 		return s.handleGetBaseTypeOfType(ctx, parsed.(*GetTypePropertyParams))
 	case string(MethodGetConstraintOfType):
@@ -2292,6 +2299,7 @@ func (s *Session) handleGetCachedSourceFile(params *GetCachedSourceFileParams) (
 	return s.encodeSourceFileResponse(lease.SourceFile())
 }
 
+// @gen-proto-nullable
 func (s *Session) handleGetSymbolOfDeclaration(params *GetSymbolOfDeclarationParams) (*SymbolResponse, error) {
 	lease, err := s.acquireCachedSourceFile(params.File)
 	if err != nil {
@@ -2304,12 +2312,12 @@ func (s *Session) handleGetSymbolOfDeclaration(params *GetSymbolOfDeclarationPar
 		return nil, fmt.Errorf("%w: declaration node index %d is out of range", ErrClientError, params.Index)
 	}
 	node := table.Nodes[params.Index]
-	if node == nil || !ast.IsDeclaration(node) {
-		return nil, fmt.Errorf("%w: node index %d is not a declaration", ErrClientError, params.Index)
+	if node == nil {
+		return nil, fmt.Errorf("%w: node index %d is not a node", ErrClientError, params.Index)
 	}
 	symbol := node.Symbol()
 	if symbol == nil {
-		return nil, fmt.Errorf("%w: declaration node index %d has no binder symbol", ErrClientError, params.Index)
+		return nil, nil
 	}
 	return newFileSymbolResponse(symbol), nil
 }
@@ -3264,6 +3272,11 @@ func (s *Session) handleGetRegularTypeOfType(ctx context.Context, params *GetTyp
 }
 
 // @gen-proto-nullable
+func (s *Session) handleGetOriginOfType(ctx context.Context, params *GetTypePropertyParams) (*TypeResponse, error) {
+	return s.resolveTypePropertyOfType(ctx, params, func(t *checker.Type) *checker.Type { return t.AsUnionType().Origin() })
+}
+
+// @gen-proto-nullable
 func (s *Session) handleGetTypesOfType(ctx context.Context, params *GetTypePropertyParams) ([]*TypeResponse, error) {
 	return s.resolveTypeArrayPropertyOfType(ctx, params, (*checker.Type).Types)
 }
@@ -3322,6 +3335,38 @@ func (s *Session) handleGetCheckTypeOfType(ctx context.Context, params *GetTypeP
 
 func (s *Session) handleGetExtendsTypeOfType(ctx context.Context, params *GetTypePropertyParams) (*TypeResponse, error) {
 	return s.resolveTypePropertyOfType(ctx, params, func(t *checker.Type) *checker.Type { return t.AsConditionalType().ExtendsType() })
+}
+
+func (s *Session) handleGetRootOfConditionalType(ctx context.Context, params *GetTypePropertyParams) (*ConditionalTypeRootResponse, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return nil, err
+	}
+	defer setup.done()
+
+	t, err := setup.sd.resolveTypeHandle(params.Project, params.Type)
+	if err != nil {
+		return nil, err
+	}
+	if t.Flags()&checker.TypeFlagsConditional == 0 {
+		return nil, fmt.Errorf("%w: type %d is not conditional", ErrClientError, params.Type)
+	}
+
+	root := t.AsConditionalType().Root()
+	resp := &ConditionalTypeRootResponse{
+		CheckType:           *setup.sd.newTypeResponse(setup.projectID, root.CheckType(), setup.checker),
+		ExtendsType:         *setup.sd.newTypeResponse(setup.projectID, root.ExtendsType(), setup.checker),
+		IsDistributive:      root.IsDistributive(),
+		InferTypeParameters: setup.newTypeResponses(root.InferTypeParameters()),
+		OuterTypeParameters: setup.newTypeResponses(root.OuterTypeParameters()),
+	}
+	if alias := root.Alias(); alias != nil {
+		resp.Alias = &TypeAliasResponse{
+			Symbol:        *setup.newSymbolResponse(alias.Symbol()),
+			TypeArguments: setup.newTypeResponses(alias.TypeArguments()),
+		}
+	}
+	return resp, nil
 }
 
 func (s *Session) handleGetBaseTypeOfType(ctx context.Context, params *GetTypePropertyParams) (*TypeResponse, error) {
@@ -3542,16 +3587,19 @@ func (s *Session) resolveTypeArrayPropertyOfType(ctx context.Context, params *Ge
 		return nil, err
 	}
 
-	types := getter(t)
+	return setup.newTypeResponses(getter(t)), nil
+}
+
+func (setup checkerSetup) newTypeResponses(types []*checker.Type) []*TypeResponse {
 	if len(types) == 0 {
-		return nil, nil
+		return nil
 	}
 
 	results := make([]*TypeResponse, len(types))
 	for i, sub := range types {
 		results[i] = setup.sd.newTypeResponse(setup.projectID, sub, setup.checker)
 	}
-	return results, nil
+	return results
 }
 
 // resolveSymbolPropertyOfType resolves a type property of type `Symbol` and returns a symbol response.
@@ -4398,7 +4446,12 @@ func (s *Session) handleSymbolToString(ctx context.Context, params *SymbolToStri
 
 // handlePrintNode decodes a binary-encoded AST node and prints it to text.
 func (s *Session) handlePrintNode(_ context.Context, params *PrintNodeParams) (string, error) {
-	node, emitContext, err := decodePrintNode(params.Data, params.EmitNodes)
+	originals, release, err := s.resolvePrintOriginals(params.OriginalFiles, params.OriginalNodes)
+	if err != nil {
+		return "", err
+	}
+	defer release()
+	node, emitContext, err := decodePrintNode(params.Data, params.EmitNodes, originals)
 	if err != nil {
 		return "", err
 	}
@@ -4422,7 +4475,52 @@ func mapComments(comments []PrintSynthesizedComment) []printer.SynthesizedCommen
 	})
 }
 
-func decodePrintNode(encoded string, emitNodes map[int]*PrintEmitNode) (*ast.Node, *printer.EmitContext, error) {
+// resolvePrintOriginals finds the parsed nodes that printed nodes were created from. Originals
+// whose source files are no longer cached are skipped. The returned function releases the
+// source files and must be called once printing is finished.
+func (s *Session) resolvePrintOriginals(files []SourceFileDescriptor, nodes map[int]*PrintOriginalNode) (map[int]*ast.Node, func(), error) {
+	if len(nodes) == 0 {
+		return nil, func() {}, nil
+	}
+	leases := make([]*project.SourceFileLease, len(files))
+	release := func() {
+		for _, lease := range leases {
+			if lease != nil {
+				lease.Release()
+			}
+		}
+	}
+	acquired := make([]bool, len(files))
+	originals := make(map[int]*ast.Node, len(nodes))
+	for index, original := range nodes {
+		if original == nil {
+			continue
+		}
+		if int(original.File) >= len(files) {
+			release()
+			return nil, nil, fmt.Errorf("%w: original node %d references file %d outside of originalFiles", ErrClientError, index, original.File)
+		}
+		if !acquired[original.File] {
+			acquired[original.File] = true
+			if lease, err := s.acquireCachedSourceFile(files[original.File]); err == nil {
+				leases[original.File] = lease
+			}
+		}
+		lease := leases[original.File]
+		if lease == nil {
+			continue
+		}
+		table := encoder.GetNodeIndexTable(lease.SourceFile())
+		if original.Index != 0 && int(original.Index) < len(table.Nodes) {
+			if parsed := table.Nodes[original.Index]; parsed != nil {
+				originals[index] = parsed
+			}
+		}
+	}
+	return originals, release, nil
+}
+
+func decodePrintNode(encoded string, emitNodes map[int]*PrintEmitNode, originals map[int]*ast.Node) (*ast.Node, *printer.EmitContext, error) {
 	emitContext := printer.NewEmitContext()
 	data, err := base64.StdEncoding.DecodeString(encoded)
 	if err != nil {
@@ -4442,6 +4540,11 @@ func decodePrintNode(encoded string, emitNodes map[int]*PrintEmitNode) (*ast.Nod
 	}
 	usedEmitNodes := 0
 	node, err := encoder.DecodeNodesWithCallback(data, func(node *ast.Node, index int) {
+		// A decoded source file stays its own original so that emit flags set on it
+		// by the client are not hidden behind the cached file.
+		if original := originals[index]; original != nil && original.Kind == node.Kind && !ast.IsSourceFile(node) {
+			emitContext.SetOriginal(node, original)
+		}
 		emitNode, ok := emitNodes[index]
 		if !ok || emitNode == nil {
 			return

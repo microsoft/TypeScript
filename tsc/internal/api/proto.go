@@ -146,6 +146,7 @@ const (
 	MethodGetTargetOfType               Method = "getTargetOfType"
 	MethodGetFreshTypeOfType            Method = "getFreshTypeOfType"
 	MethodGetRegularTypeOfType          Method = "getRegularTypeOfType"
+	MethodGetOriginOfType               Method = "getOriginOfType"
 	MethodGetTypesOfType                Method = "getTypesOfType"
 	MethodGetTypeParametersOfType       Method = "getTypeParametersOfType"
 	MethodGetOuterTypeParametersOfType  Method = "getOuterTypeParametersOfType"
@@ -163,6 +164,8 @@ const (
 	MethodGetConstraintTypeOfMappedType Method = "getConstraintTypeOfMappedType"
 	MethodGetNameTypeOfMappedType       Method = "getNameTypeOfMappedType"
 	MethodGetTemplateTypeOfMappedType   Method = "getTemplateTypeOfMappedType"
+
+	MethodGetRootOfConditionalType Method = "getRootOfConditionalType"
 
 	// Signature sub-property methods
 	MethodGetTypeParametersOfSignature         Method = "getTypeParametersOfSignature"
@@ -313,6 +316,7 @@ type InitializeResponse struct {
 
 // DocumentIdentifier identifies a document by either a file name (plain string) or a URI object.
 // On the wire it is string | { uri: string }.
+// URI inputs use the language server's URI normalization and validation.
 //
 // @example
 //
@@ -358,14 +362,16 @@ func (d *DocumentIdentifier) UnmarshalJSONFrom(dec *json.Decoder) error {
 				if foundURI {
 					return fmt.Errorf("DocumentIdentifier: duplicate field %q", key.String())
 				}
-				val, err := dec.ReadToken()
+				val, err := dec.ReadValue()
 				if err != nil {
 					return err
 				}
-				if val.Kind() != '"' || val.String() == "" {
+				if val.Kind() != '"' || string(val) == `""` {
 					return errors.New("DocumentIdentifier: uri must be a non-empty string")
 				}
-				d.URI = lsproto.DocumentUri(val.String())
+				if err := json.Unmarshal(val, &d.URI); err != nil {
+					return err
+				}
 				foundURI = true
 			} else if err := dec.SkipValue(); err != nil {
 				return err
@@ -721,6 +727,7 @@ var unmarshalers = map[Method]func([]byte) (any, error){
 	MethodGetTargetOfType:               unmarshallerFor[GetTypePropertyParams],
 	MethodGetFreshTypeOfType:            unmarshallerFor[GetTypePropertyParams],
 	MethodGetRegularTypeOfType:          unmarshallerFor[GetTypePropertyParams],
+	MethodGetOriginOfType:               unmarshallerFor[GetTypePropertyParams],
 	MethodGetTypesOfType:                unmarshallerFor[GetTypePropertyParams],
 	MethodGetTypeParametersOfType:       unmarshallerFor[GetTypePropertyParams],
 	MethodGetOuterTypeParametersOfType:  unmarshallerFor[GetTypePropertyParams],
@@ -740,6 +747,8 @@ var unmarshalers = map[Method]func([]byte) (any, error){
 	MethodGetTemplateTypeOfMappedType:   unmarshallerFor[GetTypePropertyParams],
 	MethodGetTrueTypeOfConditionalType:  unmarshallerFor[GetTypePropertyParams],
 	MethodGetFalseTypeOfConditionalType: unmarshallerFor[GetTypePropertyParams],
+
+	MethodGetRootOfConditionalType: unmarshallerFor[GetTypePropertyParams],
 
 	MethodGetTypeParametersOfSignature:         unmarshallerFor[GetSignaturePropertyParams],
 	MethodGetTypeArgumentsForResolvedSignature: unmarshallerFor[GetSignaturePropertyParams],
@@ -1277,6 +1286,20 @@ type GetTypesOfSymbolsParams struct {
 	Symbols  []SymbolReference `json:"symbols"`
 }
 
+type ConditionalTypeRootResponse struct {
+	CheckType           TypeResponse       `json:"checkType"`
+	ExtendsType         TypeResponse       `json:"extendsType"`
+	IsDistributive      bool               `json:"isDistributive"`
+	InferTypeParameters []*TypeResponse    `json:"inferTypeParameters,omitempty"`
+	OuterTypeParameters []*TypeResponse    `json:"outerTypeParameters,omitempty"`
+	Alias               *TypeAliasResponse `json:"alias,omitempty"`
+}
+
+type TypeAliasResponse struct {
+	Symbol        SymbolResponse  `json:"symbol"`
+	TypeArguments []*TypeResponse `json:"typeArguments,omitempty"`
+}
+
 type TypeResponse struct {
 	Id          TypeID `json:"id"`
 	Flags       uint32 `json:"flags"`
@@ -1286,6 +1309,12 @@ type TypeResponse struct {
 	// Value is literal type data. BigInt literals are encoded as signed decimal
 	// strings because JSON cannot represent bigint; absent values are omitted.
 	Value any `json:"value,omitzero"`
+
+	// UniqueESSymbolType data
+	EscapedName string `json:"escapedName,omitempty"`
+
+	// UnionType data
+	Origin TypeID `json:"origin,omitzero"`
 
 	// ObjectType / TypeReference / StringMappingType / IndexType target
 	Target TypeID `json:"target,omitzero"`
@@ -1306,8 +1335,9 @@ type TypeResponse struct {
 	IndexType  TypeID `json:"indexType,omitzero"`
 
 	// ConditionalType data
-	CheckType   TypeID `json:"checkType,omitzero"`
-	ExtendsType TypeID `json:"extendsType,omitzero"`
+	CheckType           TypeID     `json:"checkType,omitzero"`
+	ExtendsType         TypeID     `json:"extendsType,omitzero"`
+	ConditionalRootNode NodeHandle `json:"conditionalRootNode,omitempty"`
 
 	// SubstitutionType data
 	BaseType        TypeID `json:"baseType,omitzero"`
@@ -1392,7 +1422,14 @@ func newTypeResponse(t *checker.Type, id TypeID) *TypeResponse {
 				resp.ThisType = TypeHandle(iface.ThisType())
 			}
 		}
+	case flags&checker.TypeFlagsUniqueESSymbol != 0:
+		resp.EscapedName = ast.EscapeAllInternalSymbolNames(t.AsUniqueESSymbolType().Name())
 	case flags&checker.TypeFlagsUnionOrIntersection != 0:
+		if flags&checker.TypeFlagsUnion != 0 {
+			if origin := t.AsUnionType().Origin(); origin != nil {
+				resp.Origin = TypeHandle(origin)
+			}
+		}
 		// types omitted; fetched via separate request
 	case flags&checker.TypeFlagsIndex != 0:
 		resp.Target = TypeHandle(t.AsIndexType().Target())
@@ -2011,6 +2048,17 @@ type PrintNodeParams struct {
 	NeverAsciiEscape              bool                   `json:"neverAsciiEscape,omitempty"`
 	TerminateUnterminatedLiterals bool                   `json:"terminateUnterminatedLiterals,omitempty"`
 	EmitNodes                     map[int]*PrintEmitNode `json:"emitNodes,omitempty"`
+	// OriginalFiles are the source files containing the nodes referenced by OriginalNodes.
+	OriginalFiles []SourceFileDescriptor `json:"originalFiles,omitempty"`
+	// OriginalNodes maps encoded node indices to the parsed nodes they were created from.
+	OriginalNodes map[int]*PrintOriginalNode `json:"originalNodes,omitempty"`
+}
+
+// PrintOriginalNode identifies a parsed node by the index of its source file in
+// PrintNodeParams.OriginalFiles and its index within that file.
+type PrintOriginalNode struct {
+	File  uint32 `json:"file"`
+	Index uint32 `json:"index"`
 }
 
 type EmitParams struct {

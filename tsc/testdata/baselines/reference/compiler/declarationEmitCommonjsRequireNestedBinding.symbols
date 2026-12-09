@@ -1,0 +1,60 @@
+//// [tests/cases/compiler/declarationEmitCommonjsRequireNestedBinding.ts] ////
+
+=== main.js ===
+const { plain, object: { value }, array: [head] } = require("./data");
+>plain : Symbol(plain, Decl(main.js, 0, 7))
+>object : Symbol(object, Decl(data.js, 0, 18))
+>value : Symbol(value, Decl(main.js, 0, 24))
+>array : Symbol(array, Decl(data.js, 1, 36))
+>head : Symbol(head, Decl(main.js, 0, 42))
+>require : Symbol(require)
+>"./data" : Symbol("./data", Decl(data.js, 0, 0))
+
+const { object: { value: other } } = require("./data");
+>object : Symbol(object, Decl(data.js, 0, 18))
+>value : Symbol(value, Decl(data.js, 1, 18))
+>other : Symbol(other, Decl(main.js, 1, 17))
+>require : Symbol(require)
+>"./data" : Symbol("./data", Decl(data.js, 0, 0))
+
+exports.plain = plain;
+>exports.plain : Symbol(plain, Decl(main.js, 1, 55))
+>exports : Symbol(exports, Decl(main.js, 0, 0))
+>plain : Symbol(plain, Decl(main.js, 1, 55))
+>plain : Symbol(plain, Decl(main.js, 0, 7))
+
+exports.value = value;
+>exports.value : Symbol(value, Decl(main.js, 2, 22))
+>exports : Symbol(exports, Decl(main.js, 0, 0))
+>value : Symbol(value, Decl(main.js, 2, 22))
+>value : Symbol(value, Decl(main.js, 0, 24))
+
+exports.head = head;
+>exports.head : Symbol(head, Decl(main.js, 3, 22))
+>exports : Symbol(exports, Decl(main.js, 0, 0))
+>head : Symbol(head, Decl(main.js, 3, 22))
+>head : Symbol(head, Decl(main.js, 0, 42))
+
+exports.other = other;
+>exports.other : Symbol(other, Decl(main.js, 4, 20))
+>exports : Symbol(exports, Decl(main.js, 0, 0))
+>other : Symbol(other, Decl(main.js, 4, 20))
+>other : Symbol(other, Decl(main.js, 1, 17))
+
+=== data.js ===
+exports.plain = 1;
+>exports.plain : Symbol(plain, Decl(data.js, 0, 0))
+>exports : Symbol(exports, Decl(data.js, 0, 0))
+>plain : Symbol(plain, Decl(data.js, 0, 0))
+
+exports.object = { value: "first" };
+>exports.object : Symbol(object, Decl(data.js, 0, 18))
+>exports : Symbol(exports, Decl(data.js, 0, 0))
+>object : Symbol(object, Decl(data.js, 0, 18))
+>value : Symbol(value, Decl(data.js, 1, 18))
+
+exports.array = [true];
+>exports.array : Symbol(array, Decl(data.js, 1, 36))
+>exports : Symbol(exports, Decl(data.js, 0, 0))
+>array : Symbol(array, Decl(data.js, 1, 36))
+

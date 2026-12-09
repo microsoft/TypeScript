@@ -206,9 +206,27 @@ func (c *Checker) isTypeRelatedTo(source *Type, target *Type, relation *Relation
 	return false
 }
 
+// isSimpleTypeRelatedTo is small enough to be inlined into callers, so relating two structured or instantiable
+// types when the target isn't a union, by far the most common case, fails without a function call.
 func (c *Checker) isSimpleTypeRelatedTo(source *Type, target *Type, relation *Relation, errorReporter ErrorReporter) bool {
+	if source.flags&^TypeFlagsStructuredOrInstantiable|target.flags&^(TypeFlagsStructuredOrInstantiable&^TypeFlagsUnion) == 0 {
+		return false
+	}
+	return c.isSimpleTypeRelatedToWorker(source, target, relation, errorReporter)
+}
+
+func (c *Checker) isSimpleTypeRelatedToWorker(source *Type, target *Type, relation *Relation, errorReporter ErrorReporter) bool {
 	s := source.flags
 	t := target.flags
+	// The following two shortcuts produce the same results as the full set of checks below.
+	// Two enum members of the same kind: only the matching value and enum check can apply.
+	if s == t && (s == TypeFlagsNumberLiteral|TypeFlagsEnumLiteral || s == TypeFlagsStringLiteral|TypeFlagsEnumLiteral) {
+		return source.AsLiteralType().value == target.AsLiteralType().value && c.isEnumTypeRelatedTo(source.symbol, target.symbol, errorReporter)
+	}
+	// Two structured or instantiable types: only the unknown-like union check can apply.
+	if (s|t)&^TypeFlagsStructuredOrInstantiable == 0 {
+		return t&TypeFlagsUnion != 0 && (relation == c.assignableRelation || relation == c.comparableRelation) && c.isUnknownLikeUnionType(target)
+	}
 	if t&TypeFlagsAny != 0 || s&TypeFlagsNever != 0 || source == c.wildcardType {
 		return true
 	}
@@ -1522,7 +1540,6 @@ func (c *Checker) compareSignaturesRelated(source *Signature, target *Signature,
 		return TernaryFalse
 	}
 	if len(source.TypeParameters()) != 0 && !core.Same(source.TypeParameters(), target.TypeParameters()) {
-		target = c.getCanonicalSignature(target)
 		source = c.instantiateSignatureInContextOf(source, target /*inferenceContext*/, nil, compareTypes)
 	}
 	sourceCount := c.getParameterCount(source)
@@ -2369,6 +2386,54 @@ func (c *Checker) templateLiteralTypesDefinitelyUnrelated(source *TemplateLitera
 	return sourceStart[:startLen] != targetStart[:startLen] || sourceEnd[len(sourceEnd)-endLen:] != targetEnd[len(targetEnd)-endLen:]
 }
 
+// isDefinitelyNotRelatedToTemplateLiteral reports whether source cannot be related to the
+// template literal type target, using only the literal text spans of both types. It must
+// return true only when isTypeMatchedByTemplateLiteralType(source, target) would return false
+// and no other branch of the relation could succeed.
+func (c *Checker) isDefinitelyNotRelatedToTemplateLiteral(source *Type, target *TemplateLiteralType, relation *Relation) bool {
+	targetTexts := target.texts
+	last := len(targetTexts) - 1
+	targetStart := targetTexts[0]
+	targetEnd := targetTexts[last]
+	switch {
+	case source.flags&TypeFlagsStringLiteral != 0:
+		value := getStringLiteralValue(source)
+		if len(value) < len(targetStart)+len(targetEnd) || !strings.HasPrefix(value, targetStart) || !strings.HasSuffix(value, targetEnd) {
+			return true
+		}
+		// Each non-empty middle text span of the target must occur, in order, in the
+		// remaining source text.
+		middle := value[len(targetStart) : len(value)-len(targetEnd)]
+		pos := 0
+		for _, delim := range targetTexts[1:last] {
+			if len(delim) > 0 {
+				d := strings.Index(middle[pos:], delim)
+				if d < 0 {
+					return true
+				}
+				pos += d + len(delim)
+			}
+		}
+		return false
+	case source.flags&TypeFlagsTemplateLiteral != 0:
+		s := source.AsTemplateLiteralType()
+		if relation == c.comparableRelation {
+			return c.templateLiteralTypesDefinitelyUnrelated(s, target)
+		}
+		sourceStart := s.texts[0]
+		sourceEnd := s.texts[len(s.texts)-1]
+		if strings.HasPrefix(sourceStart, targetStart) && strings.HasSuffix(sourceEnd, targetEnd) {
+			return false
+		}
+		// Only reject concrete sources; placeholders that are type variables or other
+		// instantiable types can relate through other paths.
+		return core.Every(s.types, func(t *Type) bool {
+			return t.flags&TypeFlagsPrimitive != 0 && t.flags&TypeFlagsInstantiable == 0
+		})
+	}
+	return false
+}
+
 func (c *Checker) isTypeMatchedByTemplateLiteralType(source *Type, target *TemplateLiteralType, compareTypes TypeComparer) bool {
 	inferences := c.inferTypesFromTemplateLiteralType(source, target, compareTypes)
 	if inferences != nil {
@@ -2650,6 +2715,14 @@ func (r *Relater) isRelatedToEx(originalSource *Type, originalTarget *Type, recu
 		}
 		if reportErrors {
 			r.reportErrorResults(originalSource, originalTarget, originalSource, originalTarget, headMessage)
+		}
+		return TernaryFalse
+	}
+	if originalTarget.flags&TypeFlagsTemplateLiteral != 0 && r.relation != r.c.identityRelation &&
+		r.c.isDefinitelyNotRelatedToTemplateLiteral(originalSource, originalTarget.AsTemplateLiteralType(), r.relation) {
+		if reportErrors {
+			source := r.c.getNormalizedType(originalSource, false /*writing*/)
+			r.reportErrorResults(originalSource, originalTarget, source, originalTarget, headMessage)
 		}
 		return TernaryFalse
 	}
@@ -3388,13 +3461,15 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 			}
 		case source.flags&TypeFlagsConditional != 0:
 			if source.AsConditionalType().root.isDistributive == target.AsConditionalType().root.isDistributive {
-				result = r.isRelatedTo(source.AsConditionalType().checkType, target.AsConditionalType().checkType, RecursionFlagsBoth, false /*reportErrors*/)
+				s := r.c.getNonDistributedConditionalType(source)
+				t := r.c.getNonDistributedConditionalType(target)
+				result = r.isRelatedTo(s.AsConditionalType().checkType, t.AsConditionalType().checkType, RecursionFlagsBoth, false /*reportErrors*/)
 				if result != TernaryFalse {
-					result &= r.isRelatedTo(source.AsConditionalType().extendsType, target.AsConditionalType().extendsType, RecursionFlagsBoth, false /*reportErrors*/)
+					result &= r.isRelatedTo(s.AsConditionalType().extendsType, t.AsConditionalType().extendsType, RecursionFlagsBoth, false /*reportErrors*/)
 					if result != TernaryFalse {
-						result &= r.isRelatedTo(r.c.getTrueTypeFromConditionalType(source), r.c.getTrueTypeFromConditionalType(target), RecursionFlagsBoth, false /*reportErrors*/)
+						result &= r.isRelatedTo(r.c.getTrueTypeFromConditionalType(s), r.c.getTrueTypeFromConditionalType(t), RecursionFlagsBoth, false /*reportErrors*/)
 						if result != TernaryFalse {
-							result &= r.isRelatedTo(r.c.getFalseTypeFromConditionalType(source), r.c.getFalseTypeFromConditionalType(target), RecursionFlagsBoth, false /*reportErrors*/)
+							result &= r.isRelatedTo(r.c.getFalseTypeFromConditionalType(s), r.c.getFalseTypeFromConditionalType(t), RecursionFlagsBoth, false /*reportErrors*/)
 							if result != TernaryFalse {
 								return result
 							}
@@ -3786,23 +3861,28 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 			return TernaryMaybe
 		}
 		if target.flags&TypeFlagsConditional != 0 {
+			// The constituent types of an uninstantiated distributive conditional type reference the distributed
+			// form of the check type parameter. Normalize both sides to their non-distributed form such that the
+			// comparison doesn't depend on whether either side has been instantiated.
+			s := r.c.getNonDistributedConditionalType(source)
+			t := r.c.getNonDistributedConditionalType(target)
 			// Two conditional types 'T1 extends U1 ? X1 : Y1' and 'T2 extends U2 ? X2 : Y2' are related if
 			// one of T1 and T2 is related to the other, U1 and U2 are identical types, X1 is related to X2,
 			// and Y1 is related to Y2.
-			sourceParams := source.AsConditionalType().root.inferTypeParameters
-			sourceExtends := source.AsConditionalType().extendsType
+			sourceParams := s.AsConditionalType().root.inferTypeParameters
+			sourceExtends := s.AsConditionalType().extendsType
 			var mapper *TypeMapper
 			if len(sourceParams) != 0 {
 				// If the source has infer type parameters, we instantiate them in the context of the target
 				ctx := r.c.newInferenceContext(sourceParams, nil /*signature*/, InferenceFlagsNone, r.isRelatedToWorker)
-				r.c.inferTypes(ctx.inferences, target.AsConditionalType().extendsType, sourceExtends, InferencePriorityNoConstraints|InferencePriorityAlwaysStrict, false)
+				r.c.inferTypes(ctx.inferences, t.AsConditionalType().extendsType, sourceExtends, InferencePriorityNoConstraints|InferencePriorityAlwaysStrict, false)
 				sourceExtends = r.c.instantiateType(sourceExtends, ctx.mapper)
 				mapper = ctx.mapper
 			}
-			if r.c.isTypeIdenticalTo(sourceExtends, target.AsConditionalType().extendsType) && (r.isRelatedTo(source.AsConditionalType().checkType, target.AsConditionalType().checkType, RecursionFlagsBoth, false) != 0 || r.isRelatedTo(target.AsConditionalType().checkType, source.AsConditionalType().checkType, RecursionFlagsBoth, false) != 0) {
-				result = r.isRelatedTo(r.c.instantiateType(r.c.getTrueTypeFromConditionalType(source), mapper), r.c.getTrueTypeFromConditionalType(target), RecursionFlagsBoth, reportErrors)
+			if r.c.isTypeIdenticalTo(sourceExtends, t.AsConditionalType().extendsType) && (r.isRelatedTo(s.AsConditionalType().checkType, t.AsConditionalType().checkType, RecursionFlagsBoth, false) != 0 || r.isRelatedTo(t.AsConditionalType().checkType, s.AsConditionalType().checkType, RecursionFlagsBoth, false) != 0) {
+				result = r.isRelatedTo(r.c.instantiateType(r.c.getTrueTypeFromConditionalType(s), mapper), r.c.getTrueTypeFromConditionalType(t), RecursionFlagsBoth, reportErrors)
 				if result != TernaryFalse {
-					result &= r.isRelatedTo(r.c.getFalseTypeFromConditionalType(source), r.c.getFalseTypeFromConditionalType(target), RecursionFlagsBoth, reportErrors)
+					result &= r.isRelatedTo(r.c.getFalseTypeFromConditionalType(s), r.c.getFalseTypeFromConditionalType(t), RecursionFlagsBoth, reportErrors)
 				}
 				if result != TernaryFalse {
 					return result

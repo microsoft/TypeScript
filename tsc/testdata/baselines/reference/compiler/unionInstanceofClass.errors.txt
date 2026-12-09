@@ -1,0 +1,20 @@
+unionInstanceofClass.ts(8,9): error TS2322: Type 'C' is not assignable to type 'T'.
+  'T' could be instantiated with an arbitrary type which could be unrelated to 'C'.
+
+
+==== unionInstanceofClass.ts (1 errors) ====
+    // https://github.com/microsoft/TypeScript/issues/65735
+    
+    interface I { a: string }
+    class C implements I { a = "" }
+    
+    function f<T>(x: T | I): T {
+        if (x instanceof C) {
+            return x;  // Error
+            ~~~~~~
+!!! error TS2322: Type 'C' is not assignable to type 'T'.
+!!! error TS2322:   'T' could be instantiated with an arbitrary type which could be unrelated to 'C'.
+        }
+        throw Error();
+    }
+    

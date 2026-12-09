@@ -526,7 +526,11 @@ func sourceFileMayBeEmitted(sourceFile *ast.SourceFile, host SourceFileMayBeEmit
 
 	// Check other conditions for file emit
 	// Source files from referenced projects are not emitted
-	if host.GetProjectReferenceFromSource(sourceFile.PathKey()) != nil {
+	sourcePath := sourceFile.PathKey()
+	if canonical := sourceFile.CanonicalSourceFile(); canonical != nil {
+		sourcePath = canonical.PathKey()
+	}
+	if host.GetProjectReferenceFromSource(sourcePath) != nil {
 		return false
 	}
 

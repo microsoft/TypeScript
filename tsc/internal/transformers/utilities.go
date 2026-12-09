@@ -45,7 +45,6 @@ func IsIdentifierReference(name *ast.IdentifierNode, parent *ast.Node) bool {
 		ast.KindAwaitExpression,
 		ast.KindTypeAssertionExpression,
 		ast.KindExpressionWithTypeArguments,
-		ast.KindJsxSelfClosingElement,
 		ast.KindJsxSpreadAttribute,
 		ast.KindJsxExpression,
 		ast.KindPartiallyEmittedExpression:
@@ -102,8 +101,8 @@ func IsIdentifierReference(name *ast.IdentifierNode, parent *ast.Node) bool {
 		return parent.AsTaggedTemplateExpression().Tag == name
 	case ast.KindImportAttribute:
 		return parent.AsImportAttribute().Value == name
-	case ast.KindJsxOpeningElement, ast.KindJsxClosingElement:
-		return parent.TagName() == name
+	case ast.KindJsxOpeningElement, ast.KindJsxClosingElement, ast.KindJsxSelfClosingElement:
+		return parent.TagName() == name && !scanner.IsIntrinsicJsxName(name.Text())
 	default:
 		return false
 	}

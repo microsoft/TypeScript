@@ -1,0 +1,105 @@
+//// [tests/cases/compiler/declarationEmitJsDefaultExportClassExpando.ts] ////
+
+=== holidays.js ===
+export default class Holidays {
+>Holidays : Holidays
+
+  constructor(country) {
+>country : any
+
+    this.country = Holidays.normalize(country)
+>this.country = Holidays.normalize(country) : any
+>this.country : any
+>this : this
+>country : any
+>Holidays.normalize(country) : any
+>Holidays.normalize : (country: any) => any
+>Holidays : typeof Holidays
+>normalize : (country: any) => any
+>country : any
+  }
+}
+
+Holidays.normalize = function (country) {
+>Holidays.normalize = function (country) {  return country.toUpperCase()} : (country: any) => any
+>Holidays.normalize : (country: any) => any
+>Holidays : typeof Holidays
+>normalize : (country: any) => any
+>function (country) {  return country.toUpperCase()} : (country: any) => any
+>country : any
+
+  return country.toUpperCase()
+>country.toUpperCase() : any
+>country.toUpperCase : any
+>country : any
+>toUpperCase : any
+}
+
+=== alias.js ===
+function helper() {}
+>helper : () => void
+
+export default class Aliased {}
+>Aliased : Aliased
+
+Aliased.helper = helper
+>Aliased.helper = helper : () => void
+>Aliased.helper : () => void
+>Aliased : typeof Aliased
+>helper : () => void
+>helper : () => void
+
+=== base.js ===
+function mixin(Base) {
+>mixin : (Base: any) => typeof (Anonymous class)
+>Base : any
+
+  return class extends Base {}
+>class extends Base {} : typeof (Anonymous class)
+>Base : any
+}
+
+class Root {}
+>Root : Root
+
+export default class Derived extends mixin(Root) {}
+>Derived : Derived
+>mixin(Root) : (Anonymous class)
+>mixin : (Base: any) => typeof (Anonymous class)
+>Root : typeof Root
+
+Derived.version = 1
+>Derived.version = 1 : 1
+>Derived.version : number
+>Derived : typeof Derived
+>version : number
+>1 : 1
+
+=== main.js ===
+import Holidays from "./holidays.js"
+>Holidays : typeof Holidays
+
+import Aliased from "./alias.js"
+>Aliased : typeof Aliased
+
+import Derived from "./base.js"
+>Derived : typeof Derived
+
+Holidays.normalize("us")
+>Holidays.normalize("us") : any
+>Holidays.normalize : (country: any) => any
+>Holidays : typeof Holidays
+>normalize : (country: any) => any
+>"us" : "us"
+
+Aliased.helper()
+>Aliased.helper() : void
+>Aliased.helper : () => void
+>Aliased : typeof Aliased
+>helper : () => void
+
+Derived.version
+>Derived.version : number
+>Derived : typeof Derived
+>version : number
+

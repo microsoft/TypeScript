@@ -1116,6 +1116,8 @@ type UniqueESSymbolType struct {
 	name string
 }
 
+func (t *UniqueESSymbolType) Name() string { return t.name }
+
 // ConstrainedType (type with computed base constraint)
 
 type ConstrainedType struct {
@@ -1491,6 +1493,8 @@ type UnionType struct {
 	constituentMap      map[*Type]*Type // Constituents keyed by unit type discriminants
 }
 
+func (t *UnionType) Origin() *Type { return t.origin }
+
 // IntersectionType
 
 type IntersectionType struct {
@@ -1539,9 +1543,10 @@ func (t *IndexType) Target() *Type { return t.target }
 
 type IndexedAccessType struct {
 	ConstrainedType
-	objectType  *Type
-	indexType   *Type
-	accessFlags AccessFlags // Only includes AccessFlags.Persistent
+	objectType         *Type
+	indexType          *Type
+	accessFlags        AccessFlags // Only includes AccessFlags.Persistent
+	resolvedConstraint *Type
 }
 
 func (t *IndexedAccessType) ObjectType() *Type { return t.objectType }
@@ -1583,6 +1588,14 @@ type ConditionalRoot struct {
 	alias               *TypeAlias
 }
 
+func (r *ConditionalRoot) Node() *ast.Node              { return r.node.AsNode() }
+func (r *ConditionalRoot) CheckType() *Type             { return r.checkType }
+func (r *ConditionalRoot) ExtendsType() *Type           { return r.extendsType }
+func (r *ConditionalRoot) IsDistributive() bool         { return r.isDistributive }
+func (r *ConditionalRoot) InferTypeParameters() []*Type { return r.inferTypeParameters }
+func (r *ConditionalRoot) OuterTypeParameters() []*Type { return r.outerTypeParameters }
+func (r *ConditionalRoot) Alias() *TypeAlias            { return r.alias }
+
 type ConditionalType struct {
 	ConstrainedType
 	root                             *ConditionalRoot
@@ -1597,8 +1610,9 @@ type ConditionalType struct {
 	combinedMapper                   *TypeMapper
 }
 
-func (t *ConditionalType) CheckType() *Type   { return t.checkType }
-func (t *ConditionalType) ExtendsType() *Type { return t.extendsType }
+func (t *ConditionalType) Root() *ConditionalRoot { return t.root }
+func (t *ConditionalType) CheckType() *Type       { return t.checkType }
+func (t *ConditionalType) ExtendsType() *Type     { return t.extendsType }
 
 // SignatureFlags
 

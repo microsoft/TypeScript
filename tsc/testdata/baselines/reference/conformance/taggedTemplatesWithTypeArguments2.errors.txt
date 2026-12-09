@@ -3,11 +3,14 @@ taggedTemplatesWithTypeArguments2.ts(17,30): error TS2345: Argument of type 'str
 taggedTemplatesWithTypeArguments2.ts(17,59): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
 taggedTemplatesWithTypeArguments2.ts(35,5): error TS2377: Constructors for derived classes must contain a 'super' call.
 taggedTemplatesWithTypeArguments2.ts(36,9): error TS17011: 'super' must be called before accessing a property of 'super' in the constructor of a derived class.
-taggedTemplatesWithTypeArguments2.ts(36,14): error TS2754: 'super' may not use type arguments.
 taggedTemplatesWithTypeArguments2.ts(36,34): error TS1034: 'super' must be followed by an argument list or member access.
+taggedTemplatesWithTypeArguments2.ts(37,9): error TS17011: 'super' must be called before accessing a property of 'super' in the constructor of a derived class.
+taggedTemplatesWithTypeArguments2.ts(37,18): error TS1034: 'super' must be followed by an argument list or member access.
+taggedTemplatesWithTypeArguments2.ts(38,9): error TS17011: 'super' must be called before accessing a property of 'super' in the constructor of a derived class.
+taggedTemplatesWithTypeArguments2.ts(38,18): error TS1034: 'super' must be followed by an argument list or member access.
 
 
-==== taggedTemplatesWithTypeArguments2.ts (7 errors) ====
+==== taggedTemplatesWithTypeArguments2.ts (10 errors) ====
     export interface SomethingTaggable {
         <T>(t: TemplateStringsArray, ...args: T[]): SomethingNewable;
     }
@@ -54,9 +57,17 @@ taggedTemplatesWithTypeArguments2.ts(36,34): error TS1034: 'super' must be follo
             super<number, string, T> `hello world`;
             ~~~~~
 !!! error TS17011: 'super' must be called before accessing a property of 'super' in the constructor of a derived class.
-                 ~~~~~~~~~~~~~~~~~~~
-!!! error TS2754: 'super' may not use type arguments.
                                      ~~~~~~~~~~~~~
+!!! error TS1034: 'super' must be followed by an argument list or member access.
+            super<T> `x`.foo;
+            ~~~~~
+!!! error TS17011: 'super' must be called before accessing a property of 'super' in the constructor of a derived class.
+                     ~~~
+!!! error TS1034: 'super' must be followed by an argument list or member access.
+            super<T> `a``b`;
+            ~~~~~
+!!! error TS17011: 'super' must be called before accessing a property of 'super' in the constructor of a derived class.
+                     ~~~
 !!! error TS1034: 'super' must be followed by an argument list or member access.
         }
     }
