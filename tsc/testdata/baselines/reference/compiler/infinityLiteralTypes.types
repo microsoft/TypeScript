@@ -5,14 +5,10 @@ export type PosInf = Infinity;
 >PosInf : Infinity
 
 export type NegInf = -Infinity;
->NegInf : any
->-Infinity : number
->Infinity : number
+>NegInf : -Infinity
 
 export type BothInf = Infinity | -Infinity;
->BothInf : any
->-Infinity : number
->Infinity : number
+>BothInf : BothInf
 
 export const pos = Infinity;
 >pos : number
@@ -136,23 +132,21 @@ export const objConst = { min: -Infinity, max: Infinity } as const;
 // Assignability & equivalence with overflowing numeric literals
 export const a: Infinity = 1e999;
 >a : Infinity
->1e999 : 1e999
+>1e999 : Infinity
 
 export const b: -Infinity = -1e999;
->b : any
->-Infinity : number
->Infinity : number
->-1e999 : -1e999
->1e999 : 1e999
+>b : -Infinity
+>-1e999 : -Infinity
+>1e999 : Infinity
 
 export const c: 1e999 = Infinity;
->c : 1e999
+>c : Infinity
 >Infinity : number
 
 export const d: -1e999 = -Infinity;
->d : -1e999
->-1e999 : -1e999
->1e999 : 1e999
+>d : -Infinity
+>-1e999 : -Infinity
+>1e999 : Infinity
 >-Infinity : number
 >Infinity : number
 
@@ -162,9 +156,7 @@ export const bad1: Infinity = -Infinity;
 >Infinity : number
 
 export const bad2: -Infinity = Infinity;
->bad2 : any
->-Infinity : number
->Infinity : number
+>bad2 : -Infinity
 >Infinity : number
 
 export const bad3: Infinity = 0;
@@ -173,18 +165,18 @@ export const bad3: Infinity = 0;
 
 // Iterator.range-style union & narrowing
 export function range(start: bigint, end: bigint | Infinity) {
->range : (start: bigint, end: bigint | Infinity) => any
+>range : (start: bigint, end: bigint | Infinity) => bigint | Infinity
 >start : bigint
->end : any
+>end : bigint | Infinity
 
     if (end === Infinity) {
 >end === Infinity : boolean
->end : any
+>end : bigint | Infinity
 >Infinity : number
 
         const e: Infinity = end;
 >e : Infinity
->end : any
+>end : Infinity
 
         return e;
 >e : Infinity
@@ -192,7 +184,7 @@ export function range(start: bigint, end: bigint | Infinity) {
     } else {
         const b: bigint = end;
 >b : bigint
->end : any
+>end : bigint | Infinity
 
         return b;
 >b : bigint
@@ -200,7 +192,7 @@ export function range(start: bigint, end: bigint | Infinity) {
 }
 
 export function checkNumber(x: number) {
->checkNumber : (x: number) => any
+>checkNumber : (x: number) => number
 >x : number
 
     if (x === Infinity) {
@@ -222,13 +214,11 @@ export function checkNumber(x: number) {
 >Infinity : number
 
         const n: -Infinity = x;
->n : any
->-Infinity : number
->Infinity : number
+>n : -Infinity
 >x : number
 
         return n;
->n : any
+>n : -Infinity
     }
     if (x === Number.POSITIVE_INFINITY) {
 >x === Number.POSITIVE_INFINITY : boolean
@@ -252,13 +242,11 @@ export function checkNumber(x: number) {
 >NEGATIVE_INFINITY : number
 
         const n: -Infinity = x;
->n : any
->-Infinity : number
->Infinity : number
+>n : -Infinity
 >x : number
 
         return n;
->n : any
+>n : -Infinity
     }
     return x;
 >x : number
@@ -266,36 +254,99 @@ export function checkNumber(x: number) {
 
 // Template literal types
 export type PosStr = `${Infinity}`;
->PosStr : `${Infinity}`
+>PosStr : "Infinity"
 
 export type NegStr = `${-Infinity}`;
->NegStr : `${any}`
->-Infinity : number
->Infinity : number
->`;// Const assertions & computed property names (issue 63831)export const negConst = -1e500 as const;export const posConst = 1e500 as const;export const negBig = -1e999;export const posBig = 1e999;export const computedProps = {    [-1e500]: 1,    [1e500]: 2,    [Infinity]: 3,    [-Infinity]: 4,};// Decorator metadatadeclare function dec(target: any, key: string): void;export class WithDecorators {    @dec pos!: Infinity;    @dec neg!: -Infinity;}export const nestedGenericShadow = {    f<Infinity>(x: Infinity) {        return Math.random() > 0.5 ? (1e999 as const) : x;    },}; : ";\n\n// Const assertions & computed property names (issue 63831)\nexport const negConst = -1e500 as const;\nexport const posConst = 1e500 as const;\nexport const negBig = -1e999;\nexport const posBig = 1e999;\nexport const computedProps = {\n    [-1e500]: 1,\n    [1e500]: 2,\n    [Infinity]: 3,\n    [-Infinity]: 4,\n};\n\n// Decorator metadata\ndeclare function dec(target: any, key: string): void;\nexport class WithDecorators {\n    @dec pos!: Infinity;\n    @dec neg!: -Infinity;\n}\n\nexport const nestedGenericShadow = {\n    f<Infinity>(x: Infinity) {\n        return Math.random() > 0.5 ? (1e999 as const) : x;\n    },\n};\n"
+>NegStr : "-Infinity"
 
 // Const assertions & computed property names (issue 63831)
 export const negConst = -1e500 as const;
+>negConst : -Infinity
+>-1e500 as const : -Infinity
+>-1e500 : -Infinity
+>1e500 : Infinity
+
 export const posConst = 1e500 as const;
+>posConst : Infinity
+>1e500 as const : Infinity
+>1e500 : Infinity
+
 export const negBig = -1e999;
+>negBig : -Infinity
+>-1e999 : -Infinity
+>1e999 : Infinity
+
 export const posBig = 1e999;
+>posBig : Infinity
+>1e999 : Infinity
+
 export const computedProps = {
+>computedProps : { [x: number]: number; [-1e999]: number; Infinity: number; }
+>{    [-1e500]: 1,    [1e500]: 2,    [Infinity]: 3,    [-Infinity]: 4,} : { [x: number]: number; [-1e999]: number; Infinity: number; }
+
     [-1e500]: 1,
+>[-1e500] : number
+>-1e500 : -Infinity
+>1e500 : Infinity
+>1 : 1
+
     [1e500]: 2,
+>[1e500] : number
+>1e500 : Infinity
+>2 : 2
+
     [Infinity]: 3,
+>[Infinity] : number
+>Infinity : number
+>3 : 3
+
     [-Infinity]: 4,
+>[-Infinity] : number
+>-Infinity : number
+>Infinity : number
+>4 : 4
+
 };
 
 // Decorator metadata
 declare function dec(target: any, key: string): void;
+>dec : (target: any, key: string) => void
+>target : any
+>key : string
+
 export class WithDecorators {
+>WithDecorators : WithDecorators
+
     @dec pos!: Infinity;
+>dec : (target: any, key: string) => void
+>pos : Infinity
+
     @dec neg!: -Infinity;
+>dec : (target: any, key: string) => void
+>neg : -Infinity
 }
 
 export const nestedGenericShadow = {
+>nestedGenericShadow : { f<Infinity>(x: Infinity): 1e999 | Infinity; }
+>{    f<Infinity>(x: Infinity) {        return Math.random() > 0.5 ? (1e999 as const) : x;    },} : { f<Infinity>(x: Infinity): 1e999 | Infinity; }
+
     f<Infinity>(x: Infinity) {
+>f : <Infinity>(x: Infinity) => 1e999 | Infinity
+>x : Infinity
+
         return Math.random() > 0.5 ? (1e999 as const) : x;
+>Math.random() > 0.5 ? (1e999 as const) : x : 1e999 | Infinity
+>Math.random() > 0.5 : boolean
+>Math.random() : number
+>Math.random : () => number
+>Math : Math
+>random : () => number
+>0.5 : 0.5
+>(1e999 as const) : 1e999
+>1e999 as const : 1e999
+>1e999 : 1e999
+>x : Infinity
+
     },
 };
 
@@ -312,8 +363,8 @@ export const stillPos = 1e999;
 >1e999 : 1e999
 
 export const stillNeg = -1e999;
->stillNeg : -1e999
->-1e999 : -1e999
+>stillNeg : -Infinity
+>-1e999 : -Infinity
 >1e999 : 1e999
 
 export const nonConstPos = Math.random() > 0.5 ? (1e999 as const) : ("a" as const);
@@ -333,27 +384,25 @@ export const nonConstPos = Math.random() > 0.5 ? (1e999 as const) : ("a" as cons
 >"a" : "a"
 
 export const nonConstNeg = Math.random() > 0.5 ? (-1e999 as const) : ("a" as const);
->nonConstNeg : "a" | -1e999
->Math.random() > 0.5 ? (-1e999 as const) : ("a" as const) : "a" | -1e999
+>nonConstNeg : "a" | -Infinity
+>Math.random() > 0.5 ? (-1e999 as const) : ("a" as const) : "a" | -Infinity
 >Math.random() > 0.5 : boolean
 >Math.random() : number
 >Math.random : () => number
 >Math : Math
 >random : () => number
 >0.5 : 0.5
->(-1e999 as const) : -1e999
->-1e999 as const : -1e999
->-1e999 : -1e999
+>(-1e999 as const) : -Infinity
+>-1e999 as const : -Infinity
+>-1e999 : -Infinity
 >1e999 : 1e999
 >("a" as const) : "a"
 >"a" as const : "a"
 >"a" : "a"
 
 export const explicitNeg: -Infinity = -1e999;
->explicitNeg : any
->-Infinity : number
->Infinity : number
->-1e999 : -1e999
+>explicitNeg : -Infinity
+>-1e999 : -Infinity
 >1e999 : 1e999
 
 export function genericShadow<Infinity>(x: Infinity): Infinity {
@@ -385,14 +434,12 @@ export const Infinity = "oops";
 
 export const typedPos: Infinity = 1e999;
 >typedPos : Infinity
->1e999 : 1e999
+>1e999 : Infinity
 
 export const typedNeg: -Infinity = -1e999;
->typedNeg : any
->-Infinity : number
->Infinity : "oops"
->-1e999 : -1e999
->1e999 : 1e999
+>typedNeg : -Infinity
+>-1e999 : -Infinity
+>1e999 : Infinity
 
 export enum ShadowedEnum {
 >ShadowedEnum : ShadowedEnum

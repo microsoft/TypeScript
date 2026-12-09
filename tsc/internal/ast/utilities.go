@@ -2111,6 +2111,8 @@ func IsPartOfTypeNode(node *Node) bool {
 		return isPartOfTypeExpressionWithTypeArguments(node)
 	case KindTypeParameter:
 		return node.Parent.Kind == KindMappedType || node.Parent.Kind == KindInferType
+	case KindPrefixUnaryExpression:
+		return IsLiteralTypeNode(node.Parent) && IsIdentifier(node.AsPrefixUnaryExpression().Operand)
 	case KindIdentifier:
 		parent := node.Parent
 		if IsQualifiedName(parent) && parent.AsQualifiedName().Right == node {
@@ -2118,6 +2120,9 @@ func IsPartOfTypeNode(node *Node) bool {
 		}
 		if IsPropertyAccessExpression(parent) && parent.AsPropertyAccessExpression().Name() == node {
 			return isPartOfTypeNodeInParent(parent)
+		}
+		if IsPrefixUnaryExpression(parent) && IsLiteralTypeNode(parent.Parent) {
+			return true
 		}
 		return isPartOfTypeNodeInParent(node)
 	case KindQualifiedName, KindPropertyAccessExpression, KindThisKeyword:

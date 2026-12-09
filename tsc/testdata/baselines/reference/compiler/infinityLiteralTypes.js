@@ -134,8 +134,15 @@ export const inlinedB = ShadowedConstEnum.B;
 
 
 //// [basic.js]
--Infinity;
--Infinity;
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
 export const pos = Infinity;
 export const neg = -Infinity;
 export const plusPos = +Infinity;
@@ -159,15 +166,11 @@ export const objWidened = { min: -Infinity, max: Infinity };
 export const objConst = { min: -Infinity, max: Infinity };
 // Assignability & equivalence with overflowing numeric literals
 export const a = 1e999;
-export const b;
--Infinity;
--1e999;
+export const b = -1e999;
 export const c = Infinity;
 export const d = -Infinity;
 export const bad1 = -Infinity;
-export const bad2;
--Infinity;
-Infinity;
+export const bad2 = Infinity;
 export const bad3 = 0;
 // Iterator.range-style union & narrowing
 export function range(start, end) {
@@ -186,9 +189,7 @@ export function checkNumber(x) {
         return p;
     }
     if (x === -Infinity) {
-        const n;
-        -Infinity;
-        x;
+        const n = x;
         return n;
     }
     if (x === Number.POSITIVE_INFINITY) {
@@ -196,19 +197,14 @@ export function checkNumber(x) {
         return p;
     }
     if (x === Number.NEGATIVE_INFINITY) {
-        const n;
-        -Infinity;
-        x;
+        const n = x;
         return n;
     }
     return x;
 }
--Infinity;
-`;
-
 // Const assertions & computed property names (issue 63831)
-export const negConst = -1e500 as const;
-export const posConst = 1e500 as const;
+export const negConst = -1e500;
+export const posConst = 1e500;
 export const negBig = -1e999;
 export const posBig = 1e999;
 export const computedProps = {
@@ -217,29 +213,30 @@ export const computedProps = {
     [Infinity]: 3,
     [-Infinity]: 4,
 };
-
-// Decorator metadata
-declare function dec(target: any, key: string): void;
 export class WithDecorators {
-    @dec pos!: Infinity;
-    @dec neg!: -Infinity;
+    pos;
+    neg;
 }
-
+__decorate([
+    dec,
+    __metadata("design:type", Number)
+], WithDecorators.prototype, "pos", void 0);
+__decorate([
+    dec,
+    __metadata("design:type", Number)
+], WithDecorators.prototype, "neg", void 0);
 export const nestedGenericShadow = {
-    f<Infinity>(x: Infinity) {
-        return Math.random() > 0.5 ? (1e999 as const) : x;
+    f(x) {
+        return Math.random() > 0.5 ? 1e999 : x;
     },
 };
-;
 //// [typeShadowing.js]
 export const s = "shadowed";
 export const stillPos = 1e999;
 export const stillNeg = -1e999;
 export const nonConstPos = Math.random() > 0.5 ? 1e999 : "a";
 export const nonConstNeg = Math.random() > 0.5 ? -1e999 : "a";
-export const explicitNeg;
--Infinity;
--1e999;
+export const explicitNeg = -1e999;
 export function genericShadow(x) {
     return x;
 }
@@ -250,9 +247,7 @@ export var N;
 //// [valueShadowing.js]
 export const Infinity = "oops";
 export const typedPos = 1e999;
-export const typedNeg;
--Infinity;
--1e999;
+export const typedNeg = -1e999;
 export var ShadowedEnum;
 (function (ShadowedEnum) {
     ShadowedEnum[ShadowedEnum["A"] = Infinity] = "A";
@@ -264,8 +259,8 @@ export const inlinedB = -Infinity /* ShadowedConstEnum.B */;
 
 //// [basic.d.ts]
 export type PosInf = Infinity;
-export type NegInf = ;
-export type BothInf = Infinity | ;
+export type NegInf = -Infinity;
+export type BothInf = Infinity | -Infinity;
 export declare const pos: number;
 export declare const neg: number;
 export declare const plusPos: number;
@@ -288,16 +283,32 @@ export declare const objConst: {
     readonly max: number;
 };
 export declare const a: Infinity;
-export declare const b: ;
+export declare const b: -Infinity;
 export declare const c: 1e999;
 export declare const d: -1e999;
 export declare const bad1: Infinity;
-export declare const bad2: ;
+export declare const bad2: -Infinity;
 export declare const bad3: Infinity;
-export declare function range(start: bigint, end: bigint | Infinity): any;
-export declare function checkNumber(x: number): any;
+export declare function range(start: bigint, end: bigint | Infinity): bigint | 1e999;
+export declare function checkNumber(x: number): number;
 export type PosStr = `${Infinity}`;
-export type NegStr = `${;
+export type NegStr = `${-Infinity}`;
+export declare const negConst: -1e999;
+export declare const posConst: 1e999;
+export declare const negBig = -1e999;
+export declare const posBig = 1e999;
+export declare const computedProps: {
+    [x: number]: number;
+    [-1e999]: number;
+    Infinity: number;
+};
+export declare class WithDecorators {
+    pos: Infinity;
+    neg: -Infinity;
+}
+export declare const nestedGenericShadow: {
+    f<Infinity>(x: Infinity): 1e999 | Infinity;
+};
 //// [typeShadowing.d.ts]
 export type Infinity = string;
 export declare const s: Infinity;
@@ -305,7 +316,7 @@ export declare const stillPos = 1e999;
 export declare const stillNeg = -1e999;
 export declare const nonConstPos: "a" | 1e999;
 export declare const nonConstNeg: "a" | -1e999;
-export declare const explicitNeg: ;
+export declare const explicitNeg: -Infinity;
 export declare function genericShadow<Infinity>(x: Infinity): Infinity;
 export declare namespace N {
     type Infinity = boolean;
@@ -315,7 +326,7 @@ export type Qualified = N.Infinity;
 //// [valueShadowing.d.ts]
 export declare const Infinity = "oops";
 export declare const typedPos: Infinity;
-export declare const typedNeg: ;
+export declare const typedNeg: -Infinity;
 export declare enum ShadowedEnum {
     A = Infinity,
     B = -Infinity

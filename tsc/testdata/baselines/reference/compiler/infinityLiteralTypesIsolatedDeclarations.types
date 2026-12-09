@@ -2,24 +2,24 @@
 
 === infinityLiteralTypesIsolatedDeclarations.ts ===
 export const negConst = -1e500 as const;
->negConst : -1e999
->-1e500 as const : -1e999
->-1e500 : -1e999
->1e500 : 1e999
+>negConst : -Infinity
+>-1e500 as const : -Infinity
+>-1e500 : -Infinity
+>1e500 : Infinity
 
 export const posConst = 1e500 as const;
->posConst : 1e999
->1e500 as const : 1e999
->1e500 : 1e999
+>posConst : Infinity
+>1e500 as const : Infinity
+>1e500 : Infinity
 
 export const negBig = -1e999;
->negBig : -1e999
->-1e999 : -1e999
->1e999 : 1e999
+>negBig : -Infinity
+>-1e999 : -Infinity
+>1e999 : Infinity
 
 export const posBig = 1e999;
->posBig : 1e999
->1e999 : 1e999
+>posBig : Infinity
+>1e999 : Infinity
 
 export const obj = {
 >obj : { [-1e999]: number; Infinity: number; }
@@ -27,13 +27,13 @@ export const obj = {
 
     [-1e500]: 1,
 >[-1e500] : number
->-1e500 : -1e999
->1e500 : 1e999
+>-1e500 : -Infinity
+>1e500 : Infinity
 >1 : 1
 
     [1e500]: 2,
 >[1e500] : number
->1e500 : 1e999
+>1e500 : Infinity
 >2 : 2
 
 };
@@ -41,14 +41,10 @@ export type Pos = Infinity;
 >Pos : Infinity
 
 export type Neg = -Infinity;
->Neg : any
->-Infinity : number
->Infinity : number
+>Neg : -Infinity
 
 export const typed: Infinity | -Infinity = -1e999;
->typed : any
->-Infinity : number
->Infinity : number
->-1e999 : -1e999
->1e999 : 1e999
+>typed : -Infinity | Infinity
+>-1e999 : -Infinity
+>1e999 : Infinity
 

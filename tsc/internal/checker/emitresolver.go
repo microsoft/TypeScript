@@ -899,6 +899,9 @@ func (r *EmitResolver) GetTypeReferenceSerializationKind(typeName *ast.Node, loc
 
 	// We might not be able to resolve type symbol so use unknown type in that case (eg error case)
 	if resolvedTypeSymbol == nil {
+		if ast.IsIdentifier(typeName) && typeName.Text() == "Infinity" {
+			return printer.TypeReferenceSerializationKindNumberLikeType
+		}
 		if isTypeOnly {
 			return printer.TypeReferenceSerializationKindObjectType
 		}

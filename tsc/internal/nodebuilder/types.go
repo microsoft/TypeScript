@@ -76,4 +76,5 @@ const (
 	InternalFlagsDoNotIncludeSymbolChain InternalFlags = 1 << 2
 	InternalFlagsAllowUnresolvedNames    InternalFlags = 1 << 3
 	InternalFlagsRewriteModuleSpecifiers InternalFlags = 1 << 4
+	InternalFlagsNoInfinityLiteralType   InternalFlags = 1 << 5
 )

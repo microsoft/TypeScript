@@ -1,49 +1,22 @@
-basic.ts(1,22): error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
-basic.ts(2,22): error TS1110: Type expected.
-basic.ts(3,23): error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
-basic.ts(3,34): error TS1110: Type expected.
-basic.ts(30,17): error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
-basic.ts(31,17): error TS1110: Type expected.
-basic.ts(31,27): error TS1005: ';' expected.
-basic.ts(32,14): error TS2322: Type 'number' is not assignable to type '1e999'.
-basic.ts(33,14): error TS2322: Type 'number' is not assignable to type '-1e999'.
-basic.ts(34,20): error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
-basic.ts(35,20): error TS1110: Type expected.
-basic.ts(35,30): error TS1005: ';' expected.
-basic.ts(36,20): error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
-basic.ts(39,52): error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
-basic.ts(41,18): error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
-basic.ts(51,18): error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
-basic.ts(55,18): error TS1110: Type expected.
-basic.ts(55,28): error TS1005: ';' expected.
-basic.ts(59,18): error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
-basic.ts(63,18): error TS1110: Type expected.
-basic.ts(63,28): error TS1005: ';' expected.
-basic.ts(70,25): error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
-basic.ts(71,25): error TS1110: Type expected.
-basic.ts(71,34): error TS1128: Declaration or statement expected.
-basic.ts(97,1): error TS1160: Unterminated template literal.
-typeShadowing.ts(7,27): error TS1110: Type expected.
-typeShadowing.ts(7,37): error TS1005: ';' expected.
-valueShadowing.ts(2,24): error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
-valueShadowing.ts(3,24): error TS1110: Type expected.
-valueShadowing.ts(3,34): error TS1005: ';' expected.
+basic.ts(32,14): error TS2322: Type 'number' is not assignable to type 'Infinity'.
+basic.ts(33,14): error TS2322: Type 'number' is not assignable to type '-Infinity'.
+basic.ts(34,14): error TS2322: Type 'number' is not assignable to type 'Infinity'.
+basic.ts(35,14): error TS2322: Type 'number' is not assignable to type '-Infinity'.
+basic.ts(36,14): error TS2322: Type '0' is not assignable to type 'Infinity'.
+basic.ts(44,15): error TS2322: Type 'bigint | Infinity' is not assignable to type 'bigint'.
+  Type 'number' is not assignable to type 'bigint'.
+basic.ts(51,15): error TS2322: Type 'number' is not assignable to type 'Infinity'.
+basic.ts(55,15): error TS2322: Type 'number' is not assignable to type '-Infinity'.
+basic.ts(59,15): error TS2322: Type 'number' is not assignable to type 'Infinity'.
+basic.ts(63,15): error TS2322: Type 'number' is not assignable to type '-Infinity'.
 valueShadowing.ts(9,9): error TS2477: 'const' enum member initializer was evaluated to a non-finite value.
 valueShadowing.ts(10,9): error TS2477: 'const' enum member initializer was evaluated to a non-finite value.
 
 
-==== basic.ts (25 errors) ====
+==== basic.ts (10 errors) ====
     export type PosInf = Infinity;
-                         ~~~~~~~~
-!!! error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
     export type NegInf = -Infinity;
-                         ~
-!!! error TS1110: Type expected.
     export type BothInf = Infinity | -Infinity;
-                          ~~~~~~~~
-!!! error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
-                                     ~
-!!! error TS1110: Type expected.
     
     export const pos = Infinity;
     export const neg = -Infinity;
@@ -71,42 +44,33 @@ valueShadowing.ts(10,9): error TS2477: 'const' enum member initializer was evalu
     
     // Assignability & equivalence with overflowing numeric literals
     export const a: Infinity = 1e999;
-                    ~~~~~~~~
-!!! error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
     export const b: -Infinity = -1e999;
-                    ~
-!!! error TS1110: Type expected.
-                              ~
-!!! error TS1005: ';' expected.
     export const c: 1e999 = Infinity;
                  ~
-!!! error TS2322: Type 'number' is not assignable to type '1e999'.
+!!! error TS2322: Type 'number' is not assignable to type 'Infinity'.
     export const d: -1e999 = -Infinity;
                  ~
-!!! error TS2322: Type 'number' is not assignable to type '-1e999'.
+!!! error TS2322: Type 'number' is not assignable to type '-Infinity'.
     export const bad1: Infinity = -Infinity;
-                       ~~~~~~~~
-!!! error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
+                 ~~~~
+!!! error TS2322: Type 'number' is not assignable to type 'Infinity'.
     export const bad2: -Infinity = Infinity;
-                       ~
-!!! error TS1110: Type expected.
-                                 ~
-!!! error TS1005: ';' expected.
+                 ~~~~
+!!! error TS2322: Type 'number' is not assignable to type '-Infinity'.
     export const bad3: Infinity = 0;
-                       ~~~~~~~~
-!!! error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
+                 ~~~~
+!!! error TS2322: Type '0' is not assignable to type 'Infinity'.
     
     // Iterator.range-style union & narrowing
     export function range(start: bigint, end: bigint | Infinity) {
-                                                       ~~~~~~~~
-!!! error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
         if (end === Infinity) {
             const e: Infinity = end;
-                     ~~~~~~~~
-!!! error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
             return e;
         } else {
             const b: bigint = end;
+                  ~
+!!! error TS2322: Type 'bigint | Infinity' is not assignable to type 'bigint'.
+!!! error TS2322:   Type 'number' is not assignable to type 'bigint'.
             return b;
         }
     }
@@ -114,30 +78,26 @@ valueShadowing.ts(10,9): error TS2477: 'const' enum member initializer was evalu
     export function checkNumber(x: number) {
         if (x === Infinity) {
             const p: Infinity = x;
-                     ~~~~~~~~
-!!! error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
+                  ~
+!!! error TS2322: Type 'number' is not assignable to type 'Infinity'.
             return p;
         }
         if (x === -Infinity) {
             const n: -Infinity = x;
-                     ~
-!!! error TS1110: Type expected.
-                               ~
-!!! error TS1005: ';' expected.
+                  ~
+!!! error TS2322: Type 'number' is not assignable to type '-Infinity'.
             return n;
         }
         if (x === Number.POSITIVE_INFINITY) {
             const p: Infinity = x;
-                     ~~~~~~~~
-!!! error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
+                  ~
+!!! error TS2322: Type 'number' is not assignable to type 'Infinity'.
             return p;
         }
         if (x === Number.NEGATIVE_INFINITY) {
             const n: -Infinity = x;
-                     ~
-!!! error TS1110: Type expected.
-                               ~
-!!! error TS1005: ';' expected.
+                  ~
+!!! error TS2322: Type 'number' is not assignable to type '-Infinity'.
             return n;
         }
         return x;
@@ -145,13 +105,7 @@ valueShadowing.ts(10,9): error TS2477: 'const' enum member initializer was evalu
     
     // Template literal types
     export type PosStr = `${Infinity}`;
-                            ~~~~~~~~
-!!! error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
     export type NegStr = `${-Infinity}`;
-                            ~
-!!! error TS1110: Type expected.
-                                     ~
-!!! error TS1128: Declaration or statement expected.
     
     // Const assertions & computed property names (issue 63831)
     export const negConst = -1e500 as const;
@@ -178,9 +132,7 @@ valueShadowing.ts(10,9): error TS2477: 'const' enum member initializer was evalu
         },
     };
     
-    
-!!! error TS1160: Unterminated template literal.
-==== typeShadowing.ts (2 errors) ====
+==== typeShadowing.ts (0 errors) ====
     export type Infinity = string;
     export const s: Infinity = "shadowed";
     export const stillPos = 1e999;
@@ -188,10 +140,6 @@ valueShadowing.ts(10,9): error TS2477: 'const' enum member initializer was evalu
     export const nonConstPos = Math.random() > 0.5 ? (1e999 as const) : ("a" as const);
     export const nonConstNeg = Math.random() > 0.5 ? (-1e999 as const) : ("a" as const);
     export const explicitNeg: -Infinity = -1e999;
-                              ~
-!!! error TS1110: Type expected.
-                                        ~
-!!! error TS1005: ';' expected.
     
     export function genericShadow<Infinity>(x: Infinity): Infinity {
         return x;
@@ -203,16 +151,10 @@ valueShadowing.ts(10,9): error TS2477: 'const' enum member initializer was evalu
     }
     export type Qualified = N.Infinity;
     
-==== valueShadowing.ts (5 errors) ====
+==== valueShadowing.ts (2 errors) ====
     export const Infinity = "oops";
     export const typedPos: Infinity = 1e999;
-                           ~~~~~~~~
-!!! error TS2749: 'Infinity' refers to a value, but is being used as a type here. Did you mean 'typeof Infinity'?
     export const typedNeg: -Infinity = -1e999;
-                           ~
-!!! error TS1110: Type expected.
-                                     ~
-!!! error TS1005: ';' expected.
     export enum ShadowedEnum {
         A = 1 / 0,
         B = -1 / 0,

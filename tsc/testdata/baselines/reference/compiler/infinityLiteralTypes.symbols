@@ -7,13 +7,11 @@ export type PosInf = Infinity;
 
 export type NegInf = -Infinity;
 >NegInf : Symbol(NegInf, Decl(basic.ts, 0, 30))
-> : Symbol(unknown)
 >Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --))
 
 export type BothInf = Infinity | -Infinity;
 >BothInf : Symbol(BothInf, Decl(basic.ts, 1, 31))
 >Infinity : Symbol(Infinity)
-> : Symbol(unknown)
 >Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --))
 
 export const pos = Infinity;
@@ -121,7 +119,6 @@ export const a: Infinity = 1e999;
 
 export const b: -Infinity = -1e999;
 >b : Symbol(b, Decl(basic.ts, 30, 12))
-> : Symbol(unknown)
 >Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --))
 
 export const c: 1e999 = Infinity;
@@ -139,7 +136,6 @@ export const bad1: Infinity = -Infinity;
 
 export const bad2: -Infinity = Infinity;
 >bad2 : Symbol(bad2, Decl(basic.ts, 34, 12))
-> : Symbol(unknown)
 >Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --))
 >Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --))
 
@@ -198,7 +194,6 @@ export function checkNumber(x: number) {
 
         const n: -Infinity = x;
 >n : Symbol(n, Decl(basic.ts, 54, 13))
-> : Symbol(unknown)
 >Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --))
 >x : Symbol(x, Decl(basic.ts, 48, 28))
 
@@ -227,7 +222,6 @@ export function checkNumber(x: number) {
 
         const n: -Infinity = x;
 >n : Symbol(n, Decl(basic.ts, 62, 13))
-> : Symbol(unknown)
 >Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --))
 >x : Symbol(x, Decl(basic.ts, 48, 28))
 
@@ -245,31 +239,79 @@ export type PosStr = `${Infinity}`;
 
 export type NegStr = `${-Infinity}`;
 >NegStr : Symbol(NegStr, Decl(basic.ts, 69, 35))
-> : Symbol(unknown)
 >Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --))
 
 // Const assertions & computed property names (issue 63831)
 export const negConst = -1e500 as const;
+>negConst : Symbol(negConst, Decl(basic.ts, 73, 12))
+>const : Symbol(const)
+
 export const posConst = 1e500 as const;
+>posConst : Symbol(posConst, Decl(basic.ts, 74, 12))
+>const : Symbol(const)
+
 export const negBig = -1e999;
+>negBig : Symbol(negBig, Decl(basic.ts, 75, 12))
+
 export const posBig = 1e999;
+>posBig : Symbol(posBig, Decl(basic.ts, 76, 12))
+
 export const computedProps = {
+>computedProps : Symbol(computedProps, Decl(basic.ts, 77, 12))
+
     [-1e500]: 1,
+>[-1e500] : Symbol([-1e500], Decl(basic.ts, 77, 30))
+
     [1e500]: 2,
+>[1e500] : Symbol([1e500], Decl(basic.ts, 78, 16))
+>1e500 : Symbol([1e500], Decl(basic.ts, 78, 16))
+
     [Infinity]: 3,
+>[Infinity] : Symbol([Infinity], Decl(basic.ts, 79, 15))
+>Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --))
+
     [-Infinity]: 4,
+>[-Infinity] : Symbol([-Infinity], Decl(basic.ts, 80, 18))
+>Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --))
+
 };
 
 // Decorator metadata
 declare function dec(target: any, key: string): void;
+>dec : Symbol(dec, Decl(basic.ts, 82, 2))
+>target : Symbol(target, Decl(basic.ts, 85, 21))
+>key : Symbol(key, Decl(basic.ts, 85, 33))
+
 export class WithDecorators {
+>WithDecorators : Symbol(WithDecorators, Decl(basic.ts, 85, 53))
+
     @dec pos!: Infinity;
+>dec : Symbol(dec, Decl(basic.ts, 82, 2))
+>pos : Symbol(WithDecorators.pos, Decl(basic.ts, 86, 29))
+>Infinity : Symbol(Infinity)
+
     @dec neg!: -Infinity;
+>dec : Symbol(dec, Decl(basic.ts, 82, 2))
+>neg : Symbol(WithDecorators.neg, Decl(basic.ts, 87, 24))
+>Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --))
 }
 
 export const nestedGenericShadow = {
+>nestedGenericShadow : Symbol(nestedGenericShadow, Decl(basic.ts, 91, 12))
+
     f<Infinity>(x: Infinity) {
+>f : Symbol(f, Decl(basic.ts, 91, 36))
+>Infinity : Symbol(Infinity, Decl(basic.ts, 92, 6))
+>x : Symbol(x, Decl(basic.ts, 92, 16))
+>Infinity : Symbol(Infinity, Decl(basic.ts, 92, 6))
+
         return Math.random() > 0.5 ? (1e999 as const) : x;
+>Math.random : Symbol(Math.random, Decl(lib.es5.d.ts, --, --))
+>Math : Symbol(Math, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2025.float16.d.ts, --, --) ... and 1 more)
+>random : Symbol(Math.random, Decl(lib.es5.d.ts, --, --))
+>const : Symbol(const)
+>x : Symbol(x, Decl(basic.ts, 92, 16))
+
     },
 };
 
@@ -305,7 +347,6 @@ export const nonConstNeg = Math.random() > 0.5 ? (-1e999 as const) : ("a" as con
 
 export const explicitNeg: -Infinity = -1e999;
 >explicitNeg : Symbol(explicitNeg, Decl(typeShadowing.ts, 6, 12))
-> : Symbol(unknown)
 >Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --))
 
 export function genericShadow<Infinity>(x: Infinity): Infinity {
@@ -344,7 +385,6 @@ export const typedPos: Infinity = 1e999;
 
 export const typedNeg: -Infinity = -1e999;
 >typedNeg : Symbol(typedNeg, Decl(valueShadowing.ts, 2, 12))
-> : Symbol(unknown)
 >Infinity : Symbol(Infinity, Decl(valueShadowing.ts, 0, 12))
 
 export enum ShadowedEnum {

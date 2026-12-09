@@ -1,12 +1,10 @@
 infinityLiteralTypesGlobalShadowing.ts(9,7): error TS2322: Type 'number' is not assignable to type '1e999'.
 infinityLiteralTypesGlobalShadowing.ts(10,7): error TS2322: Type 'number' is not assignable to type '1e999'.
-infinityLiteralTypesGlobalShadowing.ts(11,17): error TS1110: Type expected.
-infinityLiteralTypesGlobalShadowing.ts(11,27): error TS1005: ';' expected.
-infinityLiteralTypesGlobalShadowing.ts(12,20): error TS1110: Type expected.
-infinityLiteralTypesGlobalShadowing.ts(12,30): error TS1005: ';' expected.
+infinityLiteralTypesGlobalShadowing.ts(11,7): error TS2322: Type 'number' is not assignable to type '-Infinity'.
+infinityLiteralTypesGlobalShadowing.ts(12,7): error TS2322: Type 'number' is not assignable to type '-Infinity'.
 
 
-==== infinityLiteralTypesGlobalShadowing.ts (6 errors) ====
+==== infinityLiteralTypesGlobalShadowing.ts (4 errors) ====
     type Infinity = string;
     
     const s: Infinity = "shadowed";
@@ -22,13 +20,9 @@ infinityLiteralTypesGlobalShadowing.ts(12,30): error TS1005: ';' expected.
           ~~~~~~~~~~~
 !!! error TS2322: Type 'number' is not assignable to type '1e999'.
     const checkNeg: -Infinity = neg;
-                    ~
-!!! error TS1110: Type expected.
-                              ~
-!!! error TS1005: ';' expected.
+          ~~~~~~~~
+!!! error TS2322: Type 'number' is not assignable to type '-Infinity'.
     const checkNumNeg: -Infinity = numNeg;
-                       ~
-!!! error TS1110: Type expected.
-                                 ~
-!!! error TS1005: ';' expected.
+          ~~~~~~~~~~~
+!!! error TS2322: Type 'number' is not assignable to type '-Infinity'.
     

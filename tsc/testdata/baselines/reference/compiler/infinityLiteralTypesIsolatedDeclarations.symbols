@@ -32,12 +32,10 @@ export type Pos = Infinity;
 
 export type Neg = -Infinity;
 >Neg : Symbol(Neg, Decl(infinityLiteralTypesIsolatedDeclarations.ts, 8, 27))
-> : Symbol(unknown)
 >Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --))
 
 export const typed: Infinity | -Infinity = -1e999;
 >typed : Symbol(typed, Decl(infinityLiteralTypesIsolatedDeclarations.ts, 10, 12))
 >Infinity : Symbol(Infinity)
-> : Symbol(unknown)
 >Infinity : Symbol(Infinity, Decl(lib.es5.d.ts, --, --))
 

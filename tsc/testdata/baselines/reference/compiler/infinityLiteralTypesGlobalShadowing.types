@@ -54,14 +54,10 @@ const checkNumPos: 1e999 = numPos;
 >numPos : number
 
 const checkNeg: -Infinity = neg;
->checkNeg : any
->-Infinity : number
->Infinity : number
+>checkNeg : -Infinity
 >neg : number
 
 const checkNumNeg: -Infinity = numNeg;
->checkNumNeg : any
->-Infinity : number
->Infinity : number
+>checkNumNeg : -Infinity
 >numNeg : number
 

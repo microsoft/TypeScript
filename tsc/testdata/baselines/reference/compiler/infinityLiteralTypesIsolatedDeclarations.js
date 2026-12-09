@@ -23,10 +23,7 @@ export const obj = {
     [-1e500]: 1,
     [1e500]: 2,
 };
--Infinity;
-export const typed;
--Infinity;
--1e999;
+export const typed = -1e999;
 
 
 //// [infinityLiteralTypesIsolatedDeclarations.d.ts]
@@ -39,5 +36,5 @@ export declare const obj: {
     Infinity: number;
 };
 export type Pos = Infinity;
-export type Neg = ;
-export declare const typed: Infinity | ;
+export type Neg = -Infinity;
+export declare const typed: Infinity | -Infinity;
