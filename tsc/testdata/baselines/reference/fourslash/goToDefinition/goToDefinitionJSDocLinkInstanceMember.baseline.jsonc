@@ -1,0 +1,132 @@
+// === goToDefinition ===
+// === /goToDefinitionJSDocLinkInstanceMember.ts ===
+// /**
+//  * {@link Foo./*GOTO DEF*/member}
+//  * {@link Foo#member}
+//  * @see {Foo#member}
+//  * {@link Foo.instanceOnly}
+//  * {@link Foo#instanceOnly}
+//  * {@link Foo.staticOnly}
+//  * {@link Foo#staticOnly}
+//  */
+// class Foo {
+//     <|static [|member|] = 123;|>
+//     member = 456;
+//     instanceOnly = 1;
+//     static staticOnly = 2;
+// }
+
+
+
+// === goToDefinition ===
+// === /goToDefinitionJSDocLinkInstanceMember.ts ===
+// /**
+//  * {@link Foo.member}
+//  * {@link Foo#/*GOTO DEF*/member}
+//  * @see {Foo#member}
+//  * {@link Foo.instanceOnly}
+//  * {@link Foo#instanceOnly}
+//  * {@link Foo.staticOnly}
+//  * {@link Foo#staticOnly}
+//  */
+// class Foo {
+//     <|static [|member|] = 123;|>
+//     member = 456;
+//     instanceOnly = 1;
+//     static staticOnly = 2;
+// }
+
+
+
+// === goToDefinition ===
+// === /goToDefinitionJSDocLinkInstanceMember.ts ===
+// /**
+//  * {@link Foo.member}
+//  * {@link Foo#member}
+//  * @see {Foo#/*GOTO DEF*/member}
+//  * {@link Foo.instanceOnly}
+//  * {@link Foo#instanceOnly}
+//  * {@link Foo.staticOnly}
+//  * {@link Foo#staticOnly}
+//  */
+// class Foo {
+//     <|static [|member|] = 123;|>
+//     member = 456;
+//     instanceOnly = 1;
+//     static staticOnly = 2;
+// }
+
+
+
+// === goToDefinition ===
+// === /goToDefinitionJSDocLinkInstanceMember.ts ===
+// /**
+//  * {@link Foo.member}
+//  * {@link Foo#member}
+//  * @see {Foo#member}
+//  * {@link Foo./*GOTO DEF*/instanceOnly}
+//  * {@link Foo#instanceOnly}
+//  * {@link Foo.staticOnly}
+//  * {@link Foo#staticOnly}
+//  */
+// class Foo {
+//     static member = 123;
+//     member = 456;
+//     <|[|instanceOnly|] = 1;|>
+//     static staticOnly = 2;
+// }
+
+
+
+// === goToDefinition ===
+// === /goToDefinitionJSDocLinkInstanceMember.ts ===
+// /**
+//  * {@link Foo.member}
+//  * {@link Foo#member}
+//  * @see {Foo#member}
+//  * {@link Foo.instanceOnly}
+//  * {@link Foo#/*GOTO DEF*/instanceOnly}
+//  * {@link Foo.staticOnly}
+//  * {@link Foo#staticOnly}
+//  */
+// class Foo {
+//     static member = 123;
+//     member = 456;
+//     <|[|instanceOnly|] = 1;|>
+//     static staticOnly = 2;
+// }
+
+
+
+// === goToDefinition ===
+// === /goToDefinitionJSDocLinkInstanceMember.ts ===
+// --- (line: 3) skipped ---
+//  * @see {Foo#member}
+//  * {@link Foo.instanceOnly}
+//  * {@link Foo#instanceOnly}
+//  * {@link Foo./*GOTO DEF*/staticOnly}
+//  * {@link Foo#staticOnly}
+//  */
+// class Foo {
+//     static member = 123;
+//     member = 456;
+//     instanceOnly = 1;
+//     <|static [|staticOnly|] = 2;|>
+// }
+
+
+
+// === goToDefinition ===
+// === /goToDefinitionJSDocLinkInstanceMember.ts ===
+// --- (line: 4) skipped ---
+//  * {@link Foo.instanceOnly}
+//  * {@link Foo#instanceOnly}
+//  * {@link Foo.staticOnly}
+//  * {@link Foo#/*GOTO DEF*/staticOnly}
+//  */
+// class Foo {
+//     static member = 123;
+//     member = 456;
+//     instanceOnly = 1;
+//     <|static [|staticOnly|] = 2;|>
+// }

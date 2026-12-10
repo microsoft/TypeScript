@@ -181,6 +181,79 @@ export declare class C implements NS.Bar { b: string }`,
 	}
 }
 
+func TestJSDocLinkMemberNameResolution(t *testing.T) {
+	t.Parallel()
+
+	// `Foo.member` refers to the static member and `Foo#member` to the instance member,
+	// whichever of GetSymbolAtLocation and GetTypeAtLocation is called first.
+	for _, typeFirst := range []bool{false, true} {
+		t.Run(core.IfElse(typeFirst, "type first", "symbol first"), func(t *testing.T) {
+			t.Parallel()
+
+			fs := vfstest.FromMap(map[string]string{
+				"/foo.ts": `/**
+ * {@link Foo.member}
+ * {@link Foo#member}
+ */
+class Foo {
+    static member: "static" = "static";
+    member: "instance" = "instance";
+}`,
+				"/tsconfig.json": `
+				{
+					"compilerOptions": { "strict": true, "noEmit": true },
+					"files": ["foo.ts"]
+				}
+			`,
+			}, tspath.CaseInsensitive)
+			fs = bundled.WrapFS(fs)
+
+			host := compiler.NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil)
+			parsed, errors := tsoptions.GetParsedCommandLineOfConfigFile("/tsconfig.json", &core.CompilerOptions{}, nil, tsoptions.NewDefaultParseConfigHost(fs), nil)
+			assert.Equal(t, len(errors), 0, "Expected no errors in parsed command line")
+
+			p, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
+				Config: parsed,
+				Host:   host,
+			})
+			assert.NilError(t, err)
+			p.BindSourceFiles()
+			c, done := p.GetTypeChecker(t.Context())
+			defer done()
+			file := p.GetSourceFile("/foo.ts")
+
+			var names []*ast.Node
+			for _, jsdoc := range file.Statements.Nodes[0].JSDoc(file) {
+				for _, comment := range jsdoc.Comments() {
+					if ast.IsJSDocLink(comment) {
+						names = append(names, comment.Name())
+					}
+				}
+			}
+			assert.Equal(t, len(names), 2)
+
+			expected := []string{`"static"`, `"instance"`}
+			for i, name := range names {
+				for _, node := range []*ast.Node{name, name.AsQualifiedName().Right} {
+					var symbol *ast.Symbol
+					var t1 *checker.Type
+					if typeFirst {
+						t1 = c.GetTypeAtLocation(node)
+						symbol = c.GetSymbolAtLocation(node)
+					} else {
+						symbol = c.GetSymbolAtLocation(node)
+						t1 = c.GetTypeAtLocation(node)
+					}
+					text := scanner.GetTextOfNode(node)
+					assert.Assert(t, symbol != nil, "Expected a symbol for %q in link %d", text, i)
+					assert.Equal(t, c.TypeToString(c.GetTypeOfSymbol(symbol)), expected[i], "Unexpected symbol for %q in link %d", text, i)
+					assert.Equal(t, c.TypeToString(t1), expected[i], "Unexpected type for %q in link %d", text, i)
+				}
+			}
+		})
+	}
+}
+
 func BenchmarkNewChecker(b *testing.B) {
 	fs := bundled.WrapFS(osvfs.FS())
 	rootPath := tspath.RootedDirectoryPathFromAbsolute(filepath.Join(repo.TestDataPath(), "fixtures/compiler"))
