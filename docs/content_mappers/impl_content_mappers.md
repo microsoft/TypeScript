@@ -108,15 +108,20 @@ export interface OpenProjectParams {
     /** Opaque, process-local project handle assigned by the host. */
     projectHandle: string;
     /** Mapper entry's options from the project's contentMappers configuration. */
-    options?: unknown;
+    options?: Record<string, unknown>;
     /** Project's effective compiler options, serialized by the host. */
-    compilerOptions: unknown;
+    compilerOptions: CompilerOptions;
 }
 ```
 
 The content mapper must respond to this request.
-Its response should contain diagnostics for the project's content mapper options, if any exist.
+On `openProject`, the content mapper should validate the project's content mapper options.
+If there are validation errors, the content mapper response should contain the diagnostics for those errors.
+These diagnostics contain a message and a code, and their location is specified as a path of property names and array indices relative to the `options` object sent in the request.
+
 Additionally, if the content mapper specified `dynamicConfig: true` in its manifest, the response must contain a `configIdentity`: a stable fingerprint of all *dynamically discovered configuration* that can affect transforms for the project.
+This config identity is opaque to TypeScript, and it, along with the project's compiler options and other relevant configs, is used as a key to cache the results of [transforming](#transform) content-mapped files.
+
 A dynamically configured content mapper should also include `watchedFiles` in its response. TypeScript watches these files in `--watch` mode and in the language server and reloads the content mapper project when they change by sending a [`closeProject`](#closeproject) followed by another `openProject`.
 If changes to the watched files affect the content mapper's transform behavior, that mapper must return a different `configIdentity` for this new `openProject` request.
 
@@ -135,6 +140,13 @@ export interface OpenProjectResult {
     watchedFiles?: string[];
     /** Diagnostics reporting invalid mapper options. */
     optionDiagnostics?: OptionDiagnosticResult[];
+}
+
+export interface OptionDiagnosticResult {
+    /** Property names and array indices relative to the mapper entry's options object. */
+    path: (string | number)[];
+    messageText: string;
+    code: number;
 }
 ```
 
@@ -552,7 +564,7 @@ In this example, the span for identifier `active` inside the template, i.e. in `
 `active` property in `...{ class: ({ |active|: active }) }`, `active` reference in `...{ class: ({ active: |active| }) }`, and `active` key text in `/** @type {__VLS_StyleScopedClasses['|active|']} */;`.
 The `features` masks of all three span mappings include the "definition" feature, so if we run "Go To Definition" on `active` in `<template><p :class="{ active }">Hello</p></template>`, we will get three occurrences, each corresponding to running "Go To Definition" on a span in the virtual file and mapping the result back to the original file:
 
-![Screenshot showing file `ClassBinding.vue` open in VSCode, and a "Peek Definition" window open below it, showing three highlighted occurrences of the identifier `active`: one one line 2, one on line 5, and one on line 8.](class-active-def.png)
+![Screenshot showing file `ClassBinding.vue` open in VS Code, and a "Peek Definition" window open below it, showing three highlighted occurrences of the identifier `active`: one one line 2, one on line 5, and one on line 8.](class-active-def.png)
 
 Only the first two span mappings include the "hover" feature, such that if we hover over `active`, we only see hover content corresponding to these two mappings, one for a property, another for a variable reference.
 The third span mapping is ignored:
@@ -567,7 +579,7 @@ More precisely, the TypeScript language server currently supports the following 
 - **Diagnostics** - always mapped to original content where possible; diagnostics in synthesized regions are collected and reported at the top of the file. Declared-but-not-used diagnostics are automatically suppressed in synthesized regions. Diagnostics are intentionally not represented by a span-map feature flag. Framework-specific semantic diagnostic suppression is instead expressed explicitly through [`diagnosticDirectives`](#diagnostic-directives).
 - **Position-based features** - hover, signature help, completions, definitions, type definitions, implementations, source definitions, references, document highlights, rename, call hierarchy, code actions, formatting, linked editing, and auto-insert map incoming positions or ranges through spans participating in their corresponding `SpanMapFeature` flag.
 - **Document-wide features** - inlay hints, semantic tokens, folding ranges, selection ranges, document symbols, and CodeLens map visible results back only through spans participating in their corresponding flag.
-- **Text edits** - feature participation does not make a mapping edit-safe. Rename, code action, completion, and formatting edits may be written back only through exact, length-preserving `SpanMapKind.Verbatim` mappings.
+- **Text edits** - even if a span includes a feature that can edit text, like "rename", it does not mean that text edits will be mapped back through that span: rename, code action, completion, and formatting edits may be written back only through exact, length-preserving `SpanMapKind.Verbatim` mappings.
 
 ```ts
 /**
@@ -621,18 +633,24 @@ Declaration maps are also supported when enabled in a project. They map between 
 
 ### Incremental, build, watch, and process consolidation
 
-Content mappers are supported in `--incremental`, `--build`, and `--watch` modes. Each project records sorted mapper transform identities in `.tsbuildinfo` and compares them during up-to-date checks. Changing an identity forces files handled by that mapper to be transformed again.
+Each project has a content mapper transform identity that includes the resolved content mapper package name and version, the tsconfig entry's `options`, and the values of compiler options named by `typescript.contentMapper.compilerOptions`.
+For a content mapper declaring `dynamicConfig: true`, the transform identity also includes the `configIdentity` that a mapper returns on `openProject`.
 
-For a mapper without `dynamicConfig: true`, the transform identity is computed without starting its process. It includes the resolved package name and version, the tsconfig entry’s `options`, and the values of compiler options named by `typescript.contentMapper.compilerOptions`. Consequently, incremental and solution-build status checks do not spawn processes for mappers with static configuration.
+TypeScript records those transform identities in `.tsbuildinfo`, and compares them during up-to-date checks.
+Changing a transform identity forces files handled by that mapper to be transformed again.
+This allows TypeScript to support content mappers in `--incremental`, `--build`, and `--watch` modes.
 
-For a mapper declaring `dynamicConfig: true`, TypeScript uses `openProject` to obtain `configIdentity` before an up-to-date decision. The mapper is responsible for changing `configIdentity` whenever dynamically discovered configuration that can affect transforms changes.
+For a content mapper without `dynamicConfig: true`, the transform identity is computed without starting its process, but for a mapper declaring `dynamicConfig: true`, TypeScript uses `openProject` to obtain `configIdentity` before an up-to-date decision.
+The mapper is therefore responsible for returning a different `configIdentity` whenever dynamically discovered configuration that can affect transforms changes.
 
-TypeScript watches the absolute paths returned in `watchedFiles`. A change invalidates only projects that reported that path, closes their current mapper project configuration, obtains a fresh identity and watch set, and performs a normal project rebuild. Other projects using the same mapper package continue using their existing project handles and the shared process.
+When a content mapper declares `dynamicConfig: true` and registers `watchedFiles` for a project, TypeScript watches these files for changes.
+A change in one of these paths causes TypeScript to invalidate the project that reported that path, close the project via the `closeProject` request, and open a new project via `openProject`.
+Other projects using the same content mapper continue using their existing project handles and the shared process.
 
 > [!NOTE]
-> Modifying a static-config content mapper implementation during local development will not change its identity, so you’ll need to bump the local package.json version, or use `--force` or `--clean` to clear cached outputs if testing with `--incremental` or `--build`.
+> Modifying a static-config content mapper implementation during local development will not change its identity, so you'll need to bump the local package.json version, or use `--force` or `--clean` to clear cached outputs if testing with `--incremental` or `--build`.
 
-In `--build` mode with project references, and in some instances in the language server, it’s possible to have a project graph with many projects all defining the same content mapper. To avoid excessive spawning of child processes, TypeScript deduplicates content mapper processes by resolved package name and version. One process may have many open project handles. Mappers must isolate project-specific state by `projectHandle`, accept requests for different projects in any order, and release that state on `closeProject`. Processes remain alive while any project using that package is retained.
+In `--build` mode with project references, and in some instances in the language server, it's possible to have a project graph with many projects all defining the same content mapper. To avoid excessive spawning of child processes, TypeScript deduplicates content mapper processes by resolved package name and version. One process may have many open project handles. Mappers must isolate project-specific state by `projectHandle`, accept requests for different projects in any order, and release that state on `closeProject`. Content mapper processes' lifetimes are up to TypeScript's discretion.
 
 ## API integration
 
@@ -658,11 +676,11 @@ There is also a [VS Code extension](https://marketplace.visualstudio.com/items?i
 
 ## Editor extension
 
-If you implement a content mapper and you want to support editors like VSCode, you should very likely also implement a companion editor extension for it.
-To understand why, consider what happens when a user opens VSCode, and then opens a single `.vue` file.
-At this point, the TypeScript extension isn't running yet, and VSCode doesn't know it should activate it, even if that `.vue` file belongs to a TypeScript project configured with a Vue content mapper; typically VSCode will only activate the TypeScript extension once a TypeScript file is opened.
+If you implement a content mapper and you want to support editors like VS Code, you should very likely also implement a companion editor extension for it.
+To understand why, consider what happens when a user opens VS Code, and then opens a single `.vue` file.
+At this point, the TypeScript extension isn't running yet, and VS Code doesn't know it should activate it, even if that `.vue` file belongs to a TypeScript project configured with a Vue content mapper; typically VS Code will only activate the TypeScript extension once a TypeScript file is opened.
 
-To address this problem, you can implement an extension that tells VSCode to activate the TypeScript extension when a file supported by your content mapper is opened and your extension is activated:
+To address this problem, you can implement an extension that tells VS Code to activate the TypeScript extension when a file supported by your content mapper is opened and your extension is activated:
 
 ```ts
 const extension = vscode.extensions.getExtension("TypeScriptTeam.native-preview");
@@ -766,5 +784,5 @@ const disposable = tsAPI.registerLspMiddleware(
 disposable.dispose();
 ```
 
-In the example above, the content mapper extension would be able to modify TypeScript's hover response before the response is processed by VSCode.
+In the example above, the content mapper extension would be able to modify TypeScript's hover response before the response is processed by VS Code.
 
