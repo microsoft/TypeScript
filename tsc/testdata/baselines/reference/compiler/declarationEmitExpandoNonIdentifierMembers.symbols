@@ -1,0 +1,155 @@
+//// [tests/cases/compiler/declarationEmitExpandoNonIdentifierMembers.ts] ////
+
+=== lib.ts ===
+export const handler = () => 0;
+>handler : Symbol(handler, Decl(lib.ts, 0, 12))
+
+handler.retries = 3;
+>handler.retries : Symbol(handler.retries, Decl(lib.ts, 0, 31))
+>handler : Symbol(handler, Decl(lib.ts, 0, 12))
+>retries : Symbol(handler.retries, Decl(lib.ts, 0, 31))
+
+handler["x-request-id"] = "abc";
+>handler : Symbol(handler, Decl(lib.ts, 0, 12))
+>"x-request-id" : Symbol(handler["x-request-id"], Decl(lib.ts, 1, 20))
+
+=== use.ts ===
+import { handler } from "./lib";
+>handler : Symbol(handler, Decl(use.ts, 0, 8))
+
+const n: number = handler();
+>n : Symbol(n, Decl(use.ts, 1, 5))
+>handler : Symbol(handler, Decl(use.ts, 0, 8))
+
+const r: number = handler.retries;
+>r : Symbol(r, Decl(use.ts, 2, 5))
+>handler.retries : Symbol(handler.retries, Decl(lib.ts, 0, 31))
+>handler : Symbol(handler, Decl(use.ts, 0, 8))
+>retries : Symbol(handler.retries, Decl(lib.ts, 0, 31))
+
+const id: string = handler["x-request-id"];
+>id : Symbol(id, Decl(use.ts, 3, 5))
+>handler : Symbol(handler, Decl(use.ts, 0, 8))
+>"x-request-id" : Symbol(handler["x-request-id"], Decl(lib.ts, 1, 20))
+
+=== numericKey.ts ===
+export const numeric = () => 0;
+>numeric : Symbol(numeric, Decl(numericKey.ts, 0, 12))
+
+numeric.retries = 3;
+>numeric.retries : Symbol(numeric.retries, Decl(numericKey.ts, 0, 31))
+>numeric : Symbol(numeric, Decl(numericKey.ts, 0, 12))
+>retries : Symbol(numeric.retries, Decl(numericKey.ts, 0, 31))
+
+numeric[3] = true;
+>numeric : Symbol(numeric, Decl(numericKey.ts, 0, 12))
+>3 : Symbol(numeric[3], Decl(numericKey.ts, 1, 20))
+
+=== symbolKey.ts ===
+export const sym: unique symbol = Symbol("s");
+>sym : Symbol(sym, Decl(symbolKey.ts, 0, 12))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+
+export const withSymbol = () => 0;
+>withSymbol : Symbol(withSymbol, Decl(symbolKey.ts, 1, 12))
+
+withSymbol.retries = 3;
+>withSymbol.retries : Symbol(withSymbol.retries, Decl(symbolKey.ts, 1, 34))
+>withSymbol : Symbol(withSymbol, Decl(symbolKey.ts, 1, 12))
+>retries : Symbol(withSymbol.retries, Decl(symbolKey.ts, 1, 34))
+
+withSymbol[sym] = 1;
+>withSymbol : Symbol(withSymbol, Decl(symbolKey.ts, 1, 12))
+>sym : Symbol(sym, Decl(symbolKey.ts, 0, 12))
+
+=== spaceKey.ts ===
+export const withSpace = () => 0;
+>withSpace : Symbol(withSpace, Decl(spaceKey.ts, 0, 12))
+
+withSpace.retries = 3;
+>withSpace.retries : Symbol(withSpace.retries, Decl(spaceKey.ts, 0, 33))
+>withSpace : Symbol(withSpace, Decl(spaceKey.ts, 0, 12))
+>retries : Symbol(withSpace.retries, Decl(spaceKey.ts, 0, 33))
+
+withSpace["a b"] = 1;
+>withSpace : Symbol(withSpace, Decl(spaceKey.ts, 0, 12))
+>"a b" : Symbol(withSpace["a b"], Decl(spaceKey.ts, 1, 22))
+
+=== functionExpression.ts ===
+export const fnExpr = function () { return 0; };
+>fnExpr : Symbol(fnExpr, Decl(functionExpression.ts, 0, 12))
+
+fnExpr.retries = 3;
+>fnExpr.retries : Symbol(fnExpr.retries, Decl(functionExpression.ts, 0, 48))
+>fnExpr : Symbol(fnExpr, Decl(functionExpression.ts, 0, 12))
+>retries : Symbol(fnExpr.retries, Decl(functionExpression.ts, 0, 48))
+
+fnExpr["x-y"] = "a";
+>fnExpr : Symbol(fnExpr, Decl(functionExpression.ts, 0, 12))
+>"x-y" : Symbol(fnExpr["x-y"], Decl(functionExpression.ts, 1, 19))
+
+=== nonIdentifierFirst.ts ===
+export const reversed = () => 0;
+>reversed : Symbol(reversed, Decl(nonIdentifierFirst.ts, 0, 12))
+
+reversed["x-y"] = "a";
+>reversed : Symbol(reversed, Decl(nonIdentifierFirst.ts, 0, 12))
+>"x-y" : Symbol(reversed["x-y"], Decl(nonIdentifierFirst.ts, 0, 32))
+
+reversed.retries = 3;
+>reversed.retries : Symbol(reversed.retries, Decl(nonIdentifierFirst.ts, 1, 22))
+>reversed : Symbol(reversed, Decl(nonIdentifierFirst.ts, 0, 12))
+>retries : Symbol(reversed.retries, Decl(nonIdentifierFirst.ts, 1, 22))
+
+=== lateVisible.ts ===
+declare function wrap<T>(component: T): T;
+>wrap : Symbol(wrap, Decl(lateVisible.ts, 0, 0))
+>T : Symbol(T, Decl(lateVisible.ts, 0, 22))
+>component : Symbol(component, Decl(lateVisible.ts, 0, 25))
+>T : Symbol(T, Decl(lateVisible.ts, 0, 22))
+>T : Symbol(T, Decl(lateVisible.ts, 0, 22))
+
+const Arrow = () => 0;
+>Arrow : Symbol(Arrow, Decl(lateVisible.ts, 2, 5))
+
+Arrow.retries = 3;
+>Arrow.retries : Symbol(Arrow.retries, Decl(lateVisible.ts, 2, 22))
+>Arrow : Symbol(Arrow, Decl(lateVisible.ts, 2, 5))
+>retries : Symbol(Arrow.retries, Decl(lateVisible.ts, 2, 22))
+
+Arrow["x-y"] = "a";
+>Arrow : Symbol(Arrow, Decl(lateVisible.ts, 2, 5))
+>"x-y" : Symbol(Arrow["x-y"], Decl(lateVisible.ts, 3, 18))
+
+export const Wrapped = wrap(Arrow);
+>Wrapped : Symbol(Wrapped, Decl(lateVisible.ts, 6, 12))
+>wrap : Symbol(wrap, Decl(lateVisible.ts, 0, 0))
+>Arrow : Symbol(Arrow, Decl(lateVisible.ts, 2, 5))
+
+=== identifierOnly.ts ===
+export const plain = () => 0;
+>plain : Symbol(plain, Decl(identifierOnly.ts, 0, 12))
+
+plain.retries = 3;
+>plain.retries : Symbol(plain.retries, Decl(identifierOnly.ts, 0, 29))
+>plain : Symbol(plain, Decl(identifierOnly.ts, 0, 12))
+>retries : Symbol(plain.retries, Decl(identifierOnly.ts, 0, 29))
+
+plain.label = "a";
+>plain.label : Symbol(plain.label, Decl(identifierOnly.ts, 1, 18))
+>plain : Symbol(plain, Decl(identifierOnly.ts, 0, 12))
+>label : Symbol(plain.label, Decl(identifierOnly.ts, 1, 18))
+
+=== mainJs.js ===
+export const jsHandler = () => 0;
+>jsHandler : Symbol(jsHandler, Decl(mainJs.js, 0, 12))
+
+jsHandler.retries = 3;
+>jsHandler.retries : Symbol(jsHandler.retries, Decl(mainJs.js, 0, 33))
+>jsHandler : Symbol(jsHandler, Decl(mainJs.js, 0, 12))
+>retries : Symbol(jsHandler.retries, Decl(mainJs.js, 0, 33))
+
+jsHandler["x-request-id"] = "abc";
+>jsHandler : Symbol(jsHandler, Decl(mainJs.js, 0, 12))
+>"x-request-id" : Symbol(jsHandler["x-request-id"], Decl(mainJs.js, 1, 22))
+

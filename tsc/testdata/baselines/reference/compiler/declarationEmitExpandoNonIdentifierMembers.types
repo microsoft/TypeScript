@@ -1,0 +1,219 @@
+//// [tests/cases/compiler/declarationEmitExpandoNonIdentifierMembers.ts] ////
+
+=== lib.ts ===
+export const handler = () => 0;
+>handler : { (): number; retries: number; "x-request-id": string; }
+>() => 0 : { (): number; retries: number; "x-request-id": string; }
+>0 : 0
+
+handler.retries = 3;
+>handler.retries = 3 : 3
+>handler.retries : number
+>handler : { (): number; retries: number; "x-request-id": string; }
+>retries : number
+>3 : 3
+
+handler["x-request-id"] = "abc";
+>handler["x-request-id"] = "abc" : "abc"
+>handler["x-request-id"] : string
+>handler : { (): number; retries: number; "x-request-id": string; }
+>"x-request-id" : "x-request-id"
+>"abc" : "abc"
+
+=== use.ts ===
+import { handler } from "./lib";
+>handler : { (): number; retries: number; "x-request-id": string; }
+
+const n: number = handler();
+>n : number
+>handler() : number
+>handler : { (): number; retries: number; "x-request-id": string; }
+
+const r: number = handler.retries;
+>r : number
+>handler.retries : number
+>handler : { (): number; retries: number; "x-request-id": string; }
+>retries : number
+
+const id: string = handler["x-request-id"];
+>id : string
+>handler["x-request-id"] : string
+>handler : { (): number; retries: number; "x-request-id": string; }
+>"x-request-id" : "x-request-id"
+
+=== numericKey.ts ===
+export const numeric = () => 0;
+>numeric : { (): number; retries: number; 3: boolean; }
+>() => 0 : { (): number; retries: number; 3: boolean; }
+>0 : 0
+
+numeric.retries = 3;
+>numeric.retries = 3 : 3
+>numeric.retries : number
+>numeric : { (): number; retries: number; 3: boolean; }
+>retries : number
+>3 : 3
+
+numeric[3] = true;
+>numeric[3] = true : true
+>numeric[3] : boolean
+>numeric : { (): number; retries: number; 3: boolean; }
+>3 : 3
+>true : true
+
+=== symbolKey.ts ===
+export const sym: unique symbol = Symbol("s");
+>sym : unique symbol
+>Symbol("s") : unique symbol
+>Symbol : SymbolConstructor
+>"s" : "s"
+
+export const withSymbol = () => 0;
+>withSymbol : { (): number; retries: number; [sym]: number; }
+>() => 0 : { (): number; retries: number; [sym]: number; }
+>0 : 0
+
+withSymbol.retries = 3;
+>withSymbol.retries = 3 : 3
+>withSymbol.retries : number
+>withSymbol : { (): number; retries: number; [sym]: number; }
+>retries : number
+>3 : 3
+
+withSymbol[sym] = 1;
+>withSymbol[sym] = 1 : 1
+>withSymbol[sym] : number
+>withSymbol : { (): number; retries: number; [sym]: number; }
+>sym : unique symbol
+>1 : 1
+
+=== spaceKey.ts ===
+export const withSpace = () => 0;
+>withSpace : { (): number; retries: number; "a b": number; }
+>() => 0 : { (): number; retries: number; "a b": number; }
+>0 : 0
+
+withSpace.retries = 3;
+>withSpace.retries = 3 : 3
+>withSpace.retries : number
+>withSpace : { (): number; retries: number; "a b": number; }
+>retries : number
+>3 : 3
+
+withSpace["a b"] = 1;
+>withSpace["a b"] = 1 : 1
+>withSpace["a b"] : number
+>withSpace : { (): number; retries: number; "a b": number; }
+>"a b" : "a b"
+>1 : 1
+
+=== functionExpression.ts ===
+export const fnExpr = function () { return 0; };
+>fnExpr : { (): number; retries: number; "x-y": string; }
+>function () { return 0; } : { (): number; retries: number; "x-y": string; }
+>0 : 0
+
+fnExpr.retries = 3;
+>fnExpr.retries = 3 : 3
+>fnExpr.retries : number
+>fnExpr : { (): number; retries: number; "x-y": string; }
+>retries : number
+>3 : 3
+
+fnExpr["x-y"] = "a";
+>fnExpr["x-y"] = "a" : "a"
+>fnExpr["x-y"] : string
+>fnExpr : { (): number; retries: number; "x-y": string; }
+>"x-y" : "x-y"
+>"a" : "a"
+
+=== nonIdentifierFirst.ts ===
+export const reversed = () => 0;
+>reversed : { (): number; "x-y": string; retries: number; }
+>() => 0 : { (): number; "x-y": string; retries: number; }
+>0 : 0
+
+reversed["x-y"] = "a";
+>reversed["x-y"] = "a" : "a"
+>reversed["x-y"] : string
+>reversed : { (): number; "x-y": string; retries: number; }
+>"x-y" : "x-y"
+>"a" : "a"
+
+reversed.retries = 3;
+>reversed.retries = 3 : 3
+>reversed.retries : number
+>reversed : { (): number; "x-y": string; retries: number; }
+>retries : number
+>3 : 3
+
+=== lateVisible.ts ===
+declare function wrap<T>(component: T): T;
+>wrap : <T>(component: T) => T
+>component : T
+
+const Arrow = () => 0;
+>Arrow : { (): number; retries: number; "x-y": string; }
+>() => 0 : { (): number; retries: number; "x-y": string; }
+>0 : 0
+
+Arrow.retries = 3;
+>Arrow.retries = 3 : 3
+>Arrow.retries : number
+>Arrow : { (): number; retries: number; "x-y": string; }
+>retries : number
+>3 : 3
+
+Arrow["x-y"] = "a";
+>Arrow["x-y"] = "a" : "a"
+>Arrow["x-y"] : string
+>Arrow : { (): number; retries: number; "x-y": string; }
+>"x-y" : "x-y"
+>"a" : "a"
+
+export const Wrapped = wrap(Arrow);
+>Wrapped : { (): number; retries: number; "x-y": string; }
+>wrap(Arrow) : { (): number; retries: number; "x-y": string; }
+>wrap : <T>(component: T) => T
+>Arrow : { (): number; retries: number; "x-y": string; }
+
+=== identifierOnly.ts ===
+export const plain = () => 0;
+>plain : { (): number; retries: number; label: string; }
+>() => 0 : { (): number; retries: number; label: string; }
+>0 : 0
+
+plain.retries = 3;
+>plain.retries = 3 : 3
+>plain.retries : number
+>plain : { (): number; retries: number; label: string; }
+>retries : number
+>3 : 3
+
+plain.label = "a";
+>plain.label = "a" : "a"
+>plain.label : string
+>plain : { (): number; retries: number; label: string; }
+>label : string
+>"a" : "a"
+
+=== mainJs.js ===
+export const jsHandler = () => 0;
+>jsHandler : { (): number; retries: number; "x-request-id": string; }
+>() => 0 : { (): number; retries: number; "x-request-id": string; }
+>0 : 0
+
+jsHandler.retries = 3;
+>jsHandler.retries = 3 : 3
+>jsHandler.retries : number
+>jsHandler : { (): number; retries: number; "x-request-id": string; }
+>retries : number
+>3 : 3
+
+jsHandler["x-request-id"] = "abc";
+>jsHandler["x-request-id"] = "abc" : "abc"
+>jsHandler["x-request-id"] : string
+>jsHandler : { (): number; retries: number; "x-request-id": string; }
+>"x-request-id" : "x-request-id"
+>"abc" : "abc"
+
