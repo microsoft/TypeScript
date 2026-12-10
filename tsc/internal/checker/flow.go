@@ -2088,16 +2088,22 @@ func (c *Checker) getEffectsSignature(node *ast.Node) *Signature {
 			apparentType = c.getApparentType(funcType)
 		}
 		signatures := c.getSignaturesOfType(core.OrElse(apparentType, c.unknownType), SignatureKindCall)
+		isResolved := false
 		switch {
 		case len(signatures) == 1 && len(signatures[0].TypeParameters()) == 0:
 			signature = signatures[0]
 		case core.Some(signatures, c.hasTypePredicateOrNeverReturnType):
 			signature = c.getResolvedSignature(node, nil, CheckModeNormal)
+			isResolved = true
 		}
 		if !(signature != nil && c.hasTypePredicateOrNeverReturnType(signature)) {
 			signature = c.unknownSignature
 		}
-		links.effectsSignature = signature
+		// Like getResolvedSignature, this doesn't cache a signature resolved inside a loop, because it may be
+		// based on temporary types from the control flow analysis.
+		if !isResolved || len(c.flowLoopStack) == 0 {
+			links.effectsSignature = signature
+		}
 	}
 	if signature == c.unknownSignature {
 		return nil

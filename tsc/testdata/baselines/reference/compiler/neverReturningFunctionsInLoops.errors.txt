@@ -1,4 +1,5 @@
-neverReturningFunctionsInLoops.ts(17,13): error TS7027: Unreachable code detected.
+neverReturningFunctionsInLoops.ts(54,11): error TS2339: Property 'toFixed' does not exist on type 'string | number'.
+  Property 'toFixed' does not exist on type 'string'.
 neverReturningFunctionsInLoops.ts(68,11): error TS2339: Property 'toFixed' does not exist on type 'string | number'.
   Property 'toFixed' does not exist on type 'string'.
 
@@ -21,8 +22,6 @@ neverReturningFunctionsInLoops.ts(68,11): error TS2339: Property 'toFixed' does 
             if (cond()) {
                 failIf(shouldFail);
                 result = "ok";
-                ~~~~~~~~~~~~~~
-!!! error TS7027: Unreachable code detected.
             }
             else {
                 shouldFail = false;
@@ -60,6 +59,9 @@ neverReturningFunctionsInLoops.ts(68,11): error TS2339: Property 'toFixed' does 
                 ensure(value);
             }
             x.toFixed();  // Error
+              ~~~~~~~
+!!! error TS2339: Property 'toFixed' does not exist on type 'string | number'.
+!!! error TS2339:   Property 'toFixed' does not exist on type 'string'.
             value = "text";
         }
     }

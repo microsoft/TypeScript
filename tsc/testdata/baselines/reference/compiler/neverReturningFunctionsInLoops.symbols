@@ -143,9 +143,7 @@ function f3() {
 >value : Symbol(value, Decl(neverReturningFunctionsInLoops.ts, 45, 7))
         }
         x.toFixed();  // Error
->x.toFixed : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
 >x : Symbol(x, Decl(neverReturningFunctionsInLoops.ts, 48, 11))
->toFixed : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
 
         value = "text";
 >value : Symbol(value, Decl(neverReturningFunctionsInLoops.ts, 45, 7))

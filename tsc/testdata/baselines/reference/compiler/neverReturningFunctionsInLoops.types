@@ -167,10 +167,10 @@ function f3() {
 >value : string | undefined
         }
         x.toFixed();  // Error
->x.toFixed() : string
->x.toFixed : (fractionDigits?: number) => string
->x : number
->toFixed : (fractionDigits?: number) => string
+>x.toFixed() : any
+>x.toFixed : any
+>x : string | number
+>toFixed : any
 
         value = "text";
 >value = "text" : "text"
