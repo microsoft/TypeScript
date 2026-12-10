@@ -6,7 +6,7 @@ func TestPagedLinkStoreHighBaseKey(t *testing.T) {
 	t.Parallel()
 
 	var store PagedLinkStore[int]
-	const base = uint64(100_000) * LinkPageSize // beyond the 16M window from 0
+	const base = uint64(100_007) * LinkPageSize // non-aligned page beyond the 16M window from 0
 
 	if store.TryGet(base) != nil || store.Has(base) {
 		t.Fatal("expected empty store lookup to return nil")
@@ -20,6 +20,9 @@ func TestPagedLinkStoreHighBaseKey(t *testing.T) {
 
 	// An earlier page within the 16-page aligned base window resolves in the paged store.
 	sameWindow := ((base >> LinkPageShift) &^ linkBasePageMask) << LinkPageShift
+	if sameWindow >= base {
+		t.Fatalf("expected sameWindow (%d) < base (%d)", sameWindow, base)
+	}
 	v0 := store.Get(sameWindow)
 	if v0 == nil {
 		t.Fatal("expected non-nil link at aligned base page")
