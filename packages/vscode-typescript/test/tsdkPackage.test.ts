@@ -1,6 +1,7 @@
 import { createTypeScriptModuleLoader } from "@typescript/typescript/vscode";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import module from "node:module";
 import os from "node:os";
 import path from "node:path";
 import test, { describe } from "node:test";
@@ -197,6 +198,31 @@ describe("tsdk package resolution", { concurrency: true }, () => {
         assert.throws(
             () => resolvePackageExecutable(packageJsonPath, platformPackage, exeName),
             { code: "MODULE_NOT_FOUND" },
+        );
+    });
+
+    test("rejects a platform package resolved from a Windows drive-root node_modules", { skip: process.platform !== "win32" }, t => {
+        const fakeRequire = {
+            resolve: () => "C:\\node_modules\\@typescript\\typescript-win32-x64\\package.json",
+        } as unknown as NodeJS.Require;
+        t.mock.method(module, "createRequire", () => fakeRequire);
+
+        assert.throws(
+            () =>
+                resolvePackageExecutable(
+                    "C:\\Users\\victim\\proj\\node_modules\\typescript\\package.json",
+                    "@typescript/typescript-win32-x64",
+                    "tsc.exe",
+                ),
+            /Refusing to load .* from drive root/,
+        );
+        assert.equal(
+            resolvePackageExecutable(
+                "C:\\node_modules\\typescript\\package.json",
+                "@typescript/typescript-win32-x64",
+                "tsc.exe",
+            ),
+            "C:\\node_modules\\@typescript\\typescript-win32-x64\\lib\\tsc.exe",
         );
     });
 });

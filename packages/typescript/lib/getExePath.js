@@ -8,7 +8,8 @@ export default function getExePath({ fs, module, path, url }) {
     const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
     const normalizedDirname = __dirname.replace(/\\/g, "/");
 
-    const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8"));
+    const tsPackageJsonPath = path.join(__dirname, "..", "package.json");
+    const pkg = JSON.parse(fs.readFileSync(tsPackageJsonPath, "utf8"));
     const pkgName = pkg.name;
     const [scope, baseName] = pkgName.startsWith("@") ? pkgName.split("/") : ["@typescript", pkgName];
     const binNames = pkg.bin && typeof pkg.bin === "object" ? Object.keys(pkg.bin) : [];
@@ -30,23 +31,38 @@ export default function getExePath({ fs, module, path, url }) {
     else {
         // We're actually running from an installed package.
         const platformPackageName = scope + "/" + expectedPackage;
+        let packageJsonPath;
         try {
             if (typeof import.meta.resolve === "undefined") {
                 // v16.20.1
                 const require = module.createRequire(import.meta.url);
-                const packageJson = require.resolve(platformPackageName + "/package.json");
-                exeDir = path.join(path.dirname(packageJson), "lib");
+                packageJsonPath = require.resolve(platformPackageName + "/package.json");
             }
             else {
                 // v20.6.0, v18.19.0
                 const packageJson = import.meta.resolve(platformPackageName + "/package.json");
-                const packageJsonPath = url.fileURLToPath(packageJson);
-                exeDir = path.join(path.dirname(packageJsonPath), "lib");
+                packageJsonPath = url.fileURLToPath(packageJson);
             }
         }
         catch (e) {
             throw new Error("Unable to resolve " + platformPackageName + ". Either your platform is unsupported, or you are missing the package on disk.");
         }
+
+        if (process.platform === "win32") {
+            // Authenticated Users can create top-level directories like C:\node_modules by default on Windows.
+            // Reject a platform package resolved from a drive-root node_modules unless TypeScript is also inside it.
+            const rootNodeModules = path.join(path.parse(packageJsonPath).root, "node_modules");
+            const resolvedRel = path.relative(rootNodeModules, packageJsonPath);
+            const tsRel = path.relative(rootNodeModules, tsPackageJsonPath);
+            if (
+                !resolvedRel.startsWith("..") && !path.isAbsolute(resolvedRel) &&
+                (tsRel.startsWith("..") || path.isAbsolute(tsRel))
+            ) {
+                throw new Error("Refusing to load " + platformPackageName + " from drive root: " + packageJsonPath);
+            }
+        }
+
+        exeDir = path.join(path.dirname(packageJsonPath), "lib");
     }
 
     let exe = path.join(exeDir, "tsc");

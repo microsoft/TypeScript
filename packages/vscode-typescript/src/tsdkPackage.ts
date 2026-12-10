@@ -78,6 +78,19 @@ export function isSameTypeScriptInstallation(current: ExeInfo | undefined, selec
 export function resolvePackageExecutable(packageJsonPath: string, platformPackage: string, exeName: string): string {
     const require = module.createRequire(packageJsonPath);
     const platformPackageJson = require.resolve(`${platformPackage}/package.json`);
+    if (process.platform === "win32") {
+        // Authenticated Users can create top-level directories like C:\node_modules by default on Windows.
+        // Reject a platform package resolved from a drive-root node_modules unless TypeScript is also inside it.
+        const rootNodeModules = path.join(path.parse(platformPackageJson).root, "node_modules");
+        const resolvedRel = path.relative(rootNodeModules, platformPackageJson);
+        const tsRel = path.relative(rootNodeModules, packageJsonPath);
+        if (
+            !resolvedRel.startsWith("..") && !path.isAbsolute(resolvedRel) &&
+            (tsRel.startsWith("..") || path.isAbsolute(tsRel))
+        ) {
+            throw new Error(`Refusing to load ${platformPackage} from drive root: ${platformPackageJson}`);
+        }
+    }
     return path.join(path.dirname(platformPackageJson), "lib", exeName);
 }
 
