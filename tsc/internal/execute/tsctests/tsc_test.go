@@ -1460,6 +1460,58 @@ func TestTscIncremental(t *testing.T) {
 			},
 		}
 	}
+	getUntypedPackageTest := func(strict bool) *tscInput {
+		installUntyped := func(sys *TestSys) {
+			for _, name := range []string{"a", "b"} {
+				sys.writeFileNoError("/home/src/workspaces/project/node_modules/"+name+"/package.json", `{ "name": "`+name+`", "version": "1.0.0", "main": "./index.js" }`)
+				sys.writeFileNoError("/home/src/workspaces/project/node_modules/"+name+"/index.js", `export function `+name+`() { return 1; }`)
+			}
+		}
+		uninstall := func(sys *TestSys) {
+			sys.removeNoError("/home/src/workspaces/project/node_modules")
+		}
+		return &tscInput{
+			subScenario: fmt.Sprintf("packages without type declarations are installed and removed with strict %t", strict),
+			files: FileMap{
+				"/home/src/workspaces/project/tsconfig.json": fmt.Sprintf(`{"compilerOptions": {"strict": %t, "noEmit": true, "module": "esnext", "moduleResolution": "bundler", "incremental": true}}`, strict),
+				"/home/src/workspaces/project/index.ts": stringtestutil.Dedent(`
+					import { a } from "a";
+					import { b } from "b";
+					export const x = a() + b();
+				`),
+			},
+			edits: []*tscEdit{
+				{
+					caption: "install packages without type declarations",
+					edit:    installUntyped,
+				},
+				noChange,
+				{
+					caption: "remove packages",
+					edit:    uninstall,
+				},
+				{
+					caption: "install packages with type declarations",
+					edit: func(sys *TestSys) {
+						installUntyped(sys)
+						sys.writeFileNoError("/home/src/workspaces/project/node_modules/a/index.d.ts", `export declare function a(): number;`)
+						sys.writeFileNoError("/home/src/workspaces/project/node_modules/b/index.d.ts", `export declare function b(): number;`)
+					},
+				},
+				{
+					caption: "remove type declarations",
+					edit: func(sys *TestSys) {
+						sys.removeNoError("/home/src/workspaces/project/node_modules/a/index.d.ts")
+						sys.removeNoError("/home/src/workspaces/project/node_modules/b/index.d.ts")
+					},
+				},
+				{
+					caption: "remove packages that had no type declarations",
+					edit:    uninstall,
+				},
+			},
+		}
+	}
 	getConstEnumTest := func(bdsContents string, changeEnumFile string, testSuffix string) *tscInput {
 		return &tscInput{
 			subScenario: "const enums" + testSuffix,
@@ -2595,6 +2647,35 @@ func TestTscIncremental(t *testing.T) {
 					caption: "restore required property",
 					edit: func(sys *TestSys) {
 						sys.writeFileNoError("/home/src/workspaces/project/data.json", `{ "title": "fixed" }`)
+					},
+				},
+			},
+		},
+		getUntypedPackageTest(true /*strict*/),
+		getUntypedPackageTest(false /*strict*/),
+		{
+			subScenario: "output of referenced project is built and deleted with isolatedModules and assumeChangesOnlyAffectDirectDependencies",
+			files: FileMap{
+				"/home/src/workspaces/project/alpha/tsconfig.json": `{"compilerOptions": {"composite": true, "outDir": "bin"}}`,
+				"/home/src/workspaces/project/alpha/a.ts":          `export const a: number = 1;`,
+				"/home/src/workspaces/project/beta/tsconfig.json":  `{"compilerOptions": {"composite": true, "outDir": "bin", "isolatedModules": true, "assumeChangesOnlyAffectDirectDependencies": true}, "references": [{"path": "../alpha"}]}`,
+				"/home/src/workspaces/project/beta/b.ts": stringtestutil.Dedent(`
+					import { a } from "../alpha/a";
+					export const b: string = a;
+				`),
+			},
+			commandLineArgs: []string{"-p", "beta"},
+			edits: []*tscEdit{
+				{
+					caption: "build alpha",
+					edit: func(sys *TestSys) {
+						sys.writeFileNoError("/home/src/workspaces/project/alpha/bin/a.d.ts", `export declare const a: number;`)
+					},
+				},
+				{
+					caption: "delete output of alpha",
+					edit: func(sys *TestSys) {
+						sys.removeNoError("/home/src/workspaces/project/alpha/bin")
 					},
 				},
 			},
