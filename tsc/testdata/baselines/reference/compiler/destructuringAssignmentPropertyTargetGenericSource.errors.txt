@@ -1,0 +1,24 @@
+destructuringAssignmentPropertyTargetGenericSource.ts(14,11): error TS2322: Type 'string | number | boolean' is not assignable to type 'string | number'.
+  Type 'boolean' is not assignable to type 'string | number'.
+
+
+==== destructuringAssignmentPropertyTargetGenericSource.ts (1 errors) ====
+    function f<T extends string | number>(obj: (string | number | boolean)[], t: T, a: { b: string | number }) {
+        obj[0] = t as T;
+        [a.b] = obj;
+    }
+    
+    function g<T extends string | number>(obj: (string | number | boolean)[], t: T) {
+        obj[0] = t as T;
+        let [x] = obj;
+        x = true;
+    }
+    
+    function h<T extends string | number>(obj: { p: string | number | boolean }, t: T, a: { b: string | number }) {
+        obj.p = t as T;
+        ({ p: a.b } = obj);
+              ~~~
+!!! error TS2322: Type 'string | number | boolean' is not assignable to type 'string | number'.
+!!! error TS2322:   Type 'boolean' is not assignable to type 'string | number'.
+    }
+    

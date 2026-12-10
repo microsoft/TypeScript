@@ -1,0 +1,22 @@
+//// [tests/cases/compiler/parameterPropertyInitializerImplicitUndefinedDeclarationEmit.ts] ////
+
+=== parameterPropertyInitializerImplicitUndefinedDeclarationEmit.ts ===
+export function f() {
+>f : Symbol(f, Decl(parameterPropertyInitializerImplicitUndefinedDeclarationEmit.ts, 0, 0))
+
+    return class {
+        constructor(public x = 1, y: string) {}
+>x : Symbol((Anonymous class).x, Decl(parameterPropertyInitializerImplicitUndefinedDeclarationEmit.ts, 2, 20))
+>y : Symbol(y, Decl(parameterPropertyInitializerImplicitUndefinedDeclarationEmit.ts, 2, 33))
+
+    };
+}
+export const g = () => class {
+>g : Symbol(g, Decl(parameterPropertyInitializerImplicitUndefinedDeclarationEmit.ts, 5, 12))
+
+    constructor(public x = 1, y: string) {}
+>x : Symbol((Anonymous class).x, Decl(parameterPropertyInitializerImplicitUndefinedDeclarationEmit.ts, 6, 16))
+>y : Symbol(y, Decl(parameterPropertyInitializerImplicitUndefinedDeclarationEmit.ts, 6, 29))
+
+};
+
