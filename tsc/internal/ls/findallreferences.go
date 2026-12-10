@@ -1864,6 +1864,7 @@ type refState struct {
 	seenContainingTypeReferences collections.Set[*ast.Node] // node seen tracker
 	seenReExportRHS              collections.Set[*ast.Node] // node seen tracker
 	importTracker                ImportTracker
+	skipJavaScriptReExports      bool
 	symbolToReferences           map[*ast.Symbol]*SymbolAndEntries
 	sourceFileToSeenSymbols      map[*ast.SourceFile]*collections.Set[*ast.Symbol]
 }
@@ -1878,6 +1879,7 @@ func newState(ctx context.Context, program *compiler.Program, sourceFiles []*ast
 		program:                 program,
 		searchMeaning:           searchMeaning,
 		options:                 options,
+		skipJavaScriptReExports: options.use == referenceUseRename && hasJavaScriptImplementation(program, ast.GetSourceFileOfNode(node)),
 		inheritsFromCache:       map[inheritKey]bool{},
 		symbolToReferences:      map[*ast.Symbol]*SymbolAndEntries{},
 		sourceFileToSeenSymbols: map[*ast.SourceFile]*collections.Set[*ast.Symbol]{},
@@ -1890,7 +1892,7 @@ func (state *refState) includesSourceFile(sourceFile *ast.SourceFile) bool {
 
 func (state *refState) getImportSearches(exportSymbol *ast.Symbol, exportInfo *ExportInfo) *ImportsResult {
 	if state.importTracker == nil {
-		state.importTracker = createImportTracker(state.ctx, state.program, state.sourceFiles, state.sourceFilesSet, state.checker)
+		state.importTracker = createImportTracker(state.ctx, state.program, state.sourceFiles, state.sourceFilesSet, state.checker, state.skipJavaScriptReExports)
 	}
 	return state.importTracker(exportSymbol, exportInfo, state.options.use == referenceUseRename)
 }

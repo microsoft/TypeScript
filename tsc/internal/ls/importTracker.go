@@ -71,9 +71,23 @@ type ModuleReference struct {
 	ref             *ast.FileReference // for reference kind
 }
 
+func hasJavaScriptImplementation(program *compiler.Program, file *ast.SourceFile) bool {
+	if file == nil || !file.IsDeclarationFile {
+		return false
+	}
+	fileName := file.FileName()
+	for _, extension := range tspath.GetPossibleOriginalInputExtensionForExtension(fileName.AsString()) {
+		candidate := fileName.ChangeFullExtension(extension)
+		if candidate.HasJSFileExtension() && program.FileExists(candidate) {
+			return true
+		}
+	}
+	return false
+}
+
 // Creates the imports map and returns an ImportTracker that uses it. Call this lazily to avoid calling `getDirectImportsMap` unnecessarily.
-func createImportTracker(ctx context.Context, program *compiler.Program, sourceFiles []*ast.SourceFile, sourceFilesSet *collections.Set[tspath.RootedFilePath], checker *checker.Checker) ImportTracker {
-	allDirectImports := getDirectImportsMap(ctx, program, sourceFiles, checker)
+func createImportTracker(ctx context.Context, program *compiler.Program, sourceFiles []*ast.SourceFile, sourceFilesSet *collections.Set[tspath.RootedFilePath], checker *checker.Checker, skipJavaScriptReExports bool) ImportTracker {
+	allDirectImports := getDirectImportsMap(ctx, program, sourceFiles, checker, skipJavaScriptReExports)
 	return func(exportSymbol *ast.Symbol, exportInfo *ExportInfo, isForRename bool) *ImportsResult {
 		directImports, indirectUsers := getImportersForExport(sourceFiles, sourceFilesSet, allDirectImports, exportInfo, checker)
 		importSearches, singleReferences := getSearchesFromDirectImports(directImports, exportSymbol, exportInfo.exportKind, checker, isForRename)
@@ -82,13 +96,18 @@ func createImportTracker(ctx context.Context, program *compiler.Program, sourceF
 }
 
 // Returns a map from a module symbol to all import statements that directly reference the module
-func getDirectImportsMap(ctx context.Context, program *compiler.Program, sourceFiles []*ast.SourceFile, checker *checker.Checker) map[*ast.Symbol][]*ast.Node {
+func getDirectImportsMap(ctx context.Context, program *compiler.Program, sourceFiles []*ast.SourceFile, checker *checker.Checker, skipJavaScriptReExports bool) map[*ast.Symbol][]*ast.Node {
 	result := make(map[*ast.Symbol][]*ast.Node)
 	for _, sourceFile := range sourceFiles {
 		if ctx.Err() != nil {
 			return result
 		}
 		forEachImport(program, sourceFile, func(importDecl *ast.Node, moduleSpecifier *ast.Node) {
+			// The runtime export still has its old name. Stop at the JavaScript
+			// re-export so neither its specifier nor its consumers are renamed.
+			if skipJavaScriptReExports && ast.IsExportDeclaration(importDecl) && ast.IsSourceFileJS(sourceFile) {
+				return
+			}
 			if moduleSymbol := checker.GetSymbolAtLocation(moduleSpecifier); moduleSymbol != nil {
 				result[moduleSymbol] = append(result[moduleSymbol], importDecl)
 			}
