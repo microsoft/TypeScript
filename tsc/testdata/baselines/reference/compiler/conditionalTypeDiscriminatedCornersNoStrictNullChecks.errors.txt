@@ -1,0 +1,391 @@
+a.ts(67,12): error TS2345: Argument of type 'R1' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: 1; a: string; }' but required in type 'Nope'.
+a.ts(68,12): error TS2345: Argument of type 'number' is not assignable to parameter of type 'Nope'.
+  Type 'number' is not assignable to type 'Nope'.
+a.ts(69,12): error TS2345: Argument of type 'R2' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: 1; a: string; }' but required in type 'Nope'.
+a.ts(70,12): error TS2345: Argument of type 'number' is not assignable to parameter of type 'Nope'.
+  Type 'number' is not assignable to type 'Nope'.
+a.ts(71,12): error TS2345: Argument of type 'R3' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: null; h: string; }' but required in type 'Nope'.
+a.ts(73,12): error TS2345: Argument of type 'R4' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: StrE.B; e: string; }' but required in type 'Nope'.
+a.ts(74,12): error TS2345: Argument of type 'StrE' is not assignable to parameter of type 'Nope'.
+a.ts(75,12): error TS2345: Argument of type 'R5' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: unique symbol; f: string; }' but required in type 'Nope'.
+a.ts(76,12): error TS2345: Argument of type 'typeof sym1' is not assignable to parameter of type 'Nope'.
+a.ts(77,12): error TS2345: Argument of type 'R6' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: null; h: string; }' but required in type 'Nope'.
+a.ts(79,12): error TS2345: Argument of type 'R7' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: true; g: string; }' but required in type 'Nope'.
+a.ts(80,12): error TS2345: Argument of type 'boolean' is not assignable to parameter of type 'Nope'.
+a.ts(81,12): error TS2345: Argument of type 'R8' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: null; h: string; }' but required in type 'Nope'.
+a.ts(83,12): error TS2345: Argument of type 'R9' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: null; h: string; }' but required in type 'Nope'.
+a.ts(85,12): error TS2741: Property 'nope' is missing in type '{ kind: never; j: string; }' but required in type 'Nope'.
+a.ts(87,12): error TS2345: Argument of type 'R11' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: null; h: string; }' but required in type 'Nope'.
+a.ts(89,12): error TS2345: Argument of type 'R12' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: null; h: string; }' but required in type 'Nope'.
+a.ts(90,12): error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+a.ts(91,12): error TS2345: Argument of type 'R13' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: null; h: string; }' but required in type 'Nope'.
+a.ts(92,12): error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+a.ts(93,12): error TS2741: Property 'nope' is missing in type '{ kind: "y"; } & { kind: string; m: string; }' but required in type 'Nope'.
+a.ts(94,12): error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+a.ts(95,12): error TS2345: Argument of type 'R15' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: null; h: string; }' but required in type 'Nope'.
+a.ts(96,12): error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+a.ts(97,12): error TS2345: Argument of type 'R16' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: 1; a: string; }' but required in type 'Nope'.
+a.ts(98,12): error TS2345: Argument of type 'string | number | boolean | typeof sym1' is not assignable to parameter of type 'Nope'.
+  Type 'string' is not assignable to type 'Nope'.
+a.ts(99,12): error TS2345: Argument of type 'R17' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: 1; a: string; }' but required in type 'Nope'.
+a.ts(100,12): error TS2345: Argument of type 'string | number | boolean | typeof sym1' is not assignable to parameter of type 'Nope'.
+  Type 'string' is not assignable to type 'Nope'.
+a.ts(101,12): error TS2345: Argument of type 'R18' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: 1; a: string; }' but required in type 'Nope'.
+a.ts(102,12): error TS2345: Argument of type 'number' is not assignable to parameter of type 'Nope'.
+  Type 'number' is not assignable to type 'Nope'.
+a.ts(103,12): error TS2345: Argument of type 'R19' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: 1; a: string; }' but required in type 'Nope'.
+a.ts(104,12): error TS2345: Argument of type 'string | number' is not assignable to parameter of type 'Nope'.
+  Type 'string' is not assignable to type 'Nope'.
+a.ts(105,12): error TS2345: Argument of type 'R20' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: "a"; d: string; }' but required in type 'Nope'.
+a.ts(106,12): error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+a.ts(107,12): error TS2741: Property 'nope' is missing in type '{ kind: "a"; d: string; }' but required in type 'Nope'.
+a.ts(108,12): error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+a.ts(109,12): error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+  Type 'string' is not assignable to type 'Nope'.
+a.ts(110,12): error TS2345: Argument of type 'R23' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: 2; b: string; }' but required in type 'Nope'.
+a.ts(111,12): error TS2345: Argument of type 'number' is not assignable to parameter of type 'Nope'.
+a.ts(112,12): error TS2345: Argument of type 'R24' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ wrapped: { kind: "a"; d: string; }; }' but required in type 'Nope'.
+a.ts(114,12): error TS2741: Property 'nope' is missing in type 'Priv' but required in type 'Nope'.
+a.ts(115,12): error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+a.ts(116,12): error TS2741: Property 'nope' is missing in type 'Prot' but required in type 'Nope'.
+a.ts(117,12): error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+a.ts(118,12): error TS2345: Argument of type 'R27' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type 'Priv' but required in type 'Nope'.
+a.ts(119,12): error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+a.ts(120,12): error TS2741: Property 'nope' is missing in type 'Tagged<"a">' but required in type 'Nope'.
+a.ts(121,12): error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+a.ts(122,12): error TS2741: Property 'nope' is missing in type '{ kind: "c"; tag: true; }' but required in type 'Nope'.
+a.ts(123,12): error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+a.ts(124,12): error TS2345: Argument of type '{ kind: "a"; d: string; } | { kind: null; h: string; } | { kind: undefined; i: string; } | { kind: never; j: string; }' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: "a"; d: string; }' but required in type 'Nope'.
+a.ts(125,12): error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+a.ts(126,12): error TS2345: Argument of type '{ kind: null; h: string; } | { kind: undefined; i: string; } | { kind: never; j: string; } | ({ kind: "x"; } & { l: string; })' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: null; h: string; }' but required in type 'Nope'.
+a.ts(127,12): error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+a.ts(128,12): error TS2345: Argument of type '{ kind: null; h: string; } | { kind: undefined; i: string; } | { kind: never; j: string; }' is not assignable to parameter of type 'Nope'.
+  Property 'nope' is missing in type '{ kind: null; h: string; }' but required in type 'Nope'.
+
+
+==== a.ts (55 errors) ====
+    enum NumE { A = 1, B = 2 }
+    enum StrE { A = 'a', B = 'b' }
+    declare const sym1: unique symbol;
+    declare const sym2: unique symbol;
+    
+    type U1 =
+      | { kind: 1; a: string }
+      | { kind: 2; b: string }
+      | { kind: NumE.A; c: string }
+      | { kind: 'a'; d: string }
+      | { kind: StrE.B; e: string }
+      | { kind: typeof sym1; f: string }
+      | { kind: true; g: string }
+      | { kind: null; h: string }
+      | { kind: undefined; i: string }
+      | { kind: never; j: string }
+      | { kind?: 'opt'; k: string }
+      | ({ kind: 'x' } & { l: string })
+      | ({ kind: 'y' } & { kind: string; m: string })
+      | (string & { kind: 'branded' });
+    
+    type R1 = Extract<U1, { kind: NumE.A }>;
+    type R2 = Extract<U1, { kind: 1 }>;
+    type R3 = Extract<U1, { kind: StrE.A }>;
+    type R4 = Extract<U1, { kind: 'b' }>;
+    type R5 = Extract<U1, { kind: typeof sym1 }>;
+    type R6 = Extract<U1, { kind: typeof sym2 }>;
+    type R7 = Extract<U1, { kind: boolean }>;
+    type R8 = Extract<U1, { kind: null }>;
+    type R9 = Extract<U1, { kind: undefined }>;
+    type R10 = Extract<U1, { kind: never }>;
+    type R11 = Extract<U1, { kind: 'opt' }>;
+    type R12 = Extract<U1, { kind?: 'opt' }>;
+    type R13 = Extract<U1, { kind: 'x' }>;
+    type R14 = Extract<U1, { kind: 'y'; m: string }>;
+    type R15 = Extract<U1, { kind: 'branded' }>;
+    type R16 = Exclude<U1, { kind: 'a' | 'x' }>;
+    type R17 = Exclude<U1, { kind: string }>;
+    type R18 = Extract<U1, { kind: number }>;
+    type R19 = Extract<U1, { kind: 1 | 2 | 'a' | 'b' | 'x' }>;
+    type R20 = Extract<U1, { kind: 'a'; [k: string]: unknown }>;
+    type R21 = Extract<U1, { d: string; kind: 'a' }>;
+    
+    type Classify<T> = T extends { kind: 1 } ? 'one' : T extends { kind: 'a' } ? 'letter' : T extends { kind: true } ? 'yes' : 'other';
+    type R22 = Classify<U1>;
+    type PickKind<T, K> = T extends { kind: K } ? T : never;
+    type R23 = PickKind<U1, 2>;
+    type Payload<T, K> = T extends { kind: K } ? { wrapped: T } : { other: T['kind' & keyof T] };
+    type R24 = Payload<U1, 'a'>;
+    
+    class Priv { private p = 1; kind: 'cls' = 'cls'; }
+    class Prot { protected q = 1; kind: 'cls2' = 'cls2'; }
+    type U2 = Priv | Prot | { kind: 'cls'; p: number } | { kind: 'cls2'; q: number };
+    type R25 = Extract<U2, Priv>;
+    type R26 = Extract<U2, Prot>;
+    type R27 = Extract<U2, { kind: 'cls' }>;
+    
+    type Tagged<K extends string> = { kind: K; tag: true };
+    type U3 = Tagged<'a'> | Tagged<'b'> | { kind: 'c'; tag: true };
+    type R28 = Extract<U3, Tagged<'a'>>;
+    type R29 = Extract<U3, Tagged<'c'>>;
+    
+    type ByKind = { [K in 'a' | 'x' | 'y' | 'opt' | 'b']: Extract<U1, { kind: K }> };
+    
+    declare function show<T>(x: T): void;
+    type Nope = { nope: true };
+    show<Nope>(null! as R1);
+               ~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R1' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: 1; a: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R1['kind' & keyof R1]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'number' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Type 'number' is not assignable to type 'Nope'.
+    show<Nope>(null! as R2);
+               ~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R2' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: 1; a: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R2['kind' & keyof R2]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'number' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Type 'number' is not assignable to type 'Nope'.
+    show<Nope>(null! as R3);
+               ~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R3' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: null; h: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R3['kind' & keyof R3]);
+    show<Nope>(null! as R4);
+               ~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R4' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: StrE.B; e: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R4['kind' & keyof R4]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'StrE' is not assignable to parameter of type 'Nope'.
+    show<Nope>(null! as R5);
+               ~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R5' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: unique symbol; f: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R5['kind' & keyof R5]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'typeof sym1' is not assignable to parameter of type 'Nope'.
+    show<Nope>(null! as R6);
+               ~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R6' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: null; h: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R6['kind' & keyof R6]);
+    show<Nope>(null! as R7);
+               ~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R7' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: true; g: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R7['kind' & keyof R7]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'boolean' is not assignable to parameter of type 'Nope'.
+    show<Nope>(null! as R8);
+               ~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R8' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: null; h: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R8['kind' & keyof R8]);
+    show<Nope>(null! as R9);
+               ~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R9' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: null; h: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R9['kind' & keyof R9]);
+    show<Nope>(null! as R10);
+               ~~~~~~~~~~~~
+!!! error TS2741: Property 'nope' is missing in type '{ kind: never; j: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R10['kind' & keyof R10]);
+    show<Nope>(null! as R11);
+               ~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R11' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: null; h: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R11['kind' & keyof R11]);
+    show<Nope>(null! as R12);
+               ~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R12' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: null; h: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R12['kind' & keyof R12]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+    show<Nope>(null! as R13);
+               ~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R13' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: null; h: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R13['kind' & keyof R13]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+    show<Nope>(null! as R14);
+               ~~~~~~~~~~~~
+!!! error TS2741: Property 'nope' is missing in type '{ kind: "y"; } & { kind: string; m: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R14['kind' & keyof R14]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+    show<Nope>(null! as R15);
+               ~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R15' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: null; h: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R15['kind' & keyof R15]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+    show<Nope>(null! as R16);
+               ~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R16' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: 1; a: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R16['kind' & keyof R16]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'string | number | boolean | typeof sym1' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Type 'string' is not assignable to type 'Nope'.
+    show<Nope>(null! as R17);
+               ~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R17' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: 1; a: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R17['kind' & keyof R17]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'string | number | boolean | typeof sym1' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Type 'string' is not assignable to type 'Nope'.
+    show<Nope>(null! as R18);
+               ~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R18' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: 1; a: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R18['kind' & keyof R18]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'number' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Type 'number' is not assignable to type 'Nope'.
+    show<Nope>(null! as R19);
+               ~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R19' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: 1; a: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R19['kind' & keyof R19]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'string | number' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Type 'string' is not assignable to type 'Nope'.
+    show<Nope>(null! as R20);
+               ~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R20' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: "a"; d: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R20['kind' & keyof R20]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+    show<Nope>(null! as R21);
+               ~~~~~~~~~~~~
+!!! error TS2741: Property 'nope' is missing in type '{ kind: "a"; d: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R21['kind' & keyof R21]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+    show<Nope>(null! as R22);
+               ~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Type 'string' is not assignable to type 'Nope'.
+    show<Nope>(null! as R23);
+               ~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R23' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: 2; b: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R23['kind' & keyof R23]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'number' is not assignable to parameter of type 'Nope'.
+    show<Nope>(null! as R24);
+               ~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R24' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ wrapped: { kind: "a"; d: string; }; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R24['kind' & keyof R24]);
+    show<Nope>(null! as R25);
+               ~~~~~~~~~~~~
+!!! error TS2741: Property 'nope' is missing in type 'Priv' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R25['kind' & keyof R25]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+    show<Nope>(null! as R26);
+               ~~~~~~~~~~~~
+!!! error TS2741: Property 'nope' is missing in type 'Prot' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R26['kind' & keyof R26]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+    show<Nope>(null! as R27);
+               ~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'R27' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type 'Priv' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R27['kind' & keyof R27]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+    show<Nope>(null! as R28);
+               ~~~~~~~~~~~~
+!!! error TS2741: Property 'nope' is missing in type 'Tagged<"a">' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R28['kind' & keyof R28]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+    show<Nope>(null! as R29);
+               ~~~~~~~~~~~~
+!!! error TS2741: Property 'nope' is missing in type '{ kind: "c"; tag: true; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as R29['kind' & keyof R29]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+    show<Nope>(null! as ByKind['a']);
+               ~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type '{ kind: "a"; d: string; } | { kind: null; h: string; } | { kind: undefined; i: string; } | { kind: never; j: string; }' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: "a"; d: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as ByKind['a']['kind' & keyof ByKind['a']]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+    show<Nope>(null! as ByKind['x']);
+               ~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type '{ kind: null; h: string; } | { kind: undefined; i: string; } | { kind: never; j: string; } | ({ kind: "x"; } & { l: string; })' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: null; h: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as ByKind['x']['kind' & keyof ByKind['x']]);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'string' is not assignable to parameter of type 'Nope'.
+    show<Nope>(null! as ByKind['opt']);
+               ~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type '{ kind: null; h: string; } | { kind: undefined; i: string; } | { kind: never; j: string; }' is not assignable to parameter of type 'Nope'.
+!!! error TS2345:   Property 'nope' is missing in type '{ kind: null; h: string; }' but required in type 'Nope'.
+!!! related TS2728 a.ts:66:15: 'nope' is declared here.
+    show<Nope>(null! as ByKind['opt']['kind' & keyof ByKind['opt']]);
+    

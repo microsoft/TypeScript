@@ -1,0 +1,204 @@
+//// [tests/cases/compiler/declarationFileMemberMerging.ts] ////
+
+=== lib.d.ts ===
+export type AllModels<Args, K extends PropertyKey> = Args extends { [P in K]: { $all: infer M; other: string } } ? M : never;
+>AllModels : Symbol(AllModels, Decl(lib.d.ts, --, --))
+>Args : Symbol(Args, Decl(lib.d.ts, --, --))
+>K : Symbol(K, Decl(lib.d.ts, --, --))
+>PropertyKey : Symbol(PropertyKey, Decl(lib.es5.d.ts, --, --))
+>Args : Symbol(Args, Decl(lib.d.ts, --, --))
+>P : Symbol(P, Decl(lib.d.ts, --, --))
+>K : Symbol(K, Decl(lib.d.ts, --, --))
+>$all : Symbol($all, Decl(lib.d.ts, --, --))
+>M : Symbol(M, Decl(lib.d.ts, --, --))
+>other : Symbol(other, Decl(lib.d.ts, --, --))
+>M : Symbol(M, Decl(lib.d.ts, --, --))
+
+export interface Merged<T> { a: T; a2: T }
+>Merged : Symbol(Merged, Decl(lib.d.ts, --, --), Decl(lib.d.ts, --, --))
+>T : Symbol(T, Decl(lib.d.ts, --, --))
+>a : Symbol(Merged.a, Decl(lib.d.ts, --, --))
+>T : Symbol(T, Decl(lib.d.ts, --, --))
+>a2 : Symbol(Merged.a2, Decl(lib.d.ts, --, --))
+>T : Symbol(T, Decl(lib.d.ts, --, --))
+
+export interface Merged<U> { b: U; b2: U }
+>Merged : Symbol(Merged, Decl(lib.d.ts, --, --), Decl(lib.d.ts, --, --))
+>U : Symbol(U, Decl(lib.d.ts, --, --))
+>b : Symbol(Merged.b, Decl(lib.d.ts, --, --))
+>U : Symbol(U, Decl(lib.d.ts, --, --))
+>b2 : Symbol(Merged.b2, Decl(lib.d.ts, --, --))
+>U : Symbol(U, Decl(lib.d.ts, --, --))
+
+export declare class Widget { static first: number; static second: string; name: string }
+>Widget : Symbol(Widget, Decl(lib.d.ts, --, --), Decl(lib.d.ts, --, --))
+>first : Symbol(Widget.first, Decl(lib.d.ts, --, --))
+>second : Symbol(Widget.second, Decl(lib.d.ts, --, --))
+>name : Symbol(Widget.name, Decl(lib.d.ts, --, --))
+
+export declare namespace Widget { const third: boolean; }
+>Widget : Symbol(Widget, Decl(lib.d.ts, --, --), Decl(lib.d.ts, --, --))
+>third : Symbol(third, Decl(lib.d.ts, --, --))
+
+export interface Config { verbose: boolean; level: number }
+>Config : Symbol(Config, Decl(lib.d.ts, --, --), Decl(lib.d.ts, --, --))
+>verbose : Symbol(Config.verbose, Decl(lib.d.ts, --, --))
+>level : Symbol(Config.level, Decl(lib.d.ts, --, --))
+
+export declare const Config: { create(): Config };
+>Config : Symbol(Config, Decl(lib.d.ts, --, --), Decl(lib.d.ts, --, --))
+>create : Symbol(create, Decl(lib.d.ts, --, --))
+>Config : Symbol(Config, Decl(lib.d.ts, --, --), Decl(lib.d.ts, --, --))
+
+export declare namespace Config { const defaults: Config; }
+>Config : Symbol(Config, Decl(lib.d.ts, --, --))
+>defaults : Symbol(defaults, Decl(lib.d.ts, --, --))
+>Config : Symbol(Config, Decl(lib.d.ts, --, --), Decl(lib.d.ts, --, --))
+
+export interface Outer { inner: { deep: { leaf: string } }; fn(arg: { x: number; y: number }): void }
+>Outer : Symbol(Outer, Decl(lib.d.ts, --, --))
+>inner : Symbol(Outer.inner, Decl(lib.d.ts, --, --))
+>deep : Symbol(deep, Decl(lib.d.ts, --, --))
+>leaf : Symbol(leaf, Decl(lib.d.ts, --, --))
+>fn : Symbol(Outer.fn, Decl(lib.d.ts, --, --))
+>arg : Symbol(arg, Decl(lib.d.ts, --, --))
+>x : Symbol(x, Decl(lib.d.ts, --, --))
+>y : Symbol(y, Decl(lib.d.ts, --, --))
+
+export interface Fluent { self(): this; count: number }
+>Fluent : Symbol(Fluent, Decl(lib.d.ts, --, --))
+>self : Symbol(Fluent.self, Decl(lib.d.ts, --, --))
+>count : Symbol(Fluent.count, Decl(lib.d.ts, --, --))
+
+export interface WithImport { mod: typeof import("./other"); n: number }
+>WithImport : Symbol(WithImport, Decl(lib.d.ts, --, --))
+>mod : Symbol(WithImport.mod, Decl(lib.d.ts, --, --))
+>n : Symbol(WithImport.n, Decl(lib.d.ts, --, --))
+
+export interface Computed { [Symbol.iterator](): Iterator<number>; size: number }
+>Computed : Symbol(Computed, Decl(lib.d.ts, --, --))
+>[Symbol.iterator] : Symbol(Computed[Symbol.iterator], Decl(lib.d.ts, --, --))
+>Symbol.iterator : Symbol(SymbolConstructor.iterator, Decl(lib.es2015.iterable.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+>iterator : Symbol(SymbolConstructor.iterator, Decl(lib.es2015.iterable.d.ts, --, --))
+>Iterator : Symbol(Iterator, Decl(lib.es2015.iterable.d.ts, --, --))
+>size : Symbol(Computed.size, Decl(lib.d.ts, --, --))
+
+=== other.d.ts ===
+export declare const value: number;
+>value : Symbol(value, Decl(other.d.ts, 0, 20))
+
+=== global.d.ts ===
+interface GlobalThing { fromGlobalA: string }
+>GlobalThing : Symbol(GlobalThing, Decl(global.d.ts, 0, 0), Decl(global.d.ts, 0, 45))
+>fromGlobalA : Symbol(GlobalThing.fromGlobalA, Decl(global.d.ts, 0, 23))
+
+interface GlobalThing { fromGlobalB: number }
+>GlobalThing : Symbol(GlobalThing, Decl(global.d.ts, 0, 0), Decl(global.d.ts, 0, 45))
+>fromGlobalB : Symbol(GlobalThing.fromGlobalB, Decl(global.d.ts, 1, 23))
+
+=== main.ts ===
+import { AllModels, Merged, Widget, Config, Outer, Fluent, WithImport, Computed } from "./lib";
+>AllModels : Symbol(AllModels, Decl(main.ts, 0, 8))
+>Merged : Symbol(Merged, Decl(main.ts, 0, 19))
+>Widget : Symbol(Widget, Decl(main.ts, 0, 27))
+>Config : Symbol(Config, Decl(main.ts, 0, 35))
+>Outer : Symbol(Outer, Decl(main.ts, 0, 43))
+>Fluent : Symbol(Fluent, Decl(main.ts, 0, 50))
+>WithImport : Symbol(WithImport, Decl(main.ts, 0, 58))
+>Computed : Symbol(Computed, Decl(main.ts, 0, 70))
+
+const f: number = null as any as AllModels<{ a: { $all: string; other: string } }, "a">;
+>f : Symbol(f, Decl(main.ts, 1, 5))
+>AllModels : Symbol(AllModels, Decl(main.ts, 0, 8))
+>a : Symbol(a, Decl(main.ts, 1, 44))
+>$all : Symbol($all, Decl(main.ts, 1, 49))
+>other : Symbol(other, Decl(main.ts, 1, 63))
+
+const m: Merged<number, string> = {};
+>m : Symbol(m, Decl(main.ts, 2, 5))
+>Merged : Symbol(Merged, Decl(main.ts, 0, 19))
+
+const w: typeof Widget = { prototype: null as any };
+>w : Symbol(w, Decl(main.ts, 3, 5))
+>Widget : Symbol(Widget, Decl(main.ts, 0, 27))
+>prototype : Symbol(prototype, Decl(main.ts, 3, 26))
+
+const c: Config = Config.defaults;
+>c : Symbol(c, Decl(main.ts, 4, 5))
+>Config : Symbol(Config, Decl(main.ts, 0, 35))
+>Config : Symbol(Config, Decl(main.ts, 0, 35))
+
+const cs: string = Config.create().level;
+>cs : Symbol(cs, Decl(main.ts, 5, 5))
+>Config.create().level : Symbol(Config.level, Decl(lib.d.ts, --, --))
+>Config.create : Symbol(create, Decl(lib.d.ts, --, --))
+>Config : Symbol(Config, Decl(main.ts, 0, 35))
+>create : Symbol(create, Decl(lib.d.ts, --, --))
+>level : Symbol(Config.level, Decl(lib.d.ts, --, --))
+
+declare const o: Outer;
+>o : Symbol(o, Decl(main.ts, 6, 13))
+>Outer : Symbol(Outer, Decl(main.ts, 0, 43))
+
+const leaf: number = o.inner.deep.leaf;
+>leaf : Symbol(leaf, Decl(main.ts, 7, 5))
+>o.inner.deep.leaf : Symbol(leaf, Decl(lib.d.ts, --, --))
+>o.inner.deep : Symbol(deep, Decl(lib.d.ts, --, --))
+>o.inner : Symbol(Outer.inner, Decl(lib.d.ts, --, --))
+>o : Symbol(o, Decl(main.ts, 6, 13))
+>inner : Symbol(Outer.inner, Decl(lib.d.ts, --, --))
+>deep : Symbol(deep, Decl(lib.d.ts, --, --))
+>leaf : Symbol(leaf, Decl(lib.d.ts, --, --))
+
+o.fn({ x: 1 });
+>o.fn : Symbol(Outer.fn, Decl(lib.d.ts, --, --))
+>o : Symbol(o, Decl(main.ts, 6, 13))
+>fn : Symbol(Outer.fn, Decl(lib.d.ts, --, --))
+>x : Symbol(x, Decl(main.ts, 8, 6))
+
+declare const fl: Fluent;
+>fl : Symbol(fl, Decl(main.ts, 9, 13))
+>Fluent : Symbol(Fluent, Decl(main.ts, 0, 50))
+
+const n: string = fl.self().self().count;
+>n : Symbol(n, Decl(main.ts, 10, 5))
+>fl.self().self().count : Symbol(Fluent.count, Decl(lib.d.ts, --, --))
+>fl.self().self : Symbol(Fluent.self, Decl(lib.d.ts, --, --))
+>fl.self : Symbol(Fluent.self, Decl(lib.d.ts, --, --))
+>fl : Symbol(fl, Decl(main.ts, 9, 13))
+>self : Symbol(Fluent.self, Decl(lib.d.ts, --, --))
+>self : Symbol(Fluent.self, Decl(lib.d.ts, --, --))
+>count : Symbol(Fluent.count, Decl(lib.d.ts, --, --))
+
+declare const wi: WithImport;
+>wi : Symbol(wi, Decl(main.ts, 11, 13))
+>WithImport : Symbol(WithImport, Decl(main.ts, 0, 58))
+
+const v: string = wi.mod.value;
+>v : Symbol(v, Decl(main.ts, 12, 5))
+>wi.mod.value : Symbol(value, Decl(other.d.ts, 0, 20))
+>wi.mod : Symbol(WithImport.mod, Decl(lib.d.ts, --, --))
+>wi : Symbol(wi, Decl(main.ts, 11, 13))
+>mod : Symbol(WithImport.mod, Decl(lib.d.ts, --, --))
+>value : Symbol(value, Decl(other.d.ts, 0, 20))
+
+declare const cp: Computed;
+>cp : Symbol(cp, Decl(main.ts, 13, 13))
+>Computed : Symbol(Computed, Decl(main.ts, 0, 70))
+
+const it: string = cp[Symbol.iterator]().next().value;
+>it : Symbol(it, Decl(main.ts, 14, 5))
+>cp[Symbol.iterator]().next().value : Symbol(value, Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --))
+>cp[Symbol.iterator]().next : Symbol(Iterator.next, Decl(lib.es2015.iterable.d.ts, --, --))
+>cp : Symbol(cp, Decl(main.ts, 13, 13))
+>Symbol.iterator : Symbol(SymbolConstructor.iterator, Decl(lib.es2015.iterable.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+>iterator : Symbol(SymbolConstructor.iterator, Decl(lib.es2015.iterable.d.ts, --, --))
+>next : Symbol(Iterator.next, Decl(lib.es2015.iterable.d.ts, --, --))
+>value : Symbol(value, Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --))
+
+const g: GlobalThing = {};
+>g : Symbol(g, Decl(main.ts, 15, 5))
+>GlobalThing : Symbol(GlobalThing, Decl(global.d.ts, 0, 0), Decl(global.d.ts, 0, 45))
+

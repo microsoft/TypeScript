@@ -1,0 +1,104 @@
+//// [tests/cases/compiler/decoratedTypePredicateMethods.ts] ////
+
+=== a.ts ===
+function keepMethod<This, Value extends (this: This, ...args: any[]) => any>(
+>keepMethod : Symbol(keepMethod, Decl(a.ts, 0, 0))
+>This : Symbol(This, Decl(a.ts, 0, 20))
+>Value : Symbol(Value, Decl(a.ts, 0, 25))
+>this : Symbol(this, Decl(a.ts, 0, 41))
+>This : Symbol(This, Decl(a.ts, 0, 20))
+>args : Symbol(args, Decl(a.ts, 0, 52))
+
+    value: Value,
+>value : Symbol(value, Decl(a.ts, 0, 77))
+>Value : Symbol(Value, Decl(a.ts, 0, 25))
+
+    _context: ClassMethodDecoratorContext<This, Value>,
+>_context : Symbol(_context, Decl(a.ts, 1, 17))
+>ClassMethodDecoratorContext : Symbol(ClassMethodDecoratorContext, Decl(lib.decorators.d.ts, --, --))
+>This : Symbol(This, Decl(a.ts, 0, 20))
+>Value : Symbol(Value, Decl(a.ts, 0, 25))
+
+): Value {
+>Value : Symbol(Value, Decl(a.ts, 0, 25))
+
+    return value;
+>value : Symbol(value, Decl(a.ts, 0, 77))
+}
+
+class Guards {
+>Guards : Symbol(Guards, Decl(a.ts, 5, 1))
+
+    @keepMethod
+>keepMethod : Symbol(keepMethod, Decl(a.ts, 0, 0))
+
+    isString(value: unknown): value is string {
+>isString : Symbol(Guards.isString, Decl(a.ts, 7, 14))
+>value : Symbol(value, Decl(a.ts, 9, 13))
+>value : Symbol(value, Decl(a.ts, 9, 13))
+
+        return typeof value === "string";
+>value : Symbol(value, Decl(a.ts, 9, 13))
+    }
+
+    @keepMethod
+>keepMethod : Symbol(keepMethod, Decl(a.ts, 0, 0))
+
+    assertString(value: unknown): asserts value is string {
+>assertString : Symbol(Guards.assertString, Decl(a.ts, 11, 5))
+>value : Symbol(value, Decl(a.ts, 14, 17))
+>value : Symbol(value, Decl(a.ts, 14, 17))
+
+        if (typeof value !== "string") throw new Error("Expected string");
+>value : Symbol(value, Decl(a.ts, 14, 17))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+    }
+}
+
+const guards: Guards = new Guards();
+>guards : Symbol(guards, Decl(a.ts, 19, 5))
+>Guards : Symbol(Guards, Decl(a.ts, 5, 1))
+>Guards : Symbol(Guards, Decl(a.ts, 5, 1))
+
+declare let value: unknown;
+>value : Symbol(value, Decl(a.ts, 20, 11))
+
+if (guards.isString(value)) {
+>guards.isString : Symbol(Guards.isString, Decl(a.ts, 7, 14))
+>guards : Symbol(guards, Decl(a.ts, 19, 5))
+>isString : Symbol(Guards.isString, Decl(a.ts, 7, 14))
+>value : Symbol(value, Decl(a.ts, 20, 11))
+
+    value.toUpperCase();
+>value.toUpperCase : Symbol(String.toUpperCase, Decl(lib.es5.d.ts, --, --))
+>value : Symbol(value, Decl(a.ts, 20, 11))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.es5.d.ts, --, --))
+
+    const bad: number = value;
+>bad : Symbol(bad, Decl(a.ts, 24, 9))
+>value : Symbol(value, Decl(a.ts, 20, 11))
+}
+guards.assertString(value);
+>guards.assertString : Symbol(Guards.assertString, Decl(a.ts, 11, 5))
+>guards : Symbol(guards, Decl(a.ts, 19, 5))
+>assertString : Symbol(Guards.assertString, Decl(a.ts, 11, 5))
+>value : Symbol(value, Decl(a.ts, 20, 11))
+
+value.toUpperCase();
+>value.toUpperCase : Symbol(String.toUpperCase, Decl(lib.es5.d.ts, --, --))
+>value : Symbol(value, Decl(a.ts, 20, 11))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.es5.d.ts, --, --))
+
+const bad: number = value;
+>bad : Symbol(bad, Decl(a.ts, 28, 5))
+>value : Symbol(value, Decl(a.ts, 20, 11))
+
+class Invalid {
+>Invalid : Symbol(Invalid, Decl(a.ts, 28, 26))
+
+    @keepMethod
+>keepMethod : Symbol(keepMethod, Decl(a.ts, 0, 0))
+
+    constructor() {}
+}
+

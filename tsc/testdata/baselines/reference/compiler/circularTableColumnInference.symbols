@@ -1,0 +1,209 @@
+//// [tests/cases/compiler/circularTableColumnInference.ts] ////
+
+=== a.ts ===
+type Update<T, TUpdate> = { [K in Exclude<keyof T, keyof TUpdate>]: T[K] } & TUpdate;
+>Update : Symbol(Update, Decl(a.ts, 0, 0))
+>T : Symbol(T, Decl(a.ts, 0, 12))
+>TUpdate : Symbol(TUpdate, Decl(a.ts, 0, 14))
+>K : Symbol(K, Decl(a.ts, 0, 29))
+>Exclude : Symbol(Exclude, Decl(lib.es5.d.ts, --, --))
+>T : Symbol(T, Decl(a.ts, 0, 12))
+>TUpdate : Symbol(TUpdate, Decl(a.ts, 0, 14))
+>T : Symbol(T, Decl(a.ts, 0, 12))
+>K : Symbol(K, Decl(a.ts, 0, 29))
+>TUpdate : Symbol(TUpdate, Decl(a.ts, 0, 14))
+
+type Simplify<T> = { [K in keyof T]: T[K] } & {};
+>Simplify : Symbol(Simplify, Decl(a.ts, 0, 85))
+>T : Symbol(T, Decl(a.ts, 1, 14))
+>K : Symbol(K, Decl(a.ts, 1, 22))
+>T : Symbol(T, Decl(a.ts, 1, 14))
+>T : Symbol(T, Decl(a.ts, 1, 14))
+>K : Symbol(K, Decl(a.ts, 1, 22))
+
+interface ColumnBaseConfig {
+>ColumnBaseConfig : Symbol(ColumnBaseConfig, Decl(a.ts, 1, 49))
+
+    data: unknown;
+>data : Symbol(ColumnBaseConfig.data, Decl(a.ts, 2, 28))
+
+    notNull: boolean;
+>notNull : Symbol(ColumnBaseConfig.notNull, Decl(a.ts, 3, 18))
+}
+type ColumnTypeConfig<T extends ColumnBaseConfig, TTypeConfig extends object> = T & {} & TTypeConfig;
+>ColumnTypeConfig : Symbol(ColumnTypeConfig, Decl(a.ts, 5, 1))
+>T : Symbol(T, Decl(a.ts, 6, 22))
+>ColumnBaseConfig : Symbol(ColumnBaseConfig, Decl(a.ts, 1, 49))
+>TTypeConfig : Symbol(TTypeConfig, Decl(a.ts, 6, 49))
+>T : Symbol(T, Decl(a.ts, 6, 22))
+>TTypeConfig : Symbol(TTypeConfig, Decl(a.ts, 6, 49))
+
+declare abstract class Column<T extends ColumnBaseConfig = ColumnBaseConfig, TTypeConfig extends object = object> {
+>Column : Symbol(Column, Decl(a.ts, 6, 101))
+>T : Symbol(T, Decl(a.ts, 7, 30))
+>ColumnBaseConfig : Symbol(ColumnBaseConfig, Decl(a.ts, 1, 49))
+>ColumnBaseConfig : Symbol(ColumnBaseConfig, Decl(a.ts, 1, 49))
+>TTypeConfig : Symbol(TTypeConfig, Decl(a.ts, 7, 76))
+
+    readonly table: Table;
+>table : Symbol(Column.table, Decl(a.ts, 7, 115))
+>Table : Symbol(Table, Decl(a.ts, 18, 1))
+
+    readonly _: ColumnTypeConfig<T, TTypeConfig>;
+>_ : Symbol(Column._, Decl(a.ts, 8, 26))
+>ColumnTypeConfig : Symbol(ColumnTypeConfig, Decl(a.ts, 5, 1))
+>T : Symbol(T, Decl(a.ts, 7, 30))
+>TTypeConfig : Symbol(TTypeConfig, Decl(a.ts, 7, 76))
+}
+type AnyColumn<TPartial extends Partial<ColumnBaseConfig> = {}> = Column<Required<Update<ColumnBaseConfig, TPartial>>>;
+>AnyColumn : Symbol(AnyColumn, Decl(a.ts, 10, 1))
+>TPartial : Symbol(TPartial, Decl(a.ts, 11, 15))
+>Partial : Symbol(Partial, Decl(lib.es5.d.ts, --, --))
+>ColumnBaseConfig : Symbol(ColumnBaseConfig, Decl(a.ts, 1, 49))
+>Column : Symbol(Column, Decl(a.ts, 6, 101))
+>Required : Symbol(Required, Decl(lib.es5.d.ts, --, --))
+>Update : Symbol(Update, Decl(a.ts, 0, 0))
+>ColumnBaseConfig : Symbol(ColumnBaseConfig, Decl(a.ts, 1, 49))
+>TPartial : Symbol(TPartial, Decl(a.ts, 11, 15))
+
+type GetColumnData<TColumn extends Column> = TColumn['_']['notNull'] extends true ? TColumn['_']['data'] : TColumn['_']['data'] | null;
+>GetColumnData : Symbol(GetColumnData, Decl(a.ts, 11, 119))
+>TColumn : Symbol(TColumn, Decl(a.ts, 12, 19))
+>Column : Symbol(Column, Decl(a.ts, 6, 101))
+>TColumn : Symbol(TColumn, Decl(a.ts, 12, 19))
+>TColumn : Symbol(TColumn, Decl(a.ts, 12, 19))
+>TColumn : Symbol(TColumn, Decl(a.ts, 12, 19))
+
+type RequiredKeyOnly<TKey extends string, T extends Column> = T extends AnyColumn<{ notNull: true; hasDefault: false }> ? TKey : never;
+>RequiredKeyOnly : Symbol(RequiredKeyOnly, Decl(a.ts, 12, 135))
+>TKey : Symbol(TKey, Decl(a.ts, 13, 21))
+>T : Symbol(T, Decl(a.ts, 13, 41))
+>Column : Symbol(Column, Decl(a.ts, 6, 101))
+>T : Symbol(T, Decl(a.ts, 13, 41))
+>AnyColumn : Symbol(AnyColumn, Decl(a.ts, 10, 1))
+>notNull : Symbol(notNull, Decl(a.ts, 13, 83))
+>hasDefault : Symbol(hasDefault, Decl(a.ts, 13, 98))
+>TKey : Symbol(TKey, Decl(a.ts, 13, 21))
+
+type OptionalKeyOnly<TKey extends string, T extends Column> = TKey extends RequiredKeyOnly<TKey, T> ? never
+>OptionalKeyOnly : Symbol(OptionalKeyOnly, Decl(a.ts, 13, 135))
+>TKey : Symbol(TKey, Decl(a.ts, 14, 21))
+>T : Symbol(T, Decl(a.ts, 14, 41))
+>Column : Symbol(Column, Decl(a.ts, 6, 101))
+>TKey : Symbol(TKey, Decl(a.ts, 14, 21))
+>RequiredKeyOnly : Symbol(RequiredKeyOnly, Decl(a.ts, 12, 135))
+>TKey : Symbol(TKey, Decl(a.ts, 14, 21))
+>T : Symbol(T, Decl(a.ts, 14, 41))
+
+    : T extends { _: { generated: undefined } } ? (T extends { _: { identity: undefined } } ? TKey : never) : never;
+>T : Symbol(T, Decl(a.ts, 14, 41))
+>_ : Symbol(_, Decl(a.ts, 15, 17))
+>generated : Symbol(generated, Decl(a.ts, 15, 22))
+>T : Symbol(T, Decl(a.ts, 14, 41))
+>_ : Symbol(_, Decl(a.ts, 15, 62))
+>identity : Symbol(identity, Decl(a.ts, 15, 67))
+>TKey : Symbol(TKey, Decl(a.ts, 14, 21))
+
+interface TableConfig<TColumn extends Column = Column<any>> {
+>TableConfig : Symbol(TableConfig, Decl(a.ts, 15, 116))
+>TColumn : Symbol(TColumn, Decl(a.ts, 16, 22))
+>Column : Symbol(Column, Decl(a.ts, 6, 101))
+>Column : Symbol(Column, Decl(a.ts, 6, 101))
+
+    columns: Record<string, TColumn>;
+>columns : Symbol(TableConfig.columns, Decl(a.ts, 16, 61))
+>Record : Symbol(Record, Decl(lib.es5.d.ts, --, --))
+>TColumn : Symbol(TColumn, Decl(a.ts, 16, 22))
+}
+declare class Table<T extends TableConfig = TableConfig> {
+>Table : Symbol(Table, Decl(a.ts, 18, 1))
+>T : Symbol(T, Decl(a.ts, 19, 20))
+>TableConfig : Symbol(TableConfig, Decl(a.ts, 15, 116))
+>TableConfig : Symbol(TableConfig, Decl(a.ts, 15, 116))
+
+    readonly _: {
+>_ : Symbol(Table._, Decl(a.ts, 19, 58))
+
+        readonly columns: T['columns'];
+>columns : Symbol(columns, Decl(a.ts, 20, 17))
+>T : Symbol(T, Decl(a.ts, 19, 20))
+
+    };
+    readonly $inferInsert: InferInsertModel<Table<T>>;
+>$inferInsert : Symbol(Table.$inferInsert, Decl(a.ts, 22, 6))
+>InferInsertModel : Symbol(InferInsertModel, Decl(a.ts, 29, 3))
+>Table : Symbol(Table, Decl(a.ts, 18, 1))
+>T : Symbol(T, Decl(a.ts, 19, 20))
+}
+type InferModelFromColumns<TColumns extends Record<string, Column>> = Simplify<{
+>InferModelFromColumns : Symbol(InferModelFromColumns, Decl(a.ts, 24, 1))
+>TColumns : Symbol(TColumns, Decl(a.ts, 25, 27))
+>Record : Symbol(Record, Decl(lib.es5.d.ts, --, --))
+>Column : Symbol(Column, Decl(a.ts, 6, 101))
+>Simplify : Symbol(Simplify, Decl(a.ts, 0, 85))
+
+    [Key in keyof TColumns & string as RequiredKeyOnly<Key, TColumns[Key]>]: GetColumnData<TColumns[Key]>;
+>Key : Symbol(Key, Decl(a.ts, 26, 5))
+>TColumns : Symbol(TColumns, Decl(a.ts, 25, 27))
+>RequiredKeyOnly : Symbol(RequiredKeyOnly, Decl(a.ts, 12, 135))
+>Key : Symbol(Key, Decl(a.ts, 26, 5))
+>TColumns : Symbol(TColumns, Decl(a.ts, 25, 27))
+>Key : Symbol(Key, Decl(a.ts, 26, 5))
+>GetColumnData : Symbol(GetColumnData, Decl(a.ts, 11, 119))
+>TColumns : Symbol(TColumns, Decl(a.ts, 25, 27))
+>Key : Symbol(Key, Decl(a.ts, 26, 5))
+
+} & {
+    [Key in keyof TColumns & string as OptionalKeyOnly<Key, TColumns[Key]>]?: GetColumnData<TColumns[Key]> | undefined;
+>Key : Symbol(Key, Decl(a.ts, 28, 5))
+>TColumns : Symbol(TColumns, Decl(a.ts, 25, 27))
+>OptionalKeyOnly : Symbol(OptionalKeyOnly, Decl(a.ts, 13, 135))
+>Key : Symbol(Key, Decl(a.ts, 28, 5))
+>TColumns : Symbol(TColumns, Decl(a.ts, 25, 27))
+>Key : Symbol(Key, Decl(a.ts, 28, 5))
+>GetColumnData : Symbol(GetColumnData, Decl(a.ts, 11, 119))
+>TColumns : Symbol(TColumns, Decl(a.ts, 25, 27))
+>Key : Symbol(Key, Decl(a.ts, 28, 5))
+
+}>;
+type InferInsertModel<TTable extends Table> = InferModelFromColumns<TTable['_']['columns']>;
+>InferInsertModel : Symbol(InferInsertModel, Decl(a.ts, 29, 3))
+>TTable : Symbol(TTable, Decl(a.ts, 30, 22))
+>Table : Symbol(Table, Decl(a.ts, 18, 1))
+>InferModelFromColumns : Symbol(InferModelFromColumns, Decl(a.ts, 24, 1))
+>TTable : Symbol(TTable, Decl(a.ts, 30, 22))
+
+type SQLiteTableConfig = TableConfig<SQLiteColumn<any>>;
+>SQLiteTableConfig : Symbol(SQLiteTableConfig, Decl(a.ts, 30, 92))
+>TableConfig : Symbol(TableConfig, Decl(a.ts, 15, 116))
+>SQLiteColumn : Symbol(SQLiteColumn, Decl(a.ts, 32, 94))
+
+declare class SQLiteTable<T extends SQLiteTableConfig = SQLiteTableConfig> extends Table<T> {}
+>SQLiteTable : Symbol(SQLiteTable, Decl(a.ts, 31, 56))
+>T : Symbol(T, Decl(a.ts, 32, 26))
+>SQLiteTableConfig : Symbol(SQLiteTableConfig, Decl(a.ts, 30, 92))
+>SQLiteTableConfig : Symbol(SQLiteTableConfig, Decl(a.ts, 30, 92))
+>Table : Symbol(Table, Decl(a.ts, 18, 1))
+>T : Symbol(T, Decl(a.ts, 32, 26))
+
+declare abstract class SQLiteColumn<T extends ColumnBaseConfig = ColumnBaseConfig, TTypeConfig extends object = {}>
+>SQLiteColumn : Symbol(SQLiteColumn, Decl(a.ts, 32, 94))
+>T : Symbol(T, Decl(a.ts, 33, 36))
+>ColumnBaseConfig : Symbol(ColumnBaseConfig, Decl(a.ts, 1, 49))
+>ColumnBaseConfig : Symbol(ColumnBaseConfig, Decl(a.ts, 1, 49))
+>TTypeConfig : Symbol(TTypeConfig, Decl(a.ts, 33, 82))
+
+    extends Column<T, TTypeConfig & { dialect: 'sqlite' }> {
+>Column : Symbol(Column, Decl(a.ts, 6, 101))
+>T : Symbol(T, Decl(a.ts, 33, 36))
+>TTypeConfig : Symbol(TTypeConfig, Decl(a.ts, 33, 82))
+>dialect : Symbol(dialect, Decl(a.ts, 34, 37))
+
+    readonly table: SQLiteTable;
+>table : Symbol(SQLiteColumn.table, Decl(a.ts, 34, 60))
+>SQLiteTable : Symbol(SQLiteTable, Decl(a.ts, 31, 56))
+}
+export const a: [SQLiteTable["$inferInsert"]] = 0;
+>a : Symbol(a, Decl(a.ts, 37, 12))
+>SQLiteTable : Symbol(SQLiteTable, Decl(a.ts, 31, 56))
+

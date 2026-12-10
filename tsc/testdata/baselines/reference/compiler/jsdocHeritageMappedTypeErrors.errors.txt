@@ -1,0 +1,42 @@
+a.js(9,15): error TS8023: JSDoc '@extends Base' does not match the 'extends Base' clause.
+a.js(9,36): error TS2304: Cannot find name 'K'.
+a.js(12,16): error TS8023: JSDoc '@augments Base' does not match the 'extends Base' clause.
+a.js(12,37): error TS2304: Cannot find name 'K'.
+a.js(17,21): error TS2322: Type 'number' is not assignable to type '"key"'.
+a.js(18,22): error TS2322: Type 'number' is not assignable to type '"key"'.
+
+
+==== a.js (6 errors) ====
+    /** @template T */
+    class Base {
+        /** @param {T} value */
+        constructor(value) {
+            this.value = value;
+        }
+    }
+    
+    /** @extends {Base<{ [K in "key"]: K }>} */
+                  ~~~~
+!!! error TS8023: JSDoc '@extends Base' does not match the 'extends Base' clause.
+                                       ~
+!!! error TS2304: Cannot find name 'K'.
+    class ExtendsMapped extends Base {}
+    
+    /** @augments {Base<{ [K in "key"]: K }>} */
+                   ~~~~
+!!! error TS8023: JSDoc '@augments Base' does not match the 'extends Base' clause.
+                                        ~
+!!! error TS2304: Cannot find name 'K'.
+    class AugmentsMapped extends Base {}
+    
+    new ExtendsMapped({ key: "key" });
+    new AugmentsMapped({ key: "key" });
+    new ExtendsMapped({ key: 123 });
+                        ~~~
+!!! error TS2322: Type 'number' is not assignable to type '"key"'.
+!!! related TS6500 a.js:9:20: The expected type comes from property 'key' which is declared here on type '{ key: "key"; }'
+    new AugmentsMapped({ key: 123 });
+                         ~~~
+!!! error TS2322: Type 'number' is not assignable to type '"key"'.
+!!! related TS6500 a.js:12:21: The expected type comes from property 'key' which is declared here on type '{ key: "key"; }'
+    

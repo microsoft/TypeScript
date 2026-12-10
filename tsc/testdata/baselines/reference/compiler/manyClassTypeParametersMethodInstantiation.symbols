@@ -1,0 +1,84 @@
+//// [tests/cases/compiler/manyClassTypeParametersMethodInstantiation.ts] ////
+
+=== a.ts ===
+declare class Row<
+>Row : Symbol(Row, Decl(a.ts, 0, 0))
+
+    A0, A1, A2, A3, A4, A5, A6, A7,
+>A0 : Symbol(A0, Decl(a.ts, 0, 18))
+>A1 : Symbol(A1, Decl(a.ts, 1, 7))
+>A2 : Symbol(A2, Decl(a.ts, 1, 11))
+>A3 : Symbol(A3, Decl(a.ts, 1, 15))
+>A4 : Symbol(A4, Decl(a.ts, 1, 19))
+>A5 : Symbol(A5, Decl(a.ts, 1, 23))
+>A6 : Symbol(A6, Decl(a.ts, 1, 27))
+>A7 : Symbol(A7, Decl(a.ts, 1, 31))
+
+    B0, B1, B2, B3, B4, B5, B6, B7,
+>B0 : Symbol(B0, Decl(a.ts, 1, 35))
+>B1 : Symbol(B1, Decl(a.ts, 2, 7))
+>B2 : Symbol(B2, Decl(a.ts, 2, 11))
+>B3 : Symbol(B3, Decl(a.ts, 2, 15))
+>B4 : Symbol(B4, Decl(a.ts, 2, 19))
+>B5 : Symbol(B5, Decl(a.ts, 2, 23))
+>B6 : Symbol(B6, Decl(a.ts, 2, 27))
+>B7 : Symbol(B7, Decl(a.ts, 2, 31))
+
+    C0, C1, C2, C3, C4, C5, C6, C7,
+>C0 : Symbol(C0, Decl(a.ts, 2, 35))
+>C1 : Symbol(C1, Decl(a.ts, 3, 7))
+>C2 : Symbol(C2, Decl(a.ts, 3, 11))
+>C3 : Symbol(C3, Decl(a.ts, 3, 15))
+>C4 : Symbol(C4, Decl(a.ts, 3, 19))
+>C5 : Symbol(C5, Decl(a.ts, 3, 23))
+>C6 : Symbol(C6, Decl(a.ts, 3, 27))
+>C7 : Symbol(C7, Decl(a.ts, 3, 31))
+
+    D0, D1, D2, D3, D4, D5, D6, D7
+>D0 : Symbol(D0, Decl(a.ts, 3, 35))
+>D1 : Symbol(D1, Decl(a.ts, 4, 7))
+>D2 : Symbol(D2, Decl(a.ts, 4, 11))
+>D3 : Symbol(D3, Decl(a.ts, 4, 15))
+>D4 : Symbol(D4, Decl(a.ts, 4, 19))
+>D5 : Symbol(D5, Decl(a.ts, 4, 23))
+>D6 : Symbol(D6, Decl(a.ts, 4, 27))
+>D7 : Symbol(D7, Decl(a.ts, 4, 31))
+
+> {
+    select<U>(u: U): [A0, C0, D7, U, A0];
+>select : Symbol(Row.select, Decl(a.ts, 5, 3))
+>U : Symbol(U, Decl(a.ts, 6, 11))
+>u : Symbol(u, Decl(a.ts, 6, 14))
+>U : Symbol(U, Decl(a.ts, 6, 11))
+>A0 : Symbol(A0, Decl(a.ts, 0, 18))
+>C0 : Symbol(C0, Decl(a.ts, 2, 35))
+>D7 : Symbol(D7, Decl(a.ts, 4, 31))
+>U : Symbol(U, Decl(a.ts, 6, 11))
+>A0 : Symbol(A0, Decl(a.ts, 0, 18))
+}
+
+declare const row: Row<
+>row : Symbol(row, Decl(a.ts, 9, 13))
+>Row : Symbol(Row, Decl(a.ts, 0, 0))
+
+    0, 1, 2, 3, 4, 5, 6, 7,
+    8, 9, 10, 11, 12, 13, 14, 15,
+    16, 17, 18, 19, 20, 21, 22, 23,
+    24, 25, 26, 27, 28, 29, 30, 31
+>;
+
+const selection = row.select("extra" as const);
+>selection : Symbol(selection, Decl(a.ts, 16, 5))
+>row.select : Symbol(Row.select, Decl(a.ts, 5, 3))
+>row : Symbol(row, Decl(a.ts, 9, 13))
+>select : Symbol(Row.select, Decl(a.ts, 5, 3))
+>const : Symbol(const)
+
+const expected: [0, 16, 31, "extra", 0] = selection;
+>expected : Symbol(expected, Decl(a.ts, 17, 5))
+>selection : Symbol(selection, Decl(a.ts, 16, 5))
+
+const swapped: [0, 31, 16, "extra", 0] = selection;
+>swapped : Symbol(swapped, Decl(a.ts, 18, 5))
+>selection : Symbol(selection, Decl(a.ts, 16, 5))
+

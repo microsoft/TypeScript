@@ -1,0 +1,9 @@
+//// [tests/cases/compiler/spellingSuggestionCaseInsensitive.ts] ////
+
+=== a.ts ===
+declare const i: number;
+>i : number
+
+İ;
+>İ : any
+

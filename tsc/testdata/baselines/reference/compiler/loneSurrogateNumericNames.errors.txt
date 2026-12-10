@@ -1,0 +1,89 @@
+excess.ts(2,7): error TS2353: Object literal may only specify known properties, and '"\uD800"' does not exist in type '{ [n: number]: number; }'.
+excess.ts(3,7): error TS2353: Object literal may only specify known properties, and '"1\uD800"' does not exist in type '{ [n: number]: number; }'.
+excess.ts(4,7): error TS2353: Object literal may only specify known properties, and '"\uDC00"' does not exist in type '{ [n: number]: number; }'.
+excess.ts(5,7): error TS2353: Object literal may only specify known properties, and '" \uD800 "' does not exist in type '{ [n: number]: number; }'.
+excess.ts(6,32): error TS2353: Object literal may only specify known properties, and '"\uD800"' does not exist in type 'Record<number, 1>'.
+excess.ts(7,38): error TS2353: Object literal may only specify known properties, and '"\uDBFF"' does not exist in type '{ [k: `${number}`]: 1; }'.
+excess.ts(10,7): error TS2322: Type '({ [k: number]: number; } | { "\uD800": number; })[]' is not assignable to type '"z"'.
+members.ts(2,7): error TS2322: Type '(typeof E)["\uD800"]' is not assignable to type '"z"'.
+members.ts(5,7): error TS2322: Type 'J' is not assignable to type '"z"'.
+members.ts(7,20): error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.
+template.ts(3,20): error TS2322: Type '2' is not assignable to type '0'.
+template.ts(3,23): error TS2322: Type '2' is not assignable to type '0'.
+template.ts(5,7): error TS2322: Type 'number' is not assignable to type '[never, never]'.
+union.ts(2,7): error TS2322: Type '0 | 1 | 2' is not assignable to type '"z"'.
+  Type '0' is not assignable to type '"z"'.
+union.ts(4,7): error TS2322: Type '0 | 1 | 2' is not assignable to type '"z"'.
+  Type '0' is not assignable to type '"z"'.
+
+
+==== excess.ts (7 errors) ====
+    declare let t: { [n: number]: number };
+    t = { "\uD800": 1 };
+          ~~~~~~~~
+!!! error TS2353: Object literal may only specify known properties, and '"\uD800"' does not exist in type '{ [n: number]: number; }'.
+    t = { "1\uD800": 1 };
+          ~~~~~~~~~
+!!! error TS2353: Object literal may only specify known properties, and '"1\uD800"' does not exist in type '{ [n: number]: number; }'.
+    t = { "\uDC00": 1 };
+          ~~~~~~~~
+!!! error TS2353: Object literal may only specify known properties, and '"\uDC00"' does not exist in type '{ [n: number]: number; }'.
+    t = { " \uD800 ": 1 };
+          ~~~~~~~~~~
+!!! error TS2353: Object literal may only specify known properties, and '" \uD800 "' does not exist in type '{ [n: number]: number; }'.
+    const r: Record<number, 1> = { "\uD800": 1, 0: 1 };
+                                   ~~~~~~~~
+!!! error TS2353: Object literal may only specify known properties, and '"\uD800"' does not exist in type 'Record<number, 1>'.
+    const s: { [k: `${number}`]: 1 } = { "\uDBFF": 1 };
+                                         ~~~~~~~~
+!!! error TS2353: Object literal may only specify known properties, and '"\uDBFF"' does not exist in type '{ [k: `${number}`]: 1; }'.
+    declare const n: { [k: number]: number };
+    const xs = [n, { "\uD800": 1 }];
+    const y: "z" = xs;
+          ~
+!!! error TS2322: Type '({ [k: number]: number; } | { "\uD800": number; })[]' is not assignable to type '"z"'.
+    export {};
+    
+==== union.ts (2 errors) ====
+    declare const u: { [n: number]: 1; [k: string]: 0 | 1 } | { "\uD800": 2 };
+    const a: "z" = u["\uD800"];
+          ~
+!!! error TS2322: Type '0 | 1 | 2' is not assignable to type '"z"'.
+!!! error TS2322:   Type '0' is not assignable to type '"z"'.
+    declare const w: { [n: number]: 1; [k: string]: 0 | 1 } | { "1\uDBFF": 2 };
+    const b: "z" = w["1\uDBFF"];
+          ~
+!!! error TS2322: Type '0 | 1 | 2' is not assignable to type '"z"'.
+!!! error TS2322:   Type '0' is not assignable to type '"z"'.
+    export {};
+    
+==== template.ts (3 errors) ====
+    type A = "\uD800" extends `${number}` ? 1 : 0;
+    type B = "1\uD800" extends `${number}` ? 1 : 0;
+    const a: [A, B] = [2, 2];
+                       ~
+!!! error TS2322: Type '2' is not assignable to type '0'.
+                          ~
+!!! error TS2322: Type '2' is not assignable to type '0'.
+    type N<S> = S extends `${infer X extends number}` ? X : never;
+    const n: [N<"\uD800">, N<"\uDC00 ">] = 1;
+          ~
+!!! error TS2322: Type 'number' is not assignable to type '[never, never]'.
+    export {};
+    
+==== members.ts (3 errors) ====
+    enum E { "\uD800" = 1, "a\uDC00" = 2 }
+    const e: "z" = E["\uD800"];
+          ~
+!!! error TS2322: Type '(typeof E)["\uD800"]' is not assignable to type '"z"'.
+    interface I { [n: number]: string; "\uD800": string }
+    interface J extends I { "5\uDBFF": string }
+    const j: "z" = null! as J;
+          ~
+!!! error TS2322: Type 'J' is not assignable to type '"z"'.
+    declare const arr: number[];
+    const x: "z" = arr["\uD800"];
+                       ~~~~~~~~
+!!! error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.
+    export {};
+    

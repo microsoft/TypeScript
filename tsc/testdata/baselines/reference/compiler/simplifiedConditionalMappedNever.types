@@ -1,0 +1,31 @@
+//// [tests/cases/compiler/simplifiedConditionalMappedNever.ts] ////
+
+=== a.ts ===
+type Pass<T, U> = any extends U ? { [K in keyof T]: T[K] } : any;
+>Pass : Pass<T, U>
+
+function f<U>() {
+>f : <U>() => Pass<never, U>
+
+  const x: Pass<never, U> = "str";
+>x : Pass<never, U>
+>"str" : "str"
+
+  return x;
+>x : Pass<never, U>
+}
+
+type Wrap<T, U> = U[] extends U ? { [K in keyof T]: T[K] } : U[];
+>Wrap : Wrap<T, U>
+
+function g<U>() {
+>g : <U>() => Wrap<never, U>
+
+  const y: Wrap<never, U> = "str";
+>y : Wrap<never, U>
+>"str" : "str"
+
+  return y;
+>y : Wrap<never, U>
+}
+

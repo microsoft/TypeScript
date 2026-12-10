@@ -1,0 +1,26 @@
+//// [tests/cases/compiler/schemaMapMappedTypeCycle.ts] ////
+
+=== a.ts ===
+export type SchemaLikeWithoutArray<T = any> = Exclude<string | Schema<T> | SchemaMap<T>, any[]>;
+>SchemaLikeWithoutArray : SchemaLikeWithoutArray<T>
+
+export type SchemaLike<T = any> = SchemaLikeWithoutArray<T> | object;
+>SchemaLike : SchemaLike<T>
+
+export type SchemaMap<T = any> = { [K in keyof T]?: SchemaLike | SchemaLike[] };
+>SchemaMap : SchemaMap<T>
+
+export interface Schema<T = any> {
+  items<I, U extends SchemaLikeWithoutArray<I>[] = SchemaLikeWithoutArray<I>[]>(...items: U): Schema<I[]>;
+>items : <I, U extends SchemaLikeWithoutArray<I>[] = SchemaLikeWithoutArray<I>[]>(...items: U) => Schema<I[]>
+>items : U
+}
+
+=== b.ts ===
+export type Like = Exclude<string | LikeMap<{ a: string }>, any[]> | object;
+>Like : Like
+>a : string
+
+export type LikeMap<T> = { [K in keyof T]?: Like | Like[] };
+>LikeMap : LikeMap<T>
+

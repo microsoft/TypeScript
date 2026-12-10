@@ -1,0 +1,49 @@
+//// [tests/cases/compiler/nestedPropertyAccessDeclarationOrder.ts] ////
+
+=== a.ts ===
+class C {
+>C : C
+
+  static self: typeof C = C;
+>self : typeof C
+>C : typeof C
+>C : typeof C
+
+  static value = (C.self.later = 1);
+>value : number
+>(C.self.later = 1) : 1
+>C.self.later = 1 : 1
+>C.self.later : any
+>C.self : typeof C
+>C : typeof C
+>self : typeof C
+>later : any
+>1 : 1
+
+  static readonly later = C.value;
+>later : number
+>C.value : number
+>C : typeof C
+>value : number
+}
+class F {
+>F : F
+
+  static nested = F.self.second;
+>nested : number
+>F.self.second : number
+>F.self : typeof F
+>F : typeof F
+>self : typeof F
+>second : number
+
+  static self: typeof F = F;
+>self : typeof F
+>F : typeof F
+>F : typeof F
+
+  static second = 1;
+>second : number
+>1 : 1
+}
+

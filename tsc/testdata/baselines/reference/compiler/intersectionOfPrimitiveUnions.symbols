@@ -1,0 +1,200 @@
+//// [tests/cases/compiler/intersectionOfPrimitiveUnions.ts] ////
+
+=== a.ts ===
+const mixed1: ("b" | "d" | number) & (string | 1 | 2) = "zzz";
+>mixed1 : Symbol(mixed1, Decl(a.ts, 0, 5))
+
+const mixed2: (1 | 3 | string) & (number | "a" | "c") = "zzz";
+>mixed2 : Symbol(mixed2, Decl(a.ts, 1, 5))
+
+const mixed3: (2n | 1 | "x" | boolean) & (bigint | number | true) = "zzz";
+>mixed3 : Symbol(mixed3, Decl(a.ts, 2, 5))
+
+const three: ("a" | "b" | "c" | 1 | 2) & (string | 1 | 2 | 3) & ("c" | "b" | number) = "zzz";
+>three : Symbol(three, Decl(a.ts, 3, 5))
+
+const disjoint: ("a" | "b") & (1 | 2) = "zzz";
+>disjoint : Symbol(disjoint, Decl(a.ts, 5, 5))
+
+enum E { A, B, C }
+>E : Symbol(E, Decl(a.ts, 5, 46))
+>A : Symbol(E.A, Decl(a.ts, 7, 8))
+>B : Symbol(E.B, Decl(a.ts, 7, 11))
+>C : Symbol(E.C, Decl(a.ts, 7, 14))
+
+enum S { X = "x", Y = "y" }
+>S : Symbol(S, Decl(a.ts, 7, 18))
+>X : Symbol(S.X, Decl(a.ts, 8, 8))
+>Y : Symbol(S.Y, Decl(a.ts, 8, 17))
+
+const enums1: (E.C | E.A | string) & (number | "q") = "zzz";
+>enums1 : Symbol(enums1, Decl(a.ts, 9, 5))
+>E : Symbol(E, Decl(a.ts, 5, 46))
+>C : Symbol(E.C, Decl(a.ts, 7, 14))
+>E : Symbol(E, Decl(a.ts, 5, 46))
+>A : Symbol(E.A, Decl(a.ts, 7, 8))
+
+const enums2: (S.Y | S.X | 1) & (string | number) = "zzz";
+>enums2 : Symbol(enums2, Decl(a.ts, 10, 5))
+>S : Symbol(S, Decl(a.ts, 7, 18))
+>Y : Symbol(S.Y, Decl(a.ts, 8, 17))
+>S : Symbol(S, Decl(a.ts, 7, 18))
+>X : Symbol(S.X, Decl(a.ts, 8, 8))
+
+const enums3: (E.B | "k") & (E | "k" | "m") = "zzz";
+>enums3 : Symbol(enums3, Decl(a.ts, 11, 5))
+>E : Symbol(E, Decl(a.ts, 5, 46))
+>B : Symbol(E.B, Decl(a.ts, 7, 11))
+>E : Symbol(E, Decl(a.ts, 5, 46))
+
+declare const s1: unique symbol;
+>s1 : Symbol(s1, Decl(a.ts, 13, 13))
+
+declare const s2: unique symbol;
+>s2 : Symbol(s2, Decl(a.ts, 14, 13))
+
+const symbols: (typeof s2 | typeof s1 | "k") & (symbol | "k" | "q") = "zzz";
+>symbols : Symbol(symbols, Decl(a.ts, 15, 5))
+>s2 : Symbol(s2, Decl(a.ts, 14, 13))
+>s1 : Symbol(s1, Decl(a.ts, 13, 13))
+
+type P = { a?: "x" | "y"; b?: "x" | "z" };
+>P : Symbol(P, Decl(a.ts, 15, 76))
+>a : Symbol(a, Decl(a.ts, 17, 10))
+>b : Symbol(b, Decl(a.ts, 17, 25))
+
+declare const p: P;
+>p : Symbol(p, Decl(a.ts, 18, 13))
+>P : Symbol(P, Decl(a.ts, 15, 76))
+
+type M = typeof p.a;
+>M : Symbol(M, Decl(a.ts, 18, 19))
+>p.a : Symbol(a, Decl(a.ts, 17, 10))
+>p : Symbol(p, Decl(a.ts, 18, 13))
+>a : Symbol(a, Decl(a.ts, 17, 10))
+
+declare function id<T>(x: T): T;
+>id : Symbol(id, Decl(a.ts, 19, 20))
+>T : Symbol(T, Decl(a.ts, 20, 20))
+>x : Symbol(x, Decl(a.ts, 20, 23))
+>T : Symbol(T, Decl(a.ts, 20, 20))
+>T : Symbol(T, Decl(a.ts, 20, 20))
+
+const missing1 = id<M & ("x" | undefined)>(undefined);
+>missing1 : Symbol(missing1, Decl(a.ts, 21, 5))
+>id : Symbol(id, Decl(a.ts, 19, 20))
+>M : Symbol(M, Decl(a.ts, 18, 19))
+>undefined : Symbol(undefined)
+
+const missing2: { a?: "x" } = { a: missing1 };
+>missing2 : Symbol(missing2, Decl(a.ts, 22, 5))
+>a : Symbol(a, Decl(a.ts, 22, 17))
+>a : Symbol(a, Decl(a.ts, 22, 31))
+>missing1 : Symbol(missing1, Decl(a.ts, 21, 5))
+
+const missing3: { a?: "x" } = { a: undefined as ("x" | undefined) & M };
+>missing3 : Symbol(missing3, Decl(a.ts, 23, 5))
+>a : Symbol(a, Decl(a.ts, 23, 17))
+>a : Symbol(a, Decl(a.ts, 23, 31))
+>undefined : Symbol(undefined)
+>M : Symbol(M, Decl(a.ts, 18, 19))
+
+const missing4: { a?: "x" } = { a: undefined as M & typeof p.b };
+>missing4 : Symbol(missing4, Decl(a.ts, 24, 5))
+>a : Symbol(a, Decl(a.ts, 24, 17))
+>a : Symbol(a, Decl(a.ts, 24, 31))
+>undefined : Symbol(undefined)
+>M : Symbol(M, Decl(a.ts, 18, 19))
+>p.b : Symbol(b, Decl(a.ts, 17, 25))
+>p : Symbol(p, Decl(a.ts, 18, 13))
+>b : Symbol(b, Decl(a.ts, 17, 25))
+
+const missing5: { a?: "x" } = { a: undefined as M & ("x" | undefined) & ("x" | "y" | undefined) };
+>missing5 : Symbol(missing5, Decl(a.ts, 25, 5))
+>a : Symbol(a, Decl(a.ts, 25, 17))
+>a : Symbol(a, Decl(a.ts, 25, 31))
+>undefined : Symbol(undefined)
+>M : Symbol(M, Decl(a.ts, 18, 19))
+
+const missing6: (undefined | 1) & (number | null) = "zzz";
+>missing6 : Symbol(missing6, Decl(a.ts, 26, 5))
+
+declare const left: { a: "x" | "y"; b: "x" | "y" };
+>left : Symbol(left, Decl(a.ts, 27, 13))
+>a : Symbol(a, Decl(a.ts, 27, 21))
+>b : Symbol(b, Decl(a.ts, 27, 35))
+
+declare const right: { a?: M & ("x" | undefined); b?: ("x" | undefined) & M };
+>right : Symbol(right, Decl(a.ts, 28, 13))
+>a : Symbol(a, Decl(a.ts, 28, 22))
+>M : Symbol(M, Decl(a.ts, 18, 19))
+>b : Symbol(b, Decl(a.ts, 28, 49))
+>M : Symbol(M, Decl(a.ts, 18, 19))
+
+const spread = { ...left, ...right };
+>spread : Symbol(spread, Decl(a.ts, 29, 5))
+>left : Symbol(left, Decl(a.ts, 27, 13))
+>right : Symbol(right, Decl(a.ts, 28, 13))
+
+const spreadA: number = spread.a;
+>spreadA : Symbol(spreadA, Decl(a.ts, 30, 5))
+>spread.a : Symbol(a, Decl(a.ts, 27, 21), Decl(a.ts, 28, 22))
+>spread : Symbol(spread, Decl(a.ts, 29, 5))
+>a : Symbol(a, Decl(a.ts, 27, 21), Decl(a.ts, 28, 22))
+
+const spreadB: number = spread.b;
+>spreadB : Symbol(spreadB, Decl(a.ts, 31, 5))
+>spread.b : Symbol(b, Decl(a.ts, 27, 35), Decl(a.ts, 28, 49))
+>spread : Symbol(spread, Decl(a.ts, 29, 5))
+>b : Symbol(b, Decl(a.ts, 27, 35), Decl(a.ts, 28, 49))
+
+type D = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+>D : Symbol(D, Decl(a.ts, 31, 33))
+
+type K3 = `${D}${D}${D}`;
+>K3 : Symbol(K3, Decl(a.ts, 33, 67))
+>D : Symbol(D, Decl(a.ts, 31, 33))
+>D : Symbol(D, Decl(a.ts, 31, 33))
+>D : Symbol(D, Decl(a.ts, 31, 33))
+
+type K3Five = `${D}${D}5`;
+>K3Five : Symbol(K3Five, Decl(a.ts, 34, 25))
+>D : Symbol(D, Decl(a.ts, 31, 33))
+>D : Symbol(D, Decl(a.ts, 31, 33))
+
+type K3Odd = `${D}${D}${"1" | "3" | "5" | "7" | "9"}`;
+>K3Odd : Symbol(K3Odd, Decl(a.ts, 35, 26))
+>D : Symbol(D, Decl(a.ts, 31, 33))
+>D : Symbol(D, Decl(a.ts, 31, 33))
+
+const large1: K3 & (K3Five | 7 | "x") = "zzz";
+>large1 : Symbol(large1, Decl(a.ts, 37, 5))
+>K3 : Symbol(K3, Decl(a.ts, 33, 67))
+>K3Five : Symbol(K3Five, Decl(a.ts, 34, 25))
+
+const large2: (K3 | 1) & (K3Odd | number) & (`${"1" | "2"}${D}${D}` | 2) = "zzz";
+>large2 : Symbol(large2, Decl(a.ts, 38, 5))
+>K3 : Symbol(K3, Decl(a.ts, 33, 67))
+>K3Odd : Symbol(K3Odd, Decl(a.ts, 35, 26))
+>D : Symbol(D, Decl(a.ts, 31, 33))
+>D : Symbol(D, Decl(a.ts, 31, 33))
+
+const large3: (K3 | 1) & (string | 2) & (`9${D}${D}` | number) = "zzz";
+>large3 : Symbol(large3, Decl(a.ts, 39, 5))
+>K3 : Symbol(K3, Decl(a.ts, 33, 67))
+>D : Symbol(D, Decl(a.ts, 31, 33))
+>D : Symbol(D, Decl(a.ts, 31, 33))
+
+type BigOk = K3 & K3Odd extends K3Odd ? (K3Odd extends K3 & K3Odd ? true : false) : false;
+>BigOk : Symbol(BigOk, Decl(a.ts, 39, 71))
+>K3 : Symbol(K3, Decl(a.ts, 33, 67))
+>K3Odd : Symbol(K3Odd, Decl(a.ts, 35, 26))
+>K3Odd : Symbol(K3Odd, Decl(a.ts, 35, 26))
+>K3Odd : Symbol(K3Odd, Decl(a.ts, 35, 26))
+>K3 : Symbol(K3, Decl(a.ts, 33, 67))
+>K3Odd : Symbol(K3Odd, Decl(a.ts, 35, 26))
+
+const bigOk: BigOk = false;
+>bigOk : Symbol(bigOk, Decl(a.ts, 41, 5))
+>BigOk : Symbol(BigOk, Decl(a.ts, 39, 71))
+
