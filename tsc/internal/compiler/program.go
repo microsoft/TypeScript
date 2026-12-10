@@ -2150,7 +2150,7 @@ func (p *Program) Emit(ctx context.Context, options EmitOptions) *EmitResult {
 		if ctx.Err() != nil {
 			return nil
 		}
-		return &emitter.emitResult
+		return new(emitter.emitResult)
 	}
 
 	writerPool := &sync.Pool{
