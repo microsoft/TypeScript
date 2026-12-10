@@ -250,14 +250,18 @@ describe("tsdk package resolution", { concurrency: true }, () => {
         const victimUid = attackerUid + 1;
         let attackerDir = platformPkgDir;
         const realStatSync = fs.statSync;
-        t.mock.method(fs, "statSync", ((p: fs.PathLike, options?: fs.StatSyncOptions) => {
-            const stat = realStatSync(p, options);
-            if (!stat) return stat;
-            const s = String(p);
-            const uid = fs.realpathSync(s).startsWith(attackerDir) ? attackerUid : victimUid;
-            const mode = s === sharedDir ? (Number(stat.mode) | 0o1777) : (Number(stat.mode) & ~0o002);
-            return Object.assign(Object.create(Object.getPrototypeOf(stat)), stat, { uid, mode });
-        }) as typeof fs.statSync);
+        t.mock.method(
+            fs,
+            "statSync",
+            ((p: fs.PathLike, options?: fs.StatSyncOptions) => {
+                const stat = realStatSync(p, options);
+                if (!stat) return stat;
+                const s = String(p);
+                const uid = fs.realpathSync(s).startsWith(attackerDir) ? attackerUid : victimUid;
+                const mode = s === sharedDir ? (Number(stat.mode) | 0o1777) : (Number(stat.mode) & ~0o002);
+                return Object.assign(Object.create(Object.getPrototypeOf(stat)), stat, { uid, mode });
+            }) as typeof fs.statSync,
+        );
 
         assert.throws(
             () => resolvePackageExecutable(packageJsonPath, platformPackage, exeName),
