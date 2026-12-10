@@ -1,10 +1,13 @@
-awaitNeverReturningFunctions.ts(36,5): error TS18048: 'x' is possibly 'undefined'.
-awaitNeverReturningFunctions.ts(39,32): error TS2366: Function lacks ending return statement and return type does not include 'undefined'.
-awaitNeverReturningFunctions.ts(83,5): error TS2454: Variable 's' is used before being assigned.
-awaitNeverReturningFunctions.ts(86,23): error TS2355: A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value.
+awaitNeverReturningFunctions.ts(42,5): error TS7027: Unreachable code detected.
+awaitNeverReturningFunctions.ts(47,5): error TS7027: Unreachable code detected.
+awaitNeverReturningFunctions.ts(52,5): error TS7027: Unreachable code detected.
+awaitNeverReturningFunctions.ts(57,5): error TS7027: Unreachable code detected.
+awaitNeverReturningFunctions.ts(96,5): error TS7027: Unreachable code detected.
+awaitNeverReturningFunctions.ts(117,5): error TS7027: Unreachable code detected.
+awaitNeverReturningFunctions.ts(127,5): error TS7027: Unreachable code detected.
 
 
-==== awaitNeverReturningFunctions.ts (4 errors) ====
+==== awaitNeverReturningFunctions.ts (7 errors) ====
     declare function fail(message?: string): never;
     declare function failAsync(message?: string): Promise<never>;
     declare function succeedAsync(): Promise<void>;
@@ -41,31 +44,35 @@ awaitNeverReturningFunctions.ts(86,23): error TS2355: A function whose declared 
     async function f01(x: string | undefined) {
         if (x === undefined) await failAsync("undefined argument");
         x.length;  // string
-        ~
-!!! error TS18048: 'x' is possibly 'undefined'.
     }
     
     async function f02(x: number): Promise<number> {
-                                   ~~~~~~~~~~~~~~~
-!!! error TS2366: Function lacks ending return statement and return type does not include 'undefined'.
         if (x >= 0) return x;
         await failAsync("negative number");
         x;  // Unreachable
+        ~~
+!!! error TS7027: Unreachable code detected.
     }
     
     async function f03() {
         await fail();
         succeedAsync();  // Unreachable
+        ~~~~~~~~~~~~~~~
+!!! error TS7027: Unreachable code detected.
     }
     
     async function f04() {
         await helpers.failAsync();
         succeedAsync();  // Unreachable
+        ~~~~~~~~~~~~~~~
+!!! error TS7027: Unreachable code detected.
     }
     
     async function f05() {
         await failIf(true);
         succeedAsync();  // Unreachable
+        ~~~~~~~~~~~~~~~
+!!! error TS7027: Unreachable code detected.
     }
     
     async function f06() {
@@ -92,13 +99,9 @@ awaitNeverReturningFunctions.ts(86,23): error TS2355: A function whose declared 
             await logErrorAsync(error);
         }
         s.toUpperCase();
-        ~
-!!! error TS2454: Variable 's' is used before being assigned.
     }
     
     async function f10(): Promise<number> {
-                          ~~~~~~~~~~~~~~~
-!!! error TS2355: A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value.
         await failAsync();
     }
     
@@ -109,6 +112,8 @@ awaitNeverReturningFunctions.ts(86,23): error TS2355: A function whose declared 
     async function f12() {
         (await failAsync(), succeedAsync());
         succeedAsync();  // Unreachable
+        ~~~~~~~~~~~~~~~
+!!! error TS7027: Unreachable code detected.
     }
     
     async function f13(x: string | undefined) {
@@ -130,6 +135,8 @@ awaitNeverReturningFunctions.ts(86,23): error TS2355: A function whose declared 
     async function f16() {
         (succeedAsync(), await failAsync());
         succeedAsync();  // Unreachable
+        ~~~~~~~~~~~~~~~
+!!! error TS7027: Unreachable code detected.
     }
     
     async function f17(x: unknown) {
@@ -140,6 +147,8 @@ awaitNeverReturningFunctions.ts(86,23): error TS2355: A function whose declared 
     async function f18() {
         await failLike();
         succeedAsync();  // Unreachable
+        ~~~~~~~~~~~~~~~
+!!! error TS7027: Unreachable code detected.
     }
     
     async function f19() {

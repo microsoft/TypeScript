@@ -103,7 +103,7 @@ async function f01(x: string | undefined) {
 
     x.length;  // string
 >x.length : number
->x : string | undefined
+>x : string
 >length : number
 }
 
@@ -249,8 +249,8 @@ async function f10(): Promise<number> {
 }
 
 const f11 = async () => {
->f11 : () => Promise<void>
->async () => {    await failAsync();} : () => Promise<void>
+>f11 : () => Promise<never>
+>async () => {    await failAsync();} : () => Promise<never>
 
     await failAsync();
 >await failAsync() : never

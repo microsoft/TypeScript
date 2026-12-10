@@ -2,9 +2,10 @@ awaitNeverReturningFunctions2.ts(49,9): error TS1320: Type of 'await' operand mu
 awaitNeverReturningFunctions2.ts(75,9): error TS18037: 'await' expression cannot be used inside a class static block.
 awaitNeverReturningFunctions2.ts(80,18): error TS2355: A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value.
 awaitNeverReturningFunctions2.ts(81,5): error TS1308: 'await' expressions are only allowed within async functions and at the top levels of modules.
+awaitNeverReturningFunctions2.ts(85,1): error TS7027: Unreachable code detected.
 
 
-==== awaitNeverReturningFunctions2.ts (4 errors) ====
+==== awaitNeverReturningFunctions2.ts (5 errors) ====
     // Awaited calls to functions that aren't declared to return a promise of never resolve no types during
     // control flow analysis, so none of these are circular.
     
@@ -99,4 +100,6 @@ awaitNeverReturningFunctions2.ts(81,5): error TS1308: 'await' expressions are on
     
     await failAsync();
     after();  // Unreachable
+    ~~~~~~~~
+!!! error TS7027: Unreachable code detected.
     

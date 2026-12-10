@@ -306,7 +306,7 @@ func (c *Checker) getTypeAtFlowCall(f *FlowState, flow *ast.FlowNode) FlowType {
 			}
 			return c.newFlowType(narrowedType, flowType.incomplete)
 		}
-		if c.getReturnTypeOfSignature(signature).flags&TypeFlagsNever != 0 {
+		if c.isNeverReturningCall(flow.Node, signature) {
 			return FlowType{t: c.unreachableNeverType}
 		}
 	}
@@ -2069,12 +2069,22 @@ func (c *Checker) getEffectsSignature(node *ast.Node) *Signature {
 		// A call expression parented by an expression statement is a potential assertion. Other call
 		// expressions are potential type predicate function calls. In order to avoid triggering
 		// circularities in control flow analysis, we use getTypeOfDottedName when resolving the call
-		// target expression of an assertion.
+		// target expression of an assertion. An awaited call only has an effect when its signature is
+		// declared to return 'never' or a promise of 'never'.
+		hasEffects := c.hasTypePredicateOrNeverReturnType
+		parent := node.Parent
+		isAwaited := ast.IsCallExpression(node) && ast.IsAwaitExpression(parent) && node.Expression().Kind != ast.KindSuperKeyword
+		if isAwaited {
+			hasEffects = c.hasNeverOrPromiseOfNeverReturnTypeNode
+			parent = parent.Parent
+		}
 		var funcType *Type
-		if ast.IsBinaryExpression(node) {
+		if isAwaited && ast.IsOptionalChain(node) {
+			// An awaited optional call has no effect, because the chain can short-circuit to undefined.
+		} else if ast.IsBinaryExpression(node) {
 			rightType := c.checkNonNullExpression(node.AsBinaryExpression().Right)
 			funcType = c.getSymbolHasInstanceMethodOfObjectType(rightType)
-		} else if ast.IsExpressionStatement(node.Parent) {
+		} else if ast.IsExpressionStatement(parent) {
 			funcType = c.getTypeOfDottedName(node.Expression(), nil /*diagnostic*/)
 		} else if node.Expression().Kind != ast.KindSuperKeyword {
 			if ast.IsOptionalChain(node) {
@@ -2092,11 +2102,11 @@ func (c *Checker) getEffectsSignature(node *ast.Node) *Signature {
 		switch {
 		case len(signatures) == 1 && len(signatures[0].TypeParameters()) == 0:
 			signature = signatures[0]
-		case core.Some(signatures, c.hasTypePredicateOrNeverReturnType):
+		case core.Some(signatures, hasEffects):
 			signature = c.getResolvedSignature(node, nil, CheckModeNormal)
 			isResolved = true
 		}
-		if !(signature != nil && c.hasTypePredicateOrNeverReturnType(signature)) {
+		if !(signature != nil && hasEffects(signature)) {
 			signature = c.unknownSignature
 		}
 		// Like getResolvedSignature, this doesn't cache a signature resolved inside a loop, because it may be
@@ -2234,6 +2244,41 @@ func (c *Checker) isExpandoPropertyFunctionWithReturnTypeAnnotation(node *ast.No
 
 func (c *Checker) hasTypePredicateOrNeverReturnType(sig *Signature) bool {
 	return c.getTypePredicateOfSignature(sig) != nil || sig.declaration != nil && core.OrElse(c.getReturnTypeFromAnnotation(sig.declaration), c.unknownType).flags&TypeFlagsNever != 0
+}
+
+// This only looks at the syntax of the return type annotation, so that awaited calls to other functions
+// resolve no types during control flow analysis.
+func (c *Checker) hasNeverOrPromiseOfNeverReturnTypeNode(sig *Signature) bool {
+	if sig.declaration == nil || sig.declaration.Type() == nil {
+		return false
+	}
+	typeNode := ast.SkipTypeParentheses(sig.declaration.Type())
+	if typeNode.Kind == ast.KindNeverKeyword {
+		return true
+	}
+	if !ast.IsTypeReferenceNode(typeNode) {
+		return false
+	}
+	typeName := typeNode.AsTypeReferenceNode().TypeName
+	typeArguments := typeNode.TypeArguments()
+	if !ast.IsIdentifier(typeName) || typeName.Text() != "Promise" && typeName.Text() != "PromiseLike" ||
+		len(typeArguments) != 1 || ast.SkipTypeParentheses(typeArguments[0]).Kind != ast.KindNeverKeyword {
+		return false
+	}
+	return c.isGlobalPromiseOrPromiseLikeSymbol(c.resolveEntityName(typeName, ast.SymbolFlagsType, true /*ignoreErrors*/, false /*dontResolveAlias*/, nil /*location*/))
+}
+
+func (c *Checker) isGlobalPromiseOrPromiseLikeSymbol(symbol *ast.Symbol) bool {
+	return symbol != nil && (symbol == c.getGlobalSymbol("Promise", ast.SymbolFlagsType, nil /*diagnostic*/) || symbol == c.getGlobalSymbol("PromiseLike", ast.SymbolFlagsType, nil /*diagnostic*/))
+}
+
+func (c *Checker) isNeverReturningCall(node *ast.Node, signature *Signature) bool {
+	returnType := c.getReturnTypeOfSignature(signature)
+	if returnType.flags&TypeFlagsNever != 0 {
+		return true
+	}
+	return ast.IsAwaitExpression(node.Parent) && returnType.objectFlags&ObjectFlagsReference != 0 &&
+		c.isGlobalPromiseOrPromiseLikeSymbol(returnType.symbol) && c.getTypeArguments(returnType)[0].flags&TypeFlagsNever != 0
 }
 
 func (c *Checker) getExplicitThisType(node *ast.Node) *Type {
@@ -2570,7 +2615,7 @@ func (c *Checker) isReachableFlowNodeWorker(f *FlowState, flow *ast.FlowNode, no
 						return false
 					}
 				}
-				if c.getReturnTypeOfSignature(signature).flags&TypeFlagsNever != 0 {
+				if c.isNeverReturningCall(flow.Node, signature) {
 					return false
 				}
 			}
