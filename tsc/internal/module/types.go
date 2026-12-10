@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
+	"github.com/microsoft/TypeScript/tsc/internal/contentmapper"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
 	"github.com/microsoft/TypeScript/tsc/internal/vfs"
@@ -46,6 +47,8 @@ type ModeAwareCacheKey struct {
 type ResolvedProjectReference interface {
 	ConfigName() tspath.RootedFilePath
 	CompilerOptions() *core.CompilerOptions
+	ContentMapperExtensions() []string
+	ContentMapperFileMatcher() *contentmapper.FileMatcher
 }
 
 type NodeResolutionFeatures int32
