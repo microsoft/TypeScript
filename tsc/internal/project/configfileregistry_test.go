@@ -4,11 +4,48 @@ import (
 	"testing"
 
 	"github.com/microsoft/TypeScript/tsc/internal/core"
+	"github.com/microsoft/TypeScript/tsc/internal/lsp/lsproto"
 	"github.com/microsoft/TypeScript/tsc/internal/tsoptions"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
+	"github.com/microsoft/TypeScript/tsc/internal/vfs/vfsmock"
 	"github.com/microsoft/TypeScript/tsc/internal/vfs/vfstest"
 	"gotest.tools/v3/assert"
 )
+
+func TestContentMapperWorkspaceDirectoryIdentity(t *testing.T) {
+	t.Parallel()
+
+	const root tspath.RootedDirectoryPath = "/workspace/Project"
+	for _, test := range []struct {
+		name      string
+		directory tspath.RootedDirectoryPath
+		aliasReal tspath.RootedPath
+		allowed   bool
+	}{
+		{"alternate spelling of same directory", "/workspace/project/mapper", "/workspace/Project", true},
+		{"alternate spelling of workspace root itself", "/workspace/project", "/workspace/Project", true},
+		{"different directory", "/workspace/project/mapper", "/workspace/project", false},
+		{"different directory with node_modules", "/workspace/project/node_modules/mapper", "/workspace/project", false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			fs := &vfsmock.FSMock{
+				CaseSensitivityFunc: func() tspath.CaseSensitivity { return tspath.CaseInsensitive },
+				RealpathFunc: func(path tspath.RootedPath) tspath.RootedPath {
+					if path == "/workspace/project" {
+						return test.aliasReal
+					}
+					return path
+				},
+			}
+			registry := &configFileRegistryBuilder{
+				fs:             newSourceFS(false, newSnapshotFSBuilder(fs, nil, nil, nil, nil, nil, lsproto.PositionEncodingKindUTF16)),
+				sessionOptions: &SessionOptions{InitialWorkspaceRoots: []tspath.RootedDirectoryPath{root}},
+			}
+			assert.Equal(t, registry.IsContentMapperPackageAllowed(test.directory), test.allowed)
+		})
+	}
+}
 
 func TestContentMapperSelectorPatternIntersection(t *testing.T) {
 	t.Parallel()
