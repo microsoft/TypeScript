@@ -83,45 +83,52 @@ describe("getExePath", () => {
         assert.throws(() => nestedGetExePath(modules), /Refusing to load .* from drive root/);
     });
 
-    test("rejects a platform package under a world-writable ancestor owned by another user on POSIX", { skip: process.platform === "win32" }, async t => {
+    test("rejects a platform package owned by another user below the common ancestor on POSIX", { skip: process.platform === "win32" }, async t => {
         const root = createFixture(t);
         const tsFile = setupInstalledTypeScript(root, "shared/victim-proj/node_modules/typescript");
         const { pkgDir, exePath } = setupPlatformPackage(root, "shared/node_modules", process.platform);
-        const sharedDir = path.join(root, "shared");
+        const sharedNodeModules = path.join(root, "shared/node_modules");
+        const rootBin = path.join(root, "root-bin");
         const getExePath = (await import(url.pathToFileURL(tsFile).href)).default;
 
         const attackerUid = (process.geteuid?.() ?? 1000) + 1;
         const victimUid = attackerUid + 1;
         let platformUid = attackerUid;
-        let worldWritable = true;
-        let attackerDir = pkgDir;
-        const fakeFs = {
-            ...fs,
-            statSync: ((p: fs.PathLike, options?: fs.StatSyncOptions) => {
-                const stat = fs.statSync(p, options);
+        let attackerDirs = [sharedNodeModules];
+        const fakeStat = (fn: typeof fs.statSync) =>
+            ((p: fs.PathLike, options?: fs.StatSyncOptions) => {
+                const stat = fn(p, options);
                 if (!stat) return stat;
                 const s = String(p);
-                const uid = fs.realpathSync(s).startsWith(attackerDir) ? platformUid : victimUid;
-                const mode = worldWritable && s === sharedDir ? (Number(stat.mode) | 0o1777) : (Number(stat.mode) & ~0o002);
-                return Object.assign(Object.create(Object.getPrototypeOf(stat)), stat, { uid, mode });
-            }) as typeof fs.statSync,
+                const isAttacker = attackerDirs.some(d => s === d || s.startsWith(d + path.sep));
+                const uid = s === rootBin ? 0 : isAttacker ? platformUid : victimUid;
+                return Object.assign(Object.create(Object.getPrototypeOf(stat)), stat, { uid });
+            }) as typeof fs.statSync;
+        const fakeFs = {
+            ...fs,
+            statSync: fakeStat(fs.statSync),
+            lstatSync: fakeStat(fs.lstatSync),
         };
 
+        // Attacker-owned package under /tmp/node_modules is rejected.
         assert.throws(() => getExePath({ fs: fakeFs, module, path, url }), /Refusing to load .* owned by a different user/);
 
-        worldWritable = false;
-        assert.equal(getExePath({ fs: fakeFs, module, path, url }), exePath);
-
-        worldWritable = true;
+        // Root-owned package is allowed.
         platformUid = 0;
         assert.equal(getExePath({ fs: fakeFs, module, path, url }), exePath);
 
-        // Also reject when the package under the world-writable ancestor is a symlink to a non-world-writable directory.
+        // Symlinked lib/tsc pointing to a root-owned binary is still rejected because the link/package dir is attacker-owned.
+        fs.writeFileSync(rootBin, "");
+        fs.rmSync(exePath);
+        fs.symlinkSync(rootBin, exePath);
+        platformUid = attackerUid;
+        assert.throws(() => getExePath({ fs: fakeFs, module, path, url }), /Refusing to load .* owned by a different user/);
+
+        // Symlinked package directory resolving outside shared/node_modules is also rejected.
         const { pkgDir: externalPkgDir } = setupPlatformPackage(root, "attacker-home", process.platform);
         fs.rmSync(pkgDir, { recursive: true, force: true });
         fs.symlinkSync(externalPkgDir, pkgDir, "dir");
-        attackerDir = externalPkgDir;
-        platformUid = attackerUid;
+        attackerDirs = [sharedNodeModules, externalPkgDir];
         assert.throws(() => getExePath({ fs: fakeFs, module, path, url }), /Refusing to load .* owned by a different user/);
     });
 });

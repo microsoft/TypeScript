@@ -91,13 +91,16 @@ export function resolvePackageExecutable(packageJsonPath: string, platformPackag
     const exePath = path.join(path.dirname(platformPackageJson), "lib", exeName);
     if (process.platform === "win32") {
         // Authenticated Users can create top-level directories like C:\node_modules by default on Windows.
-        // Reject a platform package resolved from a drive-root node_modules (including via a junction)
-        // unless TypeScript is also inside it.
+        // Reject a platform package resolved from a drive-root or share-root node_modules (including via a
+        // junction) unless TypeScript is also inside it.
+        const normalizeWinPath = (p: string) => p.replace(/^\\\\\?\\UNC\\/i, "\\\\").replace(/^\\\\\?\\/, "");
+        const normalizedTsPath = normalizeWinPath(packageJsonPath);
         const lookupPath = findPlatformLookupPath(path.dirname(packageJsonPath), platformPackage);
         for (const candidate of lookupPath ? [lookupPath, platformPackageJson] : [platformPackageJson]) {
-            const rootNodeModules = path.join(path.parse(candidate).root, "node_modules");
-            const resolvedRel = path.relative(rootNodeModules, candidate);
-            const tsRel = path.relative(rootNodeModules, packageJsonPath);
+            const normalizedCandidate = normalizeWinPath(candidate);
+            const rootNodeModules = path.join(path.parse(normalizedCandidate).root, "node_modules");
+            const resolvedRel = path.relative(rootNodeModules, normalizedCandidate);
+            const tsRel = path.relative(rootNodeModules, normalizedTsPath);
             if (
                 !resolvedRel.startsWith("..") && !path.isAbsolute(resolvedRel) &&
                 (tsRel.startsWith("..") || path.isAbsolute(tsRel))
@@ -107,23 +110,45 @@ export function resolvePackageExecutable(packageJsonPath: string, platformPackag
         }
     }
     else {
-        // On POSIX, a project under a world-writable directory such as /tmp can resolve up to an attacker-planted
-        // node_modules (including via a symlink to another directory). Unprivileged users cannot chown files to
-        // another UID, so allow binaries owned by the TypeScript package owner, the current effective UID, or
-        // root, and reject other owners when either the resolved binary or its lookup path has a world-writable
-        // ancestor.
-        const targetStat = fs.statSync(exePath, { throwIfNoEntry: false }) ?? fs.statSync(platformPackageJson);
+        // On POSIX, verify that every path component strictly below the common ancestor with TypeScript's
+        // package directory is owned by the TypeScript package owner, the current effective UID, or root.
+        // Unprivileged users cannot chown files to another UID, so this rejects attacker-planted directories
+        // and symlinks (including under /tmp or shared group-writable directories) without checking mode bits.
+        const tsDir = path.dirname(packageJsonPath);
         const tsUid = fs.statSync(packageJsonPath).uid;
-        if (targetStat.uid !== tsUid && targetStat.uid !== 0 && targetStat.uid !== process.geteuid?.()) {
-            const lookupPath = findPlatformLookupPath(path.dirname(packageJsonPath), platformPackage);
-            for (const start of lookupPath ? [path.dirname(exePath), path.dirname(lookupPath)] : [path.dirname(exePath)]) {
-                for (let dir = start, prev; dir !== prev; prev = dir, dir = path.dirname(dir)) {
-                    const dirStat = fs.statSync(dir, { throwIfNoEntry: false });
-                    if (dirStat && (dirStat.mode & 0o002)) {
-                        throw new Error(`Refusing to load ${platformPackage} owned by a different user: ${exePath}`);
-                    }
-                }
+        const euid = process.geteuid?.();
+        const isTrustedUid = (uid: number) => uid === 0 || uid === tsUid || uid === euid;
+        const checkOwnedBelowCommonAncestor = (targetPath: string, basePath: string) => {
+            let common = basePath;
+            while (true) {
+                const rel = path.relative(common, targetPath);
+                if (!rel.startsWith("..") && !path.isAbsolute(rel)) break;
+                const parent = path.dirname(common);
+                if (parent === common) break;
+                common = parent;
             }
+            for (let cur = targetPath; cur !== common; cur = path.dirname(cur)) {
+                const stat = fs.lstatSync(cur, { throwIfNoEntry: false });
+                if (stat && !isTrustedUid(stat.uid)) {
+                    throw new Error(`Refusing to load ${platformPackage} owned by a different user: ${cur}`);
+                }
+                const parent = path.dirname(cur);
+                if (parent === cur) break;
+            }
+        };
+        const realTsDir = fs.realpathSync(tsDir);
+        const hasExe = fs.existsSync(exePath);
+        const realTarget = fs.realpathSync(hasExe ? exePath : platformPackageJson);
+        checkOwnedBelowCommonAncestor(realTarget, realTsDir);
+        if (exePath !== realTarget) {
+            checkOwnedBelowCommonAncestor(hasExe ? exePath : platformPackageJson, tsDir);
+        }
+        const lookupPath = findPlatformLookupPath(tsDir, platformPackage);
+        if (lookupPath) {
+            checkOwnedBelowCommonAncestor(hasExe ? path.join(path.dirname(lookupPath), "lib", exeName) : lookupPath, tsDir);
+        }
+        if (hasExe) {
+            return realTarget;
         }
     }
     return exePath;

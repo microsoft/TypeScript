@@ -229,6 +229,17 @@ describe("tsdk package resolution", { concurrency: true }, () => {
                 ),
             /Refusing to load .* from drive root/,
         );
+        // Extended UNC share-root node_modules
+        resolved = "\\\\?\\UNC\\server\\share\\node_modules\\@typescript\\typescript-win32-x64\\package.json";
+        assert.throws(
+            () =>
+                resolvePackageExecutable(
+                    "\\\\?\\UNC\\server\\share\\victim\\proj\\node_modules\\typescript\\package.json",
+                    "@typescript/typescript-win32-x64",
+                    "tsc.exe",
+                ),
+            /Refusing to load .* from drive root/,
+        );
         resolved = "C:\\node_modules\\@typescript\\typescript-win32-x64\\package.json";
         assert.equal(
             resolvePackageExecutable(
@@ -240,39 +251,40 @@ describe("tsdk package resolution", { concurrency: true }, () => {
         );
     });
 
-    test("rejects a platform package under a world-writable ancestor owned by another user on POSIX", { skip: process.platform === "win32" }, t => {
+    test("rejects a platform package owned by another user below the common ancestor on POSIX", { skip: process.platform === "win32" }, t => {
         const root = createFixture(t);
         const packageJsonPath = createPackage(root, "shared/victim-proj/node_modules/typescript");
         const platformPackageJson = createPackage(root, `shared/node_modules/${platformPackage}`);
         const platformPkgDir = path.dirname(platformPackageJson);
-        const sharedDir = path.join(root, "shared");
+        const sharedNodeModules = path.join(root, "shared/node_modules");
         const attackerUid = (process.geteuid?.() ?? 1000) + 1;
         const victimUid = attackerUid + 1;
-        let attackerDir = platformPkgDir;
+        let attackerDirs = [sharedNodeModules];
         const realStatSync = fs.statSync;
-        t.mock.method(
-            fs,
-            "statSync",
+        const realLstatSync = fs.lstatSync;
+        const makeFakeStat = (fn: typeof fs.statSync) =>
             ((p: fs.PathLike, options?: fs.StatSyncOptions) => {
-                const stat = realStatSync(p, options);
+                const stat = fn(p, options);
                 if (!stat) return stat;
                 const s = String(p);
-                const uid = fs.realpathSync(s).startsWith(attackerDir) ? attackerUid : victimUid;
-                const mode = s === sharedDir ? (Number(stat.mode) | 0o1777) : (Number(stat.mode) & ~0o002);
-                return Object.assign(Object.create(Object.getPrototypeOf(stat)), stat, { uid, mode });
-            }) as typeof fs.statSync,
-        );
+                const isAttacker = attackerDirs.some(d => s === d || s.startsWith(d + path.sep));
+                const uid = isAttacker ? attackerUid : victimUid;
+                return Object.assign(Object.create(Object.getPrototypeOf(stat)), stat, { uid });
+            }) as typeof fs.statSync;
+        t.mock.method(fs, "statSync", makeFakeStat(realStatSync));
+        t.mock.method(fs, "lstatSync", makeFakeStat(realLstatSync));
 
         assert.throws(
             () => resolvePackageExecutable(packageJsonPath, platformPackage, exeName),
             /Refusing to load .* owned by a different user/,
         );
 
-        // Symlink under world-writable ancestor resolving to a non-world-writable directory
+        // Symlinked package under shared/node_modules resolving outside it
         const externalPlatformJson = createPackage(root, `attacker-home/${platformPackage}`);
-        attackerDir = path.dirname(externalPlatformJson);
+        const externalPkgDir = path.dirname(externalPlatformJson);
+        attackerDirs = [sharedNodeModules, externalPkgDir];
         fs.rmSync(platformPkgDir, { recursive: true, force: true });
-        fs.symlinkSync(attackerDir, platformPkgDir, "dir");
+        fs.symlinkSync(externalPkgDir, platformPkgDir, "dir");
         const symlinkPackageJsonPath = createPackage(root, "shared/victim-proj-symlink/node_modules/typescript");
         assert.throws(
             () => resolvePackageExecutable(symlinkPackageJsonPath, platformPackage, exeName),
