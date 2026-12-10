@@ -17,6 +17,7 @@ export default function getExePath({ fs, module, path, url }) {
         throw new Error(`Expected ${pkgName} to declare exactly one bin entry named tsc.`);
     }
     let exeDir;
+    let platformPackageName;
 
     const expectedPackage = baseName + "-" + process.platform + "-" + process.arch;
 
@@ -30,7 +31,7 @@ export default function getExePath({ fs, module, path, url }) {
     }
     else {
         // We're actually running from an installed package.
-        const platformPackageName = scope + "/" + expectedPackage;
+        platformPackageName = scope + "/" + expectedPackage;
         let packageJsonPath;
         try {
             if (typeof import.meta.resolve === "undefined") {
@@ -73,8 +74,23 @@ export default function getExePath({ fs, module, path, url }) {
         }
     }
 
-    if (!fs.existsSync(exe)) {
+    const exeStat = fs.statSync(exe, { throwIfNoEntry: false });
+    if (!exeStat) {
         throw new Error("Executable not found: " + exe);
+    }
+    if (platformPackageName && process.platform !== "win32") {
+        // On POSIX, a project under a world-writable directory such as /tmp can resolve up to an attacker-planted
+        // node_modules. Unprivileged users cannot chown files to another UID, so allow binaries owned by the
+        // TypeScript package owner, the current effective UID, or root, and reject other owners under a
+        // world-writable ancestor.
+        const tsUid = fs.statSync(tsPackageJsonPath).uid;
+        if (exeStat.uid !== tsUid && exeStat.uid !== 0 && exeStat.uid !== process.geteuid?.()) {
+            for (let dir = path.dirname(exe), prev; dir !== prev; prev = dir, dir = path.dirname(dir)) {
+                if (fs.statSync(dir).mode & 0o002) {
+                    throw new Error("Refusing to load " + platformPackageName + " owned by a different user: " + exe);
+                }
+            }
+        }
     }
 
     return exe;

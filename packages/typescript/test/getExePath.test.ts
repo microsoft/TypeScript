@@ -57,7 +57,7 @@ describe("getExePath", () => {
             fs: {
                 ...fs,
                 readFileSync: ((p: fs.PathLike, ...args: unknown[]) => (fs.readFileSync as (...a: unknown[]) => unknown)(toReal(p), ...args)) as typeof fs.readFileSync,
-                existsSync: (p: fs.PathLike) => fs.existsSync(toReal(p)),
+                statSync: ((p: fs.PathLike, options?: fs.StatSyncOptions) => fs.statSync(toReal(p), options)) as typeof fs.statSync,
             },
             module,
             path: path.win32,
@@ -73,5 +73,38 @@ describe("getExePath", () => {
         const rootGetExePath = (await import(url.pathToFileURL(rootTs).href)).default;
         const expected = path.win32.join("C:\\", "node_modules", "@typescript", `typescript-win32-${process.arch}`, "lib", "tsc.exe");
         assert.equal(rootGetExePath(modules), expected);
+    });
+
+    test("rejects a platform package under a world-writable ancestor owned by another user on POSIX", { skip: process.platform === "win32" }, async t => {
+        const root = createFixture(t);
+        const tsFile = setupInstalledTypeScript(root, "shared/victim-proj/node_modules/typescript");
+        const { pkgDir, exePath } = setupPlatformPackage(root, "shared/node_modules", process.platform);
+        const sharedDir = path.join(root, "shared");
+        const getExePath = (await import(url.pathToFileURL(tsFile).href)).default;
+
+        const attackerUid = (process.geteuid?.() ?? 1000) + 1;
+        const victimUid = attackerUid + 1;
+        let platformUid = attackerUid;
+        let worldWritable = true;
+        const fakeFs = {
+            ...fs,
+            statSync: ((p: fs.PathLike, options?: fs.StatSyncOptions) => {
+                const stat = fs.statSync(p, options);
+                if (!stat) return stat;
+                const s = String(p);
+                const uid = s.startsWith(pkgDir) ? platformUid : victimUid;
+                const mode = worldWritable && s === sharedDir ? (Number(stat.mode) | 0o1777) : (Number(stat.mode) & ~0o002);
+                return Object.assign(Object.create(Object.getPrototypeOf(stat)), stat, { uid, mode });
+            }) as typeof fs.statSync,
+        };
+
+        assert.throws(() => getExePath({ fs: fakeFs, module, path, url }), /Refusing to load .* owned by a different user/);
+
+        worldWritable = false;
+        assert.equal(getExePath({ fs: fakeFs, module, path, url }), exePath);
+
+        worldWritable = true;
+        platformUid = 0;
+        assert.equal(getExePath({ fs: fakeFs, module, path, url }), exePath);
     });
 });

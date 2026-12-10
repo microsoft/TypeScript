@@ -225,6 +225,30 @@ describe("tsdk package resolution", { concurrency: true }, () => {
             "C:\\node_modules\\@typescript\\typescript-win32-x64\\lib\\tsc.exe",
         );
     });
+
+    test("rejects a platform package under a world-writable ancestor owned by another user on POSIX", { skip: process.platform === "win32" }, t => {
+        const root = createFixture(t);
+        const packageJsonPath = createPackage(root, "shared/victim-proj/node_modules/typescript");
+        const platformPackageJson = createPackage(root, `shared/node_modules/${platformPackage}`);
+        const platformPkgDir = path.dirname(platformPackageJson);
+        const sharedDir = path.join(root, "shared");
+        const attackerUid = (process.geteuid?.() ?? 1000) + 1;
+        const victimUid = attackerUid + 1;
+        const realStatSync = fs.statSync;
+        t.mock.method(fs, "statSync", ((p: fs.PathLike, options?: fs.StatSyncOptions) => {
+            const stat = realStatSync(p, options);
+            if (!stat) return stat;
+            const s = String(p);
+            const uid = s.startsWith(platformPkgDir) ? attackerUid : victimUid;
+            const mode = s === sharedDir ? (Number(stat.mode) | 0o1777) : (Number(stat.mode) & ~0o002);
+            return Object.assign(Object.create(Object.getPrototypeOf(stat)), stat, { uid, mode });
+        }) as typeof fs.statSync);
+
+        assert.throws(
+            () => resolvePackageExecutable(packageJsonPath, platformPackage, exeName),
+            /Refusing to load .* owned by a different user/,
+        );
+    });
 });
 
 describe("TypeScript API module loading", { concurrency: true }, () => {

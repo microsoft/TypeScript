@@ -78,6 +78,7 @@ export function isSameTypeScriptInstallation(current: ExeInfo | undefined, selec
 export function resolvePackageExecutable(packageJsonPath: string, platformPackage: string, exeName: string): string {
     const require = module.createRequire(packageJsonPath);
     const platformPackageJson = require.resolve(`${platformPackage}/package.json`);
+    const exePath = path.join(path.dirname(platformPackageJson), "lib", exeName);
     if (process.platform === "win32") {
         // Authenticated Users can create top-level directories like C:\node_modules by default on Windows.
         // Reject a platform package resolved from a drive-root node_modules unless TypeScript is also inside it.
@@ -91,7 +92,23 @@ export function resolvePackageExecutable(packageJsonPath: string, platformPackag
             throw new Error(`Refusing to load ${platformPackage} from drive root: ${platformPackageJson}`);
         }
     }
-    return path.join(path.dirname(platformPackageJson), "lib", exeName);
+    else {
+        // On POSIX, a project under a world-writable directory such as /tmp can resolve up to an attacker-planted
+        // node_modules. Unprivileged users cannot chown files to another UID, so allow binaries owned by the
+        // TypeScript package owner, the current effective UID, or root, and reject other owners under a
+        // world-writable ancestor.
+        const targetStat = fs.statSync(exePath, { throwIfNoEntry: false }) ?? fs.statSync(platformPackageJson);
+        const tsUid = fs.statSync(packageJsonPath).uid;
+        if (targetStat.uid !== tsUid && targetStat.uid !== 0 && targetStat.uid !== process.geteuid?.()) {
+            for (let dir = path.dirname(exePath), prev; dir !== prev; prev = dir, dir = path.dirname(dir)) {
+                const dirStat = fs.statSync(dir, { throwIfNoEntry: false });
+                if (dirStat && (dirStat.mode & 0o002)) {
+                    throw new Error(`Refusing to load ${platformPackage} owned by a different user: ${exePath}`);
+                }
+            }
+        }
+    }
+    return exePath;
 }
 
 export function createTypeScriptSDK(
