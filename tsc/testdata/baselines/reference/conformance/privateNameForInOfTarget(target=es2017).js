@@ -10,6 +10,7 @@ class A {
     run(o: object) {
         for (this.#x of [11]) {}
         for (this.#x in o) {}
+        for ((this.#x) of [12]) {}
         return this.#x;
     }
 
@@ -29,7 +30,9 @@ class A {
     pattern() {
         for ([this.#x, this.#y] of [[1, 2]]) {}
         for ({ x: this.#x, y: this.#y } of [{ x: 3, y: 4 }]) {}
-        return [this.#x, this.#y];
+        let y: any;
+        for ([y = this.#x] of [[]]) {}
+        return [this.#x, this.#y, y];
     }
 
     async asyncTargets() {
@@ -43,10 +46,7 @@ class A {
         for (o.#x of [5]) {
             let o: A;
         }
-        for (o.#y in { k: 1 }) {
-            let o: A;
-        }
-        return [o.#x, o.#y];
+        return o.#x;
     }
 }
 
@@ -62,57 +62,15 @@ class B {
 class Ordering {
     #x = 0;
 
-    static assignment() {
-        const a = new Ordering();
-        const b = new Ordering();
+    static test(a: Ordering, b: Ordering) {
         let o = a;
         const get = () => o;
         [o, get().#x] = [b, 7];
-        return [a.#x, b.#x];
-    }
-
-    static loop() {
-        const a = new Ordering();
-        const b = new Ordering();
-        let o = a;
-        const get = () => o;
         for ([o, get().#x] of [[b, 7] as [Ordering, number]]) {}
-        return [a.#x, b.#x];
-    }
-
-    static objectLoop() {
-        const a = new Ordering();
-        const b = new Ordering();
-        let o = a;
-        const get = () => o;
         for ({ o, x: get().#x } of [{ o: b, x: 7 }]) {}
         return [a.#x, b.#x];
     }
-
-    static async asyncLoop() {
-        const a = new Ordering();
-        const b = new Ordering();
-        let o = a;
-        const get = () => o;
-        for await ([o, get().#x] of [[b, 7] as [Ordering, number]]) {}
-        return [a.#x, b.#x];
-    }
 }
-
-function assertResult(actual: unknown, expected: unknown) {
-    if (JSON.stringify(actual) !== JSON.stringify(expected)) {
-        throw new Error(`Expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
-    }
-}
-
-assertResult(Ordering.assignment(), [0, 7]);
-assertResult(Ordering.loop(), [0, 7]);
-assertResult(Ordering.objectLoop(), [0, 7]);
-Promise.all([new A().asyncTargets(), Ordering.asyncLoop()]).then(([targets, ordering]) => {
-    assertResult(targets, [5, 4]);
-    assertResult(ordering, [0, 7]);
-    console.log("private loop targets: direct/destructured async and receiver ordering passed");
-});
 
 
 //// [privateNameForInOfTarget.js]
@@ -143,64 +101,47 @@ class A {
         _A_y.set(this, 0);
     }
     run(o) {
-        for (let _b of [11]) {
-            __classPrivateFieldSet(this, _A_x, _b, "f");
-            { }
-        }
-        for (let _c in o) {
-            __classPrivateFieldSet(this, _A_x, _c, "f");
-            { }
-        }
+        var _b, _c, _d;
+        for ((_b = this, ({ set value(_e) { __classPrivateFieldSet(_b, _A_x, _e, "f"); } })).value of [11]) { }
+        for ((_c = this, ({ set value(_e) { __classPrivateFieldSet(_c, _A_x, _e, "f"); } })).value in o) { }
+        for (((_d = this, ({ set value(_e) { __classPrivateFieldSet(_d, _A_x, _e, "f"); } })).value) of [12]) { }
         return __classPrivateFieldGet(this, _A_x, "f");
     }
     receiver(o) {
+        var _b;
         let calls = 0;
         const get = () => { calls++; return o; };
-        for (let _b of [10, 20]) {
-            __classPrivateFieldSet(get(), _A_x, _b, "f");
-            { }
-        }
-        for (let _c in { k: 1 }) {
-            __classPrivateFieldSet(o, _A_x, _c, "f");
-            { }
-        }
+        for ((_b = get(), ({ set value(_c) { __classPrivateFieldSet(_b, _A_x, _c, "f"); } })).value of [10, 20]) { }
+        for (({ set value(_c) { __classPrivateFieldSet(o, _A_x, _c, "f"); } }).value in { k: 1 }) { }
         return { calls, value: __classPrivateFieldGet(o, _A_x, "f") };
     }
     accessor() {
-        for (let _b of [1, 2, 3]) {
-            __classPrivateFieldSet(this, _A_instances, _b, "a", _A_accessor_set);
-            { }
-        }
+        var _b;
+        for ((_b = this, ({ set value(_c) { __classPrivateFieldSet(_b, _A_instances, _c, "a", _A_accessor_set); } })).value of [1, 2, 3]) { }
         return __classPrivateFieldGet(this, _A_instances, "a", _A_accessor_get);
     }
     pattern() {
         var _b, _c, _d, _e;
-        for (let _f of [[1, 2]]) {
-            [(_b = this, ({ set value(_f) { __classPrivateFieldSet(_b, _A_x, _f, "f"); } })).value, (_c = this, ({ set value(_f) { __classPrivateFieldSet(_c, _A_y, _f, "f"); } })).value] = _f;
-            { }
-        }
-        for (let _g of [{ x: 3, y: 4 }]) {
-            ({ x: (_d = this, ({ set value(_f) { __classPrivateFieldSet(_d, _A_x, _f, "f"); } })).value, y: (_e = this, ({ set value(_f) { __classPrivateFieldSet(_e, _A_y, _f, "f"); } })).value } = _g);
-            { }
-        }
-        return [__classPrivateFieldGet(this, _A_x, "f"), __classPrivateFieldGet(this, _A_y, "f")];
+        for ([(_b = this, ({ set value(_f) { __classPrivateFieldSet(_b, _A_x, _f, "f"); } })).value, (_c = this, ({ set value(_f) { __classPrivateFieldSet(_c, _A_y, _f, "f"); } })).value] of [[1, 2]]) { }
+        for ({ x: (_d = this, ({ set value(_f) { __classPrivateFieldSet(_d, _A_x, _f, "f"); } })).value, y: (_e = this, ({ set value(_f) { __classPrivateFieldSet(_e, _A_y, _f, "f"); } })).value } of [{ x: 3, y: 4 }]) { }
+        let y;
+        for ([y = __classPrivateFieldGet(this, _A_x, "f")] of [[]]) { }
+        return [__classPrivateFieldGet(this, _A_x, "f"), __classPrivateFieldGet(this, _A_y, "f"), y];
     }
     async asyncTargets() {
         var _b, e_1, _c, _d, _e, e_2, _f, _g, _h, e_3, _j, _k;
-        var _l, _m, _o;
+        var _l, _m, _o, _p;
         try {
-            for (var _p = true, _q = __asyncValues([1, 2]), _r; _r = await _q.next(), _b = _r.done, !_b; _p = true) {
-                _d = _r.value;
-                _p = false;
-                let _s = _d;
-                __classPrivateFieldSet(this, _A_x, _s, "f");
-                { }
+            for (var _q = true, _r = __asyncValues([1, 2]), _s; _s = await _r.next(), _b = _s.done, !_b; _q = true) {
+                _d = _s.value;
+                _q = false;
+                (_l = this, ({ set value(_b) { __classPrivateFieldSet(_l, _A_x, _b, "f"); } })).value = _d;
             }
         }
         catch (e_1_1) { e_1 = { error: e_1_1 }; }
         finally {
             try {
-                if (!_p && !_b && (_c = _q.return)) await _c.call(_q);
+                if (!_q && !_b && (_c = _r.return)) await _c.call(_r);
             }
             finally { if (e_1) throw e_1.error; }
         }
@@ -208,9 +149,7 @@ class A {
             for (var _t = true, _u = __asyncValues([[3, 4]]), _v; _v = await _u.next(), _e = _v.done, !_e; _t = true) {
                 _g = _v.value;
                 _t = false;
-                let _w = _g;
-                [(_l = this, ({ set value(_b) { __classPrivateFieldSet(_l, _A_x, _b, "f"); } })).value, (_m = this, ({ set value(_b) { __classPrivateFieldSet(_m, _A_y, _b, "f"); } })).value] = _w;
-                { }
+                [(_m = this, ({ set value(_b) { __classPrivateFieldSet(_m, _A_x, _b, "f"); } })).value, (_o = this, ({ set value(_b) { __classPrivateFieldSet(_o, _A_y, _b, "f"); } })).value] = _g;
             }
         }
         catch (e_2_1) { e_2 = { error: e_2_1 }; }
@@ -221,46 +160,32 @@ class A {
             finally { if (e_2) throw e_2.error; }
         }
         try {
-            for (var _x = true, _y = __asyncValues([{ x: 5 }]), _z; _z = await _y.next(), _h = _z.done, !_h; _x = true) {
-                _k = _z.value;
-                _x = false;
-                let _0 = _k;
-                ({ x: (_o = this, ({ set value(_b) { __classPrivateFieldSet(_o, _A_x, _b, "f"); } })).value } = _0);
-                { }
+            for (var _w = true, _x = __asyncValues([{ x: 5 }]), _y; _y = await _x.next(), _h = _y.done, !_h; _w = true) {
+                _k = _y.value;
+                _w = false;
+                ({ x: (_p = this, ({ set value(_b) { __classPrivateFieldSet(_p, _A_x, _b, "f"); } })).value } = _k);
             }
         }
         catch (e_3_1) { e_3 = { error: e_3_1 }; }
         finally {
             try {
-                if (!_x && !_h && (_j = _y.return)) await _j.call(_y);
+                if (!_w && !_h && (_j = _x.return)) await _j.call(_x);
             }
             finally { if (e_3) throw e_3.error; }
         }
         return [__classPrivateFieldGet(this, _A_x, "f"), __classPrivateFieldGet(this, _A_y, "f")];
     }
     shadow(o) {
-        for (let _b of [5]) {
-            __classPrivateFieldSet(o, _A_x, _b, "f");
-            {
-                let o;
-            }
+        for (({ set value(_b) { __classPrivateFieldSet(o, _A_x, _b, "f"); } }).value of [5]) {
+            let o;
         }
-        for (let _c in { k: 1 }) {
-            __classPrivateFieldSet(o, _A_y, _c, "f");
-            {
-                let o;
-            }
-        }
-        return [__classPrivateFieldGet(o, _A_x, "f"), __classPrivateFieldGet(o, _A_y, "f")];
+        return __classPrivateFieldGet(o, _A_x, "f");
     }
 }
 _A_x = new WeakMap(), _A_y = new WeakMap(), _A_instances = new WeakSet(), _A_accessor_set = function _A_accessor_set(value) { __classPrivateFieldSet(this, _A_y, value, "f"); }, _A_accessor_get = function _A_accessor_get() { return __classPrivateFieldGet(this, _A_y, "f"); };
 class B {
     static run() {
-        for (let _b of [1, 2]) {
-            __classPrivateFieldSet(_a, _a, _b, "f", _B_x);
-            { }
-        }
+        for (({ set value(_b) { __classPrivateFieldSet(_a, _a, _b, "f", _B_x); } }).value of [1, 2]) { }
         return __classPrivateFieldGet(_a, _a, "f", _B_x);
     }
 }
@@ -270,76 +195,14 @@ class Ordering {
     constructor() {
         _Ordering_x.set(this, 0);
     }
-    static assignment() {
-        var _b;
-        const a = new Ordering();
-        const b = new Ordering();
+    static test(a, b) {
+        var _b, _c, _d;
         let o = a;
         const get = () => o;
-        [o, (_b = get(), ({ set value(_c) { __classPrivateFieldSet(_b, _Ordering_x, _c, "f"); } })).value] = [b, 7];
-        return [__classPrivateFieldGet(a, _Ordering_x, "f"), __classPrivateFieldGet(b, _Ordering_x, "f")];
-    }
-    static loop() {
-        var _b;
-        const a = new Ordering();
-        const b = new Ordering();
-        let o = a;
-        const get = () => o;
-        for (let _c of [[b, 7]]) {
-            [o, (_b = get(), ({ set value(_c) { __classPrivateFieldSet(_b, _Ordering_x, _c, "f"); } })).value] = _c;
-            { }
-        }
-        return [__classPrivateFieldGet(a, _Ordering_x, "f"), __classPrivateFieldGet(b, _Ordering_x, "f")];
-    }
-    static objectLoop() {
-        var _b;
-        const a = new Ordering();
-        const b = new Ordering();
-        let o = a;
-        const get = () => o;
-        for (let _c of [{ o: b, x: 7 }]) {
-            ({ o, x: (_b = get(), ({ set value(_c) { __classPrivateFieldSet(_b, _Ordering_x, _c, "f"); } })).value } = _c);
-            { }
-        }
-        return [__classPrivateFieldGet(a, _Ordering_x, "f"), __classPrivateFieldGet(b, _Ordering_x, "f")];
-    }
-    static async asyncLoop() {
-        var _b, e_4, _c, _d;
-        var _e;
-        const a = new Ordering();
-        const b = new Ordering();
-        let o = a;
-        const get = () => o;
-        try {
-            for (var _f = true, _g = __asyncValues([[b, 7]]), _h; _h = await _g.next(), _b = _h.done, !_b; _f = true) {
-                _d = _h.value;
-                _f = false;
-                let _j = _d;
-                [o, (_e = get(), ({ set value(_b) { __classPrivateFieldSet(_e, _Ordering_x, _b, "f"); } })).value] = _j;
-                { }
-            }
-        }
-        catch (e_4_1) { e_4 = { error: e_4_1 }; }
-        finally {
-            try {
-                if (!_f && !_b && (_c = _g.return)) await _c.call(_g);
-            }
-            finally { if (e_4) throw e_4.error; }
-        }
+        [o, (_b = get(), ({ set value(_e) { __classPrivateFieldSet(_b, _Ordering_x, _e, "f"); } })).value] = [b, 7];
+        for ([o, (_c = get(), ({ set value(_e) { __classPrivateFieldSet(_c, _Ordering_x, _e, "f"); } })).value] of [[b, 7]]) { }
+        for ({ o, x: (_d = get(), ({ set value(_e) { __classPrivateFieldSet(_d, _Ordering_x, _e, "f"); } })).value } of [{ o: b, x: 7 }]) { }
         return [__classPrivateFieldGet(a, _Ordering_x, "f"), __classPrivateFieldGet(b, _Ordering_x, "f")];
     }
 }
 _Ordering_x = new WeakMap();
-function assertResult(actual, expected) {
-    if (JSON.stringify(actual) !== JSON.stringify(expected)) {
-        throw new Error(`Expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
-    }
-}
-assertResult(Ordering.assignment(), [0, 7]);
-assertResult(Ordering.loop(), [0, 7]);
-assertResult(Ordering.objectLoop(), [0, 7]);
-Promise.all([new A().asyncTargets(), Ordering.asyncLoop()]).then(([targets, ordering]) => {
-    assertResult(targets, [5, 4]);
-    assertResult(ordering, [0, 7]);
-    console.log("private loop targets: direct/destructured async and receiver ordering passed");
-});

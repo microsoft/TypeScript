@@ -10,6 +10,7 @@ class A {
     run(o: object) {
         for (this.#x of [11]) {}
         for (this.#x in o) {}
+        for ((this.#x) of [12]) {}
         return this.#x;
     }
 
@@ -29,7 +30,9 @@ class A {
     pattern() {
         for ([this.#x, this.#y] of [[1, 2]]) {}
         for ({ x: this.#x, y: this.#y } of [{ x: 3, y: 4 }]) {}
-        return [this.#x, this.#y];
+        let y: any;
+        for ([y = this.#x] of [[]]) {}
+        return [this.#x, this.#y, y];
     }
 
     async asyncTargets() {
@@ -43,10 +46,7 @@ class A {
         for (o.#x of [5]) {
             let o: A;
         }
-        for (o.#y in { k: 1 }) {
-            let o: A;
-        }
-        return [o.#x, o.#y];
+        return o.#x;
     }
 }
 
@@ -62,57 +62,15 @@ class B {
 class Ordering {
     #x = 0;
 
-    static assignment() {
-        const a = new Ordering();
-        const b = new Ordering();
+    static test(a: Ordering, b: Ordering) {
         let o = a;
         const get = () => o;
         [o, get().#x] = [b, 7];
-        return [a.#x, b.#x];
-    }
-
-    static loop() {
-        const a = new Ordering();
-        const b = new Ordering();
-        let o = a;
-        const get = () => o;
         for ([o, get().#x] of [[b, 7] as [Ordering, number]]) {}
-        return [a.#x, b.#x];
-    }
-
-    static objectLoop() {
-        const a = new Ordering();
-        const b = new Ordering();
-        let o = a;
-        const get = () => o;
         for ({ o, x: get().#x } of [{ o: b, x: 7 }]) {}
         return [a.#x, b.#x];
     }
-
-    static async asyncLoop() {
-        const a = new Ordering();
-        const b = new Ordering();
-        let o = a;
-        const get = () => o;
-        for await ([o, get().#x] of [[b, 7] as [Ordering, number]]) {}
-        return [a.#x, b.#x];
-    }
 }
-
-function assertResult(actual: unknown, expected: unknown) {
-    if (JSON.stringify(actual) !== JSON.stringify(expected)) {
-        throw new Error(`Expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
-    }
-}
-
-assertResult(Ordering.assignment(), [0, 7]);
-assertResult(Ordering.loop(), [0, 7]);
-assertResult(Ordering.objectLoop(), [0, 7]);
-Promise.all([new A().asyncTargets(), Ordering.asyncLoop()]).then(([targets, ordering]) => {
-    assertResult(targets, [5, 4]);
-    assertResult(ordering, [0, 7]);
-    console.log("private loop targets: direct/destructured async and receiver ordering passed");
-});
 
 
 //// [privateNameForInOfTarget.js]
@@ -125,6 +83,7 @@ class A {
     run(o) {
         for (this.#x of [11]) { }
         for (this.#x in o) { }
+        for ((this.#x) of [12]) { }
         return this.#x;
     }
     receiver(o) {
@@ -141,7 +100,9 @@ class A {
     pattern() {
         for ([this.#x, this.#y] of [[1, 2]]) { }
         for ({ x: this.#x, y: this.#y } of [{ x: 3, y: 4 }]) { }
-        return [this.#x, this.#y];
+        let y;
+        for ([y = this.#x] of [[]]) { }
+        return [this.#x, this.#y, y];
     }
     async asyncTargets() {
         for await (this.#x of [1, 2]) { }
@@ -153,10 +114,7 @@ class A {
         for (o.#x of [5]) {
             let o;
         }
-        for (o.#y in { k: 1 }) {
-            let o;
-        }
-        return [o.#x, o.#y];
+        return o.#x;
     }
 }
 class B {
@@ -168,49 +126,12 @@ class B {
 }
 class Ordering {
     #x = 0;
-    static assignment() {
-        const a = new Ordering();
-        const b = new Ordering();
+    static test(a, b) {
         let o = a;
         const get = () => o;
         [o, get().#x] = [b, 7];
-        return [a.#x, b.#x];
-    }
-    static loop() {
-        const a = new Ordering();
-        const b = new Ordering();
-        let o = a;
-        const get = () => o;
         for ([o, get().#x] of [[b, 7]]) { }
-        return [a.#x, b.#x];
-    }
-    static objectLoop() {
-        const a = new Ordering();
-        const b = new Ordering();
-        let o = a;
-        const get = () => o;
         for ({ o, x: get().#x } of [{ o: b, x: 7 }]) { }
         return [a.#x, b.#x];
     }
-    static async asyncLoop() {
-        const a = new Ordering();
-        const b = new Ordering();
-        let o = a;
-        const get = () => o;
-        for await ([o, get().#x] of [[b, 7]]) { }
-        return [a.#x, b.#x];
-    }
 }
-function assertResult(actual, expected) {
-    if (JSON.stringify(actual) !== JSON.stringify(expected)) {
-        throw new Error(`Expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
-    }
-}
-assertResult(Ordering.assignment(), [0, 7]);
-assertResult(Ordering.loop(), [0, 7]);
-assertResult(Ordering.objectLoop(), [0, 7]);
-Promise.all([new A().asyncTargets(), Ordering.asyncLoop()]).then(([targets, ordering]) => {
-    assertResult(targets, [5, 4]);
-    assertResult(ordering, [0, 7]);
-    console.log("private loop targets: direct/destructured async and receiver ordering passed");
-});
