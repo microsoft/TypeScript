@@ -1,0 +1,33 @@
+//// [tests/cases/compiler/lateBoundIndexSignatureMergedClassDeclarationEmit.ts] ////
+
+=== a.ts ===
+declare const x: string;
+>x : string
+
+declare const z: string;
+>z : string
+
+class C { [x]: number = 1; static [z]: boolean = true; }
+>C : C
+>[x] : number
+>x : string
+>1 : 1
+>[z] : boolean
+>z : string
+>true : true
+
+=== b.ts ===
+declare const y: string;
+>y : string
+
+declare const w: string;
+>w : string
+
+interface C { [y]: string }
+>[y] : string
+>y : string
+
+declare namespace C { const q: number; }
+>C : typeof C
+>q : number
+

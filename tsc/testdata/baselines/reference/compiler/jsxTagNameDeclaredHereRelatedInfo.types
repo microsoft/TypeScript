@@ -1,0 +1,59 @@
+//// [tests/cases/compiler/jsxTagNameDeclaredHereRelatedInfo.ts] ////
+
+=== comp.ts ===
+export function Comp(a: { x: number }, b: number, c: number, d: number) { return null as any; }
+>Comp : (a: { x: number; }, b: number, c: number, d: number) => any
+>a : { x: number; }
+>x : number
+>b : number
+>c : number
+>d : number
+>null as any : any
+
+export const ns = { Inner(a: { x: number }, b: number, c: number, d: number) { return null as any; } };
+>ns : { Inner(a: { x: number; }, b: number, c: number, d: number): any; }
+>{ Inner(a: { x: number }, b: number, c: number, d: number) { return null as any; } } : { Inner(a: { x: number; }, b: number, c: number, d: number): any; }
+>Inner : (a: { x: number; }, b: number, c: number, d: number) => any
+>a : { x: number; }
+>x : number
+>b : number
+>c : number
+>d : number
+>null as any : any
+
+=== a.tsx ===
+/** @jsx h */
+import { Comp, ns } from "./comp";
+>Comp : (a: { x: number; }, b: number, c: number, d: number) => any
+>ns : { Inner(a: { x: number; }, b: number, c: number, d: number): any; }
+
+declare function h(fc: (props: any, ctx: any) => any, props: any, ...children: any[]): any;
+>h : (fc: (props: any, ctx: any) => any, props: any, ...children: any[]) => any
+>fc : (props: any, ctx: any) => any
+>props : any
+>ctx : any
+>props : any
+>children : any[]
+
+declare global { namespace JSX { interface Element {} interface IntrinsicElements { [k: string]: any } } }
+>global : any
+>k : string
+
+const a = <Comp x={1} />;
+>a : JSX.Element
+><Comp x={1} /> : JSX.Element
+>Comp : (a: { x: number; }, b: number, c: number, d: number) => any
+>x : number
+>1 : 1
+
+const b = <ns.Inner x={1} />;
+>b : JSX.Element
+><ns.Inner x={1} /> : JSX.Element
+>ns.Inner : (a: { x: number; }, b: number, c: number, d: number) => any
+>ns : { Inner(a: { x: number; }, b: number, c: number, d: number): any; }
+>Inner : (a: { x: number; }, b: number, c: number, d: number) => any
+>x : number
+>1 : 1
+
+export {};
+

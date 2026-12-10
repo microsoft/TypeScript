@@ -1,0 +1,18 @@
+//// [tests/cases/compiler/mergedClassProtectedConstructorAccess.ts] ////
+
+=== a.ts ===
+class A { protected constructor() {} }
+>A : Symbol(A, Decl(a.ts, 0, 0), Decl(b.ts, 0, 0))
+
+=== b.ts ===
+interface A { x: number }
+>A : Symbol(A, Decl(a.ts, 0, 0), Decl(b.ts, 0, 0))
+>x : Symbol(A.x, Decl(b.ts, 0, 13))
+
+=== c.ts ===
+class B extends A { f() { return new A(); } }
+>B : Symbol(B, Decl(c.ts, 0, 0))
+>A : Symbol(A, Decl(a.ts, 0, 0), Decl(b.ts, 0, 0))
+>f : Symbol(B.f, Decl(c.ts, 0, 19))
+>A : Symbol(A, Decl(a.ts, 0, 0), Decl(b.ts, 0, 0))
+
