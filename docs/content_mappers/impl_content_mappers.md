@@ -73,7 +73,8 @@ export type PositionEncoding = "utf-8" | "utf-16";
 ```
 
 The content mapper must respond with one of the supported position encodings that it will use throughout, and also a diagnostic source string that will be used to identify diagnostics emitted by the content mapper.
-This diagnostic source string is used as the LSP's `Diagnostics.source`, and it will be displayed to users in the editor.
+This diagnostic source string is used as the LSP's `Diagnostic.source`, and it will be displayed to users in the editor.
+For instance, if your content mapper specifies the `vue` diagnostic source, a content mapper diagnostic with message `Unused '@vue-expect-error' directive` and code `2578` will show up in the editor as `Unused '@vue-expect-error' directive. vue(2578)`.
 The diagnostic source must not be `typescript`, `tsc`, or any other extension supported by TypeScript (`ts`, `tsx`, `json`, `js`, etc), so that the content mapper diagnostics are not confused with regular TypeScript diagnostics.
 
 Note that if your content mapper is implemented in JavaScript/TypeScript, you should use position encoding `utf-16`, as JavaScript strings are represented using UTF-16.
