@@ -2069,14 +2069,12 @@ func (c *Checker) getEffectsSignature(node *ast.Node) *Signature {
 		// A call expression parented by an expression statement is a potential assertion. Other call
 		// expressions are potential type predicate function calls. In order to avoid triggering
 		// circularities in control flow analysis, we use getTypeOfDottedName when resolving the call
-		// target expression of an assertion. An awaited call only has an effect when its signature is
-		// declared to return 'never' or a promise of 'never'.
+		// target expression of an assertion or an awaited call. An awaited call only has an effect when
+		// its signature is declared to return 'never' or a promise of 'never'.
 		hasEffects := c.hasTypePredicateOrNeverReturnType
-		parent := node.Parent
-		isAwaited := ast.IsCallExpression(node) && ast.IsAwaitExpression(parent) && node.Expression().Kind != ast.KindSuperKeyword
+		isAwaited := ast.IsCallExpression(node) && ast.IsAwaitExpression(node.Parent) && node.Expression().Kind != ast.KindSuperKeyword
 		if isAwaited {
 			hasEffects = c.hasNeverOrPromiseOfNeverReturnTypeNode
-			parent = parent.Parent
 		}
 		var funcType *Type
 		if isAwaited && ast.IsOptionalChain(node) {
@@ -2084,7 +2082,7 @@ func (c *Checker) getEffectsSignature(node *ast.Node) *Signature {
 		} else if ast.IsBinaryExpression(node) {
 			rightType := c.checkNonNullExpression(node.AsBinaryExpression().Right)
 			funcType = c.getSymbolHasInstanceMethodOfObjectType(rightType)
-		} else if ast.IsExpressionStatement(parent) {
+		} else if isAwaited || ast.IsExpressionStatement(node.Parent) {
 			funcType = c.getTypeOfDottedName(node.Expression(), nil /*diagnostic*/)
 		} else if node.Expression().Kind != ast.KindSuperKeyword {
 			if ast.IsOptionalChain(node) {
@@ -2096,6 +2094,11 @@ func (c *Checker) getEffectsSignature(node *ast.Node) *Signature {
 		var apparentType *Type
 		if funcType != nil {
 			apparentType = c.getApparentType(funcType)
+		}
+		if isAwaited && apparentType != nil && apparentType.flags&TypeFlagsUnionOrIntersection != 0 {
+			// An awaited call through a union or intersection type has no effect, because resolving the
+			// signatures of such a type compares the parameter and return types of its constituents.
+			apparentType = nil
 		}
 		signatures := c.getSignaturesOfType(core.OrElse(apparentType, c.unknownType), SignatureKindCall)
 		isResolved := false

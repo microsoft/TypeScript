@@ -149,3 +149,15 @@ namespace Shadowed {
         succeedAsync();  // Reachable, as this isn't the global Promise
     }
 }
+
+async function f21() {
+    const o = { p: (await failAsync(), 0) };
+    succeedAsync();  // Unreachable
+}
+
+declare const failWithCode: ((message?: string) => Promise<never>) & { code: number };
+
+async function f22() {
+    await failWithCode();
+    succeedAsync();  // Reachable, as awaited calls through union and intersection types have no effect
+}

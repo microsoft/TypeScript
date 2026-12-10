@@ -1,11 +1,12 @@
 awaitNeverReturningFunctions2.ts(49,9): error TS1320: Type of 'await' operand must either be a valid promise or must not contain a callable 'then' member.
-awaitNeverReturningFunctions2.ts(75,9): error TS18037: 'await' expression cannot be used inside a class static block.
-awaitNeverReturningFunctions2.ts(80,18): error TS2355: A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value.
-awaitNeverReturningFunctions2.ts(81,5): error TS1308: 'await' expressions are only allowed within async functions and at the top levels of modules.
-awaitNeverReturningFunctions2.ts(85,1): error TS7027: Unreachable code detected.
+awaitNeverReturningFunctions2.ts(107,9): error TS18037: 'await' expression cannot be used inside a class static block.
+awaitNeverReturningFunctions2.ts(109,25): error TS18037: 'await' expression cannot be used inside a class static block.
+awaitNeverReturningFunctions2.ts(114,18): error TS2355: A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value.
+awaitNeverReturningFunctions2.ts(115,5): error TS1308: 'await' expressions are only allowed within async functions and at the top levels of modules.
+awaitNeverReturningFunctions2.ts(119,1): error TS7027: Unreachable code detected.
 
 
-==== awaitNeverReturningFunctions2.ts (5 errors) ====
+==== awaitNeverReturningFunctions2.ts (6 errors) ====
     // Awaited calls to functions that aren't declared to return a promise of never resolve no types during
     // control flow analysis, so none of these are circular.
     
@@ -77,6 +78,38 @@ awaitNeverReturningFunctions2.ts(85,1): error TS7027: Unreachable code detected.
         }
     }
     
+    declare function makeCache<T>(): (value: T) => Promise<void>;
+    
+    export type Settings = Awaited<ReturnType<typeof loadSettings>>;
+    
+    const cacheSettings = makeCache<Settings>();
+    
+    export async function loadSettings(id: string) {
+        const settings = await db.get(id);
+        (await cacheSettings(settings), 0);
+        return settings;
+    }
+    
+    export type Order = Awaited<ReturnType<typeof loadOrder>>;
+    
+    declare const saveOrder: ((order: Order) => Promise<void>) | ((order: Order) => Promise<boolean>);
+    declare const logOrder: ((order: Order) => Promise<void>) & ((order: Order) => Promise<boolean>);
+    
+    export async function loadOrder(id: string) {
+        const order = await db.get(id);
+        await saveOrder(order);
+        await logOrder(order);
+        return order;
+    }
+    
+    declare const failOrRetry: (() => Promise<never>) | typeof retry;
+    
+    export async function retry() {
+        let attempts: string | number = 0;
+        await failOrRetry();
+        return attempts;
+    }
+    
     declare function failAsync(): Promise<never>;
     declare function after(): void;
     
@@ -84,6 +117,10 @@ awaitNeverReturningFunctions2.ts(85,1): error TS7027: Unreachable code detected.
         static {
             await failAsync();  // Error
             ~~~~~~~~~~~~~~~~~
+!!! error TS18037: 'await' expression cannot be used inside a class static block.
+            after();
+            const o = { p: (await failAsync(), 0) };  // Error
+                            ~~~~~~~~~~~~~~~~~
 !!! error TS18037: 'await' expression cannot be used inside a class static block.
             after();
         }
@@ -95,7 +132,7 @@ awaitNeverReturningFunctions2.ts(85,1): error TS7027: Unreachable code detected.
         await failAsync();  // Error
         ~~~~~
 !!! error TS1308: 'await' expressions are only allowed within async functions and at the top levels of modules.
-!!! related TS1356 awaitNeverReturningFunctions2.ts:80:10: Did you mean to mark this function as 'async'?
+!!! related TS1356 awaitNeverReturningFunctions2.ts:114:10: Did you mean to mark this function as 'async'?
     }
     
     await failAsync();

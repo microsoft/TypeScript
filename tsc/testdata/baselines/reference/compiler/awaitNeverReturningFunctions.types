@@ -416,3 +416,40 @@ namespace Shadowed {
     }
 }
 
+async function f21() {
+>f21 : () => Promise<void>
+
+    const o = { p: (await failAsync(), 0) };
+>o : { p: number; }
+>{ p: (await failAsync(), 0) } : { p: number; }
+>p : number
+>(await failAsync(), 0) : 0
+>await failAsync(), 0 : 0
+>await failAsync() : never
+>failAsync() : Promise<never>
+>failAsync : (message?: string) => Promise<never>
+>0 : 0
+
+    succeedAsync();  // Unreachable
+>succeedAsync() : Promise<void>
+>succeedAsync : () => Promise<void>
+}
+
+declare const failWithCode: ((message?: string) => Promise<never>) & { code: number };
+>failWithCode : ((message?: string) => Promise<never>) & { code: number; }
+>message : string | undefined
+>code : number
+
+async function f22() {
+>f22 : () => Promise<void>
+
+    await failWithCode();
+>await failWithCode() : never
+>failWithCode() : Promise<never>
+>failWithCode : ((message?: string) => Promise<never>) & { code: number; }
+
+    succeedAsync();  // Reachable, as awaited calls through union and intersection types have no effect
+>succeedAsync() : Promise<void>
+>succeedAsync : () => Promise<void>
+}
+

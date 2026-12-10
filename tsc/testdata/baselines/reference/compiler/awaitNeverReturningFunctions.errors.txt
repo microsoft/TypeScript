@@ -5,9 +5,10 @@ awaitNeverReturningFunctions.ts(57,5): error TS7027: Unreachable code detected.
 awaitNeverReturningFunctions.ts(96,5): error TS7027: Unreachable code detected.
 awaitNeverReturningFunctions.ts(117,5): error TS7027: Unreachable code detected.
 awaitNeverReturningFunctions.ts(127,5): error TS7027: Unreachable code detected.
+awaitNeverReturningFunctions.ts(150,5): error TS7027: Unreachable code detected.
 
 
-==== awaitNeverReturningFunctions.ts (7 errors) ====
+==== awaitNeverReturningFunctions.ts (8 errors) ====
     declare function fail(message?: string): never;
     declare function failAsync(message?: string): Promise<never>;
     declare function succeedAsync(): Promise<void>;
@@ -167,5 +168,19 @@ awaitNeverReturningFunctions.ts(127,5): error TS7027: Unreachable code detected.
             await failAsync();
             succeedAsync();  // Reachable, as this isn't the global Promise
         }
+    }
+    
+    async function f21() {
+        const o = { p: (await failAsync(), 0) };
+        succeedAsync();  // Unreachable
+        ~~~~~~~~~~~~~~~
+!!! error TS7027: Unreachable code detected.
+    }
+    
+    declare const failWithCode: ((message?: string) => Promise<never>) & { code: number };
+    
+    async function f22() {
+        await failWithCode();
+        succeedAsync();  // Reachable, as awaited calls through union and intersection types have no effect
     }
     

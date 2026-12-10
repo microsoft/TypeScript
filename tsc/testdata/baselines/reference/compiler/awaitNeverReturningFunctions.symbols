@@ -355,3 +355,31 @@ namespace Shadowed {
     }
 }
 
+async function f21() {
+>f21 : Symbol(f21, Decl(awaitNeverReturningFunctions.ts, 145, 1))
+
+    const o = { p: (await failAsync(), 0) };
+>o : Symbol(o, Decl(awaitNeverReturningFunctions.ts, 148, 9))
+>p : Symbol(p, Decl(awaitNeverReturningFunctions.ts, 148, 15))
+>failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions.ts, 0, 47))
+
+    succeedAsync();  // Unreachable
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+}
+
+declare const failWithCode: ((message?: string) => Promise<never>) & { code: number };
+>failWithCode : Symbol(failWithCode, Decl(awaitNeverReturningFunctions.ts, 152, 13))
+>message : Symbol(message, Decl(awaitNeverReturningFunctions.ts, 152, 30))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+>code : Symbol(code, Decl(awaitNeverReturningFunctions.ts, 152, 70))
+
+async function f22() {
+>f22 : Symbol(f22, Decl(awaitNeverReturningFunctions.ts, 152, 86))
+
+    await failWithCode();
+>failWithCode : Symbol(failWithCode, Decl(awaitNeverReturningFunctions.ts, 152, 13))
+
+    succeedAsync();  // Reachable, as awaited calls through union and intersection types have no effect
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+}
+

@@ -73,12 +73,46 @@ export async function loadAll(x: string | undefined) {
     }
 }
 
+declare function makeCache<T>(): (value: T) => Promise<void>;
+
+export type Settings = Awaited<ReturnType<typeof loadSettings>>;
+
+const cacheSettings = makeCache<Settings>();
+
+export async function loadSettings(id: string) {
+    const settings = await db.get(id);
+    (await cacheSettings(settings), 0);
+    return settings;
+}
+
+export type Order = Awaited<ReturnType<typeof loadOrder>>;
+
+declare const saveOrder: ((order: Order) => Promise<void>) | ((order: Order) => Promise<boolean>);
+declare const logOrder: ((order: Order) => Promise<void>) & ((order: Order) => Promise<boolean>);
+
+export async function loadOrder(id: string) {
+    const order = await db.get(id);
+    await saveOrder(order);
+    await logOrder(order);
+    return order;
+}
+
+declare const failOrRetry: (() => Promise<never>) | typeof retry;
+
+export async function retry() {
+    let attempts: string | number = 0;
+    await failOrRetry();
+    return attempts;
+}
+
 declare function failAsync(): Promise<never>;
 declare function after(): void;
 
 class C {
     static {
         await failAsync();  // Error
+        after();
+        const o = { p: (await failAsync(), 0) };  // Error
         after();
     }
 }

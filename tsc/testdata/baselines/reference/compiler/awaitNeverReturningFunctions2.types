@@ -170,6 +170,108 @@ export async function loadAll(x: string | undefined) {
     }
 }
 
+declare function makeCache<T>(): (value: T) => Promise<void>;
+>makeCache : <T>() => (value: T) => Promise<void>
+>value : T
+
+export type Settings = Awaited<ReturnType<typeof loadSettings>>;
+>Settings : { id: string; name: string; }
+>loadSettings : (id: string) => Promise<{ id: string; name: string; }>
+
+const cacheSettings = makeCache<Settings>();
+>cacheSettings : (value: { id: string; name: string; }) => Promise<void>
+>makeCache<Settings>() : (value: { id: string; name: string; }) => Promise<void>
+>makeCache : <T>() => (value: T) => Promise<void>
+
+export async function loadSettings(id: string) {
+>loadSettings : (id: string) => Promise<{ id: string; name: string; }>
+>id : string
+
+    const settings = await db.get(id);
+>settings : { id: string; name: string; }
+>await db.get(id) : { id: string; name: string; }
+>db.get(id) : Promise<{ id: string; name: string; }>
+>db.get : (id: string) => Promise<{ id: string; name: string; }>
+>db : { get(id: string): Promise<{ id: string; name: string; }>; }
+>get : (id: string) => Promise<{ id: string; name: string; }>
+>id : string
+
+    (await cacheSettings(settings), 0);
+>(await cacheSettings(settings), 0) : 0
+>await cacheSettings(settings), 0 : 0
+>await cacheSettings(settings) : void
+>cacheSettings(settings) : Promise<void>
+>cacheSettings : (value: { id: string; name: string; }) => Promise<void>
+>settings : { id: string; name: string; }
+>0 : 0
+
+    return settings;
+>settings : { id: string; name: string; }
+}
+
+export type Order = Awaited<ReturnType<typeof loadOrder>>;
+>Order : { id: string; name: string; }
+>loadOrder : (id: string) => Promise<{ id: string; name: string; }>
+
+declare const saveOrder: ((order: Order) => Promise<void>) | ((order: Order) => Promise<boolean>);
+>saveOrder : ((order: Order) => Promise<void>) | ((order: Order) => Promise<boolean>)
+>order : { id: string; name: string; }
+>order : { id: string; name: string; }
+
+declare const logOrder: ((order: Order) => Promise<void>) & ((order: Order) => Promise<boolean>);
+>logOrder : ((order: Order) => Promise<void>) & ((order: Order) => Promise<boolean>)
+>order : { id: string; name: string; }
+>order : { id: string; name: string; }
+
+export async function loadOrder(id: string) {
+>loadOrder : (id: string) => Promise<{ id: string; name: string; }>
+>id : string
+
+    const order = await db.get(id);
+>order : { id: string; name: string; }
+>await db.get(id) : { id: string; name: string; }
+>db.get(id) : Promise<{ id: string; name: string; }>
+>db.get : (id: string) => Promise<{ id: string; name: string; }>
+>db : { get(id: string): Promise<{ id: string; name: string; }>; }
+>get : (id: string) => Promise<{ id: string; name: string; }>
+>id : string
+
+    await saveOrder(order);
+>await saveOrder(order) : void | boolean
+>saveOrder(order) : Promise<void> | Promise<boolean>
+>saveOrder : ((order: Order) => Promise<void>) | ((order: Order) => Promise<boolean>)
+>order : { id: string; name: string; }
+
+    await logOrder(order);
+>await logOrder(order) : void
+>logOrder(order) : Promise<void>
+>logOrder : ((order: Order) => Promise<void>) & ((order: Order) => Promise<boolean>)
+>order : { id: string; name: string; }
+
+    return order;
+>order : { id: string; name: string; }
+}
+
+declare const failOrRetry: (() => Promise<never>) | typeof retry;
+>failOrRetry : (() => Promise<never>) | (() => Promise<number>)
+>retry : () => Promise<number>
+
+export async function retry() {
+>retry : () => Promise<number>
+
+    let attempts: string | number = 0;
+>attempts : string | number
+>0 : 0
+
+    await failOrRetry();
+>await failOrRetry() : number
+>failOrRetry() : Promise<number>
+>failOrRetry : (() => Promise<never>) | (() => Promise<number>)
+
+    return attempts;
+>attempts : number
+}
+
 declare function failAsync(): Promise<never>;
 >failAsync : () => Promise<never>
 
@@ -184,6 +286,21 @@ class C {
 >await failAsync() : never
 >failAsync() : Promise<never>
 >failAsync : () => Promise<never>
+
+        after();
+>after() : void
+>after : () => void
+
+        const o = { p: (await failAsync(), 0) };  // Error
+>o : { p: number; }
+>{ p: (await failAsync(), 0) } : { p: number; }
+>p : number
+>(await failAsync(), 0) : 0
+>await failAsync(), 0 : 0
+>await failAsync() : never
+>failAsync() : Promise<never>
+>failAsync : () => Promise<never>
+>0 : 0
 
         after();
 >after() : void
