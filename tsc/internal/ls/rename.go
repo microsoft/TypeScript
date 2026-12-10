@@ -137,7 +137,20 @@ func (l *LanguageService) symbolAndEntriesToRename(ctx context.Context, params *
 		entries = append(entries, symbolAndEntries.references...)
 	}
 
+	var hasJavaScriptImplementation bool
+	if sourceFile.IsDeclarationFile {
+		fileName := sourceFile.FileName()
+		if jsExtension := module.TryGetJSExtensionForFileName(fileName, program.Options()); jsExtension != "" {
+			hasJavaScriptImplementation = program.FileExists(fileName.ChangeFullExtension(jsExtension))
+		}
+	}
+
 	for _, entry := range entries {
+		// Module resolution uses the declaration, but the JavaScript re-export still
+		// refers to the unchanged implementation at runtime.
+		if hasJavaScriptImplementation && isJavaScriptReExportFrom(entry.node, sourceFile, program) {
+			continue
+		}
 		uri := l.getFileNameOfEntry(entry)
 		if l.UserPreferences().AllowRenameOfImportPath != core.TSTrue && entry.node != nil && ast.IsStringLiteralLike(entry.node) && ast.TryGetImportFromModuleSpecifier(entry.node) != nil {
 			continue
@@ -172,6 +185,18 @@ func (l *LanguageService) symbolAndEntriesToRename(ctx context.Context, params *
 			Changes: &changes,
 		},
 	}, nil
+}
+
+func isJavaScriptReExportFrom(node *ast.Node, declarationFile *ast.SourceFile, program *compiler.Program) bool {
+	if !ast.IsInJSFile(node) || node.Parent == nil || !ast.IsExportSpecifier(node.Parent) {
+		return false
+	}
+	moduleSpecifier := node.Parent.Parent.Parent.AsExportDeclaration().ModuleSpecifier
+	if moduleSpecifier == nil || !ast.IsStringLiteralLike(moduleSpecifier) {
+		return false
+	}
+	resolved := program.GetResolvedModuleFromModuleSpecifier(ast.GetSourceFileOfNode(node), moduleSpecifier)
+	return resolved != nil && resolved.ResolvedPath == declarationFile.PathKey()
 }
 
 // getJsxAttributeTextForRename returns the text for a renamed JSX attribute string. When its quotes
