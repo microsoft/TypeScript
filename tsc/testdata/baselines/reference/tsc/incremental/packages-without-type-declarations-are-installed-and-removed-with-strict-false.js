@@ -144,23 +144,10 @@ export function b() { return 1; }
 { "name": "b", "version": "1.0.0", "main": "./index.js" }
 
 tsc 
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: Success
 Output::
-[96mindex.ts[0m:[93m1[0m:[93m19[0m - [91merror[0m[90m TS2307: [0mCannot find module 'a' or its corresponding type declarations.
-
-[7m1[0m import { a } from "a";
-[7m [0m [91m                  ~~~[0m
-
-[96mindex.ts[0m:[93m2[0m:[93m19[0m - [91merror[0m[90m TS2307: [0mCannot find module 'b' or its corresponding type declarations.
-
-[7m2[0m import { b } from "b";
-[7m [0m [91m                  ~~~[0m
-
-
-Found 2 errors in the same file, starting at: index.ts[90m:1[0m
-
 //// [/home/src/workspaces/project/tsconfig.tsbuildinfo] *modified* 
-{"version":"FakeTSVersion","root":[2],"packageJsons":["./node_modules/a/package.json","./node_modules/b/package.json"],"fileNames":["lib.es2026.full.d.ts","./index.ts"],"fileInfos":[{"version":"8859c12c614ce56ba9a18e58384a198f-/// <reference no-default-lib=\"true\"/>\ninterface Boolean {}\ninterface Function {}\ninterface CallableFunction {}\ninterface NewableFunction {}\ninterface IArguments {}\ninterface Number { toExponential: any; }\ninterface Object {}\ninterface RegExp {}\ninterface String { charAt: any; }\ninterface Array<T> { length: number; [n: number]: T; }\ninterface ReadonlyArray<T> {}\ninterface SymbolConstructor {\n    (desc?: string | number): symbol;\n    for(name: string): symbol;\n    readonly toStringTag: symbol;\n}\ndeclare var Symbol: SymbolConstructor;\ninterface Symbol {\n    readonly [Symbol.toStringTag]: string;\n}\ndeclare const console: { log(msg: any): void; };","affectsGlobalScope":true,"impliedNodeFormat":1},"eda43bef567235330db0a6a58cabae39-import { a } from \"a\";\nimport { b } from \"b\";\nexport const x = a() + b();"],"options":{"module":99,"moduleResolution":100,"strict":false},"semanticDiagnosticsPerFile":[[2,[{"pos":18,"end":21,"code":2307,"category":1,"messageKey":"Cannot_find_module_0_or_its_corresponding_type_declarations_2307","messageArgs":["a"]},{"pos":41,"end":44,"code":2307,"category":1,"messageKey":"Cannot_find_module_0_or_its_corresponding_type_declarations_2307","messageArgs":["b"]}]]],"affectedFilesPendingEmit":[2]}
+{"version":"FakeTSVersion","root":[2],"packageJsons":["./node_modules/a/package.json","./node_modules/b/package.json"],"fileNames":["lib.es2026.full.d.ts","./index.ts","./node_modules/a/index.js","./node_modules/b/index.js"],"fileInfos":[{"version":"8859c12c614ce56ba9a18e58384a198f-/// <reference no-default-lib=\"true\"/>\ninterface Boolean {}\ninterface Function {}\ninterface CallableFunction {}\ninterface NewableFunction {}\ninterface IArguments {}\ninterface Number { toExponential: any; }\ninterface Object {}\ninterface RegExp {}\ninterface String { charAt: any; }\ninterface Array<T> { length: number; [n: number]: T; }\ninterface ReadonlyArray<T> {}\ninterface SymbolConstructor {\n    (desc?: string | number): symbol;\n    for(name: string): symbol;\n    readonly toStringTag: symbol;\n}\ndeclare var Symbol: SymbolConstructor;\ninterface Symbol {\n    readonly [Symbol.toStringTag]: string;\n}\ndeclare const console: { log(msg: any): void; };","affectsGlobalScope":true,"impliedNodeFormat":1},{"version":"eda43bef567235330db0a6a58cabae39-import { a } from \"a\";\nimport { b } from \"b\";\nexport const x = a() + b();","signature":"62cc5b03bb972be7f0bf19f8f4f89bb5-export declare const x: any;\n","impliedNodeFormat":1}],"fileIdsList":[[3,4]],"options":{"module":99,"moduleResolution":100,"strict":false},"referencedMap":[[2,1]],"affectedFilesPendingEmit":[2]}
 //// [/home/src/workspaces/project/tsconfig.tsbuildinfo.readable.baseline.txt] *modified* 
 {
   "version": "FakeTSVersion",
@@ -178,7 +165,9 @@ Found 2 errors in the same file, starting at: index.ts[90m:1[0m
   ],
   "fileNames": [
     "lib.es2026.full.d.ts",
-    "./index.ts"
+    "./index.ts",
+    "./node_modules/a/index.js",
+    "./node_modules/b/index.js"
   ],
   "fileInfos": [
     {
@@ -196,42 +185,32 @@ Found 2 errors in the same file, starting at: index.ts[90m:1[0m
     {
       "fileName": "./index.ts",
       "version": "eda43bef567235330db0a6a58cabae39-import { a } from \"a\";\nimport { b } from \"b\";\nexport const x = a() + b();",
-      "signature": "eda43bef567235330db0a6a58cabae39-import { a } from \"a\";\nimport { b } from \"b\";\nexport const x = a() + b();",
-      "impliedNodeFormat": "CommonJS"
+      "signature": "62cc5b03bb972be7f0bf19f8f4f89bb5-export declare const x: any;\n",
+      "impliedNodeFormat": "CommonJS",
+      "original": {
+        "version": "eda43bef567235330db0a6a58cabae39-import { a } from \"a\";\nimport { b } from \"b\";\nexport const x = a() + b();",
+        "signature": "62cc5b03bb972be7f0bf19f8f4f89bb5-export declare const x: any;\n",
+        "impliedNodeFormat": 1
+      }
     }
+  ],
+  "fileIdsList": [
+    [
+      "./node_modules/a/index.js",
+      "./node_modules/b/index.js"
+    ]
   ],
   "options": {
     "module": 99,
     "moduleResolution": 100,
     "strict": false
   },
-  "semanticDiagnosticsPerFile": [
-    [
-      "./index.ts",
-      [
-        {
-          "pos": 18,
-          "end": 21,
-          "code": 2307,
-          "category": 1,
-          "messageKey": "Cannot_find_module_0_or_its_corresponding_type_declarations_2307",
-          "messageArgs": [
-            "a"
-          ]
-        },
-        {
-          "pos": 41,
-          "end": 44,
-          "code": 2307,
-          "category": 1,
-          "messageKey": "Cannot_find_module_0_or_its_corresponding_type_declarations_2307",
-          "messageArgs": [
-            "b"
-          ]
-        }
-      ]
+  "referencedMap": {
+    "./index.ts": [
+      "./node_modules/a/index.js",
+      "./node_modules/b/index.js"
     ]
-  ],
+  },
   "affectedFilesPendingEmit": [
     [
       "./index.ts",
@@ -239,73 +218,26 @@ Found 2 errors in the same file, starting at: index.ts[90m:1[0m
       2
     ]
   ],
-  "size": 1488
+  "size": 1375
 }
 
 tsconfig.json::
 SemanticDiagnostics::
+*refresh*    /home/src/workspaces/project/index.ts
 Signatures::
+(computed .d.ts) /home/src/workspaces/project/index.ts
 
-
-Diff:: !!! Unexpected diff, please review and either fix or write explanation as expectedDiff !!!
---- nonIncremental.output.txt
-+++ incremental.output.txt
-@@ -0,0 +1,13 @@
-+[96mindex.ts[0m:[93m1[0m:[93m19[0m - [91merror[0m[90m TS2307: [0mCannot find module 'a' or its corresponding type declarations.
-+
-+[7m1[0m import { a } from "a";
-+[7m [0m [91m                  ~~~[0m
-+
-+[96mindex.ts[0m:[93m2[0m:[93m19[0m - [91merror[0m[90m TS2307: [0mCannot find module 'b' or its corresponding type declarations.
-+
-+[7m2[0m import { b } from "b";
-+[7m [0m [91m                  ~~~[0m
-+
-+
-+Found 2 errors in the same file, starting at: index.ts[90m:1[0m
-+
 
 Edit [1]:: no change
 
 tsc 
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: Success
 Output::
-[96mindex.ts[0m:[93m1[0m:[93m19[0m - [91merror[0m[90m TS2307: [0mCannot find module 'a' or its corresponding type declarations.
-
-[7m1[0m import { a } from "a";
-[7m [0m [91m                  ~~~[0m
-
-[96mindex.ts[0m:[93m2[0m:[93m19[0m - [91merror[0m[90m TS2307: [0mCannot find module 'b' or its corresponding type declarations.
-
-[7m2[0m import { b } from "b";
-[7m [0m [91m                  ~~~[0m
-
-
-Found 2 errors in the same file, starting at: index.ts[90m:1[0m
-
 
 tsconfig.json::
 SemanticDiagnostics::
 Signatures::
 
-
-Diff:: !!! Unexpected diff, please review and either fix or write explanation as expectedDiff !!!
---- nonIncremental.output.txt
-+++ incremental.output.txt
-@@ -0,0 +1,13 @@
-+[96mindex.ts[0m:[93m1[0m:[93m19[0m - [91merror[0m[90m TS2307: [0mCannot find module 'a' or its corresponding type declarations.
-+
-+[7m1[0m import { a } from "a";
-+[7m [0m [91m                  ~~~[0m
-+
-+[96mindex.ts[0m:[93m2[0m:[93m19[0m - [91merror[0m[90m TS2307: [0mCannot find module 'b' or its corresponding type declarations.
-+
-+[7m2[0m import { b } from "b";
-+[7m [0m [91m                  ~~~[0m
-+
-+
-+Found 2 errors in the same file, starting at: index.ts[90m:1[0m
-+
 
 Edit [2]:: remove packages
 //// [/home/src/workspaces/project/node_modules/a/index.js] *deleted*
@@ -330,7 +262,7 @@ Output::
 Found 2 errors in the same file, starting at: index.ts[90m:1[0m
 
 //// [/home/src/workspaces/project/tsconfig.tsbuildinfo] *modified* 
-{"version":"FakeTSVersion","root":[2],"fileNames":["lib.es2026.full.d.ts","./index.ts"],"fileInfos":[{"version":"8859c12c614ce56ba9a18e58384a198f-/// <reference no-default-lib=\"true\"/>\ninterface Boolean {}\ninterface Function {}\ninterface CallableFunction {}\ninterface NewableFunction {}\ninterface IArguments {}\ninterface Number { toExponential: any; }\ninterface Object {}\ninterface RegExp {}\ninterface String { charAt: any; }\ninterface Array<T> { length: number; [n: number]: T; }\ninterface ReadonlyArray<T> {}\ninterface SymbolConstructor {\n    (desc?: string | number): symbol;\n    for(name: string): symbol;\n    readonly toStringTag: symbol;\n}\ndeclare var Symbol: SymbolConstructor;\ninterface Symbol {\n    readonly [Symbol.toStringTag]: string;\n}\ndeclare const console: { log(msg: any): void; };","affectsGlobalScope":true,"impliedNodeFormat":1},"eda43bef567235330db0a6a58cabae39-import { a } from \"a\";\nimport { b } from \"b\";\nexport const x = a() + b();"],"options":{"module":99,"moduleResolution":100,"strict":false},"semanticDiagnosticsPerFile":[[2,[{"pos":18,"end":21,"code":2307,"category":1,"messageKey":"Cannot_find_module_0_or_its_corresponding_type_declarations_2307","messageArgs":["a"]},{"pos":41,"end":44,"code":2307,"category":1,"messageKey":"Cannot_find_module_0_or_its_corresponding_type_declarations_2307","messageArgs":["b"]}]]],"affectedFilesPendingEmit":[2]}
+{"version":"FakeTSVersion","root":[2],"fileNames":["lib.es2026.full.d.ts","./index.ts"],"fileInfos":[{"version":"8859c12c614ce56ba9a18e58384a198f-/// <reference no-default-lib=\"true\"/>\ninterface Boolean {}\ninterface Function {}\ninterface CallableFunction {}\ninterface NewableFunction {}\ninterface IArguments {}\ninterface Number { toExponential: any; }\ninterface Object {}\ninterface RegExp {}\ninterface String { charAt: any; }\ninterface Array<T> { length: number; [n: number]: T; }\ninterface ReadonlyArray<T> {}\ninterface SymbolConstructor {\n    (desc?: string | number): symbol;\n    for(name: string): symbol;\n    readonly toStringTag: symbol;\n}\ndeclare var Symbol: SymbolConstructor;\ninterface Symbol {\n    readonly [Symbol.toStringTag]: string;\n}\ndeclare const console: { log(msg: any): void; };","affectsGlobalScope":true,"impliedNodeFormat":1},{"version":"eda43bef567235330db0a6a58cabae39-import { a } from \"a\";\nimport { b } from \"b\";\nexport const x = a() + b();","signature":"62cc5b03bb972be7f0bf19f8f4f89bb5-export declare const x: any;\n","impliedNodeFormat":1}],"options":{"module":99,"moduleResolution":100,"strict":false},"semanticDiagnosticsPerFile":[[2,[{"pos":18,"end":21,"code":2307,"category":1,"messageKey":"Cannot_find_module_0_or_its_corresponding_type_declarations_2307","messageArgs":["a"]},{"pos":41,"end":44,"code":2307,"category":1,"messageKey":"Cannot_find_module_0_or_its_corresponding_type_declarations_2307","messageArgs":["b"]}]]],"affectedFilesPendingEmit":[2]}
 //// [/home/src/workspaces/project/tsconfig.tsbuildinfo.readable.baseline.txt] *modified* 
 {
   "version": "FakeTSVersion",
@@ -362,8 +294,13 @@ Found 2 errors in the same file, starting at: index.ts[90m:1[0m
     {
       "fileName": "./index.ts",
       "version": "eda43bef567235330db0a6a58cabae39-import { a } from \"a\";\nimport { b } from \"b\";\nexport const x = a() + b();",
-      "signature": "eda43bef567235330db0a6a58cabae39-import { a } from \"a\";\nimport { b } from \"b\";\nexport const x = a() + b();",
-      "impliedNodeFormat": "CommonJS"
+      "signature": "62cc5b03bb972be7f0bf19f8f4f89bb5-export declare const x: any;\n",
+      "impliedNodeFormat": "CommonJS",
+      "original": {
+        "version": "eda43bef567235330db0a6a58cabae39-import { a } from \"a\";\nimport { b } from \"b\";\nexport const x = a() + b();",
+        "signature": "62cc5b03bb972be7f0bf19f8f4f89bb5-export declare const x: any;\n",
+        "impliedNodeFormat": 1
+      }
     }
   ],
   "options": {
@@ -405,12 +342,14 @@ Found 2 errors in the same file, starting at: index.ts[90m:1[0m
       2
     ]
   ],
-  "size": 1407
+  "size": 1519
 }
 
 tsconfig.json::
 SemanticDiagnostics::
+*refresh*    /home/src/workspaces/project/index.ts
 Signatures::
+(computed .d.ts) /home/src/workspaces/project/index.ts
 
 
 Edit [3]:: install packages with type declarations
@@ -536,7 +475,7 @@ tsc
 ExitStatus:: Success
 Output::
 //// [/home/src/workspaces/project/tsconfig.tsbuildinfo] *modified* 
-{"version":"FakeTSVersion","root":[2],"packageJsons":["./node_modules/a/package.json","./node_modules/b/package.json"],"fileNames":["lib.es2026.full.d.ts","./index.ts"],"fileInfos":[{"version":"8859c12c614ce56ba9a18e58384a198f-/// <reference no-default-lib=\"true\"/>\ninterface Boolean {}\ninterface Function {}\ninterface CallableFunction {}\ninterface NewableFunction {}\ninterface IArguments {}\ninterface Number { toExponential: any; }\ninterface Object {}\ninterface RegExp {}\ninterface String { charAt: any; }\ninterface Array<T> { length: number; [n: number]: T; }\ninterface ReadonlyArray<T> {}\ninterface SymbolConstructor {\n    (desc?: string | number): symbol;\n    for(name: string): symbol;\n    readonly toStringTag: symbol;\n}\ndeclare var Symbol: SymbolConstructor;\ninterface Symbol {\n    readonly [Symbol.toStringTag]: string;\n}\ndeclare const console: { log(msg: any): void; };","affectsGlobalScope":true,"impliedNodeFormat":1},{"version":"eda43bef567235330db0a6a58cabae39-import { a } from \"a\";\nimport { b } from \"b\";\nexport const x = a() + b();","signature":"62cc5b03bb972be7f0bf19f8f4f89bb5-export declare const x: any;\n","impliedNodeFormat":1}],"options":{"module":99,"moduleResolution":100,"strict":false},"affectedFilesPendingEmit":[2]}
+{"version":"FakeTSVersion","root":[2],"packageJsons":["./node_modules/a/package.json","./node_modules/b/package.json"],"fileNames":["lib.es2026.full.d.ts","./index.ts","./node_modules/a/index.js","./node_modules/b/index.js"],"fileInfos":[{"version":"8859c12c614ce56ba9a18e58384a198f-/// <reference no-default-lib=\"true\"/>\ninterface Boolean {}\ninterface Function {}\ninterface CallableFunction {}\ninterface NewableFunction {}\ninterface IArguments {}\ninterface Number { toExponential: any; }\ninterface Object {}\ninterface RegExp {}\ninterface String { charAt: any; }\ninterface Array<T> { length: number; [n: number]: T; }\ninterface ReadonlyArray<T> {}\ninterface SymbolConstructor {\n    (desc?: string | number): symbol;\n    for(name: string): symbol;\n    readonly toStringTag: symbol;\n}\ndeclare var Symbol: SymbolConstructor;\ninterface Symbol {\n    readonly [Symbol.toStringTag]: string;\n}\ndeclare const console: { log(msg: any): void; };","affectsGlobalScope":true,"impliedNodeFormat":1},{"version":"eda43bef567235330db0a6a58cabae39-import { a } from \"a\";\nimport { b } from \"b\";\nexport const x = a() + b();","signature":"62cc5b03bb972be7f0bf19f8f4f89bb5-export declare const x: any;\n","impliedNodeFormat":1}],"fileIdsList":[[3,4]],"options":{"module":99,"moduleResolution":100,"strict":false},"referencedMap":[[2,1]],"affectedFilesPendingEmit":[2]}
 //// [/home/src/workspaces/project/tsconfig.tsbuildinfo.readable.baseline.txt] *modified* 
 {
   "version": "FakeTSVersion",
@@ -554,7 +493,9 @@ Output::
   ],
   "fileNames": [
     "lib.es2026.full.d.ts",
-    "./index.ts"
+    "./index.ts",
+    "./node_modules/a/index.js",
+    "./node_modules/b/index.js"
   ],
   "fileInfos": [
     {
@@ -581,10 +522,22 @@ Output::
       }
     }
   ],
+  "fileIdsList": [
+    [
+      "./node_modules/a/index.js",
+      "./node_modules/b/index.js"
+    ]
+  ],
   "options": {
     "module": 99,
     "moduleResolution": 100,
     "strict": false
+  },
+  "referencedMap": {
+    "./index.ts": [
+      "./node_modules/a/index.js",
+      "./node_modules/b/index.js"
+    ]
   },
   "affectedFilesPendingEmit": [
     [
@@ -593,7 +546,7 @@ Output::
       2
     ]
   ],
-  "size": 1273
+  "size": 1375
 }
 
 tsconfig.json::
@@ -610,10 +563,23 @@ Edit [5]:: remove packages that had no type declarations
 //// [/home/src/workspaces/project/node_modules/b/package.json] *deleted*
 
 tsc 
-ExitStatus:: Success
+ExitStatus:: DiagnosticsPresent_OutputsGenerated
 Output::
+[96mindex.ts[0m:[93m1[0m:[93m19[0m - [91merror[0m[90m TS2307: [0mCannot find module 'a' or its corresponding type declarations.
+
+[7m1[0m import { a } from "a";
+[7m [0m [91m                  ~~~[0m
+
+[96mindex.ts[0m:[93m2[0m:[93m19[0m - [91merror[0m[90m TS2307: [0mCannot find module 'b' or its corresponding type declarations.
+
+[7m2[0m import { b } from "b";
+[7m [0m [91m                  ~~~[0m
+
+
+Found 2 errors in the same file, starting at: index.ts[90m:1[0m
+
 //// [/home/src/workspaces/project/tsconfig.tsbuildinfo] *modified* 
-{"version":"FakeTSVersion","root":[2],"fileNames":["lib.es2026.full.d.ts","./index.ts"],"fileInfos":[{"version":"8859c12c614ce56ba9a18e58384a198f-/// <reference no-default-lib=\"true\"/>\ninterface Boolean {}\ninterface Function {}\ninterface CallableFunction {}\ninterface NewableFunction {}\ninterface IArguments {}\ninterface Number { toExponential: any; }\ninterface Object {}\ninterface RegExp {}\ninterface String { charAt: any; }\ninterface Array<T> { length: number; [n: number]: T; }\ninterface ReadonlyArray<T> {}\ninterface SymbolConstructor {\n    (desc?: string | number): symbol;\n    for(name: string): symbol;\n    readonly toStringTag: symbol;\n}\ndeclare var Symbol: SymbolConstructor;\ninterface Symbol {\n    readonly [Symbol.toStringTag]: string;\n}\ndeclare const console: { log(msg: any): void; };","affectsGlobalScope":true,"impliedNodeFormat":1},{"version":"eda43bef567235330db0a6a58cabae39-import { a } from \"a\";\nimport { b } from \"b\";\nexport const x = a() + b();","signature":"62cc5b03bb972be7f0bf19f8f4f89bb5-export declare const x: any;\n","impliedNodeFormat":1}],"options":{"module":99,"moduleResolution":100,"strict":false},"affectedFilesPendingEmit":[2]}
+{"version":"FakeTSVersion","root":[2],"fileNames":["lib.es2026.full.d.ts","./index.ts"],"fileInfos":[{"version":"8859c12c614ce56ba9a18e58384a198f-/// <reference no-default-lib=\"true\"/>\ninterface Boolean {}\ninterface Function {}\ninterface CallableFunction {}\ninterface NewableFunction {}\ninterface IArguments {}\ninterface Number { toExponential: any; }\ninterface Object {}\ninterface RegExp {}\ninterface String { charAt: any; }\ninterface Array<T> { length: number; [n: number]: T; }\ninterface ReadonlyArray<T> {}\ninterface SymbolConstructor {\n    (desc?: string | number): symbol;\n    for(name: string): symbol;\n    readonly toStringTag: symbol;\n}\ndeclare var Symbol: SymbolConstructor;\ninterface Symbol {\n    readonly [Symbol.toStringTag]: string;\n}\ndeclare const console: { log(msg: any): void; };","affectsGlobalScope":true,"impliedNodeFormat":1},{"version":"eda43bef567235330db0a6a58cabae39-import { a } from \"a\";\nimport { b } from \"b\";\nexport const x = a() + b();","signature":"62cc5b03bb972be7f0bf19f8f4f89bb5-export declare const x: any;\n","impliedNodeFormat":1}],"options":{"module":99,"moduleResolution":100,"strict":false},"semanticDiagnosticsPerFile":[[2,[{"pos":18,"end":21,"code":2307,"category":1,"messageKey":"Cannot_find_module_0_or_its_corresponding_type_declarations_2307","messageArgs":["a"]},{"pos":41,"end":44,"code":2307,"category":1,"messageKey":"Cannot_find_module_0_or_its_corresponding_type_declarations_2307","messageArgs":["b"]}]]],"affectedFilesPendingEmit":[2]}
 //// [/home/src/workspaces/project/tsconfig.tsbuildinfo.readable.baseline.txt] *modified* 
 {
   "version": "FakeTSVersion",
@@ -659,6 +625,33 @@ Output::
     "moduleResolution": 100,
     "strict": false
   },
+  "semanticDiagnosticsPerFile": [
+    [
+      "./index.ts",
+      [
+        {
+          "pos": 18,
+          "end": 21,
+          "code": 2307,
+          "category": 1,
+          "messageKey": "Cannot_find_module_0_or_its_corresponding_type_declarations_2307",
+          "messageArgs": [
+            "a"
+          ]
+        },
+        {
+          "pos": 41,
+          "end": 44,
+          "code": 2307,
+          "category": 1,
+          "messageKey": "Cannot_find_module_0_or_its_corresponding_type_declarations_2307",
+          "messageArgs": [
+            "b"
+          ]
+        }
+      ]
+    ]
+  ],
   "affectedFilesPendingEmit": [
     [
       "./index.ts",
@@ -666,28 +659,11 @@ Output::
       2
     ]
   ],
-  "size": 1192
+  "size": 1519
 }
 
 tsconfig.json::
 SemanticDiagnostics::
+*refresh*    /home/src/workspaces/project/index.ts
 Signatures::
-
-
-Diff:: !!! Unexpected diff, please review and either fix or write explanation as expectedDiff !!!
---- nonIncremental.output.txt
-+++ incremental.output.txt
-@@ -1,13 +0,0 @@
--[96mindex.ts[0m:[93m1[0m:[93m19[0m - [91merror[0m[90m TS2307: [0mCannot find module 'a' or its corresponding type declarations.
--
--[7m1[0m import { a } from "a";
--[7m [0m [91m                  ~~~[0m
--
--[96mindex.ts[0m:[93m2[0m:[93m19[0m - [91merror[0m[90m TS2307: [0mCannot find module 'b' or its corresponding type declarations.
--
--[7m2[0m import { b } from "b";
--[7m [0m [91m                  ~~~[0m
--
--
--Found 2 errors in the same file, starting at: index.ts[90m:1[0m
--
+(computed .d.ts) /home/src/workspaces/project/index.ts

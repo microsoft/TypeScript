@@ -53,7 +53,7 @@ import { a } from "../alpha/a";
 export const b = a;
 
 //// [/home/src/workspaces/project/beta/bin/tsconfig.tsbuildinfo] *new* 
-{"version":"FakeTSVersion","root":[2],"fileNames":["lib.es2026.full.d.ts","../b.ts"],"fileInfos":[{"version":"8859c12c614ce56ba9a18e58384a198f-/// <reference no-default-lib=\"true\"/>\ninterface Boolean {}\ninterface Function {}\ninterface CallableFunction {}\ninterface NewableFunction {}\ninterface IArguments {}\ninterface Number { toExponential: any; }\ninterface Object {}\ninterface RegExp {}\ninterface String { charAt: any; }\ninterface Array<T> { length: number; [n: number]: T; }\ninterface ReadonlyArray<T> {}\ninterface SymbolConstructor {\n    (desc?: string | number): symbol;\n    for(name: string): symbol;\n    readonly toStringTag: symbol;\n}\ndeclare var Symbol: SymbolConstructor;\ninterface Symbol {\n    readonly [Symbol.toStringTag]: string;\n}\ndeclare const console: { log(msg: any): void; };","affectsGlobalScope":true,"impliedNodeFormat":1},{"version":"c55c37c93f1cef27351c06eb240e9243-import { a } from \"../alpha/a\";\nexport const b: string = a;","signature":"b9dd207cca22183dade38bf73fc60850-export declare const b: string;\n","impliedNodeFormat":1}],"options":{"assumeChangesOnlyAffectDirectDependencies":true,"composite":true,"isolatedModules":true,"outDir":"./"},"semanticDiagnosticsPerFile":[[2,[{"pos":18,"end":30,"code":6305,"category":1,"messageKey":"Output_file_0_has_not_been_built_from_source_file_1_6305","messageArgs":["/home/src/workspaces/project/alpha/bin/a.d.ts","/home/src/workspaces/project/alpha/a.ts"]}]]],"latestChangedDtsFile":"./b.d.ts"}
+{"version":"FakeTSVersion","root":[2],"fileNames":["lib.es2026.full.d.ts","../b.ts","../../alpha/bin/a.d.ts"],"fileInfos":[{"version":"8859c12c614ce56ba9a18e58384a198f-/// <reference no-default-lib=\"true\"/>\ninterface Boolean {}\ninterface Function {}\ninterface CallableFunction {}\ninterface NewableFunction {}\ninterface IArguments {}\ninterface Number { toExponential: any; }\ninterface Object {}\ninterface RegExp {}\ninterface String { charAt: any; }\ninterface Array<T> { length: number; [n: number]: T; }\ninterface ReadonlyArray<T> {}\ninterface SymbolConstructor {\n    (desc?: string | number): symbol;\n    for(name: string): symbol;\n    readonly toStringTag: symbol;\n}\ndeclare var Symbol: SymbolConstructor;\ninterface Symbol {\n    readonly [Symbol.toStringTag]: string;\n}\ndeclare const console: { log(msg: any): void; };","affectsGlobalScope":true,"impliedNodeFormat":1},{"version":"c55c37c93f1cef27351c06eb240e9243-import { a } from \"../alpha/a\";\nexport const b: string = a;","signature":"b9dd207cca22183dade38bf73fc60850-export declare const b: string;\n","impliedNodeFormat":1}],"fileIdsList":[[3]],"options":{"assumeChangesOnlyAffectDirectDependencies":true,"composite":true,"isolatedModules":true,"outDir":"./"},"referencedMap":[[2,1]],"semanticDiagnosticsPerFile":[[2,[{"pos":18,"end":30,"code":6305,"category":1,"messageKey":"Output_file_0_has_not_been_built_from_source_file_1_6305","messageArgs":["/home/src/workspaces/project/alpha/bin/a.d.ts","/home/src/workspaces/project/alpha/a.ts"]}]]],"latestChangedDtsFile":"./b.d.ts"}
 //// [/home/src/workspaces/project/beta/bin/tsconfig.tsbuildinfo.readable.baseline.txt] *new* 
 {
   "version": "FakeTSVersion",
@@ -67,7 +67,8 @@ export const b = a;
   ],
   "fileNames": [
     "lib.es2026.full.d.ts",
-    "../b.ts"
+    "../b.ts",
+    "../../alpha/bin/a.d.ts"
   ],
   "fileInfos": [
     {
@@ -94,11 +95,21 @@ export const b = a;
       }
     }
   ],
+  "fileIdsList": [
+    [
+      "../../alpha/bin/a.d.ts"
+    ]
+  ],
   "options": {
     "assumeChangesOnlyAffectDirectDependencies": true,
     "composite": true,
     "isolatedModules": true,
     "outDir": "./"
+  },
+  "referencedMap": {
+    "../b.ts": [
+      "../../alpha/bin/a.d.ts"
+    ]
   },
   "semanticDiagnosticsPerFile": [
     [
@@ -119,7 +130,7 @@ export const b = a;
     ]
   ],
   "latestChangedDtsFile": "./b.d.ts",
-  "size": 1491
+  "size": 1560
 }
 
 beta/tsconfig.json::
@@ -258,7 +269,7 @@ Found 1 error in beta/b.ts[90m:1[0m
 
 //// [/home/src/workspaces/project/beta/bin/b.js] *rewrite with same content*
 //// [/home/src/workspaces/project/beta/bin/tsconfig.tsbuildinfo] *modified* 
-{"version":"FakeTSVersion","root":[2],"fileNames":["lib.es2026.full.d.ts","../b.ts"],"fileInfos":[{"version":"8859c12c614ce56ba9a18e58384a198f-/// <reference no-default-lib=\"true\"/>\ninterface Boolean {}\ninterface Function {}\ninterface CallableFunction {}\ninterface NewableFunction {}\ninterface IArguments {}\ninterface Number { toExponential: any; }\ninterface Object {}\ninterface RegExp {}\ninterface String { charAt: any; }\ninterface Array<T> { length: number; [n: number]: T; }\ninterface ReadonlyArray<T> {}\ninterface SymbolConstructor {\n    (desc?: string | number): symbol;\n    for(name: string): symbol;\n    readonly toStringTag: symbol;\n}\ndeclare var Symbol: SymbolConstructor;\ninterface Symbol {\n    readonly [Symbol.toStringTag]: string;\n}\ndeclare const console: { log(msg: any): void; };","affectsGlobalScope":true,"impliedNodeFormat":1},{"version":"c55c37c93f1cef27351c06eb240e9243-import { a } from \"../alpha/a\";\nexport const b: string = a;","signature":"b9dd207cca22183dade38bf73fc60850-export declare const b: string;\n","impliedNodeFormat":1}],"options":{"assumeChangesOnlyAffectDirectDependencies":true,"composite":true,"isolatedModules":true,"outDir":"./"},"semanticDiagnosticsPerFile":[[2,[{"pos":18,"end":30,"code":6305,"category":1,"messageKey":"Output_file_0_has_not_been_built_from_source_file_1_6305","messageArgs":["/home/src/workspaces/project/alpha/bin/a.d.ts","/home/src/workspaces/project/alpha/a.ts"]}]]],"latestChangedDtsFile":"./b.d.ts"}
+{"version":"FakeTSVersion","root":[2],"fileNames":["lib.es2026.full.d.ts","../b.ts","../../alpha/bin/a.d.ts"],"fileInfos":[{"version":"8859c12c614ce56ba9a18e58384a198f-/// <reference no-default-lib=\"true\"/>\ninterface Boolean {}\ninterface Function {}\ninterface CallableFunction {}\ninterface NewableFunction {}\ninterface IArguments {}\ninterface Number { toExponential: any; }\ninterface Object {}\ninterface RegExp {}\ninterface String { charAt: any; }\ninterface Array<T> { length: number; [n: number]: T; }\ninterface ReadonlyArray<T> {}\ninterface SymbolConstructor {\n    (desc?: string | number): symbol;\n    for(name: string): symbol;\n    readonly toStringTag: symbol;\n}\ndeclare var Symbol: SymbolConstructor;\ninterface Symbol {\n    readonly [Symbol.toStringTag]: string;\n}\ndeclare const console: { log(msg: any): void; };","affectsGlobalScope":true,"impliedNodeFormat":1},{"version":"c55c37c93f1cef27351c06eb240e9243-import { a } from \"../alpha/a\";\nexport const b: string = a;","signature":"b9dd207cca22183dade38bf73fc60850-export declare const b: string;\n","impliedNodeFormat":1}],"fileIdsList":[[3]],"options":{"assumeChangesOnlyAffectDirectDependencies":true,"composite":true,"isolatedModules":true,"outDir":"./"},"referencedMap":[[2,1]],"semanticDiagnosticsPerFile":[[2,[{"pos":18,"end":30,"code":6305,"category":1,"messageKey":"Output_file_0_has_not_been_built_from_source_file_1_6305","messageArgs":["/home/src/workspaces/project/alpha/bin/a.d.ts","/home/src/workspaces/project/alpha/a.ts"]}]]],"latestChangedDtsFile":"./b.d.ts"}
 //// [/home/src/workspaces/project/beta/bin/tsconfig.tsbuildinfo.readable.baseline.txt] *modified* 
 {
   "version": "FakeTSVersion",
@@ -272,7 +283,8 @@ Found 1 error in beta/b.ts[90m:1[0m
   ],
   "fileNames": [
     "lib.es2026.full.d.ts",
-    "../b.ts"
+    "../b.ts",
+    "../../alpha/bin/a.d.ts"
   ],
   "fileInfos": [
     {
@@ -299,11 +311,21 @@ Found 1 error in beta/b.ts[90m:1[0m
       }
     }
   ],
+  "fileIdsList": [
+    [
+      "../../alpha/bin/a.d.ts"
+    ]
+  ],
   "options": {
     "assumeChangesOnlyAffectDirectDependencies": true,
     "composite": true,
     "isolatedModules": true,
     "outDir": "./"
+  },
+  "referencedMap": {
+    "../b.ts": [
+      "../../alpha/bin/a.d.ts"
+    ]
   },
   "semanticDiagnosticsPerFile": [
     [
@@ -324,7 +346,7 @@ Found 1 error in beta/b.ts[90m:1[0m
     ]
   ],
   "latestChangedDtsFile": "./b.d.ts",
-  "size": 1491
+  "size": 1560
 }
 
 beta/tsconfig.json::
