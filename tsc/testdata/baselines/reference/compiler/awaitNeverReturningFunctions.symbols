@@ -1,0 +1,357 @@
+//// [tests/cases/compiler/awaitNeverReturningFunctions.ts] ////
+
+=== awaitNeverReturningFunctions.ts ===
+declare function fail(message?: string): never;
+>fail : Symbol(fail, Decl(awaitNeverReturningFunctions.ts, 0, 0))
+>message : Symbol(message, Decl(awaitNeverReturningFunctions.ts, 0, 22))
+
+declare function failAsync(message?: string): Promise<never>;
+>failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions.ts, 0, 47))
+>message : Symbol(message, Decl(awaitNeverReturningFunctions.ts, 1, 27))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+
+declare function succeedAsync(): Promise<void>;
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+
+declare function failIf(condition: true): Promise<never>;
+>failIf : Symbol(failIf, Decl(awaitNeverReturningFunctions.ts, 2, 47), Decl(awaitNeverReturningFunctions.ts, 3, 57))
+>condition : Symbol(condition, Decl(awaitNeverReturningFunctions.ts, 3, 24))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+
+declare function failIf(condition: false): Promise<void>;
+>failIf : Symbol(failIf, Decl(awaitNeverReturningFunctions.ts, 2, 47), Decl(awaitNeverReturningFunctions.ts, 3, 57))
+>condition : Symbol(condition, Decl(awaitNeverReturningFunctions.ts, 4, 24))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+
+declare function fetchString(): Promise<string>;
+>fetchString : Symbol(fetchString, Decl(awaitNeverReturningFunctions.ts, 4, 57))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+
+declare function failLike(): PromiseLike<never>;
+>failLike : Symbol(failLike, Decl(awaitNeverReturningFunctions.ts, 5, 48))
+>PromiseLike : Symbol(PromiseLike, Decl(lib.es5.d.ts, --, --))
+
+declare function assertIsString(value: unknown): asserts value is string;
+>assertIsString : Symbol(assertIsString, Decl(awaitNeverReturningFunctions.ts, 6, 48))
+>value : Symbol(value, Decl(awaitNeverReturningFunctions.ts, 7, 32))
+>value : Symbol(value, Decl(awaitNeverReturningFunctions.ts, 7, 32))
+
+declare const failOrSucceed: (() => Promise<never>) | (() => Promise<void>);
+>failOrSucceed : Symbol(failOrSucceed, Decl(awaitNeverReturningFunctions.ts, 8, 13))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+
+async function logErrorAsync(error: unknown): Promise<never> {
+>logErrorAsync : Symbol(logErrorAsync, Decl(awaitNeverReturningFunctions.ts, 8, 76))
+>error : Symbol(error, Decl(awaitNeverReturningFunctions.ts, 10, 29))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+
+    await succeedAsync();
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+
+    throw new Error(String(error));
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+>String : Symbol(String, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --) ... and 7 more)
+>error : Symbol(error, Decl(awaitNeverReturningFunctions.ts, 10, 29))
+}
+
+const failAsyncNoAnnotation = async (): Promise<never> => {
+>failAsyncNoAnnotation : Symbol(failAsyncNoAnnotation, Decl(awaitNeverReturningFunctions.ts, 15, 5))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+
+    throw new Error();
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+};
+
+declare const helpers: {
+>helpers : Symbol(helpers, Decl(awaitNeverReturningFunctions.ts, 19, 13))
+
+    failAsync(): Promise<never>;
+>failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions.ts, 19, 24))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+
+};
+
+declare const maybeHelpers: typeof helpers | undefined;
+>maybeHelpers : Symbol(maybeHelpers, Decl(awaitNeverReturningFunctions.ts, 23, 13))
+>helpers : Symbol(helpers, Decl(awaitNeverReturningFunctions.ts, 19, 13))
+
+interface Ready {
+>Ready : Symbol(Ready, Decl(awaitNeverReturningFunctions.ts, 23, 55))
+
+    then(onReady: () => void): void;
+>then : Symbol(Ready.then, Decl(awaitNeverReturningFunctions.ts, 25, 17))
+>onReady : Symbol(onReady, Decl(awaitNeverReturningFunctions.ts, 26, 9))
+}
+
+declare const db: {
+>db : Symbol(db, Decl(awaitNeverReturningFunctions.ts, 29, 13))
+
+    ready(): Ready;
+>ready : Symbol(ready, Decl(awaitNeverReturningFunctions.ts, 29, 19))
+>Ready : Symbol(Ready, Decl(awaitNeverReturningFunctions.ts, 23, 55))
+
+};
+
+async function f01(x: string | undefined) {
+>f01 : Symbol(f01, Decl(awaitNeverReturningFunctions.ts, 31, 2))
+>x : Symbol(x, Decl(awaitNeverReturningFunctions.ts, 33, 19))
+
+    if (x === undefined) await failAsync("undefined argument");
+>x : Symbol(x, Decl(awaitNeverReturningFunctions.ts, 33, 19))
+>undefined : Symbol(undefined)
+>failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions.ts, 0, 47))
+
+    x.length;  // string
+>x.length : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
+>x : Symbol(x, Decl(awaitNeverReturningFunctions.ts, 33, 19))
+>length : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
+}
+
+async function f02(x: number): Promise<number> {
+>f02 : Symbol(f02, Decl(awaitNeverReturningFunctions.ts, 36, 1))
+>x : Symbol(x, Decl(awaitNeverReturningFunctions.ts, 38, 19))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+
+    if (x >= 0) return x;
+>x : Symbol(x, Decl(awaitNeverReturningFunctions.ts, 38, 19))
+>x : Symbol(x, Decl(awaitNeverReturningFunctions.ts, 38, 19))
+
+    await failAsync("negative number");
+>failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions.ts, 0, 47))
+
+    x;  // Unreachable
+>x : Symbol(x, Decl(awaitNeverReturningFunctions.ts, 38, 19))
+}
+
+async function f03() {
+>f03 : Symbol(f03, Decl(awaitNeverReturningFunctions.ts, 42, 1))
+
+    await fail();
+>fail : Symbol(fail, Decl(awaitNeverReturningFunctions.ts, 0, 0))
+
+    succeedAsync();  // Unreachable
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+}
+
+async function f04() {
+>f04 : Symbol(f04, Decl(awaitNeverReturningFunctions.ts, 47, 1))
+
+    await helpers.failAsync();
+>helpers.failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions.ts, 19, 24))
+>helpers : Symbol(helpers, Decl(awaitNeverReturningFunctions.ts, 19, 13))
+>failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions.ts, 19, 24))
+
+    succeedAsync();  // Unreachable
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+}
+
+async function f05() {
+>f05 : Symbol(f05, Decl(awaitNeverReturningFunctions.ts, 52, 1))
+
+    await failIf(true);
+>failIf : Symbol(failIf, Decl(awaitNeverReturningFunctions.ts, 2, 47), Decl(awaitNeverReturningFunctions.ts, 3, 57))
+
+    succeedAsync();  // Unreachable
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+}
+
+async function f06() {
+>f06 : Symbol(f06, Decl(awaitNeverReturningFunctions.ts, 57, 1))
+
+    await failIf(false);
+>failIf : Symbol(failIf, Decl(awaitNeverReturningFunctions.ts, 2, 47), Decl(awaitNeverReturningFunctions.ts, 3, 57))
+
+    succeedAsync();
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+}
+
+async function f07() {
+>f07 : Symbol(f07, Decl(awaitNeverReturningFunctions.ts, 62, 1))
+
+    await succeedAsync();
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+
+    succeedAsync();
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+}
+
+async function f08() {
+>f08 : Symbol(f08, Decl(awaitNeverReturningFunctions.ts, 67, 1))
+
+    await failAsyncNoAnnotation();
+>failAsyncNoAnnotation : Symbol(failAsyncNoAnnotation, Decl(awaitNeverReturningFunctions.ts, 15, 5))
+
+    succeedAsync();  // Reachable, as the callee has no explicit type annotation
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+}
+
+async function f09() {
+>f09 : Symbol(f09, Decl(awaitNeverReturningFunctions.ts, 72, 1))
+
+    let s: string;
+>s : Symbol(s, Decl(awaitNeverReturningFunctions.ts, 75, 7))
+
+    try {
+        s = await fetchString();
+>s : Symbol(s, Decl(awaitNeverReturningFunctions.ts, 75, 7))
+>fetchString : Symbol(fetchString, Decl(awaitNeverReturningFunctions.ts, 4, 57))
+    }
+    catch (error) {
+>error : Symbol(error, Decl(awaitNeverReturningFunctions.ts, 79, 11))
+
+        await logErrorAsync(error);
+>logErrorAsync : Symbol(logErrorAsync, Decl(awaitNeverReturningFunctions.ts, 8, 76))
+>error : Symbol(error, Decl(awaitNeverReturningFunctions.ts, 79, 11))
+    }
+    s.toUpperCase();
+>s.toUpperCase : Symbol(String.toUpperCase, Decl(lib.es5.d.ts, --, --))
+>s : Symbol(s, Decl(awaitNeverReturningFunctions.ts, 75, 7))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.es5.d.ts, --, --))
+}
+
+async function f10(): Promise<number> {
+>f10 : Symbol(f10, Decl(awaitNeverReturningFunctions.ts, 83, 1))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+
+    await failAsync();
+>failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions.ts, 0, 47))
+}
+
+const f11 = async () => {
+>f11 : Symbol(f11, Decl(awaitNeverReturningFunctions.ts, 89, 5))
+
+    await failAsync();
+>failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions.ts, 0, 47))
+
+};
+
+async function f12() {
+>f12 : Symbol(f12, Decl(awaitNeverReturningFunctions.ts, 91, 2))
+
+    (await failAsync(), succeedAsync());
+>failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions.ts, 0, 47))
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+
+    succeedAsync();  // Unreachable
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+}
+
+async function f13(x: string | undefined) {
+>f13 : Symbol(f13, Decl(awaitNeverReturningFunctions.ts, 96, 1))
+>x : Symbol(x, Decl(awaitNeverReturningFunctions.ts, 98, 19))
+
+    await db.ready();
+>db.ready : Symbol(ready, Decl(awaitNeverReturningFunctions.ts, 29, 19))
+>db : Symbol(db, Decl(awaitNeverReturningFunctions.ts, 29, 13))
+>ready : Symbol(ready, Decl(awaitNeverReturningFunctions.ts, 29, 19))
+
+    if (x === undefined) return;
+>x : Symbol(x, Decl(awaitNeverReturningFunctions.ts, 98, 19))
+>undefined : Symbol(undefined)
+
+    x.length;  // Reachable, as only a Promise or PromiseLike of never ends the control flow
+>x.length : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
+>x : Symbol(x, Decl(awaitNeverReturningFunctions.ts, 98, 19))
+>length : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
+}
+
+async function f14() {
+>f14 : Symbol(f14, Decl(awaitNeverReturningFunctions.ts, 102, 1))
+
+    await maybeHelpers?.failAsync();
+>maybeHelpers?.failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions.ts, 19, 24))
+>maybeHelpers : Symbol(maybeHelpers, Decl(awaitNeverReturningFunctions.ts, 23, 13))
+>failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions.ts, 19, 24))
+
+    succeedAsync();  // Reachable, as the optional call can short-circuit
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+}
+
+async function f15() {
+>f15 : Symbol(f15, Decl(awaitNeverReturningFunctions.ts, 107, 1))
+
+    (await maybeHelpers?.failAsync(), succeedAsync());
+>maybeHelpers?.failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions.ts, 19, 24))
+>maybeHelpers : Symbol(maybeHelpers, Decl(awaitNeverReturningFunctions.ts, 23, 13))
+>failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions.ts, 19, 24))
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+
+    succeedAsync();  // Reachable
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+}
+
+async function f16() {
+>f16 : Symbol(f16, Decl(awaitNeverReturningFunctions.ts, 112, 1))
+
+    (succeedAsync(), await failAsync());
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+>failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions.ts, 0, 47))
+
+    succeedAsync();  // Unreachable
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+}
+
+async function f17(x: unknown) {
+>f17 : Symbol(f17, Decl(awaitNeverReturningFunctions.ts, 117, 1))
+>x : Symbol(x, Decl(awaitNeverReturningFunctions.ts, 119, 19))
+
+    await assertIsString(x);
+>assertIsString : Symbol(assertIsString, Decl(awaitNeverReturningFunctions.ts, 6, 48))
+>x : Symbol(x, Decl(awaitNeverReturningFunctions.ts, 119, 19))
+
+    x;  // unknown, as awaited calls aren't assertions
+>x : Symbol(x, Decl(awaitNeverReturningFunctions.ts, 119, 19))
+}
+
+async function f18() {
+>f18 : Symbol(f18, Decl(awaitNeverReturningFunctions.ts, 122, 1))
+
+    await failLike();
+>failLike : Symbol(failLike, Decl(awaitNeverReturningFunctions.ts, 5, 48))
+
+    succeedAsync();  // Unreachable
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+}
+
+async function f19() {
+>f19 : Symbol(f19, Decl(awaitNeverReturningFunctions.ts, 127, 1))
+
+    await failOrSucceed();
+>failOrSucceed : Symbol(failOrSucceed, Decl(awaitNeverReturningFunctions.ts, 8, 13))
+
+    succeedAsync();
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+}
+
+namespace Shadowed {
+>Shadowed : Symbol(Shadowed, Decl(awaitNeverReturningFunctions.ts, 132, 1))
+
+    interface Promise<T> {
+>Promise : Symbol(Promise, Decl(awaitNeverReturningFunctions.ts, 134, 20))
+>T : Symbol(T, Decl(awaitNeverReturningFunctions.ts, 135, 22))
+
+        then(onfulfilled: (value: T) => void): void;
+>then : Symbol(Promise.then, Decl(awaitNeverReturningFunctions.ts, 135, 26))
+>onfulfilled : Symbol(onfulfilled, Decl(awaitNeverReturningFunctions.ts, 136, 13))
+>value : Symbol(value, Decl(awaitNeverReturningFunctions.ts, 136, 27))
+>T : Symbol(T, Decl(awaitNeverReturningFunctions.ts, 135, 22))
+    }
+
+    declare function failAsync(): Promise<never>;
+>failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions.ts, 137, 5))
+>Promise : Symbol(Promise, Decl(awaitNeverReturningFunctions.ts, 134, 20))
+
+    async function f20() {
+>f20 : Symbol(f20, Decl(awaitNeverReturningFunctions.ts, 139, 49))
+
+        await failAsync();
+>failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions.ts, 137, 5))
+
+        succeedAsync();  // Reachable, as this isn't the global Promise
+>succeedAsync : Symbol(succeedAsync, Decl(awaitNeverReturningFunctions.ts, 1, 61))
+    }
+}
+

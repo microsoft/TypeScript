@@ -1,0 +1,216 @@
+//// [tests/cases/compiler/awaitNeverReturningFunctions2.ts] ////
+
+=== awaitNeverReturningFunctions2.ts ===
+// Awaited calls to functions that aren't declared to return a promise of never resolve no types during
+// control flow analysis, so none of these are circular.
+
+export type Profile = Awaited<ReturnType<typeof loadProfile>>;
+>Profile : Symbol(Profile, Decl(awaitNeverReturningFunctions2.ts, 0, 0))
+>Awaited : Symbol(Awaited, Decl(lib.es5.d.ts, --, --))
+>ReturnType : Symbol(ReturnType, Decl(lib.es5.d.ts, --, --))
+>loadProfile : Symbol(loadProfile, Decl(awaitNeverReturningFunctions2.ts, 11, 1))
+
+declare const db: {
+>db : Symbol(db, Decl(awaitNeverReturningFunctions2.ts, 5, 13))
+
+    get(id: string): Promise<{ id: string; name: string }>;
+>get : Symbol(get, Decl(awaitNeverReturningFunctions2.ts, 5, 19))
+>id : Symbol(id, Decl(awaitNeverReturningFunctions2.ts, 6, 8))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+>id : Symbol(id, Decl(awaitNeverReturningFunctions2.ts, 6, 30))
+>name : Symbol(name, Decl(awaitNeverReturningFunctions2.ts, 6, 42))
+
+};
+
+async function cacheProfile(profile: Profile): Promise<Profile> {
+>cacheProfile : Symbol(cacheProfile, Decl(awaitNeverReturningFunctions2.ts, 7, 2))
+>profile : Symbol(profile, Decl(awaitNeverReturningFunctions2.ts, 9, 28))
+>Profile : Symbol(Profile, Decl(awaitNeverReturningFunctions2.ts, 0, 0))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+>Profile : Symbol(Profile, Decl(awaitNeverReturningFunctions2.ts, 0, 0))
+
+    return profile;
+>profile : Symbol(profile, Decl(awaitNeverReturningFunctions2.ts, 9, 28))
+}
+
+export async function loadProfile(id: string) {
+>loadProfile : Symbol(loadProfile, Decl(awaitNeverReturningFunctions2.ts, 11, 1))
+>id : Symbol(id, Decl(awaitNeverReturningFunctions2.ts, 13, 34))
+
+    const profile = await db.get(id);
+>profile : Symbol(profile, Decl(awaitNeverReturningFunctions2.ts, 14, 9))
+>db.get : Symbol(get, Decl(awaitNeverReturningFunctions2.ts, 5, 19))
+>db : Symbol(db, Decl(awaitNeverReturningFunctions2.ts, 5, 13))
+>get : Symbol(get, Decl(awaitNeverReturningFunctions2.ts, 5, 19))
+>id : Symbol(id, Decl(awaitNeverReturningFunctions2.ts, 13, 34))
+
+    await cacheProfile(profile);
+>cacheProfile : Symbol(cacheProfile, Decl(awaitNeverReturningFunctions2.ts, 7, 2))
+>profile : Symbol(profile, Decl(awaitNeverReturningFunctions2.ts, 14, 9))
+
+    return profile;
+>profile : Symbol(profile, Decl(awaitNeverReturningFunctions2.ts, 14, 9))
+}
+
+type Constructor<T = {}> = new (...args: any[]) => T;
+>Constructor : Symbol(Constructor, Decl(awaitNeverReturningFunctions2.ts, 17, 1))
+>T : Symbol(T, Decl(awaitNeverReturningFunctions2.ts, 19, 17))
+>args : Symbol(args, Decl(awaitNeverReturningFunctions2.ts, 19, 32))
+>T : Symbol(T, Decl(awaitNeverReturningFunctions2.ts, 19, 17))
+
+function Timestamped<TBase extends Constructor>(base: TBase) {
+>Timestamped : Symbol(Timestamped, Decl(awaitNeverReturningFunctions2.ts, 19, 53))
+>TBase : Symbol(TBase, Decl(awaitNeverReturningFunctions2.ts, 21, 21))
+>Constructor : Symbol(Constructor, Decl(awaitNeverReturningFunctions2.ts, 17, 1))
+>base : Symbol(base, Decl(awaitNeverReturningFunctions2.ts, 21, 48))
+>TBase : Symbol(TBase, Decl(awaitNeverReturningFunctions2.ts, 21, 21))
+
+    return class extends base {
+>base : Symbol(base, Decl(awaitNeverReturningFunctions2.ts, 21, 48))
+
+        at = Date.now();
+>at : Symbol((Anonymous class).at, Decl(awaitNeverReturningFunctions2.ts, 22, 31))
+>Date.now : Symbol(DateConstructor.now, Decl(lib.es5.d.ts, --, --))
+>Date : Symbol(Date, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.scripthost.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 2 more)
+>now : Symbol(DateConstructor.now, Decl(lib.es5.d.ts, --, --))
+
+    };
+}
+
+class Entity {
+>Entity : Symbol(Entity, Decl(awaitNeverReturningFunctions2.ts, 25, 1))
+
+    id = 0;
+>id : Symbol(Entity.id, Decl(awaitNeverReturningFunctions2.ts, 27, 14))
+}
+
+declare function loadUser(): Promise<User>;
+>loadUser : Symbol(loadUser, Decl(awaitNeverReturningFunctions2.ts, 29, 1))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+>User : Symbol(User, Decl(awaitNeverReturningFunctions2.ts, 34, 17))
+
+const TimestampedEntity = Timestamped(Entity);
+>TimestampedEntity : Symbol(TimestampedEntity, Decl(awaitNeverReturningFunctions2.ts, 33, 5))
+>Timestamped : Symbol(Timestamped, Decl(awaitNeverReturningFunctions2.ts, 19, 53))
+>Entity : Symbol(Entity, Decl(awaitNeverReturningFunctions2.ts, 25, 1))
+
+await loadUser();
+>loadUser : Symbol(loadUser, Decl(awaitNeverReturningFunctions2.ts, 29, 1))
+
+export class User extends TimestampedEntity {}
+>User : Symbol(User, Decl(awaitNeverReturningFunctions2.ts, 34, 17))
+>TimestampedEntity : Symbol(TimestampedEntity, Decl(awaitNeverReturningFunctions2.ts, 33, 5))
+
+interface Query {
+>Query : Symbol(Query, Decl(awaitNeverReturningFunctions2.ts, 36, 46))
+
+    then(column: string): void;
+>then : Symbol(Query.then, Decl(awaitNeverReturningFunctions2.ts, 38, 17))
+>column : Symbol(column, Decl(awaitNeverReturningFunctions2.ts, 39, 9))
+}
+
+declare function run(): Promise<number> | Query;
+>run : Symbol(run, Decl(awaitNeverReturningFunctions2.ts, 40, 1))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+>Query : Symbol(Query, Decl(awaitNeverReturningFunctions2.ts, 36, 46))
+
+export async function poll() {
+>poll : Symbol(poll, Decl(awaitNeverReturningFunctions2.ts, 42, 48))
+
+    let x: string | number = "start";
+>x : Symbol(x, Decl(awaitNeverReturningFunctions2.ts, 45, 7))
+
+    while (true) {
+        x;
+>x : Symbol(x, Decl(awaitNeverReturningFunctions2.ts, 45, 7))
+
+        await run();  // Error, as Query isn't a valid promise
+>run : Symbol(run, Decl(awaitNeverReturningFunctions2.ts, 40, 1))
+
+        x = 1;
+>x : Symbol(x, Decl(awaitNeverReturningFunctions2.ts, 45, 7))
+    }
+}
+
+type Repeat<N extends number, A extends unknown[] = []> = A["length"] extends N ? A : Repeat<N, [...A, 0]>;
+>Repeat : Symbol(Repeat, Decl(awaitNeverReturningFunctions2.ts, 51, 1))
+>N : Symbol(N, Decl(awaitNeverReturningFunctions2.ts, 53, 12))
+>A : Symbol(A, Decl(awaitNeverReturningFunctions2.ts, 53, 29))
+>A : Symbol(A, Decl(awaitNeverReturningFunctions2.ts, 53, 29))
+>N : Symbol(N, Decl(awaitNeverReturningFunctions2.ts, 53, 12))
+>A : Symbol(A, Decl(awaitNeverReturningFunctions2.ts, 53, 29))
+>Repeat : Symbol(Repeat, Decl(awaitNeverReturningFunctions2.ts, 51, 1))
+>N : Symbol(N, Decl(awaitNeverReturningFunctions2.ts, 53, 12))
+>A : Symbol(A, Decl(awaitNeverReturningFunctions2.ts, 53, 29))
+
+interface Deep<N extends number> {
+>Deep : Symbol(Deep, Decl(awaitNeverReturningFunctions2.ts, 53, 107))
+>N : Symbol(N, Decl(awaitNeverReturningFunctions2.ts, 55, 15))
+
+    then(onfulfilled: (value: Repeat<N>) => void): void;
+>then : Symbol(Deep.then, Decl(awaitNeverReturningFunctions2.ts, 55, 34))
+>onfulfilled : Symbol(onfulfilled, Decl(awaitNeverReturningFunctions2.ts, 56, 9))
+>value : Symbol(value, Decl(awaitNeverReturningFunctions2.ts, 56, 23))
+>Repeat : Symbol(Repeat, Decl(awaitNeverReturningFunctions2.ts, 51, 1))
+>N : Symbol(N, Decl(awaitNeverReturningFunctions2.ts, 55, 15))
+}
+
+declare function load(key: string): Deep<2000>;
+>load : Symbol(load, Decl(awaitNeverReturningFunctions2.ts, 57, 1), Decl(awaitNeverReturningFunctions2.ts, 59, 47))
+>key : Symbol(key, Decl(awaitNeverReturningFunctions2.ts, 59, 22))
+>Deep : Symbol(Deep, Decl(awaitNeverReturningFunctions2.ts, 53, 107))
+
+declare function load(key: number): Promise<void>;
+>load : Symbol(load, Decl(awaitNeverReturningFunctions2.ts, 57, 1), Decl(awaitNeverReturningFunctions2.ts, 59, 47))
+>key : Symbol(key, Decl(awaitNeverReturningFunctions2.ts, 60, 22))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+
+export async function loadAll(x: string | undefined) {
+>loadAll : Symbol(loadAll, Decl(awaitNeverReturningFunctions2.ts, 60, 50))
+>x : Symbol(x, Decl(awaitNeverReturningFunctions2.ts, 62, 30))
+
+    await load(1);
+>load : Symbol(load, Decl(awaitNeverReturningFunctions2.ts, 57, 1), Decl(awaitNeverReturningFunctions2.ts, 59, 47))
+
+    if (x) {
+>x : Symbol(x, Decl(awaitNeverReturningFunctions2.ts, 62, 30))
+
+        x.length;
+>x.length : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
+>x : Symbol(x, Decl(awaitNeverReturningFunctions2.ts, 62, 30))
+>length : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
+    }
+}
+
+declare function failAsync(): Promise<never>;
+>failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions2.ts, 67, 1))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+
+declare function after(): void;
+>after : Symbol(after, Decl(awaitNeverReturningFunctions2.ts, 69, 45))
+
+class C {
+>C : Symbol(C, Decl(awaitNeverReturningFunctions2.ts, 70, 31))
+
+    static {
+        await failAsync();  // Error
+>failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions2.ts, 67, 1))
+
+        after();
+>after : Symbol(after, Decl(awaitNeverReturningFunctions2.ts, 69, 45))
+    }
+}
+
+function sync(): number {  // Error
+>sync : Symbol(sync, Decl(awaitNeverReturningFunctions2.ts, 77, 1))
+
+    await failAsync();  // Error
+>failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions2.ts, 67, 1))
+}
+
+await failAsync();
+>failAsync : Symbol(failAsync, Decl(awaitNeverReturningFunctions2.ts, 67, 1))
+
+after();  // Unreachable
+>after : Symbol(after, Decl(awaitNeverReturningFunctions2.ts, 69, 45))
+

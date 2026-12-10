@@ -1,0 +1,418 @@
+//// [tests/cases/compiler/awaitNeverReturningFunctions.ts] ////
+
+=== awaitNeverReturningFunctions.ts ===
+declare function fail(message?: string): never;
+>fail : (message?: string) => never
+>message : string | undefined
+
+declare function failAsync(message?: string): Promise<never>;
+>failAsync : (message?: string) => Promise<never>
+>message : string | undefined
+
+declare function succeedAsync(): Promise<void>;
+>succeedAsync : () => Promise<void>
+
+declare function failIf(condition: true): Promise<never>;
+>failIf : { (condition: true): Promise<never>; (condition: false): Promise<void>; }
+>condition : true
+>true : true
+
+declare function failIf(condition: false): Promise<void>;
+>failIf : { (condition: true): Promise<never>; (condition: false): Promise<void>; }
+>condition : false
+>false : false
+
+declare function fetchString(): Promise<string>;
+>fetchString : () => Promise<string>
+
+declare function failLike(): PromiseLike<never>;
+>failLike : () => PromiseLike<never>
+
+declare function assertIsString(value: unknown): asserts value is string;
+>assertIsString : (value: unknown) => asserts value is string
+>value : unknown
+
+declare const failOrSucceed: (() => Promise<never>) | (() => Promise<void>);
+>failOrSucceed : (() => Promise<never>) | (() => Promise<void>)
+
+async function logErrorAsync(error: unknown): Promise<never> {
+>logErrorAsync : (error: unknown) => Promise<never>
+>error : unknown
+
+    await succeedAsync();
+>await succeedAsync() : void
+>succeedAsync() : Promise<void>
+>succeedAsync : () => Promise<void>
+
+    throw new Error(String(error));
+>new Error(String(error)) : Error
+>Error : ErrorConstructor
+>String(error) : string
+>String : StringConstructor
+>error : unknown
+}
+
+const failAsyncNoAnnotation = async (): Promise<never> => {
+>failAsyncNoAnnotation : () => Promise<never>
+>async (): Promise<never> => {    throw new Error();} : () => Promise<never>
+
+    throw new Error();
+>new Error() : Error
+>Error : ErrorConstructor
+
+};
+
+declare const helpers: {
+>helpers : { failAsync(): Promise<never>; }
+
+    failAsync(): Promise<never>;
+>failAsync : () => Promise<never>
+
+};
+
+declare const maybeHelpers: typeof helpers | undefined;
+>maybeHelpers : { failAsync(): Promise<never>; } | undefined
+>helpers : { failAsync(): Promise<never>; }
+
+interface Ready {
+    then(onReady: () => void): void;
+>then : (onReady: () => void) => void
+>onReady : () => void
+}
+
+declare const db: {
+>db : { ready(): Ready; }
+
+    ready(): Ready;
+>ready : () => Ready
+
+};
+
+async function f01(x: string | undefined) {
+>f01 : (x: string | undefined) => Promise<void>
+>x : string | undefined
+
+    if (x === undefined) await failAsync("undefined argument");
+>x === undefined : boolean
+>x : string | undefined
+>undefined : undefined
+>await failAsync("undefined argument") : never
+>failAsync("undefined argument") : Promise<never>
+>failAsync : (message?: string) => Promise<never>
+>"undefined argument" : "undefined argument"
+
+    x.length;  // string
+>x.length : number
+>x : string | undefined
+>length : number
+}
+
+async function f02(x: number): Promise<number> {
+>f02 : (x: number) => Promise<number>
+>x : number
+
+    if (x >= 0) return x;
+>x >= 0 : boolean
+>x : number
+>0 : 0
+>x : number
+
+    await failAsync("negative number");
+>await failAsync("negative number") : never
+>failAsync("negative number") : Promise<never>
+>failAsync : (message?: string) => Promise<never>
+>"negative number" : "negative number"
+
+    x;  // Unreachable
+>x : number
+}
+
+async function f03() {
+>f03 : () => Promise<void>
+
+    await fail();
+>await fail() : never
+>fail() : never
+>fail : (message?: string) => never
+
+    succeedAsync();  // Unreachable
+>succeedAsync() : Promise<void>
+>succeedAsync : () => Promise<void>
+}
+
+async function f04() {
+>f04 : () => Promise<void>
+
+    await helpers.failAsync();
+>await helpers.failAsync() : never
+>helpers.failAsync() : Promise<never>
+>helpers.failAsync : () => Promise<never>
+>helpers : { failAsync(): Promise<never>; }
+>failAsync : () => Promise<never>
+
+    succeedAsync();  // Unreachable
+>succeedAsync() : Promise<void>
+>succeedAsync : () => Promise<void>
+}
+
+async function f05() {
+>f05 : () => Promise<void>
+
+    await failIf(true);
+>await failIf(true) : never
+>failIf(true) : Promise<never>
+>failIf : { (condition: true): Promise<never>; (condition: false): Promise<void>; }
+>true : true
+
+    succeedAsync();  // Unreachable
+>succeedAsync() : Promise<void>
+>succeedAsync : () => Promise<void>
+}
+
+async function f06() {
+>f06 : () => Promise<void>
+
+    await failIf(false);
+>await failIf(false) : void
+>failIf(false) : Promise<void>
+>failIf : { (condition: true): Promise<never>; (condition: false): Promise<void>; }
+>false : false
+
+    succeedAsync();
+>succeedAsync() : Promise<void>
+>succeedAsync : () => Promise<void>
+}
+
+async function f07() {
+>f07 : () => Promise<void>
+
+    await succeedAsync();
+>await succeedAsync() : void
+>succeedAsync() : Promise<void>
+>succeedAsync : () => Promise<void>
+
+    succeedAsync();
+>succeedAsync() : Promise<void>
+>succeedAsync : () => Promise<void>
+}
+
+async function f08() {
+>f08 : () => Promise<void>
+
+    await failAsyncNoAnnotation();
+>await failAsyncNoAnnotation() : never
+>failAsyncNoAnnotation() : Promise<never>
+>failAsyncNoAnnotation : () => Promise<never>
+
+    succeedAsync();  // Reachable, as the callee has no explicit type annotation
+>succeedAsync() : Promise<void>
+>succeedAsync : () => Promise<void>
+}
+
+async function f09() {
+>f09 : () => Promise<void>
+
+    let s: string;
+>s : string
+
+    try {
+        s = await fetchString();
+>s = await fetchString() : string
+>s : string
+>await fetchString() : string
+>fetchString() : Promise<string>
+>fetchString : () => Promise<string>
+    }
+    catch (error) {
+>error : unknown
+
+        await logErrorAsync(error);
+>await logErrorAsync(error) : never
+>logErrorAsync(error) : Promise<never>
+>logErrorAsync : (error: unknown) => Promise<never>
+>error : unknown
+    }
+    s.toUpperCase();
+>s.toUpperCase() : string
+>s.toUpperCase : () => string
+>s : string
+>toUpperCase : () => string
+}
+
+async function f10(): Promise<number> {
+>f10 : () => Promise<number>
+
+    await failAsync();
+>await failAsync() : never
+>failAsync() : Promise<never>
+>failAsync : (message?: string) => Promise<never>
+}
+
+const f11 = async () => {
+>f11 : () => Promise<void>
+>async () => {    await failAsync();} : () => Promise<void>
+
+    await failAsync();
+>await failAsync() : never
+>failAsync() : Promise<never>
+>failAsync : (message?: string) => Promise<never>
+
+};
+
+async function f12() {
+>f12 : () => Promise<void>
+
+    (await failAsync(), succeedAsync());
+>(await failAsync(), succeedAsync()) : Promise<void>
+>await failAsync(), succeedAsync() : Promise<void>
+>await failAsync() : never
+>failAsync() : Promise<never>
+>failAsync : (message?: string) => Promise<never>
+>succeedAsync() : Promise<void>
+>succeedAsync : () => Promise<void>
+
+    succeedAsync();  // Unreachable
+>succeedAsync() : Promise<void>
+>succeedAsync : () => Promise<void>
+}
+
+async function f13(x: string | undefined) {
+>f13 : (x: string | undefined) => Promise<void>
+>x : string | undefined
+
+    await db.ready();
+>await db.ready() : never
+>db.ready() : Ready
+>db.ready : () => Ready
+>db : { ready(): Ready; }
+>ready : () => Ready
+
+    if (x === undefined) return;
+>x === undefined : boolean
+>x : string | undefined
+>undefined : undefined
+
+    x.length;  // Reachable, as only a Promise or PromiseLike of never ends the control flow
+>x.length : number
+>x : string
+>length : number
+}
+
+async function f14() {
+>f14 : () => Promise<void>
+
+    await maybeHelpers?.failAsync();
+>await maybeHelpers?.failAsync() : undefined
+>maybeHelpers?.failAsync() : Promise<never> | undefined
+>maybeHelpers?.failAsync : (() => Promise<never>) | undefined
+>maybeHelpers : { failAsync(): Promise<never>; } | undefined
+>failAsync : (() => Promise<never>) | undefined
+
+    succeedAsync();  // Reachable, as the optional call can short-circuit
+>succeedAsync() : Promise<void>
+>succeedAsync : () => Promise<void>
+}
+
+async function f15() {
+>f15 : () => Promise<void>
+
+    (await maybeHelpers?.failAsync(), succeedAsync());
+>(await maybeHelpers?.failAsync(), succeedAsync()) : Promise<void>
+>await maybeHelpers?.failAsync(), succeedAsync() : Promise<void>
+>await maybeHelpers?.failAsync() : undefined
+>maybeHelpers?.failAsync() : Promise<never> | undefined
+>maybeHelpers?.failAsync : (() => Promise<never>) | undefined
+>maybeHelpers : { failAsync(): Promise<never>; } | undefined
+>failAsync : (() => Promise<never>) | undefined
+>succeedAsync() : Promise<void>
+>succeedAsync : () => Promise<void>
+
+    succeedAsync();  // Reachable
+>succeedAsync() : Promise<void>
+>succeedAsync : () => Promise<void>
+}
+
+async function f16() {
+>f16 : () => Promise<void>
+
+    (succeedAsync(), await failAsync());
+>(succeedAsync(), await failAsync()) : never
+>succeedAsync(), await failAsync() : never
+>succeedAsync() : Promise<void>
+>succeedAsync : () => Promise<void>
+>await failAsync() : never
+>failAsync() : Promise<never>
+>failAsync : (message?: string) => Promise<never>
+
+    succeedAsync();  // Unreachable
+>succeedAsync() : Promise<void>
+>succeedAsync : () => Promise<void>
+}
+
+async function f17(x: unknown) {
+>f17 : (x: unknown) => Promise<void>
+>x : unknown
+
+    await assertIsString(x);
+>await assertIsString(x) : void
+>assertIsString(x) : void
+>assertIsString : (value: unknown) => asserts value is string
+>x : unknown
+
+    x;  // unknown, as awaited calls aren't assertions
+>x : unknown
+}
+
+async function f18() {
+>f18 : () => Promise<void>
+
+    await failLike();
+>await failLike() : never
+>failLike() : PromiseLike<never>
+>failLike : () => PromiseLike<never>
+
+    succeedAsync();  // Unreachable
+>succeedAsync() : Promise<void>
+>succeedAsync : () => Promise<void>
+}
+
+async function f19() {
+>f19 : () => Promise<void>
+
+    await failOrSucceed();
+>await failOrSucceed() : void
+>failOrSucceed() : Promise<void>
+>failOrSucceed : (() => Promise<never>) | (() => Promise<void>)
+
+    succeedAsync();
+>succeedAsync() : Promise<void>
+>succeedAsync : () => Promise<void>
+}
+
+namespace Shadowed {
+>Shadowed : typeof Shadowed
+
+    interface Promise<T> {
+        then(onfulfilled: (value: T) => void): void;
+>then : (onfulfilled: (value: T) => void) => void
+>onfulfilled : (value: T) => void
+>value : T
+    }
+
+    declare function failAsync(): Promise<never>;
+>failAsync : () => Promise<never>
+
+    async function f20() {
+>f20 : () => globalThis.Promise<void>
+
+        await failAsync();
+>await failAsync() : never
+>failAsync() : Promise<never>
+>failAsync : () => Promise<never>
+
+        succeedAsync();  // Reachable, as this isn't the global Promise
+>succeedAsync() : globalThis.Promise<void>
+>succeedAsync : () => globalThis.Promise<void>
+    }
+}
+
