@@ -56,6 +56,7 @@ describe("getExePath", () => {
         const modules = {
             fs: {
                 ...fs,
+                existsSync: (p: fs.PathLike) => fs.existsSync(toReal(p)),
                 readFileSync: ((p: fs.PathLike, ...args: unknown[]) => (fs.readFileSync as (...a: unknown[]) => unknown)(toReal(p), ...args)) as typeof fs.readFileSync,
                 statSync: ((p: fs.PathLike, options?: fs.StatSyncOptions) => fs.statSync(toReal(p), options)) as typeof fs.statSync,
             },
@@ -73,6 +74,13 @@ describe("getExePath", () => {
         const rootGetExePath = (await import(url.pathToFileURL(rootTs).href)).default;
         const expected = path.win32.join("C:\\", "node_modules", "@typescript", `typescript-win32-${process.arch}`, "lib", "tsc.exe");
         assert.equal(rootGetExePath(modules), expected);
+
+        // Also reject when C:\node_modules links to a package outside C:\node_modules (e.g. a directory junction).
+        const { pkgDir: attackerPkgDir } = setupPlatformPackage(root, "Users/attacker/evil", "win32");
+        const driveRootPkgDir = path.join(root, "node_modules", "@typescript", `typescript-win32-${process.arch}`);
+        fs.rmSync(driveRootPkgDir, { recursive: true, force: true });
+        fs.symlinkSync(attackerPkgDir, driveRootPkgDir, "junction");
+        assert.throws(() => nestedGetExePath(modules), /Refusing to load .* from drive root/);
     });
 
     test("rejects a platform package under a world-writable ancestor owned by another user on POSIX", { skip: process.platform === "win32" }, async t => {
@@ -86,13 +94,14 @@ describe("getExePath", () => {
         const victimUid = attackerUid + 1;
         let platformUid = attackerUid;
         let worldWritable = true;
+        let attackerDir = pkgDir;
         const fakeFs = {
             ...fs,
             statSync: ((p: fs.PathLike, options?: fs.StatSyncOptions) => {
                 const stat = fs.statSync(p, options);
                 if (!stat) return stat;
                 const s = String(p);
-                const uid = s.startsWith(pkgDir) ? platformUid : victimUid;
+                const uid = fs.realpathSync(s).startsWith(attackerDir) ? platformUid : victimUid;
                 const mode = worldWritable && s === sharedDir ? (Number(stat.mode) | 0o1777) : (Number(stat.mode) & ~0o002);
                 return Object.assign(Object.create(Object.getPrototypeOf(stat)), stat, { uid, mode });
             }) as typeof fs.statSync,
@@ -106,5 +115,13 @@ describe("getExePath", () => {
         worldWritable = true;
         platformUid = 0;
         assert.equal(getExePath({ fs: fakeFs, module, path, url }), exePath);
+
+        // Also reject when the package under the world-writable ancestor is a symlink to a non-world-writable directory.
+        const { pkgDir: externalPkgDir } = setupPlatformPackage(root, "attacker-home", process.platform);
+        fs.rmSync(pkgDir, { recursive: true, force: true });
+        fs.symlinkSync(externalPkgDir, pkgDir, "dir");
+        attackerDir = externalPkgDir;
+        platformUid = attackerUid;
+        assert.throws(() => getExePath({ fs: fakeFs, module, path, url }), /Refusing to load .* owned by a different user/);
     });
 });

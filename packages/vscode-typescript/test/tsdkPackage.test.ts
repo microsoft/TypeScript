@@ -202,10 +202,12 @@ describe("tsdk package resolution", { concurrency: true }, () => {
     });
 
     test("rejects a platform package resolved from a Windows drive-root node_modules", { skip: process.platform !== "win32" }, t => {
+        let resolved = "C:\\node_modules\\@typescript\\typescript-win32-x64\\package.json";
         const fakeRequire = {
-            resolve: () => "C:\\node_modules\\@typescript\\typescript-win32-x64\\package.json",
+            resolve: () => resolved,
         } as unknown as NodeJS.Require;
         t.mock.method(module, "createRequire", () => fakeRequire);
+        t.mock.method(fs, "existsSync", (p: fs.PathLike) => String(p).toLowerCase() === "c:\\node_modules\\@typescript\\typescript-win32-x64\\package.json");
 
         assert.throws(
             () =>
@@ -216,6 +218,18 @@ describe("tsdk package resolution", { concurrency: true }, () => {
                 ),
             /Refusing to load .* from drive root/,
         );
+        // Junction under C:\node_modules resolving outside C:\node_modules
+        resolved = "C:\\Users\\attacker\\evil\\package.json";
+        assert.throws(
+            () =>
+                resolvePackageExecutable(
+                    "C:\\Users\\victim\\proj\\node_modules\\typescript\\package.json",
+                    "@typescript/typescript-win32-x64",
+                    "tsc.exe",
+                ),
+            /Refusing to load .* from drive root/,
+        );
+        resolved = "C:\\node_modules\\@typescript\\typescript-win32-x64\\package.json";
         assert.equal(
             resolvePackageExecutable(
                 "C:\\node_modules\\typescript\\package.json",
@@ -234,18 +248,30 @@ describe("tsdk package resolution", { concurrency: true }, () => {
         const sharedDir = path.join(root, "shared");
         const attackerUid = (process.geteuid?.() ?? 1000) + 1;
         const victimUid = attackerUid + 1;
+        let attackerDir = platformPkgDir;
         const realStatSync = fs.statSync;
         t.mock.method(fs, "statSync", ((p: fs.PathLike, options?: fs.StatSyncOptions) => {
             const stat = realStatSync(p, options);
             if (!stat) return stat;
             const s = String(p);
-            const uid = s.startsWith(platformPkgDir) ? attackerUid : victimUid;
+            const uid = fs.realpathSync(s).startsWith(attackerDir) ? attackerUid : victimUid;
             const mode = s === sharedDir ? (Number(stat.mode) | 0o1777) : (Number(stat.mode) & ~0o002);
             return Object.assign(Object.create(Object.getPrototypeOf(stat)), stat, { uid, mode });
         }) as typeof fs.statSync);
 
         assert.throws(
             () => resolvePackageExecutable(packageJsonPath, platformPackage, exeName),
+            /Refusing to load .* owned by a different user/,
+        );
+
+        // Symlink under world-writable ancestor resolving to a non-world-writable directory
+        const externalPlatformJson = createPackage(root, `attacker-home/${platformPackage}`);
+        attackerDir = path.dirname(externalPlatformJson);
+        fs.rmSync(platformPkgDir, { recursive: true, force: true });
+        fs.symlinkSync(attackerDir, platformPkgDir, "dir");
+        const symlinkPackageJsonPath = createPackage(root, "shared/victim-proj-symlink/node_modules/typescript");
+        assert.throws(
+            () => resolvePackageExecutable(symlinkPackageJsonPath, platformPackage, exeName),
             /Refusing to load .* owned by a different user/,
         );
     });

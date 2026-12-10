@@ -21,6 +21,16 @@ export default function getExePath({ fs, module, path, url }) {
 
     const expectedPackage = baseName + "-" + process.platform + "-" + process.arch;
 
+    function findPlatformLookupPath(fromDir, name) {
+        for (let dir = fromDir, prev; dir !== prev; prev = dir, dir = path.dirname(dir)) {
+            if (path.basename(dir).toLowerCase() === "node_modules") continue;
+            const candidate = path.join(dir, "node_modules", name, "package.json");
+            if (fs.existsSync(candidate)) {
+                return candidate;
+            }
+        }
+    }
+
     if (normalizedDirname.endsWith("/packages/" + baseName + "/lib")) {
         // We're running directly from source in the repo.
         exeDir = path.resolve(__dirname, "..", "..", "..", "built", "local");
@@ -51,15 +61,19 @@ export default function getExePath({ fs, module, path, url }) {
 
         if (process.platform === "win32") {
             // Authenticated Users can create top-level directories like C:\node_modules by default on Windows.
-            // Reject a platform package resolved from a drive-root node_modules unless TypeScript is also inside it.
-            const rootNodeModules = path.join(path.parse(packageJsonPath).root, "node_modules");
-            const resolvedRel = path.relative(rootNodeModules, packageJsonPath);
-            const tsRel = path.relative(rootNodeModules, tsPackageJsonPath);
-            if (
-                !resolvedRel.startsWith("..") && !path.isAbsolute(resolvedRel) &&
-                (tsRel.startsWith("..") || path.isAbsolute(tsRel))
-            ) {
-                throw new Error("Refusing to load " + platformPackageName + " from drive root: " + packageJsonPath);
+            // Reject a platform package resolved from a drive-root node_modules (including via a junction)
+            // unless TypeScript is also inside it.
+            const lookupPath = findPlatformLookupPath(path.dirname(tsPackageJsonPath), platformPackageName);
+            for (const candidate of lookupPath ? [lookupPath, packageJsonPath] : [packageJsonPath]) {
+                const rootNodeModules = path.join(path.parse(candidate).root, "node_modules");
+                const resolvedRel = path.relative(rootNodeModules, candidate);
+                const tsRel = path.relative(rootNodeModules, tsPackageJsonPath);
+                if (
+                    !resolvedRel.startsWith("..") && !path.isAbsolute(resolvedRel) &&
+                    (tsRel.startsWith("..") || path.isAbsolute(tsRel))
+                ) {
+                    throw new Error("Refusing to load " + platformPackageName + " from drive root: " + candidate);
+                }
             }
         }
 
@@ -80,14 +94,18 @@ export default function getExePath({ fs, module, path, url }) {
     }
     if (platformPackageName && process.platform !== "win32") {
         // On POSIX, a project under a world-writable directory such as /tmp can resolve up to an attacker-planted
-        // node_modules. Unprivileged users cannot chown files to another UID, so allow binaries owned by the
-        // TypeScript package owner, the current effective UID, or root, and reject other owners under a
-        // world-writable ancestor.
+        // node_modules (including via a symlink to another directory). Unprivileged users cannot chown files to
+        // another UID, so allow binaries owned by the TypeScript package owner, the current effective UID, or
+        // root, and reject other owners when either the resolved binary or its lookup path has a world-writable
+        // ancestor.
         const tsUid = fs.statSync(tsPackageJsonPath).uid;
         if (exeStat.uid !== tsUid && exeStat.uid !== 0 && exeStat.uid !== process.geteuid?.()) {
-            for (let dir = path.dirname(exe), prev; dir !== prev; prev = dir, dir = path.dirname(dir)) {
-                if (fs.statSync(dir).mode & 0o002) {
-                    throw new Error("Refusing to load " + platformPackageName + " owned by a different user: " + exe);
+            const lookupPath = findPlatformLookupPath(path.dirname(tsPackageJsonPath), platformPackageName);
+            for (const start of lookupPath ? [path.dirname(exe), path.dirname(lookupPath)] : [path.dirname(exe)]) {
+                for (let dir = start, prev; dir !== prev; prev = dir, dir = path.dirname(dir)) {
+                    if (fs.statSync(dir).mode & 0o002) {
+                        throw new Error("Refusing to load " + platformPackageName + " owned by a different user: " + exe);
+                    }
                 }
             }
         }
