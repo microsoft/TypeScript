@@ -58,11 +58,11 @@ func (s *SymbolTrackerImpl) ReportInaccessibleUniqueSymbolError() {
 }
 
 func (s *SymbolTrackerImpl) isBoundExpando(node *ast.Node) bool {
-	if !(ast.IsExpandoPropertyDeclaration(node) && ast.IsPropertyAccessExpression(node.AsBinaryExpression().Left)) {
+	if !(ast.IsExpandoPropertyDeclaration(node) && ast.IsAccessExpression(node.AsBinaryExpression().Left)) {
 		return false
 	}
-	// Match transformExpandoAssignment: only an assignment rooted at an identifier (`f.x = ...`) can bind an expando
-	// property; `this.x = ...`, `super.x = ...`, `f().x = ...` and the like have no referenced declaration.
+	// Match transformExpandoAssignment: only an assignment rooted at an identifier (`f.x = ...` or `f["x"] = ...`) can bind
+	// an expando property; `this.x = ...`, `super.x = ...`, `f().x = ...` and the like have no referenced declaration.
 	ns := ast.GetLeftmostAccessExpression(node.AsBinaryExpression().Left)
 	if !ast.IsIdentifier(ns) {
 		return false

@@ -11,6 +11,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/jsnum"
 	"github.com/microsoft/TypeScript/tsc/internal/nodebuilder"
 	"github.com/microsoft/TypeScript/tsc/internal/printer"
+	"github.com/microsoft/TypeScript/tsc/internal/scanner"
 )
 
 var _ printer.EmitResolver = (*EmitResolver)(nil)
@@ -365,6 +366,23 @@ func (r *EmitResolver) IsExpandoFunctionDeclaration(node *ast.Node) bool {
 	r.checkerMu.Lock()
 	defer r.checkerMu.Unlock()
 	return r.IsExpandoFunctionDeclarationUnsafe(node)
+}
+
+// HasNonIdentifierExpandoProperty reports whether the function declared by node has an expando property
+// whose name is not an identifier, such as `f["x-y"] = ...`, `f[0] = ...` or `f[sym] = ...`.
+// Such a property cannot be declared in a namespace merged with the function.
+func (r *EmitResolver) HasNonIdentifierExpandoProperty(node *ast.Node) bool {
+	if !ast.IsParseTreeNode(node) {
+		return false
+	}
+	r.checkerMu.Lock()
+	defer r.checkerMu.Unlock()
+	for _, p := range r.GetPropertiesOfContainerFunction(node) {
+		if ast.IsExpandoPropertyDeclaration(p.ValueDeclaration()) && !scanner.IsIdentifierText(p.Name(), core.LanguageVariantStandard) {
+			return true
+		}
+	}
+	return false
 }
 
 func (r *EmitResolver) isSymbolAccessible(symbol *ast.Symbol, enclosingDeclaration *ast.Node, meaning ast.SymbolFlags, shouldComputeAliasToMarkVisible bool) printer.SymbolAccessibilityResult {

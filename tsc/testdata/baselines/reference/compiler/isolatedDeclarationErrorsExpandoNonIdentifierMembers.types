@@ -1,0 +1,52 @@
+//// [tests/cases/compiler/isolatedDeclarationErrorsExpandoNonIdentifierMembers.ts] ////
+
+=== isolatedDeclarationErrorsExpandoNonIdentifierMembers.ts ===
+export const handler = (): number => 0;
+>handler : { (): number; retries: number; "x-request-id": string; }
+>(): number => 0 : { (): number; retries: number; "x-request-id": string; }
+>0 : 0
+
+handler.retries = 3;
+>handler.retries = 3 : 3
+>handler.retries : number
+>handler : { (): number; retries: number; "x-request-id": string; }
+>retries : number
+>3 : 3
+
+handler["x-request-id"] = "abc";
+>handler["x-request-id"] = "abc" : "abc"
+>handler["x-request-id"] : string
+>handler : { (): number; retries: number; "x-request-id": string; }
+>"x-request-id" : "x-request-id"
+>"abc" : "abc"
+
+export const typed: { (): number; retries: number; "x-request-id": string } = Object.assign(() => 0, { retries: 3, "x-request-id": "abc" });
+>typed : { (): number; retries: number; "x-request-id": string; }
+>retries : number
+>"x-request-id" : string
+>Object.assign(() => 0, { retries: 3, "x-request-id": "abc" }) : (() => 0) & { retries: number; "x-request-id": string; }
+>Object.assign : { <T extends {}, U>(target: T, source: U): T & U; <T extends {}, U, V>(target: T, source1: U, source2: V): T & U & V; <T extends {}, U, V, W>(target: T, source1: U, source2: V, source3: W): T & U & V & W; (target: object, ...sources: any[]): any; }
+>Object : ObjectConstructor
+>assign : { <T extends {}, U>(target: T, source: U): T & U; <T extends {}, U, V>(target: T, source1: U, source2: V): T & U & V; <T extends {}, U, V, W>(target: T, source1: U, source2: V, source3: W): T & U & V & W; (target: object, ...sources: any[]): any; }
+>() => 0 : () => 0
+>0 : 0
+>{ retries: 3, "x-request-id": "abc" } : { retries: number; "x-request-id": string; }
+>retries : number
+>3 : 3
+>"x-request-id" : string
+>"abc" : "abc"
+
+typed.retries = 4;
+>typed.retries = 4 : 4
+>typed.retries : number
+>typed : { (): number; retries: number; "x-request-id": string; }
+>retries : number
+>4 : 4
+
+typed["x-request-id"] = "def";
+>typed["x-request-id"] = "def" : "def"
+>typed["x-request-id"] : string
+>typed : { (): number; retries: number; "x-request-id": string; }
+>"x-request-id" : "x-request-id"
+>"def" : "def"
+

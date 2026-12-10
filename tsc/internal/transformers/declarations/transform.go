@@ -857,6 +857,10 @@ func (tx *DeclarationTransformer) transformVariableDeclaration(input *ast.Variab
 	if ast.IsBindingPattern(input.Name()) && hasAnyBindingInitializers(input.Name().AsBindingPattern()) {
 		return tx.recreateBindingPattern(input.Name().AsBindingPattern())
 	}
+	if tx.state.isolatedDeclarations && input.Type == nil && input.Initializer != nil && ast.IsFunctionExpressionOrArrowFunction(input.Initializer) && tx.resolver.HasNonIdentifierExpandoProperty(input.AsNode()) {
+		// transformExpandoAssignment leaves this host as a variable rather than a function and namespace (which would report these errors)
+		tx.state.reportExpandoFunctionErrors(input.AsNode())
+	}
 	// Variable declaration types also suppress new diagnostic contexts, provided the contexts wouldn't be made for binding pattern types
 	tx.suppressNewDiagnosticContexts = true
 	return tx.Factory().UpdateVariableDeclaration(
@@ -2862,6 +2866,12 @@ func (tx *DeclarationTransformer) transformExpandoAssignment(node *ast.BinaryExp
 
 	if ast.IsVariableDeclaration(declaration) && !ast.IsFunctionLike(declaration.Initializer()) {
 		return // We're going to add a type, no need to dupe members with a namespace
+	}
+
+	if ast.IsVariableDeclaration(declaration) && tx.resolver.HasNonIdentifierExpandoProperty(declaration) {
+		// A namespace cannot hold members like `f["x-y"]` or `f[sym]`, so keep the variable and print
+		// its type, which includes every member.
+		return
 	}
 
 	host := declaration.Symbol()

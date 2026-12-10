@@ -87,6 +87,55 @@ withSymbol[sym] = 1;
 >sym : unique symbol
 >1 : 1
 
+=== localSymbolKey.ts ===
+const localSym: unique symbol = Symbol("local");
+>localSym : unique symbol
+>Symbol("local") : unique symbol
+>Symbol : SymbolConstructor
+>"local" : "local"
+
+export const withLocalSymbol = () => 0;
+>withLocalSymbol : { (): number; retries: number; [localSym]: number; }
+>() => 0 : { (): number; retries: number; [localSym]: number; }
+>0 : 0
+
+withLocalSymbol.retries = 3;
+>withLocalSymbol.retries = 3 : 3
+>withLocalSymbol.retries : number
+>withLocalSymbol : { (): number; retries: number; [localSym]: number; }
+>retries : number
+>3 : 3
+
+withLocalSymbol[localSym] = 1;
+>withLocalSymbol[localSym] = 1 : 1
+>withLocalSymbol[localSym] : number
+>withLocalSymbol : { (): number; retries: number; [localSym]: number; }
+>localSym : unique symbol
+>1 : 1
+
+=== importedSymbolKey.ts ===
+import { sym } from "./symbolKey";
+>sym : unique symbol
+
+export const withImportedSymbol = () => 0;
+>withImportedSymbol : { (): number; retries: number; [sym]: number; }
+>() => 0 : { (): number; retries: number; [sym]: number; }
+>0 : 0
+
+withImportedSymbol.retries = 3;
+>withImportedSymbol.retries = 3 : 3
+>withImportedSymbol.retries : number
+>withImportedSymbol : { (): number; retries: number; [sym]: number; }
+>retries : number
+>3 : 3
+
+withImportedSymbol[sym] = 1;
+>withImportedSymbol[sym] = 1 : 1
+>withImportedSymbol[sym] : number
+>withImportedSymbol : { (): number; retries: number; [sym]: number; }
+>sym : unique symbol
+>1 : 1
+
 === spaceKey.ts ===
 export const withSpace = () => 0;
 >withSpace : { (): number; retries: number; "a b": number; }

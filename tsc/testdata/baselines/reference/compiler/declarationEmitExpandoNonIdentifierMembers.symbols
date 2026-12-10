@@ -62,6 +62,39 @@ withSymbol[sym] = 1;
 >withSymbol : Symbol(withSymbol, Decl(symbolKey.ts, 1, 12))
 >sym : Symbol(sym, Decl(symbolKey.ts, 0, 12))
 
+=== localSymbolKey.ts ===
+const localSym: unique symbol = Symbol("local");
+>localSym : Symbol(localSym, Decl(localSymbolKey.ts, 0, 5))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+
+export const withLocalSymbol = () => 0;
+>withLocalSymbol : Symbol(withLocalSymbol, Decl(localSymbolKey.ts, 1, 12))
+
+withLocalSymbol.retries = 3;
+>withLocalSymbol.retries : Symbol(withLocalSymbol.retries, Decl(localSymbolKey.ts, 1, 39))
+>withLocalSymbol : Symbol(withLocalSymbol, Decl(localSymbolKey.ts, 1, 12))
+>retries : Symbol(withLocalSymbol.retries, Decl(localSymbolKey.ts, 1, 39))
+
+withLocalSymbol[localSym] = 1;
+>withLocalSymbol : Symbol(withLocalSymbol, Decl(localSymbolKey.ts, 1, 12))
+>localSym : Symbol(localSym, Decl(localSymbolKey.ts, 0, 5))
+
+=== importedSymbolKey.ts ===
+import { sym } from "./symbolKey";
+>sym : Symbol(sym, Decl(importedSymbolKey.ts, 0, 8))
+
+export const withImportedSymbol = () => 0;
+>withImportedSymbol : Symbol(withImportedSymbol, Decl(importedSymbolKey.ts, 1, 12))
+
+withImportedSymbol.retries = 3;
+>withImportedSymbol.retries : Symbol(withImportedSymbol.retries, Decl(importedSymbolKey.ts, 1, 42))
+>withImportedSymbol : Symbol(withImportedSymbol, Decl(importedSymbolKey.ts, 1, 12))
+>retries : Symbol(withImportedSymbol.retries, Decl(importedSymbolKey.ts, 1, 42))
+
+withImportedSymbol[sym] = 1;
+>withImportedSymbol : Symbol(withImportedSymbol, Decl(importedSymbolKey.ts, 1, 12))
+>sym : Symbol(sym, Decl(importedSymbolKey.ts, 0, 8))
+
 === spaceKey.ts ===
 export const withSpace = () => 0;
 >withSpace : Symbol(withSpace, Decl(spaceKey.ts, 0, 12))

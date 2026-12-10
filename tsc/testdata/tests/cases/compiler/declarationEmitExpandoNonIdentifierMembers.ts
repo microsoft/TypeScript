@@ -26,6 +26,18 @@ export const withSymbol = () => 0;
 withSymbol.retries = 3;
 withSymbol[sym] = 1;
 
+// @filename: localSymbolKey.ts
+const localSym: unique symbol = Symbol("local");
+export const withLocalSymbol = () => 0;
+withLocalSymbol.retries = 3;
+withLocalSymbol[localSym] = 1;
+
+// @filename: importedSymbolKey.ts
+import { sym } from "./symbolKey";
+export const withImportedSymbol = () => 0;
+withImportedSymbol.retries = 3;
+withImportedSymbol[sym] = 1;
+
 // @filename: spaceKey.ts
 export const withSpace = () => 0;
 withSpace.retries = 3;

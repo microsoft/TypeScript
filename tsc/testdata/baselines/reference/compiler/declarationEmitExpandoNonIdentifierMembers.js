@@ -22,6 +22,18 @@ export const withSymbol = () => 0;
 withSymbol.retries = 3;
 withSymbol[sym] = 1;
 
+//// [localSymbolKey.ts]
+const localSym: unique symbol = Symbol("local");
+export const withLocalSymbol = () => 0;
+withLocalSymbol.retries = 3;
+withLocalSymbol[localSym] = 1;
+
+//// [importedSymbolKey.ts]
+import { sym } from "./symbolKey";
+export const withImportedSymbol = () => 0;
+withImportedSymbol.retries = 3;
+withImportedSymbol[sym] = 1;
+
 //// [spaceKey.ts]
 export const withSpace = () => 0;
 withSpace.retries = 3;
@@ -60,43 +72,65 @@ jsHandler["x-request-id"] = "abc";
 
 
 //// [lib.d.ts]
-export declare function handler(): number;
-export declare namespace handler {
-    var retries: number;
-}
+export declare const handler: {
+    (): number;
+    retries: number;
+    "x-request-id": string;
+};
 //// [use.d.ts]
 export {};
 //// [numericKey.d.ts]
-export declare function numeric(): number;
-export declare namespace numeric {
-    var retries: number;
-}
+export declare const numeric: {
+    (): number;
+    retries: number;
+    3: boolean;
+};
 //// [symbolKey.d.ts]
 export declare const sym: unique symbol;
-export declare function withSymbol(): number;
-export declare namespace withSymbol {
-    var retries: number;
-}
+export declare const withSymbol: {
+    (): number;
+    retries: number;
+    [sym]: number;
+};
+//// [localSymbolKey.d.ts]
+declare const localSym: unique symbol;
+export declare const withLocalSymbol: {
+    (): number;
+    retries: number;
+    [localSym]: number;
+};
+export {};
+//// [importedSymbolKey.d.ts]
+import { sym } from "./symbolKey";
+export declare const withImportedSymbol: {
+    (): number;
+    retries: number;
+    [sym]: number;
+};
 //// [spaceKey.d.ts]
-export declare function withSpace(): number;
-export declare namespace withSpace {
-    var retries: number;
-}
+export declare const withSpace: {
+    (): number;
+    retries: number;
+    "a b": number;
+};
 //// [functionExpression.d.ts]
-export declare function fnExpr(): number;
-export declare namespace fnExpr {
-    var retries: number;
-}
+export declare const fnExpr: {
+    (): number;
+    retries: number;
+    "x-y": string;
+};
 //// [nonIdentifierFirst.d.ts]
-export declare function reversed(): number;
-export declare namespace reversed {
-    var retries: number;
-}
+export declare const reversed: {
+    (): number;
+    "x-y": string;
+    retries: number;
+};
 //// [lateVisible.d.ts]
-declare function Arrow(): number;
-declare namespace Arrow {
-    var retries: number;
-}
+declare const Arrow: {
+    (): number;
+    retries: number;
+    "x-y": string;
+};
 export declare const Wrapped: typeof Arrow;
 export {};
 //// [identifierOnly.d.ts]
@@ -106,7 +140,8 @@ export declare namespace plain {
     var label: string;
 }
 //// [mainJs.d.ts]
-export declare function jsHandler(): number;
-export declare namespace jsHandler {
-    var retries: number;
-}
+export declare const jsHandler: {
+    (): number;
+    retries: number;
+    "x-request-id": string;
+};

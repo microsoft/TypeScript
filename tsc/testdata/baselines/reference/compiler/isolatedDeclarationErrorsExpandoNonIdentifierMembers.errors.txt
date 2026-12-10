@@ -1,0 +1,17 @@
+isolatedDeclarationErrorsExpandoNonIdentifierMembers.ts(2,1): error TS9023: Assigning properties to functions without declaring them is not supported with --isolatedDeclarations. Add an explicit declaration for the properties assigned to this function.
+isolatedDeclarationErrorsExpandoNonIdentifierMembers.ts(3,1): error TS9023: Assigning properties to functions without declaring them is not supported with --isolatedDeclarations. Add an explicit declaration for the properties assigned to this function.
+
+
+==== isolatedDeclarationErrorsExpandoNonIdentifierMembers.ts (2 errors) ====
+    export const handler = (): number => 0;
+    handler.retries = 3;
+    ~~~~~~~~~~~~~~~
+!!! error TS9023: Assigning properties to functions without declaring them is not supported with --isolatedDeclarations. Add an explicit declaration for the properties assigned to this function.
+    handler["x-request-id"] = "abc";
+    ~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS9023: Assigning properties to functions without declaring them is not supported with --isolatedDeclarations. Add an explicit declaration for the properties assigned to this function.
+    
+    export const typed: { (): number; retries: number; "x-request-id": string } = Object.assign(() => 0, { retries: 3, "x-request-id": "abc" });
+    typed.retries = 4;
+    typed["x-request-id"] = "def";
+    
