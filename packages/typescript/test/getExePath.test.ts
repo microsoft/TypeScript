@@ -69,18 +69,18 @@ describe("getExePath", () => {
         };
 
         const nestedGetExePath = (await import(url.pathToFileURL(nestedTs).href)).default;
-        assert.throws(() => nestedGetExePath(modules), /Refusing to load .* from drive root/);
+        assert.throws(() => nestedGetExePath(modules), /Unable to resolve/);
 
         const rootGetExePath = (await import(url.pathToFileURL(rootTs).href)).default;
         const expected = path.win32.join("C:\\", "node_modules", "@typescript", `typescript-win32-${process.arch}`, "lib", "tsc.exe");
         assert.equal(rootGetExePath(modules), expected);
 
-        // Also reject when C:\node_modules links to a package outside C:\node_modules (e.g. a directory junction).
+        // Also skip when C:\node_modules links to a package outside C:\node_modules (e.g. a directory junction).
         const { pkgDir: attackerPkgDir } = setupPlatformPackage(root, "Users/attacker/evil", "win32");
         const driveRootPkgDir = path.join(root, "node_modules", "@typescript", `typescript-win32-${process.arch}`);
         fs.rmSync(driveRootPkgDir, { recursive: true, force: true });
         fs.symlinkSync(attackerPkgDir, driveRootPkgDir, "junction");
-        assert.throws(() => nestedGetExePath(modules), /Refusing to load .* from drive root/);
+        assert.throws(() => nestedGetExePath(modules), /Unable to resolve/);
     });
 
     test("rejects a platform package owned by another user below the common ancestor on POSIX", { skip: process.platform === "win32" }, async t => {
@@ -117,7 +117,7 @@ describe("getExePath", () => {
         platformUid = 0;
         assert.equal(getExePath({ fs: fakeFs, module, path, url }), exePath);
 
-        // Symlinked lib/tsc pointing to a root-owned binary is still rejected because the link/package dir is attacker-owned.
+        // Symlinked lib/tsc pointing to a root-owned binary is rejected because the link/package dir is attacker-owned.
         fs.writeFileSync(rootBin, "");
         fs.rmSync(exePath);
         fs.symlinkSync(rootBin, exePath);

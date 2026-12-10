@@ -20,14 +20,50 @@ export default function getExePath({ fs, module, path, url }) {
     let platformPackageName;
 
     const expectedPackage = baseName + "-" + process.platform + "-" + process.arch;
+    const normalizeWinPath = p => p.replace(/^\\\\\?\\UNC\\/i, "\\\\").replace(/^\\\\\?\\/, "");
 
-    function findPlatformLookupPath(fromDir, name) {
-        for (let dir = fromDir, prev; dir !== prev; prev = dir, dir = path.dirname(dir)) {
-            if (path.basename(dir).toLowerCase() === "node_modules") continue;
-            const candidate = path.join(dir, "node_modules", name, "package.json");
-            if (fs.existsSync(candidate)) {
-                return candidate;
+    function resolvePlatformPackageJson(fromPackageJsonPath, name) {
+        const tsDir = path.dirname(fromPackageJsonPath);
+        let realTsDir = tsDir;
+        try {
+            realTsDir = fs.realpathSync(tsDir);
+        }
+        catch {}
+        const searchDirs = realTsDir !== tsDir ? [realTsDir, tsDir] : [tsDir];
+        const isWin32 = process.platform === "win32";
+
+        for (const startDir of searchDirs) {
+            const normalizedStartDir = isWin32 ? normalizeWinPath(startDir) : startDir;
+            for (let dir = startDir, prev; dir !== prev; prev = dir, dir = path.dirname(dir)) {
+                if (path.basename(dir).toLowerCase() === "node_modules") continue;
+                let isRoot = false;
+                if (isWin32) {
+                    // Authenticated Users can create top-level directories like C:\node_modules by default on Windows.
+                    // Skip drive-root and share-root node_modules unless TypeScript itself is installed inside it.
+                    const normalizedDir = normalizeWinPath(dir);
+                    if (path.dirname(normalizedDir) === normalizedDir) {
+                        isRoot = true;
+                        const rootNodeModules = path.join(normalizedDir, "node_modules");
+                        const tsRel = path.relative(rootNodeModules, normalizedStartDir);
+                        if (tsRel.startsWith("..") || path.isAbsolute(tsRel)) {
+                            break;
+                        }
+                    }
+                }
+                const candidate = path.join(dir, "node_modules", name, "package.json");
+                if (fs.existsSync(candidate)) {
+                    return candidate;
+                }
+                if (isRoot) break;
             }
+        }
+
+        if (process.versions.pnp) {
+            if (typeof import.meta.resolve === "undefined") {
+                const require = module.createRequire(import.meta.url);
+                return require.resolve(name + "/package.json");
+            }
+            return url.fileURLToPath(import.meta.resolve(name + "/package.json"));
         }
     }
 
@@ -44,40 +80,11 @@ export default function getExePath({ fs, module, path, url }) {
         platformPackageName = scope + "/" + expectedPackage;
         let packageJsonPath;
         try {
-            if (typeof import.meta.resolve === "undefined") {
-                // v16.20.1
-                const require = module.createRequire(import.meta.url);
-                packageJsonPath = require.resolve(platformPackageName + "/package.json");
-            }
-            else {
-                // v20.6.0, v18.19.0
-                const packageJson = import.meta.resolve(platformPackageName + "/package.json");
-                packageJsonPath = url.fileURLToPath(packageJson);
-            }
+            packageJsonPath = resolvePlatformPackageJson(tsPackageJsonPath, platformPackageName);
         }
-        catch (e) {
+        catch {}
+        if (!packageJsonPath) {
             throw new Error("Unable to resolve " + platformPackageName + ". Either your platform is unsupported, or you are missing the package on disk.");
-        }
-
-        if (process.platform === "win32") {
-            // Authenticated Users can create top-level directories like C:\node_modules by default on Windows.
-            // Reject a platform package resolved from a drive-root or share-root node_modules (including via a
-            // junction) unless TypeScript is also inside it.
-            const normalizeWinPath = p => p.replace(/^\\\\\?\\UNC\\/i, "\\\\").replace(/^\\\\\?\\/, "");
-            const normalizedTsPath = normalizeWinPath(tsPackageJsonPath);
-            const lookupPath = findPlatformLookupPath(path.dirname(tsPackageJsonPath), platformPackageName);
-            for (const candidate of lookupPath ? [lookupPath, packageJsonPath] : [packageJsonPath]) {
-                const normalizedCandidate = normalizeWinPath(candidate);
-                const rootNodeModules = path.join(path.parse(normalizedCandidate).root, "node_modules");
-                const resolvedRel = path.relative(rootNodeModules, normalizedCandidate);
-                const tsRel = path.relative(rootNodeModules, normalizedTsPath);
-                if (
-                    !resolvedRel.startsWith("..") && !path.isAbsolute(resolvedRel) &&
-                    (tsRel.startsWith("..") || path.isAbsolute(tsRel))
-                ) {
-                    throw new Error("Refusing to load " + platformPackageName + " from drive root: " + candidate);
-                }
-            }
         }
 
         exeDir = path.join(path.dirname(packageJsonPath), "lib");
@@ -113,8 +120,8 @@ export default function getExePath({ fs, module, path, url }) {
                 common = parent;
             }
             for (let cur = targetPath; cur !== common; cur = path.dirname(cur)) {
-                const stat = fs.lstatSync(cur, { throwIfNoEntry: false });
-                if (stat && !isTrustedUid(stat.uid)) {
+                const stat = fs.lstatSync(cur);
+                if (!isTrustedUid(stat.uid)) {
                     throw new Error("Refusing to load " + platformPackageName + " owned by a different user: " + cur);
                 }
                 const parent = path.dirname(cur);
@@ -125,11 +132,7 @@ export default function getExePath({ fs, module, path, url }) {
         const realTsDir = fs.realpathSync(tsDir);
         checkOwnedBelowCommonAncestor(realExe, realTsDir);
         if (exe !== realExe) {
-            checkOwnedBelowCommonAncestor(exe, tsDir);
-        }
-        const lookupPath = findPlatformLookupPath(tsDir, platformPackageName);
-        if (lookupPath) {
-            checkOwnedBelowCommonAncestor(path.join(path.dirname(lookupPath), "lib", "tsc"), tsDir);
+            checkOwnedBelowCommonAncestor(exe, realTsDir);
         }
         exe = realExe;
     }

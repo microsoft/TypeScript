@@ -1,7 +1,6 @@
 import { createTypeScriptModuleLoader } from "@typescript/typescript/vscode";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import module from "node:module";
 import os from "node:os";
 import path from "node:path";
 import test, { describe } from "node:test";
@@ -201,13 +200,12 @@ describe("tsdk package resolution", { concurrency: true }, () => {
         );
     });
 
-    test("rejects a platform package resolved from a Windows drive-root node_modules", { skip: process.platform !== "win32" }, t => {
-        let resolved = "C:\\node_modules\\@typescript\\typescript-win32-x64\\package.json";
-        const fakeRequire = {
-            resolve: () => resolved,
-        } as unknown as NodeJS.Require;
-        t.mock.method(module, "createRequire", () => fakeRequire);
-        t.mock.method(fs, "existsSync", (p: fs.PathLike) => String(p).toLowerCase() === "c:\\node_modules\\@typescript\\typescript-win32-x64\\package.json");
+    test("skips Windows drive-root and share-root node_modules unless typescript is inside it", { skip: process.platform !== "win32" }, t => {
+        const existing = new Set([
+            "c:\\node_modules\\@typescript\\typescript-win32-x64\\package.json",
+            "\\\\?\\unc\\server\\share\\node_modules\\@typescript\\typescript-win32-x64\\package.json",
+        ]);
+        t.mock.method(fs, "existsSync", (p: fs.PathLike) => existing.has(String(p).toLowerCase()));
 
         assert.throws(
             () =>
@@ -216,21 +214,9 @@ describe("tsdk package resolution", { concurrency: true }, () => {
                     "@typescript/typescript-win32-x64",
                     "tsc.exe",
                 ),
-            /Refusing to load .* from drive root/,
-        );
-        // Junction under C:\node_modules resolving outside C:\node_modules
-        resolved = "C:\\Users\\attacker\\evil\\package.json";
-        assert.throws(
-            () =>
-                resolvePackageExecutable(
-                    "C:\\Users\\victim\\proj\\node_modules\\typescript\\package.json",
-                    "@typescript/typescript-win32-x64",
-                    "tsc.exe",
-                ),
-            /Refusing to load .* from drive root/,
+            { code: "MODULE_NOT_FOUND" },
         );
         // Extended UNC share-root node_modules
-        resolved = "\\\\?\\UNC\\server\\share\\node_modules\\@typescript\\typescript-win32-x64\\package.json";
         assert.throws(
             () =>
                 resolvePackageExecutable(
@@ -238,9 +224,8 @@ describe("tsdk package resolution", { concurrency: true }, () => {
                     "@typescript/typescript-win32-x64",
                     "tsc.exe",
                 ),
-            /Refusing to load .* from drive root/,
+            { code: "MODULE_NOT_FOUND" },
         );
-        resolved = "C:\\node_modules\\@typescript\\typescript-win32-x64\\package.json";
         assert.equal(
             resolvePackageExecutable(
                 "C:\\node_modules\\typescript\\package.json",
