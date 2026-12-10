@@ -171,21 +171,23 @@ func (p *WorkerPool) Go(fn func()) {
 	case p.tasks <- fn:
 		return
 	default:
+		p.wg.Go(func() {
+			p.runWorker(fn)
+		})
 	}
-	p.wg.Go(func() {
-		fn()
-		var timer *time.Timer
-		for {
-			select {
-			case task, ok := <-p.tasks:
-				if !ok {
-					return
-				}
-				task()
-				continue
-			default:
-			}
+}
 
+func (p *WorkerPool) runWorker(fn func()) {
+	fn()
+	var timer *time.Timer
+	for {
+		select {
+		case task, ok := <-p.tasks:
+			if !ok {
+				return
+			}
+			task()
+		default:
 			if p.idleWorkers.Add(1) > p.maxIdle {
 				p.idleWorkers.Add(-1)
 				return
@@ -208,7 +210,7 @@ func (p *WorkerPool) Go(fn func()) {
 				return
 			}
 		}
-	})
+	}
 }
 
 // Close stops all idle workers and waits for all active workers to finish.
