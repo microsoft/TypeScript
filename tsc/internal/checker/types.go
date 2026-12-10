@@ -1202,9 +1202,7 @@ func (t *StructuredType) getPropertyAt(index int) *ast.Symbol {
 		if baseIndex < 0 {
 			member = t.checker.instantiateSymbol(symbol, lazy.mapper)
 		} else {
-			// The layout lists every property of the base type, including members of a module type that come
-			// from an `export type *` declaration, which getPropertyOfType doesn't return by default.
-			member = t.checker.getPropertyOfTypeEx(lazy.baseTypes[baseIndex], symbol.Name(), false /*skipObjectFunctionPropertyAugment*/, true /*includeTypeOnlyMembers*/)
+			member = t.checker.getPropertyOfType(lazy.baseTypes[baseIndex], symbol.Name())
 		}
 		t.properties[index] = member
 	}

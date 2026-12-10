@@ -5,13 +5,53 @@ export const x = 1;
 >x : 1
 >1 : 1
 
+export const s = "a";
+>s : "a"
+>"a" : "a"
+
+export class C {}
+>C : C
+
 === reexports.ts ===
 
 export type * from "./values";
 
+=== reexportsChained.ts ===
+
+export * from "./reexports";
+
+=== reexportsMixed.ts ===
+export type * from "./values";
+export const y = 2;
+>y : 2
+>2 : 2
+
+=== reexportsDefault.ts ===
+
+export default 42;
+export type * from "./values";
+
+=== reexportsNamed.ts ===
+export type { x, s, C } from "./values";
+>x : any
+>s : any
+>C : import("./values").C
+
 === main.ts ===
 import * as ns from "./reexports";
 >ns : typeof ns
+
+import * as nsChained from "./reexportsChained";
+>nsChained : typeof nsChained
+
+import * as nsMixed from "./reexportsMixed";
+>nsMixed : typeof nsMixed
+
+import * as nsDefault from "./reexportsDefault";
+>nsDefault : typeof nsDefault
+
+import * as nsNamed from "./reexportsNamed";
+>nsNamed : typeof nsNamed
 
 declare const Base: new () => typeof ns;
 >Base : new () => typeof ns
@@ -25,13 +65,192 @@ declare const value: Derived;
 >value : Derived
 
 const copy = { ...value };
->copy : { x: 1; }
->{ ...value } : { x: 1; }
+>copy : {}
+>{ ...value } : {}
 >value : Derived
 
 const n: number = value.x;
 >n : number
->value.x : 1
+>value.x : any
 >value : Derived
+>x : any
+
+const d: Derived = ns;
+>d : Derived
+>ns : typeof ns
+
+const spreadNs = { ...ns };
+>spreadNs : {}
+>{ ...ns } : {}
+>ns : typeof ns
+
+type Keys = keyof typeof ns;
+>Keys : never
+>ns : typeof ns
+
+type Values = (typeof ns)[keyof typeof ns];
+>Values : never
+>ns : typeof ns
+>ns : typeof ns
+
+type TypePosX = typeof ns.x;
+>TypePosX : 1
+>ns.x : 1
+>ns : typeof ns
 >x : 1
+
+type TypePosC = ns.C;
+>TypePosC : ns.C
+>ns : any
+
+const directX = ns.x;
+>directX : any
+>ns.x : any
+>ns : typeof ns
+>x : any
+
+const spreadChained = { ...nsChained };
+>spreadChained : {}
+>{ ...nsChained } : {}
+>nsChained : typeof nsChained
+
+type ChainedKeys = keyof typeof nsChained;
+>ChainedKeys : never
+>nsChained : typeof nsChained
+
+const chainedX = nsChained.x;
+>chainedX : any
+>nsChained.x : any
+>nsChained : typeof nsChained
+>x : any
+
+type ChainedTypePosX = typeof nsChained.x;
+>ChainedTypePosX : 1
+>nsChained.x : 1
+>nsChained : typeof nsChained
+>x : 1
+
+declare const BaseIntersection: new () => (typeof ns) & {};
+>BaseIntersection : new () => (typeof ns) & {}
+>ns : typeof ns
+
+class DerivedIntersection extends BaseIntersection {}
+>DerivedIntersection : DerivedIntersection
+>BaseIntersection : typeof ns
+
+declare const valueIntersection: DerivedIntersection;
+>valueIntersection : DerivedIntersection
+
+const copyIntersection = { ...valueIntersection };
+>copyIntersection : {}
+>{ ...valueIntersection } : {}
+>valueIntersection : DerivedIntersection
+
+const nIntersection = valueIntersection.x;
+>nIntersection : any
+>valueIntersection.x : any
+>valueIntersection : DerivedIntersection
+>x : any
+
+declare const BaseNamed: new () => typeof nsNamed;
+>BaseNamed : new () => typeof nsNamed
+>nsNamed : typeof nsNamed
+
+class DerivedNamed extends BaseNamed {}
+>DerivedNamed : DerivedNamed
+>BaseNamed : typeof nsNamed
+
+declare const valueNamed: DerivedNamed;
+>valueNamed : DerivedNamed
+
+const copyNamed = { ...valueNamed };
+>copyNamed : {}
+>{ ...valueNamed } : {}
+>valueNamed : DerivedNamed
+
+const nNamed = valueNamed.x;
+>nNamed : any
+>valueNamed.x : any
+>valueNamed : DerivedNamed
+>x : any
+
+const dNamed: DerivedNamed = nsNamed;
+>dNamed : DerivedNamed
+>nsNamed : typeof nsNamed
+
+declare const BaseMixed: new () => typeof nsMixed;
+>BaseMixed : new () => typeof nsMixed
+>nsMixed : typeof nsMixed
+
+class DerivedMixed extends BaseMixed {}
+>DerivedMixed : DerivedMixed
+>BaseMixed : typeof nsMixed
+
+declare const valueMixed: DerivedMixed;
+>valueMixed : DerivedMixed
+
+const copyMixed = { ...valueMixed };
+>copyMixed : { y: 2; }
+>{ ...valueMixed } : { y: 2; }
+>valueMixed : DerivedMixed
+
+const mixedY: number = valueMixed.y;
+>mixedY : number
+>valueMixed.y : 2
+>valueMixed : DerivedMixed
+>y : 2
+
+const mixedX = valueMixed.x;
+>mixedX : any
+>valueMixed.x : any
+>valueMixed : DerivedMixed
+>x : any
+
+const dMixed: DerivedMixed = nsMixed;
+>dMixed : DerivedMixed
+>nsMixed : typeof nsMixed
+
+const recMixed: Record<string, number> = nsMixed;
+>recMixed : Record<string, number>
+>nsMixed : typeof nsMixed
+
+type MixedKeys = keyof typeof nsMixed;
+>MixedKeys : "y"
+>nsMixed : typeof nsMixed
+
+type MixedValues = (typeof nsMixed)[keyof typeof nsMixed];
+>MixedValues : 2
+>nsMixed : typeof nsMixed
+>nsMixed : typeof nsMixed
+
+const spreadDefault = { ...nsDefault };
+>spreadDefault : { default: 42; }
+>{ ...nsDefault } : { default: 42; }
+>nsDefault : typeof nsDefault
+
+type DefaultKeys = keyof typeof nsDefault;
+>DefaultKeys : "default"
+>nsDefault : typeof nsDefault
+
+const defaultVal: number = nsDefault.default;
+>defaultVal : number
+>nsDefault.default : 42
+>nsDefault : typeof nsDefault
+>default : 42
+
+const defaultX = nsDefault.x;
+>defaultX : any
+>nsDefault.x : any
+>nsDefault : typeof nsDefault
+>x : any
+
+type DefaultTypePosX = typeof nsDefault.x;
+>DefaultTypePosX : 1
+>nsDefault.x : 1
+>nsDefault : typeof nsDefault
+>x : 1
+
+type DefaultTypePosC = nsDefault.C;
+>DefaultTypePosC : ns.C
+>nsDefault : any
 
