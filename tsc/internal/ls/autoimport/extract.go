@@ -165,6 +165,15 @@ func (e *exportExtractor) extractFromModule(file *ast.SourceFile) []*Export {
 				moduleID = fileModuleID(e.caseSensitivity.PathKey(moduleFileName.AsPath()))
 				unresolvedModuleSpecifier = tspath.ToModuleSpecifier(name)
 			}
+		} else if e.packageName == "" {
+			// Use the project's module resolution for non-relative augmentations,
+			// including names mapped to files by paths. Package buckets use a
+			// standalone resolver and index these declarations by name.
+			if symbol := e.checker.ResolveExternalModuleName(decl.Name(), nil); symbol != nil {
+				if resolvedID, resolvedFileName, ok := tryGetModuleIDAndFileNameOfModuleSymbol(symbol); ok {
+					moduleID, moduleFileName = resolvedID, resolvedFileName
+				}
+			}
 		}
 		exportStart := len(exports)
 		e.extractFromModuleDeclaration(decl, file, moduleID, moduleFileName, &exports)

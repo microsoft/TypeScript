@@ -2040,17 +2040,7 @@ func (l *LanguageService) getCompletionEntriesFromSymbols(
 		sortedEntries = append(sortedEntries, &CompletionItem{CompletionItem: entry, Symbol: sym})
 	}
 
-	type autoImportCompletionKey struct {
-		fix        lsproto.AutoImportFix
-		insertText string
-		kind       lsproto.CompletionItemKind
-		deprecated bool
-	}
-	var seenAutoImports collections.Set[autoImportCompletionKey]
 	for _, autoImport := range data.autoImports {
-		if uniques[autoImport.Fix.Name] {
-			continue
-		}
 		// !!! check for type-only in JS
 		// !!! deprecation
 
@@ -2104,17 +2094,6 @@ func (l *LanguageService) getCompletionEntriesFromSymbols(
 			}
 		}
 
-		// A module export and its augmentation can be indexed separately,
-		// then resolve to the same import suggestion.
-		if !seenAutoImports.AddIfAbsent(autoImportCompletionKey{
-			fix:        *autoImport.Fix.AutoImportFix,
-			insertText: insertText,
-			kind:       getCompletionsSymbolKind(autoImport.Export.ScriptElementKind),
-			deprecated: autoImport.Export.ScriptElementKindModifiers&lsutil.ScriptElementKindModifierDeprecated != 0,
-		}) {
-			continue
-		}
-
 		entry := l.createLSPCompletionItem(
 			ctx,
 			autoImport.Fix.Name,
@@ -2142,8 +2121,10 @@ func (l *LanguageService) getCompletionEntriesFromSymbols(
 
 		entry.Data.IsImportStatementCompletion = data.importStatementCompletion != nil
 
-		uniques[autoImport.Fix.Name] = false
-		sortedEntries = append(sortedEntries, &CompletionItem{CompletionItem: entry})
+		if isShadowed, _ := uniques[autoImport.Fix.Name]; !isShadowed {
+			uniques[autoImport.Fix.Name] = false
+			sortedEntries = append(sortedEntries, &CompletionItem{CompletionItem: entry})
+		}
 	}
 
 	uniqueSet := collections.NewSetWithSizeHint[string](len(uniques))

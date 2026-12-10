@@ -368,7 +368,7 @@ func computeModuleSpecifiers(
 		var existingImport *ast.StringLiteralLike
 		for _, importSpecifier := range importingSourceFile.Imports() {
 			resolvedModule := host.GetResolvedModuleFromModuleSpecifier(importingSourceFile, importSpecifier)
-			if resolvedModule.IsResolved() && resolvedModule.ResolvedPath == targetPath {
+			if resolvedModule.IsResolved() && resolvedModule.ResolvedPath == targetPath && !options.excludes(importSpecifier.Text()) {
 				existingImport = importSpecifier
 				break
 			}
@@ -413,6 +413,9 @@ func computeModuleSpecifiers(
 		if modulePath.IsInNodeModules {
 			specifier = tryGetModuleNameAsNodeModule(modulePath, info, importingSourceFile, host, compilerOptions, userPreferences /*packageNameOnly*/, false, options.OverrideImportMode)
 		}
+		if options.excludes(specifier.AsString()) {
+			specifier = ""
+		}
 		if len(specifier) > 0 && !(forAutoImport && IsExcludedByRegex(specifier.AsString(), preferences.excludeRegexes)) {
 			nodeModulesSpecifiers = append(nodeModulesSpecifiers, specifier)
 			if modulePath.IsRedirect {
@@ -434,8 +437,9 @@ func computeModuleSpecifiers(
 			importMode,
 			preferences,
 			/*pathsOnly*/ modulePath.IsRedirect || len(specifier) > 0,
+			options,
 		)
-		if len(local) == 0 || forAutoImport && IsExcludedByRegex(local.AsString(), preferences.excludeRegexes) {
+		if len(local) == 0 || options.excludes(local.AsString()) || forAutoImport && IsExcludedByRegex(local.AsString(), preferences.excludeRegexes) {
 			continue
 		}
 		if modulePath.IsRedirect {
@@ -484,6 +488,7 @@ func getLocalModuleSpecifier(
 	importMode core.ResolutionMode,
 	preferences ModuleSpecifierPreferences,
 	pathsOnly bool,
+	options ModuleSpecifierOptions,
 ) tspath.ModuleSpecifier {
 	paths := compilerOptions.Paths
 	rootDirs := compilerOptions.GetEffectiveRootDirs()
@@ -545,6 +550,10 @@ func getLocalModuleSpecifier(
 		)
 	}
 
+	if options.excludes(fromPackageJsonImports.AsString()) {
+		fromPackageJsonImports = ""
+	}
+
 	var fromPaths string
 	if (pathsOnly || len(fromPackageJsonImports) == 0) && paths != nil {
 		fromPaths = tryGetModuleNameFromPaths(
@@ -555,6 +564,7 @@ func getLocalModuleSpecifier(
 			baseDirectory,
 			host,
 			compilerOptions,
+			options,
 		)
 	}
 
@@ -942,6 +952,7 @@ func tryDirectoryWithPackageJson(
 			packageRootDirectory,
 			host,
 			options,
+			ModuleSpecifierOptions{},
 		)
 		if len(fromPaths) == 0 {
 			maybeBlockedByTypesVersions = true
@@ -1123,6 +1134,7 @@ func tryGetModuleNameFromPaths(
 	baseDirectory tspath.RootedDirectoryPath,
 	host ModuleSpecifierGenerationHost,
 	compilerOptions *core.CompilerOptions,
+	options ModuleSpecifierOptions,
 ) string {
 	caseSensitivity := host.CaseSensitivity()
 	for key, values := range paths.Entries() {
@@ -1201,7 +1213,10 @@ func tryGetModuleNameFromPaths(
 						validateEnding(c, relativeToBaseUrl, fileName, compilerOptions, host) {
 						matchedStar := value[len(prefix) : len(value)-len(suffix)]
 						if !tspath.PathIsRelative(matchedStar) {
-							return replaceFirstStar(key, matchedStar)
+							specifier := replaceFirstStar(key, matchedStar)
+							if !options.excludes(specifier) {
+								return specifier
+							}
 						}
 					}
 				}
@@ -1211,7 +1226,9 @@ func tryGetModuleNameFromPaths(
 				core.Some(candidates, func(c specPair) bool {
 					return c.ending == ModuleSpecifierEndingMinimal && pattern == c.value.AsString() && validateEnding(c, relativeToBaseUrl, fileName, compilerOptions, host)
 				}) {
-				return key
+				if !options.excludes(key) {
+					return key
+				}
 			}
 		}
 	}
@@ -1434,5 +1451,5 @@ func getModuleSpecifierWithPreferences(
 		}
 	}
 
-	return getLocalModuleSpecifier(toFileName, info, compilerOptions, host, resolutionMode, preferences, false)
+	return getLocalModuleSpecifier(toFileName, info, compilerOptions, host, resolutionMode, preferences, false, options)
 }
