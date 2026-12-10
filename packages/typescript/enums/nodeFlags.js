@@ -41,5 +41,6 @@ export var NodeFlags;
     NodeFlags[NodeFlags["PermanentlySetIncrementalFlags"] = 1572864] = "PermanentlySetIncrementalFlags";
     NodeFlags[NodeFlags["IdentifierHasExtendedUnicodeEscape"] = 128] = "IdentifierHasExtendedUnicodeEscape";
     NodeFlags[NodeFlags["IdentifierIsInJSDocNamespace"] = 262144] = "IdentifierIsInJSDocNamespace";
+    NodeFlags[NodeFlags["QualifiedNameIsJSDocMemberName"] = 128] = "QualifiedNameIsJSDocMemberName";
     NodeFlags[NodeFlags["NestedNamespace"] = 32] = "NestedNamespace";
 })(NodeFlags || (NodeFlags = {}));

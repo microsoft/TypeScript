@@ -41,5 +41,6 @@ export declare enum NodeFlags {
     PermanentlySetIncrementalFlags = PossiblyContainsDynamicImport | PossiblyContainsImportMeta,
     IdentifierHasExtendedUnicodeEscape = ContainsThis,
     IdentifierIsInJSDocNamespace = HasAsyncFunctions,
+    QualifiedNameIsJSDocMemberName = ContainsThis,
     NestedNamespace = OptionalChain,
 }

@@ -30,8 +30,8 @@
 //  * {@link Foo#staticOnly}
 //  */
 // class Foo {
-//     <|static [|member|] = 123;|>
-//     member = 456;
+//     static member = 123;
+//     <|[|member|] = 456;|>
 //     instanceOnly = 1;
 //     static staticOnly = 2;
 // }
@@ -50,8 +50,8 @@
 //  * {@link Foo#staticOnly}
 //  */
 // class Foo {
-//     <|static [|member|] = 123;|>
-//     member = 456;
+//     static member = 123;
+//     <|[|member|] = 456;|>
 //     instanceOnly = 1;
 //     static staticOnly = 2;
 // }
@@ -126,7 +126,4 @@
 //  */
 // class Foo {
 //     static member = 123;
-//     member = 456;
-//     instanceOnly = 1;
-//     <|static [|staticOnly|] = 2;|>
-// }
+// --- (line: 12) skipped ---
