@@ -14,6 +14,7 @@ import {
     type DeclarationGroup,
     fieldName,
     type GoValue,
+    type OptionEnum,
     optionKind,
     type OptionsModel,
     type StoredDeclaration,
@@ -170,7 +171,8 @@ function coreOptions(): string {
             ...(option.comment ? [option.comment] : []),
             ...(option.deprecated ? ["Deprecated: Do not use outside of options parsing and validation."] : []),
         ].map(comment => `// ${comment}\n`).join("");
-        return `${sectionComment(option.section)}${comments}${fieldName(option)} ${goType(option)} \`json:"${option.name},omitzero"\``;
+        const internalTag = option.internal ? ` internal:"true"` : "";
+        return `${sectionComment(option.section)}${comments}${fieldName(option)} ${goType(option)} \`json:"${option.name},omitzero"${internalTag}\``;
     });
     return `type PluginImport struct {
 ${pluginImportFields.map(field => `${fieldName(field)} ${field.type} \`json:"${field.name}"\``).join("\n")}
@@ -254,6 +256,16 @@ export interface PluginImport {
 ${pluginFields.join("\n")}
 }
 `;
+}
+
+/** An enum member is deprecated when every config value that maps to it is a deprecated key. */
+export function isDeprecatedEnumMember(enumDef: OptionEnum, member: OptionEnum["members"][number], model: OptionsModel = options): boolean {
+    const option = model.compilerOptions.find(current => current.type === enumDef.name);
+    const enumMap = option ? model.enumMaps[option.name] : undefined;
+    if (!enumMap?.deprecatedKeys) return false;
+    const constant = `core.${enumDef.name}${member.name}`;
+    const entries = enumMap.values.filter(entry => typeof entry.value === "object" && entry.value.go === constant);
+    return entries.length > 0 && entries.every(entry => enumMap.deprecatedKeys!.includes(entry.name));
 }
 
 export function generatePrepareCompilerOptionsAPI(model = options): string {

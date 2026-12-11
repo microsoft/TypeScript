@@ -1257,6 +1257,20 @@ describe("declaration utilities", { concurrency }, () => {
         }
     });
 
+    test("commonJsModuleIndicator refers to the CommonJS syntax node", () => {
+        using api = spawnAPI();
+        const sourceFile = api.createSourceFile("/common.js", "module.exports = 1;\nexports.other = 2;").sourceFile;
+        const statement = sourceFile.statements[0];
+        assert.ok(astModule.isExpressionStatement(statement));
+        assert.ok(sourceFile.commonJsModuleIndicator === statement.expression);
+        assert.ok(cloneNode(sourceFile).commonJsModuleIndicator === statement.expression);
+
+        const script = api.createSourceFile("/script.js", "const x = 1;").sourceFile;
+        assert.strictEqual(script.commonJsModuleIndicator, /*expected*/ undefined);
+        const esm = api.createSourceFile("/esm.js", "export {}; module.exports = 1;").sourceFile;
+        assert.strictEqual(esm.commonJsModuleIndicator, /*expected*/ undefined);
+    });
+
     test("getCombinedModifierFlags includes modifiers on factory nodes", () => {
         const declaration = createFunctionDeclaration(
             [createToken(SyntaxKind.ExportKeyword), createToken(SyntaxKind.AsyncKeyword)],

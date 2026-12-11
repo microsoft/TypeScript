@@ -62,13 +62,14 @@ const sourceFileExtendedDataOffsets = {
     ModuleAugmentations: 36,
     AmbientModuleNames: 40,
     ExternalModuleIndicator: 44,
-    OriginalText: 48,
-    SpanMap: 52,
-    SupplementalSourceFileNames: 56,
-    CanonicalSourceFileName: 60,
-    ContentMapper: 64,
-    VirtualFileName: 68,
-    DiagnosticDirectives: 72,
+    CommonJsModuleIndicator: 48,
+    OriginalText: 52,
+    SpanMap: 56,
+    SupplementalSourceFileNames: 60,
+    CanonicalSourceFileName: 64,
+    ContentMapper: 68,
+    VirtualFileName: 72,
+    DiagnosticDirectives: 76,
 } as const;
 
 for (const [index, offset] of Object.values(sourceFileExtendedDataOffsets).entries()) {
@@ -332,6 +333,11 @@ export class RemoteSourceFile extends RemoteNode implements SourceFileInfo {
         if (nodeIndex === 0) return undefined;
         if (nodeIndex === this.index) return true;
         return this.getOrCreateNodeAtIndex(nodeIndex);
+    }
+
+    get commonJsModuleIndicator(): Node | undefined {
+        const nodeIndex = this.view.getUint32(this.extendedDataOffset + sourceFileExtendedDataOffsets.CommonJsModuleIndicator, /*littleEndian*/ true);
+        return nodeIndex === 0 ? undefined : this.getOrCreateNodeAtIndex(nodeIndex);
     }
 
     get originalText(): string {

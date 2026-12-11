@@ -7190,6 +7190,37 @@ export class Checker {
     }
 
     /**
+     * Returns the combined flags of the symbol and its alias targets.
+     * If `excludeTypeOnlyMeanings` is true, stops at a type-only alias.
+     */
+    get getSymbolFlags(): {
+        (symbol: Symbol, excludeTypeOnlyMeanings?: boolean): SymbolFlags;
+        gen(symbol: Symbol, excludeTypeOnlyMeanings?: boolean): Generator<ProtocolRequest, SymbolFlags, ProtocolResponse["result"]>;
+    } {
+        const owner = this;
+        return cacheGeneratorMethod(
+            owner,
+            "getSymbolFlags",
+            function (symbol: Symbol, excludeTypeOnlyMeanings?: boolean): SymbolFlags {
+                return owner.client.apiRequest("getSymbolFlags", {
+                    snapshot: owner.snapshotId,
+                    project: owner.project.handle,
+                    symbol: symbol.reference,
+                    excludeTypeOnlyMeanings,
+                });
+            },
+            function* (symbol: Symbol, excludeTypeOnlyMeanings?: boolean): Generator<ProtocolRequest, SymbolFlags, ProtocolResponse["result"]> {
+                return yield* apiRequest("getSymbolFlags", {
+                    snapshot: owner.snapshotId,
+                    project: owner.project.handle,
+                    symbol: symbol.reference,
+                    excludeTypeOnlyMeanings,
+                });
+            },
+        );
+    }
+
+    /**
      * Get the fully qualified name of a symbol, walking up its parent chain
      * (e.g. `"/path/to/module".Namespace.Name`).
      */
