@@ -125,12 +125,15 @@ func (t *toProgramSnapshot) computeProgramFileChanges() {
 						t.snapshot.addFileToChangeSet(file.PathKey())
 					} else if newReferences != nil {
 						for refPath := range newReferences.Keys() {
-							if t.program.GetSourceFileByPath(refPath) == nil {
-								if _, ok := t.oldProgram.snapshot.fileInfos.Load(refPath); ok {
-									// Referenced file was deleted in the new program
-									t.snapshot.addFileToChangeSet(file.PathKey())
-									break
-								}
+							refFile := t.program.GetSourceFileByPath(refPath)
+							if refFile != nil {
+								// The reference may be to a duplicate package that redirects to another file
+								refPath = refFile.PathKey()
+							}
+							if _, ok := t.oldProgram.snapshot.fileInfos.Load(refPath); ok != (refFile != nil) {
+								// Referenced file was added to or deleted from the new program
+								t.snapshot.addFileToChangeSet(file.PathKey())
+								break
 							}
 						}
 					}
@@ -336,8 +339,17 @@ func addReferencedFilesFromSymbol(file *ast.SourceFile, referencedFiles *collect
 }
 
 // Get the module source file and all augmenting files from the import name node from file
-func addReferencedFilesFromImportLiteral(file *ast.SourceFile, referencedFiles *collections.Set[tspath.PathKey], checker *checker.Checker, importName *ast.LiteralLikeNode) {
+func addReferencedFilesFromImportLiteral(program *compiler.Program, file *ast.SourceFile, referencedFiles *collections.Set[tspath.PathKey], checker *checker.Checker, importName *ast.LiteralLikeNode) {
 	symbol := checker.GetSymbolAtLocation(importName)
+	if symbol == nil {
+		// The import may still resolve to a file that has no module symbol, such as the JavaScript file of a package
+		// without type declarations, which is not part of the program. Reference it so that the importing file is
+		// rechecked when the import starts or stops resolving to that file.
+		if resolved := program.GetResolvedModuleFromModuleSpecifier(file, importName); resolved.IsResolved() {
+			addReferencedFileFromFileName(program, resolved.ResolvedFileName, referencedFiles)
+		}
+		return
+	}
 	addReferencedFilesFromSymbol(file, referencedFiles, symbol)
 }
 
@@ -360,7 +372,7 @@ func getReferencedFiles(program *compiler.Program, file *ast.SourceFile) *collec
 	checker, done := program.GetTypeCheckerForFileExclusive(context.TODO(), file)
 	defer done()
 	for _, importName := range file.Imports() {
-		addReferencedFilesFromImportLiteral(file, &referencedFiles, checker, importName)
+		addReferencedFilesFromImportLiteral(program, file, &referencedFiles, checker, importName)
 	}
 
 	sourceFileDirectory := file.FileName().Directory()
@@ -387,7 +399,7 @@ func getReferencedFiles(program *compiler.Program, file *ast.SourceFile) *collec
 		if !ast.IsStringLiteral(moduleName) {
 			continue
 		}
-		addReferencedFilesFromImportLiteral(file, &referencedFiles, checker, moduleName)
+		addReferencedFilesFromImportLiteral(program, file, &referencedFiles, checker, moduleName)
 	}
 
 	// From ambient modules
