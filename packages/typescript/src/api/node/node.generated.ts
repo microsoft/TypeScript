@@ -343,7 +343,9 @@ export class RemoteNode extends RemoteNodeBase implements Node {
     }
 
     getSourceFile(): SourceFile {
-        return this.sourceFile as unknown as SourceFile;
+        // The root of a synthesized tree holds the node data, but is not a source file.
+        const file = this.sourceFile as unknown as SourceFile;
+        return file.kind === SyntaxKind.SourceFile ? file : undefined!;
     }
 
     getStart(sourceFile?: SourceFile, includeJsDocComment?: boolean): number {

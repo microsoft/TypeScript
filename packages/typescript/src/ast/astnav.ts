@@ -327,7 +327,8 @@ function getPosition(node: Node, sourceFile: SourceFile, allowPositionInLeadingT
 export function getTokenPosOfNode(node: Node, sourceFile: SourceFile, includeJSDoc?: boolean): number {
     // With nodes that have no width (i.e. 'Missing' nodes), we actually *don't*
     // want to skip trivia because this will launch us forward to the next token.
-    if (nodeIsMissing(node)) {
+    // Synthesized nodes have no position, and no source file to scan.
+    if (node.pos < 0 || nodeIsMissing(node)) {
         return node.pos;
     }
     if (isJSDocNodeKind(node.kind) || node.kind === SyntaxKind.JsxText) {
