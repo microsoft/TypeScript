@@ -49,7 +49,6 @@ type ExpandoAssignmentInfo struct {
 
 type Binder struct {
 	file            *ast.SourceFile
-	bindFunc        func(*ast.Node) bool
 	unreachableFlow *ast.FlowNode
 
 	container               *ast.Node
@@ -106,9 +105,7 @@ func BindSourceFile(file *ast.SourceFile) {
 
 var binderPool = sync.Pool{
 	New: func() any {
-		b := &Binder{}
-		b.bindFunc = b.bind // Allocate closure once
-		return b
+		return &Binder{}
 	},
 }
 
@@ -117,7 +114,7 @@ func getBinder() *Binder {
 }
 
 func putBinder(b *Binder) {
-	*b = Binder{bindFunc: b.bindFunc}
+	*b = Binder{}
 	binderPool.Put(b)
 }
 
@@ -584,9 +581,9 @@ func (b *Binder) finishFlowLabel(label *ast.FlowLabel) *ast.FlowNode {
 	return label
 }
 
-func (b *Binder) bind(node *ast.Node) bool {
+func (b *Binder) bind(node *ast.Node) {
 	if node == nil {
-		return false
+		return
 	}
 	// Even though in the AST the jsdoc @typedef node belongs to the current node,
 	// its symbol might be in the same scope with the current node's symbol. Consider:
@@ -756,7 +753,6 @@ func (b *Binder) bind(node *ast.Node) bool {
 		node.Flags |= ast.NodeFlagsThisNodeOrAnySubNodesHasError
 		b.seenParseError = true
 	}
-	return false
 }
 
 func (b *Binder) bindPropertyWorker(node *ast.Node) {
@@ -1770,8 +1766,10 @@ func (b *Binder) bindChildren(node *ast.Node) {
 	b.inAssignmentPattern = saveInAssignmentPattern
 }
 
-func (b *Binder) bindEachChild(node *ast.Node) {
-	node.ForEachChild(b.bindFunc)
+func (b *Binder) bindOpt(node *ast.Node) {
+	if node != nil {
+		b.bind(node)
+	}
 }
 
 func (b *Binder) bindEach(nodes []*ast.Node) {
@@ -1781,9 +1779,21 @@ func (b *Binder) bindEach(nodes []*ast.Node) {
 }
 
 func (b *Binder) bindNodeList(nodeList *ast.NodeList) {
-	if nodeList != nil {
+	if nodeList != nil && len(nodeList.Nodes) != 0 {
 		b.bindEach(nodeList.Nodes)
 	}
+}
+
+func (b *Binder) bindJSDocParameterOrPropertyTag(node *ast.JSDocParameterOrPropertyTag) {
+	b.bindOpt(node.TagName)
+	if node.IsNameFirst {
+		b.bindOpt(node.Name())
+		b.bindOpt(node.TypeExpression)
+	} else {
+		b.bindOpt(node.TypeExpression)
+		b.bindOpt(node.Name())
+	}
+	b.bindNodeList(node.Comment)
 }
 
 func (b *Binder) bindModifiers(modifiers *ast.ModifierList) {
@@ -1815,18 +1825,18 @@ func (b *Binder) setContinueTarget(node *ast.Node, target *ast.FlowLabel) *ast.F
 	return target
 }
 
-func (b *Binder) doWithConditionalBranches(action func(b *Binder, value *ast.Node) bool, value *ast.Node, trueTarget *ast.FlowLabel, falseTarget *ast.FlowLabel) {
+func (b *Binder) bindWithConditionalBranches(value *ast.Node, trueTarget *ast.FlowLabel, falseTarget *ast.FlowLabel) {
 	savedTrueTarget := b.currentTrueTarget
 	savedFalseTarget := b.currentFalseTarget
 	b.currentTrueTarget = trueTarget
 	b.currentFalseTarget = falseTarget
-	action(b, value)
+	b.bind(value)
 	b.currentTrueTarget = savedTrueTarget
 	b.currentFalseTarget = savedFalseTarget
 }
 
 func (b *Binder) bindCondition(node *ast.Node, trueTarget *ast.FlowLabel, falseTarget *ast.FlowLabel) {
-	b.doWithConditionalBranches((*Binder).bind, node, trueTarget, falseTarget)
+	b.bindWithConditionalBranches(node, trueTarget, falseTarget)
 	if node == nil || !isLogicalAssignmentExpression(node) && !ast.IsLogicalExpression(node) && !(ast.IsOptionalChain(node) && ast.IsOutermostOptionalChain(node)) {
 		b.addAntecedent(trueTarget, b.createFlowCondition(ast.FlowFlagsTrueCondition, b.currentFlow, node))
 		b.addAntecedent(falseTarget, b.createFlowCondition(ast.FlowFlagsFalseCondition, b.currentFlow, node))
@@ -2321,7 +2331,7 @@ func (b *Binder) bindLogicalLikeExpression(node *ast.Node, trueTarget *ast.FlowL
 	b.currentFlow = b.finishFlowLabel(preRightLabel)
 	b.bind(expr.OperatorToken)
 	if ast.IsLogicalOrCoalescingAssignmentOperator(expr.OperatorToken.Kind) {
-		b.doWithConditionalBranches((*Binder).bind, expr.Right, trueTarget, falseTarget)
+		b.bindWithConditionalBranches(expr.Right, trueTarget, falseTarget)
 		b.bindAssignmentTargetFlow(expr.Left)
 		b.addAntecedent(trueTarget, b.createFlowCondition(ast.FlowFlagsTrueCondition, b.currentFlow, node))
 		b.addAntecedent(falseTarget, b.createFlowCondition(ast.FlowFlagsFalseCondition, b.currentFlow, node))
@@ -2460,7 +2470,13 @@ func (b *Binder) bindOptionalChain(node *ast.Node, trueTarget *ast.FlowLabel, fa
 	if preChainLabel != nil {
 		b.currentFlow = b.finishFlowLabel(preChainLabel)
 	}
-	b.doWithConditionalBranches((*Binder).bindOptionalChainRest, node, trueTarget, falseTarget)
+	savedTrueTarget := b.currentTrueTarget
+	savedFalseTarget := b.currentFalseTarget
+	b.currentTrueTarget = trueTarget
+	b.currentFalseTarget = falseTarget
+	b.bindOptionalChainRest(node)
+	b.currentTrueTarget = savedTrueTarget
+	b.currentFalseTarget = savedFalseTarget
 	if ast.IsOutermostOptionalChain(node) {
 		b.addAntecedent(trueTarget, b.createFlowCondition(ast.FlowFlagsTrueCondition, b.currentFlow, node))
 		b.addAntecedent(falseTarget, b.createFlowCondition(ast.FlowFlagsFalseCondition, b.currentFlow, node))
@@ -2468,14 +2484,14 @@ func (b *Binder) bindOptionalChain(node *ast.Node, trueTarget *ast.FlowLabel, fa
 }
 
 func (b *Binder) bindOptionalExpression(node *ast.Node, trueTarget *ast.FlowLabel, falseTarget *ast.FlowLabel) {
-	b.doWithConditionalBranches((*Binder).bind, node, trueTarget, falseTarget)
+	b.bindWithConditionalBranches(node, trueTarget, falseTarget)
 	if !ast.IsOptionalChain(node) || ast.IsOutermostOptionalChain(node) {
 		b.addAntecedent(trueTarget, b.createFlowCondition(ast.FlowFlagsTrueCondition, b.currentFlow, node))
 		b.addAntecedent(falseTarget, b.createFlowCondition(ast.FlowFlagsFalseCondition, b.currentFlow, node))
 	}
 }
 
-func (b *Binder) bindOptionalChainRest(node *ast.Node) bool {
+func (b *Binder) bindOptionalChainRest(node *ast.Node) {
 	switch node.Kind {
 	case ast.KindPropertyAccessExpression:
 		b.bind(node.QuestionDotToken())
@@ -2488,7 +2504,6 @@ func (b *Binder) bindOptionalChainRest(node *ast.Node) bool {
 		b.bindNodeList(node.TypeArgumentList())
 		b.bindEach(node.Arguments())
 	}
-	return false
 }
 
 func (b *Binder) bindCallExpressionFlow(node *ast.Node) {
