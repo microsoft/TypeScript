@@ -669,11 +669,10 @@ describe("API", { concurrency }, () => {
         assert.equal(api.getTsBuildInfoEmitOutputFilePath({}), undefined);
         assert.equal(api.getTsBuildInfoEmitOutputFilePath({ tsBuildInfoFile: "cache/build.tsbuildinfo" }), undefined);
         assert.equal(api.getTsBuildInfoEmitOutputFilePath({ incremental: true }), undefined);
-        assert.equal(
-            api.getTsBuildInfoEmitOutputFilePath({ build: true, configFilePath: "tsconfig.json" }),
-            "/workspace/project/tsconfig.tsbuildinfo",
-        );
-        assert.equal(api.getTsBuildInfoEmitOutputFilePath({ build: false, configFilePath: "tsconfig.json" }), undefined);
+        const buildOptions = { build: true, configFilePath: "tsconfig.json" };
+        assert.equal(api.getTsBuildInfoEmitOutputFilePath(buildOptions), "/workspace/project/tsconfig.tsbuildinfo");
+        const nonBuildOptions = { build: false, configFilePath: "tsconfig.json" };
+        assert.equal(api.getTsBuildInfoEmitOutputFilePath(nonBuildOptions), undefined);
         assert.equal(
             api.getTsBuildInfoEmitOutputFilePath({ incremental: true, configFilePath: "/config/tsconfig.json", outDir: "dist" }),
             "/workspace/project/dist/tsconfig.tsbuildinfo",
@@ -8593,6 +8592,28 @@ describe("Checker - getAliasedSymbol", { concurrency }, () => {
         assert.ok(aliased, "Should resolve the aliased symbol");
         assert.equal(aliased.name, "foo");
         assert.ok(!(aliased.flags & SymbolFlags.Alias), "Target should not be an alias");
+    });
+});
+
+describe("Checker - getSymbolFlags", { concurrency }, () => {
+    test("includes alias target flags unless type-only meanings are excluded", () => {
+        const main = `import { Foo as ValueAlias, type Foo as TypeAlias } from "./foo";`;
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
+            "/src/foo.ts": `export class Foo {}`,
+            "/src/main.ts": main,
+        });
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const { checker } = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const valueAlias = checker.getSymbolAtPosition("/src/main.ts", main.indexOf("ValueAlias"));
+        const typeAlias = checker.getSymbolAtPosition("/src/main.ts", main.indexOf("TypeAlias"));
+        assert.ok(valueAlias);
+        assert.ok(typeAlias);
+        assert.equal(checker.getSymbolFlags(valueAlias, /*excludeTypeOnlyMeanings*/ true), SymbolFlags.Alias | SymbolFlags.Class);
+        assert.equal(checker.getSymbolFlags(typeAlias), SymbolFlags.Alias | SymbolFlags.Class);
+        assert.equal(checker.getSymbolFlags(typeAlias, /*excludeTypeOnlyMeanings*/ false), SymbolFlags.Alias | SymbolFlags.Class);
+        assert.equal(checker.getSymbolFlags(typeAlias, /*excludeTypeOnlyMeanings*/ true), SymbolFlags.Alias);
     });
 });
 

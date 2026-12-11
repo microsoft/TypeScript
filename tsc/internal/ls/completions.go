@@ -3169,7 +3169,7 @@ func shouldIncludeSymbol(
 
 	allFlags = allFlags | symbolOrigin.CombinedLocalAndExportSymbolFlags()
 	if symbol.Flags()&ast.SymbolFlagsAlias != 0 {
-		allFlags = allFlags | typeChecker.GetSymbolFlags(symbol)
+		allFlags = allFlags | typeChecker.GetSymbolFlags(symbol, false /*excludeTypeOnlyMeanings*/)
 	}
 
 	// import m = /**/ <-- It can only access namespace (if typing import = x. this would get member symbols and not namespace)

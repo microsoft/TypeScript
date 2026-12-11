@@ -603,7 +603,7 @@ func (r *typeRenderer) inlineStruct(structType *types.Struct) string {
 	var fields []string
 	multiline := false
 	for i := range structType.NumFields() {
-		field, include, optional, nonnil, _, _ := jsonField(structType, i)
+		field, include, optional, nonnil, _ := jsonField(structType, i)
 		if !include {
 			continue
 		}
@@ -665,7 +665,7 @@ func (r *typeRenderer) declarations() (string, error) {
 			if structType.Field(i).Embedded() {
 				continue
 			}
-			field, include, optional, nonnil, _, _ := jsonField(structType, i)
+			field, include, optional, nonnil, _ := jsonField(structType, i)
 			if !include {
 				continue
 			}
@@ -686,15 +686,19 @@ func (r *typeRenderer) declarations() (string, error) {
 		writeDoc(&out, "", r.docs[r.rawCompilerOptions])
 		out.WriteString("export interface RawCompilerOptions {\n")
 		for i := range compilerOptions.NumFields() {
-			field, include, optional, nonnil, deprecated, internal := jsonField(compilerOptions, i)
-			if !include || deprecated || internal {
+			field, include, optional, nonnil, internal := jsonField(compilerOptions, i)
+			if !include {
 				continue
 			}
 			fieldType := r.rawCompilerOptionType(compilerOptions.Field(i).Type(), !optional && !nonnil)
 			if optional {
 				fieldType += " | undefined"
 			}
-			writeDoc(&out, "    ", r.docs[compilerOptions.Field(i)])
+			doc := r.docs[compilerOptions.Field(i)]
+			if internal {
+				doc = strings.TrimPrefix(doc+"\n@internal", "\n")
+			}
+			writeDoc(&out, "    ", doc)
 			fmt.Fprintf(&out, "    %s%s: %s;\n", propertyName(field), optionalMarker(optional), fieldType)
 		}
 		out.WriteString("}\n\n")
@@ -831,20 +835,19 @@ func (r *typeRenderer) referencedNames() []string {
 	return names
 }
 
-func jsonField(structType *types.Struct, index int) (name string, include bool, optional bool, nonnil bool, deprecated bool, internal bool) {
+func jsonField(structType *types.Struct, index int) (name string, include bool, optional bool, nonnil bool, internal bool) {
 	field := structType.Field(index)
 	if !field.Exported() {
-		return "", false, false, false, false, false
+		return "", false, false, false, false
 	}
 	structTag := reflect.StructTag(structType.Tag(index))
 	tag := structTag.Get("json")
 	noniltag := structTag.Get("nonnil")
-	deprecated = structTag.Get("deprecated") == "true"
 	internal = structTag.Get("internal") == "true"
 	parts := strings.Split(tag, ",")
 	name = parts[0]
 	if name == "-" {
-		return "", false, false, noniltag == "true", deprecated, internal
+		return "", false, false, noniltag == "true", internal
 	}
 	if name == "" {
 		name = field.Name()
@@ -854,7 +857,7 @@ func jsonField(structType *types.Struct, index int) (name string, include bool, 
 			optional = true
 		}
 	}
-	return name, true, optional, noniltag == "true", deprecated, internal
+	return name, true, optional, noniltag == "true", internal
 }
 
 func exportedName(value string) string {
