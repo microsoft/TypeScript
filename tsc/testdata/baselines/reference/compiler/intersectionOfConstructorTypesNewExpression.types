@@ -1,0 +1,33 @@
+//// [tests/cases/compiler/intersectionOfConstructorTypesNewExpression.ts] ////
+
+=== intersectionOfConstructorTypesNewExpression.ts ===
+class A { a = 1; }
+>A : A
+>a : number
+>1 : 1
+
+class B { b = 2; constructor() {} }
+>B : B
+>b : number
+>2 : 2
+
+declare const X: typeof A & typeof B;
+>X : typeof A & typeof B
+>A : typeof A
+>B : typeof B
+
+const x = new X();
+>x : B
+>new X() : B
+>X : typeof A & typeof B
+
+x.a;
+>x.a : any
+>x : B
+>a : any
+
+x.b;
+>x.b : number
+>x : B
+>b : number
+
