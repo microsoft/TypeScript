@@ -2671,6 +2671,51 @@ func TestTscIncremental(t *testing.T) {
 				},
 			},
 		},
+		{
+			subScenario: "related information pointing into an imported file that is emptied",
+			files: FileMap{
+				"/home/src/workspaces/project/tsconfig.json": stringtestutil.Dedent(`
+					{
+						"compilerOptions": {
+							"strict": true,
+							"noEmit": true,
+							"module": "esnext",
+							"moduleResolution": "bundler",
+							"incremental": true
+						}
+					}`),
+				"/home/src/workspaces/project/B.ts": `export function compute(a: number): number[] { return [a]; }`,
+				"/home/src/workspaces/project/M.ts": stringtestutil.Dedent(`
+					import { compute } from "./B";
+					export const g: typeof compute = compute;
+				`),
+				"/home/src/workspaces/project/D.ts": stringtestutil.Dedent(`
+					import { g } from "./M";
+					g();
+				`),
+			},
+			commandLineArgs: []string{"-p", ".", "--pretty", "false"},
+			edits: []*tscEdit{
+				{
+					caption: "add a comment to M.ts",
+					edit: func(sys *TestSys) {
+						sys.appendFile("/home/src/workspaces/project/M.ts", "// comment\n")
+					},
+				},
+				{
+					caption: "empty B.ts",
+					edit: func(sys *TestSys) {
+						sys.writeFileNoError("/home/src/workspaces/project/B.ts", "")
+					},
+				},
+				{
+					caption: "restore B.ts",
+					edit: func(sys *TestSys) {
+						sys.writeFileNoError("/home/src/workspaces/project/B.ts", `export function compute(a: number): number[] { return [a]; }`)
+					},
+				},
+			},
+		},
 	}
 
 	for _, test := range testCases {
