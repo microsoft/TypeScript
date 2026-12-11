@@ -680,11 +680,10 @@ describe("API", { concurrency }, () => {
         assert.equal(await api.getTsBuildInfoEmitOutputFilePath({}), undefined);
         assert.equal(await api.getTsBuildInfoEmitOutputFilePath({ tsBuildInfoFile: "cache/build.tsbuildinfo" }), undefined);
         assert.equal(await api.getTsBuildInfoEmitOutputFilePath({ incremental: true }), undefined);
-        assert.equal(
-            await api.getTsBuildInfoEmitOutputFilePath({ build: true, configFilePath: "tsconfig.json" }),
-            "/workspace/project/tsconfig.tsbuildinfo",
-        );
-        assert.equal(await api.getTsBuildInfoEmitOutputFilePath({ build: false, configFilePath: "tsconfig.json" }), undefined);
+        const buildOptions = { build: true, configFilePath: "tsconfig.json" };
+        assert.equal(await api.getTsBuildInfoEmitOutputFilePath(buildOptions), "/workspace/project/tsconfig.tsbuildinfo");
+        const nonBuildOptions = { build: false, configFilePath: "tsconfig.json" };
+        assert.equal(await api.getTsBuildInfoEmitOutputFilePath(nonBuildOptions), undefined);
         assert.equal(
             await api.getTsBuildInfoEmitOutputFilePath({ incremental: true, configFilePath: "/config/tsconfig.json", outDir: "dist" }),
             "/workspace/project/dist/tsconfig.tsbuildinfo",
