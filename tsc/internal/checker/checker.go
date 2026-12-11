@@ -11967,7 +11967,16 @@ func (c *Checker) getEntityNameForExtendingInterface(node *ast.Node) *ast.Node {
 }
 
 func (c *Checker) isUncalledFunctionReference(node *ast.Node, symbol *ast.Symbol) bool {
-	if symbol.Flags()&(ast.SymbolFlagsFunction|ast.SymbolFlagsMethod) != 0 {
+	isFunctionOrMethod := symbol.Flags()&(ast.SymbolFlagsFunction|ast.SymbolFlagsMethod) != 0
+	if !isFunctionOrMethod && symbol.CheckFlags()&ast.CheckFlagsSynthetic != 0 {
+		// A union or intersection represents methods as a synthetic property.
+		// Only treat it as a function/method reference if all declarations are functions or methods (not accessors).
+		declarations := symbol.Declarations()
+		isFunctionOrMethod = len(declarations) != 0 && core.Every(declarations, func(d *ast.Node) bool {
+			return ast.IsFunctionDeclaration(d) || ast.IsMethodDeclaration(d) || d.Kind == ast.KindMethodSignature
+		})
+	}
+	if isFunctionOrMethod {
 		parent := ast.FindAncestor(node.Parent, func(n *ast.Node) bool { return !ast.IsAccessExpression(n) })
 		if parent == nil {
 			parent = node.Parent
