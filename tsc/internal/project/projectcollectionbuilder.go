@@ -348,9 +348,9 @@ func (b *ProjectCollectionBuilder) HandleAPIRequest(apiRequest *APISnapshotReque
 			logger,
 		)
 	}
-	var wg sync.WaitGroup
+	wg := core.NewWorkGroup(0)
 	for i, entry := range createdEntries {
-		wg.Go(func() {
+		wg.Queue(func() {
 			if entry.Value().dirty {
 				b.updateProgram(entry, logger)
 			}
@@ -358,13 +358,13 @@ func (b *ProjectCollectionBuilder) HandleAPIRequest(apiRequest *APISnapshotReque
 		})
 	}
 	for _, entry := range reconfiguredEntries {
-		wg.Go(func() {
+		wg.Queue(func() {
 			if entry.Value().dirty {
 				b.updateProgram(entry, logger)
 			}
 		})
 	}
-	wg.Wait()
+	wg.RunAndWait()
 	b.createdPrograms = createdPrograms
 	for path, fileName := range apiRequest.EnsureFiles {
 		b.didRequestFile(fileName, path, false /*configuredProjectsOnly*/, logger)
