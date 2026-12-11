@@ -1,0 +1,14 @@
+c.ts(1,34): error TS2674: Constructor of class 'A' is protected and only accessible within the class declaration.
+
+
+==== a.ts (0 errors) ====
+    class A { protected constructor() {} }
+    
+==== b.ts (0 errors) ====
+    interface A { x: number }
+    
+==== c.ts (1 errors) ====
+    class B extends A { f() { return new A(); } }
+                                     ~~~~~~~
+!!! error TS2674: Constructor of class 'A' is protected and only accessible within the class declaration.
+    

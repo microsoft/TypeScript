@@ -1,0 +1,26 @@
+//// [tests/cases/compiler/destructuringAssignmentElementAccessTargetTuple.ts] ////
+
+=== destructuringAssignmentElementAccessTargetTuple.ts ===
+declare const t: [number, number];
+>t : Symbol(t, Decl(destructuringAssignmentElementAccessTargetTuple.ts, 0, 13))
+
+const o: number[] = [];
+>o : Symbol(o, Decl(destructuringAssignmentElementAccessTargetTuple.ts, 1, 5))
+
+let a: number, b: number, c: number;
+>a : Symbol(a, Decl(destructuringAssignmentElementAccessTargetTuple.ts, 2, 3))
+>b : Symbol(b, Decl(destructuringAssignmentElementAccessTargetTuple.ts, 2, 14))
+>c : Symbol(c, Decl(destructuringAssignmentElementAccessTargetTuple.ts, 2, 25))
+
+[o[0], o[1], o[2]] = t;
+>o : Symbol(o, Decl(destructuringAssignmentElementAccessTargetTuple.ts, 1, 5))
+>o : Symbol(o, Decl(destructuringAssignmentElementAccessTargetTuple.ts, 1, 5))
+>o : Symbol(o, Decl(destructuringAssignmentElementAccessTargetTuple.ts, 1, 5))
+>t : Symbol(t, Decl(destructuringAssignmentElementAccessTargetTuple.ts, 0, 13))
+
+[a, b, c] = t;
+>a : Symbol(a, Decl(destructuringAssignmentElementAccessTargetTuple.ts, 2, 3))
+>b : Symbol(b, Decl(destructuringAssignmentElementAccessTargetTuple.ts, 2, 14))
+>c : Symbol(c, Decl(destructuringAssignmentElementAccessTargetTuple.ts, 2, 25))
+>t : Symbol(t, Decl(destructuringAssignmentElementAccessTargetTuple.ts, 0, 13))
+
