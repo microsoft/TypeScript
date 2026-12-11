@@ -1,6 +1,9 @@
 package lsp
 
 import (
+	"encoding/json/v2"
+	"io"
+	"slices"
 	"strings"
 	"testing"
 
@@ -12,6 +15,44 @@ import (
 )
 
 func stringSlice(values ...string) *[]string { return &values }
+
+func TestContentMapperNodeExecutablePath(t *testing.T) {
+	t.Parallel()
+	for _, test := range []struct {
+		name    string
+		options string
+		command []string
+		want    []string
+	}{
+		{"default", `{}`, []string{"node", "mapper.js"}, []string{"node", "mapper.js"}},
+		{"empty path", `{"nodeExecutablePath":""}`, []string{"node", "mapper.js"}, []string{"node", "mapper.js"}},
+		{"override", `{"nodeExecutablePath":"/VS Code/Code"}`, []string{"node", "--no-warnings", "mapper.js"}, []string{"/VS Code/Code", "--no-warnings", "mapper.js"}},
+		{"explicit path", `{"nodeExecutablePath":"/VS Code/Code"}`, []string{"/custom/node", "mapper.js"}, []string{"/custom/node", "mapper.js"}},
+		{"other command", `{"nodeExecutablePath":"/VS Code/Code"}`, []string{"mapper", "serve"}, []string{"mapper", "serve"}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			options := &lsproto.InitializationOptions{}
+			assert.NilError(t, json.Unmarshal([]byte(test.options), options))
+			var stderr strings.Builder
+			called := false
+			server := &Server{
+				initializationOptions: options,
+				spawn: func(command []string, dir string, writer io.Writer) (io.ReadWriteCloser, error) {
+					called = true
+					assert.DeepEqual(t, command, test.want)
+					assert.Equal(t, dir, "/project")
+					assert.Assert(t, writer == &stderr)
+					return nil, io.EOF
+				},
+			}
+			original := slices.Clone(test.command)
+			_, err := server.contentMapperSpawner().Spawn(test.command, "/project", &stderr)
+			assert.Assert(t, called)
+			assert.ErrorIs(t, err, io.EOF)
+			assert.DeepEqual(t, test.command, original)
+		})
+	}
+}
 
 func TestContentMapperDocumentPattern(t *testing.T) {
 	t.Parallel()

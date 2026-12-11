@@ -116,6 +116,7 @@ export class Client implements vscode.Disposable {
                 enableTelemetry: true,
                 logVerbosity: this.outputChannel.logLevel,
                 runExternalCode: contentMappersEnabled(),
+                nodeExecutablePath: process.execPath,
             },
             errorHandler: this.errorHandler,
             middleware: {
@@ -220,6 +221,8 @@ export class Client implements vscode.Disposable {
         const goMemLimit = readConfigWithLegacyFallback<string | undefined>("server.goMemLimit", undefined)
             ?? readConfigWithLegacyFallback<string | undefined>("goMemLimit", undefined);
         const env = { ...process.env };
+        // Content mappers use VS Code's executable as Node.
+        env.ELECTRON_RUN_AS_NODE = "1";
         if (goMemLimit) {
             // Keep this regex aligned with the pattern in package.json.
             if (/^[0-9]+(([KMGT]i)?B)?$/.test(goMemLimit)) {

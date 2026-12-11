@@ -81,6 +81,12 @@ const customStructures: Structure[] = [
                 documentation: "RunExternalCode allows configured content mappers to launch external plugin processes. The client should set this only for trusted workspaces. It mirrors the --runExternalCode CLI flag.",
             },
             {
+                name: "nodeExecutablePath",
+                type: { kind: "base", name: "string" },
+                optional: true,
+                documentation: "If set, replaces a bare `node` command in a content mapper's `exec`.",
+            },
+            {
                 name: "trackFlakyDiagnostics",
                 type: { kind: "reference", name: "DiagnosticFlakeLogLevel" },
                 optional: true,
