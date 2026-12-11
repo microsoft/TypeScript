@@ -2531,7 +2531,7 @@ func (s *Server) contentMapperSpawner() contentmapper.Spawner {
 	}
 	return contentmapper.SpawnerFunc(func(command []string, dir string, stderr io.Writer) (io.ReadWriteCloser, error) {
 		if nodePath := s.initializationOptions.NodeExecutablePath; nodePath != nil && *nodePath != "" && command[0] == "node" {
-			command = append([]string{*nodePath}, command[1:]...)
+			command = slices.Concat([]string{*nodePath}, command[1:])
 		}
 		return s.spawn(command, dir, stderr)
 	})
