@@ -96,23 +96,119 @@ func asRecursionId[T *ast.Node | *ast.Symbol | *Type](value T) RecursionId {
 	return RecursionId{value: value}
 }
 
+const (
+	relationResultBits      = 6
+	relationResultMask      = (uint64(1) << relationResultBits) - 1
+	relationKeyMask         = ^relationResultMask
+	relationStateShift      = relationResultBits
+	relationTargetShift     = 8
+	relationSourceShift     = 36
+	relationMaxPackId       = (1 << 28) - 1
+	relationSimpleInitSlots = 64
+	relationHashMul64       = 0x9e3779b97f4a7c15
+	maybeSimpleSetInitCap   = 32
+)
+
+// Compile-time checks that RelationComparisonResult fits in relationResultBits (6 bits)
+// and IntersectionState fits in 2 bits (relationTargetShift - relationStateShift).
+const (
+	_ = uint(relationResultMask - uint64(RelationComparisonResultSucceeded|RelationComparisonResultFailed|RelationComparisonResultReportsMask|RelationComparisonResultOverflow))
+	_ = uint(((1 << (relationTargetShift - relationStateShift)) - 1) - uint64(IntersectionStateSource|IntersectionStateTarget))
+)
+
+func packSimpleRelationKey(sourceId TypeId, targetId TypeId, state IntersectionState) uint64 {
+	return (uint64(sourceId) << relationSourceShift) | (uint64(targetId) << relationTargetShift) | (uint64(state) << relationStateShift)
+}
+
+func hashSimpleRelationKey(key uint64) uint64 {
+	h := (key >> relationResultBits) * relationHashMul64
+	return h ^ (h >> 32)
+}
+
+type relationKey struct {
+	packed uint64 // non-zero for simple (sourceId:28, targetId:28, state:2) << 6
+	hash   CacheHashKey
+}
+
 type Relation struct {
+	slots   []uint64 // open-addressing pointer-free table: 0=empty, else packedKey|result
+	count   int
 	results map[CacheHashKey]RelationComparisonResult
 }
 
-func (r *Relation) get(key CacheHashKey) RelationComparisonResult {
-	return r.results[key]
+func (r *Relation) get(key relationKey) RelationComparisonResult {
+	if key.packed != 0 {
+		slots := r.slots
+		if len(slots) == 0 {
+			return RelationComparisonResultNone
+		}
+		mask := uint64(len(slots) - 1)
+		h := hashSimpleRelationKey(key.packed)
+		for slot := h & mask; ; slot = (slot + 1) & mask {
+			v := slots[slot]
+			if v == 0 {
+				return RelationComparisonResultNone
+			}
+			if v&relationKeyMask == key.packed {
+				return RelationComparisonResult(v & relationResultMask)
+			}
+		}
+	}
+	return r.results[key.hash]
 }
 
-func (r *Relation) set(key CacheHashKey, result RelationComparisonResult) {
+func (r *Relation) set(key relationKey, result RelationComparisonResult) {
+	if key.packed != 0 {
+		if len(r.slots) == 0 {
+			r.slots = make([]uint64, relationSimpleInitSlots)
+		} else if (r.count+1)*4 >= len(r.slots)*3 {
+			r.growSimple()
+		}
+		slots := r.slots
+		mask := uint64(len(slots) - 1)
+		h := hashSimpleRelationKey(key.packed)
+		for slot := h & mask; ; slot = (slot + 1) & mask {
+			v := slots[slot]
+			if v == 0 {
+				slots[slot] = key.packed | uint64(result)
+				r.count++
+				return
+			}
+			if v&relationKeyMask == key.packed {
+				slots[slot] = key.packed | uint64(result)
+				return
+			}
+		}
+	}
 	if r.results == nil {
 		r.results = make(map[CacheHashKey]RelationComparisonResult)
 	}
-	r.results[key] = result
+	r.results[key.hash] = result
+}
+
+func (r *Relation) growSimple() {
+	old := r.slots
+	newSize := uint64(len(old) * 2)
+	newMask := newSize - 1
+	newSlots := make([]uint64, newSize)
+	for _, v := range old {
+		if v == 0 {
+			continue
+		}
+		k := v & relationKeyMask
+		h := hashSimpleRelationKey(k)
+		for slot := h & newMask; ; slot = (slot + 1) & newMask {
+			if newSlots[slot] == 0 {
+				newSlots[slot] = v
+				break
+			}
+		}
+	}
+	r.slots = newSlots
 }
 
 func (r *Relation) size() int {
-	return len(r.results)
+	return r.count + len(r.results)
 }
 
 func (c *Checker) isTypeIdenticalTo(source *Type, target *Type) bool {
@@ -2649,14 +2745,18 @@ type ErrorChain struct {
 	args    []any
 }
 
+const maybeLinearLimit = 16
+
 type Relater struct {
 	c              *Checker
 	relation       *Relation
 	errorNode      *ast.Node
 	errorChain     *ErrorChain
 	relatedInfo    []*ast.Diagnostic
-	maybeKeys      []CacheHashKey
-	maybeKeysSet   collections.Set[CacheHashKey]
+	maybeKeys      []relationKey
+	maybeSimple    []uint64
+	maybeSimpleSet map[uint64]struct{}
+	maybeHashedSet collections.Set[CacheHashKey]
 	sourceStack    []*Type
 	targetStack    []*Type
 	maybeCount     int
@@ -2678,16 +2778,53 @@ func (c *Checker) getRelater() *Relater {
 }
 
 func (c *Checker) putRelater(r *Relater) {
-	r.maybeKeysSet.Clear()
+	if len(r.maybeSimpleSet) != 0 {
+		clear(r.maybeSimpleSet)
+	}
+	r.maybeHashedSet.Clear()
 	*r = Relater{
-		c:            c,
-		maybeKeys:    r.maybeKeys[:0],
-		maybeKeysSet: r.maybeKeysSet,
-		sourceStack:  r.sourceStack[:0],
-		targetStack:  r.targetStack[:0],
-		next:         c.freeRelater,
+		c:              c,
+		maybeKeys:      r.maybeKeys[:0],
+		maybeSimple:    r.maybeSimple[:0],
+		maybeSimpleSet: r.maybeSimpleSet,
+		maybeHashedSet: r.maybeHashedSet,
+		sourceStack:    r.sourceStack[:0],
+		targetStack:    r.targetStack[:0],
+		next:           c.freeRelater,
 	}
 	c.freeRelater = r
+}
+
+func (r *Relater) hasMaybeKey(key relationKey) bool {
+	if key.packed != 0 {
+		if len(r.maybeSimple) <= maybeLinearLimit {
+			return slices.Contains(r.maybeSimple, key.packed)
+		}
+		_, ok := r.maybeSimpleSet[key.packed]
+		return ok
+	}
+	return r.maybeHashedSet.Has(key.hash)
+}
+
+func (r *Relater) pushMaybeKey(key relationKey) {
+	r.maybeKeys = append(r.maybeKeys, key)
+	if key.packed != 0 {
+		r.maybeSimple = append(r.maybeSimple, key.packed)
+		if len(r.maybeSimple) > maybeLinearLimit {
+			if r.maybeSimpleSet == nil {
+				r.maybeSimpleSet = make(map[uint64]struct{}, maybeSimpleSetInitCap)
+			}
+			if len(r.maybeSimple) == maybeLinearLimit+1 {
+				for _, k := range r.maybeSimple {
+					r.maybeSimpleSet[k] = struct{}{}
+				}
+			} else {
+				r.maybeSimpleSet[key.packed] = struct{}{}
+			}
+		}
+	} else {
+		r.maybeHashedSet.Add(key.hash)
+	}
 }
 
 func (r *Relater) isRelatedToSimple(source *Type, target *Type) Ternary {
@@ -3217,7 +3354,7 @@ func (r *Relater) recursiveTypeRelatedTo(source *Type, target *Type, reportError
 		return TernaryFalse
 	}
 	// If source and target are already being compared, consider them related with assumptions
-	if r.maybeKeysSet.Has(id) {
+	if r.hasMaybeKey(id) {
 		return TernaryMaybe
 	}
 	// A constrained key indicates that we have type references that reference constrained
@@ -3225,7 +3362,7 @@ func (r *Relater) recursiveTypeRelatedTo(source *Type, target *Type, reportError
 	// were unconstrained.
 	if constrained {
 		broadestEquivalentId, _ := getRelationKey(source, target, intersectionState, r.relation == r.c.identityRelation, true /*ignoreConstraints*/)
-		if r.maybeKeysSet.Has(broadestEquivalentId) {
+		if r.hasMaybeKey(broadestEquivalentId) {
 			return TernaryMaybe
 		}
 	}
@@ -3236,8 +3373,8 @@ func (r *Relater) recursiveTypeRelatedTo(source *Type, target *Type, reportError
 		return TernaryMaybe
 	}
 	maybeStart := len(r.maybeKeys)
-	r.maybeKeys = append(r.maybeKeys, id)
-	r.maybeKeysSet.Add(id)
+	maybeSimpleStart := len(r.maybeSimple)
+	r.pushMaybeKey(id)
 	saveExpandingFlags := r.expandingFlags
 	if recursionFlags&RecursionFlagsSource != 0 {
 		r.sourceStack = append(r.sourceStack, source)
@@ -3279,9 +3416,9 @@ func (r *Relater) recursiveTypeRelatedTo(source *Type, target *Type, reportError
 			if result == TernaryTrue || result == TernaryMaybe {
 				// If result is definitely true, record all maybe keys as having succeeded. Also, record Ternary.Maybe
 				// results as having succeeded once we reach depth 0, but never record Ternary.Unknown results.
-				r.resetMaybeStack(maybeStart, propagatingVarianceFlags, true)
+				r.resetMaybeStack(maybeStart, maybeSimpleStart, propagatingVarianceFlags, true)
 			} else {
-				r.resetMaybeStack(maybeStart, propagatingVarianceFlags, false)
+				r.resetMaybeStack(maybeStart, maybeSimpleStart, propagatingVarianceFlags, false)
 			}
 		}
 		// Note: it's intentional that we don't reset in the else case;
@@ -3292,20 +3429,30 @@ func (r *Relater) recursiveTypeRelatedTo(source *Type, target *Type, reportError
 		// assumptions it will also be false without assumptions)
 		r.relation.set(id, RelationComparisonResultFailed|propagatingVarianceFlags)
 		r.relationCount--
-		r.resetMaybeStack(maybeStart, propagatingVarianceFlags, false)
+		r.resetMaybeStack(maybeStart, maybeSimpleStart, propagatingVarianceFlags, false)
 	}
 	return result
 }
 
-func (r *Relater) resetMaybeStack(maybeStart int, propagatingVarianceFlags RelationComparisonResult, markAllAsSucceeded bool) {
+func (r *Relater) resetMaybeStack(maybeStart int, maybeSimpleStart int, propagatingVarianceFlags RelationComparisonResult, markAllAsSucceeded bool) {
+	hadSimpleSet := len(r.maybeSimple) > maybeLinearLimit
 	for i := maybeStart; i < len(r.maybeKeys); i++ {
-		r.maybeKeysSet.Delete(r.maybeKeys[i])
+		k := r.maybeKeys[i]
+		if k.packed == 0 {
+			r.maybeHashedSet.Delete(k.hash)
+		} else if hadSimpleSet && maybeSimpleStart > maybeLinearLimit {
+			delete(r.maybeSimpleSet, k.packed)
+		}
 		if markAllAsSucceeded {
-			r.relation.set(r.maybeKeys[i], RelationComparisonResultSucceeded|propagatingVarianceFlags)
+			r.relation.set(k, RelationComparisonResultSucceeded|propagatingVarianceFlags)
 			r.relationCount--
 		}
 	}
 	r.maybeKeys = r.maybeKeys[:maybeStart]
+	r.maybeSimple = r.maybeSimple[:maybeSimpleStart]
+	if hadSimpleSet && maybeSimpleStart <= maybeLinearLimit {
+		clear(r.maybeSimpleSet)
+	}
 }
 
 func (r *Relater) getErrorState() errorState {
@@ -4393,9 +4540,14 @@ func (r *Relater) propertiesRelatedTo(source *Type, target *Type, reportErrors b
 	properties := r.c.getPropertiesOfType(target)
 	numericNamesOnly := isTupleType(source) && isTupleType(target)
 	for _, targetProp := range excludeProperties(properties, excludedProperties) {
-		name := targetProp.Name()
-		if targetProp.Flags()&ast.SymbolFlagsPrototype == 0 && (!numericNamesOnly || jsnum.IsNumericLiteralName(name) || name == "length") && (!optionalsOnly || targetProp.Flags()&ast.SymbolFlagsOptional != 0) {
-			sourceProp := r.c.getPropertyOfType(source, name)
+		if targetProp.Flags()&ast.SymbolFlagsPrototype == 0 && (!optionalsOnly || targetProp.Flags()&ast.SymbolFlagsOptional != 0) {
+			if numericNamesOnly {
+				name := targetProp.Name()
+				if !jsnum.IsNumericLiteralName(name) && name != "length" {
+					continue
+				}
+			}
+			sourceProp := r.c.getPropertyOfType(source, targetProp.Name())
 			if sourceProp != nil && sourceProp != targetProp {
 				related := r.propertyRelatedTo(source, target, sourceProp, targetProp, r.c.getNonMissingTypeOfSymbol, reportErrors, intersectionState, r.relation == r.c.comparableRelation)
 				if related == TernaryFalse {

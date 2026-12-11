@@ -18157,22 +18157,28 @@ func getConditionalTypeKey(typeArguments []*Type, alias *TypeAlias, forConstrain
 	return b.hash()
 }
 
-func getRelationKey(source *Type, target *Type, intersectionState IntersectionState, isIdentity bool, ignoreConstraints bool) (CacheHashKey, bool) {
+func getRelationKey(source *Type, target *Type, intersectionState IntersectionState, isIdentity bool, ignoreConstraints bool) (relationKey, bool) {
 	if isIdentity && source.id > target.id {
 		source, target = target, source
 	}
 	var constrained bool
-	var b keyBuilder
 	if isTypeReferenceWithGenericArguments(source, 4, ignoreConstraints, &constrained) && isTypeReferenceWithGenericArguments(target, 4, ignoreConstraints, &constrained) && !constrained {
+		var b keyBuilder
 		b.writeByte('g')
 		b.writeGenericTypeReferences(source, target)
-	} else {
-		b.writeByte('s')
-		b.writeType(source)
-		b.writeType(target)
+		b.writeUint32(uint32(intersectionState))
+		return relationKey{hash: b.hash()}, false
 	}
+	if source.id != 0 && target.id != 0 && source.id <= relationMaxPackId && target.id <= relationMaxPackId {
+		packed := packSimpleRelationKey(source.id, target.id, intersectionState)
+		return relationKey{packed: packed}, constrained
+	}
+	var b keyBuilder
+	b.writeByte('s')
+	b.writeType(source)
+	b.writeType(target)
 	b.writeUint32(uint32(intersectionState))
-	return b.hash(), constrained
+	return relationKey{hash: b.hash()}, constrained
 }
 
 // Return true if the given type is a non-deferred type reference for which every type argument is either
