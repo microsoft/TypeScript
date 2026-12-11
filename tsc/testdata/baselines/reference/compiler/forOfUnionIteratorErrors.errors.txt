@@ -1,9 +1,12 @@
+forOfUnionIteratorErrors.ts(39,19): error TS2763: Cannot iterate value because the 'next' method of its iterator expects type 'number', but for-of will always send 'undefined'.
+forOfUnionIteratorErrors.ts(44,19): error TS2489: An iterator must have a 'next()' method.
+forOfUnionIteratorErrors.ts(49,19): error TS2490: The type returned by the 'next()' method of an iterator must have a 'value' property.
 forOfUnionIteratorErrors.ts(54,19): error TS2763: Cannot iterate value because the 'next' method of its iterator expects type 'number', but for-of will always send 'undefined'.
 forOfUnionIteratorErrors.ts(59,19): error TS2489: An iterator must have a 'next()' method.
 forOfUnionIteratorErrors.ts(64,19): error TS2490: The type returned by the 'next()' method of an iterator must have a 'value' property.
 
 
-==== forOfUnionIteratorErrors.ts (3 errors) ====
+==== forOfUnionIteratorErrors.ts (6 errors) ====
     class ValidIter {
       next(): IteratorResult<number, undefined> {
         return { done: true, value: undefined };
@@ -43,16 +46,22 @@ forOfUnionIteratorErrors.ts(64,19): error TS2490: The type returned by the 'next
     
     function caseArity(it: ValidIter | NeedsArgIter): number {
       for (const v of it) return v;
+                      ~~
+!!! error TS2763: Cannot iterate value because the 'next' method of its iterator expects type 'number', but for-of will always send 'undefined'.
       return 0;
     }
     
     function caseOptionalNext(it: ValidIter | OptionalNextIter): number {
       for (const v of it) return v;
+                      ~~
+!!! error TS2489: An iterator must have a 'next()' method.
       return 0;
     }
     
     function caseNonObjectResult(it: ValidIter | NonObjectResultIter): number {
       for (const v of it) return v;
+                      ~~
+!!! error TS2490: The type returned by the 'next()' method of an iterator must have a 'value' property.
       return 0;
     }
     

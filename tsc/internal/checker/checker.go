@@ -6501,31 +6501,65 @@ func (c *Checker) getIterationTypesOfIterable(t *Type, use IterationUse, errorNo
 		}
 		noCache = true
 	}
-	result := c.getIterationTypesOfIterableWorker(t, use, errorNode)
+	var result IterationTypes
+	if t.flags&TypeFlagsUnion == 0 {
+		var diags []*ast.Diagnostic
+		result = c.getIterationTypesOfIterableWorker(t, use, errorNode, &diags)
+		if !result.hasTypes() {
+			c.reportTypeNotIterableErrorWithRelatedInfo(errorNode, t, use, diags)
+		} else {
+			for _, d := range diags {
+				c.addDiagnostic(d)
+			}
+		}
+	} else {
+		allIterationTypes := make([]IterationTypes, 0, len(t.Types()))
+		for _, constituent := range t.Types() {
+			var diags []*ast.Diagnostic
+			iterationTypes := c.getIterationTypesOfIterableWorker(constituent, use, errorNode, &diags)
+			if !iterationTypes.hasTypes() {
+				c.reportTypeNotIterableErrorWithRelatedInfo(errorNode, t, use, diags)
+				allIterationTypes = nil
+				break
+			}
+			for _, d := range diags {
+				c.addDiagnostic(d)
+			}
+			allIterationTypes = append(allIterationTypes, iterationTypes)
+		}
+		if allIterationTypes != nil {
+			result = c.combineIterationTypes(allIterationTypes)
+		}
+	}
 	if !noCache {
 		c.iterationTypesCache[key] = result
 	}
 	return result
 }
 
-func (c *Checker) getIterationTypesOfIterableWorker(t *Type, use IterationUse, errorNode *ast.Node) IterationTypes {
-	if t.flags&TypeFlagsUnion != 0 {
-		allIterationTypes := make([]IterationTypes, 0, len(t.Types()))
-		for _, constituent := range t.Types() {
-			iterationTypes := c.getIterationTypesOfIterableWorker(constituent, use, nil)
-			if !iterationTypes.hasTypes() {
-				if errorNode != nil {
-					c.addDeferredDiagnostic(func() {
-						c.reportTypeNotIterableError(errorNode, t, use&IterationUseAllowsAsyncIterablesFlag != 0)
-					})
-				}
-				return IterationTypes{}
-			}
-			allIterationTypes = append(allIterationTypes, iterationTypes)
-		}
-		return c.combineIterationTypes(allIterationTypes)
+func (c *Checker) reportTypeNotIterableErrorWithRelatedInfo(errorNode *ast.Node, t *Type, use IterationUse, relatedInfo []*ast.Diagnostic) {
+	if errorNode == nil {
+		return
 	}
-	var diags []*ast.Diagnostic
+	// We defer the diagnostic because TypeToString may attempt to resolve symbols that are already being
+	// resolved, possibly causing circularities.
+	c.addDeferredDiagnostic(func() {
+		diagnostic := c.reportTypeNotIterableError(errorNode, t, use&IterationUseAllowsAsyncIterablesFlag != 0)
+		for _, d := range relatedInfo {
+			diagnostic.AddRelatedInfo(d)
+		}
+	})
+}
+
+// Gets the *yield*, *return*, and *next* types from a non-union type.
+//
+// If we are unable to find the *yield*, *return*, and *next* types, a default `IterationTypes{}` is
+// returned to indicate to the caller that it should report an error. Any other diagnostics are collected
+// in diagnosticOutput, and it is up to the caller to report them.
+//
+// NOTE: You probably don't want to call this directly and should be calling
+// `getIterationTypesOfIterable` instead.
+func (c *Checker) getIterationTypesOfIterableWorker(t *Type, use IterationUse, errorNode *ast.Node, diagnosticOutput *[]*ast.Diagnostic) IterationTypes {
 	if use&IterationUseAllowsAsyncIterablesFlag != 0 {
 		iterationTypes := c.getIterationTypesOfIterableFast(t, c.asyncIterationTypesResolver)
 		if iterationTypes.hasTypes() {
@@ -6534,13 +6568,8 @@ func (c *Checker) getIterationTypesOfIterableWorker(t *Type, use IterationUse, e
 			}
 			return iterationTypes
 		}
-		iterationTypes = c.getIterationTypesOfIterableSlow(t, c.asyncIterationTypesResolver, errorNode, &diags)
+		iterationTypes = c.getIterationTypesOfIterableSlow(t, c.asyncIterationTypesResolver, errorNode, diagnosticOutput)
 		if iterationTypes.hasTypes() {
-			if len(diags) != 0 {
-				for _, d := range diags {
-					c.addDiagnostic(d)
-				}
-			}
 			return iterationTypes
 		}
 	}
@@ -6552,28 +6581,13 @@ func (c *Checker) getIterationTypesOfIterableWorker(t *Type, use IterationUse, e
 			}
 			return iterationTypes
 		}
-		iterationTypes = c.getIterationTypesOfIterableSlow(t, c.syncIterationTypesResolver, errorNode, &diags)
+		iterationTypes = c.getIterationTypesOfIterableSlow(t, c.syncIterationTypesResolver, errorNode, diagnosticOutput)
 		if iterationTypes.hasTypes() {
-			if len(diags) != 0 {
-				for _, d := range diags {
-					c.addDiagnostic(d)
-				}
-			}
 			if use&IterationUseAllowsAsyncIterablesFlag != 0 {
 				return c.getAsyncFromSyncIterationTypes(iterationTypes, errorNode)
 			}
 			return iterationTypes
 		}
-	}
-	if errorNode != nil {
-		// We defer the diagnostic because TypeToString may attempt to resolve symbols that are already being
-		// resolved, possibly causing circularities.
-		c.addDeferredDiagnostic(func() {
-			diagnostic := c.reportTypeNotIterableError(errorNode, t, use&IterationUseAllowsAsyncIterablesFlag != 0)
-			for _, d := range diags {
-				diagnostic.AddRelatedInfo(d)
-			}
-		})
 	}
 	return IterationTypes{}
 }
@@ -6645,8 +6659,17 @@ func (c *Checker) combineIterationTypes(iterationTypes []IterationTypes) Iterati
 	return IterationTypes{
 		c.getIterationTypeUnion(iterationTypes, func(t IterationTypes) *Type { return t.yieldType }),
 		c.getIterationTypeUnion(iterationTypes, func(t IterationTypes) *Type { return t.returnType }),
-		c.getIterationTypeUnion(iterationTypes, func(t IterationTypes) *Type { return t.nextType }),
+		// The next type is contravariant, so a union of iterators can only be sent values that all of them accept.
+		c.getIterationTypeIntersection(iterationTypes, func(t IterationTypes) *Type { return t.nextType }),
 	}
+}
+
+func (c *Checker) getIterationTypeIntersection(iterationTypes []IterationTypes, f func(IterationTypes) *Type) *Type {
+	types := core.MapNonNil(iterationTypes, f)
+	if len(types) == 0 {
+		return nil
+	}
+	return c.getIntersectionType(types)
 }
 
 func (c *Checker) getIterationTypeUnion(iterationTypes []IterationTypes, f func(IterationTypes) *Type) *Type {
