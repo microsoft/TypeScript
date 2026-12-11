@@ -651,8 +651,11 @@ func (p *Parser) reparseTopLevelAwait(sourceFile *ast.SourceFile) *ast.Node {
 			}
 		}
 
-		// Keep diagnostics from the reparse
+		// Keep diagnostics and counts from the reparse
 		state.diagnosticsLen = len(p.diagnostics)
+		state.nodeCount = p.factory.NodeCount()
+		state.textCount = p.factory.TextCount()
+		state.identifierCount = p.identifierCount
 		p.rewind(state)
 	}
 
