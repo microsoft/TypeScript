@@ -1,0 +1,111 @@
+//// [tests/cases/compiler/reverseMappedTypePrivateNames.ts] ////
+
+=== reverseMappedTypePrivateNames.ts ===
+// https://github.com/microsoft/TypeScript/issues/65924
+
+declare function keysOf<R>(source: { [K in keyof R]: R[K] }): keyof R;
+>keysOf : { <R>(source: { [K in keyof R]: R[K]; }): keyof R; (source: object): "fallback"; }
+>source : { [K in keyof R]: R[K]; }
+
+declare function keysOf(source: object): "fallback";
+>keysOf : { <R>(source: { [K in keyof R]: R[K]; }): keyof R; (source: object): "fallback"; }
+>source : object
+
+declare function inferR<R>(source: { [K in keyof R]: R[K] }): R;
+>inferR : <R>(source: { [K in keyof R]: R[K]; }) => R
+>source : { [K in keyof R]: R[K]; }
+
+class Box {
+>Box : Box
+
+    name = "a";
+>name : string
+>"a" : "a"
+
+    private hidden = "b";
+>hidden : string
+>"b" : "b"
+
+    #seal = 1;
+>#seal : number
+>1 : 1
+
+    read(): string {
+>read : () => string
+
+        return this.hidden + String(this.#seal);
+>this.hidden + String(this.#seal) : string
+>this.hidden : string
+>this : this
+>hidden : string
+>String(this.#seal) : string
+>String : StringConstructor
+>this.#seal : number
+>this : this
+    }
+}
+
+class SealOnly {
+>SealOnly : SealOnly
+
+    name = "a";
+>name : string
+>"a" : "a"
+
+    #seal = 1;
+>#seal : number
+>1 : 1
+
+    read(): number {
+>read : () => number
+
+        return this.#seal;
+>this.#seal : number
+>this : this
+    }
+}
+
+const boxKeys = keysOf(new Box());
+>boxKeys : "name" | "read"
+>keysOf(new Box()) : "name" | "read"
+>keysOf : { <R>(source: { [K in keyof R]: R[K]; }): keyof R; (source: object): "fallback"; }
+>new Box() : Box
+>Box : typeof Box
+
+const boxKeysCheck: "fallback" | keyof Box = boxKeys;
+>boxKeysCheck : "fallback" | keyof Box
+>boxKeys : "name" | "read"
+
+const sealOnlyKeys = keysOf(new SealOnly());
+>sealOnlyKeys : "name" | "read"
+>keysOf(new SealOnly()) : "name" | "read"
+>keysOf : { <R>(source: { [K in keyof R]: R[K]; }): keyof R; (source: object): "fallback"; }
+>new SealOnly() : SealOnly
+>SealOnly : typeof SealOnly
+
+const sealOnlyKeysCheck: "fallback" | keyof SealOnly = sealOnlyKeys;
+>sealOnlyKeysCheck : "fallback" | keyof SealOnly
+>sealOnlyKeys : "name" | "read"
+
+const sealOnlyInferred = inferR(new SealOnly());
+>sealOnlyInferred : { name: string; read: () => number; }
+>inferR(new SealOnly()) : { name: string; read: () => number; }
+>inferR : <R>(source: { [K in keyof R]: R[K]; }) => R
+>new SealOnly() : SealOnly
+>SealOnly : typeof SealOnly
+
+type SealOnlyInferredKeys = keyof typeof sealOnlyInferred;
+>SealOnlyInferredKeys : "name" | "read"
+>sealOnlyInferred : { name: string; read: () => number; }
+
+const sealOnlyInferredKeysCheck: SealOnlyInferredKeys[] = ["name", "read"];
+>sealOnlyInferredKeysCheck : ("name" | "read")[]
+>["name", "read"] : ("name" | "read")[]
+>"name" : "name"
+>"read" : "read"
+
+const sealOnlyInferredKeysCheck2: keyof SealOnly = null! as SealOnlyInferredKeys;
+>sealOnlyInferredKeysCheck2 : keyof SealOnly
+>null! as SealOnlyInferredKeys : "name" | "read"
+>null! : never
+
