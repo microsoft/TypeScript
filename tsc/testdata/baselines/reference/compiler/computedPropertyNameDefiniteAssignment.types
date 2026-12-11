@@ -1,0 +1,38 @@
+//// [tests/cases/compiler/computedPropertyNameDefiniteAssignment.ts] ////
+
+=== computedPropertyNameDefiniteAssignment.ts ===
+declare function k(): string;
+>k : () => string
+
+class C {
+>C : C
+
+    [k()]: string;
+>[k()] : string
+>k() : string
+>k : () => string
+
+    constructor() {}
+}
+declare const sym: unique symbol;
+>sym : unique symbol
+
+const o = { s: sym } as const;
+>o : { readonly s: unique symbol; }
+>{ s: sym } as const : { readonly s: unique symbol; }
+>{ s: sym } : { readonly s: unique symbol; }
+>s : unique symbol
+>sym : unique symbol
+
+class E {
+>E : E
+
+    [o.s]: string;
+>[o.s] : string
+>o.s : unique symbol
+>o : { readonly s: unique symbol; }
+>s : unique symbol
+
+    constructor() {}
+}
+

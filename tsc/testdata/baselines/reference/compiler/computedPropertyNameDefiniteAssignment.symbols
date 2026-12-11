@@ -1,0 +1,36 @@
+//// [tests/cases/compiler/computedPropertyNameDefiniteAssignment.ts] ////
+
+=== computedPropertyNameDefiniteAssignment.ts ===
+declare function k(): string;
+>k : Symbol(k, Decl(computedPropertyNameDefiniteAssignment.ts, 0, 0))
+
+class C {
+>C : Symbol(C, Decl(computedPropertyNameDefiniteAssignment.ts, 0, 29))
+
+    [k()]: string;
+>[k()] : Symbol(C[k()], Decl(computedPropertyNameDefiniteAssignment.ts, 1, 9))
+>k : Symbol(k, Decl(computedPropertyNameDefiniteAssignment.ts, 0, 0))
+
+    constructor() {}
+}
+declare const sym: unique symbol;
+>sym : Symbol(sym, Decl(computedPropertyNameDefiniteAssignment.ts, 5, 13))
+
+const o = { s: sym } as const;
+>o : Symbol(o, Decl(computedPropertyNameDefiniteAssignment.ts, 6, 5))
+>s : Symbol(s, Decl(computedPropertyNameDefiniteAssignment.ts, 6, 11))
+>sym : Symbol(sym, Decl(computedPropertyNameDefiniteAssignment.ts, 5, 13))
+>const : Symbol(const)
+
+class E {
+>E : Symbol(E, Decl(computedPropertyNameDefiniteAssignment.ts, 6, 30))
+
+    [o.s]: string;
+>[o.s] : Symbol(E[o.s], Decl(computedPropertyNameDefiniteAssignment.ts, 7, 9))
+>o.s : Symbol(s, Decl(computedPropertyNameDefiniteAssignment.ts, 6, 11))
+>o : Symbol(o, Decl(computedPropertyNameDefiniteAssignment.ts, 6, 5))
+>s : Symbol(s, Decl(computedPropertyNameDefiniteAssignment.ts, 6, 11))
+
+    constructor() {}
+}
+

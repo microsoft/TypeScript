@@ -1,0 +1,18 @@
+restTypeOfSignatureAnyRestOverload.ts(3,3): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type 'boolean' is not assignable to parameter of type 'number'.
+restTypeOfSignatureAnyRestOverload.ts(3,42): error TS2322: Type 'string' is not assignable to type 'number'.
+
+
+==== restTypeOfSignatureAnyRestOverload.ts (2 errors) ====
+    declare function f(x: string, ...r: any): void;
+    declare function f(x: number, ...r: ((a: string) => void)[]): void;
+    f(true as any as boolean, (a) => { const n: number = a; });
+      ~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2769: No overload matches this call.
+!!! error TS2769:   The last overload gave the following error.
+!!! error TS2769:     Argument of type 'boolean' is not assignable to parameter of type 'number'.
+!!! related TS2771 restTypeOfSignatureAnyRestOverload.ts:2:18: The last overload is declared here.
+                                             ~
+!!! error TS2322: Type 'string' is not assignable to type 'number'.
+    
