@@ -614,11 +614,58 @@ export enum SpanMapFeature {
 }
 ```
 
-Language service requests and visible results can be disabled independently for any span by clearing the corresponding bits, or disabled for all features with `SpanMapFeature.None`. If `features` is omitted from the span mapping tuple, it defaults to `SpanMapFeature.All`, enabling every supported language service feature for that span.
+Language server requests and visible results can be disabled independently for any span by clearing the corresponding bits, or disabled for all features with `SpanMapFeature.None`. If `features` is omitted from the span mapping tuple, it defaults to `SpanMapFeature.All`, enabling every supported language server feature for that span.
+
+Customizing the language features for a span mapping can be useful in combination with mapping multiple spans of virtual text to a single span of original text.
+For example, in Vue, refs are declared in script blocks and can be used in the template section:
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+const count = ref(0);
+</script>
+
+<template>
+  <div>{{ count }}</div>
+</template>
+```
+
+Logically, the `{{ count }}` template references the variable declared in the script block, so a user would expect these to be linked when they use Go to Definition or Find All References.
+But there's a problem: in the script block, `count` has type `Ref<number>` (an object type with a `.value` property), whereas in the template, `count` has type `number`.
+Under the hood, the virtual TypeScript content must have two completely separate `count` variables to satisfy these types.
+A simplified version of that virtual content might look like:
+
+```ts
+import { ref } from "vue";
+const count = ref(0);
+
+// setup code
+declare const __VLS_ctx: { count: import("vue").UnwrapRef<typeof count> };
+
+// template
+__VLS_ctx.count;
+```
+
+The virtual code, with a one-to-one mapping, produces the right types, errors, hover, and completions for `count` both in the script block and in the template, but they're completely separate—Find All References on each returns nothing but itself.
+To fix this, we can emit an additional line of virtual code for the template reference:
+
+```ts
+/* ... */
+
+// template
+__VLS_ctx.count;
+count;
+```
+
+Each `count` identifier here is a verbatim span mapped to the identifier in the `{{ count }}` template.
+When a user performs Find All References on the template reference, the language server now maps the single request range to **both** ranges of the virtual code, runs the reference search on each, and merges the results. The `__VLS_ctx.count` input finds `{ count: import("vue")...`, but that gets filtered out because it has no mapping back to the original `.vue` text.
+But the new `count;` line we added finds `const count = ref(0)`, which is returned to the user as a result.
+
+The `count;` line adds the behavior we want for Find All References and Go to Definition, but we _don't_ want it to affect completions or hover for that location, so that span mapping should _only_ enable navigation-related `SpanMapFeatures`.
 
 > [!NOTE]
 > Unlike with Volar, feature participation must be statically determined by the content mapper during transformation.
-This level of LSP feature mapping is not intended to replace fully custom language servers. TypeScript’s goal in providing language service support for content-mapped files is to support a good editing experience inside `<script>` blocks or similar verbatim ranges that embed normal TypeScript or JavaScript code without a third-party language server needing to proxy every request unchanged. We expect that ecosystems implementing complex transforms may still want to implement their own language servers alongside TypeScript’s, and either augment or replace TypeScript’s implementation of these language service features. Content mappers provide a baseline editing experience, but they also provide the API foundation for more specialized language servers to build on. Vue tooling, for example, may choose to enable TypeScript features only for selected projections while a separate language server handles the rest, accessing the AST, type, and symbol information of transformed content through an API connection to TypeScript’s language server.
+This level of LSP feature mapping is not intended to replace fully custom language servers. TypeScript’s goal in providing language server support for content-mapped files is to support a good editing experience inside `<script>` blocks or similar verbatim ranges that embed normal TypeScript or JavaScript code without a third-party language server needing to proxy every request unchanged. We expect that ecosystems implementing complex transforms may still want to implement their own language servers alongside TypeScript’s, and either augment or replace TypeScript’s implementation of these language server features. Content mappers provide a baseline editing experience, but they also provide the API foundation for more specialized language servers to build on. Vue tooling, for example, may choose to enable TypeScript features only for selected projections while a separate language server handles the rest, accessing the AST, type, and symbol information of transformed content through an API connection to TypeScript’s language server.
 
 ## Compilation
 
