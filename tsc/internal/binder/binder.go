@@ -2192,7 +2192,16 @@ func (b *Binder) bindExpressionStatement(node *ast.Node) {
 
 func (b *Binder) maybeBindExpressionFlowIfCall(node *ast.Node) {
 	// A top level or comma expression call expression with a dotted function name and at least one argument
-	// is potentially an assertion and is therefore included in the control flow.
+	// is potentially an assertion and is therefore included in the control flow. An awaited call in an async
+	// function or at the top level is included too, since awaiting a promise of 'never' also ends the control flow.
+	if ast.IsAwaitExpression(node) {
+		// This looks up the function the 'await' expression is in, because the binder's container can also be
+		// an object literal or a class inside that function.
+		container := ast.GetThisContainer(node, true /*includeArrowFunctions*/, false /*includeClassComputedPropertyName*/)
+		if ast.IsSourceFile(container) || ast.GetFunctionFlags(container)&ast.FunctionFlagsAsync != 0 {
+			node = node.Expression()
+		}
+	}
 	if ast.IsCallExpression(node) {
 		if node.Expression().Kind != ast.KindSuperKeyword && ast.IsDottedName(node.Expression()) {
 			b.currentFlow = b.createFlowCall(b.currentFlow, node)
