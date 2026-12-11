@@ -1,0 +1,210 @@
+//// [tests/cases/compiler/asyncSuperPropertyAssignmentDetection.ts] ////
+
+=== asyncSuperPropertyAssignmentDetection.ts ===
+// A write to a super property anywhere in an async function body gives `_super` setters and
+// `_superIndex` a `.value` accessor. Every `super` access in the body (including those in nested
+// async arrows that come before the write) must be substituted with that final decision.
+
+class Base {
+>Base : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+
+    get x(): any { return 0; }
+>x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+
+    set x(v: any) {}
+>x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>v : Symbol(v, Decl(asyncSuperPropertyAssignmentDetection.ts, 6, 10))
+
+    m() { return 0; }
+>m : Symbol(Base.m, Decl(asyncSuperPropertyAssignmentDetection.ts, 6, 20))
+
+    static get sx(): any { return 0; }
+>sx : Symbol(Base.sx, Decl(asyncSuperPropertyAssignmentDetection.ts, 7, 21), Decl(asyncSuperPropertyAssignmentDetection.ts, 8, 38))
+
+    static set sx(v: any) {}
+>sx : Symbol(Base.sx, Decl(asyncSuperPropertyAssignmentDetection.ts, 7, 21), Decl(asyncSuperPropertyAssignmentDetection.ts, 8, 38))
+>v : Symbol(v, Decl(asyncSuperPropertyAssignmentDetection.ts, 9, 18))
+}
+
+// Writes in for-in/for-of heads (#65655)
+class ForHeads extends Base {
+>ForHeads : Symbol(ForHeads, Decl(asyncSuperPropertyAssignmentDetection.ts, 10, 1))
+>Base : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+
+    async forOf() { for (super.x of [1]); return super["x"]; }
+>forOf : Symbol(ForHeads.forOf, Decl(asyncSuperPropertyAssignmentDetection.ts, 13, 29))
+>super.x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>"x" : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+
+    async forIn() { for (super["x"] in { k: 0 }); return super.x; }
+>forIn : Symbol(ForHeads.forIn, Decl(asyncSuperPropertyAssignmentDetection.ts, 14, 62))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>"x" : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>k : Symbol(k, Decl(asyncSuperPropertyAssignmentDetection.ts, 15, 40))
+>super.x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+
+    async forOfArray() { for ([super.x] of [[1]]); return super["x"]; }
+>forOfArray : Symbol(ForHeads.forOfArray, Decl(asyncSuperPropertyAssignmentDetection.ts, 15, 67))
+>super.x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>"x" : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+
+    async forOfObject() { for ({ a: super.x } of [{ a: 1 }]); return super["x"]; }
+>forOfObject : Symbol(ForHeads.forOfObject, Decl(asyncSuperPropertyAssignmentDetection.ts, 16, 71))
+>a : Symbol(a, Decl(asyncSuperPropertyAssignmentDetection.ts, 17, 32))
+>super.x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>a : Symbol(a, Decl(asyncSuperPropertyAssignmentDetection.ts, 17, 51))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>"x" : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+
+    async *forOfGenerator() { for (super.x of [1]); yield super["x"]; }
+>forOfGenerator : Symbol(ForHeads.forOfGenerator, Decl(asyncSuperPropertyAssignmentDetection.ts, 17, 82))
+>super.x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>"x" : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+}
+
+// Wrapped write targets
+class Wrapped extends Base {
+>Wrapped : Symbol(Wrapped, Decl(asyncSuperPropertyAssignmentDetection.ts, 19, 1))
+>Base : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+
+    async nonNull() { super.x! = 1; return super["x"]; }
+>nonNull : Symbol(Wrapped.nonNull, Decl(asyncSuperPropertyAssignmentDetection.ts, 22, 28))
+>super.x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>"x" : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+
+    async asAny() { (super.x as any) = 1; return super["x"]; }
+>asAny : Symbol(Wrapped.asAny, Decl(asyncSuperPropertyAssignmentDetection.ts, 23, 56))
+>super.x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>"x" : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+
+    async satisfiesAny() { (super["x"] satisfies any) = 1; return super.x; }
+>satisfiesAny : Symbol(Wrapped.satisfiesAny, Decl(asyncSuperPropertyAssignmentDetection.ts, 24, 62))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>"x" : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super.x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+
+    async typeAssertion() { (<any>super.x) = 1; return super["x"]; }
+>typeAssertion : Symbol(Wrapped.typeAssertion, Decl(asyncSuperPropertyAssignmentDetection.ts, 25, 76))
+>super.x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>"x" : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+}
+
+// A nested async arrow reads `super` before the method writes it (#65705)
+class Order extends Base {
+>Order : Symbol(Order, Decl(asyncSuperPropertyAssignmentDetection.ts, 27, 1))
+>Base : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+
+    async element() { const f = async () => super["x"]; super.x = 1; return f(); }
+>element : Symbol(Order.element, Decl(asyncSuperPropertyAssignmentDetection.ts, 30, 26))
+>f : Symbol(f, Decl(asyncSuperPropertyAssignmentDetection.ts, 31, 27))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>"x" : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super.x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>f : Symbol(f, Decl(asyncSuperPropertyAssignmentDetection.ts, 31, 27))
+
+    async call() { const f = async () => super["m"](); super.x = 1; return f(); }
+>call : Symbol(Order.call, Decl(asyncSuperPropertyAssignmentDetection.ts, 31, 82))
+>f : Symbol(f, Decl(asyncSuperPropertyAssignmentDetection.ts, 32, 24))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>"m" : Symbol(Base.m, Decl(asyncSuperPropertyAssignmentDetection.ts, 6, 20))
+>super.x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>f : Symbol(f, Decl(asyncSuperPropertyAssignmentDetection.ts, 32, 24))
+
+    async deep() { const f = async () => (async () => super["x"])(); super["x"] = 1; return f(); }
+>deep : Symbol(Order.deep, Decl(asyncSuperPropertyAssignmentDetection.ts, 32, 81))
+>f : Symbol(f, Decl(asyncSuperPropertyAssignmentDetection.ts, 33, 24))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>"x" : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>"x" : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>f : Symbol(f, Decl(asyncSuperPropertyAssignmentDetection.ts, 33, 24))
+
+    async forOf() { const f = async () => super["x"]; for (super.x of [1]); return f(); }
+>forOf : Symbol(Order.forOf, Decl(asyncSuperPropertyAssignmentDetection.ts, 33, 98))
+>f : Symbol(f, Decl(asyncSuperPropertyAssignmentDetection.ts, 34, 25))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>"x" : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super.x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>f : Symbol(f, Decl(asyncSuperPropertyAssignmentDetection.ts, 34, 25))
+
+    static async staticElement() { const f = async () => super["sx"]; super.sx = 1; return f(); }
+>staticElement : Symbol(Order.staticElement, Decl(asyncSuperPropertyAssignmentDetection.ts, 34, 89))
+>f : Symbol(f, Decl(asyncSuperPropertyAssignmentDetection.ts, 35, 40))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>"sx" : Symbol(Base.sx, Decl(asyncSuperPropertyAssignmentDetection.ts, 7, 21), Decl(asyncSuperPropertyAssignmentDetection.ts, 8, 38))
+>super.sx : Symbol(Base.sx, Decl(asyncSuperPropertyAssignmentDetection.ts, 7, 21), Decl(asyncSuperPropertyAssignmentDetection.ts, 8, 38))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>sx : Symbol(Base.sx, Decl(asyncSuperPropertyAssignmentDetection.ts, 7, 21), Decl(asyncSuperPropertyAssignmentDetection.ts, 8, 38))
+>f : Symbol(f, Decl(asyncSuperPropertyAssignmentDetection.ts, 35, 40))
+
+    field = async () => { const f = async () => super["x"]; super.x = 1; return f(); };
+>field : Symbol(Order.field, Decl(asyncSuperPropertyAssignmentDetection.ts, 35, 97))
+>f : Symbol(f, Decl(asyncSuperPropertyAssignmentDetection.ts, 36, 31))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>"x" : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super.x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>f : Symbol(f, Decl(asyncSuperPropertyAssignmentDetection.ts, 36, 31))
+}
+
+const literal = {
+>literal : Symbol(literal, Decl(asyncSuperPropertyAssignmentDetection.ts, 39, 5))
+
+    __proto__: new Base(),
+>__proto__ : Symbol(__proto__, Decl(asyncSuperPropertyAssignmentDetection.ts, 39, 17))
+>Base : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+
+    async element() { const f = async () => super["x"]; super.x = 1; return f(); },
+>element : Symbol(element, Decl(asyncSuperPropertyAssignmentDetection.ts, 40, 26))
+>f : Symbol(f, Decl(asyncSuperPropertyAssignmentDetection.ts, 41, 27))
+>f : Symbol(f, Decl(asyncSuperPropertyAssignmentDetection.ts, 41, 27))
+
+};
+
+// No write: `_super` stays read-only and `_superIndex` returns the value directly
+class ReadOnly extends Base {
+>ReadOnly : Symbol(ReadOnly, Decl(asyncSuperPropertyAssignmentDetection.ts, 42, 2))
+>Base : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+
+    async element() { const f = async () => super["x"]; return f() + super.x; }
+>element : Symbol(ReadOnly.element, Decl(asyncSuperPropertyAssignmentDetection.ts, 45, 29))
+>f : Symbol(f, Decl(asyncSuperPropertyAssignmentDetection.ts, 46, 27))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>"x" : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>f : Symbol(f, Decl(asyncSuperPropertyAssignmentDetection.ts, 46, 27))
+>super.x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+>super : Symbol(Base, Decl(asyncSuperPropertyAssignmentDetection.ts, 0, 0))
+>x : Symbol(Base.x, Decl(asyncSuperPropertyAssignmentDetection.ts, 4, 12), Decl(asyncSuperPropertyAssignmentDetection.ts, 5, 30))
+}
+

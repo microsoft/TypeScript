@@ -1,6 +1,8 @@
 package estransforms
 
 import (
+	"slices"
+
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/collections"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
@@ -772,7 +774,7 @@ func (tx *forawaitTransformer) transformAsyncGeneratorFunctionBody(node *ast.Nod
 	savedSuperIndexBinding := tx.superIndexBinding
 	tx.capturedSuperProperties = &collections.OrderedSet[string]{}
 	tx.hasSuperElementAccess = false
-	tx.hasSuperPropertyAssignment = false
+	tx.hasSuperPropertyAssignment = containsSuperPropertyAssignment(slices.Concat(node.Parameters(), []*ast.Node{node.Body()})...)
 	tx.superBinding = f.NewUniqueNameEx("_super", printer.AutoGenerateOptions{Flags: printer.GeneratedIdentifierFlagsOptimistic | printer.GeneratedIdentifierFlagsFileLevel})
 	tx.superIndexBinding = f.NewUniqueNameEx("_superIndex", printer.AutoGenerateOptions{Flags: printer.GeneratedIdentifierFlagsOptimistic | printer.GeneratedIdentifierFlagsFileLevel})
 

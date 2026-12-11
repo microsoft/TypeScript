@@ -261,18 +261,6 @@ func (s *superAccessState) trackSuperAccess(node *ast.Node) {
 		if node.Expression().Kind == ast.KindSuperKeyword {
 			s.hasSuperElementAccess = true
 		}
-	case ast.KindBinaryExpression:
-		if ast.IsAssignmentOperator(node.AsBinaryExpression().OperatorToken.Kind) && assignmentTargetContainsSuperProperty(node.AsBinaryExpression().Left) {
-			s.hasSuperPropertyAssignment = true
-		}
-	case ast.KindPrefixUnaryExpression:
-		if isUpdateExpression(node) && assignmentTargetContainsSuperProperty(node.AsPrefixUnaryExpression().Operand) {
-			s.hasSuperPropertyAssignment = true
-		}
-	case ast.KindPostfixUnaryExpression:
-		if isUpdateExpression(node) && assignmentTargetContainsSuperProperty(node.AsPostfixUnaryExpression().Operand) {
-			s.hasSuperPropertyAssignment = true
-		}
 	}
 }
 
@@ -286,4 +274,46 @@ func createAccessorPropertyBackingField(f *printer.NodeFactory, node *ast.Proper
 		nil, /*typeNode*/
 		initializer,
 	)
+}
+
+// containsSuperPropertyAssignment reports whether the body of an async function or method (including nested arrow
+// functions, which share its `super`) writes to a super property. It is computed once, before the body is visited, so
+// that every substitution in the body (including those made at the end of nested async arrows) sees the final answer.
+func containsSuperPropertyAssignment(nodes ...*ast.Node) bool {
+	var visit func(node *ast.Node) bool
+	visit = func(node *ast.Node) bool {
+		if node == nil {
+			return false
+		}
+		switch node.Kind {
+		case ast.KindFunctionExpression, ast.KindFunctionDeclaration, ast.KindMethodDeclaration,
+			ast.KindGetAccessor, ast.KindSetAccessor, ast.KindConstructor,
+			ast.KindClassDeclaration, ast.KindClassExpression:
+			return false
+		case ast.KindBinaryExpression:
+			bin := node.AsBinaryExpression()
+			if ast.IsAssignmentOperator(bin.OperatorToken.Kind) && assignmentTargetContainsSuperProperty(bin.Left) {
+				return true
+			}
+		case ast.KindPrefixUnaryExpression:
+			if isUpdateExpression(node) && assignmentTargetContainsSuperProperty(node.AsPrefixUnaryExpression().Operand) {
+				return true
+			}
+		case ast.KindPostfixUnaryExpression:
+			if isUpdateExpression(node) && assignmentTargetContainsSuperProperty(node.AsPostfixUnaryExpression().Operand) {
+				return true
+			}
+		case ast.KindForInStatement, ast.KindForOfStatement:
+			if initializer := node.Initializer(); initializer != nil && !ast.IsVariableDeclarationList(initializer) && assignmentTargetContainsSuperProperty(initializer) {
+				return true
+			}
+		}
+		return node.ForEachChild(visit)
+	}
+	for _, node := range nodes {
+		if visit(node) {
+			return true
+		}
+	}
+	return false
 }

@@ -613,7 +613,7 @@ func (tx *asyncTransformer) transformMethodBody(node *ast.Node) *ast.Node {
 	savedSuperIndexBinding := tx.superIndexBinding
 	tx.capturedSuperProperties = &collections.OrderedSet[string]{}
 	tx.hasSuperElementAccess = false
-	tx.hasSuperPropertyAssignment = false
+	tx.hasSuperPropertyAssignment = containsSuperPropertyAssignment(node.Body())
 	tx.superBinding = tx.Factory().NewUniqueNameEx("_super", printer.AutoGenerateOptions{Flags: printer.GeneratedIdentifierFlagsOptimistic | printer.GeneratedIdentifierFlagsFileLevel})
 	tx.superIndexBinding = tx.Factory().NewUniqueNameEx("_superIndex", printer.AutoGenerateOptions{Flags: printer.GeneratedIdentifierFlagsOptimistic | printer.GeneratedIdentifierFlagsFileLevel})
 
@@ -719,7 +719,7 @@ func (tx *asyncTransformer) transformAsyncFunctionBody(node *ast.Node, outerPara
 	if !isArrow {
 		tx.capturedSuperProperties = &collections.OrderedSet[string]{}
 		tx.hasSuperElementAccess = false
-		tx.hasSuperPropertyAssignment = false
+		tx.hasSuperPropertyAssignment = containsSuperPropertyAssignment(slices.Concat(node.Parameters(), []*ast.Node{node.Body()})...)
 		tx.superBinding = tx.Factory().NewUniqueNameEx("_super", printer.AutoGenerateOptions{Flags: printer.GeneratedIdentifierFlagsOptimistic | printer.GeneratedIdentifierFlagsFileLevel})
 		tx.superIndexBinding = tx.Factory().NewUniqueNameEx("_superIndex", printer.AutoGenerateOptions{Flags: printer.GeneratedIdentifierFlagsOptimistic | printer.GeneratedIdentifierFlagsFileLevel})
 	}
@@ -897,6 +897,7 @@ func (tx *asyncTransformer) transformAsyncFunctionBodyWorker(body *ast.Node) *as
 // This avoids relying on parent pointers (IsAssignmentTarget) which may not be set
 // on synthesized AST nodes from prior transforms.
 func assignmentTargetContainsSuperProperty(node *ast.Node) bool {
+	node = ast.SkipOuterExpressions(node, ast.OEKAll)
 	switch node.Kind {
 	case ast.KindPropertyAccessExpression, ast.KindElementAccessExpression:
 		return node.Expression().Kind == ast.KindSuperKeyword

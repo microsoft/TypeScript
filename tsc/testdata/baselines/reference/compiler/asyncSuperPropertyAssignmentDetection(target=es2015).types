@@ -1,0 +1,304 @@
+//// [tests/cases/compiler/asyncSuperPropertyAssignmentDetection.ts] ////
+
+=== asyncSuperPropertyAssignmentDetection.ts ===
+// A write to a super property anywhere in an async function body gives `_super` setters and
+// `_superIndex` a `.value` accessor. Every `super` access in the body (including those in nested
+// async arrows that come before the write) must be substituted with that final decision.
+
+class Base {
+>Base : Base
+
+    get x(): any { return 0; }
+>x : any
+>0 : 0
+
+    set x(v: any) {}
+>x : any
+>v : any
+
+    m() { return 0; }
+>m : () => number
+>0 : 0
+
+    static get sx(): any { return 0; }
+>sx : any
+>0 : 0
+
+    static set sx(v: any) {}
+>sx : any
+>v : any
+}
+
+// Writes in for-in/for-of heads (#65655)
+class ForHeads extends Base {
+>ForHeads : ForHeads
+>Base : Base
+
+    async forOf() { for (super.x of [1]); return super["x"]; }
+>forOf : () => Promise<any>
+>super.x : any
+>super : Base
+>x : any
+>[1] : number[]
+>1 : 1
+>super["x"] : any
+>super : Base
+>"x" : "x"
+
+    async forIn() { for (super["x"] in { k: 0 }); return super.x; }
+>forIn : () => Promise<any>
+>super["x"] : any
+>super : Base
+>"x" : "x"
+>{ k: 0 } : { k: number; }
+>k : number
+>0 : 0
+>super.x : any
+>super : Base
+>x : any
+
+    async forOfArray() { for ([super.x] of [[1]]); return super["x"]; }
+>forOfArray : () => Promise<any>
+>[super.x] : [any]
+>super.x : any
+>super : Base
+>x : any
+>[[1]] : number[][]
+>[1] : number[]
+>1 : 1
+>super["x"] : any
+>super : Base
+>"x" : "x"
+
+    async forOfObject() { for ({ a: super.x } of [{ a: 1 }]); return super["x"]; }
+>forOfObject : () => Promise<any>
+>{ a: super.x } : { a: any; }
+>a : any
+>super.x : any
+>super : Base
+>x : any
+>[{ a: 1 }] : { a: number; }[]
+>{ a: 1 } : { a: number; }
+>a : number
+>1 : 1
+>super["x"] : any
+>super : Base
+>"x" : "x"
+
+    async *forOfGenerator() { for (super.x of [1]); yield super["x"]; }
+>forOfGenerator : () => AsyncGenerator<any, void, unknown>
+>super.x : any
+>super : Base
+>x : any
+>[1] : number[]
+>1 : 1
+>yield super["x"] : any
+>super["x"] : any
+>super : Base
+>"x" : "x"
+}
+
+// Wrapped write targets
+class Wrapped extends Base {
+>Wrapped : Wrapped
+>Base : Base
+
+    async nonNull() { super.x! = 1; return super["x"]; }
+>nonNull : () => Promise<any>
+>super.x! = 1 : 1
+>super.x! : any
+>super.x : any
+>super : Base
+>x : any
+>1 : 1
+>super["x"] : any
+>super : Base
+>"x" : "x"
+
+    async asAny() { (super.x as any) = 1; return super["x"]; }
+>asAny : () => Promise<any>
+>(super.x as any) = 1 : 1
+>(super.x as any) : any
+>super.x as any : any
+>super.x : any
+>super : Base
+>x : any
+>1 : 1
+>super["x"] : any
+>super : Base
+>"x" : "x"
+
+    async satisfiesAny() { (super["x"] satisfies any) = 1; return super.x; }
+>satisfiesAny : () => Promise<any>
+>(super["x"] satisfies any) = 1 : 1
+>(super["x"] satisfies any) : any
+>super["x"] satisfies any : any
+>super["x"] : any
+>super : Base
+>"x" : "x"
+>1 : 1
+>super.x : any
+>super : Base
+>x : any
+
+    async typeAssertion() { (<any>super.x) = 1; return super["x"]; }
+>typeAssertion : () => Promise<any>
+>(<any>super.x) = 1 : 1
+>(<any>super.x) : any
+><any>super.x : any
+>super.x : any
+>super : Base
+>x : any
+>1 : 1
+>super["x"] : any
+>super : Base
+>"x" : "x"
+}
+
+// A nested async arrow reads `super` before the method writes it (#65705)
+class Order extends Base {
+>Order : Order
+>Base : Base
+
+    async element() { const f = async () => super["x"]; super.x = 1; return f(); }
+>element : () => Promise<any>
+>f : () => Promise<any>
+>async () => super["x"] : () => Promise<any>
+>super["x"] : any
+>super : Base
+>"x" : "x"
+>super.x = 1 : 1
+>super.x : any
+>super : Base
+>x : any
+>1 : 1
+>f() : Promise<any>
+>f : () => Promise<any>
+
+    async call() { const f = async () => super["m"](); super.x = 1; return f(); }
+>call : () => Promise<number>
+>f : () => Promise<number>
+>async () => super["m"]() : () => Promise<number>
+>super["m"]() : number
+>super["m"] : () => number
+>super : Base
+>"m" : "m"
+>super.x = 1 : 1
+>super.x : any
+>super : Base
+>x : any
+>1 : 1
+>f() : Promise<number>
+>f : () => Promise<number>
+
+    async deep() { const f = async () => (async () => super["x"])(); super["x"] = 1; return f(); }
+>deep : () => Promise<any>
+>f : () => Promise<any>
+>async () => (async () => super["x"])() : () => Promise<any>
+>(async () => super["x"])() : Promise<any>
+>(async () => super["x"]) : () => Promise<any>
+>async () => super["x"] : () => Promise<any>
+>super["x"] : any
+>super : Base
+>"x" : "x"
+>super["x"] = 1 : 1
+>super["x"] : any
+>super : Base
+>"x" : "x"
+>1 : 1
+>f() : Promise<any>
+>f : () => Promise<any>
+
+    async forOf() { const f = async () => super["x"]; for (super.x of [1]); return f(); }
+>forOf : () => Promise<any>
+>f : () => Promise<any>
+>async () => super["x"] : () => Promise<any>
+>super["x"] : any
+>super : Base
+>"x" : "x"
+>super.x : any
+>super : Base
+>x : any
+>[1] : number[]
+>1 : 1
+>f() : Promise<any>
+>f : () => Promise<any>
+
+    static async staticElement() { const f = async () => super["sx"]; super.sx = 1; return f(); }
+>staticElement : () => Promise<any>
+>f : () => Promise<any>
+>async () => super["sx"] : () => Promise<any>
+>super["sx"] : any
+>super : typeof Base
+>"sx" : "sx"
+>super.sx = 1 : 1
+>super.sx : any
+>super : typeof Base
+>sx : any
+>1 : 1
+>f() : Promise<any>
+>f : () => Promise<any>
+
+    field = async () => { const f = async () => super["x"]; super.x = 1; return f(); };
+>field : () => Promise<any>
+>async () => { const f = async () => super["x"]; super.x = 1; return f(); } : () => Promise<any>
+>f : () => Promise<any>
+>async () => super["x"] : () => Promise<any>
+>super["x"] : any
+>super : Base
+>"x" : "x"
+>super.x = 1 : 1
+>super.x : any
+>super : Base
+>x : any
+>1 : 1
+>f() : Promise<any>
+>f : () => Promise<any>
+}
+
+const literal = {
+>literal : { __proto__: Base; element(): Promise<any>; }
+>{    __proto__: new Base(),    async element() { const f = async () => super["x"]; super.x = 1; return f(); },} : { __proto__: Base; element(): Promise<any>; }
+
+    __proto__: new Base(),
+>__proto__ : Base
+>new Base() : Base
+>Base : typeof Base
+
+    async element() { const f = async () => super["x"]; super.x = 1; return f(); },
+>element : () => Promise<any>
+>f : () => Promise<any>
+>async () => super["x"] : () => Promise<any>
+>super["x"] : any
+>super : any
+>"x" : "x"
+>super.x = 1 : 1
+>super.x : any
+>super : any
+>x : any
+>1 : 1
+>f() : Promise<any>
+>f : () => Promise<any>
+
+};
+
+// No write: `_super` stays read-only and `_superIndex` returns the value directly
+class ReadOnly extends Base {
+>ReadOnly : ReadOnly
+>Base : Base
+
+    async element() { const f = async () => super["x"]; return f() + super.x; }
+>element : () => Promise<any>
+>f : () => Promise<any>
+>async () => super["x"] : () => Promise<any>
+>super["x"] : any
+>super : Base
+>"x" : "x"
+>f() + super.x : any
+>f() : Promise<any>
+>f : () => Promise<any>
+>super.x : any
+>super : Base
+>x : any
+}
+
