@@ -66,46 +66,46 @@ class SealOnly {
 }
 
 const boxKeys = keysOf(new Box());
->boxKeys : "name" | "read" | "\uFFFD#10421@#seal"
->keysOf(new Box()) : "name" | "read" | "\uFFFD#10421@#seal"
+>boxKeys : "name" | "read"
+>keysOf(new Box()) : "name" | "read"
 >keysOf : { <R>(source: { [K in keyof R]: R[K]; }): keyof R; (source: object): "fallback"; }
 >new Box() : Box
 >Box : typeof Box
 
 const boxKeysCheck: "fallback" | keyof Box = boxKeys;
 >boxKeysCheck : "fallback" | keyof Box
->boxKeys : "name" | "read" | "\uFFFD#10421@#seal"
+>boxKeys : "name" | "read"
 
 const sealOnlyKeys = keysOf(new SealOnly());
->sealOnlyKeys : "name" | "read" | "\uFFFD#10422@#seal"
->keysOf(new SealOnly()) : "name" | "read" | "\uFFFD#10422@#seal"
+>sealOnlyKeys : "name" | "read"
+>keysOf(new SealOnly()) : "name" | "read"
 >keysOf : { <R>(source: { [K in keyof R]: R[K]; }): keyof R; (source: object): "fallback"; }
 >new SealOnly() : SealOnly
 >SealOnly : typeof SealOnly
 
 const sealOnlyKeysCheck: "fallback" | keyof SealOnly = sealOnlyKeys;
 >sealOnlyKeysCheck : "fallback" | keyof SealOnly
->sealOnlyKeys : "name" | "read" | "\uFFFD#10422@#seal"
+>sealOnlyKeys : "name" | "read"
 
 const sealOnlyInferred = inferR(new SealOnly());
->sealOnlyInferred : { name: string; "__#private@#seal": number; read: () => number; }
->inferR(new SealOnly()) : { name: string; "__#private@#seal": number; read: () => number; }
+>sealOnlyInferred : { name: string; read: () => number; }
+>inferR(new SealOnly()) : { name: string; read: () => number; }
 >inferR : <R>(source: { [K in keyof R]: R[K]; }) => R
 >new SealOnly() : SealOnly
 >SealOnly : typeof SealOnly
 
 type SealOnlyInferredKeys = keyof typeof sealOnlyInferred;
->SealOnlyInferredKeys : "name" | "read" | "\uFFFD#10422@#seal"
->sealOnlyInferred : { name: string; "__#private@#seal": number; read: () => number; }
+>SealOnlyInferredKeys : "name" | "read"
+>sealOnlyInferred : { name: string; read: () => number; }
 
 const sealOnlyInferredKeysCheck: SealOnlyInferredKeys[] = ["name", "read"];
->sealOnlyInferredKeysCheck : ("name" | "read" | "\uFFFD#10422@#seal")[]
+>sealOnlyInferredKeysCheck : ("name" | "read")[]
 >["name", "read"] : ("name" | "read")[]
 >"name" : "name"
 >"read" : "read"
 
 const sealOnlyInferredKeysCheck2: keyof SealOnly = null! as SealOnlyInferredKeys;
 >sealOnlyInferredKeysCheck2 : keyof SealOnly
->null! as SealOnlyInferredKeys : "name" | "read" | "\uFFFD#10422@#seal"
+>null! as SealOnlyInferredKeys : "name" | "read"
 >null! : never
 
