@@ -1,0 +1,63 @@
+//// [tests/cases/compiler/infinityLiteralTypesGlobalShadowing.ts] ////
+
+=== infinityLiteralTypesGlobalShadowing.ts ===
+type Infinity = string;
+>Infinity : string
+
+const s: Infinity = "shadowed";
+>s : string
+>"shadowed" : "shadowed"
+
+const pos = Infinity;
+>pos : 1e999
+>Infinity : 1e999
+
+const neg = -Infinity;
+>neg : -Infinity
+>-Infinity : -Infinity
+>Infinity : 1e999
+
+const numPos = Number.POSITIVE_INFINITY;
+>numPos : 1e999
+>Number.POSITIVE_INFINITY : 1e999
+>Number : NumberConstructor
+>POSITIVE_INFINITY : 1e999
+
+const numNeg = Number.NEGATIVE_INFINITY;
+>numNeg : -Infinity
+>Number.NEGATIVE_INFINITY : -Infinity
+>Number : NumberConstructor
+>NEGATIVE_INFINITY : -Infinity
+
+const unionVal = Math.random() > 0.5 ? (1e999 as const) : ("a" as const);
+>unionVal : "a" | 1e999
+>Math.random() > 0.5 ? (1e999 as const) : ("a" as const) : "a" | 1e999
+>Math.random() > 0.5 : boolean
+>Math.random() : number
+>Math.random : () => number
+>Math : Math
+>random : () => number
+>0.5 : 0.5
+>(1e999 as const) : 1e999
+>1e999 as const : 1e999
+>1e999 : 1e999
+>("a" as const) : "a"
+>"a" as const : "a"
+>"a" : "a"
+
+const checkPos: 1e999 = pos;
+>checkPos : 1e999
+>pos : 1e999
+
+const checkNumPos: 1e999 = numPos;
+>checkNumPos : 1e999
+>numPos : 1e999
+
+const checkNeg: -Infinity = neg;
+>checkNeg : -Infinity
+>neg : -Infinity
+
+const checkNumNeg: -Infinity = numNeg;
+>checkNumNeg : -Infinity
+>numNeg : -Infinity
+

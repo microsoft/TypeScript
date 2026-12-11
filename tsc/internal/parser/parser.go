@@ -2925,7 +2925,7 @@ func (p *Parser) parseNonArrayType() *ast.Node {
 		ast.KindFalseKeyword, ast.KindNullKeyword:
 		return p.parseLiteralTypeNode(false /*negative*/)
 	case ast.KindMinusToken:
-		if p.lookAhead((*Parser).nextTokenIsNumericOrBigIntLiteral) {
+		if p.lookAhead((*Parser).nextTokenIsNumericOrBigIntOrInfinityLiteral) {
 			return p.parseLiteralTypeNode(true /*negative*/)
 		}
 		return p.parseTypeReference()
@@ -3027,6 +3027,8 @@ func (p *Parser) parseLiteralTypeNode(negative bool) *ast.Node {
 	var expression *ast.Expression
 	if p.token == ast.KindTrueKeyword || p.token == ast.KindFalseKeyword || p.token == ast.KindNullKeyword {
 		expression = p.parseKeywordExpression()
+	} else if negative && p.token == ast.KindIdentifier && p.scanner.TokenValue() == "Infinity" {
+		expression = p.parseIdentifierName()
 	} else {
 		expression = p.parseLiteralExpression()
 	}
@@ -6405,7 +6407,7 @@ func (p *Parser) isStartOfType(inStartOfParameter bool) bool {
 	case ast.KindFunctionKeyword:
 		return !inStartOfParameter
 	case ast.KindMinusToken:
-		return !inStartOfParameter && p.lookAhead((*Parser).nextTokenIsNumericOrBigIntLiteral)
+		return !inStartOfParameter && p.lookAhead((*Parser).nextTokenIsNumericOrBigIntOrInfinityLiteral)
 	case ast.KindOpenParenToken:
 		// Only consider '(' the start of a type if followed by ')', '...', an identifier, a modifier,
 		// or something that starts a type. We don't want to consider things like '(1)' a type.
@@ -6414,9 +6416,9 @@ func (p *Parser) isStartOfType(inStartOfParameter bool) bool {
 	return p.isIdentifier()
 }
 
-func (p *Parser) nextTokenIsNumericOrBigIntLiteral() bool {
+func (p *Parser) nextTokenIsNumericOrBigIntOrInfinityLiteral() bool {
 	p.nextToken()
-	return p.token == ast.KindNumericLiteral || p.token == ast.KindBigIntLiteral
+	return p.token == ast.KindNumericLiteral || p.token == ast.KindBigIntLiteral || (p.token == ast.KindIdentifier && p.scanner.TokenValue() == "Infinity")
 }
 
 func (p *Parser) nextIsParenthesizedOrFunctionType() bool {

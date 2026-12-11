@@ -704,9 +704,9 @@ func (r *EmitResolver) CreateLiteralConstValue(node *ast.Node, tracker nodebuild
 	case jsnum.Number:
 		if value.IsInf() {
 			if value > 0 {
-				return r.emitContext.Factory.NewIdentifier("Infinity")
+				return r.emitContext.Factory.NewNumericLiteral(jsnum.InfinityLiteralText, ast.TokenFlagsNone)
 			}
-			return r.emitContext.Factory.NewPrefixUnaryExpression(ast.KindMinusToken, r.emitContext.Factory.NewIdentifier("Infinity"))
+			return r.emitContext.Factory.NewPrefixUnaryExpression(ast.KindMinusToken, r.emitContext.Factory.NewNumericLiteral(jsnum.InfinityLiteralText, ast.TokenFlagsNone))
 		}
 		if value.IsNaN() {
 			return r.emitContext.Factory.NewIdentifier("NaN")
@@ -899,6 +899,9 @@ func (r *EmitResolver) GetTypeReferenceSerializationKind(typeName *ast.Node, loc
 
 	// We might not be able to resolve type symbol so use unknown type in that case (eg error case)
 	if resolvedTypeSymbol == nil {
+		if ast.IsIdentifier(typeName) && typeName.Text() == "Infinity" {
+			return printer.TypeReferenceSerializationKindNumberLikeType
+		}
 		if isTypeOnly {
 			return printer.TypeReferenceSerializationKindObjectType
 		}

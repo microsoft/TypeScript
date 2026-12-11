@@ -11144,6 +11144,17 @@ func (c *Checker) checkPrefixUnaryExpression(node *ast.Node) *Type {
 		if expr.Operator == ast.KindMinusToken {
 			return c.getFreshTypeOfLiteralType(c.getBigIntLiteralType(jsnum.NewPseudoBigInt(jsnum.ParsePseudoBigInt(expr.Operand.Text()), true /*negative*/)))
 		}
+	case ast.KindIdentifier:
+		if operandType.flags&TypeFlagsNumberLiteral != 0 && c.getResolvedSymbol(expr.Operand) == c.globals.Get("Infinity") {
+			if value := operandType.AsLiteralType().value.(jsnum.Number); value.IsInf() {
+				switch expr.Operator {
+				case ast.KindMinusToken:
+					return c.getFreshTypeOfLiteralType(c.getNumberLiteralType(-value))
+				case ast.KindPlusToken:
+					return c.getFreshTypeOfLiteralType(c.getNumberLiteralType(+value))
+				}
+			}
+		}
 	}
 	switch expr.Operator {
 	case ast.KindPlusToken, ast.KindMinusToken, ast.KindTildeToken:
@@ -11470,6 +11481,9 @@ func (c *Checker) checkIdentifier(node *ast.Node, checkMode CheckMode) *Type {
 		// Identifier is target of a compound assignment
 		return c.getBaseTypeOfLiteralType(flowType)
 	}
+	if localOrExportSymbol == c.globals.Get("Infinity") && flowType.flags&TypeFlagsNumberLiteral != 0 && flowType.AsLiteralType().value.(jsnum.Number).IsInf() {
+		return c.getFreshTypeOfLiteralType(flowType)
+	}
 	return flowType
 }
 
@@ -11659,6 +11673,13 @@ func (c *Checker) checkPropertyAccessExpressionOrQualifiedName(node *ast.Node, l
 		default:
 			propType = c.getTypeOfSymbol(prop)
 		}
+	}
+	if ast.IsPropertyAccessExpression(node) && assignmentKind == AssignmentKindNone &&
+		propType.flags&TypeFlagsNumberLiteral != 0 && propType.AsLiteralType().value.(jsnum.Number).IsInf() &&
+		((prop != nil && prop == c.globals.Get("Infinity")) ||
+			((right.Text() == "POSITIVE_INFINITY" || right.Text() == "NEGATIVE_INFINITY") &&
+				apparentType.symbol == c.globals.Get("NumberConstructor"))) {
+		propType = c.getFreshTypeOfLiteralType(propType)
 	}
 	return c.getFlowTypeOfAccessExpression(node, prop, propType, right, checkMode)
 }
@@ -23759,9 +23780,22 @@ func (c *Checker) getTypeFromTypeNodeWorker(node *ast.Node) *Type {
 		return c.getTypeFromInferTypeNode(node)
 	case ast.KindImportType:
 		return c.getTypeFromImportTypeNode(node)
+	case ast.KindPrefixUnaryExpression:
+		if ast.IsLiteralTypeNode(node.Parent) {
+			return c.getTypeFromLiteralTypeNode(node.Parent)
+		}
+		return c.errorType
 	case ast.KindIdentifier, ast.KindQualifiedName, ast.KindPropertyAccessExpression:
 		// These aren't valid TypeNodes, but we treat them as such because `IsPartOfTypeNode` returns `true` for them
 		// when they name a type. Callers should first ensure the node is a type expression by calling `IsPartOfTypeNode`.
+		if node.Kind == ast.KindIdentifier && node.Text() == "Infinity" {
+			if ast.IsPrefixUnaryExpression(node.Parent) && ast.IsLiteralTypeNode(node.Parent.Parent) {
+				return c.getNumberLiteralType(jsnum.Number(math.Inf(1)))
+			}
+			if ast.IsTypeReferenceNode(node.Parent) && node.Parent.AsTypeReferenceNode().TypeName == node {
+				return c.getTypeFromTypeReference(node.Parent)
+			}
+		}
 		symbol := c.getSymbolAtLocation(node, false /*ignoreErrors*/)
 		if symbol != nil {
 			return c.getDeclaredTypeOfSymbol(symbol)
@@ -23795,12 +23829,18 @@ func (c *Checker) getThisType(node *ast.Node) *Type {
 }
 
 func (c *Checker) getTypeFromLiteralTypeNode(node *ast.Node) *Type {
-	if node.AsLiteralTypeNode().Literal.Kind == ast.KindNullKeyword {
+	lit := node.AsLiteralTypeNode().Literal
+	if lit.Kind == ast.KindNullKeyword {
 		return c.nullType
 	}
 	links := c.typeNodeLinks.Get(node)
 	if links.resolvedType == nil {
-		links.resolvedType = c.getRegularTypeOfLiteralType(c.checkExpression(node.AsLiteralTypeNode().Literal))
+		if ast.IsPrefixUnaryExpression(lit) && lit.AsPrefixUnaryExpression().Operator == ast.KindMinusToken &&
+			ast.IsIdentifier(lit.AsPrefixUnaryExpression().Operand) && lit.AsPrefixUnaryExpression().Operand.Text() == "Infinity" {
+			links.resolvedType = c.getNumberLiteralType(jsnum.Number(math.Inf(-1)))
+		} else {
+			links.resolvedType = c.getRegularTypeOfLiteralType(c.checkExpression(lit))
+		}
 	}
 	return links.resolvedType
 }
@@ -23885,6 +23925,9 @@ func (c *Checker) getTypeFromTypeReference(node *ast.Node) *Type {
 			links.resolvedType = c.checkExpressionCached(node.Parent.Expression())
 		} else if t := c.getIntendedTypeFromJSDocTypeReference(node); t != nil {
 			links.resolvedType = t
+		} else if isSimpleIdentifierTypeReference(node) && len(node.TypeArguments()) == 0 && node.AsTypeReferenceNode().TypeName.Text() == "Infinity" &&
+			c.resolveTypeReferenceName(node, ast.SymbolFlagsType, true /*ignoreErrors*/) == c.unknownSymbol {
+			links.resolvedType = c.getNumberLiteralType(jsnum.Number(math.Inf(1)))
 		} else {
 			links.resolvedType = c.getDistributedTypeParameter(node, c.getTypeReferenceType(node, c.getSymbolFromTypeReference(node)))
 		}
@@ -29486,6 +29529,10 @@ func isExportOrExportExpression(location *ast.Node) bool {
 func shouldMarkIdentifierAliasReferenced(node *ast.IdentifierNode) bool {
 	parent := node.Parent
 	if parent != nil {
+		// Skip identifiers inside literal type nodes such as `-Infinity`.
+		if ast.IsPrefixUnaryExpression(parent) && ast.IsLiteralTypeNode(parent.Parent) {
+			return false
+		}
 		// A property access expression LHS? checkPropertyAccessExpression will handle that.
 		if ast.IsPropertyAccessExpression(parent) && parent.Expression() == node {
 			return false

@@ -11,8 +11,8 @@ export type NegativeInfinity = -1e999;
 >1e999 : Infinity
 
 export type TypeOfInfinity = typeof Infinity;
->TypeOfInfinity : number
->Infinity : number
+>TypeOfInfinity : Infinity
+>Infinity : Infinity
 
 export type TypeOfNaN = typeof NaN;
 >TypeOfNaN : number
@@ -41,9 +41,9 @@ b = a;
 >a : Infinity
 
 a = Infinity;
->a = Infinity : number
+>a = Infinity : Infinity
 >a : Infinity
->Infinity : number
+>Infinity : Infinity
 
 a = 1e999;
 >a = 1e999 : Infinity

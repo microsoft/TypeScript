@@ -6712,7 +6712,21 @@ func (l *LanguageService) getExhaustiveCaseSnippets(
 					elements = append(elements, bigInt)
 				case jsnum.Number:
 					var number *ast.Node
-					if v < 0 {
+					if v.IsInf() {
+						infinityShadowedOrMissing := c.ResolveName("Infinity", caseBlock.AsNode(), ast.SymbolFlagsValue, true /*excludeGlobals*/) != nil ||
+							c.ResolveName("Infinity", caseBlock.AsNode(), ast.SymbolFlagsValue, false /*excludeGlobals*/) == nil
+						var posNode *ast.Node
+						if infinityShadowedOrMissing {
+							posNode = factory.NewNumericLiteral(jsnum.InfinityLiteralText, ast.TokenFlagsNone)
+						} else {
+							posNode = factory.NewIdentifier("Infinity")
+						}
+						if v < 0 {
+							number = factory.NewPrefixUnaryExpression(ast.KindMinusToken, posNode)
+						} else {
+							number = posNode
+						}
+					} else if v < 0 {
 						number = factory.NewPrefixUnaryExpression(ast.KindMinusToken, factory.NewNumericLiteral(v.Abs().String(), ast.TokenFlagsNone))
 					} else {
 						number = factory.NewNumericLiteral(v.String(), ast.TokenFlagsNone)

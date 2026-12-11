@@ -1,0 +1,40 @@
+//// [tests/cases/compiler/infinityLiteralTypesIsolatedDeclarations.ts] ////
+
+//// [infinityLiteralTypesIsolatedDeclarations.ts]
+export const negConst = -1e500 as const;
+export const posConst = 1e500 as const;
+export const negBig = -1e999;
+export const posBig = 1e999;
+export const obj = {
+    [-1e500]: 1,
+    [1e500]: 2,
+};
+export type Pos = Infinity;
+export type Neg = -Infinity;
+export const typed: Infinity | -Infinity = -1e999;
+
+
+//// [infinityLiteralTypesIsolatedDeclarations.js]
+export const negConst = -1e500;
+export const posConst = 1e500;
+export const negBig = -1e999;
+export const posBig = 1e999;
+export const obj = {
+    [-1e500]: 1,
+    [1e500]: 2,
+};
+export const typed = -1e999;
+
+
+//// [infinityLiteralTypesIsolatedDeclarations.d.ts]
+export declare const negConst: -1e999;
+export declare const posConst: 1e999;
+export declare const negBig = -1e999;
+export declare const posBig = 1e999;
+export declare const obj: {
+    [-1e999]: number;
+    Infinity: number;
+};
+export type Pos = Infinity;
+export type Neg = -Infinity;
+export declare const typed: Infinity | -Infinity;

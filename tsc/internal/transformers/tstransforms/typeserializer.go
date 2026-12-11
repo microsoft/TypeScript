@@ -302,6 +302,11 @@ func (s *metadataSerializer) serializeLiteralOfLiteralTypeNode(node *ast.Node) *
 		switch operand.Kind {
 		case ast.KindNumericLiteral, ast.KindBigIntLiteral:
 			return s.serializeLiteralOfLiteralTypeNode(operand)
+		case ast.KindIdentifier:
+			if operand.Text() == "Infinity" {
+				return s.f.NewIdentifier("Number")
+			}
+			debug.FailBadSyntaxKind(operand)
 		default:
 			debug.FailBadSyntaxKind(operand)
 		}

@@ -21,7 +21,7 @@ and limitations under the License.
 /////////////////////////////
 
 declare var NaN: number;
-declare var Infinity: number;
+declare var Infinity: 1e999;
 
 /**
  * Evaluates JavaScript code and executes it.
@@ -603,13 +603,13 @@ interface NumberConstructor {
      * A value that is less than the largest negative number that can be represented in JavaScript.
      * JavaScript displays NEGATIVE_INFINITY values as -infinity.
      */
-    readonly NEGATIVE_INFINITY: number;
+    readonly NEGATIVE_INFINITY: -1e999;
 
     /**
      * A value greater than the largest number that can be represented in JavaScript.
      * JavaScript displays POSITIVE_INFINITY values as infinity.
      */
-    readonly POSITIVE_INFINITY: number;
+    readonly POSITIVE_INFINITY: 1e999;
 }
 
 /** An object that represents a number of any kind. All JavaScript numbers are 64-bit floating-point numbers. */
