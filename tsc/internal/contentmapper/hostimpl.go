@@ -27,7 +27,7 @@ import (
 	"github.com/zeebo/xxh3"
 )
 
-const initializeTimeoutSeconds = 5
+const initializeTimeoutSeconds = 10
 
 const initializeTimeout = initializeTimeoutSeconds * time.Second
 

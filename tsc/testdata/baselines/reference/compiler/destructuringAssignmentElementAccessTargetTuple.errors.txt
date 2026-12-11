@@ -1,0 +1,21 @@
+destructuringAssignmentElementAccessTargetTuple.ts(4,14): error TS2322: Type 'undefined' is not assignable to type 'number'.
+destructuringAssignmentElementAccessTargetTuple.ts(4,14): error TS2493: Tuple type '[number, number]' of length '2' has no element at index '2'.
+destructuringAssignmentElementAccessTargetTuple.ts(5,8): error TS2322: Type 'undefined' is not assignable to type 'number'.
+destructuringAssignmentElementAccessTargetTuple.ts(5,8): error TS2493: Tuple type '[number, number]' of length '2' has no element at index '2'.
+
+
+==== destructuringAssignmentElementAccessTargetTuple.ts (4 errors) ====
+    declare const t: [number, number];
+    const o: number[] = [];
+    let a: number, b: number, c: number;
+    [o[0], o[1], o[2]] = t;
+                 ~~~~
+!!! error TS2322: Type 'undefined' is not assignable to type 'number'.
+                 ~~~~
+!!! error TS2493: Tuple type '[number, number]' of length '2' has no element at index '2'.
+    [a, b, c] = t;
+           ~
+!!! error TS2322: Type 'undefined' is not assignable to type 'number'.
+           ~
+!!! error TS2493: Tuple type '[number, number]' of length '2' has no element at index '2'.
+    

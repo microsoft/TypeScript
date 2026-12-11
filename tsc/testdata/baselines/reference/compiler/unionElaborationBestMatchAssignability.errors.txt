@@ -1,0 +1,12 @@
+unionElaborationBestMatchAssignability.ts(5,33): error TS2322: Type 'number' is not assignable to type 'string'.
+
+
+==== unionElaborationBestMatchAssignability.ts (1 errors) ====
+    declare const s: string;
+    type A = { kind: "a"; v: number; q: number };
+    type B = { kind: "b"; w: number };
+    type C = { kind: string; v: string };
+    const x: A | B | C = { kind: s, v: 1, q: 1 };
+                                    ~
+!!! error TS2322: Type 'number' is not assignable to type 'string'.
+    
