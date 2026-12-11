@@ -127,5 +127,7 @@ export function createStreamConnection(readable: EventSource, writable: Writable
             }),
         end: () => writable.end(),
     });
-    return createMessageConnection(reader, writer, NullLogger);
+    const connection = createMessageConnection(reader, writer, NullLogger);
+    connection.onClose(() => connection.dispose());
+    return connection;
 }
