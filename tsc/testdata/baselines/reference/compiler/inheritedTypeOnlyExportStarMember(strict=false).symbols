@@ -1,0 +1,242 @@
+//// [tests/cases/compiler/inheritedTypeOnlyExportStarMember.ts] ////
+
+=== values.ts ===
+export const x = 1;
+>x : Symbol(x, Decl(values.ts, 0, 12))
+
+export const s = "a";
+>s : Symbol(s, Decl(values.ts, 1, 12))
+
+export class C {}
+>C : Symbol(C, Decl(values.ts, 1, 21))
+
+=== reexports.ts ===
+
+export type * from "./values";
+
+=== reexportsChained.ts ===
+
+export * from "./reexports";
+
+=== reexportsMixed.ts ===
+export type * from "./values";
+export const y = 2;
+>y : Symbol(y, Decl(reexportsMixed.ts, 1, 12))
+
+=== reexportsDefault.ts ===
+
+export default 42;
+export type * from "./values";
+
+=== reexportsNamed.ts ===
+export type { x, s, C } from "./values";
+>x : Symbol(x, Decl(reexportsNamed.ts, 0, 13))
+>s : Symbol(s, Decl(reexportsNamed.ts, 0, 16))
+>C : Symbol(C, Decl(reexportsNamed.ts, 0, 19))
+
+=== main.ts ===
+import * as ns from "./reexports";
+>ns : Symbol(ns, Decl(main.ts, 0, 6))
+
+import * as nsChained from "./reexportsChained";
+>nsChained : Symbol(nsChained, Decl(main.ts, 1, 6))
+
+import * as nsMixed from "./reexportsMixed";
+>nsMixed : Symbol(nsMixed, Decl(main.ts, 2, 6))
+
+import * as nsDefault from "./reexportsDefault";
+>nsDefault : Symbol(nsDefault, Decl(main.ts, 3, 6))
+
+import * as nsNamed from "./reexportsNamed";
+>nsNamed : Symbol(nsNamed, Decl(main.ts, 4, 6))
+
+declare const Base: new () => typeof ns;
+>Base : Symbol(Base, Decl(main.ts, 6, 13))
+>ns : Symbol(ns, Decl(main.ts, 0, 6))
+
+class Derived extends Base {}
+>Derived : Symbol(Derived, Decl(main.ts, 6, 40))
+>Base : Symbol(Base, Decl(main.ts, 6, 13))
+
+declare const value: Derived;
+>value : Symbol(value, Decl(main.ts, 9, 13))
+>Derived : Symbol(Derived, Decl(main.ts, 6, 40))
+
+const copy = { ...value };
+>copy : Symbol(copy, Decl(main.ts, 10, 5))
+>value : Symbol(value, Decl(main.ts, 9, 13))
+
+const n: number = value.x;
+>n : Symbol(n, Decl(main.ts, 11, 5))
+>value : Symbol(value, Decl(main.ts, 9, 13))
+
+const d: Derived = ns;
+>d : Symbol(d, Decl(main.ts, 12, 5))
+>Derived : Symbol(Derived, Decl(main.ts, 6, 40))
+>ns : Symbol(ns, Decl(main.ts, 0, 6))
+
+const spreadNs = { ...ns };
+>spreadNs : Symbol(spreadNs, Decl(main.ts, 14, 5))
+>ns : Symbol(ns, Decl(main.ts, 0, 6))
+
+type Keys = keyof typeof ns;
+>Keys : Symbol(Keys, Decl(main.ts, 14, 27))
+>ns : Symbol(ns, Decl(main.ts, 0, 6))
+
+type Values = (typeof ns)[keyof typeof ns];
+>Values : Symbol(Values, Decl(main.ts, 15, 28))
+>ns : Symbol(ns, Decl(main.ts, 0, 6))
+>ns : Symbol(ns, Decl(main.ts, 0, 6))
+
+type TypePosX = typeof ns.x;
+>TypePosX : Symbol(TypePosX, Decl(main.ts, 16, 43))
+>ns.x : Symbol(ns.x, Decl(values.ts, 0, 12))
+>ns : Symbol(ns, Decl(main.ts, 0, 6))
+>x : Symbol(ns.x, Decl(values.ts, 0, 12))
+
+type TypePosC = ns.C;
+>TypePosC : Symbol(TypePosC, Decl(main.ts, 17, 28))
+>ns : Symbol(ns, Decl(main.ts, 0, 6))
+>C : Symbol(ns.C, Decl(values.ts, 1, 21))
+
+const directX = ns.x;
+>directX : Symbol(directX, Decl(main.ts, 19, 5))
+>ns : Symbol(ns, Decl(main.ts, 0, 6))
+
+const spreadChained = { ...nsChained };
+>spreadChained : Symbol(spreadChained, Decl(main.ts, 21, 5))
+>nsChained : Symbol(nsChained, Decl(main.ts, 1, 6))
+
+type ChainedKeys = keyof typeof nsChained;
+>ChainedKeys : Symbol(ChainedKeys, Decl(main.ts, 21, 39))
+>nsChained : Symbol(nsChained, Decl(main.ts, 1, 6))
+
+const chainedX = nsChained.x;
+>chainedX : Symbol(chainedX, Decl(main.ts, 23, 5))
+>nsChained : Symbol(nsChained, Decl(main.ts, 1, 6))
+
+type ChainedTypePosX = typeof nsChained.x;
+>ChainedTypePosX : Symbol(ChainedTypePosX, Decl(main.ts, 23, 29))
+>nsChained.x : Symbol(ns.x, Decl(values.ts, 0, 12))
+>nsChained : Symbol(nsChained, Decl(main.ts, 1, 6))
+>x : Symbol(ns.x, Decl(values.ts, 0, 12))
+
+declare const BaseIntersection: new () => (typeof ns) & {};
+>BaseIntersection : Symbol(BaseIntersection, Decl(main.ts, 26, 13))
+>ns : Symbol(ns, Decl(main.ts, 0, 6))
+
+class DerivedIntersection extends BaseIntersection {}
+>DerivedIntersection : Symbol(DerivedIntersection, Decl(main.ts, 26, 59))
+>BaseIntersection : Symbol(BaseIntersection, Decl(main.ts, 26, 13))
+
+declare const valueIntersection: DerivedIntersection;
+>valueIntersection : Symbol(valueIntersection, Decl(main.ts, 28, 13))
+>DerivedIntersection : Symbol(DerivedIntersection, Decl(main.ts, 26, 59))
+
+const copyIntersection = { ...valueIntersection };
+>copyIntersection : Symbol(copyIntersection, Decl(main.ts, 29, 5))
+>valueIntersection : Symbol(valueIntersection, Decl(main.ts, 28, 13))
+
+const nIntersection = valueIntersection.x;
+>nIntersection : Symbol(nIntersection, Decl(main.ts, 30, 5))
+>valueIntersection : Symbol(valueIntersection, Decl(main.ts, 28, 13))
+
+declare const BaseNamed: new () => typeof nsNamed;
+>BaseNamed : Symbol(BaseNamed, Decl(main.ts, 32, 13))
+>nsNamed : Symbol(nsNamed, Decl(main.ts, 4, 6))
+
+class DerivedNamed extends BaseNamed {}
+>DerivedNamed : Symbol(DerivedNamed, Decl(main.ts, 32, 50))
+>BaseNamed : Symbol(BaseNamed, Decl(main.ts, 32, 13))
+
+declare const valueNamed: DerivedNamed;
+>valueNamed : Symbol(valueNamed, Decl(main.ts, 34, 13))
+>DerivedNamed : Symbol(DerivedNamed, Decl(main.ts, 32, 50))
+
+const copyNamed = { ...valueNamed };
+>copyNamed : Symbol(copyNamed, Decl(main.ts, 35, 5))
+>valueNamed : Symbol(valueNamed, Decl(main.ts, 34, 13))
+
+const nNamed = valueNamed.x;
+>nNamed : Symbol(nNamed, Decl(main.ts, 36, 5))
+>valueNamed : Symbol(valueNamed, Decl(main.ts, 34, 13))
+
+const dNamed: DerivedNamed = nsNamed;
+>dNamed : Symbol(dNamed, Decl(main.ts, 37, 5))
+>DerivedNamed : Symbol(DerivedNamed, Decl(main.ts, 32, 50))
+>nsNamed : Symbol(nsNamed, Decl(main.ts, 4, 6))
+
+declare const BaseMixed: new () => typeof nsMixed;
+>BaseMixed : Symbol(BaseMixed, Decl(main.ts, 39, 13))
+>nsMixed : Symbol(nsMixed, Decl(main.ts, 2, 6))
+
+class DerivedMixed extends BaseMixed {}
+>DerivedMixed : Symbol(DerivedMixed, Decl(main.ts, 39, 50))
+>BaseMixed : Symbol(BaseMixed, Decl(main.ts, 39, 13))
+
+declare const valueMixed: DerivedMixed;
+>valueMixed : Symbol(valueMixed, Decl(main.ts, 41, 13))
+>DerivedMixed : Symbol(DerivedMixed, Decl(main.ts, 39, 50))
+
+const copyMixed = { ...valueMixed };
+>copyMixed : Symbol(copyMixed, Decl(main.ts, 42, 5))
+>valueMixed : Symbol(valueMixed, Decl(main.ts, 41, 13))
+
+const mixedY: number = valueMixed.y;
+>mixedY : Symbol(mixedY, Decl(main.ts, 43, 5))
+>valueMixed.y : Symbol(nsMixed.y, Decl(reexportsMixed.ts, 1, 12))
+>valueMixed : Symbol(valueMixed, Decl(main.ts, 41, 13))
+>y : Symbol(nsMixed.y, Decl(reexportsMixed.ts, 1, 12))
+
+const mixedX = valueMixed.x;
+>mixedX : Symbol(mixedX, Decl(main.ts, 44, 5))
+>valueMixed : Symbol(valueMixed, Decl(main.ts, 41, 13))
+
+const dMixed: DerivedMixed = nsMixed;
+>dMixed : Symbol(dMixed, Decl(main.ts, 45, 5))
+>DerivedMixed : Symbol(DerivedMixed, Decl(main.ts, 39, 50))
+>nsMixed : Symbol(nsMixed, Decl(main.ts, 2, 6))
+
+const recMixed: Record<string, number> = nsMixed;
+>recMixed : Symbol(recMixed, Decl(main.ts, 46, 5))
+>Record : Symbol(Record, Decl(lib.es5.d.ts, --, --))
+>nsMixed : Symbol(nsMixed, Decl(main.ts, 2, 6))
+
+type MixedKeys = keyof typeof nsMixed;
+>MixedKeys : Symbol(MixedKeys, Decl(main.ts, 46, 49))
+>nsMixed : Symbol(nsMixed, Decl(main.ts, 2, 6))
+
+type MixedValues = (typeof nsMixed)[keyof typeof nsMixed];
+>MixedValues : Symbol(MixedValues, Decl(main.ts, 47, 38))
+>nsMixed : Symbol(nsMixed, Decl(main.ts, 2, 6))
+>nsMixed : Symbol(nsMixed, Decl(main.ts, 2, 6))
+
+const spreadDefault = { ...nsDefault };
+>spreadDefault : Symbol(spreadDefault, Decl(main.ts, 50, 5))
+>nsDefault : Symbol(nsDefault, Decl(main.ts, 3, 6))
+
+type DefaultKeys = keyof typeof nsDefault;
+>DefaultKeys : Symbol(DefaultKeys, Decl(main.ts, 50, 39))
+>nsDefault : Symbol(nsDefault, Decl(main.ts, 3, 6))
+
+const defaultVal: number = nsDefault.default;
+>defaultVal : Symbol(defaultVal, Decl(main.ts, 52, 5))
+>nsDefault.default : Symbol(nsDefault.default, Decl(reexportsDefault.ts, 0, 0))
+>nsDefault : Symbol(nsDefault, Decl(main.ts, 3, 6))
+>default : Symbol(nsDefault.default, Decl(reexportsDefault.ts, 0, 0))
+
+const defaultX = nsDefault.x;
+>defaultX : Symbol(defaultX, Decl(main.ts, 53, 5))
+>nsDefault : Symbol(nsDefault, Decl(main.ts, 3, 6))
+
+type DefaultTypePosX = typeof nsDefault.x;
+>DefaultTypePosX : Symbol(DefaultTypePosX, Decl(main.ts, 53, 29))
+>nsDefault.x : Symbol(ns.x, Decl(values.ts, 0, 12))
+>nsDefault : Symbol(nsDefault, Decl(main.ts, 3, 6))
+>x : Symbol(ns.x, Decl(values.ts, 0, 12))
+
+type DefaultTypePosC = nsDefault.C;
+>DefaultTypePosC : Symbol(DefaultTypePosC, Decl(main.ts, 54, 42))
+>nsDefault : Symbol(nsDefault, Decl(main.ts, 3, 6))
+>C : Symbol(ns.C, Decl(values.ts, 1, 21))
+

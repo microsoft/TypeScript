@@ -16245,6 +16245,11 @@ func (c *Checker) cloneTypeAsModuleType(symbol *ast.Symbol, moduleType *Type, re
 	links.target = symbol
 	links.originatingImport = referenceParent
 	resolvedModuleType := c.resolveStructuredTypeMembers(moduleType)
+	if result.Flags()&ast.SymbolFlagsValueModule != 0 {
+		if typeOnlyExportStarMap := c.getTypeOnlyExportStarMap(moduleType.symbol); typeOnlyExportStarMap != nil {
+			c.moduleSymbolLinks.Get(result).typeOnlyExportStarMap = typeOnlyExportStarMap
+		}
+	}
 	c.valueSymbolLinks.Get(result).resolvedType = c.newAnonymousType(result, resolvedModuleType.getMembers(), nil, nil, resolvedModuleType.getIndexInfos())
 	return result
 }
@@ -19498,7 +19503,7 @@ func (c *Checker) getPropertyOfTypeEx(t *Type, name string, skipObjectFunctionPr
 		resolved := c.resolveStructuredTypeMembers(t)
 		symbol := resolved.getMember(name)
 		if symbol != nil {
-			if !includeTypeOnlyMembers && t.symbol != nil && t.symbol.Flags()&ast.SymbolFlagsValueModule != 0 && c.moduleSymbolLinks.Get(t.symbol).typeOnlyExportStarMap[name] != nil {
+			if !includeTypeOnlyMembers && c.isTypeOnlyExportStarMember(t.symbol, name) {
 				// If this is the type of a module, `resolved.members.get(name)` might have effectively skipped over
 				// an `export type * from './foo'`, leaving `symbolIsValue` unable to see that the symbol is being
 				// viewed through a type-only export.
@@ -22137,7 +22142,7 @@ func (c *Checker) getPropertyOfObjectType(t *Type, name string) *ast.Symbol {
 	if t.flags&TypeFlagsObject != 0 {
 		resolved := c.resolveStructuredTypeMembers(t)
 		symbol := resolved.getMember(name)
-		if symbol != nil && c.symbolIsValue(symbol) {
+		if symbol != nil && !c.isTypeOnlyExportStarMember(t.symbol, name) && c.symbolIsValue(symbol) {
 			return symbol
 		}
 	}
@@ -22873,13 +22878,31 @@ func (c *Checker) getDefaultOrUnknownFromTypeParameter(t *Type) *Type {
 	return core.IfElse(result != nil, result, c.unknownType)
 }
 
-func (c *Checker) getNamedMembers(members ast.SymbolTable) []*ast.Symbol {
+func (c *Checker) getTypeOnlyExportStarMap(symbol *ast.Symbol) map[string]*ast.Node {
+	if symbol != nil && symbol.Flags()&ast.SymbolFlagsValueModule != 0 {
+		symbol = c.getMergedSymbol(symbol)
+		if c.moduleSymbolLinks.Has(symbol) {
+			return c.moduleSymbolLinks.Get(symbol).typeOnlyExportStarMap
+		}
+	}
+	return nil
+}
+
+func (c *Checker) isTypeOnlyExportStarMember(symbol *ast.Symbol, name string) bool {
+	if typeOnlyExportStarMap := c.getTypeOnlyExportStarMap(symbol); typeOnlyExportStarMap != nil {
+		return typeOnlyExportStarMap[name] != nil
+	}
+	return false
+}
+
+func (c *Checker) getNamedMembers(members ast.SymbolTable, container *ast.Symbol) []*ast.Symbol {
 	if members.Len() == 0 {
 		return nil
 	}
+	typeOnlyExportStarMap := c.getTypeOnlyExportStarMap(container)
 	result := make([]*ast.Symbol, 0, members.Len())
 	for id, symbol := range members.All() {
-		if c.isNamedMember(symbol, id) {
+		if c.isNamedMember(symbol, id) && (typeOnlyExportStarMap == nil || typeOnlyExportStarMap[id] == nil) {
 			result = append(result, symbol)
 		}
 	}
@@ -26123,7 +26146,7 @@ func (c *Checker) setStructuredTypeMembers(t *Type, members ast.SymbolTable, cal
 	t.objectFlags |= ObjectFlagsMembersResolved
 	data := t.AsStructuredType()
 	data.members = members
-	data.properties = c.getNamedMembers(members)
+	data.properties = c.getNamedMembers(members, t.symbol)
 	c.setStructuredTypeSignatures(data, callSignatures, constructSignatures, indexInfos)
 }
 
