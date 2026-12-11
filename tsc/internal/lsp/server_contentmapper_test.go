@@ -330,7 +330,7 @@ func TestRunExternalCodeServerOptionAndInitializationOption(t *testing.T) {
 		t.Skip("bundled files are not embedded")
 	}
 
-	files := map[string]string{
+	baseFiles := map[string]string{
 		"/home/project/tsconfig.json": `{
 			"compilerOptions": { "target": "es2020", "module": "esnext", "moduleResolution": "bundler", "strict": true },
 			"contentMappers": [ { "package": "mapper", "extensions": [".box"] } ]
@@ -371,7 +371,7 @@ func TestRunExternalCodeServerOptionAndInitializationOption(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			files := maps.Clone(files)
+			files := maps.Clone(baseFiles)
 			spawn := contentmappertest.NewSpawner().Spawn
 			if tt.nodeExecutablePath != nil {
 				const manifestPath = "/home/project/node_modules/mapper/package.json"

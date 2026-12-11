@@ -1,13 +1,13 @@
 package lsp
 
 import (
-	"encoding/json/v2"
 	"io"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/microsoft/TypeScript/tsc/internal/core"
+	"github.com/microsoft/TypeScript/tsc/internal/json"
 	"github.com/microsoft/TypeScript/tsc/internal/lsp/lsproto"
 	"github.com/microsoft/TypeScript/tsc/internal/project"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
@@ -31,6 +31,7 @@ func TestContentMapperNodeExecutablePath(t *testing.T) {
 		{"other command", `{"nodeExecutablePath":"/VS Code/Code"}`, []string{"mapper", "serve"}, []string{"mapper", "serve"}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			options := &lsproto.InitializationOptions{}
 			assert.NilError(t, json.Unmarshal([]byte(test.options), options))
 			var stderr strings.Builder
