@@ -770,6 +770,7 @@ func main() {
 			"PermanentlySetIncrementalFlags":     toInt32(ast.NodeFlagsPermanentlySetIncrementalFlags),
 			"IdentifierHasExtendedUnicodeEscape": toInt32(ast.NodeFlagsIdentifierHasExtendedUnicodeEscape),
 			"IdentifierIsInJSDocNamespace":       toInt32(ast.NodeFlagsIdentifierIsInJSDocNamespace),
+			"QualifiedNameIsJSDocMemberName":     toInt32(ast.NodeFlagsQualifiedNameIsJSDocMemberName),
 			"NestedNamespace":                    toInt32(ast.NodeFlagsNestedNamespace),
 		},
 		"OuterExpressionKinds": {

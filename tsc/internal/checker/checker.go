@@ -2636,9 +2636,12 @@ func (c *Checker) checkJSDocComment(node *ast.Node) {
 
 func (c *Checker) resolveJSDocMemberName(name *ast.Node) *ast.Symbol {
 	if name != nil && ast.IsEntityName(name) {
-		meaning := ast.SymbolFlagsType | ast.SymbolFlagsNamespace | ast.SymbolFlagsValue
-		if symbol := c.resolveEntityName(name, meaning, true /*ignoreErrors*/, true /*dontResolveAlias*/, ast.GetHostSignatureFromJSDoc(name)); symbol != nil {
-			return symbol
+		// `A#b` refers to an instance member of `A`, so only `A.b` is resolved as an entity name first (which finds static members).
+		if !ast.IsJSDocMemberName(name) {
+			meaning := ast.SymbolFlagsType | ast.SymbolFlagsNamespace | ast.SymbolFlagsValue
+			if symbol := c.resolveEntityName(name, meaning, true /*ignoreErrors*/, true /*dontResolveAlias*/, ast.GetHostSignatureFromJSDoc(name)); symbol != nil {
+				return symbol
+			}
 		}
 		if ast.IsQualifiedName(name) {
 			if symbol := c.resolveJSDocMemberName(name.AsQualifiedName().Left); symbol != nil {
@@ -32981,6 +32984,11 @@ func (c *Checker) getSymbolOfNameOrPropertyAccessExpression(name *ast.Node) *ast
 		name = name.Parent
 	}
 
+	if ast.IsJSDocMemberName(name) {
+		// Resolve `A#b` directly rather than through checkQualifiedName, which would resolve (and cache) `b` as a static member of `A`.
+		return c.resolveJSDocMemberName(name)
+	}
+
 	if isInNameOfExpressionWithTypeArgumentsOrHeritageTypeReference(name) {
 		var meaning ast.SymbolFlags
 		if name.Parent.Kind == ast.KindExpressionWithTypeArguments || name.Parent.Kind == ast.KindTypeReference {
@@ -33122,6 +33130,18 @@ func (c *Checker) getTypeOfNode(node *ast.Node) *Type {
 		}
 
 		return typeFromTypeNode
+	}
+
+	jsdocMemberName := node
+	if ast.IsIdentifier(node) && node.Parent != nil && ast.IsQualifiedName(node.Parent) && node.Parent.AsQualifiedName().Right == node {
+		jsdocMemberName = node.Parent
+	}
+	if ast.IsJSDocMemberName(jsdocMemberName) {
+		// As in getSymbolOfNameOrPropertyAccessExpression, don't check `A#b` as a qualified name, which would resolve `b` as a static member of `A`.
+		if symbol := c.resolveJSDocMemberName(jsdocMemberName); symbol != nil {
+			return c.getTypeOfSymbol(symbol)
+		}
+		return c.errorType
 	}
 
 	if ast.IsExpressionNode(node) {
