@@ -609,8 +609,58 @@ func (c *compilerTest) verifyParentPointers(t *testing.T) {
 			if c.result.Program.IsSourceFileDefaultLibrary(f.PathKey()) {
 				continue
 			}
+			actualNodes := 1 // SourceFile itself
+			actualIds := 0
+			var countWalk func(n *ast.Node) bool
+			countWalk = func(n *ast.Node) bool {
+				if n == nil {
+					return false
+				}
+				actualNodes++
+				if n.Kind == ast.KindIdentifier {
+					actualIds++
+				}
+				n.ForEachChild(countWalk)
+				return false
+			}
 			parent = f.AsNode()
 			f.AsNode().ForEachChild(verifier)
+			f.AsNode().ForEachChild(countWalk)
+			if len(f.Diagnostics()) == 0 && len(f.JSDocDiagnostics()) == 0 {
+				if ast.IsInJSFile(f.AsNode()) {
+					// In JS files, JSDoc comments are parsed eagerly during ParseSourceFile.
+					visited := make(map[*ast.Node]bool)
+					jsNodes := 1
+					var jsWalk func(n *ast.Node) bool
+					jsWalk = func(n *ast.Node) bool {
+						if n == nil || visited[n] {
+							return false
+						}
+						visited[n] = true
+						jsNodes++
+						for _, doc := range n.JSDoc(f) {
+							jsWalk(doc)
+						}
+						n.ForEachChild(jsWalk)
+						return false
+					}
+					for _, doc := range f.AsNode().JSDoc(f) {
+						jsWalk(doc)
+					}
+					f.AsNode().ForEachChild(jsWalk)
+					if len(f.ReparsedClones) == 0 {
+						assert.Equal(t, f.NodeCount, jsNodes, "NodeCount mismatch in JS file "+f.FileName())
+					} else {
+						assert.Assert(t, f.NodeCount >= jsNodes, "NodeCount under-counted in JS file "+f.FileName())
+					}
+				} else if !strings.Contains(f.Text(), "/**") {
+					assert.Equal(t, f.NodeCount, actualNodes, "NodeCount mismatch in "+f.FileName())
+					assert.Equal(t, f.IdentifierCount, actualIds, "IdentifierCount mismatch in "+f.FileName())
+				} else {
+					assert.Assert(t, f.NodeCount >= actualNodes, "NodeCount under-counted in "+f.FileName())
+					assert.Assert(t, f.IdentifierCount >= actualIds, "IdentifierCount under-counted in "+f.FileName())
+				}
+			}
 		}
 	})
 }
