@@ -23,6 +23,14 @@ export default function getExePath({ fs, module, path, url }) {
     const normalizeWinPath = p => p.replace(/^\\\\\?\\UNC\\/i, "\\\\").replace(/^\\\\\?\\/, "");
 
     function resolvePlatformPackageJson(fromPackageJsonPath, name) {
+        if (process.versions.pnp) {
+            if (typeof import.meta.resolve === "undefined") {
+                const require = module.createRequire(import.meta.url);
+                return require.resolve(name + "/package.json");
+            }
+            return url.fileURLToPath(import.meta.resolve(name + "/package.json"));
+        }
+
         const tsDir = path.dirname(fromPackageJsonPath);
         let realTsDir = tsDir;
         try {
@@ -56,14 +64,6 @@ export default function getExePath({ fs, module, path, url }) {
                 }
                 if (isRoot) break;
             }
-        }
-
-        if (process.versions.pnp) {
-            if (typeof import.meta.resolve === "undefined") {
-                const require = module.createRequire(import.meta.url);
-                return require.resolve(name + "/package.json");
-            }
-            return url.fileURLToPath(import.meta.resolve(name + "/package.json"));
         }
     }
 

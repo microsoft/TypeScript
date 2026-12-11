@@ -80,6 +80,11 @@ function normalizeWinPath(p: string): string {
 }
 
 function resolvePlatformPackageJson(packageJsonPath: string, platformPackage: string): string {
+    if ("pnp" in process.versions) {
+        const require = module.createRequire(packageJsonPath);
+        return require.resolve(`${platformPackage}/package.json`);
+    }
+
     const tsDir = path.dirname(packageJsonPath);
     let realTsDir = tsDir;
     try {
@@ -113,11 +118,6 @@ function resolvePlatformPackageJson(packageJsonPath: string, platformPackage: st
             }
             if (isRoot) break;
         }
-    }
-
-    if ("pnp" in process.versions) {
-        const require = module.createRequire(packageJsonPath);
-        return require.resolve(`${platformPackage}/package.json`);
     }
 
     const err = new Error(`Unable to resolve ${platformPackage}/package.json from ${packageJsonPath}`) as NodeJS.ErrnoException;
