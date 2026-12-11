@@ -801,12 +801,12 @@ func (p *Parser) parseBracketNameInPropertyAndParamTag(target propertyLikeParse)
 	isBackquoted := p.parseOptionalJsdoc(ast.KindBacktickToken)
 	name = p.parseJSDocEntityName(core.IfElse(target == propertyLikeParseParameter, nil, diagnostics.Identifier_expected))
 	if isBackquoted {
-		p.parseExpectedTokenJSDoc(ast.KindBacktickToken)
+		p.parseExpectedJSDoc(ast.KindBacktickToken)
 	}
 	if isBracketed {
 		p.skipWhitespace()
 		// May have an optional default, e.g. '[foo = 42]'
-		if p.parseOptionalToken(ast.KindEqualsToken) != nil {
+		if p.parseOptional(ast.KindEqualsToken) {
 			p.parseExpression()
 		}
 

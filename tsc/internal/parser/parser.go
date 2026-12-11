@@ -2028,7 +2028,7 @@ func (p *Parser) parseClassElement() *ast.Node {
 }
 
 func (p *Parser) parseClassStaticBlockDeclaration(pos int, jsdoc jsdocScannerInfo, modifiers *ast.ModifierList) *ast.Node {
-	p.parseExpectedToken(ast.KindStaticKeyword)
+	p.parseExpected(ast.KindStaticKeyword)
 	body := p.parseClassStaticBlockBody()
 	result := p.finishNode(p.factory.NewClassStaticBlockDeclaration(modifiers, body), pos)
 	p.withJSDoc(result, jsdoc)
@@ -5248,6 +5248,16 @@ func (p *Parser) parseJsxElementName() *ast.Expression {
 func (p *Parser) parseJsxTagName() *ast.Expression {
 	pos := p.nodePos()
 	p.scanJsxIdentifier()
+	if p.token == ast.KindThisKeyword && !p.scanner.HasUnicodeEscape() && !p.scanner.HasExtendedUnicodeEscape() {
+		p.nextToken()
+		thisEnd := p.nodePos()
+		if p.parseOptional(ast.KindColonToken) {
+			tagName := p.finishNodeWithEnd(p.newIdentifier("this"), pos, thisEnd)
+			p.scanJsxIdentifier()
+			return p.finishNode(p.factory.NewJsxNamespacedName(tagName, p.parseJsxIdentifierName()), pos)
+		}
+		return p.finishNode(p.factory.NewKeywordExpression(ast.KindThisKeyword), pos)
+	}
 	isThis := p.token == ast.KindThisKeyword
 	tagName := p.parseJsxIdentifierName()
 	if p.parseOptional(ast.KindColonToken) {
