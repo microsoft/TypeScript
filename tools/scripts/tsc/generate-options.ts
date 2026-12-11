@@ -174,7 +174,8 @@ function coreOptions(): string {
             ...(option.comment ? [option.comment] : []),
             ...(option.deprecated ? ["Deprecated: Do not use outside of options parsing and validation."] : []),
         ].map(comment => `// ${comment}\n`).join("");
-        return `${sectionComment(option.section)}${comments}${fieldName(option)} ${goType(option)} \`json:"${option.name},omitzero"\``;
+        const internalTag = option.internal ? ` internal:"true"` : "";
+        return `${sectionComment(option.section)}${comments}${fieldName(option)} ${goType(option)} \`json:"${option.name},omitzero"${internalTag}\``;
     });
     return `type PluginImport struct {
 ${pluginImportFields.map(field => `${fieldName(field)} ${field.type} \`json:"${field.name}"\``).join("\n")}
@@ -297,20 +298,26 @@ function apiTypeSchema(type: string): JSONSchema {
     }
 }
 
-function apiEnumSchema(enumDef: OptionEnum, model: OptionsModel): JSONSchema {
+/** An enum member is deprecated when every config value that maps to it is a deprecated key. */
+export function isDeprecatedEnumMember(enumDef: OptionEnum, member: OptionEnum["members"][number], model: OptionsModel = options): boolean {
     const option = model.compilerOptions.find(current => current.type === enumDef.name);
     const enumMap = option ? model.enumMaps[option.name] : undefined;
-    const deprecatedKeys = new Set(enumMap?.deprecatedKeys ?? []);
+    if (!enumMap?.deprecatedKeys) return false;
+    const constant = `core.${enumDef.name}${member.name}`;
+    const entries = enumMap.values.filter(entry => typeof entry.value === "object" && entry.value.go === constant);
+    return entries.length > 0 && entries.every(entry => enumMap.deprecatedKeys!.includes(entry.name));
+}
+
+function apiEnumSchema(enumDef: OptionEnum, model: OptionsModel): JSONSchema {
+    const option = model.compilerOptions.find(current => current.type === enumDef.name);
     const values = new Set<number>();
     const oneOf: JSONSchema[] = [];
     for (const member of enumDef.members) {
         if (member.excludeFromAPI || typeof member.value !== "number") continue;
         assert(!values.has(member.value), `Duplicate ${enumDef.name} enum value: ${member.value}`);
         values.add(member.value);
-        const constant = `core.${enumDef.name}${member.name}`;
-        const entries = enumMap?.values.filter(entry => typeof entry.value === "object" && entry.value.go === constant) ?? [];
         const variant: JSONSchema = { const: member.value, title: member.name };
-        if (entries.length > 0 && entries.every(entry => deprecatedKeys.has(entry.name))) {
+        if (isDeprecatedEnumMember(enumDef, member, model)) {
             variant.deprecated = true;
         }
         oneOf.push(variant);

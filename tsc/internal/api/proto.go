@@ -236,6 +236,7 @@ const (
 	MethodGetSignatureFromDeclaration                Method = "getSignatureFromDeclaration"
 	MethodGetExportSpecifierLocalTarget              Method = "getExportSpecifierLocalTargetSymbol"
 	MethodGetAliasedSymbol                           Method = "getAliasedSymbol"
+	MethodGetSymbolFlags                             Method = "getSymbolFlags"
 	MethodGetImmediateAliasedSymbol                  Method = "getImmediateAliasedSymbol"
 	MethodGetTargetSymbol                            Method = "getTargetSymbol"
 	MethodGetMergedSymbol                            Method = "getMergedSymbol"
@@ -815,6 +816,7 @@ var unmarshalers = map[Method]func([]byte) (any, error){
 	MethodGetSignatureFromDeclaration:                unmarshallerFor[CheckerNodeParams],
 	MethodGetExportSpecifierLocalTarget:              unmarshallerFor[CheckerNodeParams],
 	MethodGetAliasedSymbol:                           unmarshallerFor[CheckerSymbolParams],
+	MethodGetSymbolFlags:                             unmarshallerFor[GetSymbolFlagsParams],
 	MethodGetImmediateAliasedSymbol:                  unmarshallerFor[CheckerSymbolParams],
 	MethodGetTargetSymbol:                            unmarshallerFor[CheckerSymbolParams],
 	MethodGetMergedSymbol:                            unmarshallerFor[CheckerSymbolParams],
@@ -2148,6 +2150,13 @@ type CheckerSymbolParams struct {
 	Snapshot SnapshotID      `json:"snapshot"`
 	Project  project.Handle  `json:"project"`
 	Symbol   SymbolReference `json:"symbol"`
+}
+
+type GetSymbolFlagsParams struct {
+	Snapshot                SnapshotID      `json:"snapshot"`
+	Project                 project.Handle  `json:"project"`
+	Symbol                  SymbolReference `json:"symbol"`
+	ExcludeTypeOnlyMeanings bool            `json:"excludeTypeOnlyMeanings,omitempty"`
 }
 
 // JSDocTagInfo is a single JSDoc tag, mirroring Strada's JSDocTagInfo but with the tag text

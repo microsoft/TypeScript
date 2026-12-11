@@ -137,30 +137,30 @@ type CompilerOptions struct {
 	// Internal fields
 
 	ConfigFilePath      tspath.RootedFilePath      `json:"configFilePath,omitzero"`
-	NoDtsResolution     Tristate                   `json:"noDtsResolution,omitzero"`
-	PathsBasePath       tspath.RootedDirectoryPath `json:"pathsBasePath,omitzero"`
-	Diagnostics         Tristate                   `json:"diagnostics,omitzero"`
-	ExtendedDiagnostics Tristate                   `json:"extendedDiagnostics,omitzero"`
-	GenerateCpuProfile  tspath.RootedFilePath      `json:"generateCpuProfile,omitzero"`
-	GenerateTrace       tspath.RootedDirectoryPath `json:"generateTrace,omitzero"`
-	ListEmittedFiles    Tristate                   `json:"listEmittedFiles,omitzero"`
-	ListFiles           Tristate                   `json:"listFiles,omitzero"`
-	ExplainFiles        Tristate                   `json:"explainFiles,omitzero"`
-	ListFilesOnly       Tristate                   `json:"listFilesOnly,omitzero"`
-	NoEmitForJsFiles    Tristate                   `json:"noEmitForJsFiles,omitzero"`
-	PreserveWatchOutput Tristate                   `json:"preserveWatchOutput,omitzero"`
-	Pretty              Tristate                   `json:"pretty,omitzero"`
-	Version             Tristate                   `json:"version,omitzero"`
-	Watch               Tristate                   `json:"watch,omitzero"`
-	ShowConfig          Tristate                   `json:"showConfig,omitzero"`
-	Build               Tristate                   `json:"build,omitzero"`
-	Help                Tristate                   `json:"help,omitzero"`
-	All                 Tristate                   `json:"all,omitzero"`
-	RunExternalCode     Tristate                   `json:"runExternalCode,omitzero"`
-	PprofDir            tspath.RootedDirectoryPath `json:"pprofDir,omitzero"`
-	SingleThreaded      Tristate                   `json:"singleThreaded,omitzero"`
-	Quiet               Tristate                   `json:"quiet,omitzero"`
-	Checkers            *int                       `json:"checkers,omitzero"`
+	NoDtsResolution     Tristate                   `json:"noDtsResolution,omitzero" internal:"true"`
+	PathsBasePath       tspath.RootedDirectoryPath `json:"pathsBasePath,omitzero" internal:"true"`
+	Diagnostics         Tristate                   `json:"diagnostics,omitzero" internal:"true"`
+	ExtendedDiagnostics Tristate                   `json:"extendedDiagnostics,omitzero" internal:"true"`
+	GenerateCpuProfile  tspath.RootedFilePath      `json:"generateCpuProfile,omitzero" internal:"true"`
+	GenerateTrace       tspath.RootedDirectoryPath `json:"generateTrace,omitzero" internal:"true"`
+	ListEmittedFiles    Tristate                   `json:"listEmittedFiles,omitzero" internal:"true"`
+	ListFiles           Tristate                   `json:"listFiles,omitzero" internal:"true"`
+	ExplainFiles        Tristate                   `json:"explainFiles,omitzero" internal:"true"`
+	ListFilesOnly       Tristate                   `json:"listFilesOnly,omitzero" internal:"true"`
+	NoEmitForJsFiles    Tristate                   `json:"noEmitForJsFiles,omitzero" internal:"true"`
+	PreserveWatchOutput Tristate                   `json:"preserveWatchOutput,omitzero" internal:"true"`
+	Pretty              Tristate                   `json:"pretty,omitzero" internal:"true"`
+	Version             Tristate                   `json:"version,omitzero" internal:"true"`
+	Watch               Tristate                   `json:"watch,omitzero" internal:"true"`
+	ShowConfig          Tristate                   `json:"showConfig,omitzero" internal:"true"`
+	Build               Tristate                   `json:"build,omitzero" internal:"true"`
+	Help                Tristate                   `json:"help,omitzero" internal:"true"`
+	All                 Tristate                   `json:"all,omitzero" internal:"true"`
+	RunExternalCode     Tristate                   `json:"runExternalCode,omitzero" internal:"true"`
+	PprofDir            tspath.RootedDirectoryPath `json:"pprofDir,omitzero" internal:"true"`
+	SingleThreaded      Tristate                   `json:"singleThreaded,omitzero" internal:"true"`
+	Quiet               Tristate                   `json:"quiet,omitzero" internal:"true"`
+	Checkers            *int                       `json:"checkers,omitzero" internal:"true"`
 }
 
 // Clone creates a shallow copy of the CompilerOptions.
