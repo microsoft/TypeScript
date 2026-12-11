@@ -1,0 +1,181 @@
+//// [tests/cases/compiler/forOfUnionIteratorErrors.ts] ////
+
+=== forOfUnionIteratorErrors.ts ===
+class ValidIter {
+>ValidIter : Symbol(ValidIter, Decl(forOfUnionIteratorErrors.ts, 0, 0))
+
+  next(): IteratorResult<number, undefined> {
+>next : Symbol(ValidIter.next, Decl(forOfUnionIteratorErrors.ts, 0, 17))
+>IteratorResult : Symbol(IteratorResult, Decl(lib.es2015.iterable.d.ts, --, --))
+
+    return { done: true, value: undefined };
+>done : Symbol(done, Decl(forOfUnionIteratorErrors.ts, 2, 12))
+>value : Symbol(value, Decl(forOfUnionIteratorErrors.ts, 2, 24))
+>undefined : Symbol(undefined)
+  }
+  [Symbol.iterator](): ValidIter {
+>[Symbol.iterator] : Symbol(ValidIter[Symbol.iterator], Decl(forOfUnionIteratorErrors.ts, 3, 3))
+>Symbol.iterator : Symbol(SymbolConstructor.iterator, Decl(lib.es2015.iterable.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+>iterator : Symbol(SymbolConstructor.iterator, Decl(lib.es2015.iterable.d.ts, --, --))
+>ValidIter : Symbol(ValidIter, Decl(forOfUnionIteratorErrors.ts, 0, 0))
+
+    return this;
+>this : Symbol(ValidIter, Decl(forOfUnionIteratorErrors.ts, 0, 0))
+  }
+}
+
+class NeedsArgIter {
+>NeedsArgIter : Symbol(NeedsArgIter, Decl(forOfUnionIteratorErrors.ts, 7, 1))
+
+  next(start: number): IteratorResult<number, undefined> {
+>next : Symbol(NeedsArgIter.next, Decl(forOfUnionIteratorErrors.ts, 9, 20))
+>start : Symbol(start, Decl(forOfUnionIteratorErrors.ts, 10, 7))
+>IteratorResult : Symbol(IteratorResult, Decl(lib.es2015.iterable.d.ts, --, --))
+
+    return { done: false, value: start };
+>done : Symbol(done, Decl(forOfUnionIteratorErrors.ts, 11, 12))
+>value : Symbol(value, Decl(forOfUnionIteratorErrors.ts, 11, 25))
+>start : Symbol(start, Decl(forOfUnionIteratorErrors.ts, 10, 7))
+  }
+  [Symbol.iterator](): NeedsArgIter {
+>[Symbol.iterator] : Symbol(NeedsArgIter[Symbol.iterator], Decl(forOfUnionIteratorErrors.ts, 12, 3))
+>Symbol.iterator : Symbol(SymbolConstructor.iterator, Decl(lib.es2015.iterable.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+>iterator : Symbol(SymbolConstructor.iterator, Decl(lib.es2015.iterable.d.ts, --, --))
+>NeedsArgIter : Symbol(NeedsArgIter, Decl(forOfUnionIteratorErrors.ts, 7, 1))
+
+    return this;
+>this : Symbol(NeedsArgIter, Decl(forOfUnionIteratorErrors.ts, 7, 1))
+  }
+}
+
+class OptionalNextIter {
+>OptionalNextIter : Symbol(OptionalNextIter, Decl(forOfUnionIteratorErrors.ts, 16, 1))
+
+  next?(): IteratorResult<number, undefined>;
+>next : Symbol(OptionalNextIter.next, Decl(forOfUnionIteratorErrors.ts, 18, 24))
+>IteratorResult : Symbol(IteratorResult, Decl(lib.es2015.iterable.d.ts, --, --))
+
+  return(): IteratorResult<number, undefined> {
+>return : Symbol(OptionalNextIter.return, Decl(forOfUnionIteratorErrors.ts, 19, 45))
+>IteratorResult : Symbol(IteratorResult, Decl(lib.es2015.iterable.d.ts, --, --))
+
+    return { done: true, value: undefined };
+>done : Symbol(done, Decl(forOfUnionIteratorErrors.ts, 21, 12))
+>value : Symbol(value, Decl(forOfUnionIteratorErrors.ts, 21, 24))
+>undefined : Symbol(undefined)
+  }
+  [Symbol.iterator](): OptionalNextIter {
+>[Symbol.iterator] : Symbol(OptionalNextIter[Symbol.iterator], Decl(forOfUnionIteratorErrors.ts, 22, 3))
+>Symbol.iterator : Symbol(SymbolConstructor.iterator, Decl(lib.es2015.iterable.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+>iterator : Symbol(SymbolConstructor.iterator, Decl(lib.es2015.iterable.d.ts, --, --))
+>OptionalNextIter : Symbol(OptionalNextIter, Decl(forOfUnionIteratorErrors.ts, 16, 1))
+
+    return this;
+>this : Symbol(OptionalNextIter, Decl(forOfUnionIteratorErrors.ts, 16, 1))
+  }
+}
+
+class NonObjectResultIter {
+>NonObjectResultIter : Symbol(NonObjectResultIter, Decl(forOfUnionIteratorErrors.ts, 26, 1))
+
+  next(): number {
+>next : Symbol(NonObjectResultIter.next, Decl(forOfUnionIteratorErrors.ts, 28, 27))
+
+    return 1;
+  }
+  [Symbol.iterator](): NonObjectResultIter {
+>[Symbol.iterator] : Symbol(NonObjectResultIter[Symbol.iterator], Decl(forOfUnionIteratorErrors.ts, 31, 3))
+>Symbol.iterator : Symbol(SymbolConstructor.iterator, Decl(lib.es2015.iterable.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+>iterator : Symbol(SymbolConstructor.iterator, Decl(lib.es2015.iterable.d.ts, --, --))
+>NonObjectResultIter : Symbol(NonObjectResultIter, Decl(forOfUnionIteratorErrors.ts, 26, 1))
+
+    return this;
+>this : Symbol(NonObjectResultIter, Decl(forOfUnionIteratorErrors.ts, 26, 1))
+  }
+}
+
+function caseArity(it: ValidIter | NeedsArgIter): number {
+>caseArity : Symbol(caseArity, Decl(forOfUnionIteratorErrors.ts, 35, 1))
+>it : Symbol(it, Decl(forOfUnionIteratorErrors.ts, 37, 19))
+>ValidIter : Symbol(ValidIter, Decl(forOfUnionIteratorErrors.ts, 0, 0))
+>NeedsArgIter : Symbol(NeedsArgIter, Decl(forOfUnionIteratorErrors.ts, 7, 1))
+
+  for (const v of it) return v;
+>v : Symbol(v, Decl(forOfUnionIteratorErrors.ts, 38, 12))
+>it : Symbol(it, Decl(forOfUnionIteratorErrors.ts, 37, 19))
+>v : Symbol(v, Decl(forOfUnionIteratorErrors.ts, 38, 12))
+
+  return 0;
+}
+
+function caseOptionalNext(it: ValidIter | OptionalNextIter): number {
+>caseOptionalNext : Symbol(caseOptionalNext, Decl(forOfUnionIteratorErrors.ts, 40, 1))
+>it : Symbol(it, Decl(forOfUnionIteratorErrors.ts, 42, 26))
+>ValidIter : Symbol(ValidIter, Decl(forOfUnionIteratorErrors.ts, 0, 0))
+>OptionalNextIter : Symbol(OptionalNextIter, Decl(forOfUnionIteratorErrors.ts, 16, 1))
+
+  for (const v of it) return v;
+>v : Symbol(v, Decl(forOfUnionIteratorErrors.ts, 43, 12))
+>it : Symbol(it, Decl(forOfUnionIteratorErrors.ts, 42, 26))
+>v : Symbol(v, Decl(forOfUnionIteratorErrors.ts, 43, 12))
+
+  return 0;
+}
+
+function caseNonObjectResult(it: ValidIter | NonObjectResultIter): number {
+>caseNonObjectResult : Symbol(caseNonObjectResult, Decl(forOfUnionIteratorErrors.ts, 45, 1))
+>it : Symbol(it, Decl(forOfUnionIteratorErrors.ts, 47, 29))
+>ValidIter : Symbol(ValidIter, Decl(forOfUnionIteratorErrors.ts, 0, 0))
+>NonObjectResultIter : Symbol(NonObjectResultIter, Decl(forOfUnionIteratorErrors.ts, 26, 1))
+
+  for (const v of it) return v;
+>v : Symbol(v, Decl(forOfUnionIteratorErrors.ts, 48, 12))
+>it : Symbol(it, Decl(forOfUnionIteratorErrors.ts, 47, 29))
+>v : Symbol(v, Decl(forOfUnionIteratorErrors.ts, 48, 12))
+
+  return 0;
+}
+
+function caseArityAlone(it: NeedsArgIter): number {
+>caseArityAlone : Symbol(caseArityAlone, Decl(forOfUnionIteratorErrors.ts, 50, 1))
+>it : Symbol(it, Decl(forOfUnionIteratorErrors.ts, 52, 24))
+>NeedsArgIter : Symbol(NeedsArgIter, Decl(forOfUnionIteratorErrors.ts, 7, 1))
+
+  for (const v of it) return v;
+>v : Symbol(v, Decl(forOfUnionIteratorErrors.ts, 53, 12))
+>it : Symbol(it, Decl(forOfUnionIteratorErrors.ts, 52, 24))
+>v : Symbol(v, Decl(forOfUnionIteratorErrors.ts, 53, 12))
+
+  return 0;
+}
+
+function caseOptionalNextAlone(it: OptionalNextIter): number {
+>caseOptionalNextAlone : Symbol(caseOptionalNextAlone, Decl(forOfUnionIteratorErrors.ts, 55, 1))
+>it : Symbol(it, Decl(forOfUnionIteratorErrors.ts, 57, 31))
+>OptionalNextIter : Symbol(OptionalNextIter, Decl(forOfUnionIteratorErrors.ts, 16, 1))
+
+  for (const v of it) return v;
+>v : Symbol(v, Decl(forOfUnionIteratorErrors.ts, 58, 12))
+>it : Symbol(it, Decl(forOfUnionIteratorErrors.ts, 57, 31))
+>v : Symbol(v, Decl(forOfUnionIteratorErrors.ts, 58, 12))
+
+  return 0;
+}
+
+function caseNonObjectResultAlone(it: NonObjectResultIter): number {
+>caseNonObjectResultAlone : Symbol(caseNonObjectResultAlone, Decl(forOfUnionIteratorErrors.ts, 60, 1))
+>it : Symbol(it, Decl(forOfUnionIteratorErrors.ts, 62, 34))
+>NonObjectResultIter : Symbol(NonObjectResultIter, Decl(forOfUnionIteratorErrors.ts, 26, 1))
+
+  for (const v of it) return v;
+>v : Symbol(v, Decl(forOfUnionIteratorErrors.ts, 63, 12))
+>it : Symbol(it, Decl(forOfUnionIteratorErrors.ts, 62, 34))
+>v : Symbol(v, Decl(forOfUnionIteratorErrors.ts, 63, 12))
+
+  return 0;
+}
+
