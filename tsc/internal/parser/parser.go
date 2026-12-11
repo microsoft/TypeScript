@@ -5693,8 +5693,9 @@ func (p *Parser) tryReparseOptionalChain(node *ast.Expression) bool {
 }
 
 func (p *Parser) parseElementAccessExpressionRest(pos int, expression *ast.Expression, questionDotToken *ast.Node) *ast.Node {
-	argumentExpression := p.createMissingIdentifier()
+	var argumentExpression *ast.Expression
 	if p.token == ast.KindCloseBracketToken {
+		argumentExpression = p.createMissingIdentifier()
 		p.parseErrorAt(p.nodePos(), p.nodePos(), diagnostics.An_element_access_expression_should_take_an_argument)
 	} else {
 		argumentExpression = p.parseExpressionAllowIn()
