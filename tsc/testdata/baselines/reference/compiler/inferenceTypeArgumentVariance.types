@@ -1,0 +1,53 @@
+//// [tests/cases/compiler/inferenceTypeArgumentVariance.ts] ////
+
+=== a.ts ===
+type LetterMap = { A: string, B: number }
+>LetterMap : LetterMap
+>A : string
+>B : number
+
+type LetterCaller<K extends keyof LetterMap> = { [P in K]: { letter: Record<P, LetterMap[P]>, caller: (x: Record<P, LetterMap[P]>) => void } }[K];
+>LetterCaller : LetterCaller<K>
+>letter : Record<P, LetterMap[P]>
+>caller : (x: Record<P, LetterMap[P]>) => void
+>x : Record<P, LetterMap[P]>
+
+function call<K extends keyof LetterMap>({ letter, caller }: LetterCaller<K>): void {
+>call : <K extends keyof LetterMap>({ letter, caller }: LetterCaller<K>) => void
+>letter : Record<K, LetterMap[K]>
+>caller : (x: Record<K, LetterMap[K]>) => void
+
+  caller(letter);
+>caller(letter) : void
+>caller : (x: Record<K, LetterMap[K]>) => void
+>letter : Record<K, LetterMap[K]>
+}
+
+type A = { A: string };
+>A : A
+>A : string
+
+type B = { B: number };
+>B : B
+>B : number
+
+type ACaller = (a: A) => void;
+>ACaller : ACaller
+>a : A
+
+type BCaller = (b: B) => void;
+>BCaller : BCaller
+>b : B
+
+declare const xx: { letter: A, caller: ACaller } | { letter: B, caller: BCaller };
+>xx : { letter: A; caller: ACaller; } | { letter: B; caller: BCaller; }
+>letter : A
+>caller : ACaller
+>letter : B
+>caller : BCaller
+
+call(xx);
+>call(xx) : void
+>call : <K extends keyof LetterMap>({ letter, caller }: LetterCaller<K>) => void
+>xx : { letter: A; caller: ACaller; } | { letter: B; caller: BCaller; }
+

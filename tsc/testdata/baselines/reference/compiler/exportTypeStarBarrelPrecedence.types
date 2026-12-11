@@ -1,0 +1,91 @@
+//// [tests/cases/compiler/exportTypeStarBarrelPrecedence.ts] ////
+
+=== values.ts ===
+export const alpha = 1;
+>alpha : 1
+>1 : 1
+
+export class Gamma {}
+>Gamma : Gamma
+
+=== values2.ts ===
+export const omega = 3;
+>omega : 3
+>3 : 3
+
+export class Psi {}
+>Psi : Psi
+
+=== re-a.ts ===
+export { alpha, Gamma } from "./values";
+>alpha : 1
+>Gamma : typeof import("./values").Gamma
+
+=== re-b.ts ===
+export { alpha, Gamma } from "./values";
+>alpha : 1
+>Gamma : typeof import("./values").Gamma
+
+=== re-c.ts ===
+export { alpha } from "./values";
+>alpha : 1
+
+=== big.ts ===
+
+export type * from "./re-b";
+export type * from "./values2";
+
+=== order.ts ===
+export type * from "./re-a";
+import { alpha as w1 } from "./w1";
+>alpha : 1
+>w1 : 1
+
+import { alpha as w2 } from "./w2";
+>alpha : 1
+>w2 : 1
+
+import { alpha as w3 } from "./w3";
+>alpha : 1
+>w3 : 1
+
+import { alpha as w4 } from "./w4";
+>alpha : 1
+>w4 : 1
+
+import { alpha as w5 } from "./w5";
+>alpha : 1
+>w5 : 1
+
+export { w1, w2, w3, w4, w5 };
+>w1 : 1
+>w2 : 1
+>w3 : 1
+>w4 : 1
+>w5 : 1
+
+=== w1.ts ===
+
+export * from "./order";
+export * from "./big";
+
+=== w2.ts ===
+
+export * from "./big";
+export * from "./order";
+
+=== w3.ts ===
+
+export * from "./order";
+export type * from "./re-c";
+
+=== w4.ts ===
+
+export type * from "./re-c";
+export * from "./order";
+
+=== w5.ts ===
+
+export type * from "./re-a";
+export * from "./order";
+

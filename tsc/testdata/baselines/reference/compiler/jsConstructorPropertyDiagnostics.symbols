@@ -1,0 +1,39 @@
+//// [tests/cases/compiler/jsConstructorPropertyDiagnostics.ts] ////
+
+=== a.js ===
+export class Declaration {
+>Declaration : Symbol(Declaration, Decl(a.js, 0, 0))
+
+  constructor() {
+    this.onlyUndefined = undefined;
+>this.onlyUndefined : Symbol(Declaration.onlyUndefined, Decl(a.js, 1, 17))
+>this : Symbol(Declaration, Decl(a.js, 0, 0))
+>onlyUndefined : Symbol(Declaration.onlyUndefined, Decl(a.js, 1, 17))
+>undefined : Symbol(undefined)
+  }
+}
+
+export const Expression = class {
+>Expression : Symbol(Expression, Decl(a.js, 6, 12))
+
+  constructor() {
+    this.onlyNull = null;
+>this.onlyNull : Symbol(Expression.onlyNull, Decl(a.js, 7, 17))
+>this : Symbol(Expression, Decl(a.js, 6, 25))
+>onlyNull : Symbol(Expression.onlyNull, Decl(a.js, 7, 17))
+  }
+};
+
+export class Annotated {
+>Annotated : Symbol(Annotated, Decl(a.js, 10, 2))
+
+  constructor() {
+    /** @type {number | undefined} */
+    this.value = undefined;
+>this.value : Symbol(Annotated.value, Decl(a.js, 13, 17))
+>this : Symbol(Annotated, Decl(a.js, 10, 2))
+>value : Symbol(Annotated.value, Decl(a.js, 13, 17))
+>undefined : Symbol(undefined)
+  }
+}
+

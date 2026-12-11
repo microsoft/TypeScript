@@ -1,0 +1,105 @@
+//// [tests/cases/compiler/decoratedTypePredicateMethods.ts] ////
+
+=== a.ts ===
+function keepMethod<This, Value extends (this: This, ...args: any[]) => any>(
+>keepMethod : <This, Value extends (this: This, ...args: any[]) => any>(value: Value, _context: ClassMethodDecoratorContext<This, Value>) => Value
+>this : This
+>args : any[]
+
+    value: Value,
+>value : Value
+
+    _context: ClassMethodDecoratorContext<This, Value>,
+>_context : ClassMethodDecoratorContext<This, Value>
+
+): Value {
+    return value;
+>value : Value
+}
+
+class Guards {
+>Guards : Guards
+
+    @keepMethod
+>keepMethod : <This, Value extends (this: This, ...args: any[]) => any>(value: Value, _context: ClassMethodDecoratorContext<This, Value>) => Value
+
+    isString(value: unknown): value is string {
+>isString : (value: unknown) => value is string
+>value : unknown
+
+        return typeof value === "string";
+>typeof value === "string" : boolean
+>typeof value : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>value : unknown
+>"string" : "string"
+    }
+
+    @keepMethod
+>keepMethod : <This, Value extends (this: This, ...args: any[]) => any>(value: Value, _context: ClassMethodDecoratorContext<This, Value>) => Value
+
+    assertString(value: unknown): asserts value is string {
+>assertString : (value: unknown) => asserts value is string
+>value : unknown
+
+        if (typeof value !== "string") throw new Error("Expected string");
+>typeof value !== "string" : boolean
+>typeof value : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>value : unknown
+>"string" : "string"
+>new Error("Expected string") : Error
+>Error : ErrorConstructor
+>"Expected string" : "Expected string"
+    }
+}
+
+const guards: Guards = new Guards();
+>guards : Guards
+>new Guards() : Guards
+>Guards : typeof Guards
+
+declare let value: unknown;
+>value : unknown
+
+if (guards.isString(value)) {
+>guards.isString(value) : boolean
+>guards.isString : (value: unknown) => value is string
+>guards : Guards
+>isString : (value: unknown) => value is string
+>value : unknown
+
+    value.toUpperCase();
+>value.toUpperCase() : string
+>value.toUpperCase : () => string
+>value : string
+>toUpperCase : () => string
+
+    const bad: number = value;
+>bad : number
+>value : string
+}
+guards.assertString(value);
+>guards.assertString(value) : void
+>guards.assertString : (value: unknown) => asserts value is string
+>guards : Guards
+>assertString : (value: unknown) => asserts value is string
+>value : unknown
+
+value.toUpperCase();
+>value.toUpperCase() : string
+>value.toUpperCase : () => string
+>value : string
+>toUpperCase : () => string
+
+const bad: number = value;
+>bad : number
+>value : string
+
+class Invalid {
+>Invalid : Invalid
+
+    @keepMethod
+>keepMethod : <This, Value extends (this: This, ...args: any[]) => any>(value: Value, _context: ClassMethodDecoratorContext<This, Value>) => Value
+
+    constructor() {}
+}
+

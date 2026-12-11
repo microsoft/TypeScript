@@ -1,0 +1,15 @@
+a.js(7,21): error TS2493: Tuple type '[x: number]' of length '1' has no element at index '1'.
+
+
+==== a.js (1 errors) ====
+    /** @type {{ m: (x: number) => number }} */
+    const obj = {
+      /**
+       * @this {any}
+       * @param {any} [this]
+       */
+      m(...args) { args[1]; return args.length; }
+                        ~
+!!! error TS2493: Tuple type '[x: number]' of length '1' has no element at index '1'.
+    };
+    

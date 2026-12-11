@@ -1,0 +1,134 @@
+//// [tests/cases/compiler/loneSurrogateNumericNames.ts] ////
+
+=== excess.ts ===
+declare let t: { [n: number]: number };
+>t : Symbol(t, Decl(excess.ts, 0, 11))
+>n : Symbol(n, Decl(excess.ts, 0, 18))
+
+t = { "\uD800": 1 };
+>t : Symbol(t, Decl(excess.ts, 0, 11))
+>"\uD800" : Symbol("\uD800", Decl(excess.ts, 1, 5))
+
+t = { "1\uD800": 1 };
+>t : Symbol(t, Decl(excess.ts, 0, 11))
+>"1\uD800" : Symbol("1\uD800", Decl(excess.ts, 2, 5))
+
+t = { "\uDC00": 1 };
+>t : Symbol(t, Decl(excess.ts, 0, 11))
+>"\uDC00" : Symbol("\uDC00", Decl(excess.ts, 3, 5))
+
+t = { " \uD800 ": 1 };
+>t : Symbol(t, Decl(excess.ts, 0, 11))
+>" \uD800 " : Symbol(" \uD800 ", Decl(excess.ts, 4, 5))
+
+const r: Record<number, 1> = { "\uD800": 1, 0: 1 };
+>r : Symbol(r, Decl(excess.ts, 5, 5))
+>Record : Symbol(Record, Decl(lib.es5.d.ts, --, --))
+>"\uD800" : Symbol("\uD800", Decl(excess.ts, 5, 30))
+>0 : Symbol(0, Decl(excess.ts, 5, 43))
+
+const s: { [k: `${number}`]: 1 } = { "\uDBFF": 1 };
+>s : Symbol(s, Decl(excess.ts, 6, 5))
+>k : Symbol(k, Decl(excess.ts, 6, 12))
+>"\uDBFF" : Symbol("\uDBFF", Decl(excess.ts, 6, 36))
+
+declare const n: { [k: number]: number };
+>n : Symbol(n, Decl(excess.ts, 7, 13))
+>k : Symbol(k, Decl(excess.ts, 7, 20))
+
+const xs = [n, { "\uD800": 1 }];
+>xs : Symbol(xs, Decl(excess.ts, 8, 5))
+>n : Symbol(n, Decl(excess.ts, 7, 13))
+>"\uD800" : Symbol("\uD800", Decl(excess.ts, 8, 16))
+
+const y: "z" = xs;
+>y : Symbol(y, Decl(excess.ts, 9, 5))
+>xs : Symbol(xs, Decl(excess.ts, 8, 5))
+
+export {};
+
+=== union.ts ===
+declare const u: { [n: number]: 1; [k: string]: 0 | 1 } | { "\uD800": 2 };
+>u : Symbol(u, Decl(union.ts, 0, 13))
+>n : Symbol(n, Decl(union.ts, 0, 20))
+>k : Symbol(k, Decl(union.ts, 0, 36))
+>"\uD800" : Symbol("\uD800", Decl(union.ts, 0, 59))
+
+const a: "z" = u["\uD800"];
+>a : Symbol(a, Decl(union.ts, 1, 5))
+>u : Symbol(u, Decl(union.ts, 0, 13))
+>"\uD800" : Symbol("\uD800", Decl(union.ts, 0, 59))
+
+declare const w: { [n: number]: 1; [k: string]: 0 | 1 } | { "1\uDBFF": 2 };
+>w : Symbol(w, Decl(union.ts, 2, 13))
+>n : Symbol(n, Decl(union.ts, 2, 20))
+>k : Symbol(k, Decl(union.ts, 2, 36))
+>"1\uDBFF" : Symbol("1\uDBFF", Decl(union.ts, 2, 59))
+
+const b: "z" = w["1\uDBFF"];
+>b : Symbol(b, Decl(union.ts, 3, 5))
+>w : Symbol(w, Decl(union.ts, 2, 13))
+>"1\uDBFF" : Symbol("1\uDBFF", Decl(union.ts, 2, 59))
+
+export {};
+
+=== template.ts ===
+type A = "\uD800" extends `${number}` ? 1 : 0;
+>A : Symbol(A, Decl(template.ts, 0, 0))
+
+type B = "1\uD800" extends `${number}` ? 1 : 0;
+>B : Symbol(B, Decl(template.ts, 0, 46))
+
+const a: [A, B] = [2, 2];
+>a : Symbol(a, Decl(template.ts, 2, 5))
+>A : Symbol(A, Decl(template.ts, 0, 0))
+>B : Symbol(B, Decl(template.ts, 0, 46))
+
+type N<S> = S extends `${infer X extends number}` ? X : never;
+>N : Symbol(N, Decl(template.ts, 2, 25))
+>S : Symbol(S, Decl(template.ts, 3, 7))
+>S : Symbol(S, Decl(template.ts, 3, 7))
+>X : Symbol(X, Decl(template.ts, 3, 30))
+>X : Symbol(X, Decl(template.ts, 3, 30))
+
+const n: [N<"\uD800">, N<"\uDC00 ">] = 1;
+>n : Symbol(n, Decl(template.ts, 4, 5))
+>N : Symbol(N, Decl(template.ts, 2, 25))
+>N : Symbol(N, Decl(template.ts, 2, 25))
+
+export {};
+
+=== members.ts ===
+enum E { "\uD800" = 1, "a\uDC00" = 2 }
+>E : Symbol(E, Decl(members.ts, 0, 0))
+>"\uD800" : Symbol(E["\uD800"], Decl(members.ts, 0, 8))
+>"a\uDC00" : Symbol(E["a\uDC00"], Decl(members.ts, 0, 22))
+
+const e: "z" = E["\uD800"];
+>e : Symbol(e, Decl(members.ts, 1, 5))
+>E : Symbol(E, Decl(members.ts, 0, 0))
+>"\uD800" : Symbol(E["\uD800"], Decl(members.ts, 0, 8))
+
+interface I { [n: number]: string; "\uD800": string }
+>I : Symbol(I, Decl(members.ts, 1, 27))
+>n : Symbol(n, Decl(members.ts, 2, 15))
+>"\uD800" : Symbol(I["uD800"], Decl(members.ts, 2, 34))
+
+interface J extends I { "5\uDBFF": string }
+>J : Symbol(J, Decl(members.ts, 2, 53))
+>I : Symbol(I, Decl(members.ts, 1, 27))
+>"5\uDBFF" : Symbol(J["5uDBFF"], Decl(members.ts, 3, 23))
+
+const j: "z" = null! as J;
+>j : Symbol(j, Decl(members.ts, 4, 5))
+>J : Symbol(J, Decl(members.ts, 2, 53))
+
+declare const arr: number[];
+>arr : Symbol(arr, Decl(members.ts, 5, 13))
+
+const x: "z" = arr["\uD800"];
+>x : Symbol(x, Decl(members.ts, 6, 5))
+>arr : Symbol(arr, Decl(members.ts, 5, 13))
+
+export {};
+

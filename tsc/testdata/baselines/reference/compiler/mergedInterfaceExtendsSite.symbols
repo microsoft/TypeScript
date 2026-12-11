@@ -1,0 +1,538 @@
+//// [tests/cases/compiler/mergedInterfaceExtendsSite.ts] ////
+
+=== base.ts ===
+interface Base { onerror: (ev: string) => void }
+>Base : Symbol(Base, Decl(base.ts, 0, 0))
+>onerror : Symbol(Base.onerror, Decl(base.ts, 0, 16))
+>ev : Symbol(ev, Decl(base.ts, 0, 27))
+
+=== a.ts ===
+interface Merged extends Base {
+>Merged : Symbol(Merged, Decl(a.ts, 0, 0), Decl(b.ts, 0, 0), Decl(c.ts, 0, 0), Decl(d.ts, 0, 0))
+>Base : Symbol(Base, Decl(base.ts, 0, 0))
+
+    [key: string]: ((ev: number) => void) | number;
+>key : Symbol(key, Decl(a.ts, 1, 5))
+>ev : Symbol(ev, Decl(a.ts, 1, 21))
+
+    onerror: (ev: number) => void;
+>onerror : Symbol(Merged.onerror, Decl(a.ts, 1, 51))
+>ev : Symbol(ev, Decl(a.ts, 2, 14))
+
+    a0: number;
+>a0 : Symbol(Merged.a0, Decl(a.ts, 2, 34))
+
+    a1: number;
+>a1 : Symbol(Merged.a1, Decl(a.ts, 3, 15))
+
+    a2: number;
+>a2 : Symbol(Merged.a2, Decl(a.ts, 4, 15))
+
+    a3: number;
+>a3 : Symbol(Merged.a3, Decl(a.ts, 5, 15))
+
+    a4: number;
+>a4 : Symbol(Merged.a4, Decl(a.ts, 6, 15))
+
+    a5: number;
+>a5 : Symbol(Merged.a5, Decl(a.ts, 7, 15))
+
+    a6: number;
+>a6 : Symbol(Merged.a6, Decl(a.ts, 8, 15))
+
+    a7: number;
+>a7 : Symbol(Merged.a7, Decl(a.ts, 9, 15))
+
+    a8: number;
+>a8 : Symbol(Merged.a8, Decl(a.ts, 10, 15))
+
+    a9: number;
+>a9 : Symbol(Merged.a9, Decl(a.ts, 11, 15))
+
+    a10: number;
+>a10 : Symbol(Merged.a10, Decl(a.ts, 12, 15))
+
+    a11: number;
+>a11 : Symbol(Merged.a11, Decl(a.ts, 13, 16))
+
+    a12: number;
+>a12 : Symbol(Merged.a12, Decl(a.ts, 14, 16))
+
+    a13: number;
+>a13 : Symbol(Merged.a13, Decl(a.ts, 15, 16))
+
+    a14: number;
+>a14 : Symbol(Merged.a14, Decl(a.ts, 16, 16))
+
+    a15: number;
+>a15 : Symbol(Merged.a15, Decl(a.ts, 17, 16))
+
+    a16: number;
+>a16 : Symbol(Merged.a16, Decl(a.ts, 18, 16))
+
+    a17: number;
+>a17 : Symbol(Merged.a17, Decl(a.ts, 19, 16))
+
+    a18: number;
+>a18 : Symbol(Merged.a18, Decl(a.ts, 20, 16))
+
+    a19: number;
+>a19 : Symbol(Merged.a19, Decl(a.ts, 21, 16))
+
+    a20: number;
+>a20 : Symbol(Merged.a20, Decl(a.ts, 22, 16))
+
+    a21: number;
+>a21 : Symbol(Merged.a21, Decl(a.ts, 23, 16))
+
+    a22: number;
+>a22 : Symbol(Merged.a22, Decl(a.ts, 24, 16))
+
+    a23: number;
+>a23 : Symbol(Merged.a23, Decl(a.ts, 25, 16))
+
+    a24: number;
+>a24 : Symbol(Merged.a24, Decl(a.ts, 26, 16))
+
+    a25: number;
+>a25 : Symbol(Merged.a25, Decl(a.ts, 27, 16))
+
+    a26: number;
+>a26 : Symbol(Merged.a26, Decl(a.ts, 28, 16))
+
+    a27: number;
+>a27 : Symbol(Merged.a27, Decl(a.ts, 29, 16))
+
+    a28: number;
+>a28 : Symbol(Merged.a28, Decl(a.ts, 30, 16))
+
+    a29: number;
+>a29 : Symbol(Merged.a29, Decl(a.ts, 31, 16))
+
+    a30: number;
+>a30 : Symbol(Merged.a30, Decl(a.ts, 32, 16))
+
+    a31: number;
+>a31 : Symbol(Merged.a31, Decl(a.ts, 33, 16))
+
+    a32: number;
+>a32 : Symbol(Merged.a32, Decl(a.ts, 34, 16))
+
+    a33: number;
+>a33 : Symbol(Merged.a33, Decl(a.ts, 35, 16))
+
+    a34: number;
+>a34 : Symbol(Merged.a34, Decl(a.ts, 36, 16))
+
+    a35: number;
+>a35 : Symbol(Merged.a35, Decl(a.ts, 37, 16))
+
+    a36: number;
+>a36 : Symbol(Merged.a36, Decl(a.ts, 38, 16))
+
+    a37: number;
+>a37 : Symbol(Merged.a37, Decl(a.ts, 39, 16))
+
+    a38: number;
+>a38 : Symbol(Merged.a38, Decl(a.ts, 40, 16))
+
+    a39: number;
+>a39 : Symbol(Merged.a39, Decl(a.ts, 41, 16))
+
+    a40: number;
+>a40 : Symbol(Merged.a40, Decl(a.ts, 42, 16))
+}
+
+=== b.ts ===
+interface Merged {
+>Merged : Symbol(Merged, Decl(a.ts, 0, 0), Decl(b.ts, 0, 0), Decl(c.ts, 0, 0), Decl(d.ts, 0, 0))
+
+    b0: number;
+>b0 : Symbol(Merged.b0, Decl(b.ts, 0, 18))
+
+    b1: number;
+>b1 : Symbol(Merged.b1, Decl(b.ts, 1, 15))
+
+    b2: number;
+>b2 : Symbol(Merged.b2, Decl(b.ts, 2, 15))
+
+    b3: number;
+>b3 : Symbol(Merged.b3, Decl(b.ts, 3, 15))
+
+    b4: number;
+>b4 : Symbol(Merged.b4, Decl(b.ts, 4, 15))
+
+    b5: number;
+>b5 : Symbol(Merged.b5, Decl(b.ts, 5, 15))
+
+    b6: number;
+>b6 : Symbol(Merged.b6, Decl(b.ts, 6, 15))
+
+    b7: number;
+>b7 : Symbol(Merged.b7, Decl(b.ts, 7, 15))
+
+    b8: number;
+>b8 : Symbol(Merged.b8, Decl(b.ts, 8, 15))
+
+    b9: number;
+>b9 : Symbol(Merged.b9, Decl(b.ts, 9, 15))
+
+    b10: number;
+>b10 : Symbol(Merged.b10, Decl(b.ts, 10, 15))
+
+    b11: number;
+>b11 : Symbol(Merged.b11, Decl(b.ts, 11, 16))
+
+    b12: number;
+>b12 : Symbol(Merged.b12, Decl(b.ts, 12, 16))
+
+    b13: number;
+>b13 : Symbol(Merged.b13, Decl(b.ts, 13, 16))
+
+    b14: number;
+>b14 : Symbol(Merged.b14, Decl(b.ts, 14, 16))
+
+    b15: number;
+>b15 : Symbol(Merged.b15, Decl(b.ts, 15, 16))
+
+    b16: number;
+>b16 : Symbol(Merged.b16, Decl(b.ts, 16, 16))
+
+    b17: number;
+>b17 : Symbol(Merged.b17, Decl(b.ts, 17, 16))
+
+    b18: number;
+>b18 : Symbol(Merged.b18, Decl(b.ts, 18, 16))
+
+    b19: number;
+>b19 : Symbol(Merged.b19, Decl(b.ts, 19, 16))
+
+    b20: number;
+>b20 : Symbol(Merged.b20, Decl(b.ts, 20, 16))
+
+    b21: number;
+>b21 : Symbol(Merged.b21, Decl(b.ts, 21, 16))
+
+    b22: number;
+>b22 : Symbol(Merged.b22, Decl(b.ts, 22, 16))
+
+    b23: number;
+>b23 : Symbol(Merged.b23, Decl(b.ts, 23, 16))
+
+    b24: number;
+>b24 : Symbol(Merged.b24, Decl(b.ts, 24, 16))
+
+    b25: number;
+>b25 : Symbol(Merged.b25, Decl(b.ts, 25, 16))
+
+    b26: number;
+>b26 : Symbol(Merged.b26, Decl(b.ts, 26, 16))
+
+    b27: number;
+>b27 : Symbol(Merged.b27, Decl(b.ts, 27, 16))
+
+    b28: number;
+>b28 : Symbol(Merged.b28, Decl(b.ts, 28, 16))
+
+    b29: number;
+>b29 : Symbol(Merged.b29, Decl(b.ts, 29, 16))
+
+    b30: number;
+>b30 : Symbol(Merged.b30, Decl(b.ts, 30, 16))
+
+    b31: number;
+>b31 : Symbol(Merged.b31, Decl(b.ts, 31, 16))
+
+    b32: number;
+>b32 : Symbol(Merged.b32, Decl(b.ts, 32, 16))
+
+    b33: number;
+>b33 : Symbol(Merged.b33, Decl(b.ts, 33, 16))
+
+    b34: number;
+>b34 : Symbol(Merged.b34, Decl(b.ts, 34, 16))
+
+    b35: number;
+>b35 : Symbol(Merged.b35, Decl(b.ts, 35, 16))
+
+    b36: number;
+>b36 : Symbol(Merged.b36, Decl(b.ts, 36, 16))
+
+    b37: number;
+>b37 : Symbol(Merged.b37, Decl(b.ts, 37, 16))
+
+    b38: number;
+>b38 : Symbol(Merged.b38, Decl(b.ts, 38, 16))
+
+    b39: number;
+>b39 : Symbol(Merged.b39, Decl(b.ts, 39, 16))
+
+    b40: number;
+>b40 : Symbol(Merged.b40, Decl(b.ts, 40, 16))
+
+    bBad: string;
+>bBad : Symbol(Merged.bBad, Decl(b.ts, 41, 16))
+}
+
+=== c.ts ===
+interface Merged {
+>Merged : Symbol(Merged, Decl(a.ts, 0, 0), Decl(b.ts, 0, 0), Decl(c.ts, 0, 0), Decl(d.ts, 0, 0))
+
+    c0: number;
+>c0 : Symbol(Merged.c0, Decl(c.ts, 0, 18))
+
+    c1: number;
+>c1 : Symbol(Merged.c1, Decl(c.ts, 1, 15))
+
+    c2: number;
+>c2 : Symbol(Merged.c2, Decl(c.ts, 2, 15))
+
+    c3: number;
+>c3 : Symbol(Merged.c3, Decl(c.ts, 3, 15))
+
+    c4: number;
+>c4 : Symbol(Merged.c4, Decl(c.ts, 4, 15))
+
+    c5: number;
+>c5 : Symbol(Merged.c5, Decl(c.ts, 5, 15))
+
+    c6: number;
+>c6 : Symbol(Merged.c6, Decl(c.ts, 6, 15))
+
+    c7: number;
+>c7 : Symbol(Merged.c7, Decl(c.ts, 7, 15))
+
+    c8: number;
+>c8 : Symbol(Merged.c8, Decl(c.ts, 8, 15))
+
+    c9: number;
+>c9 : Symbol(Merged.c9, Decl(c.ts, 9, 15))
+
+    c10: number;
+>c10 : Symbol(Merged.c10, Decl(c.ts, 10, 15))
+
+    c11: number;
+>c11 : Symbol(Merged.c11, Decl(c.ts, 11, 16))
+
+    c12: number;
+>c12 : Symbol(Merged.c12, Decl(c.ts, 12, 16))
+
+    c13: number;
+>c13 : Symbol(Merged.c13, Decl(c.ts, 13, 16))
+
+    c14: number;
+>c14 : Symbol(Merged.c14, Decl(c.ts, 14, 16))
+
+    c15: number;
+>c15 : Symbol(Merged.c15, Decl(c.ts, 15, 16))
+
+    c16: number;
+>c16 : Symbol(Merged.c16, Decl(c.ts, 16, 16))
+
+    c17: number;
+>c17 : Symbol(Merged.c17, Decl(c.ts, 17, 16))
+
+    c18: number;
+>c18 : Symbol(Merged.c18, Decl(c.ts, 18, 16))
+
+    c19: number;
+>c19 : Symbol(Merged.c19, Decl(c.ts, 19, 16))
+
+    c20: number;
+>c20 : Symbol(Merged.c20, Decl(c.ts, 20, 16))
+
+    c21: number;
+>c21 : Symbol(Merged.c21, Decl(c.ts, 21, 16))
+
+    c22: number;
+>c22 : Symbol(Merged.c22, Decl(c.ts, 22, 16))
+
+    c23: number;
+>c23 : Symbol(Merged.c23, Decl(c.ts, 23, 16))
+
+    c24: number;
+>c24 : Symbol(Merged.c24, Decl(c.ts, 24, 16))
+
+    c25: number;
+>c25 : Symbol(Merged.c25, Decl(c.ts, 25, 16))
+
+    c26: number;
+>c26 : Symbol(Merged.c26, Decl(c.ts, 26, 16))
+
+    c27: number;
+>c27 : Symbol(Merged.c27, Decl(c.ts, 27, 16))
+
+    c28: number;
+>c28 : Symbol(Merged.c28, Decl(c.ts, 28, 16))
+
+    c29: number;
+>c29 : Symbol(Merged.c29, Decl(c.ts, 29, 16))
+
+    c30: number;
+>c30 : Symbol(Merged.c30, Decl(c.ts, 30, 16))
+
+    c31: number;
+>c31 : Symbol(Merged.c31, Decl(c.ts, 31, 16))
+
+    c32: number;
+>c32 : Symbol(Merged.c32, Decl(c.ts, 32, 16))
+
+    c33: number;
+>c33 : Symbol(Merged.c33, Decl(c.ts, 33, 16))
+
+    c34: number;
+>c34 : Symbol(Merged.c34, Decl(c.ts, 34, 16))
+
+    c35: number;
+>c35 : Symbol(Merged.c35, Decl(c.ts, 35, 16))
+
+    c36: number;
+>c36 : Symbol(Merged.c36, Decl(c.ts, 36, 16))
+
+    c37: number;
+>c37 : Symbol(Merged.c37, Decl(c.ts, 37, 16))
+
+    c38: number;
+>c38 : Symbol(Merged.c38, Decl(c.ts, 38, 16))
+
+    c39: number;
+>c39 : Symbol(Merged.c39, Decl(c.ts, 39, 16))
+
+    c40: number;
+>c40 : Symbol(Merged.c40, Decl(c.ts, 40, 16))
+
+    cBad: string;
+>cBad : Symbol(Merged.cBad, Decl(c.ts, 41, 16))
+}
+
+=== d.ts ===
+interface Merged {
+>Merged : Symbol(Merged, Decl(a.ts, 0, 0), Decl(b.ts, 0, 0), Decl(c.ts, 0, 0), Decl(d.ts, 0, 0))
+
+    d0: number;
+>d0 : Symbol(Merged.d0, Decl(d.ts, 0, 18))
+
+    d1: number;
+>d1 : Symbol(Merged.d1, Decl(d.ts, 1, 15))
+
+    d2: number;
+>d2 : Symbol(Merged.d2, Decl(d.ts, 2, 15))
+
+    d3: number;
+>d3 : Symbol(Merged.d3, Decl(d.ts, 3, 15))
+
+    d4: number;
+>d4 : Symbol(Merged.d4, Decl(d.ts, 4, 15))
+
+    d5: number;
+>d5 : Symbol(Merged.d5, Decl(d.ts, 5, 15))
+
+    d6: number;
+>d6 : Symbol(Merged.d6, Decl(d.ts, 6, 15))
+
+    d7: number;
+>d7 : Symbol(Merged.d7, Decl(d.ts, 7, 15))
+
+    d8: number;
+>d8 : Symbol(Merged.d8, Decl(d.ts, 8, 15))
+
+    d9: number;
+>d9 : Symbol(Merged.d9, Decl(d.ts, 9, 15))
+
+    d10: number;
+>d10 : Symbol(Merged.d10, Decl(d.ts, 10, 15))
+
+    d11: number;
+>d11 : Symbol(Merged.d11, Decl(d.ts, 11, 16))
+
+    d12: number;
+>d12 : Symbol(Merged.d12, Decl(d.ts, 12, 16))
+
+    d13: number;
+>d13 : Symbol(Merged.d13, Decl(d.ts, 13, 16))
+
+    d14: number;
+>d14 : Symbol(Merged.d14, Decl(d.ts, 14, 16))
+
+    d15: number;
+>d15 : Symbol(Merged.d15, Decl(d.ts, 15, 16))
+
+    d16: number;
+>d16 : Symbol(Merged.d16, Decl(d.ts, 16, 16))
+
+    d17: number;
+>d17 : Symbol(Merged.d17, Decl(d.ts, 17, 16))
+
+    d18: number;
+>d18 : Symbol(Merged.d18, Decl(d.ts, 18, 16))
+
+    d19: number;
+>d19 : Symbol(Merged.d19, Decl(d.ts, 19, 16))
+
+    d20: number;
+>d20 : Symbol(Merged.d20, Decl(d.ts, 20, 16))
+
+    d21: number;
+>d21 : Symbol(Merged.d21, Decl(d.ts, 21, 16))
+
+    d22: number;
+>d22 : Symbol(Merged.d22, Decl(d.ts, 22, 16))
+
+    d23: number;
+>d23 : Symbol(Merged.d23, Decl(d.ts, 23, 16))
+
+    d24: number;
+>d24 : Symbol(Merged.d24, Decl(d.ts, 24, 16))
+
+    d25: number;
+>d25 : Symbol(Merged.d25, Decl(d.ts, 25, 16))
+
+    d26: number;
+>d26 : Symbol(Merged.d26, Decl(d.ts, 26, 16))
+
+    d27: number;
+>d27 : Symbol(Merged.d27, Decl(d.ts, 27, 16))
+
+    d28: number;
+>d28 : Symbol(Merged.d28, Decl(d.ts, 28, 16))
+
+    d29: number;
+>d29 : Symbol(Merged.d29, Decl(d.ts, 29, 16))
+
+    d30: number;
+>d30 : Symbol(Merged.d30, Decl(d.ts, 30, 16))
+
+    d31: number;
+>d31 : Symbol(Merged.d31, Decl(d.ts, 31, 16))
+
+    d32: number;
+>d32 : Symbol(Merged.d32, Decl(d.ts, 32, 16))
+
+    d33: number;
+>d33 : Symbol(Merged.d33, Decl(d.ts, 33, 16))
+
+    d34: number;
+>d34 : Symbol(Merged.d34, Decl(d.ts, 34, 16))
+
+    d35: number;
+>d35 : Symbol(Merged.d35, Decl(d.ts, 35, 16))
+
+    d36: number;
+>d36 : Symbol(Merged.d36, Decl(d.ts, 36, 16))
+
+    d37: number;
+>d37 : Symbol(Merged.d37, Decl(d.ts, 37, 16))
+
+    d38: number;
+>d38 : Symbol(Merged.d38, Decl(d.ts, 38, 16))
+
+    d39: number;
+>d39 : Symbol(Merged.d39, Decl(d.ts, 39, 16))
+
+    d40: number;
+>d40 : Symbol(Merged.d40, Decl(d.ts, 40, 16))
+
+    dBad: string;
+>dBad : Symbol(Merged.dBad, Decl(d.ts, 41, 16))
+}
+

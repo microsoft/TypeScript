@@ -1,0 +1,14 @@
+a.ts(7,7): error TS2322: Type '{ apppppppppppppppppppppppppppppppppppp: number; [Symbol.iterator]: number; [Symbol.asyncIterator]: number; [Symbol.hasInstance]: number; ... 12 more ...; e: number; }' is not assignable to type 'number'.
+
+
+==== a.ts (1 errors) ====
+    const o = {
+      apppppppppppppppppppppppppppppppppppp: 1,
+      [Symbol.iterator]: 1, [Symbol.asyncIterator]: 1, [Symbol.hasInstance]: 1, [Symbol.isConcatSpreadable]: 1,
+      [Symbol.match]: 1, [Symbol.replace]: 1, [Symbol.search]: 1, [Symbol.species]: 1, [Symbol.split]: 1,
+      [Symbol.toPrimitive]: 1, [Symbol.toStringTag]: 1, [Symbol.unscopables]: 1, b: 1, c: 1, d: 1, e: 1,
+    };
+    const n: number = o;
+          ~
+!!! error TS2322: Type '{ apppppppppppppppppppppppppppppppppppp: number; [Symbol.iterator]: number; [Symbol.asyncIterator]: number; [Symbol.hasInstance]: number; ... 12 more ...; e: number; }' is not assignable to type 'number'.
+    

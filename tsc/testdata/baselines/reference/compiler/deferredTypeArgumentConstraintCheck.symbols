@@ -1,0 +1,19 @@
+//// [tests/cases/compiler/deferredTypeArgumentConstraintCheck.ts] ////
+
+=== a.ts ===
+const made = make();
+>made : Symbol(made, Decl(a.ts, 0, 5))
+>make : Symbol(make, Decl(b.ts, 1, 5))
+
+=== b.ts ===
+type Box<T extends string> = { value: T };
+>Box : Symbol(Box, Decl(b.ts, 0, 0))
+>T : Symbol(T, Decl(b.ts, 0, 9))
+>value : Symbol(value, Decl(b.ts, 0, 30))
+>T : Symbol(T, Decl(b.ts, 0, 9))
+
+const make = (): Box<number> => ({ value: 1 }) as any;
+>make : Symbol(make, Decl(b.ts, 1, 5))
+>Box : Symbol(Box, Decl(b.ts, 0, 0))
+>value : Symbol(value, Decl(b.ts, 1, 34))
+

@@ -1,0 +1,58 @@
+//// [tests/cases/compiler/baseTypeCycleIndexedAccessConstraint.ts] ////
+
+=== types.ts ===
+type Dict = { [k: string]: Box<1> };
+>Dict : Symbol(Dict, Decl(types.ts, 0, 0))
+>k : Symbol(k, Decl(types.ts, 0, 15))
+>Box : Symbol(Box, Decl(types.ts, 0, 36))
+
+interface Box<T> { }
+>Box : Symbol(Box, Decl(types.ts, 0, 36))
+>T : Symbol(T, Decl(types.ts, 1, 14))
+
+type RequireString<T extends string> = T;
+>RequireString : Symbol(RequireString, Decl(types.ts, 1, 20))
+>T : Symbol(T, Decl(types.ts, 2, 19))
+>T : Symbol(T, Decl(types.ts, 2, 19))
+
+=== use.ts ===
+function f<K extends "a" | "b">() {
+>f : Symbol(f, Decl(use.ts, 0, 0))
+>K : Symbol(K, Decl(use.ts, 0, 11))
+
+    interface C extends Box<Dict[B[K]]> {
+>C : Symbol(C, Decl(use.ts, 0, 35))
+>Box : Symbol(Box, Decl(types.ts, 0, 36))
+>Dict : Symbol(Dict, Decl(types.ts, 0, 0))
+>B : Symbol(B, Decl(cycle.ts, 1, 37))
+>K : Symbol(K, Decl(use.ts, 0, 11))
+
+        check: RequireString<B[K]>;
+>check : Symbol(C.check, Decl(use.ts, 1, 41))
+>RequireString : Symbol(RequireString, Decl(types.ts, 1, 20))
+>B : Symbol(B, Decl(cycle.ts, 1, 37))
+>K : Symbol(K, Decl(use.ts, 0, 11))
+    }
+    let x!: B[K];
+>x : Symbol(x, Decl(use.ts, 4, 7))
+>B : Symbol(B, Decl(cycle.ts, 1, 37))
+>K : Symbol(K, Decl(use.ts, 0, 11))
+
+    return x.length;
+>x : Symbol(x, Decl(use.ts, 4, 7))
+}
+
+=== cycle.ts ===
+// @ts-expect-error
+interface A extends B { a: "fromA"; }
+>A : Symbol(A, Decl(cycle.ts, 0, 0))
+>B : Symbol(B, Decl(cycle.ts, 1, 37))
+>a : Symbol(A.a, Decl(cycle.ts, 1, 23))
+
+// @ts-expect-error
+interface B extends A { b: "fromB"; [k: string]: "fromA" | "fromB" | boolean; }
+>B : Symbol(B, Decl(cycle.ts, 1, 37))
+>A : Symbol(A, Decl(cycle.ts, 0, 0))
+>b : Symbol(B.b, Decl(cycle.ts, 3, 23))
+>k : Symbol(k, Decl(cycle.ts, 3, 37))
+

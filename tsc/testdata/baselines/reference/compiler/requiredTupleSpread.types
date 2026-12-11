@@ -1,0 +1,56 @@
+//// [tests/cases/compiler/requiredTupleSpread.ts] ////
+
+=== a.ts ===
+declare function append<T extends readonly unknown[]>(tail: T): [prefix?: 0, ...T];
+>append : <T extends readonly unknown[]>(tail: T) => [prefix?: 0, ...T]
+>tail : T
+
+declare const required: [middle: 1, last: 2];
+>required : [middle: 1, last: 2]
+
+declare const optional: [middle: 1, last?: 2];
+>optional : [middle: 1, last?: 2 | undefined]
+
+const withRequired = append(required);
+>withRequired : [prefix: 0 | undefined, middle: 1, last: 2]
+>append(required) : [prefix: 0 | undefined, middle: 1, last: 2]
+>append : <T extends readonly unknown[]>(tail: T) => [prefix?: 0, ...T]
+>required : [middle: 1, last: 2]
+
+const withOptional = append(optional);
+>withOptional : [prefix: 0 | undefined, middle: 1, last?: 2 | undefined]
+>append(optional) : [prefix: 0 | undefined, middle: 1, last?: 2 | undefined]
+>append : <T extends readonly unknown[]>(tail: T) => [prefix?: 0, ...T]
+>optional : [middle: 1, last?: 2 | undefined]
+
+const withEmpty = append([] as const);
+>withEmpty : [prefix?: 0 | undefined]
+>append([] as const) : [prefix?: 0 | undefined]
+>append : <T extends readonly unknown[]>(tail: T) => [prefix?: 0, ...T]
+>[] as const : readonly []
+>[] : readonly []
+
+const acceptRequired: [0 | undefined, 1, 2] = withRequired;
+>acceptRequired : [0 | undefined, 1, 2]
+>withRequired : [prefix: 0 | undefined, middle: 1, last: 2]
+
+const acceptOptional: [0 | undefined, 1, 2?] = withOptional;
+>acceptOptional : [0 | undefined, 1, (2 | undefined)?]
+>withOptional : [prefix: 0 | undefined, middle: 1, last?: 2 | undefined]
+
+const acceptEmpty: [0?] = withEmpty;
+>acceptEmpty : [(0 | undefined)?]
+>withEmpty : [prefix?: 0 | undefined]
+
+const showRequired: never = withRequired;
+>showRequired : never
+>withRequired : [prefix: 0 | undefined, middle: 1, last: 2]
+
+const showOptional: never = withOptional;
+>showOptional : never
+>withOptional : [prefix: 0 | undefined, middle: 1, last?: 2 | undefined]
+
+const showEmpty: never = withEmpty;
+>showEmpty : never
+>withEmpty : [prefix?: 0 | undefined]
+
