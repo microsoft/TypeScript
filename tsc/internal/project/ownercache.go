@@ -92,7 +92,7 @@ func (c *OwnerCache[K, V, LoadArgs]) ParseAndAcquire(identity K, owner uint64, l
 		entry.value = value
 	}
 	entry.owners[owner] = struct{}{}
-	return entry.value
+	return value
 }
 
 func (c *OwnerCache[K, V, LoadArgs]) Has(identity K) bool {
