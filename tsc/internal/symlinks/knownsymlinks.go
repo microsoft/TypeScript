@@ -2,6 +2,7 @@ package symlinks
 
 import (
 	"strings"
+	"sync/atomic"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/collections"
@@ -26,6 +27,30 @@ type KnownSymlinks struct {
 	files                 collections.SyncMap[tspath.PathKey, tspath.RootedFilePath]
 	filesByRealpath       collections.SyncMap[tspath.PathKey, *collections.SyncSet[tspath.RootedFilePath]]
 	caseSensitivity       tspath.CaseSensitivity
+	hasDirectories        atomic.Bool
+	hasUppercaseRoot      atomic.Bool
+}
+
+func (cache *KnownSymlinks) HasAnyDirectory() bool {
+	return cache.hasDirectories.Load()
+}
+
+func (cache *KnownSymlinks) HasUppercaseRoot() bool {
+	return cache.hasUppercaseRoot.Load()
+}
+
+func hasNonDynamicUppercaseRoot(p tspath.PathKey) bool {
+	s := string(p)
+	if tspath.IsEncodedDynamicFileName(s) {
+		return false
+	}
+	root := s[:tspath.GetRootLength(s)]
+	for i := range len(root) {
+		if 'A' <= root[i] && root[i] <= 'Z' {
+			return true
+		}
+	}
+	return false
 }
 
 func (cache *KnownSymlinks) HasDirectory(symlinkPath tspath.PathKey) bool {
@@ -61,6 +86,12 @@ func (cache *KnownSymlinks) SetDirectory(symlink tspath.RootedDirectoryPath, sym
 			set, _ := cache.directoriesByRealpath.LoadOrStore(realDirectory.RealPath, &collections.SyncSet[tspath.RootedDirectoryPath]{})
 			set.Add(symlink)
 		}
+	}
+	if realDirectory != nil {
+		if hasNonDynamicUppercaseRoot(symlinkPath) {
+			cache.hasUppercaseRoot.Store(true)
+		}
+		cache.hasDirectories.Store(true)
 	}
 	cache.directories.Store(symlinkPath, realDirectory)
 }
