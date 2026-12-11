@@ -550,3 +550,185 @@ export const y28 = 2 ** 3 satisfies any satisfies number ** 2;  // Error
 > : any
 >2 : 2
 
+declare const a: number;
+>a : number
+
+declare const b: number;
+>b : number
+
+declare const g: number;
+>g : number
+
+export const x29 = a ?? (1 + 1 as number) * 2;
+>x29 : number
+>a ?? (1 + 1 as number) * 2 : number
+>a : number
+>(1 + 1 as number) * 2 : number
+>(1 + 1 as number) : number
+>1 + 1 as number : number
+>1 + 1 : number
+>1 : 1
+>1 : 1
+>2 : 2
+
+export const x30 = a ?? 1 + 1 as number * 2;
+>x30 : number
+>a ?? 1 + 1 as number * 2 : number
+>a ?? 1 + 1 as number : number
+>a : number
+>1 + 1 as number : number
+>1 + 1 : number
+>1 : 1
+>1 : 1
+>2 : 2
+
+export const x31 = 1 >> 0 as number;
+>x31 : number
+>1 >> 0 as number : number
+>1 >> 0 : number
+>1 : 1
+>0 : 0
+
++1;
+>+1 : 1
+>1 : 1
+
+export const x32 = 1 >> 0 as number
+>x32 : number
+>1 >> 0 as number : number
+>1 >> 0 : number
+>1 : 1
+>0 : 0
+
+    + 1;
+>+ 1 : 1
+>1 : 1
+
+export const x33 = (a || 1 >> 0 as number)
+>x33 : number
+>(a || 1 >> 0 as number)    + 1 : number
+>(a || 1 >> 0 as number) : number
+>a || 1 >> 0 as number : number
+>a : number
+>1 >> 0 as number : number
+>1 >> 0 : number
+>1 : 1
+>0 : 0
+
+    + 1;
+>1 : 1
+
+export const x34 = a || 1 >> 0 as number
+>x34 : number
+>a || 1 >> 0 as number    + 1 : number
+>a || 1 >> 0 as number : number
+>a : number
+>1 >> 0 as number : number
+>1 >> 0 : number
+>1 : 1
+>0 : 0
+
+    + 1;
+>1 : 1
+
+export const y29 = (a || 1 + 1 satisfies number) / 2;
+>y29 : number
+>(a || 1 + 1 satisfies number) / 2 : number
+>(a || 1 + 1 satisfies number) : number
+>a || 1 + 1 satisfies number : number
+>a : number
+>1 + 1 satisfies number : number
+>1 + 1 : number
+>1 : 1
+>1 : 1
+>2 : 2
+
+export const y30 = a || 1 + 1 satisfies number / 2;
+>y30 : number
+>a || 1 + 1 satisfies number / 2 : number
+>a || 1 + 1 satisfies number : number
+>a : number
+>1 + 1 satisfies number : number
+>1 + 1 : number
+>1 : 1
+>1 : 1
+>2 : 2
+
+export const y31 = a || b && (1 + 1 satisfies number) * 2;
+>y31 : number
+>a || b && (1 + 1 satisfies number) * 2 : number
+>a : number
+>b && (1 + 1 satisfies number) * 2 : number
+>b : number
+>(1 + 1 satisfies number) * 2 : number
+>(1 + 1 satisfies number) : number
+>1 + 1 satisfies number : number
+>1 + 1 : number
+>1 : 1
+>1 : 1
+>2 : 2
+
+export const y32 = a || b && 1 + 1 satisfies number * 2;
+>y32 : number
+>a || b && 1 + 1 satisfies number * 2 : number
+>a : number
+>b && 1 + 1 satisfies number * 2 : number
+>b && 1 + 1 satisfies number : number
+>b : number
+>1 + 1 satisfies number : number
+>1 + 1 : number
+>1 : 1
+>1 : 1
+>2 : 2
+
+export const y33 = 1 + 1 satisfies number;
+>y33 : number
+>1 + 1 satisfies number : number
+>1 + 1 : number
+>1 : 1
+>1 : 1
+
+/ 2 /g;
+>/ 2 /g : RegExp
+
+export const y34 = 1 + 1 satisfies number
+>y34 : number
+>1 + 1 satisfies number : number
+>1 + 1 : number
+>1 : 1
+>1 : 1
+
+    / 2 /g;
+>/ 2 /g : RegExp
+
+export const y35 = (a || 1 + 1 satisfies number)
+>y35 : number
+>(a || 1 + 1 satisfies number)    / 2 /g : number
+>(a || 1 + 1 satisfies number)    / 2 : number
+>(a || 1 + 1 satisfies number) : number
+>a || 1 + 1 satisfies number : number
+>a : number
+>1 + 1 satisfies number : number
+>1 + 1 : number
+>1 : 1
+>1 : 1
+
+    / 2 /g;
+>2 : 2
+>g : number
+
+export const y36 = a || 1 + 1 satisfies number
+>y36 : number
+>a || 1 + 1 satisfies number    / 2 /g : number
+>a || 1 + 1 satisfies number    / 2 : number
+>a || 1 + 1 satisfies number : number
+>a : number
+>1 + 1 satisfies number : number
+>1 + 1 : number
+>1 : 1
+>1 : 1
+
+    / 2 /g;
+>2 : 2
+>g : number
+

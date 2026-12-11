@@ -4820,6 +4820,9 @@ func (p *Parser) parseBinaryExpressionRest(precedence ast.OperatorPrecedence, le
 					p.reportInvalidExponentiationLeftOperand(lastOperand, unaryOperator)
 				}
 				if shouldConsumeBinaryOperator(nextOperator, nextPrecedence, lastPrecedence) {
+					if precedence > ast.OperatorPrecedenceLowest || p.hasPrecedingLineBreak() {
+						p.parseErrorAtCurrentToken(diagnostics.Unexpected_token)
+					}
 					break
 				}
 			}

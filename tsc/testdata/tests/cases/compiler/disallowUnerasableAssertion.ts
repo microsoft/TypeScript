@@ -78,3 +78,36 @@ export const y26 = 2 * 3 satisfies any satisfies number * 2;
 // Equal-precedence right-associative operators do not.
 export const y27 = 2 ** 3 satisfies number ** 2;  // Error
 export const y28 = 2 ** 3 satisfies any satisfies number ** 2;  // Error
+
+declare const a: number;
+declare const b: number;
+declare const g: number;
+
+export const x29 = a ?? (1 + 1 as number) * 2;
+export const x30 = a ?? 1 + 1 as number * 2;
+
+export const x31 = 1 >> 0 as number;
++1;
+export const x32 = 1 >> 0 as number
+    + 1;
+
+export const x33 = (a || 1 >> 0 as number)
+    + 1;
+export const x34 = a || 1 >> 0 as number
+    + 1;
+
+export const y29 = (a || 1 + 1 satisfies number) / 2;
+export const y30 = a || 1 + 1 satisfies number / 2;
+
+export const y31 = a || b && (1 + 1 satisfies number) * 2;
+export const y32 = a || b && 1 + 1 satisfies number * 2;
+
+export const y33 = 1 + 1 satisfies number;
+/ 2 /g;
+export const y34 = 1 + 1 satisfies number
+    / 2 /g;
+
+export const y35 = (a || 1 + 1 satisfies number)
+    / 2 /g;
+export const y36 = a || 1 + 1 satisfies number
+    / 2 /g;
