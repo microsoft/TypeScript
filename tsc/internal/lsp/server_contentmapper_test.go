@@ -3,6 +3,7 @@ package lsp_test
 import (
 	"context"
 	"io"
+	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -329,7 +330,7 @@ func TestRunExternalCodeServerOptionAndInitializationOption(t *testing.T) {
 		t.Skip("bundled files are not embedded")
 	}
 
-	files := map[string]string{
+	baseFiles := map[string]string{
 		"/home/project/tsconfig.json": `{
 			"compilerOptions": { "target": "es2020", "module": "esnext", "moduleResolution": "bundler", "strict": true },
 			"contentMappers": [ { "package": "mapper", "extensions": [".box"] } ]
@@ -343,6 +344,7 @@ func TestRunExternalCodeServerOptionAndInitializationOption(t *testing.T) {
 		name                  string
 		serverOption          bool
 		initializationOption  *bool
+		nodeExecutablePath    *string
 		expectContentMappings bool
 	}{
 		{name: "neither", expectContentMappings: false},
@@ -351,6 +353,8 @@ func TestRunExternalCodeServerOptionAndInitializationOption(t *testing.T) {
 		{name: "initialization option", initializationOption: new(true), expectContentMappings: true},
 		{name: "both", serverOption: true, initializationOption: new(true), expectContentMappings: true},
 		{name: "server option with initialization option false", serverOption: true, initializationOption: new(false), expectContentMappings: true},
+		{name: "node executable path", initializationOption: new(true), nodeExecutablePath: new("/VS Code/Code"), expectContentMappings: true},
+		{name: "node executable path without permission", nodeExecutablePath: new("/VS Code/Code"), expectContentMappings: false},
 	}
 
 	onServerRequest := func(_ context.Context, req *lsproto.RequestMessage) *lsproto.ResponseMessage {
@@ -367,12 +371,23 @@ func TestRunExternalCodeServerOptionAndInitializationOption(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
+			files := maps.Clone(baseFiles)
+			spawn := contentmappertest.NewSpawner().Spawn
+			if tt.nodeExecutablePath != nil {
+				const manifestPath = "/home/project/node_modules/mapper/package.json"
+				files[manifestPath] = strings.ReplaceAll(files[manifestPath], contentmappertest.TransformingMapper, "node")
+				mapperSpawn := spawn
+				spawn = func(command []string, dir string, stderr io.Writer) (io.ReadWriteCloser, error) {
+					assert.Equal(t, command[0], *tt.nodeExecutablePath)
+					return mapperSpawn([]string{contentmappertest.TransformingMapper}, dir, stderr)
+				}
+			}
 			client, closeClient := lsptestutil.NewLSPClient(t, lsp.ServerOptions{
 				Err:                io.Discard,
 				Cwd:                "/home/project",
 				FS:                 bundled.WrapFS(vfstest.FromMap(files, tspath.CaseInsensitive)),
 				DefaultLibraryPath: bundled.LibPath(),
-				Spawn:              contentmappertest.NewSpawner().Spawn,
+				Spawn:              spawn,
 				RunExternalCode:    tt.serverOption,
 			}, onServerRequest)
 			t.Cleanup(func() { _ = closeClient() })
@@ -381,7 +396,8 @@ func TestRunExternalCodeServerOptionAndInitializationOption(t *testing.T) {
 				Capabilities: &lsproto.ClientCapabilities{},
 				RootUri:      lsproto.DocumentUriOrNull{DocumentUri: new(lsproto.DocumentUri("file:///home/project"))},
 				InitializationOptions: &lsproto.InitializationOptionsOrNull{InitializationOptions: &lsproto.InitializationOptions{
-					RunExternalCode: tt.initializationOption,
+					RunExternalCode:    tt.initializationOption,
+					NodeExecutablePath: tt.nodeExecutablePath,
 				}},
 			})
 			assert.Assert(t, ok && initMsg.AsResponse().Error == nil, "initialize failed")
