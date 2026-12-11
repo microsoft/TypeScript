@@ -101,8 +101,7 @@ a /  > ;
 <a:b></b>;
 //// [9.jsx]
 "use strict";
-<a:b c></a:b>;
-c > ;
+<a:b c></a:b>.c > ;
 //// [10.jsx]
 "use strict";
 <a.b c></a.b>;
@@ -119,13 +118,11 @@ a > ;
 <a.></a.>;
 //// [14.jsx]
 "use strict";
-<a />;
-[foo] > ;
+<a />[foo] > ;
 a[foo] > ;
 //// [15.jsx]
 "use strict";
-<a />;
-['foo'] > ;
+<a />['foo'] > ;
 a['foo'] > ;
 //// [16.jsx]
 "use strict";

@@ -4852,7 +4852,7 @@ func (p *Parser) parseUnaryExpressionOrHigher() *ast.Expression {
 	//      5) --UnaryExpression[?Yield]
 	if p.isUpdateExpression() {
 		pos := p.nodePos()
-		updateExpression := p.parseUpdateExpression()
+		updateExpression := p.parseUpdateExpression(true /*recoverAdjacentJsx*/)
 		if p.token == ast.KindAsteriskAsteriskToken {
 			return p.parseBinaryExpressionRest(ast.GetBinaryOperatorPrecedence(p.token), updateExpression, pos)
 		}
@@ -4896,17 +4896,27 @@ func (p *Parser) isUpdateExpression() bool {
 	return true
 }
 
-func (p *Parser) parseUpdateExpression() *ast.Expression {
+func (p *Parser) parseUpdateExpression(recoverAdjacentJsx bool) *ast.Expression {
 	pos := p.nodePos()
 	if p.token == ast.KindPlusPlusToken || p.token == ast.KindMinusMinusToken {
 		operator := p.token
 		p.nextToken()
 		return p.finishNode(p.factory.NewPrefixUnaryExpression(operator, p.parseLeftHandSideExpressionOrHigher()), pos)
-	} else if p.languageVariant == core.LanguageVariantJSX && p.token == ast.KindLessThanToken && p.lookAhead((*Parser).nextTokenIsIdentifierOrKeywordOrGreaterThan) {
-		// JSXElement is part of primaryExpression
-		return p.parseJsxElementOrSelfClosingElementOrFragment(true /*inExpressionContext*/, -1 /*topInvalidNodePosition*/, nil /*openingTag*/, false /*mustBeUnary*/)
 	}
-	expression := p.parseLeftHandSideExpressionOrHigher()
+	var expression *ast.Expression
+	if recoverAdjacentJsx && p.token == ast.KindLessThanToken {
+		// A '<' without a tag name or '>' can be a comparison with a missing left operand.
+		if !p.lookAhead((*Parser).nextTokenIsIdentifierOrKeywordOrGreaterThan) {
+			return p.parseIdentifierWithDiagnostic(diagnostics.Expression_expected, nil)
+		}
+		root := p.parsePrimaryExpression()
+		if adjacent := p.tryParseInvalidAdjacentJsxElements(root); adjacent != nil {
+			return adjacent
+		}
+		expression = p.parseCallExpressionRest(pos, root)
+	} else {
+		expression = p.parseLeftHandSideExpressionOrHigher()
+	}
 	if (p.token == ast.KindPlusPlusToken || p.token == ast.KindMinusMinusToken) && !p.hasPrecedingLineBreak() {
 		operator := p.token
 		p.nextToken()
@@ -4915,7 +4925,7 @@ func (p *Parser) parseUpdateExpression() *ast.Expression {
 	return expression
 }
 
-func (p *Parser) parseJsxElementOrSelfClosingElementOrFragment(inExpressionContext bool, topInvalidNodePosition int, openingTag *ast.Node, mustBeUnary bool) *ast.Expression {
+func (p *Parser) parseJsxElementOrSelfClosingElementOrFragment(inExpressionContext bool, openingTag *ast.Node) *ast.Expression {
 	pos := p.nodePos()
 	opening := p.parseJsxOpeningOrSelfClosingElementOrOpeningFragment(inExpressionContext)
 	var result *ast.Expression
@@ -4972,27 +4982,35 @@ func (p *Parser) parseJsxElementOrSelfClosingElementOrFragment(inExpressionConte
 	default:
 		panic("Unhandled case in parseJsxElementOrSelfClosingElementOrFragment")
 	}
-	// If the user writes the invalid code '<div></div><div></div>' in an expression context (i.e. not wrapped in
-	// an enclosing tag), we'll naively try to parse   ^ this as a 'less than' operator and the remainder of the tag
-	// as garbage, which will cause the formatter to badly mangle the JSX. Perform a speculative parse of a JSX
-	// element if we see a < token so that we can wrap it in a synthetic binary expression so the formatter
-	// does less damage and we can report a better error.
-	// Since JSX elements are invalid < operands anyway, this lookahead parse will only occur in error scenarios
-	// of one sort or another.
-	// If we are in a unary context, we can't do this recovery; the binary expression we return here is not
-	// a valid UnaryExpression and will cause problems later.
-	if !mustBeUnary && inExpressionContext && p.token == ast.KindLessThanToken {
-		topBadPos := topInvalidNodePosition
-		if topBadPos < 0 {
-			topBadPos = result.Pos()
-		}
-		invalidElement := p.parseJsxElementOrSelfClosingElementOrFragment( /*inExpressionContext*/ true, topBadPos, nil, false)
-		operatorToken := p.factory.NewToken(ast.KindCommaToken)
-		operatorToken.Loc = core.NewTextRange(invalidElement.Pos(), invalidElement.Pos())
-		p.parseErrorAt(scanner.SkipTrivia(p.sourceText, topBadPos), invalidElement.End(), diagnostics.JSX_expressions_must_have_one_parent_element)
-		result = p.finishNode(p.factory.NewBinaryExpression(nil /*modifiers*/, result, nil /*typeNode*/, operatorToken, invalidElement), pos)
-	}
 	return result
+}
+
+func (p *Parser) tryParseInvalidAdjacentJsxElements(first *ast.Expression) *ast.Expression {
+	// Recover adjacent JSX roots as a synthetic comma expression so the formatter can
+	// preserve both elements and the diagnostic can span them. Check before parsing type
+	// arguments, since a sibling such as <b>(text)</b> can start like a generic call.
+	elements := []*ast.Expression{first}
+	for p.token == ast.KindLessThanToken && p.lookAhead((*Parser).nextTokenIsIdentifierOrKeywordOrGreaterThan) {
+		state := p.mark()
+		element := p.parseJsxElementOrSelfClosingElementOrFragment(true /*inExpressionContext*/, nil /*openingTag*/)
+		if len(p.diagnostics) != state.diagnosticsLen && first.Flags&ast.NodeFlagsThisNodeHasError == 0 {
+			// Leave '<' for type arguments or a comparison after a well-formed JSX root.
+			p.rewind(state)
+			break
+		}
+		elements = append(elements, element)
+	}
+	if len(elements) == 1 {
+		return nil
+	}
+	expression := elements[len(elements)-1]
+	p.parseErrorAt(scanner.SkipTrivia(p.sourceText, first.Pos()), expression.End(), diagnostics.JSX_expressions_must_have_one_parent_element)
+	for i := len(elements) - 2; i >= 0; i-- {
+		operatorToken := p.factory.NewToken(ast.KindCommaToken)
+		operatorToken.Loc = core.NewTextRange(expression.Pos(), expression.Pos())
+		expression = p.finishNode(p.factory.NewBinaryExpression(nil /*modifiers*/, elements[i], nil /*typeNode*/, operatorToken, expression), elements[i].Pos())
+	}
+	return expression
 }
 
 func (p *Parser) parseJsxChildren(openingTag *ast.Expression) *ast.NodeList {
@@ -5041,7 +5059,7 @@ func (p *Parser) parseJsxChild(openingTag *ast.Node, token ast.Kind) *ast.Expres
 	case ast.KindOpenBraceToken:
 		return p.parseJsxExpression(false /*inExpressionContext*/)
 	case ast.KindLessThanToken:
-		return p.parseJsxElementOrSelfClosingElementOrFragment(false /*inExpressionContext*/, -1 /*topInvalidNodePosition*/, openingTag, false)
+		return p.parseJsxElementOrSelfClosingElementOrFragment(false /*inExpressionContext*/, openingTag)
 	}
 	panic("Unhandled case in parseJsxChild")
 }
@@ -5231,7 +5249,7 @@ func (p *Parser) parseJsxAttributeValue() *ast.Expression {
 		if p.token == ast.KindLessThanToken {
 			// An attribute value must be a single JsxAttributeValue, so don't allow the sibling-element
 			// recovery to wrap it in a synthetic binary expression.
-			return p.parseJsxElementOrSelfClosingElementOrFragment(true /*inExpressionContext*/, -1 /*topInvalidNodePosition*/, nil /*openingTag*/, true /*mustBeUnary*/)
+			return p.parseJsxElementOrSelfClosingElementOrFragment(true /*inExpressionContext*/, nil /*openingTag*/)
 		}
 		p.parseErrorAtCurrentToken(diagnostics.X_or_JSX_element_expected)
 	}
@@ -5263,23 +5281,18 @@ func (p *Parser) parseSimpleUnaryExpression() *ast.Expression {
 	case ast.KindVoidKeyword:
 		return p.parseVoidExpression()
 	case ast.KindLessThanToken:
-		// Just like in parseUpdateExpression, we need to avoid parsing type assertions when
-		// in JSX and we see an expression like "+ <foo> bar".
-		if p.languageVariant == core.LanguageVariantJSX {
-			return p.parseJsxElementOrSelfClosingElementOrFragment(true /*inExpressionContext*/, -1 /*topInvalidNodePosition*/, nil /*openingTag*/, true /*mustBeUnary*/)
+		// In JSX, the '<' in "+ <foo>bar</foo>" starts an element.
+		if p.languageVariant != core.LanguageVariantJSX {
+			// TypeScript extends UnaryExpression with < type > UnaryExpression.
+			return p.parseTypeAssertion()
 		}
-		// // This is modified UnaryExpression grammar in TypeScript
-		// //  UnaryExpression (modified):
-		// //      < type > UnaryExpression
-		return p.parseTypeAssertion()
 	case ast.KindAwaitKeyword:
 		if p.isAwaitExpression() {
 			return p.parseAwaitExpression()
 		}
-		fallthrough
-	default:
-		return p.parseUpdateExpression()
 	}
+	// The synthetic binary expression for adjacent JSX roots is not a valid unary operand.
+	return p.parseUpdateExpression(false /*recoverAdjacentJsx*/)
 }
 
 func (p *Parser) parsePrefixUnaryExpression() *ast.Node {
@@ -5777,6 +5790,11 @@ func (p *Parser) parsePrimaryExpression() *ast.Expression {
 		return p.parseArrayLiteralExpression()
 	case ast.KindOpenBraceToken:
 		return p.parseObjectLiteralExpression()
+	case ast.KindLessThanToken:
+		// JSX elements and fragments are primary expressions.
+		if p.languageVariant == core.LanguageVariantJSX {
+			return p.parseJsxElementOrSelfClosingElementOrFragment(true /*inExpressionContext*/, nil /*openingTag*/)
+		}
 	case ast.KindAsyncKeyword:
 		// Async arrow functions are parsed earlier in parseAssignmentExpressionOrHigher.
 		// If we encounter `async [no LineTerminator here] function` then this is an async
@@ -6387,6 +6405,8 @@ func (p *Parser) isStartOfLeftHandSideExpression() bool {
 		return true
 	case ast.KindImportKeyword:
 		return p.isNextTokenOpenParenOrLessThanOrDot()
+	case ast.KindLessThanToken:
+		return p.languageVariant == core.LanguageVariantJSX && p.lookAhead((*Parser).nextTokenIsIdentifierOrKeywordOrGreaterThan)
 	}
 	return p.isIdentifier()
 }

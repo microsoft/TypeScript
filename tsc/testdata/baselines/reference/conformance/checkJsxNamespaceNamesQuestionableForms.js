@@ -18,6 +18,5 @@ declare namespace JSX {
 //// [checkJsxNamespaceNamesQuestionableForms.jsx]
 "use strict";
 <a:b></a:b>;
-<b:c x></b:c>;
-x > ;
+<b:c x></b:c>.x > ;
 <this:b></this:b>;
