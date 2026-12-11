@@ -11967,13 +11967,21 @@ func (c *Checker) getEntityNameForExtendingInterface(node *ast.Node) *ast.Node {
 }
 
 func (c *Checker) isUncalledFunctionReference(node *ast.Node, symbol *ast.Symbol) bool {
-	if symbol.Flags()&(ast.SymbolFlagsFunction|ast.SymbolFlagsMethod) != 0 {
-		parent := ast.FindAncestor(node.Parent, func(n *ast.Node) bool { return !ast.IsAccessExpression(n) })
-		if parent == nil {
-			parent = node.Parent
-		}
-		if ast.IsCallLikeExpression(parent) {
-			return ast.IsCallOrNewExpression(parent) && ast.IsIdentifier(node) && c.hasMatchingArgument(parent, node)
+	isFunctionOrMethod := symbol.Flags()&(ast.SymbolFlagsFunction|ast.SymbolFlagsMethod) != 0
+	if !isFunctionOrMethod && symbol.CheckFlags()&ast.CheckFlagsSynthetic != 0 {
+		// A union or intersection represents methods as a synthetic property.
+		// Only treat it as a function/method reference if all declarations are functions or methods (not accessors)
+		// and its type is not `any` (whose calls resolve to `anySignature` without a declaration).
+		declarations := symbol.Declarations()
+		isFunctionOrMethod = len(declarations) != 0 &&
+			core.Every(declarations, func(d *ast.Node) bool {
+				return ast.IsFunctionDeclaration(d) || ast.IsMethodDeclaration(d) || d.Kind == ast.KindMethodSignature
+			}) &&
+			c.getTypeOfSymbol(symbol).flags&TypeFlagsAny == 0
+	}
+	if isFunctionOrMethod {
+		if node.Parent != nil && ast.IsCallLikeExpression(node.Parent) && ast.GetInvokedExpression(node.Parent) == node {
+			return false
 		}
 		return core.Every(symbol.Declarations(), func(d *ast.Node) bool {
 			return !ast.IsFunctionLike(d) || c.IsDeprecatedDeclaration(d)
