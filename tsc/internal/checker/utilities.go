@@ -1038,7 +1038,17 @@ func (s *orderedSet[T]) replace(oldValue T, newValue T) bool {
 }
 
 func getContainingFunctionOrClassStaticBlock(node *ast.Node) *ast.Node {
-	return ast.FindAncestor(node.Parent, ast.IsFunctionLikeOrClassStaticBlockDeclaration)
+	for node = node.Parent; node != nil; {
+		if node.Kind == ast.KindComputedPropertyName {
+			node = node.Parent.Parent
+			continue
+		}
+		if ast.IsFunctionLikeOrClassStaticBlockDeclaration(node) {
+			return node
+		}
+		node = node.Parent
+	}
+	return nil
 }
 
 func isNodeDescendantOf(node *ast.Node, ancestor *ast.Node) bool {
