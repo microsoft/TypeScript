@@ -185,8 +185,11 @@ func getCheckerAssociationsInOrder(fileWeights []int, adjacentFiles [][]int, fil
 	checkerWeights := make([]int, checkerCount)
 	averageCheckerWeight := (totalWeight + checkerCount - 1) / checkerCount
 	maxCheckerWeight := max(maxFileWeight, averageCheckerWeight+averageCheckerWeight/100)
-	totalWeightFloat := float64(totalWeight)
-	alpha := float64(penaltyMultiplier) * float64(edgeCount/2) * math.Sqrt(float64(checkerCount)) / (totalWeightFloat * math.Sqrt(totalWeightFloat))
+	alpha := 0.0
+	if totalWeight > 0 {
+		totalWeightFloat := float64(totalWeight)
+		alpha = float64(penaltyMultiplier) * float64(edgeCount/2) * math.Sqrt(float64(checkerCount)) / (totalWeightFloat * math.Sqrt(totalWeightFloat))
+	}
 	neighborCounts := make([]int, checkerCount)
 
 	for position := range fileWeights {
@@ -407,6 +410,13 @@ func (p *checkerPool) createCheckers() {
 			totalBaseWeight := 0
 			declarationBaseWeight := 0
 			for i, file := range p.program.files {
+				isDeclarationFile[i] = file.IsDeclarationFile
+				// Skipped default libraries incur no direct per-file checking work and have
+				// no module imports; excluding their size keeps library updates from shifting
+				// source-file partitions.
+				if p.program.IsSourceFileDefaultLibrary(file.PathKey()) && p.program.SkipTypeChecking(file, true) {
+					continue
+				}
 				baseWeight := getCheckerAssociationBaseWeight(file.NodeCount, len(file.Text()))
 				totalBaseWeight += baseWeight
 				if file.IsDeclarationFile {
@@ -414,7 +424,6 @@ func (p *checkerPool) createCheckers() {
 				}
 				baseWeights[i] = baseWeight
 				importCounts[i] = len(file.Imports())
-				isDeclarationFile[i] = file.IsDeclarationFile
 			}
 			policy := getCheckerAssociationPolicy(totalBaseWeight, declarationBaseWeight, checkerCount)
 			if policy.sourceFileWeightMultiplier != 1 {

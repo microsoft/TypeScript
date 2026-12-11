@@ -170,9 +170,11 @@ func (r *CompilerBaselineRunner) runTest(t *testing.T, filename string) {
 // When a program checks its files on several checkers, these tests can see different results depending on which
 // checker answers a query first.
 var concurrentSkippedTests = map[string]string{
+	"checkOrderAwaitedCycle.ts":              "Awaited cycle errors depend on which checker resolves the cycle first.",
 	"checkOrderCircularDefaults.ts":          "Circular default results depend on which checker resolves the cycle first.",
 	"checkOrderSpreadCycle.ts":               "Spread cycle results depend on which checker resolves the cycle first.",
 	"checkOrderStableInstantiationErrors.ts": "Instantiation limit errors depend on which checker instantiates first.",
+	"clonedTypeParameterUnionOrder.ts":       "Cloned type parameter union order depends on which checker instantiates first.",
 }
 
 func (r *CompilerBaselineRunner) runSingleConfigTest(t *testing.T, testName string, test *compilerFileBasedTest, config *harnessutil.NamedTestConfiguration) {
