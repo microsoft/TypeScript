@@ -333,6 +333,8 @@ export interface SourceFile extends Node {
     readonly moduleAugmentations: readonly Node[];
     readonly ambientModuleNames: readonly string[];
     readonly externalModuleIndicator: Node | true | undefined;
+    /** The syntax node that identifies this file as a CommonJS module, if any. */
+    readonly commonJsModuleIndicator: Node | undefined;
     /** Returns the UTF-16 code unit offset of the start of each line. */
     getLineStarts(): readonly number[];
     /** Converts a UTF-16 code unit position into a 0-based line and character. */

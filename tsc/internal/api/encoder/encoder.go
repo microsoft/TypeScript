@@ -68,7 +68,7 @@ const (
 )
 
 const (
-	ProtocolVersion uint8 = 9
+	ProtocolVersion uint8 = 10
 )
 
 // Source File Binary Format
@@ -157,13 +157,14 @@ const (
 // | 36-40       | uint32 | Byte offset of `moduleAugmentations` node index array         |
 // | 40-44       | uint32 | Byte offset of `ambientModuleNames` string array              |
 // | 44-48       | uint32 | Node index of `externalModuleIndicator` (0 = nil)             |
-// | 48-52       | uint32 | Index of `originalText` in the string offsets section         |
-// | 52-56       | uint32 | Byte offset of `spanMap` in structured data                    |
-// | 56-60       | uint32 | Byte offset of `supplementalSourceFileNames` in structured data |
-// | 60-64       | uint32 | Index of `canonicalSourceFileName`, or noStructuredData         |
-// | 64-68       | uint32 | Index of `contentMapper`, or noStructuredData                   |
-// | 68-72       | uint32 | Index of `virtualFileName`, or noStructuredData                 |
-// | 72-76       | uint32 | Byte offset of `diagnosticDirectives` in structured data       |
+// | 48-52       | uint32 | Node index of `commonJsModuleIndicator` (0 = nil)             |
+// | 52-56       | uint32 | Index of `originalText` in the string offsets section         |
+// | 56-60       | uint32 | Byte offset of `spanMap` in structured data                    |
+// | 60-64       | uint32 | Byte offset of `supplementalSourceFileNames` in structured data |
+// | 64-68       | uint32 | Index of `canonicalSourceFileName`, or noStructuredData         |
+// | 68-72       | uint32 | Index of `contentMapper`, or noStructuredData                   |
+// | 72-76       | uint32 | Index of `virtualFileName`, or noStructuredData                 |
+// | 76-80       | uint32 | Byte offset of `diagnosticDirectives` in structured data       |
 //
 // Structured data (variable)
 // --------------------------
@@ -495,7 +496,7 @@ func encodeTree(rootNode *ast.Node, sourceFile *ast.SourceFile) ([]byte, *NodeIn
 	// Index 0 is a nil sentinel; real nodes start at index 1.
 	nodeTable := make([]*ast.Node, 1, initialNodeCount+1) // index 0 = nil sentinel
 
-	// Build a small map of nodes we need to track indices for (imports + moduleAugmentations).
+	// Build a small map of nodes referenced by SourceFile metadata.
 	// Values start at 0 and are filled in during the walk.
 	var nodeIndexMap map[*ast.Node]uint32
 	var sfExtendedDataOffset int // byte offset in extendedData where SourceFile fields start
@@ -503,6 +504,9 @@ func encodeTree(rootNode *ast.Node, sourceFile *ast.SourceFile) ([]byte, *NodeIn
 		sf := rootNode.AsSourceFile()
 		total := len(sf.Imports()) + len(sf.ModuleAugmentations)
 		if sf.ExternalModuleIndicator != nil && sf.ExternalModuleIndicator != rootNode {
+			total++
+		}
+		if sf.CommonJSModuleIndicator != nil {
 			total++
 		}
 		if total > 0 {
@@ -515,6 +519,9 @@ func encodeTree(rootNode *ast.Node, sourceFile *ast.SourceFile) ([]byte, *NodeIn
 			}
 			if sf.ExternalModuleIndicator != nil && sf.ExternalModuleIndicator != rootNode {
 				nodeIndexMap[sf.ExternalModuleIndicator] = 0
+			}
+			if sf.CommonJSModuleIndicator != nil {
+				nodeIndexMap[sf.CommonJSModuleIndicator] = 0
 			}
 		}
 	}
@@ -636,6 +643,7 @@ func encodeTree(rootNode *ast.Node, sourceFile *ast.SourceFile) ([]byte, *NodeIn
 			}
 		}
 		binary.LittleEndian.PutUint32(extendedData[sfExtendedDataOffset+44:], externalModuleIndicatorIndex)
+		binary.LittleEndian.PutUint32(extendedData[sfExtendedDataOffset+48:], nodeIndexMap[sf.CommonJSModuleIndicator])
 	}
 
 	metadata := uint32(ProtocolVersion) << 24
@@ -727,9 +735,8 @@ func recordExtendedData_SourceFile(node *ast.Node, strs *stringTable, positionMa
 		virtualFileNameIndex = strs.add(virtualFileName.AsString(), 0, 0, 0)
 	}
 	diagnosticDirectivesOffset := encodeDiagnosticDirectives(sf.DiagnosticDirectives(), positionMap, ast.ComputePositionMap(sf.OriginalText()), structuredData)
-	// imports, moduleAugmentations, ambientModuleNames offsets are placeholders;
-	// they will be patched after the tree walk when node indices are known.
-	*extendedData = appendUint32s(*extendedData, textIndex, fileNameIndex, pathIndex, uint32(sf.LanguageVariant), uint32(sf.ScriptKind), referencedFilesOffset, typeRefDirectivesOffset, libRefDirectivesOffset, noStructuredData, noStructuredData, noStructuredData, 0, originalTextIndex, spanMapOffset, supplementalFileNamesOffset, canonicalFileNameIndex, contentMapperIndex, virtualFileNameIndex, diagnosticDirectivesOffset)
+	// Tree-dependent metadata uses placeholders patched after the walk.
+	*extendedData = appendUint32s(*extendedData, textIndex, fileNameIndex, pathIndex, uint32(sf.LanguageVariant), uint32(sf.ScriptKind), referencedFilesOffset, typeRefDirectivesOffset, libRefDirectivesOffset, noStructuredData, noStructuredData, noStructuredData, 0, 0, originalTextIndex, spanMapOffset, supplementalFileNamesOffset, canonicalFileNameIndex, contentMapperIndex, virtualFileNameIndex, diagnosticDirectivesOffset)
 }
 
 func recordExtendedData_TemplateHead(node *ast.Node, strs *stringTable, positionMap *ast.PositionMap, extendedData *[]byte, structuredData *[]byte) {
