@@ -14,6 +14,7 @@ type WorkGroup interface {
 	Queue(fn func())
 
 	// RunAndWait runs all queued functions, blocking until they have all completed.
+	// A panic in a queued function is re-raised on the calling goroutine.
 	RunAndWait()
 }
 
@@ -36,9 +37,11 @@ func WorkGroupConcurrency(singleThreaded bool) int {
 }
 
 type parallelWorkGroup struct {
-	done      atomic.Bool
-	wg        sync.WaitGroup
-	semaphore Semaphore
+	done       atomic.Bool
+	wg         sync.WaitGroup
+	semaphore  Semaphore
+	panicOnce  sync.Once
+	panicValue any
 }
 
 var _ WorkGroup = (*parallelWorkGroup)(nil)
@@ -49,6 +52,11 @@ func (w *parallelWorkGroup) Queue(fn func()) {
 	}
 
 	w.wg.Go(func() {
+		defer func() {
+			if r := recover(); r != nil {
+				w.panicOnce.Do(func() { w.panicValue = r })
+			}
+		}()
 		// Running functions call Queue, so waiting for a slot there would deadlock at the limit.
 		defer w.semaphore.Acquire()()
 		fn()
@@ -58,6 +66,9 @@ func (w *parallelWorkGroup) Queue(fn func()) {
 func (w *parallelWorkGroup) RunAndWait() {
 	defer w.done.Store(true)
 	w.wg.Wait()
+	if w.panicValue != nil {
+		panic(w.panicValue)
+	}
 }
 
 type singleThreadedWorkGroup struct {
