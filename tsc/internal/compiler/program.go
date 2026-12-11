@@ -2091,17 +2091,14 @@ func (p *Program) Emit(ctx context.Context, options EmitOptions) *EmitResult {
 	}
 
 	newLine := p.Options().NewLine.GetNewLineCharacter()
-	writerPool := &sync.Pool{
-		New: func() any {
-			return printer.NewTextWriter(newLine, 0)
-		},
-	}
-	wg := core.NewWorkGroup(core.WorkGroupConcurrency(p.SingleThreaded()))
-	var emitters []*emitter
 	forceDtsEmit := options.EmitOnly == EmitOnlyBuilderSignature || options.ForceEmit && options.EmitOnly == EmitOnlyDts
 	forceJsEmit := options.ForceEmit && options.EmitOnly == EmitOnlyJs
 	sourceFiles := p.getSourceFilesToEmit(options.TargetSourceFiles, forceDtsEmit, forceJsEmit)
+	if len(sourceFiles) == 0 {
+		return &EmitResult{}
+	}
 
+	emitters := make([]*emitter, 0, len(sourceFiles))
 	for _, sourceFile := range sourceFiles {
 		if ctx.Err() != nil {
 			return nil
@@ -2141,6 +2138,27 @@ func (p *Program) Emit(ctx context.Context, options EmitOptions) *EmitResult {
 		})
 		emitter.transform()
 	}
+	if len(emitters) == 1 {
+		emitter := emitters[0]
+		transformFile(emitter)
+		if ctx.Err() != nil {
+			return nil
+		}
+		emitter.writer = printer.NewTextWriter(newLine, 0)
+		emitter.print()
+		emitter.writer = nil
+		if ctx.Err() != nil {
+			return nil
+		}
+		return new(emitter.emitResult)
+	}
+
+	writerPool := &sync.Pool{
+		New: func() any {
+			return printer.NewTextWriter(newLine, 0)
+		},
+	}
+	wg := core.NewWorkGroup(core.WorkGroupConcurrency(p.SingleThreaded()))
 	printFile := func(emitter *emitter) {
 		if ctx.Err() != nil {
 			return
@@ -2162,8 +2180,8 @@ func (p *Program) Emit(ctx context.Context, options EmitOptions) *EmitResult {
 		// checker shared by concurrent tasks would do that work in an order that depends on scheduling. Files are
 		// transformed in reverse program order, the order in which a single-threaded work group runs per-file tasks,
 		// so that a program with one checker produces the same output whether or not it is single-threaded. Printing
-		// does not use the checker, so it runs in tasks of its own. Single-threaded programs emit file by file instead,
-		// since queued prints would only run after every file is transformed.
+		// does not use the checker, so earlier files in a group print in tasks of their own while the final file prints
+		// inline on the group goroutine.
 		for _, group := range p.compilerCheckerPool.groupFilesByChecker(sourceFiles) {
 			if ctx.Err() != nil {
 				break
@@ -2172,7 +2190,7 @@ func (p *Program) Emit(ctx context.Context, options EmitOptions) *EmitResult {
 				continue
 			}
 			wg.Queue(func() {
-				for _, i := range slices.Backward(group) {
+				for pos, i := range slices.Backward(group) {
 					if ctx.Err() != nil {
 						return
 					}
@@ -2181,9 +2199,13 @@ func (p *Program) Emit(ctx context.Context, options EmitOptions) *EmitResult {
 					if ctx.Err() != nil {
 						return
 					}
-					wg.Queue(func() {
+					if pos == 0 {
 						printFile(emitter)
-					})
+					} else {
+						wg.Queue(func() {
+							printFile(emitter)
+						})
+					}
 				}
 			})
 		}
