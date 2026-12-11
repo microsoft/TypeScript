@@ -501,7 +501,7 @@ func getExtendsConfigPath(
 		errors = append(errors, CreateDiagnosticForNodeInSourceFileOrCompilerDiagnostic(errorFile, valueExpression, diagnostics.Network_path_0_is_not_supported, extendedConfig))
 		return "", errors
 	}
-	if tspath.IsRootedDiskPath(extendedConfig) || strings.HasPrefix(extendedConfig, "./") || strings.HasPrefix(extendedConfig, "../") {
+	if tspath.IsRootedDiskPath(extendedConfig) || tspath.PathIsRelative(extendedConfig) {
 		extendedConfigPath := tspath.ToRootedFilePath(extendedConfig, basePath)
 		if !fs.FileExists(extendedConfigPath) && !extendedConfigPath.ExtensionIs(tspath.ExtensionJson) {
 			extendedConfigPath = extendedConfigPath.AppendSuffix(tspath.ExtensionJson)

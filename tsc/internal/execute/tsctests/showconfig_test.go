@@ -266,6 +266,19 @@ func TestShowConfig(t *testing.T) {
 			},
 			commandLineArgs: []string{"-p", "tsconfig.json", "--showConfig"},
 		},
+		{
+			subScenario: "Show TSConfig rejects bare relative extends",
+			cwd:         "/home/src/workspaces/project/foo",
+			files: FileMap{
+				"/home/src/workspaces/project/tsconfig.json": `{}`,
+				"/home/src/workspaces/project/foo/a.ts":      `export const a = 1;`,
+				"/home/src/workspaces/project/foo/tsconfig.json": stringtestutil.Dedent(`
+				{
+					"extends": ".."
+				}`),
+			},
+			commandLineArgs: []string{"-p", "tsconfig.json", "--showConfig"},
+		},
 	}
 
 	for _, value := range []string{"true", "false"} {

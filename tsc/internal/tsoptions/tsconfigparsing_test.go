@@ -1140,6 +1140,45 @@ func TestParseJsonSourceFileConfigFileContentReportsCircularExtendsChain(t *test
 	})
 }
 
+// Bare "." / ".." must use filesystem extends resolution, not module lookup (#51782).
+func TestParseJsonSourceFileConfigFileContentRejectsBareRelativeExtends(t *testing.T) {
+	t.Parallel()
+	for _, extends := range []string{".", ".."} {
+		t.Run(extends, func(t *testing.T) {
+			t.Parallel()
+			files := map[string]string{
+				"/project/tsconfig.json":     `{}`,
+				"/project/foo/tsconfig.json": `{ "extends": "` + extends + `" }`,
+				"/project/foo/main.ts":       "export const x = 1;",
+			}
+			fs := tsoptionstest.NewVFS(files, tspath.CaseSensitive /*caseSensitivity*/)
+			configFileName := tspath.RootedFilePath("/project/foo/tsconfig.json")
+			configFile := tsoptions.NewTsconfigSourceFileFromFilePath(
+				configFileName,
+				fs.CaseSensitivity().PathKey(tspath.RootedPath(configFileName)),
+				files[configFileName.AsString()],
+			)
+
+			parsed := tsoptions.ParseJsonSourceFileConfigFileContent(
+				configFile,
+				tsoptions.NewDefaultParseConfigHost(fs),
+				"/project/foo",
+				nil,
+				nil,
+				nil,
+				nil,
+			)
+
+			notFound := core.Filter(parsed.Errors, func(diagnostic *ast.Diagnostic) bool {
+				return diagnostic.Code() == diagnostics.File_0_not_found.Code()
+			})
+			assert.DeepEqual(t, core.Map(notFound, (*ast.Diagnostic).MessageArgs), [][]string{
+				{extends},
+			})
+		})
+	}
+}
+
 // Extending an empty config file used to panic on nil Statements (#4265).
 func TestParseJsonSourceFileConfigFileContentWithEmptyExtendedConfig(t *testing.T) {
 	t.Parallel()
