@@ -347,6 +347,9 @@ type ParserState struct {
 	jsDiagnosticsLen            int
 	jsdocInfosLen               int
 	reparsedClonesLen           int
+	nodeCount                   int
+	textCount                   int
+	identifierCount             int
 	statementHasAwaitIdentifier bool
 	hasParseError               bool
 	commonJSModuleIndicator     *ast.Node
@@ -361,6 +364,9 @@ func (p *Parser) mark() ParserState {
 		jsDiagnosticsLen:            len(p.jsDiagnostics),
 		jsdocInfosLen:               len(p.jsdocInfos),
 		reparsedClonesLen:           len(p.reparsedClones),
+		nodeCount:                   p.factory.NodeCount(),
+		textCount:                   p.factory.TextCount(),
+		identifierCount:             p.identifierCount,
 		statementHasAwaitIdentifier: p.statementHasAwaitIdentifier,
 		hasParseError:               p.hasParseError,
 		commonJSModuleIndicator:     p.commonJSModuleIndicator,
@@ -376,6 +382,8 @@ func (p *Parser) rewind(state ParserState) {
 	p.jsDiagnostics = p.jsDiagnostics[0:state.jsDiagnosticsLen]
 	p.jsdocInfos = p.jsdocInfos[0:state.jsdocInfosLen]
 	p.reparsedClones = p.reparsedClones[0:state.reparsedClonesLen]
+	p.factory.RestoreCounts(state.nodeCount, state.textCount)
+	p.identifierCount = state.identifierCount
 	p.statementHasAwaitIdentifier = state.statementHasAwaitIdentifier
 	p.hasParseError = state.hasParseError
 	p.commonJSModuleIndicator = state.commonJSModuleIndicator
