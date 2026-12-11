@@ -27216,6 +27216,8 @@ func (c *Checker) getIntersectionTypeEx(types []*Type, flags IntersectionFlags, 
 			case core.Every(typeSet, isUnionWithNull):
 				c.filterTypes(typeSet, isNotNullType)
 				result = c.getUnionTypeEx([]*Type{c.getIntersectionTypeEx(typeSet, flags, nil /*alias*/), c.nullType}, UnionReductionLiteral, alias, nil /*origin*/)
+			case c.strictNullChecks && c.reduceImpossibleNullableUnions(&typeSet):
+				result = c.getIntersectionTypeEx(typeSet, flags, alias)
 			case len(typeSet) >= 3 && len(types) > 2:
 				// When we have three or more constituents, more than two inputs (to head off infinite reexpansion), some of which are unions, we employ a "divide and conquer" strategy
 				// where A & B & C & D is processed as (A & B) & (C & D). Since intersections of unions often produce far smaller
@@ -27275,6 +27277,130 @@ func isNotUndefinedType(t *Type) bool {
 
 func isNotNullType(t *Type) bool {
 	return t.flags&TypeFlagsNull == 0
+}
+
+// Under strictNullChecks, when an intersection contains both a union with null/undefined and a
+// constituent whose intersection with null/undefined would already be `never` under the rules in
+// getIntersectionTypeEx, removing those impossible constituents can collapse duplicate unions
+// (e.g. `U & (U | undefined)` -> `U`) before cross-product expansion. Only commit when filtering
+// produces `never` or deduplicates a constituent so unrelated unions keep their alias/origin in
+// cross-product types.
+func (c *Checker) reduceImpossibleNullableUnions(typeSetPtr *[]*Type) bool {
+	typeSet := *typeSetPtr
+	var excludeFlags TypeFlags
+	if core.Some(typeSet, func(t *Type) bool { return isUnionWithNullable(t, TypeFlagsUndefined) }) &&
+		core.Some(typeSet, func(t *Type) bool { return isDisjointFromNullable(t, TypeFlagsDefinitelyNonNullable|TypeFlagsNull) }) {
+		excludeFlags |= TypeFlagsUndefined
+	}
+	if core.Some(typeSet, func(t *Type) bool { return isUnionWithNullable(t, TypeFlagsNull) }) &&
+		core.Some(typeSet, func(t *Type) bool {
+			return isDisjointFromNullable(t, TypeFlagsDefinitelyNonNullable|TypeFlagsUndefined|TypeFlagsVoid)
+		}) {
+		excludeFlags |= TypeFlagsNull
+	}
+	if excludeFlags == 0 {
+		return false
+	}
+	// Fast pre-check: compute each constituent's post-filter size once and only allocate/filter
+	// when a union becomes empty or a filtered union matches another constituent's size.
+	var inlineLens [8]int
+	var inlineShrunk [8]bool
+	var postLens []int
+	var shrunk []bool
+	if len(typeSet) <= len(inlineLens) {
+		postLens = inlineLens[:len(typeSet)]
+		shrunk = inlineShrunk[:len(typeSet)]
+	} else {
+		postLens = make([]int, len(typeSet))
+		shrunk = make([]bool, len(typeSet))
+	}
+	canReduce := false
+	for i, t := range typeSet {
+		n := 1
+		if t.flags&TypeFlagsUnion != 0 {
+			types := t.Types()
+			n = len(types)
+			for _, u := range types {
+				if u.flags&TypeFlagsNullable == 0 {
+					break
+				}
+				if u.flags&excludeFlags != 0 {
+					n--
+				}
+			}
+			shrunk[i] = n < len(types)
+		}
+		postLens[i] = n
+		if n == 0 {
+			canReduce = true
+		} else if !canReduce {
+			for j := range i {
+				if postLens[j] == n && (shrunk[i] || shrunk[j]) {
+					canReduce = true
+					break
+				}
+			}
+		}
+	}
+	if !canReduce {
+		return false
+	}
+	set := c.getTemporaryTypeSet()
+	defer c.releaseTemporaryTypeSet(set)
+	reduced := false
+	for i, t := range typeSet {
+		if shrunk[i] {
+			t = c.filterType(t, func(u *Type) bool { return u.flags&excludeFlags == 0 })
+		}
+		if t.flags&TypeFlagsNever != 0 {
+			reduced = true
+		} else if idx := slices.IndexFunc(set.values, func(s *Type) bool {
+			return s == t || s.flags&t.flags&TypeFlagsUnion != 0 && slices.Equal(s.Types(), t.Types())
+		}); idx >= 0 {
+			if set.values[idx].alias == nil && t.alias != nil {
+				set.values[idx] = t
+			}
+			reduced = true
+			continue
+		}
+		set.values = append(set.values, t)
+	}
+	if !reduced {
+		return false
+	}
+	copy(typeSet, set.values)
+	*typeSetPtr = typeSet[:len(set.values)]
+	return true
+}
+
+func isUnionWithNullable(t *Type, flag TypeFlags) bool {
+	if t.flags&TypeFlagsUnion == 0 {
+		return false
+	}
+	for _, u := range t.Types() {
+		if u.flags&TypeFlagsNullable == 0 {
+			return false
+		}
+		if u.flags&flag != 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// Returns true if intersecting `t` with the target nullable type (undefined or null) is guaranteed
+// to produce `never` under strictNullChecks, mirroring the disjointness checks in getIntersectionTypeEx.
+func isDisjointFromNullable(t *Type, nonMatchingFlags TypeFlags) bool {
+	if t.flags&nonMatchingFlags != 0 {
+		return true
+	}
+	if t.flags&TypeFlagsUnion != 0 {
+		return core.Every(t.Types(), func(u *Type) bool { return isDisjointFromNullable(u, nonMatchingFlags) })
+	}
+	if t.flags&TypeFlagsIntersection != 0 {
+		return core.Some(t.Types(), func(u *Type) bool { return isDisjointFromNullable(u, nonMatchingFlags) })
+	}
+	return false
 }
 
 // Add the given types to the given type set. Order is preserved, freshness is removed from literal
