@@ -26283,6 +26283,19 @@ func (c *Checker) getFreshTypeOfLiteralType(t *Type) *Type {
 	return t
 }
 
+func (c *Checker) getDiscriminantTypeForLiteralType(t *Type) *Type {
+	if t.flags&TypeFlagsEnumLiteral != 0 {
+		// Map number and string enum literal types to their corresponding regular literal types
+		if t.flags&TypeFlagsNumberLiteral != 0 {
+			return c.getNumberLiteralType(getNumberLiteralValue(t))
+		}
+		if t.flags&TypeFlagsStringLiteral != 0 {
+			return c.getStringLiteralType(getStringLiteralValue(t))
+		}
+	}
+	return c.getRegularTypeOfLiteralType(t)
+}
+
 func isFreshLiteralType(t *Type) bool {
 	return t.flags&TypeFlagsFreshable != 0 && t.AsLiteralType().freshType == t
 }
