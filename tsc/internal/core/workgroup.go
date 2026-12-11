@@ -2,8 +2,10 @@ package core
 
 import (
 	"context"
+	"runtime"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"golang.org/x/sync/errgroup"
 )
@@ -134,4 +136,86 @@ func (tg *ThrottleGroup) Go(fn func() error) {
 // Wait waits for all goroutines to complete and returns the first error encountered, if any.
 func (tg *ThrottleGroup) Wait() error {
 	return tg.group.Wait()
+}
+
+const workerPoolIdleTimeout = 10 * time.Second
+
+// WorkerPool runs submitted functions concurrently while retaining up to
+// maxIdle idle worker goroutines so their grown stacks can be reused across
+// subsequent tasks. Tasks beyond the idle pool spawn new workers immediately
+// so Go never blocks waiting for a worker. Idle workers exit after
+// workerPoolIdleTimeout of inactivity.
+type WorkerPool struct {
+	tasks       chan func()
+	wg          sync.WaitGroup
+	maxIdle     int32
+	idleWorkers atomic.Int32
+}
+
+// NewWorkerPool creates a WorkerPool that retains up to maxIdle idle worker
+// goroutines. If maxIdle <= 0, runtime.GOMAXPROCS(0) is used.
+func NewWorkerPool(maxIdle int) *WorkerPool {
+	if maxIdle <= 0 {
+		maxIdle = max(runtime.GOMAXPROCS(0), 1)
+	}
+	return &WorkerPool{
+		maxIdle: int32(maxIdle),
+		tasks:   make(chan func()),
+	}
+}
+
+// Go submits fn to an idle worker if one is available, or spawns a new worker
+// goroutine to run it. It must not be called concurrently with or after Close.
+func (p *WorkerPool) Go(fn func()) {
+	select {
+	case p.tasks <- fn:
+		return
+	default:
+		p.wg.Go(func() {
+			p.runWorker(fn)
+		})
+	}
+}
+
+func (p *WorkerPool) runWorker(fn func()) {
+	fn()
+	var timer *time.Timer
+	for {
+		select {
+		case task, ok := <-p.tasks:
+			if !ok {
+				return
+			}
+			task()
+		default:
+			if p.idleWorkers.Add(1) > p.maxIdle {
+				p.idleWorkers.Add(-1)
+				return
+			}
+			if timer == nil {
+				timer = time.NewTimer(workerPoolIdleTimeout)
+			} else {
+				timer.Reset(workerPoolIdleTimeout)
+			}
+			select {
+			case task, ok := <-p.tasks:
+				timer.Stop()
+				p.idleWorkers.Add(-1)
+				if !ok {
+					return
+				}
+				task()
+			case <-timer.C:
+				p.idleWorkers.Add(-1)
+				return
+			}
+		}
+	}
+}
+
+// Close stops all idle workers and waits for all active workers to finish.
+// It must be called at most once, after all calls to Go have returned.
+func (p *WorkerPool) Close() {
+	close(p.tasks)
+	p.wg.Wait()
 }
