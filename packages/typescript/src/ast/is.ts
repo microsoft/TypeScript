@@ -641,8 +641,8 @@ export function skipOuterExpressions(node: Node, kinds = OuterExpressionKinds.Al
 }
 
 function isJSDocTypeAssertion(node: ParenthesizedExpression): boolean {
-    const sourceFile = node.getSourceFile();
-    if (sourceFile.scriptKind !== ScriptKind.JS && sourceFile.scriptKind !== ScriptKind.JSX) {
+    const scriptKind = node.getSourceFile()?.scriptKind;
+    if (scriptKind !== ScriptKind.JS && scriptKind !== ScriptKind.JSX) {
         return false;
     }
     const expression = node.expression;

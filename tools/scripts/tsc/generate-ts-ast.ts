@@ -749,7 +749,8 @@ function generateFactory(): string {
     out.push(`    getSourceFile(): SourceFile {`);
     out.push(`        let node: Node = this as unknown as Node;`);
     out.push(`        while (node.parent) node = node.parent;`);
-    out.push(`        return node as unknown as SourceFile;`);
+    out.push(`        // A synthesized tree has no source file at its root.`);
+    out.push(`        return (node.kind === SyntaxKind.SourceFile ? node : undefined) as unknown as SourceFile;`);
     out.push(`    }`);
     out.push(``);
     out.push(`    getStart(sourceFile?: SourceFile, includeJsDocComment?: boolean): number {`);

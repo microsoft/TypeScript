@@ -724,7 +724,8 @@ export class NodeObject {
     getSourceFile(): SourceFile {
         let node: Node = this as unknown as Node;
         while (node.parent) node = node.parent;
-        return node as unknown as SourceFile;
+        // A synthesized tree has no source file at its root.
+        return (node.kind === SyntaxKind.SourceFile ? node : undefined) as unknown as SourceFile;
     }
 
     getStart(sourceFile?: SourceFile, includeJsDocComment?: boolean): number {

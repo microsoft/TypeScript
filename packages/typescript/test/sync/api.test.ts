@@ -9603,6 +9603,25 @@ export const obj = { m: 1, s: "hi", b: true };
         assert.strictEqual(text, "number[]");
     });
 
+    test("getSourceFile returns undefined for synthesized nodes", () => {
+        using api = spawnAPI(emitterFiles);
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const { checker } = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const symbol = checker.getSymbolAtPosition("/src/main.ts", emitterFiles["/src/main.ts"].indexOf("greet("));
+        assert.ok(symbol);
+        const type = checker.getTypeOfSymbol(symbol);
+        assert.ok(type);
+        const decoded = checker.typeToTypeNode(type);
+        assert.ok(decoded);
+        const created = createArrayTypeNode(createKeywordTypeNode(SyntaxKind.NumberKeyword));
+
+        for (const node of [decoded, created, created.elementType]) {
+            assert.strictEqual(node.getSourceFile(), /*expected*/ undefined);
+            assert.strictEqual(node.getStart(), node.pos);
+        }
+    });
+
     test("typeToTypeNode + printNode round-trip", () => {
         using api = spawnAPI(emitterFiles);
 
