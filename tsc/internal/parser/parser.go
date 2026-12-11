@@ -95,18 +95,14 @@ type Parser struct {
 	jsdocTagCommentsPartsSpace []*ast.Node
 	reparseList                []*ast.Node
 
-	currentParent        *ast.Node
-	setParentFromContext ast.Visitor
-	reparsedClones       []*ast.Node
+	reparsedClones []*ast.Node
 
 	commonJSModuleIndicator   *ast.Node
 	jsdocHasCommonJSConstruct bool
 }
 
 func newParser() *Parser {
-	res := &Parser{}
-	res.initializeClosures()
-	return res
+	return &Parser{}
 }
 
 var viableKeywordSuggestions = scanner.GetViableKeywordSuggestions()
@@ -130,7 +126,7 @@ func getParser() *Parser {
 }
 
 func putParser(p *Parser) {
-	*p = Parser{scanner: p.scanner, setParentFromContext: p.setParentFromContext}
+	*p = Parser{scanner: p.scanner}
 	parserPool.Put(p)
 }
 
@@ -143,13 +139,6 @@ func ParseSourceFile(opts ast.SourceFileParseOptions, sourceText string, scriptK
 		return p.parseJSONText()
 	}
 	return p.parseSourceFileWorker()
-}
-
-func (p *Parser) initializeClosures() {
-	p.setParentFromContext = func(n *ast.Node) bool {
-		n.Parent = p.currentParent
-		return false
-	}
 }
 
 func (p *Parser) isJavaScript() bool {
@@ -6127,9 +6116,7 @@ func (p *Parser) finishNodeWithEnd(node *ast.Node, pos int, end int) *ast.Node {
 }
 
 func (p *Parser) overrideParentInImmediateChildren(node *ast.Node) {
-	p.currentParent = node
-	node.ForEachChild(p.setParentFromContext)
-	p.currentParent = nil
+	ast.SetParentInImmediateChildren(node)
 }
 
 func (p *Parser) nextTokenIsSlash() bool {
