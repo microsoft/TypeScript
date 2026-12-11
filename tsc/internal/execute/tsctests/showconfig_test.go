@@ -266,6 +266,52 @@ func TestShowConfig(t *testing.T) {
 			},
 			commandLineArgs: []string{"-p", "tsconfig.json", "--showConfig"},
 		},
+		{
+			// https://github.com/microsoft/TypeScript/issues/55825
+			subScenario: "Show TSConfig with inherited paths from extended config",
+			files: FileMap{
+				"/home/src/workspaces/project/file.ts": `export const a = 1;`,
+				"/home/src/workspaces/project/tsconfig.json": stringtestutil.Dedent(`
+				{
+					"extends": "./this-path-should-be-in-config/tsconfig.json"
+				}`),
+				"/home/src/workspaces/project/this-path-should-be-in-config/tsconfig.json": stringtestutil.Dedent(`
+				{
+					"compilerOptions": {
+						"paths": {
+							"foo": ["./bar"],
+							"@lib/*": ["./lib/*"],
+							"dot/*": ["./.*"],
+							"doubleDot/*": ["./..*"],
+							"same/*": ["../*"],
+							"sameDirectory": ["../"]
+						}
+					}
+				}`),
+				"/home/src/workspaces/project/this-path-should-be-in-config/bar.ts": `export const bar = 1;`,
+			},
+			commandLineArgs: []string{"-p", "tsconfig.json", "--showConfig"},
+		},
+		{
+			subScenario: "Show TSConfig with inherited paths from parent extended config",
+			files: FileMap{
+				"/home/src/workspaces/project/pkg/file.ts": `export const a = 1;`,
+				"/home/src/workspaces/project/pkg/tsconfig.json": stringtestutil.Dedent(`
+				{
+					"extends": "../tsconfig.base.json"
+				}`),
+				"/home/src/workspaces/project/tsconfig.base.json": stringtestutil.Dedent(`
+				{
+					"compilerOptions": {
+						"paths": {
+							"@/*": ["./src/*"]
+						}
+					}
+				}`),
+			},
+			cwd:             "/home/src/workspaces/project/pkg",
+			commandLineArgs: []string{"-p", "tsconfig.json", "--showConfig"},
+		},
 	}
 
 	for _, value := range []string{"true", "false"} {
