@@ -651,11 +651,12 @@ func (p *Parser) reparseTopLevelAwait(sourceFile *ast.SourceFile) *ast.Node {
 			}
 		}
 
-		// Keep diagnostics and counts from the reparse
+		// Subtract replaced statements' counts and keep the reparsed statements' counts.
+		replacedNodes, replacedIds := countSubtreeNodes(sourceFile.Statements.Nodes[nextAwaitStatement:afterAwaitStatement])
 		state.diagnosticsLen = len(p.diagnostics)
-		state.nodeCount = p.factory.NodeCount()
+		state.nodeCount = max(p.factory.NodeCount()-replacedNodes, 0)
 		state.textCount = p.factory.TextCount()
-		state.identifierCount = p.identifierCount
+		state.identifierCount = max(p.identifierCount-replacedIds, 0)
 		p.rewind(state)
 	}
 
@@ -673,11 +674,32 @@ func (p *Parser) reparseTopLevelAwait(sourceFile *ast.SourceFile) *ast.Node {
 		}
 	}
 
+	// Subtract the discarded SourceFile node before allocating its replacement.
+	p.factory.RestoreCounts(max(p.factory.NodeCount()-1, 0), p.factory.TextCount())
 	result := p.factory.NewSourceFile(sourceFile.ParseOptions(), p.sourceText, p.newNodeList(sourceFile.Statements.Loc, statements), sourceFile.EndOfFileToken)
 	for _, s := range statements {
 		s.Parent = result.AsNode() // force (re)set parent to reparsed source file
 	}
 	return result
+}
+
+func countSubtreeNodes(nodes []*ast.Node) (nodeCount int, identifierCount int) {
+	var visit func(n *ast.Node) bool
+	visit = func(n *ast.Node) bool {
+		if n == nil {
+			return false
+		}
+		nodeCount++
+		if n.Kind == ast.KindIdentifier {
+			identifierCount++
+		}
+		n.ForEachChild(visit)
+		return false
+	}
+	for _, n := range nodes {
+		visit(n)
+	}
+	return nodeCount, identifierCount
 }
 
 func (p *Parser) parseListIndex(kind ParsingContext, parseElement func(p *Parser, index int) *ast.Node) []*ast.Node {

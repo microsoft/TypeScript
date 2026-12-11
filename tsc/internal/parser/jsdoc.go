@@ -847,6 +847,9 @@ func (p *Parser) parseParameterOrPropertyTag(start int, tagName *ast.IdentifierN
 
 	nestedTypeLiteral := p.parseNestedTypeLiteral(typeExpression, name, target, indent)
 	if nestedTypeLiteral != nil {
+		replacedNodes, replacedIds := countSubtreeNodes([]*ast.Node{typeExpression})
+		p.factory.RestoreCounts(max(p.factory.NodeCount()-replacedNodes, 0), p.factory.TextCount())
+		p.identifierCount = max(p.identifierCount-replacedIds, 0)
 		typeExpression = nestedTypeLiteral
 		isNameFirst = true
 	}
