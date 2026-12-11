@@ -11967,7 +11967,14 @@ func (c *Checker) getEntityNameForExtendingInterface(node *ast.Node) *ast.Node {
 }
 
 func (c *Checker) isUncalledFunctionReference(node *ast.Node, symbol *ast.Symbol) bool {
-	if symbol.Flags()&(ast.SymbolFlagsFunction|ast.SymbolFlagsMethod) != 0 {
+	isFunctionOrMethod := symbol.Flags()&(ast.SymbolFlagsFunction|ast.SymbolFlagsMethod) != 0
+	if !isFunctionOrMethod && symbol.CheckFlags()&ast.CheckFlagsSynthetic != 0 {
+		// A union or intersection can represent methods as a synthetic property.
+		// A call to such a method should use the selected signature's deprecation.
+		declarations := symbol.Declarations()
+		isFunctionOrMethod = len(declarations) != 0 && core.Every(declarations, ast.IsFunctionLike)
+	}
+	if isFunctionOrMethod {
 		parent := ast.FindAncestor(node.Parent, func(n *ast.Node) bool { return !ast.IsAccessExpression(n) })
 		if parent == nil {
 			parent = node.Parent
