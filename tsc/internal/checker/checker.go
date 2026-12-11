@@ -20270,26 +20270,95 @@ func (c *Checker) isValidBaseType(t *Type) bool {
 
 // TODO: GH#18217 If `checkBase` is undefined, we should not call this because this will always return false.
 func (c *Checker) hasBaseType(t *Type, checkBase *Type) bool {
-	// Paths through base types only branch at types with several base types and at
-	// intersections. Searching each of those once keeps shared base types from making
-	// the search exponential, and single inheritance allocates nothing.
-	var visited collections.Set[*Type]
-	var check func(*Type) bool
-	check = func(t *Type) bool {
-		if t.objectFlags&(ObjectFlagsClassOrInterface|ObjectFlagsReference) != 0 {
-			target := getTargetType(t)
-			if target == checkBase {
+	if t.objectFlags&(ObjectFlagsClassOrInterface|ObjectFlagsReference) != 0 {
+		target := getTargetType(t)
+		if target == checkBase {
+			return true
+		}
+		baseTypes := c.getBaseTypes(target)
+		if len(baseTypes) == 0 {
+			return false
+		}
+		for _, b := range baseTypes {
+			if b.objectFlags&(ObjectFlagsClassOrInterface|ObjectFlagsReference) != 0 && getTargetType(b) == checkBase {
 				return true
 			}
-			baseTypes := c.getBaseTypes(target)
-			return (len(baseTypes) < 2 || visited.AddIfAbsent(target)) && core.Some(baseTypes, check)
 		}
-		if t.flags&TypeFlagsIntersection != 0 {
-			return visited.AddIfAbsent(t) && core.Some(t.Types(), check)
+		var visitedBuf [16]*Type
+		visitedSlice := visitedBuf[:0]
+		var visitedMap map[*Type]struct{}
+		if len(baseTypes) >= 2 {
+			visitedSlice = append(visitedSlice, target)
+		}
+		for _, b := range baseTypes {
+			if c.hasBaseTypeWorker(b, checkBase, &visitedSlice, &visitedMap) {
+				return true
+			}
 		}
 		return false
 	}
-	return check(t)
+	if t.flags&TypeFlagsIntersection != 0 {
+		var visitedBuf [16]*Type
+		visitedSlice := visitedBuf[:0]
+		var visitedMap map[*Type]struct{}
+		return c.hasBaseTypeWorker(t, checkBase, &visitedSlice, &visitedMap)
+	}
+	return false
+}
+
+func addVisitedBaseType(x *Type, visitedSlice *[]*Type, visitedMap *map[*Type]struct{}) bool {
+	if *visitedMap != nil {
+		if _, ok := (*visitedMap)[x]; ok {
+			return false
+		}
+		(*visitedMap)[x] = struct{}{}
+		return true
+	}
+	if slices.Contains(*visitedSlice, x) {
+		return false
+	}
+	if len(*visitedSlice) < cap(*visitedSlice) {
+		*visitedSlice = append(*visitedSlice, x)
+		return true
+	}
+	m := make(map[*Type]struct{}, len(*visitedSlice)*2)
+	for _, v := range *visitedSlice {
+		m[v] = struct{}{}
+	}
+	m[x] = struct{}{}
+	*visitedMap = m
+	return true
+}
+
+func (c *Checker) hasBaseTypeWorker(t *Type, checkBase *Type, visitedSlice *[]*Type, visitedMap *map[*Type]struct{}) bool {
+	if t.objectFlags&(ObjectFlagsClassOrInterface|ObjectFlagsReference) != 0 {
+		target := getTargetType(t)
+		if target == checkBase {
+			return true
+		}
+		baseTypes := c.getBaseTypes(target)
+		if len(baseTypes) >= 2 && !addVisitedBaseType(target, visitedSlice, visitedMap) {
+			return false
+		}
+		for _, b := range baseTypes {
+			if c.hasBaseTypeWorker(b, checkBase, visitedSlice, visitedMap) {
+				return true
+			}
+		}
+		return false
+	}
+	if t.flags&TypeFlagsIntersection != 0 {
+		if !addVisitedBaseType(t, visitedSlice, visitedMap) {
+			return false
+		}
+		for _, m := range t.Types() {
+			if c.hasBaseTypeWorker(m, checkBase, visitedSlice, visitedMap) {
+				return true
+			}
+		}
+		return false
+	}
+	return false
 }
 
 func getTargetType(t *Type) *Type {
