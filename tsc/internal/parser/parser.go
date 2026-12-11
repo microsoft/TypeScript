@@ -1921,34 +1921,45 @@ func isTypeHeritageClause(isInterface bool, token ast.Kind) bool {
 
 func (p *Parser) parseTypeHeritageClauseElement() *ast.HeritageClauseElement {
 	pos := p.nodePos()
-	expressionWithTypeArguments := p.parseExpressionWithTypeArguments().AsExpressionWithTypeArguments()
-	if !isValidHeritageTypeReferenceExpression(expressionWithTypeArguments.Expression) {
-		return expressionWithTypeArguments.AsNode()
+	// Parse entity-name heritage clauses (`Foo`, `Foo.Bar`, `Foo<T>`, `Foo.Bar<T>`)
+	// directly as QualifiedName and TypeReferenceNode; fall back to
+	// ExpressionWithTypeArguments for arbitrary expressions.
+	if p.isIdentifier() {
+		state := p.mark()
+		var typeName *ast.EntityName = p.parseIdentifier()
+		isEntityName := true
+		for p.token == ast.KindDotToken {
+			p.nextToken()
+			if !tokenIsIdentifierOrKeyword(p.token) {
+				isEntityName = false
+				break
+			}
+			right := p.parseRightSideOfDot(true /*allowIdentifierNames*/, false /*allowPrivateIdentifiers*/, true /*allowUnicodeEscapeSequenceInIdentifierName*/)
+			typeName = p.finishNode(p.factory.NewQualifiedName(typeName, right), pos)
+		}
+		if isEntityName {
+			var typeArguments *ast.NodeList
+			if p.token == ast.KindLessThanToken || p.token == ast.KindLessThanLessThanToken {
+				typeArguments = p.tryParseTypeArgumentsInExpression()
+				if typeArguments == nil && (p.token == ast.KindLessThanToken || p.token == ast.KindLessThanLessThanToken) {
+					typeArguments = p.parseTypeArguments()
+				}
+			}
+			switch p.token {
+			case ast.KindDotToken, ast.KindQuestionDotToken, ast.KindOpenBracketToken,
+				ast.KindOpenParenToken, ast.KindNoSubstitutionTemplateLiteral, ast.KindTemplateHead,
+				ast.KindLessThanToken, ast.KindLessThanLessThanToken:
+			case ast.KindExclamationToken:
+				if p.hasPrecedingLineBreak() {
+					return p.finishNode(p.factory.NewTypeReferenceNode(typeName, typeArguments), pos)
+				}
+			default:
+				return p.finishNode(p.factory.NewTypeReferenceNode(typeName, typeArguments), pos)
+			}
+		}
+		p.rewind(state)
 	}
-	typeName := p.convertEntityNameExpressionToEntityName(expressionWithTypeArguments.Expression)
-	return p.finishNode(p.factory.NewTypeReferenceNode(typeName, expressionWithTypeArguments.TypeArguments), pos)
-}
-
-func isValidHeritageTypeReferenceExpression(node *ast.Node) bool {
-	if ast.IsIdentifier(node) {
-		return ast.NodeIsPresent(node)
-	}
-	return ast.IsPropertyAccessExpression(node) &&
-		!ast.IsOptionalChain(node) &&
-		ast.NodeIsPresent(node.Name()) &&
-		isValidHeritageTypeReferenceExpression(node.Expression())
-}
-
-func (p *Parser) convertEntityNameExpressionToEntityName(node *ast.Node) *ast.Node {
-	if ast.IsIdentifier(node) {
-		return node
-	}
-	propertyAccess := node.AsPropertyAccessExpression()
-	result := p.factory.NewQualifiedName(
-		p.convertEntityNameExpressionToEntityName(propertyAccess.Expression),
-		propertyAccess.Name(),
-	)
-	return p.finishNodeWithEnd(result, node.Pos(), node.End())
+	return p.parseExpressionWithTypeArguments()
 }
 
 func (p *Parser) parseExpressionWithTypeArguments() *ast.Node {
@@ -5401,12 +5412,12 @@ func (p *Parser) parseLeftHandSideExpressionOrHigher() *ast.Expression {
 				p.sourceFlags |= ast.NodeFlagsPossiblyContainsImportMeta
 			}
 		} else {
-			expression = p.parseMemberExpressionOrHigher()
+			expression = p.parsePrimaryExpression()
 		}
 	} else if p.token == ast.KindSuperKeyword {
 		expression = p.parseSuperExpression()
 	} else {
-		expression = p.parseMemberExpressionOrHigher()
+		expression = p.parsePrimaryExpression()
 	}
 	// Now, we *may* be complete.  However, we might have consumed the start of a
 	// CallExpression or OptionalExpression.  As such, we need to consume the rest
@@ -5447,6 +5458,10 @@ func (p *Parser) parseSuperExpression() *ast.Expression {
 				return p.parseTaggedTemplateRest(pos, access, nil /*questionDotToken*/, typeArguments)
 			}
 			p.parseErrorAt(startPos, p.nodePos(), diagnostics.X_super_may_not_use_type_arguments)
+			if p.token == ast.KindOpenParenToken {
+				argumentList := p.parseArgumentList()
+				return p.checkCommonJSModuleIndicator(p.checkJSSyntax(p.finishNode(p.factory.NewCallExpression(expression, nil /*questionDotToken*/, typeArguments, argumentList, ast.NodeFlagsNone), pos)))
+			}
 			expression = p.finishNode(p.factory.NewExpressionWithTypeArguments(expression, typeArguments), pos)
 		}
 	}
@@ -5565,6 +5580,11 @@ func (p *Parser) parseMemberExpressionOrHigher() *ast.Node {
 }
 
 func (p *Parser) parseMemberExpressionRest(pos int, expression *ast.Expression, allowOptionalChain bool) *ast.Expression {
+	expression, _ = p.parseMemberExpressionRestEx(pos, expression, allowOptionalChain, false /*deferTypeArgs*/)
+	return expression
+}
+
+func (p *Parser) parseMemberExpressionRestEx(pos int, expression *ast.Expression, allowOptionalChain bool, deferTypeArgs bool) (*ast.Expression, *ast.NodeList) {
 	for {
 		var questionDotToken *ast.Node
 		isPropertyAccess := false
@@ -5584,14 +5604,7 @@ func (p *Parser) parseMemberExpressionRest(pos int, expression *ast.Expression, 
 			continue
 		}
 		if p.isTemplateStartOfTaggedTemplate() {
-			// Absorb type arguments into TemplateExpression when preceding expression is ExpressionWithTypeArguments
-			if questionDotToken == nil && ast.IsExpressionWithTypeArguments(expression) {
-				original := expression.AsExpressionWithTypeArguments()
-				expression = p.parseTaggedTemplateRest(pos, original.Expression, questionDotToken, original.TypeArguments)
-				p.unparseExpressionWithTypeArguments(original.Expression, original.TypeArguments, expression)
-			} else {
-				expression = p.parseTaggedTemplateRest(pos, expression, questionDotToken, nil /*typeArguments*/)
-			}
+			expression = p.parseTaggedTemplateRest(pos, expression, questionDotToken, nil /*typeArguments*/)
 			continue
 		}
 		if questionDotToken == nil {
@@ -5602,11 +5615,32 @@ func (p *Parser) parseMemberExpressionRest(pos int, expression *ast.Expression, 
 			}
 			typeArguments := p.tryParseTypeArgumentsInExpression()
 			if typeArguments != nil {
+				if p.isTemplateStartOfTaggedTemplate() {
+					expression = p.parseTaggedTemplateRest(pos, expression, nil /*questionDotToken*/, typeArguments)
+					continue
+				}
+				if deferTypeArgs {
+					if allowOptionalChain {
+						if p.token == ast.KindOpenParenToken {
+							return expression, typeArguments
+						}
+					} else {
+						switch p.token {
+						case ast.KindDotToken, ast.KindOpenBracketToken, ast.KindLessThanToken, ast.KindLessThanLessThanToken:
+						case ast.KindExclamationToken:
+							if p.hasPrecedingLineBreak() {
+								return expression, typeArguments
+							}
+						default:
+							return expression, typeArguments
+						}
+					}
+				}
 				expression = p.finishNode(p.factory.NewExpressionWithTypeArguments(expression, typeArguments), pos)
 				continue
 			}
 		}
-		return expression
+		return expression, nil
 	}
 }
 
@@ -5672,27 +5706,23 @@ func (p *Parser) parseElementAccessExpressionRest(pos int, expression *ast.Expre
 
 func (p *Parser) parseCallExpressionRest(pos int, expression *ast.Expression) *ast.Expression {
 	for {
-		expression = p.parseMemberExpressionRest(pos, expression /*allowOptionalChain*/, true)
 		var typeArguments *ast.NodeList
-		questionDotToken := p.parseOptionalToken(ast.KindQuestionDotToken)
-		if questionDotToken != nil {
-			typeArguments = p.tryParseTypeArgumentsInExpression()
-			if p.isTemplateStartOfTaggedTemplate() {
-				expression = p.parseTaggedTemplateRest(pos, expression, questionDotToken, typeArguments)
-				continue
+		expression, typeArguments = p.parseMemberExpressionRestEx(pos, expression, true /*allowOptionalChain*/, true /*deferTypeArgs*/)
+		var questionDotToken *ast.Node
+		if typeArguments == nil {
+			questionDotToken = p.parseOptionalToken(ast.KindQuestionDotToken)
+			if questionDotToken != nil {
+				typeArguments = p.tryParseTypeArgumentsInExpression()
+				if p.isTemplateStartOfTaggedTemplate() {
+					expression = p.parseTaggedTemplateRest(pos, expression, questionDotToken, typeArguments)
+					continue
+				}
 			}
 		}
 		if typeArguments != nil || p.token == ast.KindOpenParenToken {
-			// Absorb type arguments into CallExpression when preceding expression is ExpressionWithTypeArguments
-			if questionDotToken == nil && expression.Kind == ast.KindExpressionWithTypeArguments {
-				typeArguments = expression.TypeArgumentList()
-				expression = expression.AsExpressionWithTypeArguments().Expression
-			}
-			inner := expression
 			argumentList := p.parseArgumentList()
 			isOptionalChain := questionDotToken != nil || p.tryReparseOptionalChain(expression)
 			expression = p.checkCommonJSModuleIndicator(p.checkJSSyntax(p.finishNode(p.factory.NewCallExpression(expression, questionDotToken, typeArguments, argumentList, core.IfElse(isOptionalChain, ast.NodeFlagsOptionalChain, ast.NodeFlagsNone)), pos)))
-			p.unparseExpressionWithTypeArguments(inner, typeArguments, expression)
 			continue
 		}
 		if questionDotToken != nil {
@@ -5956,18 +5986,6 @@ func (p *Parser) parseDecoratedExpression() *ast.Expression {
 	return p.createMissingIdentifier()
 }
 
-func (p *Parser) unparseExpressionWithTypeArguments(expression *ast.Node, typeArguments *ast.NodeList, result *ast.Node) {
-	// force overwrite the `.Parent` of the expression and type arguments to erase the fact that they may have originally been parsed as an ExpressionWithTypeArguments and be parented to such
-	if expression != nil {
-		expression.Parent = result
-	}
-	if typeArguments != nil {
-		for _, a := range typeArguments.Nodes {
-			a.Parent = result
-		}
-	}
-}
-
 func (p *Parser) parseNewExpressionOrNewDotTarget() *ast.Node {
 	pos := p.nodePos()
 	p.parseExpected(ast.KindNewKeyword)
@@ -5976,13 +5994,7 @@ func (p *Parser) parseNewExpressionOrNewDotTarget() *ast.Node {
 		return p.finishNode(p.factory.NewMetaProperty(ast.KindNewKeyword, name), pos)
 	}
 	expressionPos := p.nodePos()
-	expression := p.parseMemberExpressionRest(expressionPos, p.parsePrimaryExpression(), false /*allowOptionalChain*/)
-	var typeArguments *ast.NodeList
-	// Absorb type arguments into NewExpression when preceding expression is ExpressionWithTypeArguments
-	if expression.Kind == ast.KindExpressionWithTypeArguments {
-		typeArguments = expression.TypeArgumentList()
-		expression = expression.AsExpressionWithTypeArguments().Expression
-	}
+	expression, typeArguments := p.parseMemberExpressionRestEx(expressionPos, p.parsePrimaryExpression(), false /*allowOptionalChain*/, true /*deferTypeArgs*/)
 	if p.token == ast.KindQuestionDotToken {
 		p.parseErrorAtCurrentToken(diagnostics.Invalid_optional_chain_from_new_expression_Did_you_mean_to_call_0, scanner.GetTextOfNodeFromSourceText(p.sourceText, expression, false /*includeTrivia*/))
 	}
@@ -5990,9 +6002,7 @@ func (p *Parser) parseNewExpressionOrNewDotTarget() *ast.Node {
 	if p.token == ast.KindOpenParenToken {
 		argumentList = p.parseArgumentList()
 	}
-	result := p.checkJSSyntax(p.finishNode(p.factory.NewNewExpression(expression, typeArguments, argumentList), pos))
-	p.unparseExpressionWithTypeArguments(expression, typeArguments, result)
-	return result
+	return p.checkJSSyntax(p.finishNode(p.factory.NewNewExpression(expression, typeArguments, argumentList), pos))
 }
 
 func (p *Parser) parseKeywordExpression() *ast.Node {
