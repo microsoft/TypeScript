@@ -460,3 +460,31 @@ func TestConfigCreatedDuringAReparseDoesNotPanic(t *testing.T) {
 	keeper.Deref()
 	assertNoExtendedConfigOwners(t, host, "/shared/a.json", "/shared/b.json", "/shared/c.json", "/shared/missing.json")
 }
+
+func TestReparseAfterJoiningPartOfACachedChainReleasesIt(t *testing.T) {
+	t.Parallel()
+	if !bundled.Embedded {
+		t.Skip("bundled files are not embedded")
+	}
+
+	old := map[string]any{
+		"/p/tsconfig.json": `{ "extends": "../shared/a.json" }`,
+		"/p/index.ts":      `export {};`,
+		"/q/tsconfig.json": `{ "extends": "../shared/x.json" }`,
+		"/q/index.ts":      `export {};`,
+		"/shared/a.json":   `{ "extends": "./b.json" }`,
+		"/shared/b.json":   `{}`,
+		"/shared/x.json":   `{ "compilerOptions": { "strict": true } }`,
+		"/shared/z.json":   `{}`,
+	}
+	json := with(old, "/shared/a.json", `{ "extends": ["./x", "./z.json"] }`)
+	host := newTestSnapshotHost(testFS(old))
+	keeper := openProject(t, host, testFS(old), "/p/tsconfig.json")
+	other := openProject(t, host, testFS(json), "/q/tsconfig.json")
+	openProject(t, host, testFS(json), "/p/tsconfig.json").Deref()
+
+	openProject(t, host, testFS(with(json, "/shared/x", `{}`)), "/p/tsconfig.json").Deref()
+	other.Deref()
+	keeper.Deref()
+	assertNoExtendedConfigOwners(t, host, "/shared/a.json", "/shared/b.json", "/shared/x", "/shared/x.json", "/shared/z.json")
+}
