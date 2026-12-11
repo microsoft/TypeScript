@@ -1,0 +1,237 @@
+//// [tests/cases/conformance/classes/members/privateNames/privateNameForInOfTarget.ts] ////
+
+=== privateNameForInOfTarget.ts ===
+class A {
+>A : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+
+    #x: any = 0;
+>#x : Symbol(A.#x, Decl(privateNameForInOfTarget.ts, 0, 9))
+
+    #y: any = 0;
+>#y : Symbol(A.#y, Decl(privateNameForInOfTarget.ts, 1, 16))
+
+    set #accessor(value: any) { this.#y = value; }
+>#accessor : Symbol(A.#accessor, Decl(privateNameForInOfTarget.ts, 2, 16), Decl(privateNameForInOfTarget.ts, 3, 50))
+>value : Symbol(value, Decl(privateNameForInOfTarget.ts, 3, 18))
+>this.#y : Symbol(A.#y, Decl(privateNameForInOfTarget.ts, 1, 16))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+>value : Symbol(value, Decl(privateNameForInOfTarget.ts, 3, 18))
+
+    get #accessor() { return this.#y; }
+>#accessor : Symbol(A.#accessor, Decl(privateNameForInOfTarget.ts, 2, 16), Decl(privateNameForInOfTarget.ts, 3, 50))
+>this.#y : Symbol(A.#y, Decl(privateNameForInOfTarget.ts, 1, 16))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+
+    run(o: object) {
+>run : Symbol(A.run, Decl(privateNameForInOfTarget.ts, 4, 39))
+>o : Symbol(o, Decl(privateNameForInOfTarget.ts, 6, 8))
+
+        for (this.#x of [11]) {}
+>this.#x : Symbol(A.#x, Decl(privateNameForInOfTarget.ts, 0, 9))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+
+        for (this.#x in o) {}
+>this.#x : Symbol(A.#x, Decl(privateNameForInOfTarget.ts, 0, 9))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+>o : Symbol(o, Decl(privateNameForInOfTarget.ts, 6, 8))
+
+        for ((this.#x) of [12]) {}
+>this.#x : Symbol(A.#x, Decl(privateNameForInOfTarget.ts, 0, 9))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+
+        return this.#x;
+>this.#x : Symbol(A.#x, Decl(privateNameForInOfTarget.ts, 0, 9))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+    }
+
+    receiver(o: A) {
+>receiver : Symbol(A.receiver, Decl(privateNameForInOfTarget.ts, 11, 5))
+>o : Symbol(o, Decl(privateNameForInOfTarget.ts, 13, 13))
+>A : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+
+        let calls = 0;
+>calls : Symbol(calls, Decl(privateNameForInOfTarget.ts, 14, 11))
+
+        const get = () => { calls++; return o; };
+>get : Symbol(get, Decl(privateNameForInOfTarget.ts, 15, 13))
+>calls : Symbol(calls, Decl(privateNameForInOfTarget.ts, 14, 11))
+>o : Symbol(o, Decl(privateNameForInOfTarget.ts, 13, 13))
+
+        for (get().#x of [10, 20]) {}
+>get().#x : Symbol(A.#x, Decl(privateNameForInOfTarget.ts, 0, 9))
+>get : Symbol(get, Decl(privateNameForInOfTarget.ts, 15, 13))
+
+        for (o.#x in { k: 1 }) {}
+>o.#x : Symbol(A.#x, Decl(privateNameForInOfTarget.ts, 0, 9))
+>o : Symbol(o, Decl(privateNameForInOfTarget.ts, 13, 13))
+>k : Symbol(k, Decl(privateNameForInOfTarget.ts, 17, 22))
+
+        return { calls, value: o.#x };
+>calls : Symbol(calls, Decl(privateNameForInOfTarget.ts, 18, 16))
+>value : Symbol(value, Decl(privateNameForInOfTarget.ts, 18, 23))
+>o.#x : Symbol(A.#x, Decl(privateNameForInOfTarget.ts, 0, 9))
+>o : Symbol(o, Decl(privateNameForInOfTarget.ts, 13, 13))
+    }
+
+    accessor() {
+>accessor : Symbol(A.accessor, Decl(privateNameForInOfTarget.ts, 19, 5))
+
+        for (this.#accessor of [1, 2, 3]) {}
+>this.#accessor : Symbol(A.#accessor, Decl(privateNameForInOfTarget.ts, 2, 16), Decl(privateNameForInOfTarget.ts, 3, 50))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+
+        return this.#accessor;
+>this.#accessor : Symbol(A.#accessor, Decl(privateNameForInOfTarget.ts, 2, 16), Decl(privateNameForInOfTarget.ts, 3, 50))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+    }
+
+    pattern() {
+>pattern : Symbol(A.pattern, Decl(privateNameForInOfTarget.ts, 24, 5))
+
+        for ([this.#x, this.#y] of [[1, 2]]) {}
+>this.#x : Symbol(A.#x, Decl(privateNameForInOfTarget.ts, 0, 9))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+>this.#y : Symbol(A.#y, Decl(privateNameForInOfTarget.ts, 1, 16))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+
+        for ({ x: this.#x, y: this.#y } of [{ x: 3, y: 4 }]) {}
+>x : Symbol(x, Decl(privateNameForInOfTarget.ts, 28, 14))
+>this.#x : Symbol(A.#x, Decl(privateNameForInOfTarget.ts, 0, 9))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+>y : Symbol(y, Decl(privateNameForInOfTarget.ts, 28, 26))
+>this.#y : Symbol(A.#y, Decl(privateNameForInOfTarget.ts, 1, 16))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+>x : Symbol(x, Decl(privateNameForInOfTarget.ts, 28, 45))
+>y : Symbol(y, Decl(privateNameForInOfTarget.ts, 28, 51))
+
+        let y: any;
+>y : Symbol(y, Decl(privateNameForInOfTarget.ts, 29, 11))
+
+        for ([y = this.#x] of [[]]) {}
+>y : Symbol(y, Decl(privateNameForInOfTarget.ts, 29, 11))
+>this.#x : Symbol(A.#x, Decl(privateNameForInOfTarget.ts, 0, 9))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+
+        return [this.#x, this.#y, y];
+>this.#x : Symbol(A.#x, Decl(privateNameForInOfTarget.ts, 0, 9))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+>this.#y : Symbol(A.#y, Decl(privateNameForInOfTarget.ts, 1, 16))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+>y : Symbol(y, Decl(privateNameForInOfTarget.ts, 29, 11))
+    }
+
+    async asyncTargets() {
+>asyncTargets : Symbol(A.asyncTargets, Decl(privateNameForInOfTarget.ts, 32, 5))
+
+        for await (this.#x of [1, 2]) {}
+>this.#x : Symbol(A.#x, Decl(privateNameForInOfTarget.ts, 0, 9))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+
+        for await ([this.#x, this.#y] of [[3, 4]]) {}
+>this.#x : Symbol(A.#x, Decl(privateNameForInOfTarget.ts, 0, 9))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+>this.#y : Symbol(A.#y, Decl(privateNameForInOfTarget.ts, 1, 16))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+
+        for await ({ x: this.#x } of [{ x: 5 }]) {}
+>x : Symbol(x, Decl(privateNameForInOfTarget.ts, 37, 20))
+>this.#x : Symbol(A.#x, Decl(privateNameForInOfTarget.ts, 0, 9))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+>x : Symbol(x, Decl(privateNameForInOfTarget.ts, 37, 39))
+
+        return [this.#x, this.#y];
+>this.#x : Symbol(A.#x, Decl(privateNameForInOfTarget.ts, 0, 9))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+>this.#y : Symbol(A.#y, Decl(privateNameForInOfTarget.ts, 1, 16))
+>this : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+    }
+
+    shadow(o: A) {
+>shadow : Symbol(A.shadow, Decl(privateNameForInOfTarget.ts, 39, 5))
+>o : Symbol(o, Decl(privateNameForInOfTarget.ts, 41, 11))
+>A : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+
+        for (o.#x of [5]) {
+>o.#x : Symbol(A.#x, Decl(privateNameForInOfTarget.ts, 0, 9))
+>o : Symbol(o, Decl(privateNameForInOfTarget.ts, 41, 11))
+
+            let o: A;
+>o : Symbol(o, Decl(privateNameForInOfTarget.ts, 43, 15))
+>A : Symbol(A, Decl(privateNameForInOfTarget.ts, 0, 0))
+        }
+        return o.#x;
+>o.#x : Symbol(A.#x, Decl(privateNameForInOfTarget.ts, 0, 9))
+>o : Symbol(o, Decl(privateNameForInOfTarget.ts, 41, 11))
+    }
+}
+
+class B {
+>B : Symbol(B, Decl(privateNameForInOfTarget.ts, 47, 1))
+
+    static #x: any = 0;
+>#x : Symbol(B.#x, Decl(privateNameForInOfTarget.ts, 49, 9))
+
+    static run() {
+>run : Symbol(B.run, Decl(privateNameForInOfTarget.ts, 50, 23))
+
+        for (B.#x of [1, 2]) {}
+>B.#x : Symbol(B.#x, Decl(privateNameForInOfTarget.ts, 49, 9))
+>B : Symbol(B, Decl(privateNameForInOfTarget.ts, 47, 1))
+
+        return B.#x;
+>B.#x : Symbol(B.#x, Decl(privateNameForInOfTarget.ts, 49, 9))
+>B : Symbol(B, Decl(privateNameForInOfTarget.ts, 47, 1))
+    }
+}
+
+class Ordering {
+>Ordering : Symbol(Ordering, Decl(privateNameForInOfTarget.ts, 56, 1))
+
+    #x = 0;
+>#x : Symbol(Ordering.#x, Decl(privateNameForInOfTarget.ts, 58, 16))
+
+    static test(a: Ordering, b: Ordering) {
+>test : Symbol(Ordering.test, Decl(privateNameForInOfTarget.ts, 59, 11))
+>a : Symbol(a, Decl(privateNameForInOfTarget.ts, 61, 16))
+>Ordering : Symbol(Ordering, Decl(privateNameForInOfTarget.ts, 56, 1))
+>b : Symbol(b, Decl(privateNameForInOfTarget.ts, 61, 28))
+>Ordering : Symbol(Ordering, Decl(privateNameForInOfTarget.ts, 56, 1))
+
+        let o = a;
+>o : Symbol(o, Decl(privateNameForInOfTarget.ts, 62, 11))
+>a : Symbol(a, Decl(privateNameForInOfTarget.ts, 61, 16))
+
+        const get = () => o;
+>get : Symbol(get, Decl(privateNameForInOfTarget.ts, 63, 13))
+>o : Symbol(o, Decl(privateNameForInOfTarget.ts, 62, 11))
+
+        [o, get().#x] = [b, 7];
+>o : Symbol(o, Decl(privateNameForInOfTarget.ts, 62, 11))
+>get().#x : Symbol(Ordering.#x, Decl(privateNameForInOfTarget.ts, 58, 16))
+>get : Symbol(get, Decl(privateNameForInOfTarget.ts, 63, 13))
+>b : Symbol(b, Decl(privateNameForInOfTarget.ts, 61, 28))
+
+        for ([o, get().#x] of [[b, 7] as [Ordering, number]]) {}
+>o : Symbol(o, Decl(privateNameForInOfTarget.ts, 62, 11))
+>get().#x : Symbol(Ordering.#x, Decl(privateNameForInOfTarget.ts, 58, 16))
+>get : Symbol(get, Decl(privateNameForInOfTarget.ts, 63, 13))
+>b : Symbol(b, Decl(privateNameForInOfTarget.ts, 61, 28))
+>Ordering : Symbol(Ordering, Decl(privateNameForInOfTarget.ts, 56, 1))
+
+        for ({ o, x: get().#x } of [{ o: b, x: 7 }]) {}
+>o : Symbol(o, Decl(privateNameForInOfTarget.ts, 66, 14))
+>x : Symbol(x, Decl(privateNameForInOfTarget.ts, 66, 17))
+>get().#x : Symbol(Ordering.#x, Decl(privateNameForInOfTarget.ts, 58, 16))
+>get : Symbol(get, Decl(privateNameForInOfTarget.ts, 63, 13))
+>o : Symbol(o, Decl(privateNameForInOfTarget.ts, 66, 37))
+>b : Symbol(b, Decl(privateNameForInOfTarget.ts, 61, 28))
+>x : Symbol(x, Decl(privateNameForInOfTarget.ts, 66, 43))
+
+        return [a.#x, b.#x];
+>a.#x : Symbol(Ordering.#x, Decl(privateNameForInOfTarget.ts, 58, 16))
+>a : Symbol(a, Decl(privateNameForInOfTarget.ts, 61, 16))
+>b.#x : Symbol(Ordering.#x, Decl(privateNameForInOfTarget.ts, 58, 16))
+>b : Symbol(b, Decl(privateNameForInOfTarget.ts, 61, 28))
+    }
+}
+
