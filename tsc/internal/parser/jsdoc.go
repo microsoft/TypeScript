@@ -807,7 +807,12 @@ func (p *Parser) parseBracketNameInPropertyAndParamTag(target propertyLikeParse)
 		p.skipWhitespace()
 		// May have an optional default, e.g. '[foo = 42]'
 		if p.parseOptional(ast.KindEqualsToken) {
+			savedNodeCount := p.factory.NodeCount()
+			savedTextCount := p.factory.TextCount()
+			savedIdentifierCount := p.identifierCount
 			p.parseExpression()
+			p.factory.RestoreCounts(savedNodeCount, savedTextCount)
+			p.identifierCount = savedIdentifierCount
 		}
 
 		p.parseExpected(ast.KindCloseBracketToken)

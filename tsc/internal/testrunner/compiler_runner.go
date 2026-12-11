@@ -649,16 +649,16 @@ func (c *compilerTest) verifyParentPointers(t *testing.T) {
 					}
 					f.AsNode().ForEachChild(jsWalk)
 					if len(f.ReparsedClones) == 0 {
-						assert.Equal(t, f.NodeCount, jsNodes, "NodeCount mismatch in JS file "+f.FileName())
+						assert.Equal(t, f.NodeCount, jsNodes, fmt.Sprintf("NodeCount mismatch in JS file %s", f.FileName()))
 					} else {
-						assert.Assert(t, f.NodeCount >= jsNodes, "NodeCount under-counted in JS file "+f.FileName())
+						assert.Assert(t, f.NodeCount >= jsNodes, fmt.Sprintf("NodeCount under-counted in JS file %s", f.FileName()))
 					}
 				} else if !strings.Contains(f.Text(), "/**") {
-					assert.Equal(t, f.NodeCount, actualNodes, "NodeCount mismatch in "+f.FileName())
-					assert.Equal(t, f.IdentifierCount, actualIds, "IdentifierCount mismatch in "+f.FileName())
+					assert.Equal(t, f.NodeCount, actualNodes, fmt.Sprintf("NodeCount mismatch in %s", f.FileName()))
+					assert.Equal(t, f.IdentifierCount, actualIds, fmt.Sprintf("IdentifierCount mismatch in %s", f.FileName()))
 				} else {
-					assert.Assert(t, f.NodeCount >= actualNodes, "NodeCount under-counted in "+f.FileName())
-					assert.Assert(t, f.IdentifierCount >= actualIds, "IdentifierCount under-counted in "+f.FileName())
+					assert.Assert(t, f.NodeCount >= actualNodes, fmt.Sprintf("NodeCount under-counted in %s", f.FileName()))
+					assert.Assert(t, f.IdentifierCount >= actualIds, fmt.Sprintf("IdentifierCount under-counted in %s", f.FileName()))
 				}
 			}
 		}

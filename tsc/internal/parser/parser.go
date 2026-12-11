@@ -1133,25 +1133,6 @@ func (p *Parser) parseOptionalToken(kind ast.Kind) *ast.Node {
 	return nil
 }
 
-func (p *Parser) parseExpectedTokenJSDoc(kind ast.Kind) *ast.Node {
-	optional := p.parseOptionalTokenJSDoc(kind)
-	if optional == nil {
-		if !isKeywordOrPunctuation(kind) {
-			panic("expected keyword or punctuation")
-		}
-		p.parseErrorAtCurrentToken(diagnostics.X_0_expected, scanner.TokenToString(kind))
-		optional = p.finishNode(p.factory.NewToken(kind), p.nodePos())
-	}
-	return optional
-}
-
-func (p *Parser) parseOptionalTokenJSDoc(kind ast.Kind) *ast.Node {
-	if p.token == kind {
-		return p.parseTokenNode()
-	}
-	return nil
-}
-
 func (p *Parser) parseStatement() *ast.Statement {
 	switch p.token {
 	case ast.KindSemicolonToken:
@@ -1971,6 +1952,7 @@ func (p *Parser) parseTypeHeritageClauseElement() *ast.HeritageClauseElement {
 			case ast.KindDotToken, ast.KindQuestionDotToken, ast.KindOpenBracketToken,
 				ast.KindOpenParenToken, ast.KindNoSubstitutionTemplateLiteral, ast.KindTemplateHead,
 				ast.KindLessThanToken, ast.KindLessThanLessThanToken:
+				// Continue to expression fallback below.
 			case ast.KindExclamationToken:
 				if p.hasPrecedingLineBreak() {
 					return p.finishNode(p.factory.NewTypeReferenceNode(typeName, typeArguments), pos)
@@ -2395,7 +2377,7 @@ func (p *Parser) parseImportDeclarationOrImportEqualsDeclaration(pos int, jsdoc 
 		if p.token == ast.KindTypeKeyword || p.scanner.TokenValue() == "type" || phaseModifierCandidate != ast.KindUnknown {
 			idPos := p.nodePos()
 			idText := p.scanner.TokenValue()
-			p.nextToken()
+			p.nextTokenWithoutCheck()
 			if idText == "type" &&
 				(p.token != ast.KindFromKeyword || p.isIdentifier() && p.lookAhead((*Parser).nextTokenIsFromKeywordOrEqualsToken)) &&
 				(p.isIdentifier() || p.tokenAfterImportDefinitelyProducesImportDeclaration()) {
@@ -2612,19 +2594,19 @@ func (p *Parser) parseImportOrExportSpecifier(kind ast.Kind) (isTypeOnly bool, p
 		// import { type as as as } from "mod"; - isTypeOnly: true,    name: as,    propertyName: as
 		typePos := p.nodePos()
 		typeText := p.scanner.TokenValue()
-		p.nextToken()
+		p.nextTokenWithoutCheck()
 		typeEnd := p.nodePos()
 		if p.token == ast.KindAsKeyword {
 			// { type as ...? }
 			firstAsPos := p.nodePos()
 			firstAsText := p.scanner.TokenValue()
-			p.nextToken()
+			p.nextTokenWithoutCheck()
 			firstAsEnd := p.nodePos()
 			if p.token == ast.KindAsKeyword {
 				// { type as as ...? }
 				secondAsPos := p.nodePos()
 				secondAsText := p.scanner.TokenValue()
-				p.nextToken()
+				p.nextTokenWithoutCheck()
 				secondAsEnd := p.nodePos()
 				if p.canParseModuleExportName() {
 					// { type as as something }
@@ -5722,6 +5704,7 @@ func (p *Parser) parseMemberExpressionRestEx(pos int, expression *ast.Expression
 					} else {
 						switch p.token {
 						case ast.KindDotToken, ast.KindOpenBracketToken, ast.KindLessThanToken, ast.KindLessThanLessThanToken:
+							// Wrap in ExpressionWithTypeArguments below.
 						case ast.KindExclamationToken:
 							if p.hasPrecedingLineBreak() {
 								return expression, typeArguments
