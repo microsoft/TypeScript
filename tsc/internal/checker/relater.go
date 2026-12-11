@@ -2678,15 +2678,31 @@ func (c *Checker) getRelater() *Relater {
 }
 
 func (c *Checker) putRelater(r *Relater) {
-	r.maybeKeysSet.Clear()
-	*r = Relater{
-		c:            c,
-		maybeKeys:    r.maybeKeys[:0],
-		maybeKeysSet: r.maybeKeysSet,
-		sourceStack:  r.sourceStack[:0],
-		targetStack:  r.targetStack[:0],
-		next:         c.freeRelater,
+	if r.maybeCount != 0 {
+		if r.maybeKeysSet.Len() != 0 {
+			r.maybeKeysSet.Clear()
+		}
+		r.maybeKeys = r.maybeKeys[:0]
+		r.maybeCount = 0
 	}
+	r.relation = nil
+	if r.errorNode != nil {
+		r.errorNode = nil
+	}
+	if r.errorChain != nil {
+		r.errorChain = nil
+	}
+	if r.relatedInfo != nil {
+		r.relatedInfo = nil
+	}
+	r.sourceStack = r.sourceStack[:0]
+	r.targetStack = r.targetStack[:0]
+	r.sourceDepth = 0
+	r.targetDepth = 0
+	r.expandingFlags = 0
+	r.overflow = false
+	r.relationCount = 0
+	r.next = c.freeRelater
 	c.freeRelater = r
 }
 
