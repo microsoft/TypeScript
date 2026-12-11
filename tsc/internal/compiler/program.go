@@ -663,24 +663,38 @@ func (p *Program) BindSourceFiles() {
 }
 
 func (p *Program) bindSourceFiles(ctx context.Context) {
-	wg := core.NewWorkGroup(core.WorkGroupConcurrency(p.SingleThreaded()))
-	for _, file := range p.files {
-		if ctx.Err() != nil {
-			break
-		}
-		if !file.IsBound() {
-			wg.Queue(func() {
-				if ctx.Err() != nil {
-					return
-				}
-				if p.hosts.Tracing != nil {
+	if p.hosts.Tracing != nil {
+		wg := core.NewWorkGroup(core.WorkGroupConcurrency(p.SingleThreaded()))
+		for _, file := range p.files {
+			if ctx.Err() != nil {
+				break
+			}
+			if !file.IsBound() {
+				wg.Queue(func() {
+					if ctx.Err() != nil {
+						return
+					}
 					defer p.hosts.Tracing.Push(tracing.PhaseBind, "bindSourceFile", map[string]any{"path": string(file.PathKey())}, true)()
-				}
-				binder.BindSourceFile(file)
-			})
+					binder.BindSourceFile(file)
+				})
+			}
+		}
+		wg.RunAndWait()
+		return
+	}
+	// Avoid starting workers when all files are already bound (e.g. concurrent NewChecker calls).
+	var unbound []*ast.SourceFile
+	for _, file := range p.files {
+		if !file.IsBound() {
+			unbound = append(unbound, file)
 		}
 	}
-	wg.RunAndWait()
+	if len(unbound) == 0 {
+		return
+	}
+	core.ParallelFor(ctx, len(unbound), core.WorkGroupConcurrency(p.SingleThreaded()), func(i int) {
+		binder.BindSourceFile(unbound[i])
+	})
 }
 
 // Return the type checker associated with the program.

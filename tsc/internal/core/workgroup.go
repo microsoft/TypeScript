@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"runtime"
 	"sync"
 	"sync/atomic"
 
@@ -134,4 +135,43 @@ func (tg *ThrottleGroup) Go(fn func() error) {
 // Wait waits for all goroutines to complete and returns the first error encountered, if any.
 func (tg *ThrottleGroup) Wait() error {
 	return tg.group.Wait()
+}
+
+// ParallelFor invokes fn(i) for i in [0, n) using at most concurrency worker goroutines.
+// A concurrency of 0 defaults to runtime.GOMAXPROCS(0); a concurrency of 1 runs sequentially
+// on the caller goroutine. Execution stops claiming new indices once ctx is canceled.
+func ParallelFor(ctx context.Context, n int, concurrency int, fn func(i int)) {
+	if n <= 0 {
+		return
+	}
+	if concurrency <= 0 {
+		concurrency = runtime.GOMAXPROCS(0)
+	}
+	if concurrency == 1 || n == 1 {
+		for i := range n {
+			if ctx.Err() != nil {
+				return
+			}
+			fn(i)
+		}
+		return
+	}
+	workers := min(concurrency, n)
+	var next atomic.Int64
+	var wg sync.WaitGroup
+	for range workers {
+		wg.Go(func() {
+			for {
+				if ctx.Err() != nil {
+					return
+				}
+				i := int(next.Add(1) - 1)
+				if i >= n {
+					return
+				}
+				fn(i)
+			}
+		})
+	}
+	wg.Wait()
 }
