@@ -126,6 +126,7 @@ type processedFiles struct {
 	projectReferenceFileMapper    *projectReferenceFileMapper
 	missingFiles                  collections.Set[tspath.PathKey]
 	resolvedModules               map[tspath.PathKey]module.ModeAwareCache[*module.ResolvedModule]
+	usesDefaultModuleResolver     bool
 	typeResolutionsInFile         map[tspath.PathKey]module.ModeAwareCache[*module.ResolvedTypeReferenceDirective]
 	sourceFileMetaDatas           map[tspath.PathKey]ast.SourceFileMetaData
 	jsxRuntimeImportSpecifiers    map[tspath.PathKey]*jsxRuntimeImportSpecifier

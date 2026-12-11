@@ -88,6 +88,10 @@ func (host *emitHost) GetRedirectTargets(path tspath.PathKey) []tspath.RootedFil
 	return host.program.GetRedirectTargets(path)
 }
 
+func (host *emitHost) GetDuplicatePackageExport(from ast.HasFileName, mode core.ResolutionMode, target tspath.RootedFilePath, packageName string, pkg *packagejson.InfoCacheEntry) tspath.ModuleSpecifier {
+	return host.program.GetDuplicatePackageExport(from, mode, target, packageName, pkg)
+}
+
 func (host *emitHost) GetOutputPathsFor(file *ast.SourceFile, forceDtsPaths bool) declarations.OutputPaths {
 	// TODO: cache
 	return outputpaths.GetOutputPathsFor(file, host.Options(), host, outputpaths.ForceEmitPaths{Dts: forceDtsPaths})

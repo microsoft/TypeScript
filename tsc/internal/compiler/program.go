@@ -98,6 +98,11 @@ type packageNamesInfo struct {
 	deepImportPackages *collections.Set[string]
 }
 
+type packageSearchKey struct {
+	from   tspath.RootedDirectoryPath
+	target tspath.RootedDirectoryPath
+}
+
 type Program struct {
 	opts                  ProgramConfig
 	hosts                 ProgramHosts
@@ -124,6 +129,7 @@ type Program struct {
 	commonSourceDirectoryOnce sync.Once
 
 	declarationDiagnosticCache collections.SyncMap[*ast.SourceFile, []*ast.Diagnostic]
+	possibleDuplicatePackages  collections.SyncMap[packageSearchKey, bool]
 
 	programDiagnostics             []*ast.Diagnostic
 	hasEmitBlockingDiagnostics     collections.Set[tspath.PathKey]
@@ -204,6 +210,47 @@ func (p *Program) newResolver() *module.DefaultResolver {
 // These are files from the same package (same name@version) installed in different locations.
 func (p *Program) GetRedirectTargets(path tspath.PathKey) []tspath.RootedFilePath {
 	return p.redirectTargetsMap[path]
+}
+
+func (p *Program) GetDuplicatePackageExport(from ast.HasFileName, mode core.ResolutionMode, target tspath.RootedFilePath, packageName string, pkg *packagejson.InfoCacheEntry) tspath.ModuleSpecifier {
+	packageDirectory := pkg.PackageDirectory.AsDirectoryPath()
+	redirect, containingFile := p.projectReferenceFileMapper.getRedirectForResolution(from)
+	options := module.GetCompilerOptionsWithRedirect(p.Options(), redirect)
+	resolver := p.newResolver()
+	// Custom lookups and path mappings can lead outside normal package search roots.
+	if p.usesDefaultModuleResolver && options.GetResolvePackageJsonExports() && options.Paths.Size() == 0 && options.TypeRoots == nil && !tspath.IsEncodedDynamicFileName(containingFile.AsString()) {
+		key := packageSearchKey{from: containingFile.Directory(), target: packageDirectory}
+		possible, ok := p.possibleDuplicatePackages.Load(key)
+		if !ok {
+			possible = resolver.CouldResolveToPackage(key.from, module.GetPackageNameFromTypesPackageName(packageName), pkg)
+			p.possibleDuplicatePackages.Store(key, possible)
+		}
+		if !possible {
+			return ""
+		}
+	}
+	specifier := modulespecifiers.TryGetModuleNameFromExports(options, p, target, packageDirectory, packageName, pkg.Contents.Exports, mode)
+	if specifier == "" {
+		return ""
+	}
+	resolved := p.GetResolvedModule(from, specifier.AsString(), mode)
+	// Custom resolution callbacks are only available while loading the program.
+	// Only use their recorded resolutions when checking a proposed specifier.
+	if resolved == nil && p.usesDefaultModuleResolver {
+		resolved, _, _ = resolver.ResolveModuleName(specifier.AsString(), containingFile, mode, redirect)
+	}
+	if !resolved.IsResolved() || resolved.PackageId.Name == "" || resolved.ResolvedPath == p.caseSensitivity.PathKey(target.AsPath()) {
+		return ""
+	}
+	if cache := p.GetGlobalTypingsCacheLocation(); cache != "" {
+		if p.caseSensitivity.ContainsFilePath(cache, resolved.ResolvedFileName) || resolved.OriginalPath != "" && p.caseSensitivity.ContainsFilePath(cache, resolved.OriginalPath) {
+			return ""
+		}
+	}
+	if resolved.PackageId == resolver.GetPackageIdForFile(target, pkg) {
+		return specifier
+	}
+	return ""
 }
 
 // gets the original file that was included in program

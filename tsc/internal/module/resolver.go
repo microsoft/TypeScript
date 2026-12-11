@@ -442,6 +442,38 @@ func (r *DefaultResolver) GetPackageScopeForPath(directory tspath.RootedDirector
 	return (&resolutionState{compilerOptions: r.compilerOptions, resolver: r}).getPackageScopeForPath(directory)
 }
 
+func (r *DefaultResolver) GetPackageIdForFile(file tspath.RootedFilePath, pkg *packagejson.InfoCacheEntry) PackageId {
+	state := resolutionState{compilerOptions: r.compilerOptions, resolver: r}
+	return state.getPackageId(file, pkg)
+}
+
+// CouldResolveToPackage checks the ordinary node_modules and self-name lookup locations.
+// A subpath may fall through a nearer incompatible package to one higher in the tree.
+func (r *DefaultResolver) CouldResolveToPackage(from tspath.RootedDirectoryPath, name string, target *packagejson.InfoCacheEntry) bool {
+	state := resolutionState{compilerOptions: r.compilerOptions, resolver: r}
+	sameNameAndVersion := func(info *packagejson.InfoCacheEntry) bool {
+		return info.Exists() && info.Contents.Name.Value == target.Contents.Name.Value && info.Contents.Version.Value == target.Contents.Version.Value
+	}
+	if strings.HasPrefix(name, "#") || sameNameAndVersion(state.getPackageScopeForPath(from)) {
+		return true
+	}
+	couldMatch := func(dir tspath.RootedDirectoryPath) bool {
+		if !r.fs.DirectoryExists(dir) {
+			return false
+		}
+		info := state.getPackageJsonInfo(state.packageDirectory(dir))
+		// Without an export map, a nested package.json may supply a subpath's identity.
+		return !info.Exists() || info.Contents.Exports.IsFalsy() || sameNameAndVersion(info)
+	}
+	typesName := GetTypesPackageName(name)
+	_, possible := from.ForEachAncestorDirectory(func(dir tspath.RootedDirectoryPath) (bool, bool) {
+		nodeModules := dir.ResolveDirectory("node_modules")
+		match := couldMatch(nodeModules.ResolveDirectory(name)) || couldMatch(nodeModules.ResolveDirectory(typesName))
+		return match, match
+	})
+	return possible
+}
+
 func (r *DefaultResolver) PackageJsonCacheEntries(f func(key tspath.PathKey, value *packagejson.InfoCacheEntry) bool) {
 	r.ResolutionData.PackageJsonCacheEntries(f)
 }
