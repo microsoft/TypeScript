@@ -8915,6 +8915,28 @@ describe("Checker - getAliasedSymbol", { concurrency }, () => {
     });
 });
 
+describe("Checker - getSymbolFlags", { concurrency }, () => {
+    test("includes alias target flags unless type-only meanings are excluded", async () => {
+        const main = `import { Foo as ValueAlias, type Foo as TypeAlias } from "./foo";`;
+        await using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
+            "/src/foo.ts": `export class Foo {}`,
+            "/src/main.ts": main,
+        });
+
+        const snapshot = await api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const { checker } = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const valueAlias = await checker.getSymbolAtPosition("/src/main.ts", main.indexOf("ValueAlias"));
+        const typeAlias = await checker.getSymbolAtPosition("/src/main.ts", main.indexOf("TypeAlias"));
+        assert.ok(valueAlias);
+        assert.ok(typeAlias);
+        assert.equal(await checker.getSymbolFlags(valueAlias, /*excludeTypeOnlyMeanings*/ true), SymbolFlags.Alias | SymbolFlags.Class);
+        assert.equal(await checker.getSymbolFlags(typeAlias), SymbolFlags.Alias | SymbolFlags.Class);
+        assert.equal(await checker.getSymbolFlags(typeAlias, /*excludeTypeOnlyMeanings*/ false), SymbolFlags.Alias | SymbolFlags.Class);
+        assert.equal(await checker.getSymbolFlags(typeAlias, /*excludeTypeOnlyMeanings*/ true), SymbolFlags.Alias);
+    });
+});
+
 describe("Checker - getFullyQualifiedName", { concurrency }, () => {
     test("returns module-qualified names for exported symbols and dotted names for members", async () => {
         await using api = spawnAPI({

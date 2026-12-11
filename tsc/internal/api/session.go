@@ -1214,6 +1214,8 @@ func (s *Session) HandleRequest(ctx context.Context, method string, params json.
 		return s.handleGetExportSpecifierLocalTargetSymbol(ctx, parsed.(*CheckerNodeParams))
 	case string(MethodGetAliasedSymbol):
 		return s.handleGetAliasedSymbol(ctx, parsed.(*CheckerSymbolParams))
+	case string(MethodGetSymbolFlags):
+		return s.handleGetSymbolFlags(ctx, parsed.(*GetSymbolFlagsParams))
 	case string(MethodGetImmediateAliasedSymbol):
 		return s.handleGetImmediateAliasedSymbol(ctx, parsed.(*CheckerSymbolParams))
 	case string(MethodGetTargetSymbol):
@@ -5445,6 +5447,21 @@ func (s *Session) handleGetAliasedSymbol(ctx context.Context, params *CheckerSym
 	}
 
 	return setup.newSymbolResponse(setup.checker.GetAliasedSymbol(symbol)), nil
+}
+
+func (s *Session) handleGetSymbolFlags(ctx context.Context, params *GetSymbolFlagsParams) (uint32, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return 0, err
+	}
+	defer setup.done()
+
+	symbol, err := setup.resolveSymbolHandle(params.Symbol)
+	if err != nil {
+		return 0, err
+	}
+
+	return uint32(setup.checker.GetSymbolFlags(symbol, params.ExcludeTypeOnlyMeanings)), nil
 }
 
 // handleGetFullyQualifiedName returns the fully qualified name of a symbol
