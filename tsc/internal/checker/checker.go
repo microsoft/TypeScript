@@ -17997,39 +17997,33 @@ func (b *keyBuilder) writeAlias(alias *TypeAlias) {
 	}
 }
 
-func (b *keyBuilder) writeGenericTypeReferences(source *Type, target *Type, ignoreConstraints bool) bool {
-	var constrained bool
+func (b *keyBuilder) writeGenericTypeReferences(source *Type, target *Type) {
 	typeParameters := make([]*Type, 0, 8)
-	var writeTypeReference func(*Type, int)
-	writeTypeReference = func(ref *Type, depth int) {
+	var writeTypeReference func(*Type)
+	writeTypeReference = func(ref *Type) {
 		b.writeType(ref.Target())
 		for _, t := range ref.AsTypeReference().resolvedTypeArguments {
 			if t.flags&TypeFlagsTypeParameter != 0 {
-				if ignoreConstraints || t.checker.getConstraintOfTypeParameter(t) == nil {
-					index := slices.Index(typeParameters, t)
-					if index < 0 {
-						index = len(typeParameters)
-						typeParameters = append(typeParameters, t)
-					}
-					b.writeByte('=')
-					b.writeInt(index)
-					continue
+				index := slices.Index(typeParameters, t)
+				if index < 0 {
+					index = len(typeParameters)
+					typeParameters = append(typeParameters, t)
 				}
-				constrained = true
-			} else if depth < 4 && isTypeReferenceWithGenericArguments(t) {
+				b.writeByte('=')
+				b.writeInt(index)
+			} else if !t.checker.couldContainTypeVariables(t) {
+				b.writeByte('-')
+				b.writeType(t)
+			} else {
 				b.writeByte('<')
-				writeTypeReference(t, depth+1)
+				writeTypeReference(t)
 				b.writeByte('>')
-				continue
 			}
-			b.writeByte('-')
-			b.writeType(t)
 		}
 	}
-	writeTypeReference(source, 0)
+	writeTypeReference(source)
 	b.writeByte(',')
-	writeTypeReference(target, 0)
-	return constrained
+	writeTypeReference(target)
 }
 
 func (b *keyBuilder) writeNodeId(id ast.NodeId) {
@@ -18163,11 +18157,11 @@ func getRelationKey(source *Type, target *Type, intersectionState IntersectionSt
 	if isIdentity && source.id > target.id {
 		source, target = target, source
 	}
-	var b keyBuilder
 	var constrained bool
-	if isTypeReferenceWithGenericArguments(source) && isTypeReferenceWithGenericArguments(target) {
+	var b keyBuilder
+	if isTypeReferenceWithGenericArguments(source, 4, ignoreConstraints, &constrained) && isTypeReferenceWithGenericArguments(target, 4, ignoreConstraints, &constrained) && !constrained {
 		b.writeByte('g')
-		constrained = b.writeGenericTypeReferences(source, target, ignoreConstraints)
+		b.writeGenericTypeReferences(source, target)
 	} else {
 		b.writeByte('s')
 		b.writeType(source)
@@ -18177,40 +18171,31 @@ func getRelationKey(source *Type, target *Type, intersectionState IntersectionSt
 	return b.hash(), constrained
 }
 
-func getNodeListKey(nodes []*ast.Node) CacheHashKey {
-	var b keyBuilder
-	b.writeInt(len(nodes))
-	for _, n := range nodes {
-		b.writeNode(n)
+// Return true if the given type is a non-deferred type reference for which every type argument is either
+// a type parameter, a type that doesn't contain type variables, or itself a non-deferred type reference
+// that satisfies these conditions. When ignoreConstraints is false, record in the constrained flag whether
+// any type argument has a constraint.
+func isTypeReferenceWithGenericArguments(t *Type, maxDepth int, ignoreConstraints bool, constrained *bool) bool {
+	if !isNonDeferredTypeReference(t) {
+		return false
 	}
-	return b.hash()
-}
-
-func isTypeReferenceWithGenericArguments(t *Type) bool {
-	return isNonDeferredTypeReference(t) && core.Some(t.checker.getTypeArguments(t), func(t *Type) bool {
-		return t.flags&TypeFlagsTypeParameter != 0 || isTypeReferenceWithGenericArguments(t)
-	})
+	for _, t := range t.checker.getTypeArguments(t) {
+		if t.flags&TypeFlagsTypeParameter != 0 {
+			if !ignoreConstraints && t.checker.getConstraintOfTypeParameter(t) != nil {
+				*constrained = true
+			}
+			continue
+		}
+		if !t.checker.couldContainTypeVariables(t) || (maxDepth > 0 && isTypeReferenceWithGenericArguments(t, maxDepth-1, ignoreConstraints, constrained)) {
+			continue
+		}
+		return false
+	}
+	return true
 }
 
 func isNonDeferredTypeReference(t *Type) bool {
 	return t.objectFlags&ObjectFlagsReference != 0 && t.AsTypeReference().node == nil
-}
-
-// Return true if type parameter originates in an unconstrained declaration in a type parameter list
-func isUnconstrainedTypeParameter(tp *Type) bool {
-	target := tp.Target()
-	if target == nil {
-		target = tp
-	}
-	if target.symbol == nil {
-		return false
-	}
-	for _, d := range target.symbol.Declarations() {
-		if ast.IsTypeParameterDeclaration(d) && (d.AsTypeParameterDeclaration().Constraint != nil || ast.IsMappedTypeNode(d.Parent) || ast.IsInferTypeNode(d.Parent)) {
-			return false
-		}
-	}
-	return true
 }
 
 func (c *Checker) isNullOrUndefined(node *ast.Node) bool {

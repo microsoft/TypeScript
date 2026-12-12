@@ -1,0 +1,187 @@
+//// [tests/cases/compiler/canonicalTypeReferences.ts] ////
+
+=== canonicalTypeReferences.ts ===
+// https://github.com/microsoft/TypeScript/issues/65752
+
+interface Pair<A, B> {
+>Pair : Symbol(Pair, Decl(canonicalTypeReferences.ts, 0, 0))
+>A : Symbol(A, Decl(canonicalTypeReferences.ts, 2, 15))
+>B : Symbol(B, Decl(canonicalTypeReferences.ts, 2, 17))
+
+	readonly a: A;
+>a : Symbol(Pair.a, Decl(canonicalTypeReferences.ts, 2, 22))
+>A : Symbol(A, Decl(canonicalTypeReferences.ts, 2, 15))
+
+	readonly b: B;
+>b : Symbol(Pair.b, Decl(canonicalTypeReferences.ts, 3, 15))
+>B : Symbol(B, Decl(canonicalTypeReferences.ts, 2, 17))
+}
+
+function f<T, U, E>(left: Pair<T, E>, right: Pair<U, E>): T | null {
+>f : Symbol(f, Decl(canonicalTypeReferences.ts, 5, 1))
+>T : Symbol(T, Decl(canonicalTypeReferences.ts, 7, 11))
+>U : Symbol(U, Decl(canonicalTypeReferences.ts, 7, 13))
+>E : Symbol(E, Decl(canonicalTypeReferences.ts, 7, 16))
+>left : Symbol(left, Decl(canonicalTypeReferences.ts, 7, 20))
+>Pair : Symbol(Pair, Decl(canonicalTypeReferences.ts, 0, 0))
+>T : Symbol(T, Decl(canonicalTypeReferences.ts, 7, 11))
+>E : Symbol(E, Decl(canonicalTypeReferences.ts, 7, 16))
+>right : Symbol(right, Decl(canonicalTypeReferences.ts, 7, 37))
+>Pair : Symbol(Pair, Decl(canonicalTypeReferences.ts, 0, 0))
+>U : Symbol(U, Decl(canonicalTypeReferences.ts, 7, 13))
+>E : Symbol(E, Decl(canonicalTypeReferences.ts, 7, 16))
+>T : Symbol(T, Decl(canonicalTypeReferences.ts, 7, 11))
+
+	const ok: Pair<T | null, E> = left;
+>ok : Symbol(ok, Decl(canonicalTypeReferences.ts, 8, 6))
+>Pair : Symbol(Pair, Decl(canonicalTypeReferences.ts, 0, 0))
+>T : Symbol(T, Decl(canonicalTypeReferences.ts, 7, 11))
+>E : Symbol(E, Decl(canonicalTypeReferences.ts, 7, 16))
+>left : Symbol(left, Decl(canonicalTypeReferences.ts, 7, 20))
+
+	const bad: Pair<T | null, E> = right; // Error
+>bad : Symbol(bad, Decl(canonicalTypeReferences.ts, 9, 6))
+>Pair : Symbol(Pair, Decl(canonicalTypeReferences.ts, 0, 0))
+>T : Symbol(T, Decl(canonicalTypeReferences.ts, 7, 11))
+>E : Symbol(E, Decl(canonicalTypeReferences.ts, 7, 16))
+>right : Symbol(right, Decl(canonicalTypeReferences.ts, 7, 37))
+
+	return bad.a;
+>bad.a : Symbol(Pair.a, Decl(canonicalTypeReferences.ts, 2, 22))
+>bad : Symbol(bad, Decl(canonicalTypeReferences.ts, 9, 6))
+>a : Symbol(Pair.a, Decl(canonicalTypeReferences.ts, 2, 22))
+}
+
+const n: number | null = f<number, string, boolean>(
+>n : Symbol(n, Decl(canonicalTypeReferences.ts, 13, 5))
+>f : Symbol(f, Decl(canonicalTypeReferences.ts, 5, 1))
+
+	{ a: 1, b: true },
+>a : Symbol(a, Decl(canonicalTypeReferences.ts, 14, 2))
+>b : Symbol(b, Decl(canonicalTypeReferences.ts, 14, 8))
+
+	{ a: "not a number", b: true }
+>a : Symbol(a, Decl(canonicalTypeReferences.ts, 15, 2))
+>b : Symbol(b, Decl(canonicalTypeReferences.ts, 15, 21))
+
+);
+if (n !== null) {
+>n : Symbol(n, Decl(canonicalTypeReferences.ts, 13, 5))
+
+	n.toFixed();
+>n.toFixed : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
+>n : Symbol(n, Decl(canonicalTypeReferences.ts, 13, 5))
+>toFixed : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
+}
+
+function g<T, U, E>(
+>g : Symbol(g, Decl(canonicalTypeReferences.ts, 19, 1))
+>T : Symbol(T, Decl(canonicalTypeReferences.ts, 21, 11))
+>U : Symbol(U, Decl(canonicalTypeReferences.ts, 21, 13))
+>E : Symbol(E, Decl(canonicalTypeReferences.ts, 21, 16))
+
+	left: Pair<T, E>,
+>left : Symbol(left, Decl(canonicalTypeReferences.ts, 21, 20))
+>Pair : Symbol(Pair, Decl(canonicalTypeReferences.ts, 0, 0))
+>T : Symbol(T, Decl(canonicalTypeReferences.ts, 21, 11))
+>E : Symbol(E, Decl(canonicalTypeReferences.ts, 21, 16))
+
+	right: Pair<U, E>,
+>right : Symbol(right, Decl(canonicalTypeReferences.ts, 22, 18))
+>Pair : Symbol(Pair, Decl(canonicalTypeReferences.ts, 0, 0))
+>U : Symbol(U, Decl(canonicalTypeReferences.ts, 21, 13))
+>E : Symbol(E, Decl(canonicalTypeReferences.ts, 21, 16))
+
+	pick: { (p: Pair<T | null, E>): 1; (p: unknown): 2 },
+>pick : Symbol(pick, Decl(canonicalTypeReferences.ts, 23, 19))
+>p : Symbol(p, Decl(canonicalTypeReferences.ts, 24, 10))
+>Pair : Symbol(Pair, Decl(canonicalTypeReferences.ts, 0, 0))
+>T : Symbol(T, Decl(canonicalTypeReferences.ts, 21, 11))
+>E : Symbol(E, Decl(canonicalTypeReferences.ts, 21, 16))
+>p : Symbol(p, Decl(canonicalTypeReferences.ts, 24, 37))
+
+): void {
+	const two: 2 = pick(right);
+>two : Symbol(two, Decl(canonicalTypeReferences.ts, 26, 6))
+>pick : Symbol(pick, Decl(canonicalTypeReferences.ts, 23, 19))
+>right : Symbol(right, Decl(canonicalTypeReferences.ts, 22, 18))
+
+	const one: 1 = pick(left);
+>one : Symbol(one, Decl(canonicalTypeReferences.ts, 27, 6))
+>pick : Symbol(pick, Decl(canonicalTypeReferences.ts, 23, 19))
+>left : Symbol(left, Decl(canonicalTypeReferences.ts, 21, 20))
+}
+
+interface Box<A> {
+>Box : Symbol(Box, Decl(canonicalTypeReferences.ts, 28, 1))
+>A : Symbol(A, Decl(canonicalTypeReferences.ts, 30, 14))
+
+	readonly a: A;
+>a : Symbol(Box.a, Decl(canonicalTypeReferences.ts, 30, 18))
+>A : Symbol(A, Decl(canonicalTypeReferences.ts, 30, 14))
+}
+
+function f2<T, U extends T, V>(u: Box<U>, v: Box<V>) {
+>f2 : Symbol(f2, Decl(canonicalTypeReferences.ts, 32, 1))
+>T : Symbol(T, Decl(canonicalTypeReferences.ts, 34, 12))
+>U : Symbol(U, Decl(canonicalTypeReferences.ts, 34, 14))
+>T : Symbol(T, Decl(canonicalTypeReferences.ts, 34, 12))
+>V : Symbol(V, Decl(canonicalTypeReferences.ts, 34, 27))
+>u : Symbol(u, Decl(canonicalTypeReferences.ts, 34, 31))
+>Box : Symbol(Box, Decl(canonicalTypeReferences.ts, 28, 1))
+>U : Symbol(U, Decl(canonicalTypeReferences.ts, 34, 14))
+>v : Symbol(v, Decl(canonicalTypeReferences.ts, 34, 41))
+>Box : Symbol(Box, Decl(canonicalTypeReferences.ts, 28, 1))
+>V : Symbol(V, Decl(canonicalTypeReferences.ts, 34, 27))
+
+	const ok: Box<T> = u;
+>ok : Symbol(ok, Decl(canonicalTypeReferences.ts, 35, 6))
+>Box : Symbol(Box, Decl(canonicalTypeReferences.ts, 28, 1))
+>T : Symbol(T, Decl(canonicalTypeReferences.ts, 34, 12))
+>u : Symbol(u, Decl(canonicalTypeReferences.ts, 34, 31))
+
+	const bad: Box<V> = u; // Error
+>bad : Symbol(bad, Decl(canonicalTypeReferences.ts, 36, 6))
+>Box : Symbol(Box, Decl(canonicalTypeReferences.ts, 28, 1))
+>V : Symbol(V, Decl(canonicalTypeReferences.ts, 34, 27))
+>u : Symbol(u, Decl(canonicalTypeReferences.ts, 34, 31))
+}
+
+interface Coll<K, V> {
+>Coll : Symbol(Coll, Decl(canonicalTypeReferences.ts, 37, 1))
+>K : Symbol(K, Decl(canonicalTypeReferences.ts, 39, 15))
+>V : Symbol(V, Decl(canonicalTypeReferences.ts, 39, 17))
+
+	group(f: (key: K) => unknown): Flipped<unknown, Coll<K, V>>;
+>group : Symbol(Coll.group, Decl(canonicalTypeReferences.ts, 39, 22))
+>f : Symbol(f, Decl(canonicalTypeReferences.ts, 40, 7))
+>key : Symbol(key, Decl(canonicalTypeReferences.ts, 40, 11))
+>K : Symbol(K, Decl(canonicalTypeReferences.ts, 39, 15))
+>Flipped : Symbol(Flipped, Decl(canonicalTypeReferences.ts, 41, 1))
+>Coll : Symbol(Coll, Decl(canonicalTypeReferences.ts, 37, 1))
+>K : Symbol(K, Decl(canonicalTypeReferences.ts, 39, 15))
+>V : Symbol(V, Decl(canonicalTypeReferences.ts, 39, 17))
+}
+interface Flipped<K, V> extends Coll<K, V> {
+>Flipped : Symbol(Flipped, Decl(canonicalTypeReferences.ts, 41, 1))
+>K : Symbol(K, Decl(canonicalTypeReferences.ts, 42, 18))
+>V : Symbol(V, Decl(canonicalTypeReferences.ts, 42, 20))
+>Coll : Symbol(Coll, Decl(canonicalTypeReferences.ts, 37, 1))
+>K : Symbol(K, Decl(canonicalTypeReferences.ts, 42, 18))
+>V : Symbol(V, Decl(canonicalTypeReferences.ts, 42, 20))
+
+	flip: Flipped<V, K>;
+>flip : Symbol(Flipped.flip, Decl(canonicalTypeReferences.ts, 42, 44))
+>Flipped : Symbol(Flipped, Decl(canonicalTypeReferences.ts, 41, 1))
+>V : Symbol(V, Decl(canonicalTypeReferences.ts, 42, 20))
+>K : Symbol(K, Decl(canonicalTypeReferences.ts, 42, 18))
+}
+declare let a: Flipped<"x", string>;
+>a : Symbol(a, Decl(canonicalTypeReferences.ts, 45, 11))
+>Flipped : Symbol(Flipped, Decl(canonicalTypeReferences.ts, 41, 1))
+
+let b: Flipped<"x", "y"> = a;
+>b : Symbol(b, Decl(canonicalTypeReferences.ts, 46, 3))
+>Flipped : Symbol(Flipped, Decl(canonicalTypeReferences.ts, 41, 1))
+>a : Symbol(a, Decl(canonicalTypeReferences.ts, 45, 11))
+
