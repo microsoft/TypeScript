@@ -1,0 +1,278 @@
+//// [tests/cases/compiler/privateNameOptionalChainCall.ts] ////
+
+=== privateNameOptionalChainCall.ts ===
+declare function f<T>(x: T): T;
+>f : <T>(x: T) => T
+>x : T
+
+class A {
+>A : A
+
+    #fn?: (...args: number[]) => void;
+>#fn : ((...args: number[]) => void) | undefined
+>args : number[]
+
+    #o?: A;
+>#o : A | undefined
+
+    #m(...args: unknown[]) { return this; }
+>#m : (...args: unknown[]) => this
+>args : unknown[]
+>this : this
+
+    static #sm() { return this; }
+>#sm : () => typeof A
+>this : typeof A
+
+    test(a?: A, b?: { x?: A }, g?: () => A | undefined) {
+>test : (a?: A, b?: { x?: A; }, g?: () => A | undefined) => void
+>a : A | undefined
+>b : { x?: A; } | undefined
+>x : A | undefined
+>g : (() => A | undefined) | undefined
+
+        a?.#m();
+>a?.#m() : A | undefined
+>a?.#m : ((...args: unknown[]) => A) | undefined
+>a : A | undefined
+
+        a?.#m(1, 2);
+>a?.#m(1, 2) : A | undefined
+>a?.#m : ((...args: unknown[]) => A) | undefined
+>a : A | undefined
+>1 : 1
+>2 : 2
+
+        f(a)?.#m(f(1));
+>f(a)?.#m(f(1)) : A | undefined
+>f(a)?.#m : ((...args: unknown[]) => A) | undefined
+>f(a) : A | undefined
+>f : <T>(x: T) => T
+>a : A | undefined
+>f(1) : 1
+>f : <T>(x: T) => T
+>1 : 1
+
+        a?.#m().#m();
+>a?.#m().#m() : A | undefined
+>a?.#m().#m : ((...args: unknown[]) => A) | undefined
+>a?.#m() : A | undefined
+>a?.#m : ((...args: unknown[]) => A) | undefined
+>a : A | undefined
+
+        a?.#m()?.#m();
+>a?.#m()?.#m() : A | undefined
+>a?.#m()?.#m : ((...args: unknown[]) => A) | undefined
+>a?.#m() : A | undefined
+>a?.#m : ((...args: unknown[]) => A) | undefined
+>a : A | undefined
+
+        a?.#o?.#m();
+>a?.#o?.#m() : A | undefined
+>a?.#o?.#m : ((...args: unknown[]) => A) | undefined
+>a?.#o : A | undefined
+>a : A | undefined
+
+        a?.#o!.#m();
+>a?.#o!.#m() : A | undefined
+>a?.#o!.#m : ((...args: unknown[]) => A) | undefined
+>a?.#o! : A | undefined
+>a?.#o : A | undefined
+>a : A | undefined
+
+        b?.x?.#m();
+>b?.x?.#m() : A | undefined
+>b?.x?.#m : ((...args: unknown[]) => A) | undefined
+>b?.x : A | undefined
+>b : { x?: A; } | undefined
+>x : A | undefined
+
+        b?.x!.#m();
+>b?.x!.#m() : A | undefined
+>b?.x!.#m : ((...args: unknown[]) => A) | undefined
+>b?.x! : A | undefined
+>b?.x : A | undefined
+>b : { x?: A; } | undefined
+>x : A | undefined
+
+        g?.()?.#m();
+>g?.()?.#m() : A | undefined
+>g?.()?.#m : ((...args: unknown[]) => A) | undefined
+>g?.() : A | undefined
+>g : (() => A | undefined) | undefined
+
+        a?.#m?.();
+>a?.#m?.() : A | undefined
+>a?.#m : ((...args: unknown[]) => A) | undefined
+>a : A | undefined
+
+        f(a)?.#m?.(1);
+>f(a)?.#m?.(1) : A | undefined
+>f(a)?.#m : ((...args: unknown[]) => A) | undefined
+>f(a) : A | undefined
+>f : <T>(x: T) => T
+>a : A | undefined
+>1 : 1
+
+        a?.#fn?.(1);
+>a?.#fn?.(1) : void | undefined
+>a?.#fn : ((...args: number[]) => void) | undefined
+>a : A | undefined
+>1 : 1
+
+        a?.#fn?.call(undefined, 1);
+>a?.#fn?.call(undefined, 1) : void | undefined
+>a?.#fn?.call : (<T, A extends any[], R>(this: (this: T, ...args: A) => R, thisArg: T, ...args: A) => R) | undefined
+>a?.#fn : ((...args: number[]) => void) | undefined
+>a : A | undefined
+>call : (<T, A extends any[], R>(this: (this: T, ...args: A) => R, thisArg: T, ...args: A) => R) | undefined
+>undefined : undefined
+>1 : 1
+
+        a?.#o?.#m?.();
+>a?.#o?.#m?.() : A | undefined
+>a?.#o?.#m : ((...args: unknown[]) => A) | undefined
+>a?.#o : A | undefined
+>a : A | undefined
+
+        a?.#m?.().#o?.#m();
+>a?.#m?.().#o?.#m() : A | undefined
+>a?.#m?.().#o?.#m : ((...args: unknown[]) => A) | undefined
+>a?.#m?.().#o : A | undefined
+>a?.#m?.() : A | undefined
+>a?.#m : ((...args: unknown[]) => A) | undefined
+>a : A | undefined
+
+        (a?.#m)!();
+>(a?.#m)!() : A
+>(a?.#m)! : (...args: unknown[]) => A
+>(a?.#m) : ((...args: unknown[]) => A) | undefined
+>a?.#m : ((...args: unknown[]) => A) | undefined
+>a : A | undefined
+
+        (a?.#m)?.();
+>(a?.#m)?.() : A | undefined
+>(a?.#m) : ((...args: unknown[]) => A) | undefined
+>a?.#m : ((...args: unknown[]) => A) | undefined
+>a : A | undefined
+
+        (b?.x!.#m)?.(1);
+>(b?.x!.#m)?.(1) : A | undefined
+>(b?.x!.#m) : ((...args: unknown[]) => A) | undefined
+>b?.x!.#m : ((...args: unknown[]) => A) | undefined
+>b?.x! : A | undefined
+>b?.x : A | undefined
+>b : { x?: A; } | undefined
+>x : A | undefined
+>1 : 1
+
+        (f(b)?.x!.#m)?.(1);
+>(f(b)?.x!.#m)?.(1) : A | undefined
+>(f(b)?.x!.#m) : ((...args: unknown[]) => A) | undefined
+>f(b)?.x!.#m : ((...args: unknown[]) => A) | undefined
+>f(b)?.x! : A | undefined
+>f(b)?.x : A | undefined
+>f(b) : { x?: A; } | undefined
+>f : <T>(x: T) => T
+>b : { x?: A; } | undefined
+>x : A | undefined
+>1 : 1
+
+        (a?.#m)!`x${1}`;
+>(a?.#m)!`x${1}` : A
+>(a?.#m)! : (...args: unknown[]) => A
+>(a?.#m) : ((...args: unknown[]) => A) | undefined
+>a?.#m : ((...args: unknown[]) => A) | undefined
+>a : A | undefined
+>`x${1}` : string
+>1 : 1
+
+        A?.#sm();
+>A?.#sm() : typeof A
+>A?.#sm : () => typeof A
+>A : typeof A
+
+        f(A)?.#sm();
+>f(A)?.#sm() : typeof A
+>f(A)?.#sm : () => typeof A
+>f(A) : typeof A
+>f : <T>(x: T) => T
+>A : typeof A
+
+        this?.#m();
+>this?.#m() : this
+>this?.#m : (...args: unknown[]) => this
+>this : this
+
+        a?.#m(a?.#m(), b?.x?.#m());
+>a?.#m(a?.#m(), b?.x?.#m()) : A | undefined
+>a?.#m : ((...args: unknown[]) => A) | undefined
+>a : A | undefined
+>a?.#m() : A
+>a?.#m : (...args: unknown[]) => A
+>a : A
+>b?.x?.#m() : A | undefined
+>b?.x?.#m : ((...args: unknown[]) => A) | undefined
+>b?.x : A | undefined
+>b : { x?: A; } | undefined
+>x : A | undefined
+    }
+}
+
+class B {
+>B : B
+
+    m() { return this; }
+>m : () => this
+>this : this
+
+    get self() { return this; }
+>self : this
+>this : this
+}
+
+class C extends B {
+>C : C
+>B : B
+
+    #p = 1;
+>#p : number
+>1 : 1
+
+    #m() { return this; }
+>#m : () => this
+>this : this
+
+    test() {
+>test : () => void
+
+        super.m?.().#p;
+>super.m?.().#p : number
+>super.m?.() : this
+>super.m : () => this
+>super : B
+>m : () => this
+
+        super.self?.#p;
+>super.self?.#p : number
+>super.self : this
+>super : B
+>self : this
+
+        super.self?.#m();
+>super.self?.#m() : this
+>super.self?.#m : () => this
+>super.self : this
+>super : B
+>self : this
+
+        (super.self?.#m)?.();
+>(super.self?.#m)?.() : this
+>(super.self?.#m) : () => this
+>super.self?.#m : () => this
+>super.self : this
+>super : B
+>self : this
+    }
+}
+

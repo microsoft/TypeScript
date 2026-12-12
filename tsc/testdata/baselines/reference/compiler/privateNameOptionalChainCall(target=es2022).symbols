@@ -1,0 +1,223 @@
+//// [tests/cases/compiler/privateNameOptionalChainCall.ts] ////
+
+=== privateNameOptionalChainCall.ts ===
+declare function f<T>(x: T): T;
+>f : Symbol(f, Decl(privateNameOptionalChainCall.ts, 0, 0))
+>T : Symbol(T, Decl(privateNameOptionalChainCall.ts, 0, 19))
+>x : Symbol(x, Decl(privateNameOptionalChainCall.ts, 0, 22))
+>T : Symbol(T, Decl(privateNameOptionalChainCall.ts, 0, 19))
+>T : Symbol(T, Decl(privateNameOptionalChainCall.ts, 0, 19))
+
+class A {
+>A : Symbol(A, Decl(privateNameOptionalChainCall.ts, 0, 31))
+
+    #fn?: (...args: number[]) => void;
+>#fn : Symbol(A.#fn, Decl(privateNameOptionalChainCall.ts, 2, 9))
+>args : Symbol(args, Decl(privateNameOptionalChainCall.ts, 3, 11))
+
+    #o?: A;
+>#o : Symbol(A.#o, Decl(privateNameOptionalChainCall.ts, 3, 38))
+>A : Symbol(A, Decl(privateNameOptionalChainCall.ts, 0, 31))
+
+    #m(...args: unknown[]) { return this; }
+>#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>args : Symbol(args, Decl(privateNameOptionalChainCall.ts, 5, 7))
+>this : Symbol(A, Decl(privateNameOptionalChainCall.ts, 0, 31))
+
+    static #sm() { return this; }
+>#sm : Symbol(A.#sm, Decl(privateNameOptionalChainCall.ts, 5, 43))
+>this : Symbol(A, Decl(privateNameOptionalChainCall.ts, 0, 31))
+
+    test(a?: A, b?: { x?: A }, g?: () => A | undefined) {
+>test : Symbol(A.test, Decl(privateNameOptionalChainCall.ts, 6, 33))
+>a : Symbol(a, Decl(privateNameOptionalChainCall.ts, 8, 9))
+>A : Symbol(A, Decl(privateNameOptionalChainCall.ts, 0, 31))
+>b : Symbol(b, Decl(privateNameOptionalChainCall.ts, 8, 15))
+>x : Symbol(x, Decl(privateNameOptionalChainCall.ts, 8, 21))
+>A : Symbol(A, Decl(privateNameOptionalChainCall.ts, 0, 31))
+>g : Symbol(g, Decl(privateNameOptionalChainCall.ts, 8, 30))
+>A : Symbol(A, Decl(privateNameOptionalChainCall.ts, 0, 31))
+
+        a?.#m();
+>a?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>a : Symbol(a, Decl(privateNameOptionalChainCall.ts, 8, 9))
+
+        a?.#m(1, 2);
+>a?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>a : Symbol(a, Decl(privateNameOptionalChainCall.ts, 8, 9))
+
+        f(a)?.#m(f(1));
+>f(a)?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>f : Symbol(f, Decl(privateNameOptionalChainCall.ts, 0, 0))
+>a : Symbol(a, Decl(privateNameOptionalChainCall.ts, 8, 9))
+>f : Symbol(f, Decl(privateNameOptionalChainCall.ts, 0, 0))
+
+        a?.#m().#m();
+>a?.#m().#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>a?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>a : Symbol(a, Decl(privateNameOptionalChainCall.ts, 8, 9))
+
+        a?.#m()?.#m();
+>a?.#m()?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>a?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>a : Symbol(a, Decl(privateNameOptionalChainCall.ts, 8, 9))
+
+        a?.#o?.#m();
+>a?.#o?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>a?.#o : Symbol(A.#o, Decl(privateNameOptionalChainCall.ts, 3, 38))
+>a : Symbol(a, Decl(privateNameOptionalChainCall.ts, 8, 9))
+
+        a?.#o!.#m();
+>a?.#o!.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>a?.#o : Symbol(A.#o, Decl(privateNameOptionalChainCall.ts, 3, 38))
+>a : Symbol(a, Decl(privateNameOptionalChainCall.ts, 8, 9))
+
+        b?.x?.#m();
+>b?.x?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>b?.x : Symbol(x, Decl(privateNameOptionalChainCall.ts, 8, 21))
+>b : Symbol(b, Decl(privateNameOptionalChainCall.ts, 8, 15))
+>x : Symbol(x, Decl(privateNameOptionalChainCall.ts, 8, 21))
+
+        b?.x!.#m();
+>b?.x!.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>b?.x : Symbol(x, Decl(privateNameOptionalChainCall.ts, 8, 21))
+>b : Symbol(b, Decl(privateNameOptionalChainCall.ts, 8, 15))
+>x : Symbol(x, Decl(privateNameOptionalChainCall.ts, 8, 21))
+
+        g?.()?.#m();
+>g?.()?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>g : Symbol(g, Decl(privateNameOptionalChainCall.ts, 8, 30))
+
+        a?.#m?.();
+>a?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>a : Symbol(a, Decl(privateNameOptionalChainCall.ts, 8, 9))
+
+        f(a)?.#m?.(1);
+>f(a)?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>f : Symbol(f, Decl(privateNameOptionalChainCall.ts, 0, 0))
+>a : Symbol(a, Decl(privateNameOptionalChainCall.ts, 8, 9))
+
+        a?.#fn?.(1);
+>a?.#fn : Symbol(A.#fn, Decl(privateNameOptionalChainCall.ts, 2, 9))
+>a : Symbol(a, Decl(privateNameOptionalChainCall.ts, 8, 9))
+
+        a?.#fn?.call(undefined, 1);
+>a?.#fn?.call : Symbol(CallableFunction.call, Decl(lib.es5.d.ts, --, --))
+>a?.#fn : Symbol(A.#fn, Decl(privateNameOptionalChainCall.ts, 2, 9))
+>a : Symbol(a, Decl(privateNameOptionalChainCall.ts, 8, 9))
+>call : Symbol(CallableFunction.call, Decl(lib.es5.d.ts, --, --))
+>undefined : Symbol(undefined)
+
+        a?.#o?.#m?.();
+>a?.#o?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>a?.#o : Symbol(A.#o, Decl(privateNameOptionalChainCall.ts, 3, 38))
+>a : Symbol(a, Decl(privateNameOptionalChainCall.ts, 8, 9))
+
+        a?.#m?.().#o?.#m();
+>a?.#m?.().#o?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>a?.#m?.().#o : Symbol(A.#o, Decl(privateNameOptionalChainCall.ts, 3, 38))
+>a?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>a : Symbol(a, Decl(privateNameOptionalChainCall.ts, 8, 9))
+
+        (a?.#m)!();
+>a?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>a : Symbol(a, Decl(privateNameOptionalChainCall.ts, 8, 9))
+
+        (a?.#m)?.();
+>a?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>a : Symbol(a, Decl(privateNameOptionalChainCall.ts, 8, 9))
+
+        (b?.x!.#m)?.(1);
+>b?.x!.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>b?.x : Symbol(x, Decl(privateNameOptionalChainCall.ts, 8, 21))
+>b : Symbol(b, Decl(privateNameOptionalChainCall.ts, 8, 15))
+>x : Symbol(x, Decl(privateNameOptionalChainCall.ts, 8, 21))
+
+        (f(b)?.x!.#m)?.(1);
+>f(b)?.x!.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>f(b)?.x : Symbol(x, Decl(privateNameOptionalChainCall.ts, 8, 21))
+>f : Symbol(f, Decl(privateNameOptionalChainCall.ts, 0, 0))
+>b : Symbol(b, Decl(privateNameOptionalChainCall.ts, 8, 15))
+>x : Symbol(x, Decl(privateNameOptionalChainCall.ts, 8, 21))
+
+        (a?.#m)!`x${1}`;
+>a?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>a : Symbol(a, Decl(privateNameOptionalChainCall.ts, 8, 9))
+
+        A?.#sm();
+>A?.#sm : Symbol(A.#sm, Decl(privateNameOptionalChainCall.ts, 5, 43))
+>A : Symbol(A, Decl(privateNameOptionalChainCall.ts, 0, 31))
+
+        f(A)?.#sm();
+>f(A)?.#sm : Symbol(A.#sm, Decl(privateNameOptionalChainCall.ts, 5, 43))
+>f : Symbol(f, Decl(privateNameOptionalChainCall.ts, 0, 0))
+>A : Symbol(A, Decl(privateNameOptionalChainCall.ts, 0, 31))
+
+        this?.#m();
+>this?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>this : Symbol(A, Decl(privateNameOptionalChainCall.ts, 0, 31))
+
+        a?.#m(a?.#m(), b?.x?.#m());
+>a?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>a : Symbol(a, Decl(privateNameOptionalChainCall.ts, 8, 9))
+>a?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>a : Symbol(a, Decl(privateNameOptionalChainCall.ts, 8, 9))
+>b?.x?.#m : Symbol(A.#m, Decl(privateNameOptionalChainCall.ts, 4, 11))
+>b?.x : Symbol(x, Decl(privateNameOptionalChainCall.ts, 8, 21))
+>b : Symbol(b, Decl(privateNameOptionalChainCall.ts, 8, 15))
+>x : Symbol(x, Decl(privateNameOptionalChainCall.ts, 8, 21))
+    }
+}
+
+class B {
+>B : Symbol(B, Decl(privateNameOptionalChainCall.ts, 35, 1))
+
+    m() { return this; }
+>m : Symbol(B.m, Decl(privateNameOptionalChainCall.ts, 37, 9))
+>this : Symbol(B, Decl(privateNameOptionalChainCall.ts, 35, 1))
+
+    get self() { return this; }
+>self : Symbol(B.self, Decl(privateNameOptionalChainCall.ts, 38, 24))
+>this : Symbol(B, Decl(privateNameOptionalChainCall.ts, 35, 1))
+}
+
+class C extends B {
+>C : Symbol(C, Decl(privateNameOptionalChainCall.ts, 40, 1))
+>B : Symbol(B, Decl(privateNameOptionalChainCall.ts, 35, 1))
+
+    #p = 1;
+>#p : Symbol(C.#p, Decl(privateNameOptionalChainCall.ts, 42, 19))
+
+    #m() { return this; }
+>#m : Symbol(C.#m, Decl(privateNameOptionalChainCall.ts, 43, 11))
+>this : Symbol(C, Decl(privateNameOptionalChainCall.ts, 40, 1))
+
+    test() {
+>test : Symbol(C.test, Decl(privateNameOptionalChainCall.ts, 44, 25))
+
+        super.m?.().#p;
+>super.m?.().#p : Symbol(C.#p, Decl(privateNameOptionalChainCall.ts, 42, 19))
+>super.m : Symbol(B.m, Decl(privateNameOptionalChainCall.ts, 37, 9))
+>super : Symbol(B, Decl(privateNameOptionalChainCall.ts, 35, 1))
+>m : Symbol(B.m, Decl(privateNameOptionalChainCall.ts, 37, 9))
+
+        super.self?.#p;
+>super.self?.#p : Symbol(C.#p, Decl(privateNameOptionalChainCall.ts, 42, 19))
+>super.self : Symbol(B.self, Decl(privateNameOptionalChainCall.ts, 38, 24))
+>super : Symbol(B, Decl(privateNameOptionalChainCall.ts, 35, 1))
+>self : Symbol(B.self, Decl(privateNameOptionalChainCall.ts, 38, 24))
+
+        super.self?.#m();
+>super.self?.#m : Symbol(C.#m, Decl(privateNameOptionalChainCall.ts, 43, 11))
+>super.self : Symbol(B.self, Decl(privateNameOptionalChainCall.ts, 38, 24))
+>super : Symbol(B, Decl(privateNameOptionalChainCall.ts, 35, 1))
+>self : Symbol(B.self, Decl(privateNameOptionalChainCall.ts, 38, 24))
+
+        (super.self?.#m)?.();
+>super.self?.#m : Symbol(C.#m, Decl(privateNameOptionalChainCall.ts, 43, 11))
+>super.self : Symbol(B.self, Decl(privateNameOptionalChainCall.ts, 38, 24))
+>super : Symbol(B, Decl(privateNameOptionalChainCall.ts, 35, 1))
+>self : Symbol(B.self, Decl(privateNameOptionalChainCall.ts, 38, 24))
+    }
+}
+

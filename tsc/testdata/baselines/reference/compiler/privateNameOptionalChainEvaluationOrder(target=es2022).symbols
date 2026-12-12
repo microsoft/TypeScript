@@ -1,0 +1,366 @@
+//// [tests/cases/compiler/privateNameOptionalChainEvaluationOrder.ts] ////
+
+=== privateNameOptionalChainEvaluationOrder.ts ===
+// The assertions document the expected runtime behavior of the emitted JavaScript.
+export {};
+
+function assert(value: boolean) {
+>assert : Symbol(assert, Decl(privateNameOptionalChainEvaluationOrder.ts, 1, 10))
+>value : Symbol(value, Decl(privateNameOptionalChainEvaluationOrder.ts, 3, 16))
+
+    if (!value) throw new Error("assertion failed");
+>value : Symbol(value, Decl(privateNameOptionalChainEvaluationOrder.ts, 3, 16))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+}
+
+function assertTypeError(action: () => void) {
+>assertTypeError : Symbol(assertTypeError, Decl(privateNameOptionalChainEvaluationOrder.ts, 5, 1))
+>action : Symbol(action, Decl(privateNameOptionalChainEvaluationOrder.ts, 7, 25))
+
+    try { action(); } catch (e) {
+>action : Symbol(action, Decl(privateNameOptionalChainEvaluationOrder.ts, 7, 25))
+>e : Symbol(e, Decl(privateNameOptionalChainEvaluationOrder.ts, 8, 29))
+
+        assert(e instanceof TypeError);
+>assert : Symbol(assert, Decl(privateNameOptionalChainEvaluationOrder.ts, 1, 10))
+>e : Symbol(e, Decl(privateNameOptionalChainEvaluationOrder.ts, 8, 29))
+>TypeError : Symbol(TypeError, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --))
+
+        return;
+    }
+    throw new Error("expected TypeError");
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+}
+
+const object = { method() { return this; } };
+>object : Symbol(object, Decl(privateNameOptionalChainEvaluationOrder.ts, 15, 5))
+>method : Symbol(method, Decl(privateNameOptionalChainEvaluationOrder.ts, 15, 16))
+>this : Symbol(object, Decl(privateNameOptionalChainEvaluationOrder.ts, 15, 14))
+
+assert((object.method!)?.() === object);
+>assert : Symbol(assert, Decl(privateNameOptionalChainEvaluationOrder.ts, 1, 10))
+>object.method : Symbol(method, Decl(privateNameOptionalChainEvaluationOrder.ts, 15, 16))
+>object : Symbol(object, Decl(privateNameOptionalChainEvaluationOrder.ts, 15, 5))
+>method : Symbol(method, Decl(privateNameOptionalChainEvaluationOrder.ts, 15, 16))
+>object : Symbol(object, Decl(privateNameOptionalChainEvaluationOrder.ts, 15, 5))
+
+class C {
+>C : Symbol(C, Decl(privateNameOptionalChainEvaluationOrder.ts, 16, 40))
+
+    #value = 1;
+>#value : Symbol(C.#value, Decl(privateNameOptionalChainEvaluationOrder.ts, 18, 9))
+
+    #fn: any;
+>#fn : Symbol(C.#fn, Decl(privateNameOptionalChainEvaluationOrder.ts, 19, 15))
+
+    changeReceiver() {}
+>changeReceiver : Symbol(C.changeReceiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 20, 13))
+
+    get #getter() {
+>#getter : Symbol(C.#getter, Decl(privateNameOptionalChainEvaluationOrder.ts, 21, 23))
+
+        this.changeReceiver();
+>this.changeReceiver : Symbol(C.changeReceiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 20, 13))
+>this : Symbol(C, Decl(privateNameOptionalChainEvaluationOrder.ts, 16, 40))
+>changeReceiver : Symbol(C.changeReceiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 20, 13))
+
+        const fn = function<T>(this: C, ...args: (T | TemplateStringsArray)[]) { return this; };
+>fn : Symbol(fn, Decl(privateNameOptionalChainEvaluationOrder.ts, 24, 13))
+>T : Symbol(T, Decl(privateNameOptionalChainEvaluationOrder.ts, 24, 28))
+>this : Symbol(this, Decl(privateNameOptionalChainEvaluationOrder.ts, 24, 31))
+>C : Symbol(C, Decl(privateNameOptionalChainEvaluationOrder.ts, 16, 40))
+>args : Symbol(args, Decl(privateNameOptionalChainEvaluationOrder.ts, 24, 39))
+>T : Symbol(T, Decl(privateNameOptionalChainEvaluationOrder.ts, 24, 28))
+>TemplateStringsArray : Symbol(TemplateStringsArray, Decl(lib.es5.d.ts, --, --))
+>this : Symbol(this, Decl(privateNameOptionalChainEvaluationOrder.ts, 24, 31))
+
+        fn.call = fn.bind = undefined!;
+>fn.call : Symbol(fn.call, Decl(privateNameOptionalChainEvaluationOrder.ts, 24, 96))
+>fn : Symbol(fn, Decl(privateNameOptionalChainEvaluationOrder.ts, 24, 13))
+>call : Symbol(fn.call, Decl(privateNameOptionalChainEvaluationOrder.ts, 24, 96))
+>fn.bind : Symbol(fn.bind, Decl(privateNameOptionalChainEvaluationOrder.ts, 25, 17))
+>fn : Symbol(fn, Decl(privateNameOptionalChainEvaluationOrder.ts, 24, 13))
+>bind : Symbol(fn.bind, Decl(privateNameOptionalChainEvaluationOrder.ts, 25, 17))
+>undefined : Symbol(undefined)
+
+        return fn;
+>fn : Symbol(fn, Decl(privateNameOptionalChainEvaluationOrder.ts, 24, 13))
+    }
+
+    #run(o: C, value = o?.#getter()) {
+>#run : Symbol(C.#run, Decl(privateNameOptionalChainEvaluationOrder.ts, 27, 5))
+>o : Symbol(o, Decl(privateNameOptionalChainEvaluationOrder.ts, 29, 9))
+>C : Symbol(C, Decl(privateNameOptionalChainEvaluationOrder.ts, 16, 40))
+>value : Symbol(value, Decl(privateNameOptionalChainEvaluationOrder.ts, 29, 14))
+>o?.#getter : Symbol(C.#getter, Decl(privateNameOptionalChainEvaluationOrder.ts, 21, 23))
+>o : Symbol(o, Decl(privateNameOptionalChainEvaluationOrder.ts, 29, 9))
+
+        return value;
+>value : Symbol(value, Decl(privateNameOptionalChainEvaluationOrder.ts, 29, 14))
+    }
+
+    static test() {
+>test : Symbol(C.test, Decl(privateNameOptionalChainEvaluationOrder.ts, 31, 5))
+
+        let receiver: C | undefined = new C();
+>receiver : Symbol(receiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 34, 11))
+>C : Symbol(C, Decl(privateNameOptionalChainEvaluationOrder.ts, 16, 40))
+>C : Symbol(C, Decl(privateNameOptionalChainEvaluationOrder.ts, 16, 40))
+
+        const original = receiver;
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+>receiver : Symbol(receiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 34, 11))
+
+        const other = new C();
+>other : Symbol(other, Decl(privateNameOptionalChainEvaluationOrder.ts, 36, 13))
+>C : Symbol(C, Decl(privateNameOptionalChainEvaluationOrder.ts, 16, 40))
+
+        other.#value = 2;
+>other.#value : Symbol(C.#value, Decl(privateNameOptionalChainEvaluationOrder.ts, 18, 9))
+>other : Symbol(other, Decl(privateNameOptionalChainEvaluationOrder.ts, 36, 13))
+
+        let publicReceiver = {
+>publicReceiver : Symbol(publicReceiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 39, 11))
+
+            value: original,
+>value : Symbol(value, Decl(privateNameOptionalChainEvaluationOrder.ts, 39, 30))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+
+            get method() {
+>method : Symbol(method, Decl(privateNameOptionalChainEvaluationOrder.ts, 40, 28))
+
+                publicReceiver = otherReceiver;
+>publicReceiver : Symbol(publicReceiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 39, 11))
+>otherReceiver : Symbol(otherReceiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 47, 13))
+
+                return function(this: { value: C }) { return this.value; };
+>this : Symbol(this, Decl(privateNameOptionalChainEvaluationOrder.ts, 43, 32))
+>value : Symbol(value, Decl(privateNameOptionalChainEvaluationOrder.ts, 43, 39))
+>C : Symbol(C, Decl(privateNameOptionalChainEvaluationOrder.ts, 16, 40))
+>this.value : Symbol(value, Decl(privateNameOptionalChainEvaluationOrder.ts, 43, 39))
+>this : Symbol(this, Decl(privateNameOptionalChainEvaluationOrder.ts, 43, 32))
+>value : Symbol(value, Decl(privateNameOptionalChainEvaluationOrder.ts, 43, 39))
+
+            },
+        };
+        const originalReceiver = publicReceiver;
+>originalReceiver : Symbol(originalReceiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 46, 13))
+>publicReceiver : Symbol(publicReceiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 39, 11))
+
+        const otherReceiver: typeof publicReceiver = { value: other, method() { return this.value; } };
+>otherReceiver : Symbol(otherReceiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 47, 13))
+>publicReceiver : Symbol(publicReceiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 39, 11))
+>value : Symbol(value, Decl(privateNameOptionalChainEvaluationOrder.ts, 47, 54))
+>other : Symbol(other, Decl(privateNameOptionalChainEvaluationOrder.ts, 36, 13))
+>method : Symbol(method, Decl(privateNameOptionalChainEvaluationOrder.ts, 47, 68))
+>this.value : Symbol(value, Decl(privateNameOptionalChainEvaluationOrder.ts, 43, 39))
+>this : Symbol(this, Decl(privateNameOptionalChainEvaluationOrder.ts, 43, 32))
+>value : Symbol(value, Decl(privateNameOptionalChainEvaluationOrder.ts, 43, 39))
+
+        assert(publicReceiver.method?.().#value === 1);
+>assert : Symbol(assert, Decl(privateNameOptionalChainEvaluationOrder.ts, 1, 10))
+>publicReceiver.method?.().#value : Symbol(C.#value, Decl(privateNameOptionalChainEvaluationOrder.ts, 18, 9))
+>publicReceiver.method : Symbol(method, Decl(privateNameOptionalChainEvaluationOrder.ts, 40, 28))
+>publicReceiver : Symbol(publicReceiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 39, 11))
+>method : Symbol(method, Decl(privateNameOptionalChainEvaluationOrder.ts, 40, 28))
+
+        publicReceiver = originalReceiver;
+>publicReceiver : Symbol(publicReceiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 39, 11))
+>originalReceiver : Symbol(originalReceiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 46, 13))
+
+        assert(publicReceiver[(publicReceiver = otherReceiver, "method")]?.().#value === 1);
+>assert : Symbol(assert, Decl(privateNameOptionalChainEvaluationOrder.ts, 1, 10))
+>publicReceiver[(publicReceiver = otherReceiver, "method")]?.().#value : Symbol(C.#value, Decl(privateNameOptionalChainEvaluationOrder.ts, 18, 9))
+>publicReceiver : Symbol(publicReceiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 39, 11))
+>publicReceiver : Symbol(publicReceiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 39, 11))
+>otherReceiver : Symbol(otherReceiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 47, 13))
+
+        receiver.changeReceiver = () => { receiver = other; };
+>receiver.changeReceiver : Symbol(C.changeReceiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 20, 13))
+>receiver : Symbol(receiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 34, 11))
+>changeReceiver : Symbol(C.changeReceiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 20, 13))
+>receiver : Symbol(receiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 34, 11))
+>other : Symbol(other, Decl(privateNameOptionalChainEvaluationOrder.ts, 36, 13))
+
+        assert(receiver?.#getter() === original);
+>assert : Symbol(assert, Decl(privateNameOptionalChainEvaluationOrder.ts, 1, 10))
+>receiver?.#getter : Symbol(C.#getter, Decl(privateNameOptionalChainEvaluationOrder.ts, 21, 23))
+>receiver : Symbol(receiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 34, 11))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+
+        receiver = original;
+>receiver : Symbol(receiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 34, 11))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+
+        assert(receiver?.#getter?.() === original);
+>assert : Symbol(assert, Decl(privateNameOptionalChainEvaluationOrder.ts, 1, 10))
+>receiver?.#getter : Symbol(C.#getter, Decl(privateNameOptionalChainEvaluationOrder.ts, 21, 23))
+>receiver : Symbol(receiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 34, 11))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+
+        receiver = original;
+>receiver : Symbol(receiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 34, 11))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+
+        assert((receiver?.#getter)?.() === original);
+>assert : Symbol(assert, Decl(privateNameOptionalChainEvaluationOrder.ts, 1, 10))
+>receiver?.#getter : Symbol(C.#getter, Decl(privateNameOptionalChainEvaluationOrder.ts, 21, 23))
+>receiver : Symbol(receiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 34, 11))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+
+        receiver = original;
+>receiver : Symbol(receiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 34, 11))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+
+        assert((receiver?.#getter)!(1) === original);
+>assert : Symbol(assert, Decl(privateNameOptionalChainEvaluationOrder.ts, 1, 10))
+>receiver?.#getter : Symbol(C.#getter, Decl(privateNameOptionalChainEvaluationOrder.ts, 21, 23))
+>receiver : Symbol(receiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 34, 11))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+
+        receiver = original;
+>receiver : Symbol(receiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 34, 11))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+
+        assert((receiver?.#getter<number>)!(1) === original);
+>assert : Symbol(assert, Decl(privateNameOptionalChainEvaluationOrder.ts, 1, 10))
+>receiver?.#getter : Symbol(C.#getter, Decl(privateNameOptionalChainEvaluationOrder.ts, 21, 23))
+>receiver : Symbol(receiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 34, 11))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+
+        receiver = original;
+>receiver : Symbol(receiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 34, 11))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+
+        assert((receiver?.#getter<number>)!`x${1}` === original);
+>assert : Symbol(assert, Decl(privateNameOptionalChainEvaluationOrder.ts, 1, 10))
+>receiver?.#getter : Symbol(C.#getter, Decl(privateNameOptionalChainEvaluationOrder.ts, 21, 23))
+>receiver : Symbol(receiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 34, 11))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+
+        original.changeReceiver = () => { other.#run(other); };
+>original.changeReceiver : Symbol(C.changeReceiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 20, 13))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+>changeReceiver : Symbol(C.changeReceiver, Decl(privateNameOptionalChainEvaluationOrder.ts, 20, 13))
+>other.#run : Symbol(C.#run, Decl(privateNameOptionalChainEvaluationOrder.ts, 27, 5))
+>other : Symbol(other, Decl(privateNameOptionalChainEvaluationOrder.ts, 36, 13))
+>other : Symbol(other, Decl(privateNameOptionalChainEvaluationOrder.ts, 36, 13))
+
+        assert(original.#run(original) === original);
+>assert : Symbol(assert, Decl(privateNameOptionalChainEvaluationOrder.ts, 1, 10))
+>original.#run : Symbol(C.#run, Decl(privateNameOptionalChainEvaluationOrder.ts, 27, 5))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+
+        let effects = 0;
+>effects : Symbol(effects, Decl(privateNameOptionalChainEvaluationOrder.ts, 68, 11))
+
+        function effect() { effects++; return 1; }
+>effect : Symbol(effect, Decl(privateNameOptionalChainEvaluationOrder.ts, 68, 24))
+>effects : Symbol(effects, Decl(privateNameOptionalChainEvaluationOrder.ts, 68, 11))
+
+        const missing = [undefined as C | undefined][0];
+>missing : Symbol(missing, Decl(privateNameOptionalChainEvaluationOrder.ts, 70, 13))
+>undefined : Symbol(undefined)
+>C : Symbol(C, Decl(privateNameOptionalChainEvaluationOrder.ts, 16, 40))
+
+        assertTypeError(() => (missing?.#getter)!(effect()));
+>assertTypeError : Symbol(assertTypeError, Decl(privateNameOptionalChainEvaluationOrder.ts, 5, 1))
+>missing?.#getter : Symbol(C.#getter, Decl(privateNameOptionalChainEvaluationOrder.ts, 21, 23))
+>missing : Symbol(missing, Decl(privateNameOptionalChainEvaluationOrder.ts, 70, 13))
+>effect : Symbol(effect, Decl(privateNameOptionalChainEvaluationOrder.ts, 68, 24))
+
+        assertTypeError(() => (missing?.#getter<number>)!(effect()));
+>assertTypeError : Symbol(assertTypeError, Decl(privateNameOptionalChainEvaluationOrder.ts, 5, 1))
+>missing?.#getter : Symbol(C.#getter, Decl(privateNameOptionalChainEvaluationOrder.ts, 21, 23))
+>missing : Symbol(missing, Decl(privateNameOptionalChainEvaluationOrder.ts, 70, 13))
+>effect : Symbol(effect, Decl(privateNameOptionalChainEvaluationOrder.ts, 68, 24))
+
+        assertTypeError(() => (missing?.#getter<number>)!`x${effect()}`);
+>assertTypeError : Symbol(assertTypeError, Decl(privateNameOptionalChainEvaluationOrder.ts, 5, 1))
+>missing?.#getter : Symbol(C.#getter, Decl(privateNameOptionalChainEvaluationOrder.ts, 21, 23))
+>missing : Symbol(missing, Decl(privateNameOptionalChainEvaluationOrder.ts, 70, 13))
+>effect : Symbol(effect, Decl(privateNameOptionalChainEvaluationOrder.ts, 68, 24))
+
+        assert(effects === 3);
+>assert : Symbol(assert, Decl(privateNameOptionalChainEvaluationOrder.ts, 1, 10))
+>effects : Symbol(effects, Decl(privateNameOptionalChainEvaluationOrder.ts, 68, 11))
+
+        assertTypeError(() => original?.#fn(effect()));
+>assertTypeError : Symbol(assertTypeError, Decl(privateNameOptionalChainEvaluationOrder.ts, 5, 1))
+>original?.#fn : Symbol(C.#fn, Decl(privateNameOptionalChainEvaluationOrder.ts, 19, 15))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+>effect : Symbol(effect, Decl(privateNameOptionalChainEvaluationOrder.ts, 68, 24))
+
+        assert(effects === 4);
+>assert : Symbol(assert, Decl(privateNameOptionalChainEvaluationOrder.ts, 1, 10))
+>effects : Symbol(effects, Decl(privateNameOptionalChainEvaluationOrder.ts, 68, 11))
+
+        assert(original?.#fn?.(effect()).missing === undefined);
+>assert : Symbol(assert, Decl(privateNameOptionalChainEvaluationOrder.ts, 1, 10))
+>original?.#fn : Symbol(C.#fn, Decl(privateNameOptionalChainEvaluationOrder.ts, 19, 15))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+>effect : Symbol(effect, Decl(privateNameOptionalChainEvaluationOrder.ts, 68, 24))
+>undefined : Symbol(undefined)
+
+        assert(effects === 4);
+>assert : Symbol(assert, Decl(privateNameOptionalChainEvaluationOrder.ts, 1, 10))
+>effects : Symbol(effects, Decl(privateNameOptionalChainEvaluationOrder.ts, 68, 11))
+
+        original.#fn = { call() { return 1; }, bind() { return () => 1; } };
+>original.#fn : Symbol(C.#fn, Decl(privateNameOptionalChainEvaluationOrder.ts, 19, 15))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+>call : Symbol(call, Decl(privateNameOptionalChainEvaluationOrder.ts, 81, 24))
+>bind : Symbol(bind, Decl(privateNameOptionalChainEvaluationOrder.ts, 81, 46))
+
+        assertTypeError(() => original?.#fn(effect()));
+>assertTypeError : Symbol(assertTypeError, Decl(privateNameOptionalChainEvaluationOrder.ts, 5, 1))
+>original?.#fn : Symbol(C.#fn, Decl(privateNameOptionalChainEvaluationOrder.ts, 19, 15))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+>effect : Symbol(effect, Decl(privateNameOptionalChainEvaluationOrder.ts, 68, 24))
+
+        assertTypeError(() => original?.#fn?.(effect()));
+>assertTypeError : Symbol(assertTypeError, Decl(privateNameOptionalChainEvaluationOrder.ts, 5, 1))
+>original?.#fn : Symbol(C.#fn, Decl(privateNameOptionalChainEvaluationOrder.ts, 19, 15))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+>effect : Symbol(effect, Decl(privateNameOptionalChainEvaluationOrder.ts, 68, 24))
+
+        assertTypeError(() => (original?.#fn)(effect()));
+>assertTypeError : Symbol(assertTypeError, Decl(privateNameOptionalChainEvaluationOrder.ts, 5, 1))
+>original?.#fn : Symbol(C.#fn, Decl(privateNameOptionalChainEvaluationOrder.ts, 19, 15))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+>effect : Symbol(effect, Decl(privateNameOptionalChainEvaluationOrder.ts, 68, 24))
+
+        assertTypeError(() => (original?.#fn)`x${effect()}`);
+>assertTypeError : Symbol(assertTypeError, Decl(privateNameOptionalChainEvaluationOrder.ts, 5, 1))
+>original?.#fn : Symbol(C.#fn, Decl(privateNameOptionalChainEvaluationOrder.ts, 19, 15))
+>original : Symbol(original, Decl(privateNameOptionalChainEvaluationOrder.ts, 35, 13))
+>effect : Symbol(effect, Decl(privateNameOptionalChainEvaluationOrder.ts, 68, 24))
+
+        assert(effects === 8);
+>assert : Symbol(assert, Decl(privateNameOptionalChainEvaluationOrder.ts, 1, 10))
+>effects : Symbol(effects, Decl(privateNameOptionalChainEvaluationOrder.ts, 68, 11))
+
+        try {
+            eval?.("new C()").#value;
+>eval : Symbol(eval, Decl(lib.es5.d.ts, --, --))
+
+            throw new Error("eval was direct");
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+        } catch (e) {
+>e : Symbol(e, Decl(privateNameOptionalChainEvaluationOrder.ts, 91, 17))
+
+            assert(e instanceof ReferenceError);
+>assert : Symbol(assert, Decl(privateNameOptionalChainEvaluationOrder.ts, 1, 10))
+>e : Symbol(e, Decl(privateNameOptionalChainEvaluationOrder.ts, 91, 17))
+>ReferenceError : Symbol(ReferenceError, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --))
+        }
+    }
+}
+C.test();
+>C.test : Symbol(C.test, Decl(privateNameOptionalChainEvaluationOrder.ts, 31, 5))
+>C : Symbol(C, Decl(privateNameOptionalChainEvaluationOrder.ts, 16, 40))
+>test : Symbol(C.test, Decl(privateNameOptionalChainEvaluationOrder.ts, 31, 5))
+

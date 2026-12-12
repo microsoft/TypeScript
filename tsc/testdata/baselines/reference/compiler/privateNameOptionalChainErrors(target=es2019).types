@@ -1,0 +1,111 @@
+//// [tests/cases/compiler/privateNameOptionalChainErrors.ts] ////
+
+=== privateNameOptionalChainErrors.ts ===
+class A {
+>A : A
+
+    #p = 1;
+>#p : number
+>1 : 1
+
+    #m() { return this; }
+>#m : () => this
+>this : this
+
+    #arr = [1];
+>#arr : number[]
+>[1] : number[]
+>1 : 1
+
+    test(a?: A, obj?: any) {
+>test : (a?: A, obj?: any) => void
+>a : A | undefined
+>obj : any
+
+        a?.#p = 1;
+>a?.#p = 1 : 1
+>a?.#p : number | undefined
+>a : A | undefined
+>1 : 1
+
+        a?.#p += 1;
+>a?.#p += 1 : number
+>a?.#p : number | undefined
+>a : A | undefined
+>1 : 1
+
+        a?.#p++;
+>a?.#p++ : number
+>a?.#p : number | undefined
+>a : A | undefined
+
+        delete a?.#p;
+>delete a?.#p : boolean
+>a?.#p : number | undefined
+>a : A | undefined
+
+        delete a?.#m;
+>delete a?.#m : boolean
+>a?.#m : (() => A) | undefined
+>a : A | undefined
+
+        a?.#arr[0] = 1;
+>a?.#arr[0] = 1 : 1
+>a?.#arr[0] : number | undefined
+>a?.#arr : number[] | undefined
+>a : A | undefined
+>0 : 0
+>1 : 1
+
+        a?.#m().#p = 2;
+>a?.#m().#p = 2 : 2
+>a?.#m().#p : number | undefined
+>a?.#m() : A | undefined
+>a?.#m : (() => A) | undefined
+>a : A | undefined
+>2 : 2
+
+        ({ x: a?.#p } = obj);
+>({ x: a?.#p } = obj) : any
+>{ x: a?.#p } = obj : any
+>{ x: a?.#p } : { x: number | undefined; }
+>x : number | undefined
+>a?.#p : number | undefined
+>a : A | undefined
+>obj : any
+
+        [a?.#p] = obj;
+>[a?.#p] = obj : any
+>[a?.#p] : [number | undefined]
+>a?.#p : number | undefined
+>a : A | undefined
+>obj : any
+
+        for (a?.#p of []) {}
+>a?.#p : number | undefined
+>a : A | undefined
+>[] : never[]
+
+        a?.#m`x`;
+>a?.#m`x` : any
+>a?.#m : (() => A) | undefined
+>a : A | undefined
+>`x` : "x"
+
+        a?.#unknown;
+>a?.#unknown : any
+>a : A | undefined
+
+        a?.#p.#unknown;
+>a?.#p.#unknown : any
+>a?.#p : number | undefined
+>a : A | undefined
+
+        new (a?.#m)();
+>new (a?.#m)() : any
+>(a?.#m) : (() => A) | undefined
+>a?.#m : (() => A) | undefined
+>a : A | undefined
+    }
+}
+

@@ -1,0 +1,99 @@
+//// [tests/cases/compiler/privateNameOptionalChainDecorators.ts] ////
+
+=== privateNameOptionalChainDecorators.ts ===
+declare function dec(target: any, ctx: any): void;
+>dec : Symbol(dec, Decl(privateNameOptionalChainDecorators.ts, 0, 0))
+>target : Symbol(target, Decl(privateNameOptionalChainDecorators.ts, 0, 21))
+>ctx : Symbol(ctx, Decl(privateNameOptionalChainDecorators.ts, 0, 33))
+
+declare function f<T>(x: T): T;
+>f : Symbol(f, Decl(privateNameOptionalChainDecorators.ts, 0, 50))
+>T : Symbol(T, Decl(privateNameOptionalChainDecorators.ts, 1, 19))
+>x : Symbol(x, Decl(privateNameOptionalChainDecorators.ts, 1, 22))
+>T : Symbol(T, Decl(privateNameOptionalChainDecorators.ts, 1, 19))
+>T : Symbol(T, Decl(privateNameOptionalChainDecorators.ts, 1, 19))
+
+@dec
+>dec : Symbol(dec, Decl(privateNameOptionalChainDecorators.ts, 0, 0))
+
+class E {
+>E : Symbol(E, Decl(privateNameOptionalChainDecorators.ts, 1, 31))
+
+    static #s = 1;
+>#s : Symbol(E.#s, Decl(privateNameOptionalChainDecorators.ts, 4, 9))
+
+    static #inst?: E;
+>#inst : Symbol(E.#inst, Decl(privateNameOptionalChainDecorators.ts, 5, 18))
+>E : Symbol(E, Decl(privateNameOptionalChainDecorators.ts, 1, 31))
+
+    static #sm() { return this; }
+>#sm : Symbol(E.#sm, Decl(privateNameOptionalChainDecorators.ts, 6, 21))
+>this : Symbol(E, Decl(privateNameOptionalChainDecorators.ts, 1, 31))
+
+    #p = 2;
+>#p : Symbol(E.#p, Decl(privateNameOptionalChainDecorators.ts, 7, 33))
+
+    #m() { return this; }
+>#m : Symbol(E.#m, Decl(privateNameOptionalChainDecorators.ts, 8, 11))
+>this : Symbol(E, Decl(privateNameOptionalChainDecorators.ts, 1, 31))
+
+    static test(o?: typeof E, e?: E) {
+>test : Symbol(E.test, Decl(privateNameOptionalChainDecorators.ts, 9, 25))
+>o : Symbol(o, Decl(privateNameOptionalChainDecorators.ts, 11, 16))
+>E : Symbol(E, Decl(privateNameOptionalChainDecorators.ts, 1, 31))
+>e : Symbol(e, Decl(privateNameOptionalChainDecorators.ts, 11, 29))
+>E : Symbol(E, Decl(privateNameOptionalChainDecorators.ts, 1, 31))
+
+        o?.#s;
+>o?.#s : Symbol(E.#s, Decl(privateNameOptionalChainDecorators.ts, 4, 9))
+>o : Symbol(o, Decl(privateNameOptionalChainDecorators.ts, 11, 16))
+
+        o?.#sm();
+>o?.#sm : Symbol(E.#sm, Decl(privateNameOptionalChainDecorators.ts, 6, 21))
+>o : Symbol(o, Decl(privateNameOptionalChainDecorators.ts, 11, 16))
+
+        (o?.#sm)?.();
+>o?.#sm : Symbol(E.#sm, Decl(privateNameOptionalChainDecorators.ts, 6, 21))
+>o : Symbol(o, Decl(privateNameOptionalChainDecorators.ts, 11, 16))
+
+        e?.#p;
+>e?.#p : Symbol(E.#p, Decl(privateNameOptionalChainDecorators.ts, 7, 33))
+>e : Symbol(e, Decl(privateNameOptionalChainDecorators.ts, 11, 29))
+
+        e?.#m();
+>e?.#m : Symbol(E.#m, Decl(privateNameOptionalChainDecorators.ts, 8, 11))
+>e : Symbol(e, Decl(privateNameOptionalChainDecorators.ts, 11, 29))
+
+        o?.#inst?.#p;
+>o?.#inst?.#p : Symbol(E.#p, Decl(privateNameOptionalChainDecorators.ts, 7, 33))
+>o?.#inst : Symbol(E.#inst, Decl(privateNameOptionalChainDecorators.ts, 5, 18))
+>o : Symbol(o, Decl(privateNameOptionalChainDecorators.ts, 11, 16))
+
+        o?.#inst!.#p;
+>o?.#inst!.#p : Symbol(E.#p, Decl(privateNameOptionalChainDecorators.ts, 7, 33))
+>o?.#inst : Symbol(E.#inst, Decl(privateNameOptionalChainDecorators.ts, 5, 18))
+>o : Symbol(o, Decl(privateNameOptionalChainDecorators.ts, 11, 16))
+
+        o?.#inst!.#m();
+>o?.#inst!.#m : Symbol(E.#m, Decl(privateNameOptionalChainDecorators.ts, 8, 11))
+>o?.#inst : Symbol(E.#inst, Decl(privateNameOptionalChainDecorators.ts, 5, 18))
+>o : Symbol(o, Decl(privateNameOptionalChainDecorators.ts, 11, 16))
+
+        f(o)?.#inst!.#m();
+>f(o)?.#inst!.#m : Symbol(E.#m, Decl(privateNameOptionalChainDecorators.ts, 8, 11))
+>f(o)?.#inst : Symbol(E.#inst, Decl(privateNameOptionalChainDecorators.ts, 5, 18))
+>f : Symbol(f, Decl(privateNameOptionalChainDecorators.ts, 0, 50))
+>o : Symbol(o, Decl(privateNameOptionalChainDecorators.ts, 11, 16))
+
+        (o?.#inst!.#m)?.();
+>o?.#inst!.#m : Symbol(E.#m, Decl(privateNameOptionalChainDecorators.ts, 8, 11))
+>o?.#inst : Symbol(E.#inst, Decl(privateNameOptionalChainDecorators.ts, 5, 18))
+>o : Symbol(o, Decl(privateNameOptionalChainDecorators.ts, 11, 16))
+
+        o?.#inst?.#m?.();
+>o?.#inst?.#m : Symbol(E.#m, Decl(privateNameOptionalChainDecorators.ts, 8, 11))
+>o?.#inst : Symbol(E.#inst, Decl(privateNameOptionalChainDecorators.ts, 5, 18))
+>o : Symbol(o, Decl(privateNameOptionalChainDecorators.ts, 11, 16))
+    }
+}
+

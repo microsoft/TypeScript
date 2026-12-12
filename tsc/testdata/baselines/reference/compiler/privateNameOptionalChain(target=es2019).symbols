@@ -1,0 +1,201 @@
+//// [tests/cases/compiler/privateNameOptionalChain.ts] ////
+
+=== privateNameOptionalChain.ts ===
+// https://github.com/microsoft/TypeScript/issues/42734
+
+class A {
+>A : Symbol(A, Decl(privateNameOptionalChain.ts, 0, 0))
+
+    #p = 1;
+>#p : Symbol(A.#p, Decl(privateNameOptionalChain.ts, 2, 9))
+
+    m(a?: A) {
+>m : Symbol(A.m, Decl(privateNameOptionalChain.ts, 3, 11))
+>a : Symbol(a, Decl(privateNameOptionalChain.ts, 4, 6))
+>A : Symbol(A, Decl(privateNameOptionalChain.ts, 0, 0))
+
+        return a?.#p;
+>a?.#p : Symbol(A.#p, Decl(privateNameOptionalChain.ts, 2, 9))
+>a : Symbol(a, Decl(privateNameOptionalChain.ts, 4, 6))
+    }
+}
+
+declare function f<T>(x: T): T;
+>f : Symbol(f, Decl(privateNameOptionalChain.ts, 7, 1))
+>T : Symbol(T, Decl(privateNameOptionalChain.ts, 9, 19))
+>x : Symbol(x, Decl(privateNameOptionalChain.ts, 9, 22))
+>T : Symbol(T, Decl(privateNameOptionalChain.ts, 9, 19))
+>T : Symbol(T, Decl(privateNameOptionalChain.ts, 9, 19))
+
+class B {
+>B : Symbol(B, Decl(privateNameOptionalChain.ts, 9, 31))
+
+    #p = 1;
+>#p : Symbol(B.#p, Decl(privateNameOptionalChain.ts, 11, 9))
+
+    #o?: B;
+>#o : Symbol(B.#o, Decl(privateNameOptionalChain.ts, 12, 11))
+>B : Symbol(B, Decl(privateNameOptionalChain.ts, 9, 31))
+
+    #arr = [1, 2];
+>#arr : Symbol(B.#arr, Decl(privateNameOptionalChain.ts, 13, 11))
+
+    get #g() { return this.#p; }
+>#g : Symbol(B.#g, Decl(privateNameOptionalChain.ts, 14, 18))
+>this.#p : Symbol(B.#p, Decl(privateNameOptionalChain.ts, 11, 9))
+>this : Symbol(B, Decl(privateNameOptionalChain.ts, 9, 31))
+
+    static #s = 2;
+>#s : Symbol(B.#s, Decl(privateNameOptionalChain.ts, 15, 32))
+
+    test(b?: B, c?: { x?: B }, d?: { [key: string]: B | undefined }) {
+>test : Symbol(B.test, Decl(privateNameOptionalChain.ts, 16, 18))
+>b : Symbol(b, Decl(privateNameOptionalChain.ts, 18, 9))
+>B : Symbol(B, Decl(privateNameOptionalChain.ts, 9, 31))
+>c : Symbol(c, Decl(privateNameOptionalChain.ts, 18, 15))
+>x : Symbol(x, Decl(privateNameOptionalChain.ts, 18, 21))
+>B : Symbol(B, Decl(privateNameOptionalChain.ts, 9, 31))
+>d : Symbol(d, Decl(privateNameOptionalChain.ts, 18, 30))
+>key : Symbol(key, Decl(privateNameOptionalChain.ts, 18, 38))
+>B : Symbol(B, Decl(privateNameOptionalChain.ts, 9, 31))
+
+        const r1: number | undefined = b?.#p;
+>r1 : Symbol(r1, Decl(privateNameOptionalChain.ts, 19, 13))
+>b?.#p : Symbol(B.#p, Decl(privateNameOptionalChain.ts, 11, 9))
+>b : Symbol(b, Decl(privateNameOptionalChain.ts, 18, 9))
+
+        const r2 = b?.#g;
+>r2 : Symbol(r2, Decl(privateNameOptionalChain.ts, 20, 13))
+>b?.#g : Symbol(B.#g, Decl(privateNameOptionalChain.ts, 14, 18))
+>b : Symbol(b, Decl(privateNameOptionalChain.ts, 18, 9))
+
+        const r3 = b?.#o?.#p;
+>r3 : Symbol(r3, Decl(privateNameOptionalChain.ts, 21, 13))
+>b?.#o?.#p : Symbol(B.#p, Decl(privateNameOptionalChain.ts, 11, 9))
+>b?.#o : Symbol(B.#o, Decl(privateNameOptionalChain.ts, 12, 11))
+>b : Symbol(b, Decl(privateNameOptionalChain.ts, 18, 9))
+
+        const r4 = b?.#o!.#p;
+>r4 : Symbol(r4, Decl(privateNameOptionalChain.ts, 22, 13))
+>b?.#o!.#p : Symbol(B.#p, Decl(privateNameOptionalChain.ts, 11, 9))
+>b?.#o : Symbol(B.#o, Decl(privateNameOptionalChain.ts, 12, 11))
+>b : Symbol(b, Decl(privateNameOptionalChain.ts, 18, 9))
+
+        const r5 = b?.#arr[0];
+>r5 : Symbol(r5, Decl(privateNameOptionalChain.ts, 23, 13))
+>b?.#arr : Symbol(B.#arr, Decl(privateNameOptionalChain.ts, 13, 11))
+>b : Symbol(b, Decl(privateNameOptionalChain.ts, 18, 9))
+
+        const r6 = b?.#arr.length;
+>r6 : Symbol(r6, Decl(privateNameOptionalChain.ts, 24, 13))
+>b?.#arr.length : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+>b?.#arr : Symbol(B.#arr, Decl(privateNameOptionalChain.ts, 13, 11))
+>b : Symbol(b, Decl(privateNameOptionalChain.ts, 18, 9))
+>length : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+
+        const r7 = c?.x?.#p;
+>r7 : Symbol(r7, Decl(privateNameOptionalChain.ts, 25, 13))
+>c?.x?.#p : Symbol(B.#p, Decl(privateNameOptionalChain.ts, 11, 9))
+>c?.x : Symbol(x, Decl(privateNameOptionalChain.ts, 18, 21))
+>c : Symbol(c, Decl(privateNameOptionalChain.ts, 18, 15))
+>x : Symbol(x, Decl(privateNameOptionalChain.ts, 18, 21))
+
+        const r8 = c?.x!.#p;
+>r8 : Symbol(r8, Decl(privateNameOptionalChain.ts, 26, 13))
+>c?.x!.#p : Symbol(B.#p, Decl(privateNameOptionalChain.ts, 11, 9))
+>c?.x : Symbol(x, Decl(privateNameOptionalChain.ts, 18, 21))
+>c : Symbol(c, Decl(privateNameOptionalChain.ts, 18, 15))
+>x : Symbol(x, Decl(privateNameOptionalChain.ts, 18, 21))
+
+        const r9 = d?.["x"]?.#p;
+>r9 : Symbol(r9, Decl(privateNameOptionalChain.ts, 27, 13))
+>d?.["x"]?.#p : Symbol(B.#p, Decl(privateNameOptionalChain.ts, 11, 9))
+>d : Symbol(d, Decl(privateNameOptionalChain.ts, 18, 30))
+
+        const r10 = f(b)?.#p;
+>r10 : Symbol(r10, Decl(privateNameOptionalChain.ts, 28, 13))
+>f(b)?.#p : Symbol(B.#p, Decl(privateNameOptionalChain.ts, 11, 9))
+>f : Symbol(f, Decl(privateNameOptionalChain.ts, 7, 1))
+>b : Symbol(b, Decl(privateNameOptionalChain.ts, 18, 9))
+
+        const r11 = f(b)?.#o?.#p;
+>r11 : Symbol(r11, Decl(privateNameOptionalChain.ts, 29, 13))
+>f(b)?.#o?.#p : Symbol(B.#p, Decl(privateNameOptionalChain.ts, 11, 9))
+>f(b)?.#o : Symbol(B.#o, Decl(privateNameOptionalChain.ts, 12, 11))
+>f : Symbol(f, Decl(privateNameOptionalChain.ts, 7, 1))
+>b : Symbol(b, Decl(privateNameOptionalChain.ts, 18, 9))
+
+        const r12 = b?.#p.toFixed();
+>r12 : Symbol(r12, Decl(privateNameOptionalChain.ts, 30, 13))
+>b?.#p.toFixed : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
+>b?.#p : Symbol(B.#p, Decl(privateNameOptionalChain.ts, 11, 9))
+>b : Symbol(b, Decl(privateNameOptionalChain.ts, 18, 9))
+>toFixed : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
+
+        const r13 = B?.#s;
+>r13 : Symbol(r13, Decl(privateNameOptionalChain.ts, 31, 13))
+>B?.#s : Symbol(B.#s, Decl(privateNameOptionalChain.ts, 15, 32))
+>B : Symbol(B, Decl(privateNameOptionalChain.ts, 9, 31))
+
+        const r14 = this?.#p;
+>r14 : Symbol(r14, Decl(privateNameOptionalChain.ts, 32, 13))
+>this?.#p : Symbol(B.#p, Decl(privateNameOptionalChain.ts, 11, 9))
+>this : Symbol(B, Decl(privateNameOptionalChain.ts, 9, 31))
+
+        const r15 = b?.#p ?? 0;
+>r15 : Symbol(r15, Decl(privateNameOptionalChain.ts, 33, 13))
+>b?.#p : Symbol(B.#p, Decl(privateNameOptionalChain.ts, 11, 9))
+>b : Symbol(b, Decl(privateNameOptionalChain.ts, 18, 9))
+
+        const r16 = typeof b?.#p;
+>r16 : Symbol(r16, Decl(privateNameOptionalChain.ts, 34, 13))
+>b?.#p : Symbol(B.#p, Decl(privateNameOptionalChain.ts, 11, 9))
+>b : Symbol(b, Decl(privateNameOptionalChain.ts, 18, 9))
+
+        const r17 = (b?.#o)?.#p;
+>r17 : Symbol(r17, Decl(privateNameOptionalChain.ts, 35, 13))
+>(b?.#o)?.#p : Symbol(B.#p, Decl(privateNameOptionalChain.ts, 11, 9))
+>b?.#o : Symbol(B.#o, Decl(privateNameOptionalChain.ts, 12, 11))
+>b : Symbol(b, Decl(privateNameOptionalChain.ts, 18, 9))
+
+        const r18 = b?.#o?.#arr[f(0)];
+>r18 : Symbol(r18, Decl(privateNameOptionalChain.ts, 36, 13))
+>b?.#o?.#arr : Symbol(B.#arr, Decl(privateNameOptionalChain.ts, 13, 11))
+>b?.#o : Symbol(B.#o, Decl(privateNameOptionalChain.ts, 12, 11))
+>b : Symbol(b, Decl(privateNameOptionalChain.ts, 18, 9))
+>f : Symbol(f, Decl(privateNameOptionalChain.ts, 7, 1))
+
+        const r19 = b?.#o?.#o?.#o?.#p;
+>r19 : Symbol(r19, Decl(privateNameOptionalChain.ts, 37, 13))
+>b?.#o?.#o?.#o?.#p : Symbol(B.#p, Decl(privateNameOptionalChain.ts, 11, 9))
+>b?.#o?.#o?.#o : Symbol(B.#o, Decl(privateNameOptionalChain.ts, 12, 11))
+>b?.#o?.#o : Symbol(B.#o, Decl(privateNameOptionalChain.ts, 12, 11))
+>b?.#o : Symbol(B.#o, Decl(privateNameOptionalChain.ts, 12, 11))
+>b : Symbol(b, Decl(privateNameOptionalChain.ts, 18, 9))
+
+        if (b?.#p) {
+>b?.#p : Symbol(B.#p, Decl(privateNameOptionalChain.ts, 11, 9))
+>b : Symbol(b, Decl(privateNameOptionalChain.ts, 18, 9))
+
+            const n: number = b.#p;
+>n : Symbol(n, Decl(privateNameOptionalChain.ts, 39, 17))
+>b.#p : Symbol(B.#p, Decl(privateNameOptionalChain.ts, 11, 9))
+>b : Symbol(b, Decl(privateNameOptionalChain.ts, 18, 9))
+        }
+        if (c?.x?.#o) {
+>c?.x?.#o : Symbol(B.#o, Decl(privateNameOptionalChain.ts, 12, 11))
+>c?.x : Symbol(x, Decl(privateNameOptionalChain.ts, 18, 21))
+>c : Symbol(c, Decl(privateNameOptionalChain.ts, 18, 15))
+>x : Symbol(x, Decl(privateNameOptionalChain.ts, 18, 21))
+
+            const o: B = c.x.#o;
+>o : Symbol(o, Decl(privateNameOptionalChain.ts, 42, 17))
+>B : Symbol(B, Decl(privateNameOptionalChain.ts, 9, 31))
+>c.x.#o : Symbol(B.#o, Decl(privateNameOptionalChain.ts, 12, 11))
+>c.x : Symbol(x, Decl(privateNameOptionalChain.ts, 18, 21))
+>c : Symbol(c, Decl(privateNameOptionalChain.ts, 18, 15))
+>x : Symbol(x, Decl(privateNameOptionalChain.ts, 18, 21))
+        }
+    }
+}
+

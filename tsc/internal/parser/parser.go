@@ -5612,9 +5612,6 @@ func (p *Parser) parsePropertyAccessExpressionRest(pos int, expression *ast.Expr
 	name := p.parseRightSideOfDot(true /*allowIdentifierNames*/, true /*allowPrivateIdentifiers*/, true /*allowUnicodeEscapeSequenceInIdentifierName*/)
 	isOptionalChain := questionDotToken != nil || p.tryReparseOptionalChain(expression)
 	propertyAccess := p.factory.NewPropertyAccessExpression(expression, questionDotToken, name, core.IfElse(isOptionalChain, ast.NodeFlagsOptionalChain, ast.NodeFlagsNone))
-	if isOptionalChain && ast.IsPrivateIdentifier(name) {
-		p.parseErrorAtRange(p.skipRangeTrivia(name.Loc), diagnostics.An_optional_chain_cannot_contain_private_identifiers)
-	}
 	if ast.IsExpressionWithTypeArguments(expression) {
 		typeArguments := expression.TypeArgumentList()
 		if typeArguments != nil {
