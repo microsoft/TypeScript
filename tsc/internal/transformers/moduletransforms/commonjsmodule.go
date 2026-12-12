@@ -1408,10 +1408,11 @@ func (tx *CommonJSModuleTransformer) visitAssignmentExpression(node *ast.BinaryE
 	// - We do not transform generated identifiers unless they are file-level reserved names.
 	// - We do not transform identifiers tagged with the LocalName flag.
 	// - We only transform identifiers that are exported at the top level.
-	if ast.IsIdentifier(node.Left) &&
-		(!transformers.IsGeneratedIdentifier(tx.EmitContext(), node.Left) || isFileLevelReservedGeneratedIdentifier(tx.EmitContext(), node.Left)) &&
-		!transformers.IsLocalName(tx.EmitContext(), node.Left) {
-		exportedNames := tx.getExports(node.Left)
+	left := ast.SkipOuterExpressions(node.Left, ast.OEKAll)
+	if ast.IsIdentifier(left) &&
+		(!transformers.IsGeneratedIdentifier(tx.EmitContext(), left) || isFileLevelReservedGeneratedIdentifier(tx.EmitContext(), left)) &&
+		!transformers.IsLocalName(tx.EmitContext(), left) {
+		exportedNames := tx.getExports(left)
 		if len(exportedNames) > 0 {
 			// For each additional export of the declaration, apply an export assignment.
 			expression := tx.Visitor().VisitEachChild(node.AsNode())
@@ -1442,6 +1443,7 @@ func (tx *CommonJSModuleTransformer) visitDestructuringAssignment(node *ast.Bina
 // destructuringNeedsFlattening checks whether a destructuring assignment target contains any
 // exported identifiers that need to be flattened into individual export assignments.
 func (tx *CommonJSModuleTransformer) destructuringNeedsFlattening(node *ast.Node) bool {
+	node = ast.SkipOuterExpressions(node, ast.OEKAll)
 	if ast.IsObjectLiteralExpression(node) {
 		for _, elem := range node.Properties() {
 			switch elem.Kind {
@@ -1471,6 +1473,8 @@ func (tx *CommonJSModuleTransformer) destructuringNeedsFlattening(node *ast.Node
 				return true
 			}
 		}
+	} else if ast.IsAssignmentExpression(node, true /*excludeCompoundAssignment*/) {
+		return tx.destructuringNeedsFlattening(node.AsBinaryExpression().Left)
 	} else if ast.IsIdentifier(node) {
 		exportedNames := tx.getExports(node)
 		if transformers.IsExportName(tx.EmitContext(), node) {
@@ -1645,11 +1649,12 @@ func (tx *CommonJSModuleTransformer) visitDestructuringAssignmentTarget(node *as
 }
 
 func (tx *CommonJSModuleTransformer) visitDestructuringAssignmentTargetNoStack(node *ast.Node) *ast.Node {
-	if ast.IsIdentifier(node) &&
-		(!transformers.IsGeneratedIdentifier(tx.EmitContext(), node) || isFileLevelReservedGeneratedIdentifier(tx.EmitContext(), node)) &&
-		!transformers.IsLocalName(tx.EmitContext(), node) {
-		expression := tx.visitExpressionIdentifier(node)
-		exportedNames := tx.getExports(node)
+	target := ast.SkipOuterExpressions(node, ast.OEKAll)
+	if ast.IsIdentifier(target) &&
+		(!transformers.IsGeneratedIdentifier(tx.EmitContext(), target) || isFileLevelReservedGeneratedIdentifier(tx.EmitContext(), target)) &&
+		!transformers.IsLocalName(tx.EmitContext(), target) {
+		expression := tx.visitExpressionIdentifier(target)
+		exportedNames := tx.getExports(target)
 		if len(exportedNames) > 0 {
 			// transforms:
 			//  var x;
@@ -1690,7 +1695,7 @@ func (tx *CommonJSModuleTransformer) visitDestructuringAssignmentTargetNoStack(n
 			expression = tx.Factory().NewObjectLiteralExpression(propertyList, false /*multiLine*/)
 			expression = tx.Factory().NewPropertyAccessExpression(expression, nil /*questionDotToken*/, tx.Factory().NewIdentifier("value"), ast.NodeFlagsNone)
 		}
-		return expression
+		return tx.Factory().RestoreOuterExpressions(node, expression, ast.OEKAll)
 	}
 
 	return tx.visitNoStack(node, false /*resultIsDiscarded*/)
@@ -1714,10 +1719,11 @@ func (tx *CommonJSModuleTransformer) visitPrefixUnaryExpression(node *ast.Prefix
 	// - We do not transform identifiers that were originally the name of an enum or
 	//   namespace due to how they are transformed in TypeScript.
 	// - We only transform identifiers that are exported at the top level.
+	operand := ast.SkipOuterExpressions(node.Operand, ast.OEKAll)
 	if (node.Operator == ast.KindPlusPlusToken || node.Operator == ast.KindMinusMinusToken) &&
-		ast.IsIdentifier(node.Operand) &&
-		!transformers.IsLocalName(tx.EmitContext(), node.Operand) {
-		exportedNames := tx.getExports(node.Operand)
+		ast.IsIdentifier(operand) &&
+		!transformers.IsLocalName(tx.EmitContext(), operand) {
+		exportedNames := tx.getExports(operand)
 		if len(exportedNames) > 0 {
 			// given:
 			//   var x = 0;
@@ -1752,10 +1758,11 @@ func (tx *CommonJSModuleTransformer) visitPostfixUnaryExpression(node *ast.Postf
 	// - We do not transform identifiers that were originally the name of an enum or
 	//   namespace due to how they are transformed in TypeScript.
 	// - We only transform identifiers that are exported at the top level.
+	operand := ast.SkipOuterExpressions(node.Operand, ast.OEKAll)
 	if (node.Operator == ast.KindPlusPlusToken || node.Operator == ast.KindMinusMinusToken) &&
-		ast.IsIdentifier(node.Operand) &&
-		!transformers.IsLocalName(tx.EmitContext(), node.Operand) {
-		exportedNames := tx.getExports(node.Operand)
+		ast.IsIdentifier(operand) &&
+		!transformers.IsLocalName(tx.EmitContext(), operand) {
+		exportedNames := tx.getExports(operand)
 		if len(exportedNames) > 0 {
 			// given (value is discarded):
 			//   var x = 0;
