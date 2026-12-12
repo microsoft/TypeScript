@@ -72,7 +72,12 @@ func TestGetFileNamesExtensionPriority(t *testing.T) {
 			{files: []string{"a.js", "a.ts"}, include: []string{"**/*.js", "**/*.ts"}, allowJs: true, expected: []string{"/p/a.ts"}},
 			{files: []string{"a.d.ts", "a.js"}, include: []string{"**/*"}, allowJs: true, expected: []string{"/p/a.d.ts", "/p/a.js"}},
 			{files: []string{"a.mts", "a.d.mts", "a.cts", "a.d.cts"}, include: []string{"**/*"}, expected: []string{"/p/a.cts", "/p/a.d.cts", "/p/a.mts"}},
-			{files: []string{"A.ts", "a.d.ts"}, include: []string{"**/*"}, insens: true, expected: []string{"/p/A.ts"}},
+			// Files whose base names differ only by case are distinct files, not an input/output pair,
+			// even on a case-insensitive file system (https://github.com/microsoft/TypeScript/issues/64098).
+			{files: []string{"A.ts", "a.d.ts"}, include: []string{"**/*"}, insens: true, expected: []string{"/p/A.ts", "/p/a.d.ts"}},
+			{files: []string{"brand.ts", "Brand.tsx"}, include: []string{"**/*"}, insens: true, expected: []string{"/p/Brand.tsx", "/p/brand.ts"}},
+			{files: []string{"a.d.ts", "A.ts"}, include: []string{"**/*.d.ts", "**/*.ts"}, insens: true, expected: []string{"/p/A.ts", "/p/a.d.ts"}},
+			{files: []string{"a.ts", "a.d.ts", "a.js"}, include: []string{"**/*"}, allowJs: true, insens: true, expected: []string{"/p/a.ts"}},
 			{files: []string{"A.ts", "a.d.ts"}, include: []string{"**/*"}, expected: []string{"/p/A.ts", "/p/a.d.ts"}},
 			{files: []string{"a.d.ts", "a.ts"}, include: []string{"**/*"}, literals: []string{"a.d.ts"}, expected: []string{"/p/a.d.ts", "/p/a.ts"}},
 			{files: []string{"a.ts", "a.d.ts"}, include: []string{"**/*"}, literals: []string{"a.ts"}, expected: []string{"/p/a.ts"}},
@@ -167,7 +172,11 @@ func referenceGetFileNames(specs configFileSpecs, basePath tspath.RootedDirector
 	}
 	hasFile := func(f tspath.RootedFilePath) bool {
 		k := keyMapper(f)
-		return literalFileMap.Has(k) || wildcardFileMap.Has(k)
+		if existing, ok := literalFileMap.Get(k); ok && existing == f {
+			return true
+		}
+		existing, ok := wildcardFileMap.Get(k)
+		return ok && existing == f
 	}
 	matchingGroups := func(file tspath.RootedFilePath) []string {
 		var group []string
@@ -200,7 +209,10 @@ func referenceGetFileNames(specs configFileSpecs, basePath tspath.RootedDirector
 			if file.ExtensionIs(ext) {
 				break
 			}
-			wildcardFileMap.Delete(keyMapper(file.ChangeExtension(ext)))
+			sibling := file.ChangeExtension(ext)
+			if existing, ok := wildcardFileMap.Get(keyMapper(sibling)); ok && existing == sibling {
+				wildcardFileMap.Delete(keyMapper(sibling))
+			}
 		}
 		key := keyMapper(file)
 		if !literalFileMap.Has(key) && !wildcardFileMap.Has(key) {

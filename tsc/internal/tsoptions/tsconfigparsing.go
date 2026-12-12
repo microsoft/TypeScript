@@ -1941,7 +1941,11 @@ func (s *extensionSiblings) siblingKey(ext string) tspath.PathKey {
 }
 
 // hasFileWithHigherPriorityExtension determines whether a literal or wildcard file has already been included that has a higher extension priority.
-func hasFileWithHigherPriorityExtension(siblings *extensionSiblings, extensions [][]string, hasFile func(key tspath.PathKey) bool) bool {
+// hasFile is called with the canonical key of the sibling of file with extension ext; it should only return true if a file named
+// exactly (case-sensitively) file.ChangeExtension(ext) has already been included. This ensures that the extension-priority
+// de-duplication (e.g. preferring foo.ts over foo.d.ts or foo.js) never fires across files whose base names differ only by case, since
+// those are genuinely distinct files, not an input/output pair, even on a case-insensitive file system.
+func hasFileWithHigherPriorityExtension(siblings *extensionSiblings, extensions [][]string, hasFile func(key tspath.PathKey, file tspath.RootedFilePath, ext string) bool) bool {
 	file := siblings.file
 	for _, group := range extensions {
 		if !file.ExtensionIsOneOf(group) {
@@ -1954,7 +1958,7 @@ func hasFileWithHigherPriorityExtension(siblings *extensionSiblings, extensions 
 			if file.ExtensionIs(ext) && (ext != tspath.ExtensionTs || !file.ExtensionIs(tspath.ExtensionDts)) {
 				return false
 			}
-			if hasFile(siblings.siblingKey(ext)) {
+			if hasFile(siblings.siblingKey(ext), file, ext) {
 				if ext == tspath.ExtensionDts && (file.ExtensionIs(tspath.ExtensionJs) || file.ExtensionIs(tspath.ExtensionJsx)) {
 					// LEGACY BEHAVIOR: An off-by-one bug somewhere in the extension priority system for wildcard module loading allowed declaration
 					// files to be loaded alongside their js(x) counterparts. We regard this as generally undesirable, but retain the behavior to
@@ -1968,8 +1972,18 @@ func hasFileWithHigherPriorityExtension(siblings *extensionSiblings, extensions 
 	return false
 }
 
+// hasExactFile reports whether m has an entry for key whose file name is exactly (case-sensitively)
+// file.ChangeExtension(ext). This prevents a canonical-key collision on case-insensitive file systems
+// from being mistaken for a match between two files whose base names merely differ in case.
+func hasExactFile(m *collections.OrderedMap[tspath.PathKey, tspath.RootedFilePath], key tspath.PathKey, file tspath.RootedFilePath, ext string) bool {
+	existing, ok := m.Get(key)
+	return ok && existing == file.ChangeExtension(ext)
+}
+
 // Removes files included via wildcard expansion with a lower extension priority that have already been included.
-func removeWildcardFilesWithLowerPriorityExtension[V any](siblings *extensionSiblings, wildcardFiles *collections.OrderedMap[tspath.PathKey, V], extensions [][]string) {
+// Only removes an entry if its exact (case-sensitive) file name matches the lower-priority name derived from file,
+// so that files whose base names differ only by case are never treated as an input/output pair.
+func removeWildcardFilesWithLowerPriorityExtension(siblings *extensionSiblings, wildcardFiles *collections.OrderedMap[tspath.PathKey, tspath.RootedFilePath], extensions [][]string) {
 	file := siblings.file
 	for _, group := range slices.Backward(extensions) {
 		if !file.ExtensionIsOneOf(group) {
@@ -1979,7 +1993,10 @@ func removeWildcardFilesWithLowerPriorityExtension[V any](siblings *extensionSib
 			if file.ExtensionIs(ext) {
 				return
 			}
-			wildcardFiles.Delete(siblings.siblingKey(ext))
+			key := siblings.siblingKey(ext)
+			if hasExactFile(wildcardFiles, key, file, ext) {
+				wildcardFiles.Delete(key)
+			}
 		}
 	}
 }
@@ -2031,8 +2048,12 @@ func getFileNamesFromConfigSpecs(
 		literalFileMap.Set(keyMapper(validatedFileNames[i]), validatedFileNames[i])
 	}
 
-	hasFile := func(key tspath.PathKey) bool {
-		return literalFileMap.Has(key) || wildcardFileMap.Has(key)
+	// The candidate file name must match exactly (case-sensitively) so that
+	// extension-priority de-duplication never conflates two files whose base
+	// names differ only by case on a case-insensitive file system (e.g.
+	// "foo.ts" and "Foo.tsx" are different files, not an input/output pair).
+	hasFile := func(key tspath.PathKey, file tspath.RootedFilePath, ext string) bool {
+		return hasExactFile(&literalFileMap, key, file, ext) || hasExactFile(&wildcardFileMap, key, file, ext)
 	}
 
 	var jsonOnlyIncludeMatchers *vfsmatch.SpecMatcher
