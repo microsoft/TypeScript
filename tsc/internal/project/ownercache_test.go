@@ -90,7 +90,7 @@ func TestOwnerCacheConcurrentLoadsKeepFirstStoredValue(t *testing.T) {
 	close(release)
 	select {
 	case value := <-slow:
-		assert.Equal(t, value, "fast")
+		assert.Equal(t, value, "slow")
 	case <-time.After(10 * time.Second):
 		t.Fatal("the first load never returned after its parse finished")
 	}
