@@ -53,7 +53,7 @@ func (c *OwnerCache[K, V, LoadArgs]) LoadAndAcquire(identity K, owner uint64, lo
 		entry.value = value
 	}
 	entry.owners[owner] = struct{}{}
-	return entry.value
+	return value
 }
 
 func (c *OwnerCache[K, V, LoadArgs]) Acquire(identity K, owner uint64, value V) {
