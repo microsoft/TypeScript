@@ -1,0 +1,56 @@
+//// [tests/cases/compiler/circularVariance3.ts] ////
+
+=== circularVariance3.ts ===
+// https://github.com/microsoft/TypeScript/issues/65886
+
+namespace A {
+>A : typeof A
+
+    interface Ok<T, E> { value: T; err(): Err<T, E> }
+>value : T
+>err : () => Err<T, E>
+
+    interface Err<T, E> { orNull(): Err<T | null, E>; ok(): Ok<T, E>; error: E }
+>orNull : () => Err<T | null, E>
+>ok : () => Ok<T, E>
+>error : E
+
+    declare const ok: Ok<number, string | number>
+>ok : Ok<number, string | number>
+
+    declare const err: Err<number, string>
+>err : Err<number, string>
+
+    export const wider: Err<number, string | boolean> = err
+>wider : Err<number, string | boolean>
+>err : Err<number, string>
+
+    export const bad: Ok<number, string | boolean> = ok // Error
+>bad : Ok<number, string | boolean>
+>ok : Ok<number, string | number>
+}
+
+namespace B {
+>B : typeof B
+
+    interface Ok<T, E> { value: T; err(): Err<T, E> }
+>value : T
+>err : () => Err<T, E>
+
+    interface Err<T, E> { orNull(): Err<T | null, E>; ok(): Ok<T, E>; error: E }
+>orNull : () => Err<T | null, E>
+>ok : () => Ok<T, E>
+>error : E
+
+    declare const ok: Ok<number, string | number>
+>ok : Ok<number, string | number>
+
+    declare const err: Err<number, string>
+>err : Err<number, string>
+
+    // export const wider: Err<number, string | boolean> = err
+    export const bad: Ok<number, string | boolean> = ok // Error
+>bad : Ok<number, string | boolean>
+>ok : Ok<number, string | number>
+}
+
