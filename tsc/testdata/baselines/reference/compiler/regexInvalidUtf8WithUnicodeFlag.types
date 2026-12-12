@@ -1,6 +1,6 @@
 //// [tests/cases/compiler/regexInvalidUtf8WithUnicodeFlag.ts] ////
 
 === regexInvalidUtf8WithUnicodeFlag.ts ===
-/€/u
->/€/u : RegExp
+/ï¿½/u
+>/ï¿½/u : RegExp
 

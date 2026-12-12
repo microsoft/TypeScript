@@ -478,10 +478,51 @@ func TestVFSTestMapFSWindows(t *testing.T) {
 	})
 }
 
+func TestReadFileUTF8(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		input    string
+		expected string
+	}{
+		{"empty", "", ""},
+		{"ASCII", "hello, world", "hello, world"},
+		{"Unicode", "é 日本語 😀 \uFFFD", "é 日本語 😀 \uFFFD"},
+		{"truncated two-byte sequence", "\xC2", "\uFFFD"},
+		{"truncated three-byte sequence", "\xE7\xB9", "\uFFFD"},
+		{"truncated four-byte sequence", "\xF0\x90\x80", "\uFFFD"},
+		{"invalid second byte", "\xC2+", "\uFFFD+"},
+		{"invalid third byte", "\xE7\xB9+", "\uFFFD+"},
+		{"invalid fourth byte", "\xF0\x90\x80+", "\uFFFD+"},
+		{"invalid lead bytes", "a\xFF\xFE", "a\uFFFD\uFFFD"},
+		{"isolated continuation bytes", "\x80\xBF", "\uFFFD\uFFFD"},
+		{"overlong sequence", "\xE0\x80\x80", "\uFFFD\uFFFD\uFFFD"},
+		{"surrogate", "\xED\xA0\x80", "\uFFFD\uFFFD\uFFFD"},
+		{"above Unicode maximum", "\xF4\x90\x80\x80", "\uFFFD\uFFFD\uFFFD\uFFFD"},
+		{"adjacent errors", "\xE7\xB9\xF3\xB5", "\uFFFD\uFFFD"},
+		{"comment", "// \xE7\xB9 \xF3\xB5\nconst value = 1 + 2;", "// \uFFFD \uFFFD\nconst value = 1 + 2;"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			fs := FromMap(map[string]string{
+				"/input.ts":    tt.input,
+				"/with-bom.ts": "\uFEFF" + tt.input,
+			}, tspath.CaseSensitive)
+			for _, path := range []tspath.RootedFilePath{"/input.ts", "/with-bom.ts"} {
+				content, ok := fs.ReadFile(path)
+				assert.Assert(t, ok)
+				assert.Equal(t, content, tt.expected)
+			}
+		})
+	}
+}
+
 func TestBOM(t *testing.T) {
 	t.Parallel()
 
-	const expected = "hello, world"
+	const expected = "hello, world é 日本語 😀"
 
 	tests := []struct {
 		name  string
