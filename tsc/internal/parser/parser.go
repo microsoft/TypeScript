@@ -5942,7 +5942,28 @@ func (p *Parser) parseDecoratedExpression() *ast.Expression {
 		return p.parseClassDeclarationOrExpression(pos, jsdoc, modifiers, ast.KindClassExpression)
 	}
 	p.parseErrorAt(p.nodePos(), p.nodePos(), diagnostics.Expression_expected)
-	return p.createMissingIdentifier()
+	// Decorators must be followed by a class expression. Rather than dropping the parsed decorators (which would
+	// leave their expressions untracked in the trivia of an enclosing node), recover by returning the decorator
+	// expressions themselves. Multiple decorators are joined by synthetic comma operators and wrapped in a
+	// synthetic parenthesized expression, so the result is still valid where a primary expression is expected.
+	var result *ast.Expression
+	for _, modifier := range modifiers.Nodes {
+		if modifier.Kind != ast.KindDecorator {
+			continue
+		}
+		expression := modifier.Expression()
+		if result == nil {
+			result = expression
+			continue
+		}
+		operatorToken := p.factory.NewToken(ast.KindCommaToken)
+		operatorToken.Loc = core.NewTextRange(expression.Pos(), expression.Pos())
+		result = p.finishNodeWithEnd(p.factory.NewBinaryExpression(nil /*modifiers*/, result, nil /*typeNode*/, operatorToken, expression), result.Pos(), expression.End())
+	}
+	if result.Kind == ast.KindBinaryExpression {
+		result = p.finishNode(p.factory.NewParenthesizedExpression(result), pos)
+	}
+	return result
 }
 
 func (p *Parser) unparseExpressionWithTypeArguments(expression *ast.Node, typeArguments *ast.NodeList, result *ast.Node) {

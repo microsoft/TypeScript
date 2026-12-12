@@ -8,5 +8,6 @@ var F = @dec () => {
 
 //// [decoratorOnArrowFunction.js]
 "use strict";
-var F = () => {
-};
+var F = dec();
+{
+}

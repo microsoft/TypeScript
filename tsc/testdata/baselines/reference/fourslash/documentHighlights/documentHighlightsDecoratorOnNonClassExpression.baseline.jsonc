@@ -1,0 +1,23 @@
+// === documentHighlights ===
+// === /main.ts ===
+// declare function /*HIGHLIGHTS*/[|dec|](x: any): any;
+// const x = @[|dec|] 1;
+
+
+
+// === documentHighlights ===
+// === /main.ts ===
+// declare function [|dec|](x: any): any;
+// const x = @/*HIGHLIGHTS*/[|dec|] 1;
+
+
+
+// === documentHighlights ===
+// === /multiple.ts ===
+// const y = @/*HIGHLIGHTS*/[|dec|] @[|dec|] 1;
+
+
+
+// === documentHighlights ===
+// === /multiple.ts ===
+// const y = @[|dec|] @/*HIGHLIGHTS*/[|dec|] 1;

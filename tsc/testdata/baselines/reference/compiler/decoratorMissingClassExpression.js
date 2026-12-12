@@ -4,6 +4,8 @@
 let x;
 x = @dec 1;
 x = @@a 1;
+x = @a @b 1;
+x = @a @b[0];
 
 //// [forAwait.ts]
 async function f(y: any) {
@@ -17,10 +19,13 @@ async function f(y: any) {
 //// [assignment.js]
 "use strict";
 let x;
-x = ;
+x = dec;
 1;
-x = ;
+x = a;
 1;
+x = (a, b);
+1;
+x = (a, b)[0];
 //// [forAwait.js]
 "use strict";
 var __asyncValues = (this && this.__asyncValues) || function (o) {
@@ -36,7 +41,7 @@ async function f(y) {
         for (var _d = true, y_1 = __asyncValues(y), y_1_1; y_1_1 = await y_1.next(), _a = y_1_1.done, !_a; _d = true) {
             _c = y_1_1.value;
             _d = false;
-             = _c;
+            d = _c;
         }
     }
     catch (e_1_1) { e_1 = { error: e_1_1 }; }
@@ -60,4 +65,4 @@ var __rest = (this && this.__rest) || function (s, e) {
         }
     return t;
 };
-( = __rest({}, []));
+(d = __rest({}, []));
