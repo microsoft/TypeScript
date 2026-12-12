@@ -244,6 +244,31 @@ func (s *superAccessState) createSuperAccessVariableStatement() *ast.Node {
 	return f.NewVariableStatement(nil, declList)
 }
 
+// trackSuperAccessesInBody records super accesses before nested async arrows are
+// transformed. Arrow functions share the enclosing super binding, and a later
+// assignment in the enclosing function decides whether element accesses need the
+// accessor wrapper, so all accesses must be known before substitution starts.
+func (s *superAccessState) trackSuperAccessesInBody(body *ast.Node) {
+	if body == nil {
+		return
+	}
+	s.trackSuperAccessesRecursively(body)
+}
+
+func (s *superAccessState) trackSuperAccessesRecursively(node *ast.Node) {
+	switch node.Kind {
+	case ast.KindFunctionExpression, ast.KindFunctionDeclaration,
+		ast.KindMethodDeclaration, ast.KindGetAccessor, ast.KindSetAccessor,
+		ast.KindConstructor, ast.KindClassDeclaration, ast.KindClassExpression:
+		return
+	}
+	s.trackSuperAccess(node)
+	node.ForEachChild(func(child *ast.Node) bool {
+		s.trackSuperAccessesRecursively(child)
+		return false
+	})
+}
+
 // trackSuperAccess records super property/element accesses and super property assignments
 // for the enclosing async method body. Called from both the main visitor and auxiliary
 // visitors to ensure super accesses are tracked regardless of whether the node has
@@ -260,6 +285,10 @@ func (s *superAccessState) trackSuperAccess(node *ast.Node) {
 	case ast.KindElementAccessExpression:
 		if node.Expression().Kind == ast.KindSuperKeyword {
 			s.hasSuperElementAccess = true
+		}
+	case ast.KindForInStatement, ast.KindForOfStatement:
+		if assignmentTargetContainsSuperProperty(node.AsForInOrOfStatement().Initializer) {
+			s.hasSuperPropertyAssignment = true
 		}
 	case ast.KindBinaryExpression:
 		if ast.IsAssignmentOperator(node.AsBinaryExpression().OperatorToken.Kind) && assignmentTargetContainsSuperProperty(node.AsBinaryExpression().Left) {

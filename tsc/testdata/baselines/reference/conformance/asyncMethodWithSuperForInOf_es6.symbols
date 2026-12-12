@@ -1,0 +1,95 @@
+//// [tests/cases/conformance/async/es6/asyncMethodWithSuperForInOf_es6.ts] ////
+
+=== asyncMethodWithSuperForInOf_es6.ts ===
+class A {
+>A : Symbol(A, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 0))
+
+    get x(): any {
+>x : Symbol(A.x, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 9), Decl(asyncMethodWithSuperForInOf_es6.ts, 3, 5))
+
+        return 1;
+    }
+    set x(v: any) {
+>x : Symbol(A.x, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 9), Decl(asyncMethodWithSuperForInOf_es6.ts, 3, 5))
+>v : Symbol(v, Decl(asyncMethodWithSuperForInOf_es6.ts, 4, 10))
+    }
+}
+
+class B extends A {
+>B : Symbol(B, Decl(asyncMethodWithSuperForInOf_es6.ts, 6, 1))
+>A : Symbol(A, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 0))
+
+    async propertyAccessAssignment() {
+>propertyAccessAssignment : Symbol(B.propertyAccessAssignment, Decl(asyncMethodWithSuperForInOf_es6.ts, 8, 19))
+
+        for (super.x of [1]) {
+>super.x : Symbol(A.x, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 9), Decl(asyncMethodWithSuperForInOf_es6.ts, 3, 5))
+>super : Symbol(A, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 0))
+>x : Symbol(A.x, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 9), Decl(asyncMethodWithSuperForInOf_es6.ts, 3, 5))
+        }
+    }
+
+    async propertyAccessAssignmentIn() {
+>propertyAccessAssignmentIn : Symbol(B.propertyAccessAssignmentIn, Decl(asyncMethodWithSuperForInOf_es6.ts, 12, 5))
+
+        for (super.x in { k: 0 }) {
+>super.x : Symbol(A.x, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 9), Decl(asyncMethodWithSuperForInOf_es6.ts, 3, 5))
+>super : Symbol(A, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 0))
+>x : Symbol(A.x, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 9), Decl(asyncMethodWithSuperForInOf_es6.ts, 3, 5))
+>k : Symbol(k, Decl(asyncMethodWithSuperForInOf_es6.ts, 15, 25))
+        }
+    }
+
+    async elementAccessAssignment() {
+>elementAccessAssignment : Symbol(B.elementAccessAssignment, Decl(asyncMethodWithSuperForInOf_es6.ts, 17, 5))
+
+        for (super["x"] of [1]) {
+>super : Symbol(A, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 0))
+>"x" : Symbol(A.x, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 9), Decl(asyncMethodWithSuperForInOf_es6.ts, 3, 5))
+        }
+    }
+
+    async nestedArrowReadBeforeForOfAssignment() {
+>nestedArrowReadBeforeForOfAssignment : Symbol(B.nestedArrowReadBeforeForOfAssignment, Decl(asyncMethodWithSuperForInOf_es6.ts, 22, 5))
+
+        const read = async () => super["x"];
+>read : Symbol(read, Decl(asyncMethodWithSuperForInOf_es6.ts, 25, 13))
+>super : Symbol(A, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 0))
+>"x" : Symbol(A.x, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 9), Decl(asyncMethodWithSuperForInOf_es6.ts, 3, 5))
+
+        for (super.x of []) {
+>super.x : Symbol(A.x, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 9), Decl(asyncMethodWithSuperForInOf_es6.ts, 3, 5))
+>super : Symbol(A, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 0))
+>x : Symbol(A.x, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 9), Decl(asyncMethodWithSuperForInOf_es6.ts, 3, 5))
+        }
+        return read();
+>read : Symbol(read, Decl(asyncMethodWithSuperForInOf_es6.ts, 25, 13))
+    }
+
+    async nestedArrowReadBeforeForInAssignment() {
+>nestedArrowReadBeforeForInAssignment : Symbol(B.nestedArrowReadBeforeForInAssignment, Decl(asyncMethodWithSuperForInOf_es6.ts, 29, 5))
+
+        const read = async () => super["x"];
+>read : Symbol(read, Decl(asyncMethodWithSuperForInOf_es6.ts, 32, 13))
+>super : Symbol(A, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 0))
+>"x" : Symbol(A.x, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 9), Decl(asyncMethodWithSuperForInOf_es6.ts, 3, 5))
+
+        for (super.x in {}) {
+>super.x : Symbol(A.x, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 9), Decl(asyncMethodWithSuperForInOf_es6.ts, 3, 5))
+>super : Symbol(A, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 0))
+>x : Symbol(A.x, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 9), Decl(asyncMethodWithSuperForInOf_es6.ts, 3, 5))
+        }
+        return read();
+>read : Symbol(read, Decl(asyncMethodWithSuperForInOf_es6.ts, 32, 13))
+    }
+
+    async readOnly() {
+>readOnly : Symbol(B.readOnly, Decl(asyncMethodWithSuperForInOf_es6.ts, 36, 5))
+
+        const a = super.x;
+>a : Symbol(a, Decl(asyncMethodWithSuperForInOf_es6.ts, 39, 13))
+>super.x : Symbol(A.x, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 9), Decl(asyncMethodWithSuperForInOf_es6.ts, 3, 5))
+>super : Symbol(A, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 0))
+>x : Symbol(A.x, Decl(asyncMethodWithSuperForInOf_es6.ts, 0, 9), Decl(asyncMethodWithSuperForInOf_es6.ts, 3, 5))
+    }
+}

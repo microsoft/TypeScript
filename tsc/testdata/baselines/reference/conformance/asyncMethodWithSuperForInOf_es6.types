@@ -1,0 +1,111 @@
+//// [tests/cases/conformance/async/es6/asyncMethodWithSuperForInOf_es6.ts] ////
+
+=== asyncMethodWithSuperForInOf_es6.ts ===
+class A {
+>A : A
+
+    get x(): any {
+>x : any
+
+        return 1;
+>1 : 1
+    }
+    set x(v: any) {
+>x : any
+>v : any
+    }
+}
+
+class B extends A {
+>B : B
+>A : A
+
+    async propertyAccessAssignment() {
+>propertyAccessAssignment : () => Promise<void>
+
+        for (super.x of [1]) {
+>super.x : any
+>super : A
+>x : any
+>[1] : number[]
+>1 : 1
+        }
+    }
+
+    async propertyAccessAssignmentIn() {
+>propertyAccessAssignmentIn : () => Promise<void>
+
+        for (super.x in { k: 0 }) {
+>super.x : any
+>super : A
+>x : any
+>{ k: 0 } : { k: number; }
+>k : number
+>0 : 0
+        }
+    }
+
+    async elementAccessAssignment() {
+>elementAccessAssignment : () => Promise<void>
+
+        for (super["x"] of [1]) {
+>super["x"] : any
+>super : A
+>"x" : "x"
+>[1] : number[]
+>1 : 1
+        }
+    }
+
+    async nestedArrowReadBeforeForOfAssignment() {
+>nestedArrowReadBeforeForOfAssignment : () => Promise<any>
+
+        const read = async () => super["x"];
+>read : () => Promise<any>
+>async () => super["x"] : () => Promise<any>
+>super["x"] : any
+>super : A
+>"x" : "x"
+
+        for (super.x of []) {
+>super.x : any
+>super : A
+>x : any
+>[] : never[]
+        }
+        return read();
+>read() : Promise<any>
+>read : () => Promise<any>
+    }
+
+    async nestedArrowReadBeforeForInAssignment() {
+>nestedArrowReadBeforeForInAssignment : () => Promise<any>
+
+        const read = async () => super["x"];
+>read : () => Promise<any>
+>async () => super["x"] : () => Promise<any>
+>super["x"] : any
+>super : A
+>"x" : "x"
+
+        for (super.x in {}) {
+>super.x : any
+>super : A
+>x : any
+>{} : {}
+        }
+        return read();
+>read() : Promise<any>
+>read : () => Promise<any>
+    }
+
+    async readOnly() {
+>readOnly : () => Promise<void>
+
+        const a = super.x;
+>a : any
+>super.x : any
+>super : A
+>x : any
+    }
+}
