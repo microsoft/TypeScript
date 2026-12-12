@@ -3,23 +3,23 @@
 ├ kind: method
 ├ file: bundled:///libs/lib.es2015.symbol.wellknown.d.ts
 ├ span:
-│ ╭ bundled:///libs/lib.es2015.symbol.wellknown.d.ts:260:5-265:110
-│ │ 260:     /**
+│ ╭ bundled:///libs/lib.es2015.symbol.wellknown.d.ts:253:5-258:110
+│ │ 253:     /**
 │ │          ^^^
-│ │ 261:      * Split a string into substrings using the specified separator and return them as an array.
+│ │ 254:      * Split a string into substrings using the specified separator and return them as an array.
 │ │      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-│ │ 262:      * @param splitter An object that can split a string.
+│ │ 255:      * @param splitter An object that can split a string.
 │ │      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-│ │ 263:      * @param limit A value used to limit the number of elements returned in the array.
+│ │ 256:      * @param limit A value used to limit the number of elements returned in the array.
 │ │      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-│ │ 264:      */
+│ │ 257:      */
 │ │      ^^^^^^^
-│ │ 265:     split(splitter: { [Symbol.split](string: string, limit?: number): string[]; }, limit?: number): string[];
+│ │ 258:     split(splitter: { [Symbol.split](string: string, limit?: number): string[]; }, limit?: number): string[];
 │ │      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 │ ╰
 ├ selectionSpan:
-│ ╭ bundled:///libs/lib.es2015.symbol.wellknown.d.ts:265:5-265:10
-│ │ 265:     split(splitter: { [Symbol.split](string: string, limit?: number): string[]; }, limit?: number): string[];
+│ ╭ bundled:///libs/lib.es2015.symbol.wellknown.d.ts:258:5-258:10
+│ │ 258:     split(splitter: { [Symbol.split](string: string, limit?: number): string[]; }, limit?: number): string[];
 │ │          ^^^^^
 │ ╰
 ├ incoming:
@@ -53,23 +53,23 @@
 ├ kind: method
 ├ file: bundled:///libs/lib.es5.d.ts
 ├ span:
-│ ╭ bundled:///libs/lib.es5.d.ts:483:5-488:65
-│ │ 483:     /**
+│ ╭ bundled:///libs/lib.es5.d.ts:476:5-481:65
+│ │ 476:     /**
 │ │          ^^^
-│ │ 484:      * Split a string into substrings using the specified separator and return them as an array.
+│ │ 477:      * Split a string into substrings using the specified separator and return them as an array.
 │ │      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-│ │ 485:      * @param separator A string that identifies character or characters to use in separating the string. If omitted, a single-element array containing the entire string is returned.
+│ │ 478:      * @param separator A string that identifies character or characters to use in separating the string. If omitted, a single-element array containing the entire string is returned.
 │ │      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-│ │ 486:      * @param limit A value used to limit the number of elements returned in the array.
+│ │ 479:      * @param limit A value used to limit the number of elements returned in the array.
 │ │      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-│ │ 487:      */
+│ │ 480:      */
 │ │      ^^^^^^^
-│ │ 488:     split(separator: string | RegExp, limit?: number): string[];
+│ │ 481:     split(separator: string | RegExp, limit?: number): string[];
 │ │      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 │ ╰
 ├ selectionSpan:
-│ ╭ bundled:///libs/lib.es5.d.ts:488:5-488:10
-│ │ 488:     split(separator: string | RegExp, limit?: number): string[];
+│ ╭ bundled:///libs/lib.es5.d.ts:481:5-481:10
+│ │ 481:     split(separator: string | RegExp, limit?: number): string[];
 │ │          ^^^^^
 │ ╰
 ├ incoming:

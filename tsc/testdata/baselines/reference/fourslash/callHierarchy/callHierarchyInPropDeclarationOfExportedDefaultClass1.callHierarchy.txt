@@ -3,21 +3,21 @@
 ├ kind: method
 ├ file: bundled:///libs/lib.es5.d.ts
 ├ span:
-│ ╭ bundled:///libs/lib.es5.d.ts:1340:5-1344:33
-│ │ 1340:     /**
+│ ╭ bundled:///libs/lib.es5.d.ts:1333:5-1337:33
+│ │ 1333:     /**
 │ │           ^^^
-│ │ 1341:      * Appends new elements to the end of an array, and returns the new length of the array.
+│ │ 1334:      * Appends new elements to the end of an array, and returns the new length of the array.
 │ │       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-│ │ 1342:      * @param items New elements to add to the array.
+│ │ 1335:      * @param items New elements to add to the array.
 │ │       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-│ │ 1343:      */
+│ │ 1336:      */
 │ │       ^^^^^^^
-│ │ 1344:     push(...items: T[]): number;
+│ │ 1337:     push(...items: T[]): number;
 │ │       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 │ ╰
 ├ selectionSpan:
-│ ╭ bundled:///libs/lib.es5.d.ts:1344:5-1344:9
-│ │ 1344:     push(...items: T[]): number;
+│ ╭ bundled:///libs/lib.es5.d.ts:1337:5-1337:9
+│ │ 1337:     push(...items: T[]): number;
 │ │           ^^^^
 │ ╰
 ├ incoming:

@@ -10,8 +10,8 @@ declare const replace: (value: string) => string;
 >value : Symbol(value, Decl(regexpReplaceSingleParameterCallback.ts, 1, 24))
 
 "".replace(pattern, replace);
->"".replace : Symbol(String.replace, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
->replace : Symbol(String.replace, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+>"".replace : Symbol(String.replace, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+>replace : Symbol(String.replace, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
 >pattern : Symbol(pattern, Decl(regexpReplaceSingleParameterCallback.ts, 0, 13))
 >replace : Symbol(replace, Decl(regexpReplaceSingleParameterCallback.ts, 1, 13))
 
