@@ -36,41 +36,58 @@ declare namespace infer {
 >Option : Symbol(Option, Decl(typeOperatorNamespaceReferences.ts, 14, 25))
 }
 
+declare namespace not {
+>not : Symbol(not, Decl(typeOperatorNamespaceReferences.ts, 16, 1))
+
+    export type Option = "not";
+>Option : Symbol(Option, Decl(typeOperatorNamespaceReferences.ts, 18, 23))
+}
+
 type KeyofOption = keyof.Option;
->KeyofOption : Symbol(KeyofOption, Decl(typeOperatorNamespaceReferences.ts, 16, 1))
+>KeyofOption : Symbol(KeyofOption, Decl(typeOperatorNamespaceReferences.ts, 20, 1))
 >keyof : Symbol(keyof, Decl(typeOperatorNamespaceReferences.ts, 0, 0))
 >Option : Symbol(keyof.Option, Decl(typeOperatorNamespaceReferences.ts, 0, 25))
 
 type UniqueOption = unique.Option<number>;
->UniqueOption : Symbol(UniqueOption, Decl(typeOperatorNamespaceReferences.ts, 18, 32))
+>UniqueOption : Symbol(UniqueOption, Decl(typeOperatorNamespaceReferences.ts, 22, 32))
 >unique : Symbol(unique, Decl(typeOperatorNamespaceReferences.ts, 4, 1))
 >Option : Symbol(unique.Option, Decl(typeOperatorNamespaceReferences.ts, 6, 26))
 
 type ReadonlyOption = readonly.Option;
->ReadonlyOption : Symbol(ReadonlyOption, Decl(typeOperatorNamespaceReferences.ts, 19, 42))
+>ReadonlyOption : Symbol(ReadonlyOption, Decl(typeOperatorNamespaceReferences.ts, 23, 42))
 >readonly : Symbol(readonly, Decl(typeOperatorNamespaceReferences.ts, 8, 1))
 >Option : Symbol(readonly.Option, Decl(typeOperatorNamespaceReferences.ts, 10, 28))
 
 type OptionKeys = keyof keyof.Option;
->OptionKeys : Symbol(OptionKeys, Decl(typeOperatorNamespaceReferences.ts, 20, 38))
+>OptionKeys : Symbol(OptionKeys, Decl(typeOperatorNamespaceReferences.ts, 24, 38))
 >keyof : Symbol(keyof, Decl(typeOperatorNamespaceReferences.ts, 0, 0))
 >Option : Symbol(keyof.Option, Decl(typeOperatorNamespaceReferences.ts, 0, 25))
 
 type OptionElement = infer.Option extends [infer T] ? T : never;
->OptionElement : Symbol(OptionElement, Decl(typeOperatorNamespaceReferences.ts, 21, 37))
+>OptionElement : Symbol(OptionElement, Decl(typeOperatorNamespaceReferences.ts, 25, 37))
 >infer : Symbol(infer, Decl(typeOperatorNamespaceReferences.ts, 12, 1))
 >Option : Symbol(infer.Option, Decl(typeOperatorNamespaceReferences.ts, 14, 25))
->T : Symbol(T, Decl(typeOperatorNamespaceReferences.ts, 22, 48))
->T : Symbol(T, Decl(typeOperatorNamespaceReferences.ts, 22, 48))
+>T : Symbol(T, Decl(typeOperatorNamespaceReferences.ts, 26, 48))
+>T : Symbol(T, Decl(typeOperatorNamespaceReferences.ts, 26, 48))
+
+type NotOption = not.Option;
+>NotOption : Symbol(NotOption, Decl(typeOperatorNamespaceReferences.ts, 26, 64))
+>not : Symbol(not, Decl(typeOperatorNamespaceReferences.ts, 16, 1))
+>Option : Symbol(not.Option, Decl(typeOperatorNamespaceReferences.ts, 18, 23))
+
+type NotNotOption = not not.Option;
+>NotNotOption : Symbol(NotNotOption, Decl(typeOperatorNamespaceReferences.ts, 27, 28))
+>not : Symbol(not, Decl(typeOperatorNamespaceReferences.ts, 16, 1))
+>Option : Symbol(not.Option, Decl(typeOperatorNamespaceReferences.ts, 18, 23))
 
 type TupleKeys = keyof [number];
->TupleKeys : Symbol(TupleKeys, Decl(typeOperatorNamespaceReferences.ts, 22, 64))
+>TupleKeys : Symbol(TupleKeys, Decl(typeOperatorNamespaceReferences.ts, 28, 35))
 
 type ReadonlyOptions = readonly readonly.Option[];
->ReadonlyOptions : Symbol(ReadonlyOptions, Decl(typeOperatorNamespaceReferences.ts, 24, 32))
+>ReadonlyOptions : Symbol(ReadonlyOptions, Decl(typeOperatorNamespaceReferences.ts, 30, 32))
 >readonly : Symbol(readonly, Decl(typeOperatorNamespaceReferences.ts, 8, 1))
 >Option : Symbol(readonly.Option, Decl(typeOperatorNamespaceReferences.ts, 10, 28))
 
 declare const tag: unique symbol;
->tag : Symbol(tag, Decl(typeOperatorNamespaceReferences.ts, 26, 13))
+>tag : Symbol(tag, Decl(typeOperatorNamespaceReferences.ts, 32, 13))
 

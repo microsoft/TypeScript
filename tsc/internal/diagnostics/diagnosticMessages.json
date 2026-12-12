@@ -6661,6 +6661,10 @@
         "category": "Message",
         "code": 6810
     },
+    "Preserve control-flow refinements when inferring types.": {
+        "category": "Message",
+        "code": 6811
+    },
 
     "one of:": {
         "category": "Message",

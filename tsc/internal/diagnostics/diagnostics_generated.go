@@ -3320,6 +3320,8 @@ var Ensure_types_are_ordered_stably_and_deterministically_across_compilations = 
 
 var Disable_runtime_rewriting_of_file_extensions_in_non_literal_import_and_require_calls_when_rewriteRelativeImportExtensions_is_enabled = &Message{code: 6810, category: CategoryMessage, key: "Disable_runtime_rewriting_of_file_extensions_in_non_literal_import_and_require_calls_when_rewriteRel_6810", text: "Disable runtime rewriting of file extensions in non-literal 'import()' and 'require()' calls when 'rewriteRelativeImportExtensions' is enabled."}
 
+var Preserve_control_flow_refinements_when_inferring_types = &Message{code: 6811, category: CategoryMessage, key: "Preserve_control_flow_refinements_when_inferring_types_6811", text: "Preserve control-flow refinements when inferring types."}
+
 var X_one_of_Colon = &Message{code: 6900, category: CategoryMessage, key: "one_of_Colon_6900", text: "one of:"}
 
 var X_one_or_more_Colon = &Message{code: 6901, category: CategoryMessage, key: "one_or_more_Colon_6901", text: "one or more:"}
@@ -6156,6 +6158,7 @@ var allMessages = [...]**Message{
 	&Enable_lib_replacement,
 	&Ensure_types_are_ordered_stably_and_deterministically_across_compilations,
 	&Disable_runtime_rewriting_of_file_extensions_in_non_literal_import_and_require_calls_when_rewriteRelativeImportExtensions_is_enabled,
+	&Preserve_control_flow_refinements_when_inferring_types,
 	&X_one_of_Colon,
 	&X_one_or_more_Colon,
 	&X_type_Colon,

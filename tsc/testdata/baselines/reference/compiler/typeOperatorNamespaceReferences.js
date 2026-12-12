@@ -19,11 +19,17 @@ declare namespace infer {
     export type Option = [number];
 }
 
+declare namespace not {
+    export type Option = "not";
+}
+
 type KeyofOption = keyof.Option;
 type UniqueOption = unique.Option<number>;
 type ReadonlyOption = readonly.Option;
 type OptionKeys = keyof keyof.Option;
 type OptionElement = infer.Option extends [infer T] ? T : never;
+type NotOption = not.Option;
+type NotNotOption = not not.Option;
 
 type TupleKeys = keyof [number];
 type ReadonlyOptions = readonly readonly.Option[];
@@ -51,11 +57,16 @@ declare namespace readonly {
 declare namespace infer {
     type Option = [number];
 }
+declare namespace not {
+    type Option = "not";
+}
 type KeyofOption = keyof.Option;
 type UniqueOption = unique.Option<number>;
 type ReadonlyOption = readonly.Option;
 type OptionKeys = keyof keyof.Option;
 type OptionElement = infer.Option extends [infer T] ? T : never;
+type NotOption = not.Option;
+type NotNotOption = not not.Option;
 type TupleKeys = keyof [number];
 type ReadonlyOptions = readonly readonly.Option[];
 declare const tag: unique symbol;

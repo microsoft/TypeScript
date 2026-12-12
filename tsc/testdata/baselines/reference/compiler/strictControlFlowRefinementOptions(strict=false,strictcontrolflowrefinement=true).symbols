@@ -1,0 +1,105 @@
+//// [tests/cases/compiler/strictControlFlowRefinementOptions.ts] ////
+
+=== strictControlFlowRefinementOptions.ts ===
+export function infer(value: unknown) {
+>infer : Symbol(infer, Decl(strictControlFlowRefinementOptions.ts, 0, 0))
+>value : Symbol(value, Decl(strictControlFlowRefinementOptions.ts, 0, 22))
+
+    if (typeof value === "string") throw new Error();
+>value : Symbol(value, Decl(strictControlFlowRefinementOptions.ts, 0, 22))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+    const constant = value;
+>constant : Symbol(constant, Decl(strictControlFlowRefinementOptions.ts, 2, 9))
+>value : Symbol(value, Decl(strictControlFlowRefinementOptions.ts, 0, 22))
+
+    let variable = value;
+>variable : Symbol(variable, Decl(strictControlFlowRefinementOptions.ts, 3, 7))
+>value : Symbol(value, Decl(strictControlFlowRefinementOptions.ts, 0, 22))
+
+    return { constant, variable, value };
+>constant : Symbol(constant, Decl(strictControlFlowRefinementOptions.ts, 4, 12))
+>variable : Symbol(variable, Decl(strictControlFlowRefinementOptions.ts, 4, 22))
+>value : Symbol(value, Decl(strictControlFlowRefinementOptions.ts, 4, 32))
+}
+
+export function literals(value: number) {
+>literals : Symbol(literals, Decl(strictControlFlowRefinementOptions.ts, 5, 1))
+>value : Symbol(value, Decl(strictControlFlowRefinementOptions.ts, 7, 25))
+
+    if (value === 0) throw new Error();
+>value : Symbol(value, Decl(strictControlFlowRefinementOptions.ts, 7, 25))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+    const constant = value;
+>constant : Symbol(constant, Decl(strictControlFlowRefinementOptions.ts, 9, 9))
+>value : Symbol(value, Decl(strictControlFlowRefinementOptions.ts, 7, 25))
+
+    let variable = value;
+>variable : Symbol(variable, Decl(strictControlFlowRefinementOptions.ts, 10, 7))
+>value : Symbol(value, Decl(strictControlFlowRefinementOptions.ts, 7, 25))
+
+    variable = 0;
+>variable : Symbol(variable, Decl(strictControlFlowRefinementOptions.ts, 10, 7))
+
+    return { constant, variable };
+>constant : Symbol(constant, Decl(strictControlFlowRefinementOptions.ts, 12, 12))
+>variable : Symbol(variable, Decl(strictControlFlowRefinementOptions.ts, 12, 22))
+}
+
+export function generic<T>(value: T) {
+>generic : Symbol(generic, Decl(strictControlFlowRefinementOptions.ts, 13, 1))
+>T : Symbol(T, Decl(strictControlFlowRefinementOptions.ts, 15, 24))
+>value : Symbol(value, Decl(strictControlFlowRefinementOptions.ts, 15, 27))
+>T : Symbol(T, Decl(strictControlFlowRefinementOptions.ts, 15, 24))
+
+    if (typeof value === "string") throw new Error();
+>value : Symbol(value, Decl(strictControlFlowRefinementOptions.ts, 15, 27))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+    return value;
+>value : Symbol(value, Decl(strictControlFlowRefinementOptions.ts, 15, 27))
+}
+
+export const notString = (value: unknown) => typeof value !== "string";
+>notString : Symbol(notString, Decl(strictControlFlowRefinementOptions.ts, 20, 12))
+>value : Symbol(value, Decl(strictControlFlowRefinementOptions.ts, 20, 26))
+>value : Symbol(value, Decl(strictControlFlowRefinementOptions.ts, 20, 26))
+
+export const notZero = (value: number) => value !== 0;
+>notZero : Symbol(notZero, Decl(strictControlFlowRefinementOptions.ts, 21, 12))
+>value : Symbol(value, Decl(strictControlFlowRefinementOptions.ts, 21, 24))
+>value : Symbol(value, Decl(strictControlFlowRefinementOptions.ts, 21, 24))
+
+export function explicit(value: number) {
+>explicit : Symbol(explicit, Decl(strictControlFlowRefinementOptions.ts, 21, 54))
+>value : Symbol(value, Decl(strictControlFlowRefinementOptions.ts, 23, 25))
+
+    let variable = value as number & not 0;
+>variable : Symbol(variable, Decl(strictControlFlowRefinementOptions.ts, 24, 7))
+>value : Symbol(value, Decl(strictControlFlowRefinementOptions.ts, 23, 25))
+
+    // @ts-expect-error An explicit exclusion is retained even on a mutable variable.
+    variable = 0;
+>variable : Symbol(variable, Decl(strictControlFlowRefinementOptions.ts, 24, 7))
+
+    let nonNull = (value as number & not 0)!;
+>nonNull : Symbol(nonNull, Decl(strictControlFlowRefinementOptions.ts, 27, 7))
+>value : Symbol(value, Decl(strictControlFlowRefinementOptions.ts, 23, 25))
+
+    // @ts-expect-error Wrapping an assertion does not discard its exclusion.
+    nonNull = 0;
+>nonNull : Symbol(nonNull, Decl(strictControlFlowRefinementOptions.ts, 27, 7))
+
+    let satisfies = (value as number & not 0) satisfies number;
+>satisfies : Symbol(satisfies, Decl(strictControlFlowRefinementOptions.ts, 30, 7))
+>value : Symbol(value, Decl(strictControlFlowRefinementOptions.ts, 23, 25))
+
+    // @ts-expect-error A satisfies expression preserves an asserted exclusion.
+    satisfies = 0;
+>satisfies : Symbol(satisfies, Decl(strictControlFlowRefinementOptions.ts, 30, 7))
+
+    return variable;
+>variable : Symbol(variable, Decl(strictControlFlowRefinementOptions.ts, 24, 7))
+}
+

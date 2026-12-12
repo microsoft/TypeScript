@@ -514,7 +514,7 @@ test("schema hover documentation includes reference links and conditional defaul
             const markdown = property.markdownDescription;
             assert(markdown, `${kind}: ${name}`);
             assert(markdown.startsWith(property.description), `${kind}: ${name}`);
-            if (name === "deduplicatePackages" || name === "stableTypeOrdering") {
+            if ("documentationAnchor" in declaration && declaration.documentationAnchor === false) {
                 assert.equal(property.markdownDescription, property.description);
             }
             else {

@@ -11,33 +11,33 @@ stringMap.foo++;
 
 --stringMap.foo;
 >--stringMap.foo : number
->stringMap.foo : number | undefined
+>stringMap.foo : number
 >stringMap : { [s: string]: number; }
->foo : number | undefined
+>foo : number
 
 stringMap.foo += 1;
 >stringMap.foo += 1 : number
->stringMap.foo : number | undefined
+>stringMap.foo : number
 >stringMap : { [s: string]: number; }
->foo : number | undefined
+>foo : number
 >1 : 1
 
 stringMap.foo *= 1;
 >stringMap.foo *= 1 : number
->stringMap.foo : number | undefined
+>stringMap.foo : number
 >stringMap : { [s: string]: number; }
->foo : number | undefined
+>foo : number
 >1 : 1
 
 ++stringMap['foo'];
 >++stringMap['foo'] : number
->stringMap['foo'] : number | undefined
+>stringMap['foo'] : number
 >stringMap : { [s: string]: number; }
 >'foo' : "foo"
 
 stringMap['foo']--;
 >stringMap['foo']-- : number
->stringMap['foo'] : number | undefined
+>stringMap['foo'] : number
 >stringMap : { [s: string]: number; }
 >'foo' : "foo"
 
@@ -49,7 +49,7 @@ stringMap['foo']--;
 
 stringMap[s]--;
 >stringMap[s]-- : number
->stringMap[s] : number | undefined
+>stringMap[s] : number
 >stringMap : { [s: string]: number; }
 >s : string
 
@@ -61,7 +61,7 @@ numberMap[32]++;
 
 numberMap[32] += 1;
 >numberMap[32] += 1 : number
->numberMap[32] : number | undefined
+>numberMap[32] : number
 >numberMap : { [n: number]: number; }
 >32 : 32
 >1 : 1
@@ -74,7 +74,7 @@ numberMap[n]++;
 
 numberMap[n] += 1;
 >numberMap[n] += 1 : number
->numberMap[n] : number | undefined
+>numberMap[n] : number
 >numberMap : { [n: number]: number; }
 >n : number
 >1 : 1
