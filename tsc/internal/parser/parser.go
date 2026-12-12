@@ -347,6 +347,9 @@ type ParserState struct {
 	jsDiagnosticsLen            int
 	jsdocInfosLen               int
 	reparsedClonesLen           int
+	nodeCount                   int
+	textCount                   int
+	identifierCount             int
 	statementHasAwaitIdentifier bool
 	hasParseError               bool
 	commonJSModuleIndicator     *ast.Node
@@ -361,6 +364,9 @@ func (p *Parser) mark() ParserState {
 		jsDiagnosticsLen:            len(p.jsDiagnostics),
 		jsdocInfosLen:               len(p.jsdocInfos),
 		reparsedClonesLen:           len(p.reparsedClones),
+		nodeCount:                   p.factory.NodeCount(),
+		textCount:                   p.factory.TextCount(),
+		identifierCount:             p.identifierCount,
 		statementHasAwaitIdentifier: p.statementHasAwaitIdentifier,
 		hasParseError:               p.hasParseError,
 		commonJSModuleIndicator:     p.commonJSModuleIndicator,
@@ -376,6 +382,8 @@ func (p *Parser) rewind(state ParserState) {
 	p.jsDiagnostics = p.jsDiagnostics[0:state.jsDiagnosticsLen]
 	p.jsdocInfos = p.jsdocInfos[0:state.jsdocInfosLen]
 	p.reparsedClones = p.reparsedClones[0:state.reparsedClonesLen]
+	p.factory.RestoreCounts(state.nodeCount, state.textCount)
+	p.identifierCount = state.identifierCount
 	p.statementHasAwaitIdentifier = state.statementHasAwaitIdentifier
 	p.hasParseError = state.hasParseError
 	p.commonJSModuleIndicator = state.commonJSModuleIndicator
@@ -581,6 +589,19 @@ func (p *Parser) reparseTopLevelAwait(sourceFile *ast.SourceFile) *ast.Node {
 	savedParseDiagnostics := p.diagnostics
 	p.diagnostics = []*ast.Diagnostic{}
 
+	var docsByParent map[*ast.Node][]*ast.Node
+	var docRefCount map[*ast.Node]int
+	if len(p.jsdocInfos) > 0 {
+		docsByParent = make(map[*ast.Node][]*ast.Node, len(p.jsdocInfos))
+		docRefCount = make(map[*ast.Node]int, len(p.jsdocInfos))
+		for _, info := range p.jsdocInfos {
+			docsByParent[info.parent] = append(docsByParent[info.parent], info.jsDocs...)
+			for _, doc := range info.jsDocs {
+				docRefCount[doc]++
+			}
+		}
+	}
+
 	afterAwaitStatement := 0
 	for i := 0; i < len(p.possibleAwaitSpans); i += 2 {
 		nextAwaitStatement := p.possibleAwaitSpans[i]
@@ -643,8 +664,19 @@ func (p *Parser) reparseTopLevelAwait(sourceFile *ast.SourceFile) *ast.Node {
 			}
 		}
 
-		// Keep diagnostics from the reparse
+		// Subtract replaced statements' counts (and any JSDoc trees orphaned by
+		// replacing statements or truncating p.jsdocInfos) while keeping the
+		// reparsed statements' counts.
+		replacedNodes, replacedIds := countReplacedTopLevelAwaitNodes(
+			sourceFile.Statements.Nodes[nextAwaitStatement:afterAwaitStatement],
+			docsByParent,
+			docRefCount,
+			p.jsdocInfos[state.jsdocInfosLen:],
+		)
 		state.diagnosticsLen = len(p.diagnostics)
+		state.nodeCount = max(p.factory.NodeCount()-replacedNodes, 0)
+		state.textCount = p.factory.TextCount()
+		state.identifierCount = max(p.identifierCount-replacedIds, 0)
 		p.rewind(state)
 	}
 
@@ -662,11 +694,106 @@ func (p *Parser) reparseTopLevelAwait(sourceFile *ast.SourceFile) *ast.Node {
 		}
 	}
 
+	// Subtract the discarded SourceFile node before allocating its replacement.
+	p.factory.RestoreCounts(max(p.factory.NodeCount()-1, 0), p.factory.TextCount())
 	result := p.factory.NewSourceFile(sourceFile.ParseOptions(), p.sourceText, p.newNodeList(sourceFile.Statements.Loc, statements), sourceFile.EndOfFileToken)
 	for _, s := range statements {
 		s.Parent = result.AsNode() // force (re)set parent to reparsed source file
 	}
 	return result
+}
+
+func countSubtreeNodes(nodes []*ast.Node) (nodeCount int, identifierCount int) {
+	var visit func(n *ast.Node, inReparsed bool)
+	visit = func(n *ast.Node, inReparsed bool) {
+		if n == nil {
+			return
+		}
+		if n.Flags&ast.NodeFlagsReparsed != 0 {
+			inReparsed = true
+		}
+		nodeCount++
+		if n.Kind == ast.KindIdentifier && !inReparsed {
+			identifierCount++
+		}
+		n.ForEachChild(func(child *ast.Node) bool {
+			visit(child, inReparsed)
+			return false
+		})
+	}
+	for _, n := range nodes {
+		visit(n, false)
+	}
+	return nodeCount, identifierCount
+}
+
+func countReplacedTopLevelAwaitNodes(
+	replacedStatements []*ast.Node,
+	docsByParent map[*ast.Node][]*ast.Node,
+	docRefCount map[*ast.Node]int,
+	truncatedJSDocInfos []JSDocInfo,
+) (nodeCount int, identifierCount int) {
+	if len(docsByParent) == 0 && len(truncatedJSDocInfos) == 0 {
+		return countSubtreeNodes(replacedStatements)
+	}
+	var visitDoc func(n *ast.Node, inReparsed bool)
+	visitDoc = func(n *ast.Node, inReparsed bool) {
+		if n == nil {
+			return
+		}
+		if n.Flags&ast.NodeFlagsReparsed != 0 {
+			inReparsed = true
+		}
+		nodeCount++
+		if n.Kind == ast.KindIdentifier && !inReparsed {
+			identifierCount++
+		}
+		n.ForEachChild(func(child *ast.Node) bool {
+			visitDoc(child, inReparsed)
+			return false
+		})
+	}
+	var visitStmt func(n *ast.Node, inReparsed bool)
+	visitStmt = func(n *ast.Node, inReparsed bool) {
+		if n == nil {
+			return
+		}
+		if n.Flags&ast.NodeFlagsReparsed != 0 {
+			inReparsed = true
+		}
+		nodeCount++
+		if n.Kind == ast.KindIdentifier && !inReparsed {
+			identifierCount++
+		}
+		if docs, ok := docsByParent[n]; ok {
+			delete(docsByParent, n)
+			for _, doc := range docs {
+				docRefCount[doc]--
+				if docRefCount[doc] == 0 {
+					visitDoc(doc, false)
+				}
+			}
+		}
+		n.ForEachChild(func(child *ast.Node) bool {
+			visitStmt(child, inReparsed)
+			return false
+		})
+	}
+	for _, n := range replacedStatements {
+		visitStmt(n, false)
+	}
+	if len(truncatedJSDocInfos) > 0 {
+		truncatedDocs := make(map[*ast.Node]bool, len(truncatedJSDocInfos))
+		for _, info := range truncatedJSDocInfos {
+			for _, doc := range info.jsDocs {
+				if !truncatedDocs[doc] && docRefCount[doc] == 0 {
+					truncatedDocs[doc] = true
+					visitDoc(doc, false)
+				}
+			}
+		}
+	}
+	return nodeCount, identifierCount
 }
 
 func (p *Parser) parseListIndex(kind ParsingContext, parseElement func(p *Parser, index int) *ast.Node) []*ast.Node {
@@ -1094,25 +1221,6 @@ func (p *Parser) parseExpectedToken(kind ast.Kind) *ast.Node {
 }
 
 func (p *Parser) parseOptionalToken(kind ast.Kind) *ast.Node {
-	if p.token == kind {
-		return p.parseTokenNode()
-	}
-	return nil
-}
-
-func (p *Parser) parseExpectedTokenJSDoc(kind ast.Kind) *ast.Node {
-	optional := p.parseOptionalTokenJSDoc(kind)
-	if optional == nil {
-		if !isKeywordOrPunctuation(kind) {
-			panic("expected keyword or punctuation")
-		}
-		p.parseErrorAtCurrentToken(diagnostics.X_0_expected, scanner.TokenToString(kind))
-		optional = p.finishNode(p.factory.NewToken(kind), p.nodePos())
-	}
-	return optional
-}
-
-func (p *Parser) parseOptionalTokenJSDoc(kind ast.Kind) *ast.Node {
 	if p.token == kind {
 		return p.parseTokenNode()
 	}
@@ -1910,34 +2018,50 @@ func isTypeHeritageClause(isInterface bool, token ast.Kind) bool {
 
 func (p *Parser) parseTypeHeritageClauseElement() *ast.HeritageClauseElement {
 	pos := p.nodePos()
-	expressionWithTypeArguments := p.parseExpressionWithTypeArguments().AsExpressionWithTypeArguments()
-	if !isValidHeritageTypeReferenceExpression(expressionWithTypeArguments.Expression) {
-		return expressionWithTypeArguments.AsNode()
+	// Parse entity-name heritage clauses (`Foo`, `Foo.Bar`, `Foo<T>`, `Foo.Bar<T>`)
+	// directly as QualifiedName and TypeReferenceNode; fall back to
+	// ExpressionWithTypeArguments for arbitrary expressions.
+	if p.isIdentifier() {
+		state := p.mark()
+		var typeName *ast.EntityName = p.parseIdentifier()
+		isEntityName := true
+		for p.token == ast.KindDotToken {
+			p.nextToken()
+			if !tokenIsIdentifierOrKeyword(p.token) {
+				isEntityName = false
+				break
+			}
+			right := p.parseRightSideOfDot(true /*allowIdentifierNames*/, false /*allowPrivateIdentifiers*/, true /*allowUnicodeEscapeSequenceInIdentifierName*/)
+			if !ast.NodeIsPresent(right) {
+				isEntityName = false
+				break
+			}
+			typeName = p.finishNode(p.factory.NewQualifiedName(typeName, right), pos)
+		}
+		if isEntityName {
+			var typeArguments *ast.NodeList
+			if p.token == ast.KindLessThanToken || p.token == ast.KindLessThanLessThanToken {
+				typeArguments = p.tryParseTypeArgumentsInExpression()
+				if typeArguments == nil && (p.token == ast.KindLessThanToken || p.token == ast.KindLessThanLessThanToken) {
+					typeArguments = p.parseTypeArguments()
+				}
+			}
+			switch p.token {
+			case ast.KindDotToken, ast.KindQuestionDotToken, ast.KindOpenBracketToken,
+				ast.KindOpenParenToken, ast.KindNoSubstitutionTemplateLiteral, ast.KindTemplateHead,
+				ast.KindLessThanToken, ast.KindLessThanLessThanToken:
+				// Continue to expression fallback below.
+			case ast.KindExclamationToken:
+				if p.hasPrecedingLineBreak() {
+					return p.finishNode(p.factory.NewTypeReferenceNode(typeName, typeArguments), pos)
+				}
+			default:
+				return p.finishNode(p.factory.NewTypeReferenceNode(typeName, typeArguments), pos)
+			}
+		}
+		p.rewind(state)
 	}
-	typeName := p.convertEntityNameExpressionToEntityName(expressionWithTypeArguments.Expression)
-	return p.finishNode(p.factory.NewTypeReferenceNode(typeName, expressionWithTypeArguments.TypeArguments), pos)
-}
-
-func isValidHeritageTypeReferenceExpression(node *ast.Node) bool {
-	if ast.IsIdentifier(node) {
-		return ast.NodeIsPresent(node)
-	}
-	return ast.IsPropertyAccessExpression(node) &&
-		!ast.IsOptionalChain(node) &&
-		ast.NodeIsPresent(node.Name()) &&
-		isValidHeritageTypeReferenceExpression(node.Expression())
-}
-
-func (p *Parser) convertEntityNameExpressionToEntityName(node *ast.Node) *ast.Node {
-	if ast.IsIdentifier(node) {
-		return node
-	}
-	propertyAccess := node.AsPropertyAccessExpression()
-	result := p.factory.NewQualifiedName(
-		p.convertEntityNameExpressionToEntityName(propertyAccess.Expression),
-		propertyAccess.Name(),
-	)
-	return p.finishNodeWithEnd(result, node.Pos(), node.End())
+	return p.parseExpressionWithTypeArguments()
 }
 
 func (p *Parser) parseExpressionWithTypeArguments() *ast.Node {
@@ -2006,7 +2130,7 @@ func (p *Parser) parseClassElement() *ast.Node {
 }
 
 func (p *Parser) parseClassStaticBlockDeclaration(pos int, jsdoc jsdocScannerInfo, modifiers *ast.ModifierList) *ast.Node {
-	p.parseExpectedToken(ast.KindStaticKeyword)
+	p.parseExpected(ast.KindStaticKeyword)
 	body := p.parseClassStaticBlockBody()
 	result := p.finishNode(p.factory.NewClassStaticBlockDeclaration(modifiers, body), pos)
 	p.withJSDoc(result, jsdoc)
@@ -2346,22 +2470,28 @@ func (p *Parser) parseImportDeclarationOrImportEqualsDeclaration(pos int, jsdoc 
 	saveHasAwaitIdentifier := p.statementHasAwaitIdentifier
 	phaseModifierCandidate := p.currentImportPhaseModifier()
 	var identifier *ast.Node
-	if p.isIdentifier() {
-		identifier = p.parseIdentifier()
-	}
 	phaseModifier := ast.KindUnknown
-	if identifier != nil && identifier.Text() == "type" &&
-		(p.token != ast.KindFromKeyword || p.isIdentifier() && p.lookAhead((*Parser).nextTokenIsFromKeywordOrEqualsToken)) &&
-		(p.isIdentifier() || p.tokenAfterImportDefinitelyProducesImportDeclaration()) {
-		phaseModifier = ast.KindTypeKeyword
-		identifier = nil
-		if p.isIdentifier() {
-			identifier = p.parseIdentifier()
-		}
-	} else if identifier != nil && phaseModifierCandidate != ast.KindUnknown && p.shouldParseImportPhaseModifier() {
-		phaseModifier = phaseModifierCandidate
-		identifier = nil
-		if p.isIdentifier() {
+	if p.isIdentifier() {
+		if p.token == ast.KindTypeKeyword || p.scanner.TokenValue() == "type" || phaseModifierCandidate != ast.KindUnknown {
+			idPos := p.nodePos()
+			idText := p.scanner.TokenValue()
+			p.nextTokenWithoutCheck()
+			if idText == "type" &&
+				(p.token != ast.KindFromKeyword || p.isIdentifier() && p.lookAhead((*Parser).nextTokenIsFromKeywordOrEqualsToken)) &&
+				(p.isIdentifier() || p.tokenAfterImportDefinitelyProducesImportDeclaration()) {
+				phaseModifier = ast.KindTypeKeyword
+				if p.isIdentifier() {
+					identifier = p.parseIdentifier()
+				}
+			} else if phaseModifierCandidate != ast.KindUnknown && p.shouldParseImportPhaseModifier() {
+				phaseModifier = phaseModifierCandidate
+				if p.isIdentifier() {
+					identifier = p.parseIdentifier()
+				}
+			} else {
+				identifier = p.finishNode(p.newIdentifier(idText), idPos)
+			}
+		} else {
 			identifier = p.parseIdentifier()
 		}
 	}
@@ -2552,8 +2682,7 @@ func (p *Parser) parseImportOrExportSpecifier(kind ast.Kind) (isTypeOnly bool, p
 	canParseAsKeyword := true
 	disallowKeywords := kind == ast.KindImportSpecifier
 	var nameOk bool
-	name, nameOk = p.parseModuleExportName(disallowKeywords)
-	if name.Kind == ast.KindIdentifier && name.Text() == "type" {
+	if p.token == ast.KindTypeKeyword || (p.token == ast.KindIdentifier && p.scanner.TokenValue() == "type") {
 		// If the first token of an import specifier is 'type', there are a lot of possibilities,
 		// especially if we see 'as' afterwards:
 		//
@@ -2561,42 +2690,60 @@ func (p *Parser) parseImportOrExportSpecifier(kind ast.Kind) (isTypeOnly bool, p
 		// import { type as } from "mod";       - isTypeOnly: true,    name: as
 		// import { type as as } from "mod";    - isTypeOnly: false,   name: as,    propertyName: type
 		// import { type as as as } from "mod"; - isTypeOnly: true,    name: as,    propertyName: as
+		typePos := p.identifierPos()
+		typeText := p.scanner.TokenValue()
+		p.nextTokenWithoutCheck()
+		typeEnd := p.nodePos()
 		if p.token == ast.KindAsKeyword {
 			// { type as ...? }
-			firstAs := p.parseIdentifierName()
+			firstAsPos := p.identifierPos()
+			firstAsText := p.scanner.TokenValue()
+			p.nextTokenWithoutCheck()
+			firstAsEnd := p.nodePos()
 			if p.token == ast.KindAsKeyword {
 				// { type as as ...? }
-				secondAs := p.parseIdentifierName()
+				secondAsPos := p.identifierPos()
+				secondAsText := p.scanner.TokenValue()
+				p.nextTokenWithoutCheck()
+				secondAsEnd := p.nodePos()
 				if p.canParseModuleExportName() {
 					// { type as as something }
 					// { type as as "something" }
 					isTypeOnly = true
-					propertyName = firstAs
+					propertyName = p.finishNodeWithEnd(p.newIdentifier(firstAsText), firstAsPos, firstAsEnd)
 					name, nameOk = p.parseModuleExportName(disallowKeywords)
 					canParseAsKeyword = false
 				} else {
 					// { type as as }
-					propertyName = name
-					name = secondAs
+					propertyName = p.finishNodeWithEnd(p.newIdentifier(typeText), typePos, typeEnd)
+					name = p.finishNodeWithEnd(p.newIdentifier(secondAsText), secondAsPos, secondAsEnd)
+					nameOk = true
 					canParseAsKeyword = false
 				}
 			} else if p.canParseModuleExportName() {
 				// { type as something }
 				// { type as "something" }
-				propertyName = name
+				propertyName = p.finishNodeWithEnd(p.newIdentifier(typeText), typePos, typeEnd)
 				canParseAsKeyword = false
 				name, nameOk = p.parseModuleExportName(disallowKeywords)
 			} else {
 				// { type as }
 				isTypeOnly = true
-				name = firstAs
+				name = p.finishNodeWithEnd(p.newIdentifier(firstAsText), firstAsPos, firstAsEnd)
+				nameOk = true
 			}
 		} else if p.canParseModuleExportName() {
 			// { type something ...? }
 			// { type "something" ...? }
 			isTypeOnly = true
 			name, nameOk = p.parseModuleExportName(disallowKeywords)
+		} else {
+			// { type }
+			name = p.finishNodeWithEnd(p.newIdentifier(typeText), typePos, typeEnd)
+			nameOk = true
 		}
+	} else {
+		name, nameOk = p.parseModuleExportName(disallowKeywords)
 	}
 	if canParseAsKeyword && p.token == ast.KindAsKeyword {
 		propertyName = name
@@ -2770,6 +2917,18 @@ func (p *Parser) parseIntersectionTypeOrHigher() *ast.TypeNode {
 	return p.parseUnionOrIntersectionType(ast.KindAmpersandToken, (*Parser).parseTypeOperatorOrHigher)
 }
 
+func (p *Parser) parseUnionOrIntersectionTypeRest(pos int, operator ast.Kind, typeNode *ast.TypeNode, parseConstituentType func(p *Parser) *ast.TypeNode) *ast.TypeNode {
+	isUnionType := operator == ast.KindBarToken
+	types := make([]*ast.Node, 1, 8)
+	types[0] = typeNode
+	for p.parseOptional(operator) {
+		types = append(types, p.parseFunctionOrConstructorTypeToError(isUnionType, parseConstituentType))
+	}
+	typeNode = p.createUnionOrIntersectionTypeNode(operator, p.newNodeList(core.NewTextRange(pos, p.nodePos()), p.nodeSliceArena.Clone(types)))
+	p.finishNode(typeNode, pos)
+	return typeNode
+}
+
 func (p *Parser) parseUnionOrIntersectionType(operator ast.Kind, parseConstituentType func(p *Parser) *ast.TypeNode) *ast.TypeNode {
 	pos := p.nodePos()
 	isUnionType := operator == ast.KindBarToken
@@ -2781,13 +2940,7 @@ func (p *Parser) parseUnionOrIntersectionType(operator ast.Kind, parseConstituen
 		typeNode = parseConstituentType(p)
 	}
 	if p.token == operator || hasLeadingOperator {
-		types := make([]*ast.Node, 1, 8)
-		types[0] = typeNode
-		for p.parseOptional(operator) {
-			types = append(types, p.parseFunctionOrConstructorTypeToError(isUnionType, parseConstituentType))
-		}
-		typeNode = p.createUnionOrIntersectionTypeNode(operator, p.newNodeList(core.NewTextRange(pos, p.nodePos()), p.nodeSliceArena.Clone(types)))
-		p.finishNode(typeNode, pos)
+		return p.parseUnionOrIntersectionTypeRest(pos, operator, typeNode, parseConstituentType)
 	}
 	return typeNode
 }
@@ -2859,6 +3012,11 @@ func (p *Parser) tryParseConstraintOfInferType() *ast.Node {
 }
 
 func (p *Parser) parsePostfixTypeOrHigher() *ast.Node {
+	typeNode, _ := p.parsePostfixTypeOrHigherEx(false /*deferTrailingQuestion*/)
+	return typeNode
+}
+
+func (p *Parser) parsePostfixTypeOrHigherEx(deferTrailingQuestion bool) (*ast.Node, bool) {
 	pos := p.nodePos()
 	typeNode := p.parseNonArrayType()
 	for !p.hasPrecedingLineBreak() {
@@ -2869,9 +3027,15 @@ func (p *Parser) parsePostfixTypeOrHigher() *ast.Node {
 		case ast.KindQuestionToken:
 			// If next token is start of a type we have a conditional type
 			if p.lookAhead((*Parser).nextIsStartOfType) {
-				return typeNode
+				return typeNode, false
 			}
 			p.nextToken()
+			if deferTrailingQuestion &&
+				p.token != ast.KindBarToken && p.token != ast.KindAmpersandToken &&
+				!(p.token == ast.KindExtendsKeyword && !p.hasPrecedingLineBreak()) &&
+				(p.hasPrecedingLineBreak() || (p.token != ast.KindOpenBracketToken && p.token != ast.KindExclamationToken && p.token != ast.KindQuestionToken)) {
+				return typeNode, true
+			}
 			typeNode = p.finishNode(p.factory.NewJSDocNullableType(typeNode), pos)
 		case ast.KindOpenBracketToken:
 			p.parseExpected(ast.KindOpenBracketToken)
@@ -2884,10 +3048,10 @@ func (p *Parser) parsePostfixTypeOrHigher() *ast.Node {
 				typeNode = p.finishNode(p.factory.NewArrayTypeNode(typeNode), pos)
 			}
 		default:
-			return typeNode
+			return typeNode, false
 		}
 	}
-	return typeNode
+	return typeNode, false
 }
 
 func (p *Parser) nextIsStartOfType() bool {
@@ -3798,14 +3962,37 @@ func (p *Parser) parseTupleElementType() *ast.TypeNode {
 	if p.parseOptional(ast.KindDotDotDotToken) {
 		return p.finishNode(p.factory.NewRestTypeNode(p.parseType()), pos)
 	}
-	typeNode := p.parseType()
-	if ast.IsJSDocNullableType(typeNode) && typeNode.Pos() == typeNode.Type().Pos() {
-		node := p.factory.NewOptionalTypeNode(typeNode.Type())
-		node.Flags = typeNode.Flags
-		node.Loc = typeNode.Loc
-		typeNode.Type().Parent = node
+	if p.isStartOfFunctionTypeOrConstructorType() ||
+		p.token == ast.KindBarToken || p.token == ast.KindAmpersandToken ||
+		(isContextualTypePrefixKeyword(p.token) && !p.lookAhead((*Parser).nextTokenIsDot)) {
+		return p.parseType()
+	}
+	saveContextFlags := p.contextFlags
+	p.setContextFlags(ast.NodeFlagsTypeExcludesFlags, false)
+	saveDisallowConditional := p.contextFlags
+	p.setContextFlags(ast.NodeFlagsDisallowConditionalTypesContext, false)
+	typeNode, isOptional := p.parsePostfixTypeOrHigherEx(true /*deferTrailingQuestion*/)
+	if isOptional {
+		node := p.finishNode(p.factory.NewOptionalTypeNode(typeNode), pos)
+		p.contextFlags = saveContextFlags
 		return node
 	}
+	p.contextFlags = saveDisallowConditional
+	if p.token == ast.KindAmpersandToken {
+		typeNode = p.parseUnionOrIntersectionTypeRest(pos, ast.KindAmpersandToken, typeNode, (*Parser).parseTypeOperatorOrHigher)
+	}
+	if p.token == ast.KindBarToken {
+		typeNode = p.parseUnionOrIntersectionTypeRest(pos, ast.KindBarToken, typeNode, (*Parser).parseIntersectionTypeOrHigher)
+	}
+	if !p.inDisallowConditionalTypesContext() && !p.hasPrecedingLineBreak() && p.parseOptional(ast.KindExtendsKeyword) {
+		extendsType := p.doInContext(ast.NodeFlagsDisallowConditionalTypesContext, true, (*Parser).parseType)
+		p.parseExpected(ast.KindQuestionToken)
+		trueType := p.doInContext(ast.NodeFlagsDisallowConditionalTypesContext, false, (*Parser).parseType)
+		p.parseExpected(ast.KindColonToken)
+		falseType := p.doInContext(ast.NodeFlagsDisallowConditionalTypesContext, false, (*Parser).parseType)
+		typeNode = p.finishNode(p.factory.NewConditionalTypeNode(typeNode, extendsType, trueType, falseType), pos)
+	}
+	p.contextFlags = saveContextFlags
 	return typeNode
 }
 
@@ -5163,6 +5350,16 @@ func (p *Parser) parseJsxElementName() *ast.Expression {
 func (p *Parser) parseJsxTagName() *ast.Expression {
 	pos := p.nodePos()
 	p.scanJsxIdentifier()
+	if p.token == ast.KindThisKeyword && !p.scanner.HasUnicodeEscape() && !p.scanner.HasExtendedUnicodeEscape() {
+		p.nextToken()
+		thisEnd := p.nodePos()
+		if p.parseOptional(ast.KindColonToken) {
+			tagName := p.finishNodeWithEnd(p.newIdentifier("this"), pos, thisEnd)
+			p.scanJsxIdentifier()
+			return p.finishNode(p.factory.NewJsxNamespacedName(tagName, p.parseJsxIdentifierName()), pos)
+		}
+		return p.finishNode(p.factory.NewKeywordExpression(ast.KindThisKeyword), pos)
+	}
 	isThis := p.token == ast.KindThisKeyword
 	tagName := p.parseJsxIdentifierName()
 	if p.parseOptional(ast.KindColonToken) {
@@ -5390,12 +5587,12 @@ func (p *Parser) parseLeftHandSideExpressionOrHigher() *ast.Expression {
 				p.sourceFlags |= ast.NodeFlagsPossiblyContainsImportMeta
 			}
 		} else {
-			expression = p.parseMemberExpressionOrHigher()
+			expression = p.parsePrimaryExpression()
 		}
 	} else if p.token == ast.KindSuperKeyword {
 		expression = p.parseSuperExpression()
 	} else {
-		expression = p.parseMemberExpressionOrHigher()
+		expression = p.parsePrimaryExpression()
 	}
 	// Now, we *may* be complete.  However, we might have consumed the start of a
 	// CallExpression or OptionalExpression.  As such, we need to consume the rest
@@ -5436,6 +5633,10 @@ func (p *Parser) parseSuperExpression() *ast.Expression {
 				return p.parseTaggedTemplateRest(pos, access, nil /*questionDotToken*/, typeArguments)
 			}
 			p.parseErrorAt(startPos, p.nodePos(), diagnostics.X_super_may_not_use_type_arguments)
+			if p.token == ast.KindOpenParenToken {
+				argumentList := p.parseArgumentList()
+				return p.checkCommonJSModuleIndicator(p.checkJSSyntax(p.finishNode(p.factory.NewCallExpression(expression, nil /*questionDotToken*/, typeArguments, argumentList, ast.NodeFlagsNone), pos)))
+			}
 			expression = p.finishNode(p.factory.NewExpressionWithTypeArguments(expression, typeArguments), pos)
 		}
 	}
@@ -5554,6 +5755,11 @@ func (p *Parser) parseMemberExpressionOrHigher() *ast.Node {
 }
 
 func (p *Parser) parseMemberExpressionRest(pos int, expression *ast.Expression, allowOptionalChain bool) *ast.Expression {
+	expression, _ = p.parseMemberExpressionRestEx(pos, expression, allowOptionalChain, false /*deferTypeArgs*/)
+	return expression
+}
+
+func (p *Parser) parseMemberExpressionRestEx(pos int, expression *ast.Expression, allowOptionalChain bool, deferTypeArgs bool) (*ast.Expression, *ast.NodeList) {
 	for {
 		var questionDotToken *ast.Node
 		isPropertyAccess := false
@@ -5573,14 +5779,7 @@ func (p *Parser) parseMemberExpressionRest(pos int, expression *ast.Expression, 
 			continue
 		}
 		if p.isTemplateStartOfTaggedTemplate() {
-			// Absorb type arguments into TemplateExpression when preceding expression is ExpressionWithTypeArguments
-			if questionDotToken == nil && ast.IsExpressionWithTypeArguments(expression) {
-				original := expression.AsExpressionWithTypeArguments()
-				expression = p.parseTaggedTemplateRest(pos, original.Expression, questionDotToken, original.TypeArguments)
-				p.unparseExpressionWithTypeArguments(original.Expression, original.TypeArguments, expression)
-			} else {
-				expression = p.parseTaggedTemplateRest(pos, expression, questionDotToken, nil /*typeArguments*/)
-			}
+			expression = p.parseTaggedTemplateRest(pos, expression, questionDotToken, nil /*typeArguments*/)
 			continue
 		}
 		if questionDotToken == nil {
@@ -5591,11 +5790,33 @@ func (p *Parser) parseMemberExpressionRest(pos int, expression *ast.Expression, 
 			}
 			typeArguments := p.tryParseTypeArgumentsInExpression()
 			if typeArguments != nil {
+				if p.isTemplateStartOfTaggedTemplate() {
+					expression = p.parseTaggedTemplateRest(pos, expression, nil /*questionDotToken*/, typeArguments)
+					continue
+				}
+				if deferTypeArgs {
+					if allowOptionalChain {
+						if p.token == ast.KindOpenParenToken {
+							return expression, typeArguments
+						}
+					} else {
+						switch p.token {
+						case ast.KindDotToken, ast.KindOpenBracketToken, ast.KindLessThanToken, ast.KindLessThanLessThanToken:
+							// Wrap in ExpressionWithTypeArguments below.
+						case ast.KindExclamationToken:
+							if p.hasPrecedingLineBreak() {
+								return expression, typeArguments
+							}
+						default:
+							return expression, typeArguments
+						}
+					}
+				}
 				expression = p.finishNode(p.factory.NewExpressionWithTypeArguments(expression, typeArguments), pos)
 				continue
 			}
 		}
-		return expression
+		return expression, nil
 	}
 }
 
@@ -5648,8 +5869,9 @@ func (p *Parser) tryReparseOptionalChain(node *ast.Expression) bool {
 }
 
 func (p *Parser) parseElementAccessExpressionRest(pos int, expression *ast.Expression, questionDotToken *ast.Node) *ast.Node {
-	argumentExpression := p.createMissingIdentifier()
+	var argumentExpression *ast.Expression
 	if p.token == ast.KindCloseBracketToken {
+		argumentExpression = p.createMissingIdentifier()
 		p.parseErrorAt(p.nodePos(), p.nodePos(), diagnostics.An_element_access_expression_should_take_an_argument)
 	} else {
 		argumentExpression = p.parseExpressionAllowIn()
@@ -5661,27 +5883,23 @@ func (p *Parser) parseElementAccessExpressionRest(pos int, expression *ast.Expre
 
 func (p *Parser) parseCallExpressionRest(pos int, expression *ast.Expression) *ast.Expression {
 	for {
-		expression = p.parseMemberExpressionRest(pos, expression /*allowOptionalChain*/, true)
 		var typeArguments *ast.NodeList
-		questionDotToken := p.parseOptionalToken(ast.KindQuestionDotToken)
-		if questionDotToken != nil {
-			typeArguments = p.tryParseTypeArgumentsInExpression()
-			if p.isTemplateStartOfTaggedTemplate() {
-				expression = p.parseTaggedTemplateRest(pos, expression, questionDotToken, typeArguments)
-				continue
+		expression, typeArguments = p.parseMemberExpressionRestEx(pos, expression, true /*allowOptionalChain*/, true /*deferTypeArgs*/)
+		var questionDotToken *ast.Node
+		if typeArguments == nil {
+			questionDotToken = p.parseOptionalToken(ast.KindQuestionDotToken)
+			if questionDotToken != nil {
+				typeArguments = p.tryParseTypeArgumentsInExpression()
+				if p.isTemplateStartOfTaggedTemplate() {
+					expression = p.parseTaggedTemplateRest(pos, expression, questionDotToken, typeArguments)
+					continue
+				}
 			}
 		}
 		if typeArguments != nil || p.token == ast.KindOpenParenToken {
-			// Absorb type arguments into CallExpression when preceding expression is ExpressionWithTypeArguments
-			if questionDotToken == nil && expression.Kind == ast.KindExpressionWithTypeArguments {
-				typeArguments = expression.TypeArgumentList()
-				expression = expression.AsExpressionWithTypeArguments().Expression
-			}
-			inner := expression
 			argumentList := p.parseArgumentList()
 			isOptionalChain := questionDotToken != nil || p.tryReparseOptionalChain(expression)
 			expression = p.checkCommonJSModuleIndicator(p.checkJSSyntax(p.finishNode(p.factory.NewCallExpression(expression, questionDotToken, typeArguments, argumentList, core.IfElse(isOptionalChain, ast.NodeFlagsOptionalChain, ast.NodeFlagsNone)), pos)))
-			p.unparseExpressionWithTypeArguments(inner, typeArguments, expression)
 			continue
 		}
 		if questionDotToken != nil {
@@ -5945,18 +6163,6 @@ func (p *Parser) parseDecoratedExpression() *ast.Expression {
 	return p.createMissingIdentifier()
 }
 
-func (p *Parser) unparseExpressionWithTypeArguments(expression *ast.Node, typeArguments *ast.NodeList, result *ast.Node) {
-	// force overwrite the `.Parent` of the expression and type arguments to erase the fact that they may have originally been parsed as an ExpressionWithTypeArguments and be parented to such
-	if expression != nil {
-		expression.Parent = result
-	}
-	if typeArguments != nil {
-		for _, a := range typeArguments.Nodes {
-			a.Parent = result
-		}
-	}
-}
-
 func (p *Parser) parseNewExpressionOrNewDotTarget() *ast.Node {
 	pos := p.nodePos()
 	p.parseExpected(ast.KindNewKeyword)
@@ -5965,13 +6171,7 @@ func (p *Parser) parseNewExpressionOrNewDotTarget() *ast.Node {
 		return p.finishNode(p.factory.NewMetaProperty(ast.KindNewKeyword, name), pos)
 	}
 	expressionPos := p.nodePos()
-	expression := p.parseMemberExpressionRest(expressionPos, p.parsePrimaryExpression(), false /*allowOptionalChain*/)
-	var typeArguments *ast.NodeList
-	// Absorb type arguments into NewExpression when preceding expression is ExpressionWithTypeArguments
-	if expression.Kind == ast.KindExpressionWithTypeArguments {
-		typeArguments = expression.TypeArgumentList()
-		expression = expression.AsExpressionWithTypeArguments().Expression
-	}
+	expression, typeArguments := p.parseMemberExpressionRestEx(expressionPos, p.parsePrimaryExpression(), false /*allowOptionalChain*/, true /*deferTypeArgs*/)
 	if p.token == ast.KindQuestionDotToken {
 		p.parseErrorAtCurrentToken(diagnostics.Invalid_optional_chain_from_new_expression_Did_you_mean_to_call_0, scanner.GetTextOfNodeFromSourceText(p.sourceText, expression, false /*includeTrivia*/))
 	}
@@ -5979,9 +6179,7 @@ func (p *Parser) parseNewExpressionOrNewDotTarget() *ast.Node {
 	if p.token == ast.KindOpenParenToken {
 		argumentList = p.parseArgumentList()
 	}
-	result := p.checkJSSyntax(p.finishNode(p.factory.NewNewExpression(expression, typeArguments, argumentList), pos))
-	p.unparseExpressionWithTypeArguments(expression, typeArguments, result)
-	return result
+	return p.checkJSSyntax(p.finishNode(p.factory.NewNewExpression(expression, typeArguments, argumentList), pos))
 }
 
 func (p *Parser) parseKeywordExpression() *ast.Node {
@@ -6052,14 +6250,16 @@ func (p *Parser) createIdentifier(isIdentifier bool) *ast.Node {
 	return p.createIdentifierWithDiagnostic(isIdentifier, nil, nil)
 }
 
+func (p *Parser) identifierPos() int {
+	if p.scanner.HasPrecedingJSDocLeadingAsterisks() {
+		return p.scanner.TokenStart()
+	}
+	return p.nodePos()
+}
+
 func (p *Parser) createIdentifierWithDiagnostic(isIdentifier bool, diagnosticMessage *diagnostics.Message, privateIdentifierDiagnosticMessage *diagnostics.Message) *ast.Node {
 	if isIdentifier {
-		var pos int
-		if p.scanner.HasPrecedingJSDocLeadingAsterisks() {
-			pos = p.scanner.TokenStart()
-		} else {
-			pos = p.nodePos()
-		}
+		pos := p.identifierPos()
 		text := p.scanner.TokenValue()
 		p.nextTokenWithoutCheck()
 		return p.finishNode(p.newIdentifier(text), pos)
