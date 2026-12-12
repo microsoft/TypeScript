@@ -1376,6 +1376,17 @@ func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type)
 			saveResolutionStart := c.resolutionStart
 			if len(c.varianceStack) == 0 {
 				c.resolutionStart = len(c.typeResolutions)
+			} else {
+				for _, entry := range c.varianceStack {
+					// Reset variance information for ongoing computations that have "greater" symbols
+					// and had a circularity detected. This will cause us to recompute their variances
+					// in the correct order.
+					if c.compareSymbols(entry.symbol, symbol) > 0 {
+						if e := c.varianceLinks.Get(entry.symbol); e.variances != nil && len(e.variances) == 0 {
+							e.variances = nil
+						}
+					}
+				}
 			}
 			c.varianceStack = append(c.varianceStack, VarianceStackEntry{symbol, typeParameters})
 			variances := make([]VarianceFlags, len(typeParameters))
@@ -1448,8 +1459,9 @@ func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type)
 				c.getVariancesWorker(saveVarianceStack[minIndex].symbol, saveVarianceStack[minIndex].typeParameters)
 				c.varianceStack = saveVarianceStack
 			}
-			// Store an empty slice to mark that we can't compute variances for this type. We treat type
-			// parameters as co-variant in this case.
+			// Store an empty slice to mark that we can't compute variances for this type because of a
+			// circularity. This causes relations to produce un-cached `TernaryUnknown` results. The empty
+			// slice is later replaced with actual variances once the circular computation completes.
 			if len(links.variances) == 0 {
 				links.variances = []VarianceFlags{}
 			}
