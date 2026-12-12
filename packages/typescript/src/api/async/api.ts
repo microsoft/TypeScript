@@ -2805,7 +2805,7 @@ export class Checker {
             snapshot: this.snapshotId,
             project: this.project.handle,
             name,
-            meaning,
+            meaning: meaning >>> 0,
             location: isNode ? getNodeRequestHandle(location) : undefined,
             file: !isNode && location ? location.document : undefined,
             position: !isNode && location ? location.position : undefined,
@@ -2823,7 +2823,7 @@ export class Checker {
         const data = await this.client.apiRequest("getSymbolsInScope", {
             snapshot: this.snapshotId,
             project: this.project.handle,
-            meaning,
+            meaning: meaning >>> 0,
             location: isNode ? getNodeRequestHandle(location) : undefined,
             file: isNode ? undefined : location.document,
             position: isNode ? undefined : location.position,
@@ -3112,7 +3112,7 @@ export class Checker {
             snapshot: this.snapshotId,
             project: this.project.handle,
             symbol: symbol.reference,
-            meaning,
+            meaning: meaning >>> 0,
             location: enclosingDeclaration ? getNodeRequestHandle(enclosingDeclaration) : undefined,
             flags,
         });
@@ -3125,7 +3125,7 @@ export class Checker {
             snapshot: this.snapshotId,
             project: this.project.handle,
             symbol: symbol.reference,
-            meaning,
+            meaning: meaning >>> 0,
             location: enclosingDeclaration ? getNodeRequestHandle(enclosingDeclaration) : undefined,
             flags,
         });
@@ -3215,7 +3215,7 @@ export class Checker {
             project: this.project.handle,
             symbol: symbol.reference,
             location: enclosingDeclaration ? getNodeRequestHandle(enclosingDeclaration) : undefined,
-            meaning,
+            meaning: meaning === undefined ? undefined : meaning >>> 0,
             flags,
         });
     }
