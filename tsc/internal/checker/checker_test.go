@@ -64,6 +64,37 @@ foo.bar;`
 	}
 }
 
+func TestGetSymbolAtLocationOfJSDocImportInTopLevelAwait(t *testing.T) {
+	t.Parallel()
+
+	content := `export const value = await /** @typedef {import("./b").B} B */ (0);`
+	fs := bundled.WrapFS(vfstest.FromMap(map[string]string{
+		"/main.js": content,
+		"/b.d.ts":  "export interface B {}",
+		"/tsconfig.json": `{
+			"compilerOptions": {"allowJs": true, "checkJs": true, "module": "esnext", "target": "esnext"},
+			"files": ["main.js"]
+		}`,
+	}, tspath.CaseInsensitive))
+
+	host := compiler.NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil)
+	parsed, errs := tsoptions.GetParsedCommandLineOfConfigFile("/tsconfig.json", &core.CompilerOptions{}, nil, tsoptions.NewDefaultParseConfigHost(fs), nil)
+	assert.Equal(t, len(errs), 0)
+	p, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{Config: parsed, Host: host})
+	assert.NilError(t, err)
+	p.BindSourceFiles()
+	c, done := p.GetTypeChecker(t.Context())
+	defer done()
+
+	file := p.GetSourceFile("/main.js")
+	node := ast.GetNodeAtPosition(file, strings.Index(content, "./b"), true /*includeJSDoc*/)
+	if node.Kind == ast.KindLiteralType {
+		node = node.AsLiteralTypeNode().Literal
+	}
+	assert.Equal(t, node.Kind, ast.KindStringLiteral)
+	assert.Assert(t, c.GetSymbolAtLocation(node) != nil)
+}
+
 func TestGetTypeAtLocationOfTypeOnlyImportClause(t *testing.T) {
 	t.Parallel()
 
