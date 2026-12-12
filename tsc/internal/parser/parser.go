@@ -651,8 +651,14 @@ func (p *Parser) reparseTopLevelAwait(sourceFile *ast.SourceFile) *ast.Node {
 			}
 		}
 
-		// Subtract replaced statements' counts and keep the reparsed statements' counts.
-		replacedNodes, replacedIds := countSubtreeNodes(sourceFile.Statements.Nodes[nextAwaitStatement:afterAwaitStatement])
+		// Subtract replaced statements' counts (and any JSDoc trees orphaned by
+		// replacing statements or truncating p.jsdocInfos) while keeping the
+		// reparsed statements' counts.
+		replacedNodes, replacedIds := countReplacedTopLevelAwaitNodes(
+			sourceFile.Statements.Nodes[nextAwaitStatement:afterAwaitStatement],
+			p.jsdocInfos,
+			state.jsdocInfosLen,
+		)
 		state.diagnosticsLen = len(p.diagnostics)
 		state.nodeCount = max(p.factory.NodeCount()-replacedNodes, 0)
 		state.textCount = p.factory.TextCount()
@@ -698,6 +704,54 @@ func countSubtreeNodes(nodes []*ast.Node) (nodeCount int, identifierCount int) {
 	}
 	for _, n := range nodes {
 		visit(n)
+	}
+	return nodeCount, identifierCount
+}
+
+func countReplacedTopLevelAwaitNodes(replacedStatements []*ast.Node, jsdocInfos []JSDocInfo, keptJSDocLen int) (nodeCount int, identifierCount int) {
+	if len(jsdocInfos) == 0 {
+		return countSubtreeNodes(replacedStatements)
+	}
+	replaced := make(map[*ast.Node]bool)
+	var visit func(n *ast.Node) bool
+	visit = func(n *ast.Node) bool {
+		if n == nil || replaced[n] {
+			return false
+		}
+		replaced[n] = true
+		nodeCount++
+		if n.Kind == ast.KindIdentifier {
+			identifierCount++
+		}
+		n.ForEachChild(visit)
+		return false
+	}
+	for _, n := range replacedStatements {
+		visit(n)
+	}
+	survivingDocs := make(map[*ast.Node]bool)
+	for _, info := range jsdocInfos[:keptJSDocLen] {
+		if !replaced[info.parent] {
+			for _, doc := range info.jsDocs {
+				survivingDocs[doc] = true
+			}
+		}
+	}
+	for _, info := range jsdocInfos[:keptJSDocLen] {
+		if replaced[info.parent] {
+			for _, doc := range info.jsDocs {
+				if !survivingDocs[doc] {
+					visit(doc)
+				}
+			}
+		}
+	}
+	for _, info := range jsdocInfos[keptJSDocLen:] {
+		for _, doc := range info.jsDocs {
+			if !survivingDocs[doc] {
+				visit(doc)
+			}
+		}
 	}
 	return nodeCount, identifierCount
 }
@@ -1938,6 +1992,10 @@ func (p *Parser) parseTypeHeritageClauseElement() *ast.HeritageClauseElement {
 				break
 			}
 			right := p.parseRightSideOfDot(true /*allowIdentifierNames*/, false /*allowPrivateIdentifiers*/, true /*allowUnicodeEscapeSequenceInIdentifierName*/)
+			if !ast.NodeIsPresent(right) {
+				isEntityName = false
+				break
+			}
 			typeName = p.finishNode(p.factory.NewQualifiedName(typeName, right), pos)
 		}
 		if isEntityName {
