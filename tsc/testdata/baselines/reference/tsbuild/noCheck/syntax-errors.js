@@ -14,7 +14,7 @@ export const b = 10;
 }
 
 tsc -b -v --noCheck
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * tsconfig.json
@@ -101,7 +101,7 @@ Signatures::
 Edit [0]:: no change
 
 tsc -b -v --noCheck
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * tsconfig.json
@@ -274,7 +274,7 @@ Edit [6]:: Introduce error with noCheck
 export const a = "hello
 
 tsc -b -v --noCheck
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * tsconfig.json
@@ -332,7 +332,7 @@ Signatures::
 Edit [7]:: no change
 
 tsc -b -v --noCheck
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * tsconfig.json
@@ -367,7 +367,7 @@ Signatures::
 Edit [8]:: No Change run with checking
 
 tsc -b -v
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * tsconfig.json
@@ -521,7 +521,7 @@ Edit [11]:: Add file with error
 export const c: number = "hello";
 
 tsc -b -v
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * tsconfig.json
@@ -591,7 +591,7 @@ Edit [12]:: Introduce error with noCheck
 export const a = "hello
 
 tsc -b -v --noCheck
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * tsconfig.json
@@ -718,7 +718,7 @@ Signatures::
 Edit [14]:: No Change run with checking
 
 tsc -b -v
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * tsconfig.json
@@ -795,7 +795,7 @@ Output::
 Edit [16]:: No Change run with checking
 
 tsc -b -v
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * tsconfig.json

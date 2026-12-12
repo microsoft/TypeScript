@@ -555,6 +555,67 @@ func TestBuildContentMapperOptionDiagnostics(t *testing.T) {
 	}).run(t, "contentMapperOptionDiagnostics")
 }
 
+func TestBuildExitStatusForTypeErrors(t *testing.T) {
+	t.Parallel()
+	files := func(indexCode string) FileMap {
+		return FileMap{
+			"/home/src/workspaces/project/tsconfig.json": `{}`,
+			"/home/src/workspaces/project/index.ts":      indexCode,
+		}
+	}
+	const typeError = `export const count: number = "zero";`
+	const cleanCode = `export const count: number = 1;`
+
+	t.Run("build reports diagnostics as outputs skipped", func(t *testing.T) {
+		t.Parallel()
+		sys := newTestSys(&tscInput{files: files(typeError)}, false)
+		result := execute.CommandLine(t.Context(), sys, []string{"--build"}, sys)
+		assert.Equal(t, result.Status, tsc.ExitStatusDiagnosticsPresent_OutputsSkipped)
+	})
+
+	t.Run("non-build reports diagnostics as outputs generated", func(t *testing.T) {
+		t.Parallel()
+		sys := newTestSys(&tscInput{files: files(typeError)}, false)
+		result := execute.CommandLine(t.Context(), sys, []string{"--project", "/home/src/workspaces/project"}, sys)
+		assert.Equal(t, result.Status, tsc.ExitStatusDiagnosticsPresent_OutputsGenerated)
+	})
+
+	t.Run("build without diagnostics succeeds", func(t *testing.T) {
+		t.Parallel()
+		sys := newTestSys(&tscInput{files: files(cleanCode)}, false)
+		result := execute.CommandLine(t.Context(), sys, []string{"--build"}, sys)
+		assert.Equal(t, result.Status, tsc.ExitStatusSuccess)
+	})
+
+	for _, noEmitOnError := range []bool{false, true} {
+		t.Run(fmt.Sprintf("build reports outputs generated if any project builds/noEmitOnError=%t", noEmitOnError), func(t *testing.T) {
+			t.Parallel()
+			sys := newTestSys(&tscInput{files: FileMap{
+				"/home/src/workspaces/project/tsconfig.json":      `{ "files": [], "references": [{ "path": "./good" }, { "path": "./bad" }] }`,
+				"/home/src/workspaces/project/good/tsconfig.json": `{ "compilerOptions": { "composite": true } }`,
+				"/home/src/workspaces/project/good/index.ts":      cleanCode,
+				"/home/src/workspaces/project/bad/tsconfig.json":  fmt.Sprintf(`{ "compilerOptions": { "composite": true, "noEmitOnError": %t } }`, noEmitOnError),
+				"/home/src/workspaces/project/bad/index.ts":       typeError,
+			}}, false)
+			result := execute.CommandLine(t.Context(), sys, []string{"--build"}, sys)
+			assert.Equal(t, result.Status, tsc.ExitStatusDiagnosticsPresent_OutputsGenerated)
+		})
+	}
+
+	t.Run("build reports outputs skipped if every project reports diagnostics", func(t *testing.T) {
+		t.Parallel()
+		sys := newTestSys(&tscInput{files: FileMap{
+			"/home/src/workspaces/project/tsconfig.json":   `{ "files": [], "references": [{ "path": "./a" }, { "path": "./b" }] }`,
+			"/home/src/workspaces/project/a/tsconfig.json": `{ "compilerOptions": { "composite": true } }`,
+			"/home/src/workspaces/project/a/index.ts":      typeError,
+			"/home/src/workspaces/project/b/tsconfig.json": `{ "compilerOptions": { "composite": true } }`,
+			"/home/src/workspaces/project/b/index.ts":      typeError,
+		}}, false)
+		result := execute.CommandLine(t.Context(), sys, []string{"--build"}, sys)
+		assert.Equal(t, result.Status, tsc.ExitStatusDiagnosticsPresent_OutputsSkipped)
+	})
+}
+
 func TestBuildClean(t *testing.T) {
 	t.Parallel()
 	testCases := []*tscInput{

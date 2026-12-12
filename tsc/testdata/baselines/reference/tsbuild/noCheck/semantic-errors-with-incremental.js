@@ -480,7 +480,7 @@ Output::
 Edit [8]:: No Change run with checking
 
 tsc -b -v
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * tsconfig.json
@@ -765,7 +765,7 @@ Edit [11]:: Add file with error
 export const c: number = "hello";
 
 tsc -b -v
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * tsconfig.json
@@ -1137,7 +1137,7 @@ Signatures::
 Edit [14]:: No Change run with checking
 
 tsc -b -v
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * tsconfig.json
@@ -1271,7 +1271,7 @@ Output::
 Edit [16]:: No Change run with checking
 
 tsc -b -v
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * tsconfig.json

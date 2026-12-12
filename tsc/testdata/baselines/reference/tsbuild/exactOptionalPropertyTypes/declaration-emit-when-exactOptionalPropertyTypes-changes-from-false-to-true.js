@@ -454,7 +454,7 @@ Signatures::
 Edit [1]:: no change
 
 tsc --build consumer --verbose
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * producer/tsconfig.json
@@ -535,7 +535,7 @@ Signatures::
 Edit [3]:: no change
 
 tsc --build consumer --verbose
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * producer/tsconfig.json

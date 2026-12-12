@@ -167,7 +167,7 @@ Signatures::
 Edit [0]:: no change
 
 tsc --b src/main --verbose
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * src/other/tsconfig.json

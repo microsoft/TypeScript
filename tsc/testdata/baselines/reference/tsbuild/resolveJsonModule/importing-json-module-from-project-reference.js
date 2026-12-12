@@ -43,7 +43,7 @@ console.log(foo);
 }
 
 tsc --b project --verbose --explainFiles
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * project/strings/tsconfig.json
@@ -258,7 +258,7 @@ Signatures::
 Edit [0]:: no change
 
 tsc --b project --verbose --explainFiles
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * project/strings/tsconfig.json

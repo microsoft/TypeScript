@@ -46,6 +46,7 @@ type taskResult struct {
 	builder            strings.Builder
 	reportStatus       tsc.DiagnosticReporter
 	diagnosticReporter tsc.DiagnosticReporter
+	hasDiagnostics     bool
 	exitStatus         tsc.ExitStatus
 	statistics         *tsc.Statistics
 	program            *incremental.Program
@@ -120,6 +121,7 @@ func (t *BuildTask) unblockDownstream() {
 
 func (t *BuildTask) reportDiagnostic(err *ast.Diagnostic) {
 	t.errors = append(t.errors, err)
+	t.result.hasDiagnostics = true
 	t.result.diagnosticReporter(err)
 }
 
@@ -133,6 +135,9 @@ func (t *BuildTask) report(orchestrator *Orchestrator, configPath tspath.PathKey
 	}
 	if t.result.statistics != nil {
 		buildResult.Statistics.Aggregate(t.result.statistics)
+	}
+	if t.result.buildKind != buildKindNone && !t.result.hasDiagnostics {
+		buildResult.successfulProjects++
 	}
 	// If we built the program, or updated timestamps, or had errors, we need to
 	// delete files that are no longer needed
