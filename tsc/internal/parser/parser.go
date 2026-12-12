@@ -589,6 +589,19 @@ func (p *Parser) reparseTopLevelAwait(sourceFile *ast.SourceFile) *ast.Node {
 	savedParseDiagnostics := p.diagnostics
 	p.diagnostics = []*ast.Diagnostic{}
 
+	var docsByParent map[*ast.Node][]*ast.Node
+	var docRefCount map[*ast.Node]int
+	if len(p.jsdocInfos) > 0 {
+		docsByParent = make(map[*ast.Node][]*ast.Node, len(p.jsdocInfos))
+		docRefCount = make(map[*ast.Node]int, len(p.jsdocInfos))
+		for _, info := range p.jsdocInfos {
+			docsByParent[info.parent] = append(docsByParent[info.parent], info.jsDocs...)
+			for _, doc := range info.jsDocs {
+				docRefCount[doc]++
+			}
+		}
+	}
+
 	afterAwaitStatement := 0
 	for i := 0; i < len(p.possibleAwaitSpans); i += 2 {
 		nextAwaitStatement := p.possibleAwaitSpans[i]
@@ -656,8 +669,9 @@ func (p *Parser) reparseTopLevelAwait(sourceFile *ast.SourceFile) *ast.Node {
 		// reparsed statements' counts.
 		replacedNodes, replacedIds := countReplacedTopLevelAwaitNodes(
 			sourceFile.Statements.Nodes[nextAwaitStatement:afterAwaitStatement],
-			p.jsdocInfos,
-			state.jsdocInfosLen,
+			docsByParent,
+			docRefCount,
+			p.jsdocInfos[state.jsdocInfosLen:],
 		)
 		state.diagnosticsLen = len(p.diagnostics)
 		state.nodeCount = max(p.factory.NodeCount()-replacedNodes, 0)
@@ -690,66 +704,92 @@ func (p *Parser) reparseTopLevelAwait(sourceFile *ast.SourceFile) *ast.Node {
 }
 
 func countSubtreeNodes(nodes []*ast.Node) (nodeCount int, identifierCount int) {
-	var visit func(n *ast.Node) bool
-	visit = func(n *ast.Node) bool {
+	var visit func(n *ast.Node, inReparsed bool)
+	visit = func(n *ast.Node, inReparsed bool) {
 		if n == nil {
-			return false
+			return
+		}
+		if n.Flags&ast.NodeFlagsReparsed != 0 {
+			inReparsed = true
 		}
 		nodeCount++
-		if n.Kind == ast.KindIdentifier {
+		if n.Kind == ast.KindIdentifier && !inReparsed {
 			identifierCount++
 		}
-		n.ForEachChild(visit)
-		return false
+		n.ForEachChild(func(child *ast.Node) bool {
+			visit(child, inReparsed)
+			return false
+		})
 	}
 	for _, n := range nodes {
-		visit(n)
+		visit(n, false)
 	}
 	return nodeCount, identifierCount
 }
 
-func countReplacedTopLevelAwaitNodes(replacedStatements []*ast.Node, jsdocInfos []JSDocInfo, keptJSDocLen int) (nodeCount int, identifierCount int) {
-	if len(jsdocInfos) == 0 {
+func countReplacedTopLevelAwaitNodes(
+	replacedStatements []*ast.Node,
+	docsByParent map[*ast.Node][]*ast.Node,
+	docRefCount map[*ast.Node]int,
+	truncatedJSDocInfos []JSDocInfo,
+) (nodeCount int, identifierCount int) {
+	if len(docsByParent) == 0 && len(truncatedJSDocInfos) == 0 {
 		return countSubtreeNodes(replacedStatements)
 	}
-	replaced := make(map[*ast.Node]bool)
-	var visit func(n *ast.Node) bool
-	visit = func(n *ast.Node) bool {
-		if n == nil || replaced[n] {
-			return false
+	var visitDoc func(n *ast.Node, inReparsed bool)
+	visitDoc = func(n *ast.Node, inReparsed bool) {
+		if n == nil {
+			return
 		}
-		replaced[n] = true
+		if n.Flags&ast.NodeFlagsReparsed != 0 {
+			inReparsed = true
+		}
 		nodeCount++
-		if n.Kind == ast.KindIdentifier {
+		if n.Kind == ast.KindIdentifier && !inReparsed {
 			identifierCount++
 		}
-		n.ForEachChild(visit)
-		return false
+		n.ForEachChild(func(child *ast.Node) bool {
+			visitDoc(child, inReparsed)
+			return false
+		})
 	}
-	for _, n := range replacedStatements {
-		visit(n)
-	}
-	survivingDocs := make(map[*ast.Node]bool)
-	for _, info := range jsdocInfos[:keptJSDocLen] {
-		if !replaced[info.parent] {
-			for _, doc := range info.jsDocs {
-				survivingDocs[doc] = true
-			}
+	var visitStmt func(n *ast.Node, inReparsed bool)
+	visitStmt = func(n *ast.Node, inReparsed bool) {
+		if n == nil {
+			return
 		}
-	}
-	for _, info := range jsdocInfos[:keptJSDocLen] {
-		if replaced[info.parent] {
-			for _, doc := range info.jsDocs {
-				if !survivingDocs[doc] {
-					visit(doc)
+		if n.Flags&ast.NodeFlagsReparsed != 0 {
+			inReparsed = true
+		}
+		nodeCount++
+		if n.Kind == ast.KindIdentifier && !inReparsed {
+			identifierCount++
+		}
+		if docs, ok := docsByParent[n]; ok {
+			delete(docsByParent, n)
+			for _, doc := range docs {
+				docRefCount[doc]--
+				if docRefCount[doc] == 0 {
+					visitDoc(doc, false)
 				}
 			}
 		}
+		n.ForEachChild(func(child *ast.Node) bool {
+			visitStmt(child, inReparsed)
+			return false
+		})
 	}
-	for _, info := range jsdocInfos[keptJSDocLen:] {
-		for _, doc := range info.jsDocs {
-			if !survivingDocs[doc] {
-				visit(doc)
+	for _, n := range replacedStatements {
+		visitStmt(n, false)
+	}
+	if len(truncatedJSDocInfos) > 0 {
+		truncatedDocs := make(map[*ast.Node]bool, len(truncatedJSDocInfos))
+		for _, info := range truncatedJSDocInfos {
+			for _, doc := range info.jsDocs {
+				if !truncatedDocs[doc] && docRefCount[doc] == 0 {
+					truncatedDocs[doc] = true
+					visitDoc(doc, false)
+				}
 			}
 		}
 	}
