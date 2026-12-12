@@ -2690,19 +2690,19 @@ func (p *Parser) parseImportOrExportSpecifier(kind ast.Kind) (isTypeOnly bool, p
 		// import { type as } from "mod";       - isTypeOnly: true,    name: as
 		// import { type as as } from "mod";    - isTypeOnly: false,   name: as,    propertyName: type
 		// import { type as as as } from "mod"; - isTypeOnly: true,    name: as,    propertyName: as
-		typePos := p.nodePos()
+		typePos := p.identifierPos()
 		typeText := p.scanner.TokenValue()
 		p.nextTokenWithoutCheck()
 		typeEnd := p.nodePos()
 		if p.token == ast.KindAsKeyword {
 			// { type as ...? }
-			firstAsPos := p.nodePos()
+			firstAsPos := p.identifierPos()
 			firstAsText := p.scanner.TokenValue()
 			p.nextTokenWithoutCheck()
 			firstAsEnd := p.nodePos()
 			if p.token == ast.KindAsKeyword {
 				// { type as as ...? }
-				secondAsPos := p.nodePos()
+				secondAsPos := p.identifierPos()
 				secondAsText := p.scanner.TokenValue()
 				p.nextTokenWithoutCheck()
 				secondAsEnd := p.nodePos()
@@ -6250,14 +6250,16 @@ func (p *Parser) createIdentifier(isIdentifier bool) *ast.Node {
 	return p.createIdentifierWithDiagnostic(isIdentifier, nil, nil)
 }
 
+func (p *Parser) identifierPos() int {
+	if p.scanner.HasPrecedingJSDocLeadingAsterisks() {
+		return p.scanner.TokenStart()
+	}
+	return p.nodePos()
+}
+
 func (p *Parser) createIdentifierWithDiagnostic(isIdentifier bool, diagnosticMessage *diagnostics.Message, privateIdentifierDiagnosticMessage *diagnostics.Message) *ast.Node {
 	if isIdentifier {
-		var pos int
-		if p.scanner.HasPrecedingJSDocLeadingAsterisks() {
-			pos = p.scanner.TokenStart()
-		} else {
-			pos = p.nodePos()
-		}
+		pos := p.identifierPos()
 		text := p.scanner.TokenValue()
 		p.nextTokenWithoutCheck()
 		return p.finishNode(p.newIdentifier(text), pos)
