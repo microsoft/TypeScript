@@ -64,6 +64,8 @@ type superAccessState struct {
 	superBinding       *ast.IdentifierNode
 	superIndexBinding  *ast.IdentifierNode
 	superAccessVisitor *ast.NodeVisitor
+	// When non-nil, records read-only calls emitted in async arrows before the enclosing method is finalized.
+	readOnlySuperIndexCalls map[*ast.Node]struct{}
 }
 
 func (s *superAccessState) initSuperAccessVisitor(emitContext *printer.EmitContext, factory *printer.NodeFactory) {
@@ -162,12 +164,16 @@ func (s *superAccessState) createSuperElementAccessInAsyncMethod(argumentExpress
 		ast.NodeFlagsNone,
 	)
 	if s.hasSuperPropertyAssignment {
-		return s.factory.NewPropertyAccessExpression(
-			superIndexCall, nil,
-			s.factory.NewIdentifier("value"), ast.NodeFlagsNone,
-		)
+		return s.createSuperIndexValueAccess(superIndexCall)
+	}
+	if s.readOnlySuperIndexCalls != nil {
+		s.readOnlySuperIndexCalls[superIndexCall] = struct{}{}
 	}
 	return superIndexCall
+}
+
+func (s *superAccessState) createSuperIndexValueAccess(call *ast.Node) *ast.Node {
+	return s.factory.NewPropertyAccessExpression(call, nil, s.factory.NewIdentifier("value"), ast.NodeFlagsNone)
 }
 
 // createSuperAccessVariableStatement creates a variable named `_super` with accessor
