@@ -831,14 +831,28 @@ func (c *configFileRegistryBuilder) GetExtendedConfig(fileName tspath.RootedFile
 		content = fh.Content()
 	}
 
-	return c.extendedConfigCache.LoadAndAcquire(path, c.snapshotID, ExtendedConfigParseArgs{
+	args := ExtendedConfigParseArgs{
 		FileName:        fileName,
 		Content:         content,
 		FS:              c.fs.source,
 		ResolutionStack: resolutionStack,
 		ConfigFS:        fs,
 		Cache:           c,
-	}).ExtendedConfigCacheEntry
+	}
+	entry := c.extendedConfigCache.LoadAndAcquire(path, c.snapshotID, args)
+	var extendedPaths []tspath.PathKey
+	for _, extendedFileName := range entry.ExtendedFileNames() {
+		extendedPath := fs.CaseSensitivity().PathKey(extendedFileName.AsPath())
+		if !slices.Contains(resolutionStack, extendedPath) {
+			extendedPaths = append(extendedPaths, extendedPath)
+		}
+	}
+	if !core.Every(extendedPaths, c.extendedConfigCache.Has) || !core.Every(extendedPaths, func(extendedPath tspath.PathKey) bool {
+		return c.extendedConfigCache.TryAddOwner(extendedPath, c.snapshotID)
+	}) {
+		return c.extendedConfigCache.ParseAndAcquire(path, c.snapshotID, args, entry).ExtendedConfigCacheEntry
+	}
+	return entry.ExtendedConfigCacheEntry
 }
 
 func (c *configFileRegistryBuilder) Cleanup() {

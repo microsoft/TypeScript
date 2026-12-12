@@ -3,15 +3,19 @@ package project
 import (
 	"context"
 	"fmt"
+	"maps"
+	"sync/atomic"
 	"testing"
 
 	"github.com/microsoft/TypeScript/tsc/internal/bundled"
+	"github.com/microsoft/TypeScript/tsc/internal/collections"
 	"github.com/microsoft/TypeScript/tsc/internal/diagnostics"
 	"github.com/microsoft/TypeScript/tsc/internal/locale"
 	"github.com/microsoft/TypeScript/tsc/internal/lsp/lsproto"
 	"github.com/microsoft/TypeScript/tsc/internal/project/logging"
 	"github.com/microsoft/TypeScript/tsc/internal/tsoptions"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
+	"github.com/microsoft/TypeScript/tsc/internal/vfs"
 	"github.com/microsoft/TypeScript/tsc/internal/vfs/vfstest"
 	"gotest.tools/v3/assert"
 )
@@ -308,4 +312,179 @@ func TestExtendedConfigCacheOwnership(t *testing.T) {
 		_, err := session.GetLanguageService(context.Background(), "file:///user/username/projects/projectB/src/main.ts")
 		assert.NilError(t, err)
 	})
+}
+
+func testFS(files map[string]any) vfs.FS {
+	return bundled.WrapFS(vfstest.FromMap(files, tspath.CaseSensitive))
+}
+
+func with(files map[string]any, name string, content string) map[string]any {
+	result := maps.Clone(files)
+	result[name] = content
+	return result
+}
+
+func newTestSnapshotHost(fs vfs.FS) *SnapshotHost {
+	return NewSnapshotHost(&SessionInit{
+		BackgroundCtx: context.Background(),
+		Options: &SessionOptions{
+			CurrentDirectory:   "/",
+			DefaultLibraryPath: bundled.LibPath(),
+			TypingsLocation:    "/home/src/Library/Caches/typescript",
+			PositionEncoding:   lsproto.PositionEncodingKindUTF8,
+		},
+		FS:     fs,
+		Client: noopClient{},
+		Logger: logging.NewTestLogger(),
+	})
+}
+
+func openProject(t *testing.T, host *SnapshotHost, fs vfs.FS, configFileName tspath.RootedFilePath) *Snapshot {
+	root := host.NewRootSnapshot()
+	defer root.Deref()
+	id := ConfiguredProjectIDFromPathKey(host.caseSensitivity.PathKey(configFileName.AsPath()))
+	snapshot, err := host.CloneSnapshot(context.Background(), root, FileChangeSummary{}, &APISnapshotRequest{
+		OpenProjects:   collections.NewSetFromItems(configFileName),
+		EnsurePrograms: collections.NewSetFromItems(id.AsID()),
+		FileSystem:     fs,
+	})
+	assert.Check(t, err)
+	return snapshot
+}
+
+type pausingFS struct {
+	vfs.FS
+	path    tspath.RootedFilePath
+	armed   atomic.Bool
+	paused  atomic.Bool
+	reached chan struct{}
+	resume  chan struct{}
+}
+
+func newPausingFS(fs vfs.FS, path tspath.RootedFilePath) *pausingFS {
+	return &pausingFS{FS: fs, path: path, reached: make(chan struct{}), resume: make(chan struct{})}
+}
+
+func (fs *pausingFS) FileExists(path tspath.RootedFilePath) bool {
+	exists := fs.FS.FileExists(path)
+	if path == fs.path && fs.armed.Load() && fs.paused.CompareAndSwap(false, true) {
+		close(fs.reached)
+		<-fs.resume
+	}
+	return exists
+}
+
+func assertNoExtendedConfigOwners(t *testing.T, host *SnapshotHost, paths ...tspath.PathKey) {
+	t.Helper()
+	for _, path := range paths {
+		assert.Assert(t, !host.extendedConfigCache.Has(path), "%s still has an owner after every snapshot was released", path)
+	}
+}
+
+func TestConcurrentReparsesReleaseTheExtendedConfigsTheyAcquired(t *testing.T) {
+	t.Parallel()
+	if !bundled.Embedded {
+		t.Skip("bundled files are not embedded")
+	}
+
+	old := map[string]any{
+		"/p/tsconfig.json": `{ "extends": "../shared/a.json" }`,
+		"/p/index.ts":      `export {};`,
+		"/shared/a.json":   `{ "extends": "./b.json" }`,
+		"/shared/b.json":   `{}`,
+		"/shared/c.json":   `{ "compilerOptions": { "strict": true } }`,
+	}
+	without := with(old, "/shared/a.json", `{ "extends": ["./missing", "./c.json"] }`)
+	host := newTestSnapshotHost(testFS(old))
+	keeper := openProject(t, host, testFS(old), "/p/tsconfig.json")
+	openProject(t, host, testFS(without), "/p/tsconfig.json").Deref()
+
+	firstFS := newPausingFS(testFS(with(without, "/shared/missing.json", `{}`)), "/shared/missing.json")
+	firstFS.armed.Store(true)
+	first := make(chan *Snapshot)
+	go func() { first <- openProject(t, host, firstFS, "/p/tsconfig.json") }()
+	<-firstFS.reached
+	second := openProject(t, host, testFS(without), "/p/tsconfig.json")
+	close(firstFS.resume)
+
+	(<-first).Deref()
+	second.Deref()
+	keeper.Deref()
+	assertNoExtendedConfigOwners(t, host, "/shared/a.json", "/shared/b.json", "/shared/c.json", "/shared/missing.json")
+}
+
+func TestConfigCreatedDuringAReparseDoesNotPanic(t *testing.T) {
+	t.Parallel()
+	if !bundled.Embedded {
+		t.Skip("bundled files are not embedded")
+	}
+
+	fs := newPausingFS(testFS(map[string]any{
+		"/p/tsconfig.json": `{ "extends": "../shared/a.json" }`,
+		"/p/index.ts":      `export {};`,
+		"/shared/a.json":   `{ "extends": "./b.json" }`,
+		"/shared/b.json":   `{}`,
+		"/shared/c.json":   `{ "compilerOptions": { "strict": true } }`,
+	}), "/shared/missing.json")
+	host := newTestSnapshotHost(fs)
+	keeper := openProject(t, host, nil, "/p/tsconfig.json")
+	assert.NilError(t, fs.WriteFile("/shared/a.json", `{ "extends": ["./missing", "./c.json"] }`))
+	openProject(t, host, nil, "/p/tsconfig.json").Deref()
+
+	fs.armed.Store(true)
+	type result struct {
+		snapshot *Snapshot
+		panic    any
+	}
+	first := make(chan result)
+	go func() {
+		var r result
+		defer func() {
+			r.panic = recover()
+			first <- r
+		}()
+		r.snapshot = openProject(t, host, nil, "/p/tsconfig.json")
+	}()
+	select {
+	case <-fs.reached:
+		assert.NilError(t, fs.WriteFile("/shared/missing.json", `{}`))
+	case r := <-first:
+		t.Fatalf("the first snapshot finished before its pause: %v", r.panic)
+	}
+	openProject(t, host, nil, "/p/tsconfig.json").Deref()
+	close(fs.resume)
+
+	r := <-first
+	assert.Assert(t, r.panic == nil, "the first snapshot panicked: %v", r.panic)
+	r.snapshot.Deref()
+	keeper.Deref()
+	assertNoExtendedConfigOwners(t, host, "/shared/a.json", "/shared/b.json", "/shared/c.json", "/shared/missing.json")
+}
+
+func TestReparseAfterJoiningPartOfACachedChainReleasesIt(t *testing.T) {
+	t.Parallel()
+	if !bundled.Embedded {
+		t.Skip("bundled files are not embedded")
+	}
+
+	old := map[string]any{
+		"/p/tsconfig.json": `{ "extends": "../shared/a.json" }`,
+		"/p/index.ts":      `export {};`,
+		"/q/tsconfig.json": `{ "extends": "../shared/x.json" }`,
+		"/q/index.ts":      `export {};`,
+		"/shared/a.json":   `{ "extends": "./b.json" }`,
+		"/shared/b.json":   `{}`,
+		"/shared/x.json":   `{ "compilerOptions": { "strict": true } }`,
+		"/shared/z.json":   `{}`,
+	}
+	json := with(old, "/shared/a.json", `{ "extends": ["./x", "./z.json"] }`)
+	host := newTestSnapshotHost(testFS(old))
+	keeper := openProject(t, host, testFS(old), "/p/tsconfig.json")
+	other := openProject(t, host, testFS(json), "/q/tsconfig.json")
+	openProject(t, host, testFS(json), "/p/tsconfig.json").Deref()
+
+	openProject(t, host, testFS(with(json, "/shared/x", `{}`)), "/p/tsconfig.json").Deref()
+	other.Deref()
+	keeper.Deref()
+	assertNoExtendedConfigOwners(t, host, "/shared/a.json", "/shared/b.json", "/shared/x", "/shared/x.json", "/shared/z.json")
 }
