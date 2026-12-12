@@ -317,14 +317,15 @@ func getDocumentationFromDeclaration(getMappedLocation documentationLocationMapp
 					if tag.Kind == ast.KindJSDocTypeTag || tag.Kind == ast.KindJSDocTypedefTag || tag.Kind == ast.KindJSDocCallbackTag {
 						continue
 					}
+					tagName := tag.TagName().Text()
 					b.WriteString("\n\n")
 					if isMarkdown {
 						b.WriteString("*@")
-						b.WriteString(tag.TagName().Text())
+						b.WriteString(tagName)
 						b.WriteString("*")
 					} else {
 						b.WriteString("@")
-						b.WriteString(tag.TagName().Text())
+						b.WriteString(tagName)
 					}
 					switch tag.Kind {
 					case ast.KindJSDocParameterTag, ast.KindJSDocPropertyTag:
@@ -340,9 +341,9 @@ func getDocumentationFromDeclaration(getMappedLocation documentationLocationMapp
 						}
 					}
 					comments := tag.Comments()
-					if tag.Kind == ast.KindJSDocUnknownTag && tag.TagName().Text() == "example" {
+					if tag.Kind == ast.KindJSDocUnknownTag && (tagName == "example" || tagName == "default") {
 						commentText := scanner.GetTextOfJSDocComment(tag.CommentList())
-						if strings.HasPrefix(commentText, "<caption>") {
+						if tagName == "example" && strings.HasPrefix(commentText, "<caption>") {
 							if captionEnd := strings.Index(commentText, "</caption>"); captionEnd > 0 {
 								b.WriteString(" — ")
 								b.WriteString(commentText[len("<caption>"):captionEnd])

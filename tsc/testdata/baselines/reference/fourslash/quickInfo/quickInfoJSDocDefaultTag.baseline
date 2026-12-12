@@ -1,0 +1,200 @@
+// === QuickInfo ===
+=== /quickInfoJSDocDefaultTag.ts ===
+// interface Options {
+//   /**
+//    * The tag to look for
+//    * @default '<script>'
+//    */
+//   tagName?: string;
+//   ^^^^^^^
+// | ----------------------------------------------------------------------
+// | ```typescript
+// | (property) Options.tagName?: string | undefined
+// | ```
+// | The tag to look for
+// | 
+// | *@default*
+// | ```tsx
+// | '<script>'
+// | ```
+// | 
+// | ----------------------------------------------------------------------
+// 
+//   /**
+//    * How to retry failed requests
+//    * @default {
+//    *   retries: 3,
+//    *   delayMs: 1000,
+//    * }
+//    */
+//   retry?: { retries: number; delayMs: number };
+//   ^^^^^
+// | ----------------------------------------------------------------------
+// | ```typescript
+// | (property) Options.retry?: {
+// |     retries: number;
+// |     delayMs: number;
+// | } | undefined
+// | ```
+// | How to retry failed requests
+// | 
+// | *@default*
+// | ```tsx
+// | {
+// | retries: 3,
+// | delayMs: 1000,
+// | }
+// | ```
+// | 
+// | ----------------------------------------------------------------------
+// 
+//   /**
+//    * Already fenced
+//    * @default
+//    * ```js
+//    * { a: 1 }
+//    * ```
+//    */
+//   fenced?: { a: number };
+//   ^^^^^^
+// | ----------------------------------------------------------------------
+// | ```typescript
+// | (property) Options.fenced?: {
+// |     a: number;
+// | } | undefined
+// | ```
+// | Already fenced
+// | 
+// | *@default*
+// | ```js
+// | { a: 1 }
+// | ```
+// | 
+// | ----------------------------------------------------------------------
+// 
+//   /**
+//    * No value
+//    * @default
+//    */
+//   empty?: string;
+//   ^^^^^
+// | ----------------------------------------------------------------------
+// | ```typescript
+// | (property) Options.empty?: string | undefined
+// | ```
+// | No value
+// | 
+// | *@default*
+// | 
+// | ----------------------------------------------------------------------
+// }
+[
+  {
+    "marker": {
+      "Position": 84,
+      "LSPosition": {
+        "line": 5,
+        "character": 2
+      },
+      "Name": "1",
+      "Data": {}
+    },
+    "item": {
+      "contents": {
+        "kind": "markdown",
+        "value": "```typescript\n(property) Options.tagName?: string | undefined\n```\nThe tag to look for\n\n*@default*\n```tsx\n'<script>'\n```\n"
+      },
+      "range": {
+        "start": {
+          "line": 5,
+          "character": 2
+        },
+        "end": {
+          "line": 5,
+          "character": 9
+        }
+      }
+    }
+  },
+  {
+    "marker": {
+      "Position": 215,
+      "LSPosition": {
+        "line": 14,
+        "character": 2
+      },
+      "Name": "2",
+      "Data": {}
+    },
+    "item": {
+      "contents": {
+        "kind": "markdown",
+        "value": "```typescript\n(property) Options.retry?: {\n    retries: number;\n    delayMs: number;\n} | undefined\n```\nHow to retry failed requests\n\n*@default*\n```tsx\n{\nretries: 3,\ndelayMs: 1000,\n}\n```\n"
+      },
+      "range": {
+        "start": {
+          "line": 14,
+          "character": 2
+        },
+        "end": {
+          "line": 14,
+          "character": 7
+        }
+      }
+    }
+  },
+  {
+    "marker": {
+      "Position": 344,
+      "LSPosition": {
+        "line": 23,
+        "character": 2
+      },
+      "Name": "3",
+      "Data": {}
+    },
+    "item": {
+      "contents": {
+        "kind": "markdown",
+        "value": "```typescript\n(property) Options.fenced?: {\n    a: number;\n} | undefined\n```\nAlready fenced\n\n*@default*\n```js\n{ a: 1 }\n```\n"
+      },
+      "range": {
+        "start": {
+          "line": 23,
+          "character": 2
+        },
+        "end": {
+          "line": 23,
+          "character": 8
+        }
+      }
+    }
+  },
+  {
+    "marker": {
+      "Position": 411,
+      "LSPosition": {
+        "line": 29,
+        "character": 2
+      },
+      "Name": "4",
+      "Data": {}
+    },
+    "item": {
+      "contents": {
+        "kind": "markdown",
+        "value": "```typescript\n(property) Options.empty?: string | undefined\n```\nNo value\n\n*@default*\n"
+      },
+      "range": {
+        "start": {
+          "line": 29,
+          "character": 2
+        },
+        "end": {
+          "line": 29,
+          "character": 7
+        }
+      }
+    }
+  }
+]
