@@ -87,6 +87,32 @@ describe("Wtf8Decoder", { concurrency }, () => {
             [0xD83E, 0xDD80, 0xD7FF, 0xD800, 0xD801, 0xDC00, 0xD83E, 0xDD80],
         );
     });
+
+    test("preserves U+FEFF", () => {
+        const decoder = new Wtf8Decoder();
+        assert.strictEqual(decoder.ignoreBOM, /*expected*/ true);
+
+        const cases: readonly [string, string][] = [
+            ["leading", "\uFEFFx"],
+            ["only", "\uFEFF"],
+            ["after lone high surrogate", `${String.fromCharCode(0xD800)}\uFEFF`],
+            ["after lone low surrogate", `${String.fromCharCode(0xDC00)}\uFEFF`],
+            ["before lone surrogate", `\uFEFF${String.fromCharCode(0xD800)}`],
+            ["middle", "a\uFEFFb"],
+            ["repeated", "\uFEFF\uFEFF"],
+            ["interleaved with surrogates", `${String.fromCharCode(0xD800)}\uFEFF${String.fromCharCode(0xD801)}\uFEFF`],
+        ];
+
+        for (const [name, text] of cases) {
+            const encoded = encodeWtf8(text);
+            assert.strictEqual(decoder.decode(encoded), text, name);
+            const padded = new Uint8Array(encoded.length + 2);
+            padded[0] = 0x78;
+            padded.set(encoded, 1);
+            padded[padded.length - 1] = 0x79;
+            assert.strictEqual(decoder.decode(padded.subarray(1, 1 + encoded.length)), text, `${name} (subarray)`);
+        }
+    });
 });
 
 describe("Msgpack strings", { concurrency }, () => {
@@ -95,5 +121,13 @@ describe("Msgpack strings", { concurrency }, () => {
         const writer = new MsgpackWriter();
         writer.writeString(text);
         assert.equal(new MsgpackReader(writer.finish()).readString(), text);
+    });
+
+    test("round-trip U+FEFF", () => {
+        for (const text of ["\uFEFFx", "\uFEFF", `${String.fromCharCode(0xD800)}\uFEFF`]) {
+            const writer = new MsgpackWriter();
+            writer.writeString(text);
+            assert.strictEqual(new MsgpackReader(writer.finish()).readString(), text);
+        }
     });
 });

@@ -133,6 +133,18 @@ describe("Encoder", { concurrency }, () => {
         assert.strictEqual(decoded.path, `/${low}`);
     });
 
+    test("preserves U+FEFF in string-table entries", () => {
+        const high = String.fromCharCode(0xD800);
+        const fileName = toRootedFilePath("/\uFEFFfile.ts", /*currentDirectory*/ undefined);
+        const path = pathKey(toRootedFilePath(`/${high}\uFEFF`, /*currentDirectory*/ undefined), CaseSensitivity.Sensitive);
+        const sf = createSourceFile([], createToken(SyntaxKind.EndOfFile), "\uFEFFconst x = 1;", fileName, path);
+
+        const decoded = decode(encodeSourceFile(sf));
+        assert.strictEqual(decoded.fileName, "/\uFEFFfile.ts");
+        assert.strictEqual(decoded.path, `/${high}\uFEFF`);
+        assert.strictEqual(decoded.text, "\uFEFFconst x = 1;");
+    });
+
     test("encodes source file with identifier", () => {
         const id = createIdentifier("hello");
         const decl = createVariableDeclaration(id, /*exclamationToken*/ undefined, /*type*/ undefined, /*initializer*/ undefined);

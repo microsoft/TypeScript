@@ -120,6 +120,10 @@ export function encodeWtf8(text: string): Uint8Array {
 }
 
 export class Wtf8Decoder extends TextDecoder {
+    constructor() {
+        super("utf-8", { ignoreBOM: true });
+    }
+
     override decode(input?: DecodeInput, options?: DecodeOptions): string {
         if (input == undefined) {
             return super.decode(/*input*/ undefined, options);

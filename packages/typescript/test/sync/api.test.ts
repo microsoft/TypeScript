@@ -39,6 +39,7 @@ import {
     isMethodDeclaration,
     isModuleDeclaration,
     isNamedImports,
+    isNoSubstitutionTemplateLiteral,
     isObjectLiteralExpression,
     isParameterDeclaration,
     isPrivateIdentifier,
@@ -3538,6 +3539,53 @@ describe("API objects", { concurrency }, () => {
         });
         assert.ok(sawHead);
         assert.ok(sawTail);
+    });
+
+    test("preserves U+FEFF in string and template literals", () => {
+        using api = spawnAPI({
+            "/tsconfig.json": "{}",
+            "/src/leading.ts": `"\\uFEFFx"`,
+            "/src/only.ts": `"\\uFEFF"`,
+            "/src/afterSurrogate.ts": `"\\uD800\\uFEFF"`,
+            "/src/middle.ts": `"a\\uFEFFb"`,
+            "/src/template.ts": "`\\uFEFFtail`",
+        });
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const expectedStrings = new Map([
+            ["/src/leading.ts", "\uFEFFx"],
+            ["/src/only.ts", "\uFEFF"],
+            ["/src/afterSurrogate.ts", "\uD800\uFEFF"],
+            ["/src/middle.ts", "a\uFEFFb"],
+        ]);
+
+        for (const [file, expected] of expectedStrings) {
+            const sourceFile = project.program.getSourceFile(file);
+            assert.ok(sourceFile);
+
+            let sawLiteral = false;
+            sourceFile.forEachChild(function visit(node) {
+                if (isStringLiteral(node)) {
+                    assert.strictEqual(node.text, expected);
+                    sawLiteral = true;
+                }
+                node.forEachChild(visit);
+            });
+            assert.ok(sawLiteral, file);
+        }
+
+        const templateFile = project.program.getSourceFile("/src/template.ts");
+        assert.ok(templateFile);
+        let sawTemplate = false;
+        templateFile.forEachChild(function visit(node) {
+            if (isNoSubstitutionTemplateLiteral(node)) {
+                assert.strictEqual(node.text, "\uFEFFtail");
+                sawTemplate = true;
+            }
+            node.forEachChild(visit);
+        });
+        assert.ok(sawTemplate);
     });
 
     test("Object equality", () => {
