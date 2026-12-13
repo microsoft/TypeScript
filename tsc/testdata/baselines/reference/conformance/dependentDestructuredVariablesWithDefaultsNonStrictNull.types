@@ -1,0 +1,88 @@
+//// [tests/cases/conformance/controlFlow/dependentDestructuredVariablesWithDefaultsNonStrictNull.ts] ////
+
+=== dependentDestructuredVariablesWithDefaultsNonStrictNull.ts ===
+type Props =
+>Props : Props
+
+    | { isText: true; children: string }
+>isText : true
+>true : true
+>children : string
+
+    | { isText: false; children: number };
+>isText : false
+>false : false
+>children : number
+
+function f1({ isText = true, children = "" }: Props) {
+>f1 : ({ isText, children }: Props) => void
+>isText : boolean
+>true : true
+>children : string | number
+>"" : ""
+
+    if (isText === true) {
+>isText === true : boolean
+>isText : boolean
+>true : true
+
+        const bad: string = children;
+>bad : string
+>children : string | number
+    }
+}
+
+function f2({ isText, children = "" }: Props) {
+>f2 : ({ isText, children }: Props) => void
+>isText : boolean
+>children : string | number
+>"" : ""
+
+    if (isText === true) {
+>isText === true : boolean
+>isText : boolean
+>true : true
+
+        const s: string = children;
+>s : string
+>children : string
+
+    } else {
+        const bad: number = children;
+>bad : number
+>children : number | ""
+    }
+}
+
+type LiteralProps =
+>LiteralProps : LiteralProps
+
+    | { kind: "a"; x: "foo" }
+>kind : "a"
+>x : "foo"
+
+    | { kind: "b"; x: "bar" };
+>kind : "b"
+>x : "bar"
+
+function f3({ kind, x = "bar" }: LiteralProps) {
+>f3 : ({ kind, x }: LiteralProps) => void
+>kind : "a" | "b"
+>x : "bar" | "foo"
+>"bar" : "bar"
+
+    if (kind === "a") {
+>kind === "a" : boolean
+>kind : "a" | "b"
+>"a" : "a"
+
+        const ok: "foo" | "bar" = x;
+>ok : "bar" | "foo"
+>x : "bar" | "foo"
+
+        const bad: "foo" = x;
+>bad : "foo"
+>x : "bar" | "foo"
+    }
+}
+

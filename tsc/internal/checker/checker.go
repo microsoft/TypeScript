@@ -10700,7 +10700,7 @@ func (c *Checker) assignBindingElementTypes(pattern *ast.Node, parentType *Type)
 	for _, element := range pattern.Elements() {
 		name := element.Name()
 		if name != nil {
-			t := c.getBindingElementTypeFromParentType(element, parentType, false /*noTupleBoundsCheck*/)
+			t := c.getBindingElementTypeFromParentType(element, parentType, false /*noTupleBoundsCheck*/, false /*isNarrowed*/)
 			if ast.IsIdentifier(name) {
 				c.valueSymbolLinks.Get(c.getSymbolOfDeclaration(element)).resolvedType = t
 			} else {
@@ -14039,7 +14039,7 @@ func (c *Checker) getNarrowedTypeOfSymbol(symbol *ast.Symbol, location *ast.Node
 	declaration := symbol.ValueDeclaration()
 	if declaration != nil {
 		switch {
-		// If we have a non-rest binding element with no initializer declared as a const variable or a const-like
+		// If we have a non-rest binding element declared as a const variable or a const-like
 		// parameter (a parameter for which there are no assignments in the function body), and if the parent type
 		// for the destructuring is a union type, one or more of the binding elements may represent discriminant
 		// properties, and we want the effects of conditional checks on such discriminants to affect the types of
@@ -14062,12 +14062,12 @@ func (c *Checker) getNarrowedTypeOfSymbol(symbol *ast.Symbol, location *ast.Node
 		// the binding pattern AST instance for '{ kind, payload }' as a pseudo-reference and narrow this reference
 		// as if it occurred in the specified location. We then recompute the narrowed binding element type by
 		// destructuring from the narrowed parent type.
-		case ast.IsBindingElement(declaration) && declaration.Initializer() == nil && !hasDotDotDotToken(declaration) && len(declaration.Parent.Elements()) >= 2:
+		case ast.IsBindingElement(declaration) && !hasDotDotDotToken(declaration) && len(declaration.Parent.Elements()) >= 2:
 			rootDeclaration := ast.GetRootDeclaration(declaration)
 			rootInitializer := rootDeclaration.Initializer()
-			// Avoid declaration circularity without blocking binding defaults or nested callbacks.
-			if rootInitializer != nil &&
-				ast.IsNodeDescendantOf(location, rootInitializer) &&
+			// Avoid declaration circularity without blocking sibling binding defaults or nested callbacks.
+			if (rootInitializer != nil && ast.IsNodeDescendantOf(location, rootInitializer) ||
+				declaration.Initializer() != nil && ast.IsNodeDescendantOf(location, declaration.Initializer())) &&
 				c.getControlFlowContainer(declaration) == c.getControlFlowContainer(location) {
 				break
 			}
@@ -14088,11 +14088,11 @@ func (c *Checker) getNarrowedTypeOfSymbol(symbol *ast.Symbol, location *ast.Node
 						narrowedType := c.getFlowTypeOfReferenceEx(pattern, parentTypeConstraint, parentTypeConstraint, nil /*flowContainer*/, getFlowNodeOfNode(location))
 						if narrowedType.flags&TypeFlagsNever != 0 {
 							t = c.neverType
-						} else {
+						} else if declaration.Initializer() == nil || narrowedType != parentTypeConstraint {
 							// Destructurings are validated against the parent type elsewhere. Here we disable tuple bounds
 							// checks because the narrowed type may have lower arity than the full parent type. For example,
 							// for the declaration [x, y]: [1, 2] | [3], we may have narrowed the parent type to just [3].
-							t = c.getBindingElementTypeFromParentType(declaration, narrowedType, true /*noTupleBoundsCheck*/)
+							t = c.getBindingElementTypeFromParentType(declaration, narrowedType, true /*noTupleBoundsCheck*/, true /*isNarrowed*/)
 						}
 					}
 				}
@@ -18223,7 +18223,7 @@ func (c *Checker) getTypeForBindingElement(declaration *ast.Node) *Type {
 	checkMode := core.IfElse(hasDotDotDotToken(declaration), CheckModeRestBindingElement, CheckModeNormal)
 	parentType := c.getTypeForBindingElementParent(declaration.Parent.Parent, checkMode)
 	if parentType != nil {
-		return c.getBindingElementTypeFromParentType(declaration, parentType, false /*noTupleBoundsCheck*/)
+		return c.getBindingElementTypeFromParentType(declaration, parentType, false /*noTupleBoundsCheck*/, false /*isNarrowed*/)
 	}
 	return nil
 }
@@ -18242,7 +18242,7 @@ func (c *Checker) getTypeForBindingElementParent(node *ast.Node, checkMode Check
 	return c.getTypeForVariableLikeDeclaration(node, false /*includeOptionality*/, checkMode)
 }
 
-func (c *Checker) getBindingElementTypeFromParentType(declaration *ast.Node, parentType *Type, noTupleBoundsCheck bool) *Type {
+func (c *Checker) getBindingElementTypeFromParentType(declaration *ast.Node, parentType *Type, noTupleBoundsCheck bool, isNarrowed bool) *Type {
 	// If an any type was inferred for parent, infer that for the binding element
 	if IsTypeAny(parentType) {
 		return parentType
@@ -18316,7 +18316,16 @@ func (c *Checker) getBindingElementTypeFromParentType(declaration *ast.Node, par
 	if declaration.Initializer() == nil {
 		return t
 	}
-	if ast.WalkUpBindingElementsAndPatterns(declaration).Type() != nil {
+	if isNarrowed {
+		// Omit the default initializer type when it is unreachable for the narrowed parent type.
+		if c.isBindingElementDefaultUnreachable(declaration, parentType) {
+			return t
+		}
+		if ast.WalkUpBindingElementsAndPatterns(declaration).Type() != nil {
+			initType := c.getRegularTypeOfLiteralType(c.checkDeclarationInitializer(declaration, CheckModeNormal, nil))
+			return c.getUnionTypeEx([]*Type{c.getNonUndefinedType(t), initType}, UnionReductionSubtype, nil, nil)
+		}
+	} else if ast.WalkUpBindingElementsAndPatterns(declaration).Type() != nil {
 		// In strict null checking mode, if a default value of a non-undefined type is specified, remove
 		// undefined from the final type.
 		if c.strictNullChecks && !c.hasTypeFacts(c.checkDeclarationInitializer(declaration, CheckModeNormal, nil), TypeFactsIsUndefined) {
@@ -18325,6 +18334,57 @@ func (c *Checker) getBindingElementTypeFromParentType(declaration *ast.Node, par
 		return t
 	}
 	return c.widenTypeInferredFromInitializer(declaration, c.getUnionTypeEx([]*Type{c.getNonUndefinedType(t), c.checkDeclarationInitializer(declaration, CheckModeNormal, nil)}, UnionReductionSubtype, nil, nil))
+}
+
+func (c *Checker) isBindingElementDefaultUnreachable(declaration *ast.Node, parentType *Type) bool {
+	if !c.strictNullChecks || parentType == nil || parentType.flags&TypeFlagsNever != 0 {
+		return false
+	}
+	pattern := declaration.Parent
+	switch pattern.Kind {
+	case ast.KindObjectBindingPattern:
+		propName, ok := tryGetNameFromType(c.getLiteralTypeFromPropertyName(declaration.PropertyNameOrName()))
+		if !ok {
+			return false
+		}
+		return c.everyBaseConstraintConstituent(parentType, func(t *Type) bool {
+			if t.flags&(TypeFlagsAny|TypeFlagsUnknown|TypeFlagsUndefined|TypeFlagsNull|TypeFlagsVoid) != 0 {
+				return false
+			}
+			prop := c.getPropertyOfType(t, propName)
+			return prop != nil && prop.Flags()&ast.SymbolFlagsOptional == 0 && !c.hasTypeFacts(c.getTypeOfSymbol(prop), TypeFactsEQUndefined)
+		})
+	case ast.KindArrayBindingPattern:
+		index := slices.Index(pattern.Elements(), declaration)
+		if index < 0 {
+			return false
+		}
+		return c.everyBaseConstraintConstituent(parentType, func(t *Type) bool {
+			if !isTupleType(t) {
+				return false
+			}
+			tuple := t.TargetTupleType()
+			if index >= tuple.fixedLength || tuple.elementInfos[index].flags&ElementFlagsRequired == 0 {
+				return false
+			}
+			elemType := c.getTypeOfPropertyOfType(t, strconv.Itoa(index))
+			return elemType != nil && !c.hasTypeFacts(elemType, TypeFactsEQUndefined)
+		})
+	}
+	return false
+}
+
+func (c *Checker) everyBaseConstraintConstituent(t *Type, pred func(*Type) bool) bool {
+	return everyType(t, func(sub *Type) bool {
+		if sub.flags&TypeFlagsInstantiableNonPrimitive != 0 {
+			constraint := c.getBaseConstraintOfType(sub)
+			if constraint == nil || constraint == sub {
+				return false
+			}
+			return c.everyBaseConstraintConstituent(constraint, pred)
+		}
+		return pred(sub)
+	})
 }
 
 func (c *Checker) getRestType(source *Type, properties []*ast.Node, symbol *ast.Symbol) *Type {

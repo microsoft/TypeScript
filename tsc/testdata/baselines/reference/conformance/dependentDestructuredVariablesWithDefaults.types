@@ -1,0 +1,717 @@
+//// [tests/cases/conformance/controlFlow/dependentDestructuredVariablesWithDefaults.ts] ////
+
+=== dependentDestructuredVariablesWithDefaults.ts ===
+// Repro from #50139
+type Props =
+>Props : Props
+
+    | { isText: true; children: string }
+>isText : true
+>true : true
+>children : string
+
+    | { isText: false; children: number };
+>isText : false
+>false : false
+>children : number
+
+function f1({ isText = true, children = "" }: Props) {
+>f1 : ({ isText, children }: Props) => void
+>isText : boolean
+>true : true
+>children : string | number
+>"" : ""
+
+    if (isText === true) {
+>isText === true : boolean
+>isText : boolean
+>true : true
+
+        const s: string = children;
+>s : string
+>children : string
+
+    } else if (isText === false) {
+>isText === false : boolean
+>isText : false
+>false : false
+
+        const n: number = children;
+>n : number
+>children : number
+    }
+}
+
+function f2(props: Props) {
+>f2 : (props: Props) => void
+>props : Props
+
+    const { isText = true, children = "" } = props;
+>isText : boolean
+>true : true
+>children : string | number
+>"" : ""
+>props : Props
+
+    if (isText === true) {
+>isText === true : boolean
+>isText : boolean
+>true : true
+
+        const s: string = children;
+>s : string
+>children : string
+
+    } else {
+        const n: number = children;
+>n : number
+>children : number
+    }
+}
+
+function f3(props: Props) {
+>f3 : (props: Props) => void
+>props : Props
+
+    const { isText = true } = props;
+>isText : boolean
+>true : true
+>props : Props
+
+    if (isText === true) {
+>isText === true : boolean
+>isText : boolean
+>true : true
+
+        const s: string = props.children;
+>s : string
+>props.children : string
+>props : { isText: true; children: string; }
+>children : string
+
+    } else {
+        const n: number = props.children;
+>n : number
+>props.children : number
+>props : { isText: false; children: number; }
+>children : number
+    }
+}
+
+function f3b(props: Props | undefined) {
+>f3b : (props: Props | undefined) => void
+>props : Props | undefined
+
+    if (props) {
+>props : Props | undefined
+
+        const { isText = true } = props;
+>isText : boolean
+>true : true
+>props : Props
+
+        if (isText === true) {
+>isText === true : boolean
+>isText : boolean
+>true : true
+
+            const s: string = props.children;
+>s : string
+>props.children : string
+>props : { isText: true; children: string; }
+>children : string
+
+        } else {
+            const n: number = props.children;
+>n : number
+>props.children : number
+>props : { isText: false; children: number; }
+>children : number
+        }
+    }
+}
+
+function f4<T extends Props>({ isText = true, children = "" }: T) {
+>f4 : <T extends Props>({ isText, children }: T) => void
+>isText : boolean
+>true : true
+>children : string | number
+>"" : ""
+
+    if (isText === true) {
+>isText === true : boolean
+>isText : boolean
+>true : true
+
+        const s: string = children;
+>s : string
+>children : string
+
+    } else {
+        const n: number = children;
+>n : number
+>children : number
+    }
+}
+
+function f4b<T extends string>(
+>f4b : <T extends string>({ isText, children }: { isText: true; children: `prefix_${T}`; } | { isText: false; children: number; }) => void
+
+    { isText = true, children = 0 }:
+>isText : boolean
+>true : true
+>children : number | `prefix_${T}`
+>0 : 0
+
+        | { isText: true; children: `prefix_${T}` }
+>isText : true
+>true : true
+>children : `prefix_${T}`
+
+        | { isText: false; children: number }
+>isText : false
+>false : false
+>children : number
+
+) {
+    if (isText === true) {
+>isText === true : boolean
+>isText : boolean
+>true : true
+
+        const s: `prefix_${T}` = children;
+>s : `prefix_${T}`
+>children : `prefix_${T}`
+
+    } else {
+        const n: number = children;
+>n : number
+>children : number
+    }
+}
+
+type OptionalPayloadProps =
+>OptionalPayloadProps : OptionalPayloadProps
+
+    | { isText: true; children?: string }
+>isText : true
+>true : true
+>children : string | undefined
+
+    | { isText: false; children?: number };
+>isText : false
+>false : false
+>children : number | undefined
+
+function f5({ isText = false, children = 0 }: OptionalPayloadProps) {
+>f5 : ({ isText, children }: OptionalPayloadProps) => void
+>isText : boolean
+>false : false
+>children : string | number
+>0 : 0
+
+    if (isText === true) {
+>isText === true : boolean
+>isText : boolean
+>true : true
+
+        children;
+>children : string | 0
+
+        const bad: string = children;
+>bad : string
+>children : string | 0
+
+    } else {
+        const n: number = children;
+>n : number
+>children : number
+    }
+}
+
+function f5b({ isText = false, children = undefined }: OptionalPayloadProps) {
+>f5b : ({ isText, children }: OptionalPayloadProps) => void
+>isText : boolean
+>false : false
+>children : string | number | undefined
+>undefined : undefined
+
+    if (isText === true) {
+>isText === true : boolean
+>isText : boolean
+>true : true
+
+        const bad: string = children;
+>bad : string
+>children : string | undefined
+    }
+}
+
+type OptionalDiscriminantProps =
+>OptionalDiscriminantProps : OptionalDiscriminantProps
+
+    | { isText?: true; children: string }
+>isText : true | undefined
+>true : true
+>children : string
+
+    | { isText?: false; children: number };
+>isText : false | undefined
+>false : false
+>children : number
+
+function f6({ isText = false, children = "" }: OptionalDiscriminantProps) {
+>f6 : ({ isText, children }: OptionalDiscriminantProps) => void
+>isText : boolean
+>false : false
+>children : string | number
+>"" : ""
+
+    if (isText === false) {
+>isText === false : boolean
+>isText : boolean
+>false : false
+
+        children;
+>children : string | number
+
+        const bad: number = children;
+>bad : number
+>children : string | number
+    }
+}
+
+type AsymmetricOptionalDiscriminantProps =
+>AsymmetricOptionalDiscriminantProps : AsymmetricOptionalDiscriminantProps
+
+    | { isText?: true; children: string }
+>isText : true | undefined
+>true : true
+>children : string
+
+    | { isText: false; children: number };
+>isText : false
+>false : false
+>children : number
+
+function f6b({ isText = false, children = "" }: AsymmetricOptionalDiscriminantProps) {
+>f6b : ({ isText, children }: AsymmetricOptionalDiscriminantProps) => void
+>isText : boolean
+>false : false
+>children : string | number
+>"" : ""
+
+    if (isText === false) {
+>isText === false : boolean
+>isText : boolean
+>false : false
+
+        const bad: number = children;
+>bad : number
+>children : string | number
+    }
+}
+
+type UndefDiscriminantProps =
+>UndefDiscriminantProps : UndefDiscriminantProps
+
+    | { isText: true | undefined; children: string }
+>isText : true | undefined
+>true : true
+>children : string
+
+    | { isText: false; children: number };
+>isText : false
+>false : false
+>children : number
+
+function f7({ isText = false, children = "" }: UndefDiscriminantProps) {
+>f7 : ({ isText, children }: UndefDiscriminantProps) => void
+>isText : boolean
+>false : false
+>children : string | number
+>"" : ""
+
+    if (isText === false) {
+>isText === false : boolean
+>isText : boolean
+>false : false
+
+        children;
+>children : string | number
+
+        const bad: number = children;
+>bad : number
+>children : string | number
+    }
+}
+
+type SpecialPayloadProps =
+>SpecialPayloadProps : SpecialPayloadProps
+
+    | { kind: "v"; payload: void }
+>kind : "v"
+>payload : void
+
+    | { kind: "u"; payload: unknown }
+>kind : "u"
+>payload : unknown
+
+    | { kind: "i"; [k: string]: string };
+>kind : "i"
+>k : string
+
+function f7b({ kind = "v", payload = 0 }: SpecialPayloadProps) {
+>f7b : ({ kind, payload }: SpecialPayloadProps) => void
+>kind : "i" | "u" | "v"
+>"v" : "v"
+>payload : unknown
+>0 : 0
+
+    if (kind === "v") {
+>kind === "v" : boolean
+>kind : "i" | "u" | "v"
+>"v" : "v"
+
+        const bad: void = payload;
+>bad : void
+>payload : 0
+
+    } else if (kind === "u") {
+>kind === "u" : boolean
+>kind : "i" | "u"
+>"u" : "u"
+
+        const u: unknown = payload;
+>u : unknown
+>payload : unknown
+
+    } else {
+        const bad: string = payload;
+>bad : string
+>payload : string | 0
+    }
+}
+
+type MissingPayloadProps =
+>MissingPayloadProps : MissingPayloadProps
+
+    | { isText: true; children?: undefined }
+>isText : true
+>true : true
+>children : undefined
+
+    | { isText: false; children: number };
+>isText : false
+>false : false
+>children : number
+
+function f8(props: MissingPayloadProps) {
+>f8 : (props: MissingPayloadProps) => void
+>props : MissingPayloadProps
+
+    const { isText = true, children = "" } = props;
+>isText : boolean
+>true : true
+>children : number | ""
+>"" : ""
+>props : MissingPayloadProps
+
+    if (isText === true) {
+>isText === true : boolean
+>isText : boolean
+>true : true
+
+        const s: string = children;
+>s : string
+>children : ""
+
+    } else {
+        const n: number = children;
+>n : number
+>children : number
+    }
+}
+
+type TupleAction =
+>TupleAction : TupleAction
+
+    | ["A", number]
+    | ["B", string];
+
+function f9([kind = "A", payload = 0]: TupleAction) {
+>f9 : ([kind, payload]: TupleAction) => void
+>kind : "A" | "B"
+>"A" : "A"
+>payload : string | number
+>0 : 0
+
+    if (kind === "A") {
+>kind === "A" : boolean
+>kind : "A" | "B"
+>"A" : "A"
+
+        const n: number = payload;
+>n : number
+>payload : number
+
+    } else {
+        const s: string = payload;
+>s : string
+>payload : string
+    }
+}
+
+function f9b(action: TupleAction) {
+>f9b : (action: TupleAction) => void
+>action : TupleAction
+
+    const [kind = "A"] = action;
+>kind : "A" | "B"
+>"A" : "A"
+>action : TupleAction
+
+    if (kind === "A") {
+>kind === "A" : boolean
+>kind : "A" | "B"
+>"A" : "A"
+
+        const n: number = action[1];
+>n : number
+>action[1] : number
+>action : ["A", number]
+>1 : 1
+
+    } else {
+        const s: string = action[1];
+>s : string
+>action[1] : string
+>action : ["B", string]
+>1 : 1
+    }
+}
+
+type OptionalTupleAction =
+>OptionalTupleAction : OptionalTupleAction
+
+    | ["A", number?]
+    | ["B", string];
+
+function f10([kind = "A", payload = ""]: OptionalTupleAction) {
+>f10 : ([kind, payload]: OptionalTupleAction) => void
+>kind : "A" | "B"
+>"A" : "A"
+>payload : string | number
+>"" : ""
+
+    if (kind === "A") {
+>kind === "A" : boolean
+>kind : "A" | "B"
+>"A" : "A"
+
+        payload;
+>payload : number | ""
+
+        const bad: number = payload;
+>bad : number
+>payload : number | ""
+
+    } else {
+        const s: string = payload;
+>s : string
+>payload : string
+    }
+}
+
+function f11({ isText = true, children = "" }: Props) {
+>f11 : ({ isText, children }: Props) => void
+>isText : boolean
+>true : true
+>children : string | number
+>"" : ""
+
+    isText = false;
+>isText = false : false
+>isText : boolean
+>false : false
+
+    if (isText === true) {
+>isText === true : boolean
+>isText : false
+>true : true
+
+        const bad: string = children;
+>bad : string
+>children : string | number
+    }
+}
+
+function f12({ isText = true, children = children }: Props) {
+>f12 : ({ isText, children }: Props) => void
+>isText : boolean
+>true : true
+>children : any
+>children : any
+
+    if (isText === true) {
+>isText === true : boolean
+>isText : boolean
+>true : true
+
+        children;
+>children : string
+    }
+}
+
+type LiteralOptionalProps =
+>LiteralOptionalProps : LiteralOptionalProps
+
+    | { kind: "a"; x?: "foo" | "bar" }
+>kind : "a"
+>x : "bar" | "foo" | undefined
+
+    | { kind: "b"; x?: "baz" };
+>kind : "b"
+>x : "baz" | undefined
+
+function f13({ kind = "a", x = "baz" }: LiteralOptionalProps) {
+>f13 : ({ kind, x }: LiteralOptionalProps) => void
+>kind : "a" | "b"
+>"a" : "a"
+>x : "bar" | "baz" | "foo"
+>"baz" : "baz"
+
+    if (kind === "a") {
+>kind === "a" : boolean
+>kind : "a" | "b"
+>"a" : "a"
+
+        const ok: "foo" | "bar" | "baz" = x;
+>ok : "bar" | "baz" | "foo"
+>x : "bar" | "baz" | "foo"
+
+        const bad: "foo" | "bar" = x;
+>bad : "bar" | "foo"
+>x : "bar" | "baz" | "foo"
+
+    } else {
+        const ok: "baz" = x;
+>ok : "baz"
+>x : "baz"
+    }
+}
+
+function f14<U>(
+>f14 : <U>({ isText, children }: { isText: true; children: U; } | { isText: false; children: number; }) => void
+
+    { isText = true, children = 0 }:
+>isText : boolean
+>true : true
+>children : number | U
+>0 : 0
+
+        | { isText: true; children: U }
+>isText : true
+>true : true
+>children : U
+
+        | { isText: false; children: number }
+>isText : false
+>false : false
+>children : number
+
+) {
+    if (isText === true) {
+>isText === true : boolean
+>isText : boolean
+>true : true
+
+        const bad: U = children;
+>bad : U
+>children : 0 | U
+    }
+}
+
+function f15<U extends {}>(
+>f15 : <U extends {}>({ isText, children }: { isText: true; children: U; } | { isText: false; children: number; }) => void
+
+    { isText = true, children = 0 }:
+>isText : boolean
+>true : true
+>children : number | U
+>0 : 0
+
+        | { isText: true; children: U }
+>isText : true
+>true : true
+>children : U
+
+        | { isText: false; children: number }
+>isText : false
+>false : false
+>children : number
+
+) {
+    if (isText === true) {
+>isText === true : boolean
+>isText : boolean
+>true : true
+
+        const ok: U = children;
+>ok : U
+>children : U
+    }
+}
+
+type ReadonlyTupleAction = readonly ["A", number] | readonly ["B", string];
+>ReadonlyTupleAction : ReadonlyTupleAction
+
+function f16([kind = "A", payload = 0]: ReadonlyTupleAction) {
+>f16 : ([kind, payload]: ReadonlyTupleAction) => void
+>kind : "A" | "B"
+>"A" : "A"
+>payload : string | number
+>0 : 0
+
+    if (kind === "A") {
+>kind === "A" : boolean
+>kind : "A" | "B"
+>"A" : "A"
+
+        const n: number = payload;
+>n : number
+>payload : number
+
+    } else {
+        const s: string = payload;
+>s : string
+>payload : string
+    }
+}
+
+type VariadicTupleAction = ["A", ...number[]] | ["B", string];
+>VariadicTupleAction : VariadicTupleAction
+
+function f17([kind = "A", payload = ""]: VariadicTupleAction) {
+>f17 : ([kind, payload]: VariadicTupleAction) => void
+>kind : "A" | "B"
+>"A" : "A"
+>payload : string | number
+>"" : ""
+
+    if (kind === "A") {
+>kind === "A" : boolean
+>kind : "A" | "B"
+>"A" : "A"
+
+        const bad: number = payload;
+>bad : number
+>payload : number | ""
+
+    } else {
+        const s: string = payload;
+>s : string
+>payload : string
+    }
+}
+

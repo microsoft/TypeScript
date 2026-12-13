@@ -1,0 +1,79 @@
+//// [tests/cases/conformance/controlFlow/dependentDestructuredVariablesWithDefaultsNonStrictNull.ts] ////
+
+=== dependentDestructuredVariablesWithDefaultsNonStrictNull.ts ===
+type Props =
+>Props : Symbol(Props, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 0, 0))
+
+    | { isText: true; children: string }
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 1, 7))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 1, 21))
+
+    | { isText: false; children: number };
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 2, 7))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 2, 22))
+
+function f1({ isText = true, children = "" }: Props) {
+>f1 : Symbol(f1, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 2, 42))
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 4, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 4, 28))
+>Props : Symbol(Props, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 0, 0))
+
+    if (isText === true) {
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 4, 13))
+
+        const bad: string = children;
+>bad : Symbol(bad, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 6, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 4, 28))
+    }
+}
+
+function f2({ isText, children = "" }: Props) {
+>f2 : Symbol(f2, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 8, 1))
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 10, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 10, 21))
+>Props : Symbol(Props, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 0, 0))
+
+    if (isText === true) {
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 10, 13))
+
+        const s: string = children;
+>s : Symbol(s, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 12, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 10, 21))
+
+    } else {
+        const bad: number = children;
+>bad : Symbol(bad, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 14, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 10, 21))
+    }
+}
+
+type LiteralProps =
+>LiteralProps : Symbol(LiteralProps, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 16, 1))
+
+    | { kind: "a"; x: "foo" }
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 19, 7))
+>x : Symbol(x, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 19, 18))
+
+    | { kind: "b"; x: "bar" };
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 20, 7))
+>x : Symbol(x, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 20, 18))
+
+function f3({ kind, x = "bar" }: LiteralProps) {
+>f3 : Symbol(f3, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 20, 30))
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 22, 13))
+>x : Symbol(x, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 22, 19))
+>LiteralProps : Symbol(LiteralProps, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 16, 1))
+
+    if (kind === "a") {
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 22, 13))
+
+        const ok: "foo" | "bar" = x;
+>ok : Symbol(ok, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 24, 13))
+>x : Symbol(x, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 22, 19))
+
+        const bad: "foo" = x;
+>bad : Symbol(bad, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 25, 13))
+>x : Symbol(x, Decl(dependentDestructuredVariablesWithDefaultsNonStrictNull.ts, 22, 19))
+    }
+}
+

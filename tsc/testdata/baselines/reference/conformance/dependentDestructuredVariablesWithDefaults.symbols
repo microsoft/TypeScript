@@ -1,0 +1,635 @@
+//// [tests/cases/conformance/controlFlow/dependentDestructuredVariablesWithDefaults.ts] ////
+
+=== dependentDestructuredVariablesWithDefaults.ts ===
+// Repro from #50139
+type Props =
+>Props : Symbol(Props, Decl(dependentDestructuredVariablesWithDefaults.ts, 0, 0))
+
+    | { isText: true; children: string }
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 2, 7))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 2, 21))
+
+    | { isText: false; children: number };
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 3, 7))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 3, 22))
+
+function f1({ isText = true, children = "" }: Props) {
+>f1 : Symbol(f1, Decl(dependentDestructuredVariablesWithDefaults.ts, 3, 42))
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 5, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 5, 28))
+>Props : Symbol(Props, Decl(dependentDestructuredVariablesWithDefaults.ts, 0, 0))
+
+    if (isText === true) {
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 5, 13))
+
+        const s: string = children;
+>s : Symbol(s, Decl(dependentDestructuredVariablesWithDefaults.ts, 7, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 5, 28))
+
+    } else if (isText === false) {
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 5, 13))
+
+        const n: number = children;
+>n : Symbol(n, Decl(dependentDestructuredVariablesWithDefaults.ts, 9, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 5, 28))
+    }
+}
+
+function f2(props: Props) {
+>f2 : Symbol(f2, Decl(dependentDestructuredVariablesWithDefaults.ts, 11, 1))
+>props : Symbol(props, Decl(dependentDestructuredVariablesWithDefaults.ts, 13, 12))
+>Props : Symbol(Props, Decl(dependentDestructuredVariablesWithDefaults.ts, 0, 0))
+
+    const { isText = true, children = "" } = props;
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 14, 11))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 14, 26))
+>props : Symbol(props, Decl(dependentDestructuredVariablesWithDefaults.ts, 13, 12))
+
+    if (isText === true) {
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 14, 11))
+
+        const s: string = children;
+>s : Symbol(s, Decl(dependentDestructuredVariablesWithDefaults.ts, 16, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 14, 26))
+
+    } else {
+        const n: number = children;
+>n : Symbol(n, Decl(dependentDestructuredVariablesWithDefaults.ts, 18, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 14, 26))
+    }
+}
+
+function f3(props: Props) {
+>f3 : Symbol(f3, Decl(dependentDestructuredVariablesWithDefaults.ts, 20, 1))
+>props : Symbol(props, Decl(dependentDestructuredVariablesWithDefaults.ts, 22, 12))
+>Props : Symbol(Props, Decl(dependentDestructuredVariablesWithDefaults.ts, 0, 0))
+
+    const { isText = true } = props;
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 23, 11))
+>props : Symbol(props, Decl(dependentDestructuredVariablesWithDefaults.ts, 22, 12))
+
+    if (isText === true) {
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 23, 11))
+
+        const s: string = props.children;
+>s : Symbol(s, Decl(dependentDestructuredVariablesWithDefaults.ts, 25, 13))
+>props.children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 2, 21))
+>props : Symbol(props, Decl(dependentDestructuredVariablesWithDefaults.ts, 22, 12))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 2, 21))
+
+    } else {
+        const n: number = props.children;
+>n : Symbol(n, Decl(dependentDestructuredVariablesWithDefaults.ts, 27, 13))
+>props.children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 3, 22))
+>props : Symbol(props, Decl(dependentDestructuredVariablesWithDefaults.ts, 22, 12))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 3, 22))
+    }
+}
+
+function f3b(props: Props | undefined) {
+>f3b : Symbol(f3b, Decl(dependentDestructuredVariablesWithDefaults.ts, 29, 1))
+>props : Symbol(props, Decl(dependentDestructuredVariablesWithDefaults.ts, 31, 13))
+>Props : Symbol(Props, Decl(dependentDestructuredVariablesWithDefaults.ts, 0, 0))
+
+    if (props) {
+>props : Symbol(props, Decl(dependentDestructuredVariablesWithDefaults.ts, 31, 13))
+
+        const { isText = true } = props;
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 33, 15))
+>props : Symbol(props, Decl(dependentDestructuredVariablesWithDefaults.ts, 31, 13))
+
+        if (isText === true) {
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 33, 15))
+
+            const s: string = props.children;
+>s : Symbol(s, Decl(dependentDestructuredVariablesWithDefaults.ts, 35, 17))
+>props.children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 2, 21))
+>props : Symbol(props, Decl(dependentDestructuredVariablesWithDefaults.ts, 31, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 2, 21))
+
+        } else {
+            const n: number = props.children;
+>n : Symbol(n, Decl(dependentDestructuredVariablesWithDefaults.ts, 37, 17))
+>props.children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 3, 22))
+>props : Symbol(props, Decl(dependentDestructuredVariablesWithDefaults.ts, 31, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 3, 22))
+        }
+    }
+}
+
+function f4<T extends Props>({ isText = true, children = "" }: T) {
+>f4 : Symbol(f4, Decl(dependentDestructuredVariablesWithDefaults.ts, 40, 1))
+>T : Symbol(T, Decl(dependentDestructuredVariablesWithDefaults.ts, 42, 12))
+>Props : Symbol(Props, Decl(dependentDestructuredVariablesWithDefaults.ts, 0, 0))
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 42, 30))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 42, 45))
+>T : Symbol(T, Decl(dependentDestructuredVariablesWithDefaults.ts, 42, 12))
+
+    if (isText === true) {
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 42, 30))
+
+        const s: string = children;
+>s : Symbol(s, Decl(dependentDestructuredVariablesWithDefaults.ts, 44, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 42, 45))
+
+    } else {
+        const n: number = children;
+>n : Symbol(n, Decl(dependentDestructuredVariablesWithDefaults.ts, 46, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 42, 45))
+    }
+}
+
+function f4b<T extends string>(
+>f4b : Symbol(f4b, Decl(dependentDestructuredVariablesWithDefaults.ts, 48, 1))
+>T : Symbol(T, Decl(dependentDestructuredVariablesWithDefaults.ts, 50, 13))
+
+    { isText = true, children = 0 }:
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 51, 5))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 51, 20))
+
+        | { isText: true; children: `prefix_${T}` }
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 52, 11))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 52, 25))
+>T : Symbol(T, Decl(dependentDestructuredVariablesWithDefaults.ts, 50, 13))
+
+        | { isText: false; children: number }
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 53, 11))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 53, 26))
+
+) {
+    if (isText === true) {
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 51, 5))
+
+        const s: `prefix_${T}` = children;
+>s : Symbol(s, Decl(dependentDestructuredVariablesWithDefaults.ts, 56, 13))
+>T : Symbol(T, Decl(dependentDestructuredVariablesWithDefaults.ts, 50, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 51, 20))
+
+    } else {
+        const n: number = children;
+>n : Symbol(n, Decl(dependentDestructuredVariablesWithDefaults.ts, 58, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 51, 20))
+    }
+}
+
+type OptionalPayloadProps =
+>OptionalPayloadProps : Symbol(OptionalPayloadProps, Decl(dependentDestructuredVariablesWithDefaults.ts, 60, 1))
+
+    | { isText: true; children?: string }
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 63, 7))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 63, 21))
+
+    | { isText: false; children?: number };
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 64, 7))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 64, 22))
+
+function f5({ isText = false, children = 0 }: OptionalPayloadProps) {
+>f5 : Symbol(f5, Decl(dependentDestructuredVariablesWithDefaults.ts, 64, 43))
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 66, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 66, 29))
+>OptionalPayloadProps : Symbol(OptionalPayloadProps, Decl(dependentDestructuredVariablesWithDefaults.ts, 60, 1))
+
+    if (isText === true) {
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 66, 13))
+
+        children;
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 66, 29))
+
+        const bad: string = children;
+>bad : Symbol(bad, Decl(dependentDestructuredVariablesWithDefaults.ts, 69, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 66, 29))
+
+    } else {
+        const n: number = children;
+>n : Symbol(n, Decl(dependentDestructuredVariablesWithDefaults.ts, 71, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 66, 29))
+    }
+}
+
+function f5b({ isText = false, children = undefined }: OptionalPayloadProps) {
+>f5b : Symbol(f5b, Decl(dependentDestructuredVariablesWithDefaults.ts, 73, 1))
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 75, 14))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 75, 30))
+>undefined : Symbol(undefined)
+>OptionalPayloadProps : Symbol(OptionalPayloadProps, Decl(dependentDestructuredVariablesWithDefaults.ts, 60, 1))
+
+    if (isText === true) {
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 75, 14))
+
+        const bad: string = children;
+>bad : Symbol(bad, Decl(dependentDestructuredVariablesWithDefaults.ts, 77, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 75, 30))
+    }
+}
+
+type OptionalDiscriminantProps =
+>OptionalDiscriminantProps : Symbol(OptionalDiscriminantProps, Decl(dependentDestructuredVariablesWithDefaults.ts, 79, 1))
+
+    | { isText?: true; children: string }
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 82, 7))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 82, 22))
+
+    | { isText?: false; children: number };
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 83, 7))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 83, 23))
+
+function f6({ isText = false, children = "" }: OptionalDiscriminantProps) {
+>f6 : Symbol(f6, Decl(dependentDestructuredVariablesWithDefaults.ts, 83, 43))
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 85, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 85, 29))
+>OptionalDiscriminantProps : Symbol(OptionalDiscriminantProps, Decl(dependentDestructuredVariablesWithDefaults.ts, 79, 1))
+
+    if (isText === false) {
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 85, 13))
+
+        children;
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 85, 29))
+
+        const bad: number = children;
+>bad : Symbol(bad, Decl(dependentDestructuredVariablesWithDefaults.ts, 88, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 85, 29))
+    }
+}
+
+type AsymmetricOptionalDiscriminantProps =
+>AsymmetricOptionalDiscriminantProps : Symbol(AsymmetricOptionalDiscriminantProps, Decl(dependentDestructuredVariablesWithDefaults.ts, 90, 1))
+
+    | { isText?: true; children: string }
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 93, 7))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 93, 22))
+
+    | { isText: false; children: number };
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 94, 7))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 94, 22))
+
+function f6b({ isText = false, children = "" }: AsymmetricOptionalDiscriminantProps) {
+>f6b : Symbol(f6b, Decl(dependentDestructuredVariablesWithDefaults.ts, 94, 42))
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 96, 14))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 96, 30))
+>AsymmetricOptionalDiscriminantProps : Symbol(AsymmetricOptionalDiscriminantProps, Decl(dependentDestructuredVariablesWithDefaults.ts, 90, 1))
+
+    if (isText === false) {
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 96, 14))
+
+        const bad: number = children;
+>bad : Symbol(bad, Decl(dependentDestructuredVariablesWithDefaults.ts, 98, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 96, 30))
+    }
+}
+
+type UndefDiscriminantProps =
+>UndefDiscriminantProps : Symbol(UndefDiscriminantProps, Decl(dependentDestructuredVariablesWithDefaults.ts, 100, 1))
+
+    | { isText: true | undefined; children: string }
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 103, 7))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 103, 33))
+
+    | { isText: false; children: number };
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 104, 7))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 104, 22))
+
+function f7({ isText = false, children = "" }: UndefDiscriminantProps) {
+>f7 : Symbol(f7, Decl(dependentDestructuredVariablesWithDefaults.ts, 104, 42))
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 106, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 106, 29))
+>UndefDiscriminantProps : Symbol(UndefDiscriminantProps, Decl(dependentDestructuredVariablesWithDefaults.ts, 100, 1))
+
+    if (isText === false) {
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 106, 13))
+
+        children;
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 106, 29))
+
+        const bad: number = children;
+>bad : Symbol(bad, Decl(dependentDestructuredVariablesWithDefaults.ts, 109, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 106, 29))
+    }
+}
+
+type SpecialPayloadProps =
+>SpecialPayloadProps : Symbol(SpecialPayloadProps, Decl(dependentDestructuredVariablesWithDefaults.ts, 111, 1))
+
+    | { kind: "v"; payload: void }
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaults.ts, 114, 7))
+>payload : Symbol(payload, Decl(dependentDestructuredVariablesWithDefaults.ts, 114, 18))
+
+    | { kind: "u"; payload: unknown }
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaults.ts, 115, 7))
+>payload : Symbol(payload, Decl(dependentDestructuredVariablesWithDefaults.ts, 115, 18))
+
+    | { kind: "i"; [k: string]: string };
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaults.ts, 116, 7))
+>k : Symbol(k, Decl(dependentDestructuredVariablesWithDefaults.ts, 116, 20))
+
+function f7b({ kind = "v", payload = 0 }: SpecialPayloadProps) {
+>f7b : Symbol(f7b, Decl(dependentDestructuredVariablesWithDefaults.ts, 116, 41))
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaults.ts, 118, 14))
+>payload : Symbol(payload, Decl(dependentDestructuredVariablesWithDefaults.ts, 118, 26))
+>SpecialPayloadProps : Symbol(SpecialPayloadProps, Decl(dependentDestructuredVariablesWithDefaults.ts, 111, 1))
+
+    if (kind === "v") {
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaults.ts, 118, 14))
+
+        const bad: void = payload;
+>bad : Symbol(bad, Decl(dependentDestructuredVariablesWithDefaults.ts, 120, 13))
+>payload : Symbol(payload, Decl(dependentDestructuredVariablesWithDefaults.ts, 118, 26))
+
+    } else if (kind === "u") {
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaults.ts, 118, 14))
+
+        const u: unknown = payload;
+>u : Symbol(u, Decl(dependentDestructuredVariablesWithDefaults.ts, 122, 13))
+>payload : Symbol(payload, Decl(dependentDestructuredVariablesWithDefaults.ts, 118, 26))
+
+    } else {
+        const bad: string = payload;
+>bad : Symbol(bad, Decl(dependentDestructuredVariablesWithDefaults.ts, 124, 13))
+>payload : Symbol(payload, Decl(dependentDestructuredVariablesWithDefaults.ts, 118, 26))
+    }
+}
+
+type MissingPayloadProps =
+>MissingPayloadProps : Symbol(MissingPayloadProps, Decl(dependentDestructuredVariablesWithDefaults.ts, 126, 1))
+
+    | { isText: true; children?: undefined }
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 129, 7))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 129, 21))
+
+    | { isText: false; children: number };
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 130, 7))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 130, 22))
+
+function f8(props: MissingPayloadProps) {
+>f8 : Symbol(f8, Decl(dependentDestructuredVariablesWithDefaults.ts, 130, 42))
+>props : Symbol(props, Decl(dependentDestructuredVariablesWithDefaults.ts, 132, 12))
+>MissingPayloadProps : Symbol(MissingPayloadProps, Decl(dependentDestructuredVariablesWithDefaults.ts, 126, 1))
+
+    const { isText = true, children = "" } = props;
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 133, 11))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 133, 26))
+>props : Symbol(props, Decl(dependentDestructuredVariablesWithDefaults.ts, 132, 12))
+
+    if (isText === true) {
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 133, 11))
+
+        const s: string = children;
+>s : Symbol(s, Decl(dependentDestructuredVariablesWithDefaults.ts, 135, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 133, 26))
+
+    } else {
+        const n: number = children;
+>n : Symbol(n, Decl(dependentDestructuredVariablesWithDefaults.ts, 137, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 133, 26))
+    }
+}
+
+type TupleAction =
+>TupleAction : Symbol(TupleAction, Decl(dependentDestructuredVariablesWithDefaults.ts, 139, 1))
+
+    | ["A", number]
+    | ["B", string];
+
+function f9([kind = "A", payload = 0]: TupleAction) {
+>f9 : Symbol(f9, Decl(dependentDestructuredVariablesWithDefaults.ts, 143, 20))
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaults.ts, 145, 13))
+>payload : Symbol(payload, Decl(dependentDestructuredVariablesWithDefaults.ts, 145, 24))
+>TupleAction : Symbol(TupleAction, Decl(dependentDestructuredVariablesWithDefaults.ts, 139, 1))
+
+    if (kind === "A") {
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaults.ts, 145, 13))
+
+        const n: number = payload;
+>n : Symbol(n, Decl(dependentDestructuredVariablesWithDefaults.ts, 147, 13))
+>payload : Symbol(payload, Decl(dependentDestructuredVariablesWithDefaults.ts, 145, 24))
+
+    } else {
+        const s: string = payload;
+>s : Symbol(s, Decl(dependentDestructuredVariablesWithDefaults.ts, 149, 13))
+>payload : Symbol(payload, Decl(dependentDestructuredVariablesWithDefaults.ts, 145, 24))
+    }
+}
+
+function f9b(action: TupleAction) {
+>f9b : Symbol(f9b, Decl(dependentDestructuredVariablesWithDefaults.ts, 151, 1))
+>action : Symbol(action, Decl(dependentDestructuredVariablesWithDefaults.ts, 153, 13))
+>TupleAction : Symbol(TupleAction, Decl(dependentDestructuredVariablesWithDefaults.ts, 139, 1))
+
+    const [kind = "A"] = action;
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaults.ts, 154, 11))
+>action : Symbol(action, Decl(dependentDestructuredVariablesWithDefaults.ts, 153, 13))
+
+    if (kind === "A") {
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaults.ts, 154, 11))
+
+        const n: number = action[1];
+>n : Symbol(n, Decl(dependentDestructuredVariablesWithDefaults.ts, 156, 13))
+>action : Symbol(action, Decl(dependentDestructuredVariablesWithDefaults.ts, 153, 13))
+>1 : Symbol(1)
+
+    } else {
+        const s: string = action[1];
+>s : Symbol(s, Decl(dependentDestructuredVariablesWithDefaults.ts, 158, 13))
+>action : Symbol(action, Decl(dependentDestructuredVariablesWithDefaults.ts, 153, 13))
+>1 : Symbol(1)
+    }
+}
+
+type OptionalTupleAction =
+>OptionalTupleAction : Symbol(OptionalTupleAction, Decl(dependentDestructuredVariablesWithDefaults.ts, 160, 1))
+
+    | ["A", number?]
+    | ["B", string];
+
+function f10([kind = "A", payload = ""]: OptionalTupleAction) {
+>f10 : Symbol(f10, Decl(dependentDestructuredVariablesWithDefaults.ts, 164, 20))
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaults.ts, 166, 14))
+>payload : Symbol(payload, Decl(dependentDestructuredVariablesWithDefaults.ts, 166, 25))
+>OptionalTupleAction : Symbol(OptionalTupleAction, Decl(dependentDestructuredVariablesWithDefaults.ts, 160, 1))
+
+    if (kind === "A") {
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaults.ts, 166, 14))
+
+        payload;
+>payload : Symbol(payload, Decl(dependentDestructuredVariablesWithDefaults.ts, 166, 25))
+
+        const bad: number = payload;
+>bad : Symbol(bad, Decl(dependentDestructuredVariablesWithDefaults.ts, 169, 13))
+>payload : Symbol(payload, Decl(dependentDestructuredVariablesWithDefaults.ts, 166, 25))
+
+    } else {
+        const s: string = payload;
+>s : Symbol(s, Decl(dependentDestructuredVariablesWithDefaults.ts, 171, 13))
+>payload : Symbol(payload, Decl(dependentDestructuredVariablesWithDefaults.ts, 166, 25))
+    }
+}
+
+function f11({ isText = true, children = "" }: Props) {
+>f11 : Symbol(f11, Decl(dependentDestructuredVariablesWithDefaults.ts, 173, 1))
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 175, 14))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 175, 29))
+>Props : Symbol(Props, Decl(dependentDestructuredVariablesWithDefaults.ts, 0, 0))
+
+    isText = false;
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 175, 14))
+
+    if (isText === true) {
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 175, 14))
+
+        const bad: string = children;
+>bad : Symbol(bad, Decl(dependentDestructuredVariablesWithDefaults.ts, 178, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 175, 29))
+    }
+}
+
+function f12({ isText = true, children = children }: Props) {
+>f12 : Symbol(f12, Decl(dependentDestructuredVariablesWithDefaults.ts, 180, 1))
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 182, 14))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 182, 29))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 182, 29))
+>Props : Symbol(Props, Decl(dependentDestructuredVariablesWithDefaults.ts, 0, 0))
+
+    if (isText === true) {
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 182, 14))
+
+        children;
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 182, 29))
+    }
+}
+
+type LiteralOptionalProps =
+>LiteralOptionalProps : Symbol(LiteralOptionalProps, Decl(dependentDestructuredVariablesWithDefaults.ts, 186, 1))
+
+    | { kind: "a"; x?: "foo" | "bar" }
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaults.ts, 189, 7))
+>x : Symbol(x, Decl(dependentDestructuredVariablesWithDefaults.ts, 189, 18))
+
+    | { kind: "b"; x?: "baz" };
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaults.ts, 190, 7))
+>x : Symbol(x, Decl(dependentDestructuredVariablesWithDefaults.ts, 190, 18))
+
+function f13({ kind = "a", x = "baz" }: LiteralOptionalProps) {
+>f13 : Symbol(f13, Decl(dependentDestructuredVariablesWithDefaults.ts, 190, 31))
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaults.ts, 192, 14))
+>x : Symbol(x, Decl(dependentDestructuredVariablesWithDefaults.ts, 192, 26))
+>LiteralOptionalProps : Symbol(LiteralOptionalProps, Decl(dependentDestructuredVariablesWithDefaults.ts, 186, 1))
+
+    if (kind === "a") {
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaults.ts, 192, 14))
+
+        const ok: "foo" | "bar" | "baz" = x;
+>ok : Symbol(ok, Decl(dependentDestructuredVariablesWithDefaults.ts, 194, 13))
+>x : Symbol(x, Decl(dependentDestructuredVariablesWithDefaults.ts, 192, 26))
+
+        const bad: "foo" | "bar" = x;
+>bad : Symbol(bad, Decl(dependentDestructuredVariablesWithDefaults.ts, 195, 13))
+>x : Symbol(x, Decl(dependentDestructuredVariablesWithDefaults.ts, 192, 26))
+
+    } else {
+        const ok: "baz" = x;
+>ok : Symbol(ok, Decl(dependentDestructuredVariablesWithDefaults.ts, 197, 13))
+>x : Symbol(x, Decl(dependentDestructuredVariablesWithDefaults.ts, 192, 26))
+    }
+}
+
+function f14<U>(
+>f14 : Symbol(f14, Decl(dependentDestructuredVariablesWithDefaults.ts, 199, 1))
+>U : Symbol(U, Decl(dependentDestructuredVariablesWithDefaults.ts, 201, 13))
+
+    { isText = true, children = 0 }:
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 202, 5))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 202, 20))
+
+        | { isText: true; children: U }
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 203, 11))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 203, 25))
+>U : Symbol(U, Decl(dependentDestructuredVariablesWithDefaults.ts, 201, 13))
+
+        | { isText: false; children: number }
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 204, 11))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 204, 26))
+
+) {
+    if (isText === true) {
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 202, 5))
+
+        const bad: U = children;
+>bad : Symbol(bad, Decl(dependentDestructuredVariablesWithDefaults.ts, 207, 13))
+>U : Symbol(U, Decl(dependentDestructuredVariablesWithDefaults.ts, 201, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 202, 20))
+    }
+}
+
+function f15<U extends {}>(
+>f15 : Symbol(f15, Decl(dependentDestructuredVariablesWithDefaults.ts, 209, 1))
+>U : Symbol(U, Decl(dependentDestructuredVariablesWithDefaults.ts, 211, 13))
+
+    { isText = true, children = 0 }:
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 212, 5))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 212, 20))
+
+        | { isText: true; children: U }
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 213, 11))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 213, 25))
+>U : Symbol(U, Decl(dependentDestructuredVariablesWithDefaults.ts, 211, 13))
+
+        | { isText: false; children: number }
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 214, 11))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 214, 26))
+
+) {
+    if (isText === true) {
+>isText : Symbol(isText, Decl(dependentDestructuredVariablesWithDefaults.ts, 212, 5))
+
+        const ok: U = children;
+>ok : Symbol(ok, Decl(dependentDestructuredVariablesWithDefaults.ts, 217, 13))
+>U : Symbol(U, Decl(dependentDestructuredVariablesWithDefaults.ts, 211, 13))
+>children : Symbol(children, Decl(dependentDestructuredVariablesWithDefaults.ts, 212, 20))
+    }
+}
+
+type ReadonlyTupleAction = readonly ["A", number] | readonly ["B", string];
+>ReadonlyTupleAction : Symbol(ReadonlyTupleAction, Decl(dependentDestructuredVariablesWithDefaults.ts, 219, 1))
+
+function f16([kind = "A", payload = 0]: ReadonlyTupleAction) {
+>f16 : Symbol(f16, Decl(dependentDestructuredVariablesWithDefaults.ts, 221, 75))
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaults.ts, 222, 14))
+>payload : Symbol(payload, Decl(dependentDestructuredVariablesWithDefaults.ts, 222, 25))
+>ReadonlyTupleAction : Symbol(ReadonlyTupleAction, Decl(dependentDestructuredVariablesWithDefaults.ts, 219, 1))
+
+    if (kind === "A") {
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaults.ts, 222, 14))
+
+        const n: number = payload;
+>n : Symbol(n, Decl(dependentDestructuredVariablesWithDefaults.ts, 224, 13))
+>payload : Symbol(payload, Decl(dependentDestructuredVariablesWithDefaults.ts, 222, 25))
+
+    } else {
+        const s: string = payload;
+>s : Symbol(s, Decl(dependentDestructuredVariablesWithDefaults.ts, 226, 13))
+>payload : Symbol(payload, Decl(dependentDestructuredVariablesWithDefaults.ts, 222, 25))
+    }
+}
+
+type VariadicTupleAction = ["A", ...number[]] | ["B", string];
+>VariadicTupleAction : Symbol(VariadicTupleAction, Decl(dependentDestructuredVariablesWithDefaults.ts, 228, 1))
+
+function f17([kind = "A", payload = ""]: VariadicTupleAction) {
+>f17 : Symbol(f17, Decl(dependentDestructuredVariablesWithDefaults.ts, 230, 62))
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaults.ts, 231, 14))
+>payload : Symbol(payload, Decl(dependentDestructuredVariablesWithDefaults.ts, 231, 25))
+>VariadicTupleAction : Symbol(VariadicTupleAction, Decl(dependentDestructuredVariablesWithDefaults.ts, 228, 1))
+
+    if (kind === "A") {
+>kind : Symbol(kind, Decl(dependentDestructuredVariablesWithDefaults.ts, 231, 14))
+
+        const bad: number = payload;
+>bad : Symbol(bad, Decl(dependentDestructuredVariablesWithDefaults.ts, 233, 13))
+>payload : Symbol(payload, Decl(dependentDestructuredVariablesWithDefaults.ts, 231, 25))
+
+    } else {
+        const s: string = payload;
+>s : Symbol(s, Decl(dependentDestructuredVariablesWithDefaults.ts, 235, 13))
+>payload : Symbol(payload, Decl(dependentDestructuredVariablesWithDefaults.ts, 231, 25))
+    }
+}
+

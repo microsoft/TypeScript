@@ -1,0 +1,309 @@
+dependentDestructuredVariablesWithDefaults.ts(70,15): error TS2322: Type 'string | 0' is not assignable to type 'string'.
+  Type 'number' is not assignable to type 'string'.
+dependentDestructuredVariablesWithDefaults.ts(78,15): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+dependentDestructuredVariablesWithDefaults.ts(89,15): error TS2322: Type 'string | number' is not assignable to type 'number'.
+  Type 'string' is not assignable to type 'number'.
+dependentDestructuredVariablesWithDefaults.ts(99,15): error TS2322: Type 'string | number' is not assignable to type 'number'.
+  Type 'string' is not assignable to type 'number'.
+dependentDestructuredVariablesWithDefaults.ts(110,15): error TS2322: Type 'string | number' is not assignable to type 'number'.
+  Type 'string' is not assignable to type 'number'.
+dependentDestructuredVariablesWithDefaults.ts(121,15): error TS2322: Type 'number' is not assignable to type 'void'.
+dependentDestructuredVariablesWithDefaults.ts(125,15): error TS2322: Type 'string | 0' is not assignable to type 'string'.
+  Type 'number' is not assignable to type 'string'.
+dependentDestructuredVariablesWithDefaults.ts(170,15): error TS2322: Type 'number | ""' is not assignable to type 'number'.
+  Type 'string' is not assignable to type 'number'.
+dependentDestructuredVariablesWithDefaults.ts(178,9): error TS2367: This comparison appears to be unintentional because the types 'false' and 'true' have no overlap.
+dependentDestructuredVariablesWithDefaults.ts(179,15): error TS2322: Type 'string | number' is not assignable to type 'string'.
+  Type 'number' is not assignable to type 'string'.
+dependentDestructuredVariablesWithDefaults.ts(183,31): error TS7022: 'children' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.
+dependentDestructuredVariablesWithDefaults.ts(183,42): error TS2372: Parameter 'children' cannot reference itself.
+dependentDestructuredVariablesWithDefaults.ts(196,15): error TS2322: Type '"bar" | "baz" | "foo"' is not assignable to type '"bar" | "foo"'.
+  Type '"baz"' is not assignable to type '"bar" | "foo"'.
+dependentDestructuredVariablesWithDefaults.ts(208,15): error TS2322: Type '0 | U' is not assignable to type 'U'.
+  'U' could be instantiated with an arbitrary type which could be unrelated to '0 | U'.
+dependentDestructuredVariablesWithDefaults.ts(234,15): error TS2322: Type 'number | ""' is not assignable to type 'number'.
+  Type 'string' is not assignable to type 'number'.
+
+
+==== dependentDestructuredVariablesWithDefaults.ts (15 errors) ====
+    // Repro from #50139
+    type Props =
+        | { isText: true; children: string }
+        | { isText: false; children: number };
+    
+    function f1({ isText = true, children = "" }: Props) {
+        if (isText === true) {
+            const s: string = children;
+        } else if (isText === false) {
+            const n: number = children;
+        }
+    }
+    
+    function f2(props: Props) {
+        const { isText = true, children = "" } = props;
+        if (isText === true) {
+            const s: string = children;
+        } else {
+            const n: number = children;
+        }
+    }
+    
+    function f3(props: Props) {
+        const { isText = true } = props;
+        if (isText === true) {
+            const s: string = props.children;
+        } else {
+            const n: number = props.children;
+        }
+    }
+    
+    function f3b(props: Props | undefined) {
+        if (props) {
+            const { isText = true } = props;
+            if (isText === true) {
+                const s: string = props.children;
+            } else {
+                const n: number = props.children;
+            }
+        }
+    }
+    
+    function f4<T extends Props>({ isText = true, children = "" }: T) {
+        if (isText === true) {
+            const s: string = children;
+        } else {
+            const n: number = children;
+        }
+    }
+    
+    function f4b<T extends string>(
+        { isText = true, children = 0 }:
+            | { isText: true; children: `prefix_${T}` }
+            | { isText: false; children: number }
+    ) {
+        if (isText === true) {
+            const s: `prefix_${T}` = children;
+        } else {
+            const n: number = children;
+        }
+    }
+    
+    type OptionalPayloadProps =
+        | { isText: true; children?: string }
+        | { isText: false; children?: number };
+    
+    function f5({ isText = false, children = 0 }: OptionalPayloadProps) {
+        if (isText === true) {
+            children;
+            const bad: string = children;
+                  ~~~
+!!! error TS2322: Type 'string | 0' is not assignable to type 'string'.
+!!! error TS2322:   Type 'number' is not assignable to type 'string'.
+        } else {
+            const n: number = children;
+        }
+    }
+    
+    function f5b({ isText = false, children = undefined }: OptionalPayloadProps) {
+        if (isText === true) {
+            const bad: string = children;
+                  ~~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
+        }
+    }
+    
+    type OptionalDiscriminantProps =
+        | { isText?: true; children: string }
+        | { isText?: false; children: number };
+    
+    function f6({ isText = false, children = "" }: OptionalDiscriminantProps) {
+        if (isText === false) {
+            children;
+            const bad: number = children;
+                  ~~~
+!!! error TS2322: Type 'string | number' is not assignable to type 'number'.
+!!! error TS2322:   Type 'string' is not assignable to type 'number'.
+        }
+    }
+    
+    type AsymmetricOptionalDiscriminantProps =
+        | { isText?: true; children: string }
+        | { isText: false; children: number };
+    
+    function f6b({ isText = false, children = "" }: AsymmetricOptionalDiscriminantProps) {
+        if (isText === false) {
+            const bad: number = children;
+                  ~~~
+!!! error TS2322: Type 'string | number' is not assignable to type 'number'.
+!!! error TS2322:   Type 'string' is not assignable to type 'number'.
+        }
+    }
+    
+    type UndefDiscriminantProps =
+        | { isText: true | undefined; children: string }
+        | { isText: false; children: number };
+    
+    function f7({ isText = false, children = "" }: UndefDiscriminantProps) {
+        if (isText === false) {
+            children;
+            const bad: number = children;
+                  ~~~
+!!! error TS2322: Type 'string | number' is not assignable to type 'number'.
+!!! error TS2322:   Type 'string' is not assignable to type 'number'.
+        }
+    }
+    
+    type SpecialPayloadProps =
+        | { kind: "v"; payload: void }
+        | { kind: "u"; payload: unknown }
+        | { kind: "i"; [k: string]: string };
+    
+    function f7b({ kind = "v", payload = 0 }: SpecialPayloadProps) {
+        if (kind === "v") {
+            const bad: void = payload;
+                  ~~~
+!!! error TS2322: Type 'number' is not assignable to type 'void'.
+        } else if (kind === "u") {
+            const u: unknown = payload;
+        } else {
+            const bad: string = payload;
+                  ~~~
+!!! error TS2322: Type 'string | 0' is not assignable to type 'string'.
+!!! error TS2322:   Type 'number' is not assignable to type 'string'.
+        }
+    }
+    
+    type MissingPayloadProps =
+        | { isText: true; children?: undefined }
+        | { isText: false; children: number };
+    
+    function f8(props: MissingPayloadProps) {
+        const { isText = true, children = "" } = props;
+        if (isText === true) {
+            const s: string = children;
+        } else {
+            const n: number = children;
+        }
+    }
+    
+    type TupleAction =
+        | ["A", number]
+        | ["B", string];
+    
+    function f9([kind = "A", payload = 0]: TupleAction) {
+        if (kind === "A") {
+            const n: number = payload;
+        } else {
+            const s: string = payload;
+        }
+    }
+    
+    function f9b(action: TupleAction) {
+        const [kind = "A"] = action;
+        if (kind === "A") {
+            const n: number = action[1];
+        } else {
+            const s: string = action[1];
+        }
+    }
+    
+    type OptionalTupleAction =
+        | ["A", number?]
+        | ["B", string];
+    
+    function f10([kind = "A", payload = ""]: OptionalTupleAction) {
+        if (kind === "A") {
+            payload;
+            const bad: number = payload;
+                  ~~~
+!!! error TS2322: Type 'number | ""' is not assignable to type 'number'.
+!!! error TS2322:   Type 'string' is not assignable to type 'number'.
+        } else {
+            const s: string = payload;
+        }
+    }
+    
+    function f11({ isText = true, children = "" }: Props) {
+        isText = false;
+        if (isText === true) {
+            ~~~~~~~~~~~~~~~
+!!! error TS2367: This comparison appears to be unintentional because the types 'false' and 'true' have no overlap.
+            const bad: string = children;
+                  ~~~
+!!! error TS2322: Type 'string | number' is not assignable to type 'string'.
+!!! error TS2322:   Type 'number' is not assignable to type 'string'.
+        }
+    }
+    
+    function f12({ isText = true, children = children }: Props) {
+                                  ~~~~~~~~
+!!! error TS7022: 'children' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.
+                                             ~~~~~~~~
+!!! error TS2372: Parameter 'children' cannot reference itself.
+        if (isText === true) {
+            children;
+        }
+    }
+    
+    type LiteralOptionalProps =
+        | { kind: "a"; x?: "foo" | "bar" }
+        | { kind: "b"; x?: "baz" };
+    
+    function f13({ kind = "a", x = "baz" }: LiteralOptionalProps) {
+        if (kind === "a") {
+            const ok: "foo" | "bar" | "baz" = x;
+            const bad: "foo" | "bar" = x;
+                  ~~~
+!!! error TS2322: Type '"bar" | "baz" | "foo"' is not assignable to type '"bar" | "foo"'.
+!!! error TS2322:   Type '"baz"' is not assignable to type '"bar" | "foo"'.
+        } else {
+            const ok: "baz" = x;
+        }
+    }
+    
+    function f14<U>(
+        { isText = true, children = 0 }:
+            | { isText: true; children: U }
+            | { isText: false; children: number }
+    ) {
+        if (isText === true) {
+            const bad: U = children;
+                  ~~~
+!!! error TS2322: Type '0 | U' is not assignable to type 'U'.
+!!! error TS2322:   'U' could be instantiated with an arbitrary type which could be unrelated to '0 | U'.
+        }
+    }
+    
+    function f15<U extends {}>(
+        { isText = true, children = 0 }:
+            | { isText: true; children: U }
+            | { isText: false; children: number }
+    ) {
+        if (isText === true) {
+            const ok: U = children;
+        }
+    }
+    
+    type ReadonlyTupleAction = readonly ["A", number] | readonly ["B", string];
+    function f16([kind = "A", payload = 0]: ReadonlyTupleAction) {
+        if (kind === "A") {
+            const n: number = payload;
+        } else {
+            const s: string = payload;
+        }
+    }
+    
+    type VariadicTupleAction = ["A", ...number[]] | ["B", string];
+    function f17([kind = "A", payload = ""]: VariadicTupleAction) {
+        if (kind === "A") {
+            const bad: number = payload;
+                  ~~~
+!!! error TS2322: Type 'number | ""' is not assignable to type 'number'.
+!!! error TS2322:   Type 'string' is not assignable to type 'number'.
+        } else {
+            const s: string = payload;
+        }
+    }
+    

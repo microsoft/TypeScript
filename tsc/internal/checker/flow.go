@@ -1451,7 +1451,7 @@ func (c *Checker) getDiscriminantPropertyAccess(f *FlowState, expr *ast.Node, co
 				if f.declaredType.flags&TypeFlagsUnion != 0 && c.isTypeSubsetOf(computedType, f.declaredType) {
 					t = f.declaredType
 				}
-				if c.isDiscriminantProperty(t, name) {
+				if c.isDiscriminantProperty(t, name) && (!ast.IsBindingElement(access) || access.Initializer() == nil || c.isBindingElementDefaultUnreachable(access, computedType)) {
 					return access
 				}
 			}
@@ -1469,7 +1469,7 @@ func (c *Checker) getCandidateDiscriminantPropertyAccess(f *FlowState, expr *ast
 		if ast.IsIdentifier(expr) {
 			symbol := c.getResolvedSymbol(expr)
 			declaration := c.getExportSymbolOfValueSymbolIfExported(symbol).ValueDeclaration()
-			if declaration != nil && (ast.IsBindingElement(declaration) || ast.IsParameterDeclaration(declaration)) && f.reference == declaration.Parent && declaration.Initializer() == nil && !hasDotDotDotToken(declaration) {
+			if declaration != nil && (ast.IsBindingElement(declaration) || ast.IsParameterDeclaration(declaration) && declaration.Initializer() == nil) && f.reference == declaration.Parent && !hasDotDotDotToken(declaration) {
 				return declaration
 			}
 		}
@@ -1488,7 +1488,7 @@ func (c *Checker) getCandidateDiscriminantPropertyAccess(f *FlowState, expr *ast
 				return initializer
 			}
 			// Given 'const { kind: x } = obj', allow 'x' as an alias for 'obj.kind'
-			if ast.IsBindingElement(declaration) && declaration.Initializer() == nil {
+			if ast.IsBindingElement(declaration) && !hasDotDotDotToken(declaration) {
 				initializer = getCandidateVariableDeclarationInitializer(declaration.Parent.Parent)
 				if initializer != nil && (ast.IsIdentifier(initializer) || ast.IsAccessExpression(initializer)) && c.isMatchingReference(f.reference, initializer) {
 					return declaration
