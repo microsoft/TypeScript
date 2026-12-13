@@ -375,7 +375,13 @@ function f7b({ kind = "v", payload = 0 }: SpecialPayloadProps) {
 
         const bad: void = payload;
 >bad : void
->payload : 0
+>payload : void | 0
+
+        payload.toFixed();
+>payload.toFixed() : any
+>payload.toFixed : any
+>payload : void | 0
+>toFixed : any
 
     } else if (kind === "u") {
 >kind === "u" : boolean
@@ -392,6 +398,96 @@ function f7b({ kind = "v", payload = 0 }: SpecialPayloadProps) {
 >payload : string | 0
     }
 }
+
+const returnsVoid: () => void = () => "not a number";
+>returnsVoid : () => void
+>() => "not a number" : () => string
+>"not a number" : "not a number"
+
+f7b({ kind: "v", payload: returnsVoid() });
+>f7b({ kind: "v", payload: returnsVoid() }) : void
+>f7b : ({ kind, payload }: SpecialPayloadProps) => void
+>{ kind: "v", payload: returnsVoid() } : { kind: "v"; payload: void; }
+>kind : "v"
+>"v" : "v"
+>payload : void
+>returnsVoid() : void
+>returnsVoid : () => void
+
+type GenericVoidPayloadProps<T> =
+>GenericVoidPayloadProps : GenericVoidPayloadProps<T>
+
+    | { kind: "v"; payload: T }
+>kind : "v"
+>payload : T
+
+    | { kind: "u"; payload: unknown };
+>kind : "u"
+>payload : unknown
+
+function f7c<T extends void>({ kind = "v", payload = 0 }: GenericVoidPayloadProps<T>) {
+>f7c : <T extends void>({ kind, payload }: GenericVoidPayloadProps<T>) => void
+>kind : "u" | "v"
+>"v" : "v"
+>payload : unknown
+>0 : 0
+
+    if (kind === "v") {
+>kind === "v" : boolean
+>kind : "u" | "v"
+>"v" : "v"
+
+        payload.toFixed();
+>payload.toFixed() : any
+>payload.toFixed : any
+>payload : 0 | T
+>toFixed : any
+    }
+}
+
+f7c({ kind: "v", payload: returnsVoid() });
+>f7c({ kind: "v", payload: returnsVoid() }) : void
+>f7c : <T extends void>({ kind, payload }: GenericVoidPayloadProps<T>) => void
+>{ kind: "v", payload: returnsVoid() } : { kind: "v"; payload: void; }
+>kind : "v"
+>"v" : "v"
+>payload : void
+>returnsVoid() : void
+>returnsVoid : () => void
+
+function f7d(props: SpecialPayloadProps) {
+>f7d : (props: SpecialPayloadProps) => void
+>props : SpecialPayloadProps
+
+    const { kind = "v", payload = 0 } = props;
+>kind : "i" | "u" | "v"
+>"v" : "v"
+>payload : unknown
+>0 : 0
+>props : SpecialPayloadProps
+
+    if (kind === "v") {
+>kind === "v" : boolean
+>kind : "i" | "u" | "v"
+>"v" : "v"
+
+        payload.toFixed();
+>payload.toFixed() : any
+>payload.toFixed : any
+>payload : void | 0
+>toFixed : any
+    }
+}
+
+f7d({ kind: "v", payload: returnsVoid() });
+>f7d({ kind: "v", payload: returnsVoid() }) : void
+>f7d : (props: SpecialPayloadProps) => void
+>{ kind: "v", payload: returnsVoid() } : { kind: "v"; payload: void; }
+>kind : "v"
+>"v" : "v"
+>payload : void
+>returnsVoid() : void
+>returnsVoid : () => void
 
 type MissingPayloadProps =
 >MissingPayloadProps : MissingPayloadProps

@@ -18323,7 +18323,9 @@ func (c *Checker) getBindingElementTypeFromParentType(declaration *ast.Node, par
 		}
 		if ast.WalkUpBindingElementsAndPatterns(declaration).Type() != nil {
 			initType := c.getRegularTypeOfLiteralType(c.checkDeclarationInitializer(declaration, CheckModeNormal, nil))
-			return c.getUnionTypeEx([]*Type{c.getNonUndefinedType(t), initType}, UnionReductionSubtype, nil, nil)
+			// A callback typed as returning void can return a value, so a default does not
+			// allow us to discard void when reconstructing the narrowed binding type.
+			return c.getUnionTypeEx([]*Type{c.getNonUndefinedTypeEx(t, true), initType}, UnionReductionSubtype, nil, nil)
 		}
 	} else if ast.WalkUpBindingElementsAndPatterns(declaration).Type() != nil {
 		// In strict null checking mode, if a default value of a non-undefined type is specified, remove
@@ -18333,7 +18335,7 @@ func (c *Checker) getBindingElementTypeFromParentType(declaration *ast.Node, par
 		}
 		return t
 	}
-	return c.widenTypeInferredFromInitializer(declaration, c.getUnionTypeEx([]*Type{c.getNonUndefinedType(t), c.checkDeclarationInitializer(declaration, CheckModeNormal, nil)}, UnionReductionSubtype, nil, nil))
+	return c.widenTypeInferredFromInitializer(declaration, c.getUnionTypeEx([]*Type{c.getNonUndefinedTypeEx(t, isNarrowed), c.checkDeclarationInitializer(declaration, CheckModeNormal, nil)}, UnionReductionSubtype, nil, nil))
 }
 
 func (c *Checker) isBindingElementDefaultUnreachable(declaration *ast.Node, parentType *Type) bool {
@@ -32770,6 +32772,10 @@ func (c *Checker) hasContextualTypeWithNoGenericTypes(node *ast.Node, checkMode 
 }
 
 func (c *Checker) getNonUndefinedType(t *Type) *Type {
+	return c.getNonUndefinedTypeEx(t, false)
+}
+
+func (c *Checker) getNonUndefinedTypeEx(t *Type, keepVoid bool) *Type {
 	typeOrConstraint := t
 	if someType(t, c.isGenericTypeWithUndefinedConstraint) {
 		typeOrConstraint = c.mapType(t, func(t *Type) *Type {
@@ -32777,6 +32783,11 @@ func (c *Checker) getNonUndefinedType(t *Type) *Type {
 				return c.getBaseConstraintOrType(t)
 			}
 			return t
+		})
+	}
+	if keepVoid {
+		return c.filterType(typeOrConstraint, func(t *Type) bool {
+			return c.hasTypeFacts(t, TypeFactsNEUndefined) || c.maybeTypeOfKindConsideringBaseConstraint(t, TypeFlagsVoid)
 		})
 	}
 	return c.getTypeWithFacts(typeOrConstraint, TypeFactsNEUndefined)

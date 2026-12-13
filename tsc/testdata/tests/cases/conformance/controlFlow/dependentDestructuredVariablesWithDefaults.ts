@@ -124,12 +124,37 @@ type SpecialPayloadProps =
 function f7b({ kind = "v", payload = 0 }: SpecialPayloadProps) {
     if (kind === "v") {
         const bad: void = payload;
+        payload.toFixed();
     } else if (kind === "u") {
         const u: unknown = payload;
     } else {
         const bad: string = payload;
     }
 }
+
+const returnsVoid: () => void = () => "not a number";
+f7b({ kind: "v", payload: returnsVoid() });
+
+type GenericVoidPayloadProps<T> =
+    | { kind: "v"; payload: T }
+    | { kind: "u"; payload: unknown };
+
+function f7c<T extends void>({ kind = "v", payload = 0 }: GenericVoidPayloadProps<T>) {
+    if (kind === "v") {
+        payload.toFixed();
+    }
+}
+
+f7c({ kind: "v", payload: returnsVoid() });
+
+function f7d(props: SpecialPayloadProps) {
+    const { kind = "v", payload = 0 } = props;
+    if (kind === "v") {
+        payload.toFixed();
+    }
+}
+
+f7d({ kind: "v", payload: returnsVoid() });
 
 type MissingPayloadProps =
     | { isText: true; children?: undefined }

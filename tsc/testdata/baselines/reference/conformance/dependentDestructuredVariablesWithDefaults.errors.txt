@@ -8,25 +8,32 @@ dependentDestructuredVariablesWithDefaults.ts(99,15): error TS2322: Type 'string
   Type 'string' is not assignable to type 'number'.
 dependentDestructuredVariablesWithDefaults.ts(110,15): error TS2322: Type 'string | number' is not assignable to type 'number'.
   Type 'string' is not assignable to type 'number'.
-dependentDestructuredVariablesWithDefaults.ts(121,15): error TS2322: Type 'number' is not assignable to type 'void'.
-dependentDestructuredVariablesWithDefaults.ts(125,15): error TS2322: Type 'string | 0' is not assignable to type 'string'.
+dependentDestructuredVariablesWithDefaults.ts(121,15): error TS2322: Type 'void | 0' is not assignable to type 'void'.
+  Type 'number' is not assignable to type 'void'.
+dependentDestructuredVariablesWithDefaults.ts(122,17): error TS2339: Property 'toFixed' does not exist on type 'void | 0'.
+  Property 'toFixed' does not exist on type 'void'.
+dependentDestructuredVariablesWithDefaults.ts(126,15): error TS2322: Type 'string | 0' is not assignable to type 'string'.
   Type 'number' is not assignable to type 'string'.
-dependentDestructuredVariablesWithDefaults.ts(170,15): error TS2322: Type 'number | ""' is not assignable to type 'number'.
+dependentDestructuredVariablesWithDefaults.ts(139,17): error TS2339: Property 'toFixed' does not exist on type '0 | T'.
+  Property 'toFixed' does not exist on type 'T'.
+dependentDestructuredVariablesWithDefaults.ts(148,17): error TS2339: Property 'toFixed' does not exist on type 'void | 0'.
+  Property 'toFixed' does not exist on type 'void'.
+dependentDestructuredVariablesWithDefaults.ts(195,15): error TS2322: Type 'number | ""' is not assignable to type 'number'.
   Type 'string' is not assignable to type 'number'.
-dependentDestructuredVariablesWithDefaults.ts(178,9): error TS2367: This comparison appears to be unintentional because the types 'false' and 'true' have no overlap.
-dependentDestructuredVariablesWithDefaults.ts(179,15): error TS2322: Type 'string | number' is not assignable to type 'string'.
+dependentDestructuredVariablesWithDefaults.ts(203,9): error TS2367: This comparison appears to be unintentional because the types 'false' and 'true' have no overlap.
+dependentDestructuredVariablesWithDefaults.ts(204,15): error TS2322: Type 'string | number' is not assignable to type 'string'.
   Type 'number' is not assignable to type 'string'.
-dependentDestructuredVariablesWithDefaults.ts(183,31): error TS7022: 'children' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.
-dependentDestructuredVariablesWithDefaults.ts(183,42): error TS2372: Parameter 'children' cannot reference itself.
-dependentDestructuredVariablesWithDefaults.ts(196,15): error TS2322: Type '"bar" | "baz" | "foo"' is not assignable to type '"bar" | "foo"'.
+dependentDestructuredVariablesWithDefaults.ts(208,31): error TS7022: 'children' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.
+dependentDestructuredVariablesWithDefaults.ts(208,42): error TS2372: Parameter 'children' cannot reference itself.
+dependentDestructuredVariablesWithDefaults.ts(221,15): error TS2322: Type '"bar" | "baz" | "foo"' is not assignable to type '"bar" | "foo"'.
   Type '"baz"' is not assignable to type '"bar" | "foo"'.
-dependentDestructuredVariablesWithDefaults.ts(208,15): error TS2322: Type '0 | U' is not assignable to type 'U'.
+dependentDestructuredVariablesWithDefaults.ts(233,15): error TS2322: Type '0 | U' is not assignable to type 'U'.
   'U' could be instantiated with an arbitrary type which could be unrelated to '0 | U'.
-dependentDestructuredVariablesWithDefaults.ts(234,15): error TS2322: Type 'number | ""' is not assignable to type 'number'.
+dependentDestructuredVariablesWithDefaults.ts(259,15): error TS2322: Type 'number | ""' is not assignable to type 'number'.
   Type 'string' is not assignable to type 'number'.
 
 
-==== dependentDestructuredVariablesWithDefaults.ts (15 errors) ====
+==== dependentDestructuredVariablesWithDefaults.ts (18 errors) ====
     // Repro from #50139
     type Props =
         | { isText: true; children: string }
@@ -164,7 +171,12 @@ dependentDestructuredVariablesWithDefaults.ts(234,15): error TS2322: Type 'numbe
         if (kind === "v") {
             const bad: void = payload;
                   ~~~
-!!! error TS2322: Type 'number' is not assignable to type 'void'.
+!!! error TS2322: Type 'void | 0' is not assignable to type 'void'.
+!!! error TS2322:   Type 'number' is not assignable to type 'void'.
+            payload.toFixed();
+                    ~~~~~~~
+!!! error TS2339: Property 'toFixed' does not exist on type 'void | 0'.
+!!! error TS2339:   Property 'toFixed' does not exist on type 'void'.
         } else if (kind === "u") {
             const u: unknown = payload;
         } else {
@@ -174,6 +186,36 @@ dependentDestructuredVariablesWithDefaults.ts(234,15): error TS2322: Type 'numbe
 !!! error TS2322:   Type 'number' is not assignable to type 'string'.
         }
     }
+    
+    const returnsVoid: () => void = () => "not a number";
+    f7b({ kind: "v", payload: returnsVoid() });
+    
+    type GenericVoidPayloadProps<T> =
+        | { kind: "v"; payload: T }
+        | { kind: "u"; payload: unknown };
+    
+    function f7c<T extends void>({ kind = "v", payload = 0 }: GenericVoidPayloadProps<T>) {
+        if (kind === "v") {
+            payload.toFixed();
+                    ~~~~~~~
+!!! error TS2339: Property 'toFixed' does not exist on type '0 | T'.
+!!! error TS2339:   Property 'toFixed' does not exist on type 'T'.
+        }
+    }
+    
+    f7c({ kind: "v", payload: returnsVoid() });
+    
+    function f7d(props: SpecialPayloadProps) {
+        const { kind = "v", payload = 0 } = props;
+        if (kind === "v") {
+            payload.toFixed();
+                    ~~~~~~~
+!!! error TS2339: Property 'toFixed' does not exist on type 'void | 0'.
+!!! error TS2339:   Property 'toFixed' does not exist on type 'void'.
+        }
+    }
+    
+    f7d({ kind: "v", payload: returnsVoid() });
     
     type MissingPayloadProps =
         | { isText: true; children?: undefined }
