@@ -1455,7 +1455,7 @@ func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type)
 			}
 			if minIndex > stackIndex {
 				saveVarianceStack := c.varianceStack
-				c.varianceStack = nil
+				c.varianceStack = append([]VarianceStackEntry(nil), c.varianceStack[:stackIndex]...)
 				c.getVariancesWorker(saveVarianceStack[minIndex].symbol, saveVarianceStack[minIndex].typeParameters)
 				c.varianceStack = saveVarianceStack
 			}
