@@ -1,4 +1,4 @@
-// @target: es2017, es2021, es2022
+// @target: es2015, es2017, es2021, es2022
 
 class A {
     #x: any = 0;
