@@ -871,6 +871,17 @@ describe("API", { concurrency }, () => {
         assert.strictEqual(retainedAfterDispose.sourceFile, retainedAgain.sourceFile);
     });
 
+    test("JSDoc @type on a method keeps the method body", () => {
+        using api = spawnAPI();
+        using retained = api.createSourceFile("/example.js", "class Example {\n/** @type {mixed} value */\nmethod(value) {}\n}\n");
+        const classDeclaration = retained.sourceFile.statements[0];
+        assert.ok(isClassDeclaration(classDeclaration));
+        const method = classDeclaration.members[0];
+        assert.ok(isMethodDeclaration(method));
+        assert.equal(method.body?.kind, SyntaxKind.Block);
+        assert.strictEqual(visitEachChild(method, child => child), method);
+    });
+
     test("remote declarations lazily fetch and cache binder symbols", () => {
         const sourceText = "function present() {}";
         using api = spawnAPI({
