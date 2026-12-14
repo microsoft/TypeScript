@@ -1,0 +1,264 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>interface IOptions {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^^^^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+                    ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>    check: boolean;
+     ^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+          ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+            ^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+                   ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>    files: string;
+     ^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+          ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+            ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+                  ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>    primary: string;
+     ^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+            ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+              ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+                    ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>var {
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.object.ts
+>    check: isReportMode = false,
+     ^^^^^
+ source.ts meta.var.expr.ts meta.object-literal.key.ts
+          ^
+ source.ts meta.var.expr.ts punctuation.separator.key-value.ts
+            ^^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                           ^^^^^
+ source.ts meta.var.expr.ts constant.language.boolean.false.ts
+                                ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+>    files = '**/locals/*.json',
+     ^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+              ^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+                              ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                               ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+>    primary: primaryLanguage = 'en'
+     ^^^^^^^
+ source.ts meta.var.expr.ts meta.object-literal.key.ts
+            ^
+ source.ts meta.var.expr.ts punctuation.separator.key-value.ts
+              ^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                              ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                                ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                 ^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+                                   ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>}: IOptions = null;
+ ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.object.ts
+  ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+    ^^^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts entity.name.type.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^^^^
+ source.ts meta.var.expr.ts constant.language.null.ts
+                   ^
+ source.ts punctuation.terminator.statement.ts
+>function sync({
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^^^^
+ source.ts meta.function.ts entity.name.function.ts
+              ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+               ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.binding-pattern.object.ts
+>    check: isReportMode = false,
+     ^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.object-literal.key.ts
+          ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.key-value.ts
+            ^^^^^^^^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.other.readwrite.ts
+                         ^
+ source.ts meta.function.ts meta.parameters.ts keyword.operator.assignment.ts
+                           ^^^^^
+ source.ts meta.function.ts meta.parameters.ts constant.language.boolean.false.ts
+                                ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.comma.ts
+>    files = '**/locals/*.json',
+     ^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.other.readwrite.ts
+           ^
+ source.ts meta.function.ts meta.parameters.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.function.ts meta.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+              ^^^^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.parameters.ts string.quoted.single.ts
+                              ^
+ source.ts meta.function.ts meta.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                               ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.comma.ts
+>    primary: primaryLanguage = 'en'
+     ^^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.object-literal.key.ts
+            ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.key-value.ts
+              ^^^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.other.readwrite.ts
+                              ^
+ source.ts meta.function.ts meta.parameters.ts keyword.operator.assignment.ts
+                                ^
+ source.ts meta.function.ts meta.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                 ^^
+ source.ts meta.function.ts meta.parameters.ts string.quoted.single.ts
+                                   ^
+ source.ts meta.function.ts meta.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>}: IOptions) {
+ ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.binding-pattern.object.ts
+  ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+    ^^^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+            ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+              ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>
+>var [
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.array.ts
+>    check2 = false,
+     ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+              ^^^^^
+ source.ts meta.var.expr.ts constant.language.boolean.false.ts
+                   ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+>    files2 = '**/locals/*.json',
+     ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+              ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+               ^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+                               ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+>    primary2 = 'en'
+     ^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                 ^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+                   ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>] = [];
+ ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.array.ts
+   ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+     ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+      ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+       ^
+ source.ts punctuation.terminator.statement.ts
+>function sync2([
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^^^^^
+ source.ts meta.function.ts entity.name.function.ts
+               ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.binding-pattern.array.ts
+>    check2 = false,
+     ^^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.function.ts meta.parameters.ts keyword.operator.assignment.ts
+              ^^^^^
+ source.ts meta.function.ts meta.parameters.ts constant.language.boolean.false.ts
+                   ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.comma.ts
+>    files2 = '**/locals/*.json',
+     ^^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.function.ts meta.parameters.ts keyword.operator.assignment.ts
+              ^
+ source.ts meta.function.ts meta.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+               ^^^^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.parameters.ts string.quoted.single.ts
+                               ^
+ source.ts meta.function.ts meta.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.comma.ts
+>    primary2 = 'en'
+     ^^^^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.function.ts meta.parameters.ts keyword.operator.assignment.ts
+                ^
+ source.ts meta.function.ts meta.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                 ^^
+ source.ts meta.function.ts meta.parameters.ts string.quoted.single.ts
+                   ^
+ source.ts meta.function.ts meta.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>]) {
+ ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.binding-pattern.array.ts
+  ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+    ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts

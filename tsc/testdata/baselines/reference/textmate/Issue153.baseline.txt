@@ -1,0 +1,673 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>import {Vector3, Vector} from 'vectors';
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+         ^^^^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                ^
+ source.ts meta.import.ts meta.block.ts punctuation.separator.comma.ts
+                  ^^^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                          ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                               ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                ^^^^^^^
+ source.ts meta.import.ts string.quoted.single.ts
+                                       ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+>
+>/**
+ ^^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+> * A simple 3x3 matrix structure.
+ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts
+> * 
+ ^^^^
+ source.ts comment.block.documentation.ts
+> * @export
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+> * @class Matrix3x3
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+          ^^^^^^^^^^^
+ source.ts comment.block.documentation.ts
+> */
+  ^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>class Matrix {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    public M11 : number;
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+            ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                  ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>    public M12 : number;
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+            ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                  ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>    public M13 : number;
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+            ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                  ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>    public M21 : number;
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+            ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                  ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>    public M22 : number;
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+            ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                  ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>    public M23 : number;
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+            ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                  ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>    public M31 : number;
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+            ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                  ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>    public M32 : number;
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+            ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                  ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>    public M33 : number;
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+            ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                  ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>
+>
+>    /**
+     ^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>     * Gets a column as a new vector.
+ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts
+>     * 
+ ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts
+>     * @param {number} index The index of the column (0 .. 2).
+ ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts
+        ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts storage.type.class.jsdoc
+               ^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts punctuation.definition.bracket.curly.begin.jsdoc
+                ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts entity.name.type.instance.jsdoc
+                      ^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts punctuation.definition.bracket.curly.end.jsdoc
+                        ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts variable.other.jsdoc
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts
+>     * @returns {Vector3} A vector representing the column.
+ ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts
+        ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts storage.type.class.jsdoc
+                 ^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts punctuation.definition.bracket.curly.begin.jsdoc
+                  ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts entity.name.type.instance.jsdoc
+                         ^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts punctuation.definition.bracket.curly.end.jsdoc
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts
+>     */
+      ^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>    public getColumn_Breaks(index : number) : Vector3 {
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+            ^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                             ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts variable.parameter.ts
+                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                               ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts entity.name.type.ts
+                                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>        if (index == 0) {
+         ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.conditional.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+             ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.readwrite.ts
+                   ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.comparison.ts
+                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts constant.numeric.decimal.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>            return new Vector3(this.M11, this.M21, this.M31);
+             ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                    ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.new.ts keyword.operator.new.ts
+                        ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.new.ts entity.name.type.ts
+                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                     ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.property.ts
+                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.separator.comma.ts
+                                          ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                               ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.property.ts
+                                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.separator.comma.ts
+                                                    ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                                         ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.property.ts
+                                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>        } else if (index == 1) {
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+           ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.conditional.ts
+                ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.conditional.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                    ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.readwrite.ts
+                          ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.comparison.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts constant.numeric.decimal.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>            return new Vector3(this.M12, this.M22, this.M32);
+             ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                    ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.new.ts keyword.operator.new.ts
+                        ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.new.ts entity.name.type.ts
+                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                     ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.property.ts
+                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.separator.comma.ts
+                                          ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                               ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.property.ts
+                                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.separator.comma.ts
+                                                    ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                                         ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.property.ts
+                                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>        } else if (index == 2) {
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+           ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.conditional.ts
+                ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.conditional.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                    ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.readwrite.ts
+                          ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.comparison.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts constant.numeric.decimal.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>            return new Vector3(this.M13, this.M23, this.M33);
+             ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                    ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.new.ts keyword.operator.new.ts
+                        ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.new.ts entity.name.type.ts
+                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                     ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.property.ts
+                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.separator.comma.ts
+                                          ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                               ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.property.ts
+                                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.separator.comma.ts
+                                                    ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                                         ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.property.ts
+                                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>        } else {
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+           ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.conditional.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>            throw new RangeError('Invalid matrix 3x3 column index: ' + index);
+             ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts keyword.control.trycatch.ts
+                   ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.new.ts keyword.operator.new.ts
+                       ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.new.ts entity.name.type.ts
+                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts string.quoted.single.ts
+                                                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                                        ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>        }
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>
+>    /**
+     ^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>     * Gets a column as a new vector.
+ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts
+>     * 
+ ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts
+>     * @param {number} index The index of the column (0 .. 2).
+ ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts
+        ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts storage.type.class.jsdoc
+               ^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts punctuation.definition.bracket.curly.begin.jsdoc
+                ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts entity.name.type.instance.jsdoc
+                      ^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts punctuation.definition.bracket.curly.end.jsdoc
+                        ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts variable.other.jsdoc
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts
+>     * @returns {Vector3} A vector representing the column.
+ ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts
+        ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts storage.type.class.jsdoc
+                 ^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts punctuation.definition.bracket.curly.begin.jsdoc
+                  ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts entity.name.type.instance.jsdoc
+                         ^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts punctuation.definition.bracket.curly.end.jsdoc
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts
+>     */
+      ^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>    public getColumn_Works(index : number) : Vector {
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+            ^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                            ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts variable.parameter.ts
+                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                    ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                              ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts entity.name.type.ts
+                                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>        if (index == 0) {
+         ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.conditional.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+             ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.readwrite.ts
+                   ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.comparison.ts
+                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts constant.numeric.decimal.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>            return new Vector(this.M11, this.M21, this.M31);
+             ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                    ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.new.ts keyword.operator.new.ts
+                        ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.new.ts entity.name.type.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                               ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                    ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.property.ts
+                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.separator.comma.ts
+                                         ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                              ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.property.ts
+                                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.separator.comma.ts
+                                                   ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                                        ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.property.ts
+                                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>        } else if (index == 1) {
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+           ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.conditional.ts
+                ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.conditional.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                    ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.readwrite.ts
+                          ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.comparison.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts constant.numeric.decimal.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>            return new Vector(this.M12, this.M22, this.M32);
+             ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                    ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.new.ts keyword.operator.new.ts
+                        ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.new.ts entity.name.type.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                               ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                    ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.property.ts
+                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.separator.comma.ts
+                                         ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                              ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.property.ts
+                                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.separator.comma.ts
+                                                   ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                                        ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.property.ts
+                                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>        } else if (index == 2) {
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+           ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.conditional.ts
+                ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.conditional.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                    ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.readwrite.ts
+                          ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.comparison.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts constant.numeric.decimal.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>            return new Vector(this.M13, this.M23, this.M33);
+             ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                    ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.new.ts keyword.operator.new.ts
+                        ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.new.ts entity.name.type.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                               ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                    ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.property.ts
+                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.separator.comma.ts
+                                         ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                              ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.property.ts
+                                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.separator.comma.ts
+                                                   ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                                        ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.property.ts
+                                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>        } else {
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+           ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.conditional.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>            throw new RangeError('Invalid matrix 3x3 column index: ' + index);
+             ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts keyword.control.trycatch.ts
+                   ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.new.ts keyword.operator.new.ts
+                       ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.new.ts entity.name.type.ts
+                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts string.quoted.single.ts
+                                                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                                        ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>        }
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

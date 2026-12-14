@@ -1,0 +1,988 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>e.ui.plugin.add("resizable", "grid", {
+ ^
+ source.ts variable.other.object.ts
+  ^
+ source.ts punctuation.accessor.ts
+   ^^
+ source.ts variable.other.property.ts
+     ^
+ source.ts punctuation.accessor.ts
+      ^^^^^^
+ source.ts variable.other.property.ts
+            ^
+ source.ts punctuation.accessor.ts
+             ^^^
+ source.ts entity.name.function.ts
+                ^
+ source.ts meta.brace.round.ts
+                 ^
+ source.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                  ^^^^^^^^^
+ source.ts string.quoted.double.ts
+                           ^
+ source.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                            ^
+ source.ts punctuation.separator.comma.ts
+                              ^
+ source.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                               ^^^^
+ source.ts string.quoted.double.ts
+                                   ^
+ source.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                    ^
+ source.ts punctuation.separator.comma.ts
+                                      ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+>            resize: function() {
+             ^^^^^^
+ source.ts meta.objectliteral.ts meta.object-literal.key.ts
+                   ^
+ source.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                     ^^^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts storage.type.function.ts
+                             ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                              ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>                var t = e(this).data("ui-resizable"),
+                 ^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.var.expr.ts storage.type.ts
+                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.var.expr.ts entity.name.function.ts
+                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts
+                           ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.language.this.ts
+                               ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts
+                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.var.expr.ts punctuation.accessor.ts
+                                 ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.var.expr.ts entity.name.function.ts
+                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts
+                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                       ^^^^^^^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.var.expr.ts string.quoted.double.ts
+                                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                    ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts
+                                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.var.expr.ts punctuation.separator.comma.ts
+>                    n = t.options,
+                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                           ^^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+>                    r = t.size,
+                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                           ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                               ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+>                    i = t.originalSize,
+                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                           ^^^^^^^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+>                    s = t.originalPosition,
+                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                           ^^^^^^^^^^^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                           ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+>                    o = t.axis,
+                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                           ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                               ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+>                    u = typeof n.grid == "number" ? [n.grid, n.grid] : n.grid,
+                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                         ^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.type-query.ts keyword.operator.expression.typeof.ts
+                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.type-query.ts entity.name.other.ts
+                                 ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                  ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                       ^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.comparison.ts
+                                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                           ^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.quoted.double.ts
+                                                 ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.ternary.ts
+                                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.square.ts
+                                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                        ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                            ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                                              ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                               ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                    ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.square.ts
+                                                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.ternary.ts
+                                                                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                          ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                              ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+>                    a = u[0] || 1,
+                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.square.ts
+                           ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts constant.numeric.decimal.ts
+                            ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.square.ts
+                              ^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.logical.ts
+                                 ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts constant.numeric.decimal.ts
+                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+>                    f = u[1] || 1,
+                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.square.ts
+                           ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts constant.numeric.decimal.ts
+                            ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.square.ts
+                              ^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.logical.ts
+                                 ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts constant.numeric.decimal.ts
+                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+>                    l = Math.round((r.width - i.width) / a) * a,
+                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                         ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                             ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                              ^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts entity.name.function.ts
+                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                    ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                       ^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                             ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                                               ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                 ^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                           ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                             ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                               ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+>                    c = Math.round((r.height - i.height) / f) * f,
+                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                         ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                             ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                              ^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts entity.name.function.ts
+                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                    ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                       ^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                              ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                 ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                  ^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                            ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                             ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                               ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                                 ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+>                    h = i.width + l,
+                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                           ^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                 ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                    ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+>                    p = i.height + c,
+                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                           ^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                                    ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+>                    d = n.maxWidth && n.maxWidth < h,
+                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                           ^^^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                    ^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.logical.ts
+                                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.relational.ts
+                                                    ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+>                    v = n.maxHeight && n.maxHeight < p,
+                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                           ^^^^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                     ^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.logical.ts
+                                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                          ^^^^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                    ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.relational.ts
+                                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+>                    m = n.minWidth && n.minWidth > h,
+                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                           ^^^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                    ^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.logical.ts
+                                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.relational.ts
+                                                    ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+>                    g = n.minHeight && n.minHeight > p;
+                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                           ^^^^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                     ^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.logical.ts
+                                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                          ^^^^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                    ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.relational.ts
+                                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>                n.grid = u, m && (h += a), g && (p += f), d && (h -= a), v && (p -= f), /^(se|s|e)$/.test(o) ? (t.size.width = h, t.size.height = p) : /^(ne)$/.test(o) ? (t.size.width = h, t.size.height = p, t.position.top = s.top - c) : /^(sw)$/.test(o) ? (t.size.width = h, t.size.height = p, t.position.left = s.left - l) : (p - f > 0 ? (t.size.height = p, t.position.top = s.top - c) : (t.size.height = f, t.position.top = s.top + i.height - f), h - a > 0 ? (t.size.width = h, t.position.left = s.left - l) : (t.size.width = a, t.position.left = s.left + i.width - a))
+                 ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                   ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                           ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                             ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                               ^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.logical.ts
+                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                     ^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                            ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                              ^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.logical.ts
+                                                 ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                                                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                                           ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                             ^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.logical.ts
+                                                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                 ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                   ^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                                                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                                                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                            ^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.logical.ts
+                                                                               ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                  ^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                                                                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                                                                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                                                                                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                                                                                           ^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.regexp.ts
+                                                                                              ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.regexp.ts keyword.operator.or.regexp
+                                                                                               ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.regexp.ts
+                                                                                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.regexp.ts keyword.operator.or.regexp
+                                                                                                 ^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.regexp.ts
+                                                                                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                                                                                                    ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                                                                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                      ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts entity.name.function.ts
+                                                                                                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                           ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                            ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                              ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.ternary.ts
+                                                                                                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                                 ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                   ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                        ^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                              ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                                                                                                                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                 ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                                                                                                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                    ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                     ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                          ^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                 ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                                                                                                                                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                    ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                                                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.ternary.ts
+                                                                                                                                                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                                                                                                                                                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                                                                                                                                                          ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.regexp.ts
+                                                                                                                                                              ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                                                                                                                                                               ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                                                                                                                                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                 ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts entity.name.function.ts
+                                                                                                                                                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                                                                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                                                                                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.ternary.ts
+                                                                                                                                                                           ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                                                                                            ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                             ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                              ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                   ^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                                                                                                                                                                                           ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                                                            ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                                                                                                                                                                              ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                               ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                    ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                     ^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                            ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                                                                                                                                                                                                              ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                                                                               ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                                                                                                                                                                                                 ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                   ^^^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                           ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                            ^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                                                                                                                                                                                                                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                                                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                    ^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                                                                                                                                                                                                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                                                                                                           ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                                                                                                                                                             ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.ternary.ts
+                                                                                                                                                                                                                                               ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                                                                                                                                                                                                                                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                                                                                                                                                                                                                                                 ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.regexp.ts
+                                                                                                                                                                                                                                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                                                                                                                                                                                                                                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                                                                                                                                                                                                                                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                        ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts entity.name.function.ts
+                                                                                                                                                                                                                                                            ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                                                                                                                                                                             ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                                                                                                                              ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                                                                                                                                                                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.ternary.ts
+                                                                                                                                                                                                                                                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                                                                                                                                                                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                                                                                                    ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                     ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                          ^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                                                                                                                                                                                                                                                                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                                                                                                                                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                                                                                                                                                                                                                                                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                                                                                                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                       ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                           ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                            ^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                                                                                                                                                                                                                                                                                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                                                                                                                                                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                                                                                                                                                                                                                                                                                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                                                                                                                                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                          ^^^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                   ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                                                                                                                                                                                                                                                                                                                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                                                                                                                                                           ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                            ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                 ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                                                                                                                                                                                                                                                                                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                                                                                                                                                                                                    ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                                                                                                                                                                                                                                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.ternary.ts
+                                                                                                                                                                                                                                                                                                                                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                                                                                                                                                                                                                                                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                                                                                                                                                                                                           ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                                                                                                                                                                                                                                                                                                             ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                                                                                                                                                                                                               ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.relational.ts
+                                                                                                                                                                                                                                                                                                                                                 ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts constant.numeric.decimal.ts
+                                                                                                                                                                                                                                                                                                                                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.ternary.ts
+                                                                                                                                                                                                                                                                                                                                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                                                                                                                                                                                                                                                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                                                                                                                                                                                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                        ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                            ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                             ^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                    ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                                                                                                                                                                                                                                                                                                                                                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                                                                                                                                                                                                                                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                                                                                                                                                                                                                                                                                                                                                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                                                                                                                                                                                                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                                           ^^^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                                                    ^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                                                                                                                                                                                                                                                                                                                                                                                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                                                                                                                                                                                                                           ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                                                            ^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                                                                                                                                                                                                                                                                                                                                                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                                                                                                                                                                                                                                                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                                                                                                                                                                                                                                                                                                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.ternary.ts
+                                                                                                                                                                                                                                                                                                                                                                                                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                                                                                                                                                                                                                                                                                                                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                                                                                                                                                                                                                                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                                                                          ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                                                              ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                                                                               ^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                           ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                            ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                             ^^^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                      ^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                            ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                             ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                              ^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                    ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                      ^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                             ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                               ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                 ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.relational.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                           ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts constant.numeric.decimal.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                             ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.ternary.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       ^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ^^^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.ternary.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          ^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       ^^^^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         ^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ^^^^^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts meta.brace.round.ts
+>            }
+             ^
+ source.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>        })
+         ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+          ^
+ source.ts meta.brace.round.ts

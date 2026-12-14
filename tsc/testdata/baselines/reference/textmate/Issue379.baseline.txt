@@ -1,0 +1,51 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>interface A {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+             ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>    prop1: string
+     ^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+          ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+            ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+>    prop2: string
+     ^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+          ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+            ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+>    method1(): void
+     ^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts entity.name.function.ts
+            ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+             ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+              ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+>    prop3: string
+     ^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+          ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+            ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+>    prop4: string
+     ^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+          ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+            ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts

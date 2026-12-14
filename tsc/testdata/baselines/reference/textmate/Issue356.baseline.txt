@@ -1,0 +1,145 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>function formatBigNum(num) {
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^^^^^^^^^^^^
+ source.ts meta.function.ts entity.name.function.ts
+                      ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                       ^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                          ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                            ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>  num = Number(num)
+   ^^^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+         ^^^^^^
+ source.ts meta.function.ts meta.block.ts entity.name.function.ts
+               ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                ^^^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                   ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+>  if (num < 10000) {
+   ^^
+ source.ts meta.function.ts meta.block.ts keyword.control.conditional.ts
+      ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+       ^^^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+           ^
+ source.ts meta.function.ts meta.block.ts keyword.operator.relational.ts
+             ^^^^^
+ source.ts meta.function.ts meta.block.ts constant.numeric.decimal.ts
+                  ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                    ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>    return num
+     ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+            ^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+>  }
+   ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>  return (num/10000).toString().replace(/(\.[\d]{1})\d+$/,"$1") + 'w '
+   ^^^^^^
+ source.ts meta.function.ts meta.block.ts keyword.control.flow.ts
+          ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+           ^^^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+               ^^^^^
+ source.ts meta.function.ts meta.block.ts constant.numeric.decimal.ts
+                    ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                     ^
+ source.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                      ^^^^^^^^
+ source.ts meta.function.ts meta.block.ts entity.name.function.ts
+                              ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                               ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                ^
+ source.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                 ^^^^^^^
+ source.ts meta.function.ts meta.block.ts entity.name.function.ts
+                                        ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                         ^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                                          ^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts
+                                           ^^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                             ^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts constant.other.character-class.set.regexp
+                                              ^^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts constant.other.character-class.set.regexp constant.character.character-class.regexp
+                                                ^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts constant.other.character-class.set.regexp
+                                                 ^^^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                                    ^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts
+                                                     ^^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts constant.character.character-class.regexp
+                                                       ^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                                        ^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                                                         ^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                                          ^
+ source.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                                           ^
+ source.ts meta.function.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                                            ^^
+ source.ts meta.function.ts meta.block.ts string.quoted.double.ts
+                                                              ^
+ source.ts meta.function.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                               ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                 ^
+ source.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                                   ^
+ source.ts meta.function.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                                                    ^^
+ source.ts meta.function.ts meta.block.ts string.quoted.single.ts
+                                                                      ^
+ source.ts meta.function.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>}
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>let hbAnimIndex = 0;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                 ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                   ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                    ^
+ source.ts punctuation.terminator.statement.ts
+>let hbAnimNode = null;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                  ^^^^
+ source.ts meta.var.expr.ts constant.language.null.ts
+                      ^
+ source.ts punctuation.terminator.statement.ts

@@ -1,0 +1,82 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>export type bindActionsToPayloadReturns = <A, M extends ActionCreatorsMapObject<A>>(
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+                                         ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                                           ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                            ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                                             ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                                               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                                                 ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                                                                                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                                                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.parameters.ts entity.name.type.ts
+                                                                                  ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                                                   ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                                                    ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.brace.round.ts
+>  actionCreators: M,
+   ^^^^^^^^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts variable.parameter.ts
+                 ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts keyword.operator.type.annotation.ts
+                   ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts entity.name.type.ts
+                    ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts punctuation.separator.comma.ts
+>  dispatch: Dispatch
+   ^^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts variable.parameter.ts
+           ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts keyword.operator.type.annotation.ts
+             ^^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts entity.name.type.ts
+>) => ActionsWithPromises<M>;
+ ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.brace.round.ts
+   ^^
+ source.ts meta.type.declaration.ts storage.type.function.arrow.ts
+      ^^^^^^^^^^^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                         ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                          ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                           ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                            ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>
+>export const bindActions = bindActionCreators as bindActionsToPayloadReturns;
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+              ^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+                          ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                            ^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                                               ^^
+ source.ts meta.var.expr.ts meta.type.assertion.ts keyword.control.as.ts
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.type.assertion.ts entity.name.type.ts
+                                                                             ^
+ source.ts punctuation.terminator.statement.ts

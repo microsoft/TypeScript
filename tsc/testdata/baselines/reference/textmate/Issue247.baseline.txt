@@ -1,0 +1,30 @@
+Grammar: TypeScriptReact.tmLanguage.json
+-----------------------------------
+>@dec<{}>()
+ ^
+ source.tsx meta.decorator.tsx punctuation.decorator.tsx
+  ^^^
+ source.tsx meta.decorator.tsx entity.name.function.tsx
+     ^
+ source.tsx keyword.operator.relational.tsx
+      ^
+ source.tsx meta.block.tsx punctuation.definition.block.tsx
+       ^
+ source.tsx meta.block.tsx punctuation.definition.block.tsx
+        ^
+ source.tsx keyword.operator.relational.tsx
+         ^
+ source.tsx meta.brace.round.tsx
+          ^
+ source.tsx meta.brace.round.tsx
+>class Test {
+ ^^^^^
+ source.tsx meta.class.tsx storage.type.class.tsx
+       ^^^^
+ source.tsx meta.class.tsx entity.name.type.class.tsx
+            ^
+ source.tsx meta.class.tsx meta.class.body.tsx punctuation.definition.block.tsx
+>}
+ ^
+ source.tsx meta.class.tsx meta.class.body.tsx punctuation.definition.block.tsx
+>

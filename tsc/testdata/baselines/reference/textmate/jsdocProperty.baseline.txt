@@ -1,0 +1,239 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>/**
+ ^^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+> * @namespace
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+> * @property {object}  defaults               - The default values for parties.
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+              ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.begin.jsdoc
+               ^^^^^^
+ source.ts comment.block.documentation.ts entity.name.type.instance.jsdoc
+                     ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.end.jsdoc
+                        ^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts variable.other.jsdoc
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts
+> * @property {number}  defaults.players       - The default number of players.
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+              ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.begin.jsdoc
+               ^^^^^^
+ source.ts comment.block.documentation.ts entity.name.type.instance.jsdoc
+                     ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.end.jsdoc
+                        ^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts variable.other.jsdoc
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts
+> * @property {string}  defaults.level         - The default level for the party.
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+              ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.begin.jsdoc
+               ^^^^^^
+ source.ts comment.block.documentation.ts entity.name.type.instance.jsdoc
+                     ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.end.jsdoc
+                        ^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts variable.other.jsdoc
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts
+> * @property {object}  defaults.treasure      - The default treasure.
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+              ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.begin.jsdoc
+               ^^^^^^
+ source.ts comment.block.documentation.ts entity.name.type.instance.jsdoc
+                     ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.end.jsdoc
+                        ^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts variable.other.jsdoc
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts
+> * @property {number}  defaults.treasure.gold - How much gold the party starts with.
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+              ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.begin.jsdoc
+               ^^^^^^
+ source.ts comment.block.documentation.ts entity.name.type.instance.jsdoc
+                     ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.end.jsdoc
+                        ^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts variable.other.jsdoc
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts
+> */
+  ^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>var config = {
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>    defaults: {
+     ^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>        players: 1,
+         ^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.object-literal.key.ts
+                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        level:   'beginner',
+         ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.object-literal.key.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                   ^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts string.quoted.single.ts
+                           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        treasure: {
+         ^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.object-literal.key.ts
+                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>            gold: 0
+             ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.object-literal.key.ts
+                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts constant.numeric.decimal.ts
+>        }
+         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>    }
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>};
+ ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+  ^
+ source.ts punctuation.terminator.statement.ts
+>/**
+ ^^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+> * @class MyClass
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+          ^^^^^^^^^
+ source.ts comment.block.documentation.ts
+> * @param {string} name It is a Input Name
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+           ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.begin.jsdoc
+            ^^^^^^
+ source.ts comment.block.documentation.ts entity.name.type.instance.jsdoc
+                  ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.end.jsdoc
+                    ^^^^^
+ source.ts comment.block.documentation.ts variable.other.jsdoc
+                         ^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts
+> * @prop {string} name It is a Prop Name
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+          ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.begin.jsdoc
+           ^^^^^^
+ source.ts comment.block.documentation.ts entity.name.type.instance.jsdoc
+                 ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.end.jsdoc
+                   ^^^^^
+ source.ts comment.block.documentation.ts variable.other.jsdoc
+                        ^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts
+> */
+  ^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>class MyClass {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+               ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    constructor(name) {
+     ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                 ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts variable.parameter.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>        this.name = name || 'NoName';
+         ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.language.this.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.accessor.ts
+              ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.property.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.assignment.ts
+                     ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.readwrite.ts
+                          ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.logical.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                              ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts string.quoted.single.ts
+                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

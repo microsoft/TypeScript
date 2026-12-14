@@ -1,0 +1,33 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>// Test for https://github.com/Microsoft/TypeScript-Sublime-Plugin/pull/307
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>
+>class SomeClass {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    "some string"
+     ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+      ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.end.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>
+>var y "some string 2"
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+    ^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts
+>
+>

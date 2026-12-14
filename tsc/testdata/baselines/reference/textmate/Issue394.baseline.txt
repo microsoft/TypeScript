@@ -1,0 +1,114 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+> gulp.add('watch-' + (asset.name || asset.route), function ()
+  ^^^^
+ source.ts variable.other.object.ts
+      ^
+ source.ts punctuation.accessor.ts
+       ^^^
+ source.ts entity.name.function.ts
+          ^
+ source.ts meta.brace.round.ts
+           ^
+ source.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+            ^^^^^^
+ source.ts string.quoted.single.ts
+                  ^
+ source.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                    ^
+ source.ts keyword.operator.arithmetic.ts
+                      ^
+ source.ts meta.brace.round.ts
+                       ^^^^^
+ source.ts variable.other.object.ts
+                            ^
+ source.ts punctuation.accessor.ts
+                             ^^^^
+ source.ts variable.other.property.ts
+                                  ^^
+ source.ts keyword.operator.logical.ts
+                                     ^^^^^
+ source.ts variable.other.object.ts
+                                          ^
+ source.ts punctuation.accessor.ts
+                                           ^^^^^
+ source.ts variable.other.property.ts
+                                                ^
+ source.ts meta.brace.round.ts
+                                                 ^
+ source.ts punctuation.separator.comma.ts
+                                                   ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                                                            ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                                             ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>        {
+         ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+>            gulp.watch('./modules/*' + asset.moduleRelativePath, ['build-' + (asset.name || asset.route)]);
+             ^^^^
+ source.ts meta.objectliteral.ts variable.other.object.ts
+                 ^
+ source.ts meta.objectliteral.ts punctuation.accessor.ts
+                  ^^^^^
+ source.ts meta.objectliteral.ts entity.name.function.ts
+                       ^
+ source.ts meta.objectliteral.ts meta.brace.round.ts
+                        ^
+ source.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                         ^^^^^^^^^^^
+ source.ts meta.objectliteral.ts string.quoted.single.ts
+                                    ^
+ source.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                      ^
+ source.ts meta.objectliteral.ts keyword.operator.arithmetic.ts
+                                        ^^^^^
+ source.ts meta.objectliteral.ts variable.other.object.ts
+                                             ^
+ source.ts meta.objectliteral.ts punctuation.accessor.ts
+                                              ^^^^^^^^^^^^^^^^^^
+ source.ts meta.objectliteral.ts variable.other.property.ts
+                                                                ^
+ source.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                                                                  ^
+ source.ts meta.objectliteral.ts meta.brace.square.ts
+                                                                   ^
+ source.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                                                    ^^^^^^
+ source.ts meta.objectliteral.ts string.quoted.single.ts
+                                                                          ^
+ source.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                                            ^
+ source.ts meta.objectliteral.ts keyword.operator.arithmetic.ts
+                                                                              ^
+ source.ts meta.objectliteral.ts meta.brace.round.ts
+                                                                               ^^^^^
+ source.ts meta.objectliteral.ts variable.other.object.ts
+                                                                                    ^
+ source.ts meta.objectliteral.ts punctuation.accessor.ts
+                                                                                     ^^^^
+ source.ts meta.objectliteral.ts variable.other.property.ts
+                                                                                          ^^
+ source.ts meta.objectliteral.ts keyword.operator.logical.ts
+                                                                                             ^^^^^
+ source.ts meta.objectliteral.ts variable.other.object.ts
+                                                                                                  ^
+ source.ts meta.objectliteral.ts punctuation.accessor.ts
+                                                                                                   ^^^^^
+ source.ts meta.objectliteral.ts variable.other.property.ts
+                                                                                                        ^
+ source.ts meta.objectliteral.ts meta.brace.round.ts
+                                                                                                         ^
+ source.ts meta.objectliteral.ts meta.brace.square.ts
+                                                                                                          ^
+ source.ts meta.objectliteral.ts meta.brace.round.ts
+                                                                                                           ^
+ source.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>        });
+         ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+          ^
+ source.ts meta.brace.round.ts
+           ^
+ source.ts punctuation.terminator.statement.ts

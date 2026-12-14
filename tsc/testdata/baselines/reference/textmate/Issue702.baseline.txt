@@ -1,0 +1,22 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const t = () =>
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+            ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+              ^^
+ source.ts meta.var.expr.ts meta.arrow.ts storage.type.function.arrow.ts
+>`a`
+ ^
+ source.ts string.template.ts punctuation.definition.string.template.begin.ts
+  ^
+ source.ts string.template.ts
+   ^
+ source.ts string.template.ts punctuation.definition.string.template.end.ts

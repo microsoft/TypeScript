@@ -1,0 +1,70 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>            return this.travelWorld((cell: Cell) => {
+             ^^^^^^
+ source.ts keyword.control.flow.ts
+                    ^^^^
+ source.ts variable.language.this.ts
+                        ^
+ source.ts punctuation.accessor.ts
+                         ^^^^^^^^^^^
+ source.ts entity.name.function.ts
+                                    ^
+ source.ts meta.brace.round.ts
+                                     ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                      ^^^^
+ source.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                                          ^
+ source.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                            ^^^^
+ source.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                                                ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                  ^^
+ source.ts meta.arrow.ts meta.block.ts storage.type.function.arrow.ts
+                                                     ^
+ source.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+>                cell.live = Math.random() < this.initialLifeProbability;
+                 ^^^^
+ source.ts meta.arrow.ts meta.block.ts variable.other.object.ts
+                     ^
+ source.ts meta.arrow.ts meta.block.ts punctuation.accessor.ts
+                      ^^^^
+ source.ts meta.arrow.ts meta.block.ts variable.other.property.ts
+                           ^
+ source.ts meta.arrow.ts meta.block.ts keyword.operator.assignment.ts
+                             ^^^^
+ source.ts meta.arrow.ts meta.block.ts variable.other.object.ts
+                                 ^
+ source.ts meta.arrow.ts meta.block.ts punctuation.accessor.ts
+                                  ^^^^^^
+ source.ts meta.arrow.ts meta.block.ts entity.name.function.ts
+                                        ^
+ source.ts meta.arrow.ts meta.block.ts meta.brace.round.ts
+                                         ^
+ source.ts meta.arrow.ts meta.block.ts meta.brace.round.ts
+                                           ^
+ source.ts meta.arrow.ts meta.block.ts keyword.operator.relational.ts
+                                             ^^^^
+ source.ts meta.arrow.ts meta.block.ts variable.language.this.ts
+                                                 ^
+ source.ts meta.arrow.ts meta.block.ts punctuation.accessor.ts
+                                                  ^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.arrow.ts meta.block.ts variable.other.property.ts
+                                                                        ^
+ source.ts meta.arrow.ts meta.block.ts punctuation.terminator.statement.ts
+>                return cell;
+                 ^^^^^^
+ source.ts meta.arrow.ts meta.block.ts keyword.control.flow.ts
+                        ^^^^
+ source.ts meta.arrow.ts meta.block.ts variable.other.readwrite.ts
+                            ^
+ source.ts meta.arrow.ts meta.block.ts punctuation.terminator.statement.ts
+>            });
+             ^
+ source.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+              ^
+ source.ts meta.brace.round.ts
+               ^
+ source.ts punctuation.terminator.statement.ts

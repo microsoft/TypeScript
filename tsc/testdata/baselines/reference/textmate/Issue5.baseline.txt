@@ -1,0 +1,207 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let new_string = "New Changes"
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                  ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                   ^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                              ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+>
+>
+>let plain_double_text = "Hello\
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                          ^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+>this link to github is https://github.com/\
+ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+>hello\
+ ^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+>World"
+ ^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+      ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+>
+>let plain_single_text= 'Try with single bracket\
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                      ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                        ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+>hello world \\\\\
+ ^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+             ^^
+ source.ts meta.var.expr.ts string.quoted.single.ts constant.character.escape.ts
+               ^^
+ source.ts meta.var.expr.ts string.quoted.single.ts constant.character.escape.ts
+                 ^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+>let this be   ^\
+ ^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+>a good test   ^'
+ ^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+                ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>
+>let double_quote_issue = "  qstring-double:\
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                        ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                          ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                           ^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+>    name: string.double.ts\
+ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+>    begin: \'\"\'\
+ ^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+            ^^
+ source.ts meta.var.expr.ts string.quoted.double.ts constant.character.escape.ts
+              ^^
+ source.ts meta.var.expr.ts string.quoted.double.ts constant.character.escape.ts
+                ^^
+ source.ts meta.var.expr.ts string.quoted.double.ts constant.character.escape.ts
+                  ^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+>    end: \'\"|(?:[^\r\n\\]$)'\
+ ^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+          ^^
+ source.ts meta.var.expr.ts string.quoted.double.ts constant.character.escape.ts
+            ^^
+ source.ts meta.var.expr.ts string.quoted.double.ts constant.character.escape.ts
+              ^^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                    ^^
+ source.ts meta.var.expr.ts string.quoted.double.ts constant.character.escape.ts
+                      ^^
+ source.ts meta.var.expr.ts string.quoted.double.ts constant.character.escape.ts
+                        ^^
+ source.ts meta.var.expr.ts string.quoted.double.ts constant.character.escape.ts
+                          ^^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+>    patterns:\
+ ^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+>    - include: '#string-character-escape'\
+ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+>    "
+     ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+>
+>let single_quote_issue = 'qstring-single:\
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                        ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                          ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                           ^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+>    name: string.single.ts\
+ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+>    begin: \"\'\"\
+ ^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+            ^^
+ source.ts meta.var.expr.ts string.quoted.single.ts constant.character.escape.ts
+              ^^
+ source.ts meta.var.expr.ts string.quoted.single.ts constant.character.escape.ts
+                ^^
+ source.ts meta.var.expr.ts string.quoted.single.ts constant.character.escape.ts
+                  ^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+>    end: \'|(?:[^\r\n\\]$)\
+ ^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+          ^^
+ source.ts meta.var.expr.ts string.quoted.single.ts constant.character.escape.ts
+            ^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+                  ^^
+ source.ts meta.var.expr.ts string.quoted.single.ts constant.character.escape.ts
+                    ^^
+ source.ts meta.var.expr.ts string.quoted.single.ts constant.character.escape.ts
+                      ^^
+ source.ts meta.var.expr.ts string.quoted.single.ts constant.character.escape.ts
+                        ^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+>    endCaptures:\
+ ^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+>      '0': {name: string-character-escape }\
+       ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+        ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+         ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+>    patterns:\
+ ^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+>    - include: \'#string-character-escape\'\
+ ^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+                ^^
+ source.ts meta.var.expr.ts string.quoted.single.ts constant.character.escape.ts
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+                                          ^^
+ source.ts meta.var.expr.ts string.quoted.single.ts constant.character.escape.ts
+                                            ^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+>    '
+     ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>
+>let new_string = "Changes End here"
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                  ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                   ^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                                   ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+>
+>
+>

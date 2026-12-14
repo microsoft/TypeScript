@@ -1,0 +1,40 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let model = {
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>            links: {
+             ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>                new: "sample"
+                 ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.object-literal.key.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                       ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts string.quoted.double.ts
+                             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.end.ts
+>            },
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        };
+         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+          ^
+ source.ts punctuation.terminator.statement.ts
+>

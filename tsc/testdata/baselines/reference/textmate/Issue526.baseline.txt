@@ -1,0 +1,39 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>if (a++ < b) {
+ ^^
+ source.ts keyword.control.conditional.ts
+    ^
+ source.ts meta.brace.round.ts
+     ^
+ source.ts variable.other.readwrite.ts
+      ^^
+ source.ts keyword.operator.increment.ts
+         ^
+ source.ts keyword.operator.relational.ts
+           ^
+ source.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.brace.round.ts
+              ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>
+>export class A extends B {
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+              ^
+ source.ts meta.class.ts entity.name.type.class.ts
+                ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                        ^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

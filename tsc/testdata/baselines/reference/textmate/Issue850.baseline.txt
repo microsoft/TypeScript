@@ -1,0 +1,11 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>x /= 2;
+ ^
+ source.ts variable.other.readwrite.ts
+   ^^
+ source.ts keyword.operator.assignment.ts
+      ^
+ source.ts constant.numeric.decimal.ts
+       ^
+ source.ts punctuation.terminator.statement.ts

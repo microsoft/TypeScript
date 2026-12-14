@@ -1,0 +1,13 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>var a: object;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+      ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+        ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts support.type.builtin.ts
+              ^
+ source.ts punctuation.terminator.statement.ts

@@ -1,0 +1,31 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>var $ = '';
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+    ^^^
+ source.ts meta.var.expr.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+          ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+           ^
+ source.ts punctuation.terminator.statement.ts
+>var $foo = '';
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+    ^^
+ source.ts meta.var.expr.ts
+      ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+          ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+            ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+             ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+              ^
+ source.ts punctuation.terminator.statement.ts
+>

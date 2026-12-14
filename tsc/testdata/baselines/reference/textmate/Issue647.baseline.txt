@@ -1,0 +1,65 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>function doesSomething2(value: number) {
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^^^^^^^^^^^^^^
+ source.ts meta.function.ts entity.name.function.ts
+                        ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                         ^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                              ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                ^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                                      ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                        ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>  if (value as number < 10) {
+   ^^
+ source.ts meta.function.ts meta.block.ts keyword.control.conditional.ts
+      ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+       ^^^^^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+             ^^
+ source.ts meta.function.ts meta.block.ts meta.type.assertion.ts keyword.control.as.ts
+                ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.type.assertion.ts support.type.primitive.ts
+                       ^
+ source.ts meta.function.ts meta.block.ts meta.type.assertion.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                         ^^
+ source.ts meta.function.ts meta.block.ts meta.type.assertion.ts meta.type.parameters.ts constant.numeric.decimal.ts
+                           ^^
+ source.ts meta.function.ts meta.block.ts meta.type.assertion.ts meta.type.parameters.ts
+                             ^
+ source.ts meta.function.ts meta.block.ts meta.type.assertion.ts meta.type.parameters.ts meta.object.type.ts punctuation.definition.block.ts
+>    return "huh"
+ ^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.type.assertion.ts meta.type.parameters.ts meta.object.type.ts
+            ^
+ source.ts meta.function.ts meta.block.ts meta.type.assertion.ts meta.type.parameters.ts meta.object.type.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+             ^^^
+ source.ts meta.function.ts meta.block.ts meta.type.assertion.ts meta.type.parameters.ts meta.object.type.ts string.quoted.double.ts
+                ^
+ source.ts meta.function.ts meta.block.ts meta.type.assertion.ts meta.type.parameters.ts meta.object.type.ts string.quoted.double.ts punctuation.definition.string.end.ts
+>  } else {
+   ^
+ source.ts meta.function.ts meta.block.ts meta.type.assertion.ts meta.type.parameters.ts meta.object.type.ts punctuation.definition.block.ts
+     ^^^^
+ source.ts meta.function.ts meta.block.ts meta.type.assertion.ts meta.type.parameters.ts entity.name.type.ts
+          ^
+ source.ts meta.function.ts meta.block.ts meta.type.assertion.ts meta.type.parameters.ts meta.object.type.ts punctuation.definition.block.ts
+>    return null;
+ ^^^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.type.assertion.ts meta.type.parameters.ts meta.object.type.ts
+                ^
+ source.ts meta.function.ts meta.block.ts meta.type.assertion.ts meta.type.parameters.ts meta.object.type.ts punctuation.terminator.statement.ts
+>  }
+   ^
+ source.ts meta.function.ts meta.block.ts meta.type.assertion.ts meta.type.parameters.ts meta.object.type.ts punctuation.definition.block.ts
+>}
+ ^^
+ source.ts meta.function.ts meta.block.ts meta.type.assertion.ts meta.type.parameters.ts

@@ -1,0 +1,561 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>import './0' assert { type: "json" }
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+         ^^^
+ source.ts meta.import.ts string.quoted.single.ts
+            ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+              ^^^^^^
+ source.ts meta.import.ts meta.import-attributes.ts keyword.control.with.ts
+                     ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+                       ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts meta.object-literal.key.ts
+                           ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.key-value.ts
+                             ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                              ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts
+                                  ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                    ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+>import { a, b } from './0' assert { "type": "json" }
+ ^^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+          ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+           ^
+ source.ts meta.import.ts meta.block.ts punctuation.separator.comma.ts
+             ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+               ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                 ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                      ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                       ^^^
+ source.ts meta.import.ts string.quoted.single.ts
+                          ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                            ^^^^^^
+ source.ts meta.import.ts meta.import-attributes.ts keyword.control.with.ts
+                                   ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+                                     ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                      ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts
+                                          ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                           ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.key-value.ts
+                                             ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                              ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts
+                                                  ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                    ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+>import * as foo from './0' assert { type: "json" }
+ ^^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+        ^
+ source.ts meta.import.ts constant.language.import-export-all.ts
+          ^^
+ source.ts meta.import.ts keyword.control.as.ts
+             ^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+                 ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                      ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                       ^^^
+ source.ts meta.import.ts string.quoted.single.ts
+                          ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                            ^^^^^^
+ source.ts meta.import.ts meta.import-attributes.ts keyword.control.with.ts
+                                   ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+                                     ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts meta.object-literal.key.ts
+                                         ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.key-value.ts
+                                           ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                            ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts
+                                                ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                  ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+>import { a, b } from './0' assert {}
+ ^^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+          ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+           ^
+ source.ts meta.import.ts meta.block.ts punctuation.separator.comma.ts
+             ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+               ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                 ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                      ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                       ^^^
+ source.ts meta.import.ts string.quoted.single.ts
+                          ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                            ^^^^^^
+ source.ts meta.import.ts meta.import-attributes.ts keyword.control.with.ts
+                                   ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+                                    ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+>import { a as c, b as d } from './0' assert { a: "a", b: "b", c: "c" }
+ ^^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+          ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+            ^^
+ source.ts meta.import.ts meta.block.ts keyword.control.as.ts
+               ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                ^
+ source.ts meta.import.ts meta.block.ts punctuation.separator.comma.ts
+                  ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                    ^^
+ source.ts meta.import.ts meta.block.ts keyword.control.as.ts
+                       ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                         ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                           ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                                ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                 ^^^
+ source.ts meta.import.ts string.quoted.single.ts
+                                    ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                      ^^^^^^
+ source.ts meta.import.ts meta.import-attributes.ts keyword.control.with.ts
+                                             ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+                                               ^
+ source.ts meta.import.ts meta.import-attributes.ts meta.object-literal.key.ts
+                                                ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.key-value.ts
+                                                  ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                                   ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts
+                                                    ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                     ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.comma.ts
+                                                       ^
+ source.ts meta.import.ts meta.import-attributes.ts meta.object-literal.key.ts
+                                                        ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.key-value.ts
+                                                          ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                                           ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts
+                                                            ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                             ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.comma.ts
+                                                               ^
+ source.ts meta.import.ts meta.import-attributes.ts meta.object-literal.key.ts
+                                                                ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.key-value.ts
+                                                                  ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                                                   ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts
+                                                                    ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                                      ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+>export {} from './0' assert { type: "json" }
+ ^^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+         ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+           ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                 ^^^
+ source.ts meta.import.ts string.quoted.single.ts
+                    ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                      ^^^^^^
+ source.ts meta.import.ts meta.import-attributes.ts keyword.control.with.ts
+                             ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+                               ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts meta.object-literal.key.ts
+                                   ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.key-value.ts
+                                     ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                      ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts
+                                          ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                            ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+>export { a, b } from './0' assert { type: "json" }
+ ^^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+          ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+           ^
+ source.ts meta.import.ts meta.block.ts punctuation.separator.comma.ts
+             ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+               ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                 ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                      ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                       ^^^
+ source.ts meta.import.ts string.quoted.single.ts
+                          ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                            ^^^^^^
+ source.ts meta.import.ts meta.import-attributes.ts keyword.control.with.ts
+                                   ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+                                     ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts meta.object-literal.key.ts
+                                         ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.key-value.ts
+                                           ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                            ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts
+                                                ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                  ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+>export * from './0' assert { type: "json" }
+ ^^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+        ^
+ source.ts meta.import.ts constant.language.import-export-all.ts
+          ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+               ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                ^^^
+ source.ts meta.import.ts string.quoted.single.ts
+                   ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                     ^^^^^^
+ source.ts meta.import.ts meta.import-attributes.ts keyword.control.with.ts
+                            ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+                              ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts meta.object-literal.key.ts
+                                  ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.key-value.ts
+                                    ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                     ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts
+                                         ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                           ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+>export * as ns from './0' assert { type: "json" }
+ ^^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+        ^
+ source.ts meta.import.ts constant.language.import-export-all.ts
+          ^^
+ source.ts meta.import.ts keyword.control.as.ts
+             ^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+                ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                     ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                      ^^^
+ source.ts meta.import.ts string.quoted.single.ts
+                         ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                           ^^^^^^
+ source.ts meta.import.ts meta.import-attributes.ts keyword.control.with.ts
+                                  ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+                                    ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts meta.object-literal.key.ts
+                                        ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.key-value.ts
+                                          ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                           ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts
+                                               ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                 ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+>export { a, b } from './0' assert {}
+ ^^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+          ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+           ^
+ source.ts meta.import.ts meta.block.ts punctuation.separator.comma.ts
+             ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+               ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                 ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                      ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                       ^^^
+ source.ts meta.import.ts string.quoted.single.ts
+                          ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                            ^^^^^^
+ source.ts meta.import.ts meta.import-attributes.ts keyword.control.with.ts
+                                   ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+                                    ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+>export { a as c, b as d } from './0' assert { a: "a", b: "b", c: "c" }
+ ^^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+          ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+            ^^
+ source.ts meta.import.ts meta.block.ts keyword.control.as.ts
+               ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                ^
+ source.ts meta.import.ts meta.block.ts punctuation.separator.comma.ts
+                  ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                    ^^
+ source.ts meta.import.ts meta.block.ts keyword.control.as.ts
+                       ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                         ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                           ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                                ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                 ^^^
+ source.ts meta.import.ts string.quoted.single.ts
+                                    ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                      ^^^^^^
+ source.ts meta.import.ts meta.import-attributes.ts keyword.control.with.ts
+                                             ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+                                               ^
+ source.ts meta.import.ts meta.import-attributes.ts meta.object-literal.key.ts
+                                                ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.key-value.ts
+                                                  ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                                   ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts
+                                                    ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                     ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.comma.ts
+                                                       ^
+ source.ts meta.import.ts meta.import-attributes.ts meta.object-literal.key.ts
+                                                        ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.key-value.ts
+                                                          ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                                           ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts
+                                                            ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                             ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.comma.ts
+                                                               ^
+ source.ts meta.import.ts meta.import-attributes.ts meta.object-literal.key.ts
+                                                                ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.key-value.ts
+                                                                  ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                                                   ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts
+                                                                    ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                                      ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+>export type {} from './0' assert { type: "json" }
+ ^^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+        ^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+             ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+              ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                     ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                      ^^^
+ source.ts meta.import.ts string.quoted.single.ts
+                         ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                           ^^^^^^
+ source.ts meta.import.ts meta.import-attributes.ts keyword.control.with.ts
+                                  ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+                                    ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts meta.object-literal.key.ts
+                                        ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.key-value.ts
+                                          ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                           ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts
+                                               ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                 ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+>export type { I } from './0' assert { type: "json" }
+ ^^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+        ^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+             ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+               ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                 ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                   ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                        ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                         ^^^
+ source.ts meta.import.ts string.quoted.single.ts
+                            ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                              ^^^^^^
+ source.ts meta.import.ts meta.import-attributes.ts keyword.control.with.ts
+                                     ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+                                       ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts meta.object-literal.key.ts
+                                           ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.key-value.ts
+                                             ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                              ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts
+                                                  ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                    ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+>import type { I } from './0'  assert { type: "json" }
+ ^^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+        ^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+             ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+               ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                 ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                   ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                        ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                         ^^^
+ source.ts meta.import.ts string.quoted.single.ts
+                            ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                               ^^^^^^
+ source.ts meta.import.ts meta.import-attributes.ts keyword.control.with.ts
+                                      ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+                                        ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts meta.object-literal.key.ts
+                                            ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.key-value.ts
+                                              ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                               ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts
+                                                   ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                     ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+>import type * as foo from './0' assert { type: "json" }
+ ^^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+        ^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+             ^
+ source.ts meta.import.ts constant.language.import-export-all.ts
+               ^^
+ source.ts meta.import.ts keyword.control.as.ts
+                  ^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+                      ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                           ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                            ^^^
+ source.ts meta.import.ts string.quoted.single.ts
+                               ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                 ^^^^^^
+ source.ts meta.import.ts meta.import-attributes.ts keyword.control.with.ts
+                                        ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+                                          ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts meta.object-literal.key.ts
+                                              ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.key-value.ts
+                                                ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                                 ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts
+                                                     ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                       ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts

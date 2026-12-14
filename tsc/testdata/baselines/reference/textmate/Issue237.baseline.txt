@@ -1,0 +1,22 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>export type Test = string // wrong comment color
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+             ^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+                  ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                    ^^^^^^
+ source.ts meta.type.declaration.ts support.type.primitive.ts
+                           ^^
+ source.ts meta.type.declaration.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                             ^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.type.declaration.ts comment.line.double-slash.ts
+>                          // should be this
+                           ^^
+ source.ts meta.type.declaration.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                             ^^^^^^^^^^^^^^^
+ source.ts meta.type.declaration.ts comment.line.double-slash.ts

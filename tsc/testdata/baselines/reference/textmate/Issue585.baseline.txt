@@ -1,0 +1,34 @@
+Grammar: TypeScriptReact.tmLanguage.json
+-----------------------------------
+>// @onlyOwnGrammar - As this has jsx
+ ^^
+ source.tsx comment.line.double-slash.tsx punctuation.definition.comment.tsx
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.tsx comment.line.double-slash.tsx
+>const a = <button 
+ ^^^^^
+ source.tsx meta.var.expr.tsx storage.type.tsx
+       ^
+ source.tsx meta.var.expr.tsx variable.other.constant.tsx
+         ^
+ source.tsx meta.var.expr.tsx keyword.operator.assignment.tsx
+           ^
+ source.tsx meta.var.expr.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+            ^^^^^^
+ source.tsx meta.var.expr.tsx meta.tag.tsx entity.name.tag.tsx
+>      // disabled={false}
+ ^^^^^^^^^
+ source.tsx meta.var.expr.tsx meta.tag.tsx
+          ^^^^^^^^
+ source.tsx meta.var.expr.tsx meta.tag.tsx entity.other.attribute-name.tsx
+                  ^
+ source.tsx meta.var.expr.tsx meta.tag.tsx keyword.operator.assignment.tsx
+                   ^
+ source.tsx meta.var.expr.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.section.embedded.begin.tsx
+                    ^^^^^
+ source.tsx meta.var.expr.tsx meta.tag.tsx meta.embedded.expression.tsx constant.language.boolean.false.tsx
+                         ^
+ source.tsx meta.var.expr.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.section.embedded.end.tsx
+>    />
+     ^^
+ source.tsx meta.var.expr.tsx meta.tag.tsx punctuation.definition.tag.end.tsx

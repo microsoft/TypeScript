@@ -1,0 +1,28 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>enum E1 {
+ ^^^^
+ source.ts meta.enum.declaration.ts storage.type.enum.ts
+      ^^
+ source.ts meta.enum.declaration.ts entity.name.type.enum.ts
+         ^
+ source.ts meta.enum.declaration.ts punctuation.definition.block.ts
+>   "foo",
+    ^
+ source.ts meta.enum.declaration.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+     ^^^
+ source.ts meta.enum.declaration.ts string.quoted.double.ts
+        ^
+ source.ts meta.enum.declaration.ts string.quoted.double.ts punctuation.definition.string.end.ts
+         ^
+ source.ts meta.enum.declaration.ts punctuation.separator.comma.ts
+>   'foo2'
+    ^
+ source.ts meta.enum.declaration.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+     ^^^^
+ source.ts meta.enum.declaration.ts string.quoted.single.ts
+         ^
+ source.ts meta.enum.declaration.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>}
+ ^
+ source.ts meta.enum.declaration.ts punctuation.definition.block.ts

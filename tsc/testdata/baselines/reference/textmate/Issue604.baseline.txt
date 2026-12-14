@@ -1,0 +1,35 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const obj = {
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>    get 1() {
+     ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>        return 1
+         ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts constant.numeric.decimal.ts
+>    },
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>}
+ ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts

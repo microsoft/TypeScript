@@ -1,0 +1,62 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const items = new Set<string>([ 'foo', 'bar' ]);
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^^^
+ source.ts meta.var.expr.ts meta.new.ts keyword.operator.new.ts
+                   ^^^
+ source.ts meta.var.expr.ts meta.new.ts entity.name.type.ts
+                      ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                       ^^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.type.parameters.ts entity.name.type.ts
+                             ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                              ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                               ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.binding-pattern.array.ts
+                                ^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts
+                                  ^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts variable.other.readwrite.ts
+                                     ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts
+                                      ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.separator.comma.ts
+                                       ^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts
+                                         ^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts variable.other.readwrite.ts
+                                            ^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts
+                                              ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.binding-pattern.array.ts
+                                               ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                ^
+ source.ts punctuation.terminator.statement.ts
+>items.delete('foo');
+ ^^^^^
+ source.ts variable.other.object.ts
+      ^
+ source.ts punctuation.accessor.ts
+       ^^^^^^
+ source.ts entity.name.function.ts
+             ^
+ source.ts meta.brace.round.ts
+              ^
+ source.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+               ^^^
+ source.ts string.quoted.single.ts
+                  ^
+ source.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                   ^
+ source.ts meta.brace.round.ts
+                    ^
+ source.ts punctuation.terminator.statement.ts

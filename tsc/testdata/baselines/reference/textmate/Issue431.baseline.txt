@@ -1,0 +1,30 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>myFunc
+ ^^^^^^
+ source.ts variable.other.readwrite.ts
+>(...argName)
+ ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+  ^^^
+ source.ts meta.arrow.ts meta.parameters.ts keyword.operator.rest.ts
+     ^^^^^^^
+ source.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+            ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>
+>function otherFunc() {} // <-- Not highlighted.
+ ^^^^^^^^^^^^^^^^^^
+ source.ts meta.arrow.ts
+                   ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                    ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                      ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+                       ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+                         ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                           ^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts

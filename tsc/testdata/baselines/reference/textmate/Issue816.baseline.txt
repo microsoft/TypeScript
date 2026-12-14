@@ -1,0 +1,72 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const a = ({ abc: { abc: { abc } } }) => { }
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+            ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.binding-pattern.object.ts
+              ^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts meta.object-literal.key.ts
+                 ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.separator.key-value.ts
+                   ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.binding-pattern.object.ts
+                     ^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts meta.object-literal.key.ts
+                        ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.separator.key-value.ts
+                          ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.binding-pattern.object.ts
+                            ^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts variable.other.readwrite.ts
+                                ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.binding-pattern.object.ts
+                                  ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.binding-pattern.object.ts
+                                    ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.binding-pattern.object.ts
+                                     ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                       ^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts storage.type.function.arrow.ts
+                                          ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+                                            ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+>const b = ({ abc: { abc } }) => { }
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+            ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.binding-pattern.object.ts
+              ^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts meta.object-literal.key.ts
+                 ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.separator.key-value.ts
+                   ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.binding-pattern.object.ts
+                     ^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts variable.other.readwrite.ts
+                         ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.binding-pattern.object.ts
+                           ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.binding-pattern.object.ts
+                            ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                              ^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts storage.type.function.arrow.ts
+                                 ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+                                   ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts

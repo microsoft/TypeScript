@@ -1,0 +1,135 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>/*
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+>	Testing Isuue 32: Adding constructor as a support.type keword
+ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.ts
+>*/
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+>
+>interface NewInterface{
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^^^^^^^^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+                       ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>	currentData: Data;
+  ^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+             ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+               ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts entity.name.type.ts
+                   ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>	setVal(d: Data)
+  ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts entity.name.function.ts
+        ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts variable.parameter.ts
+          ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+            ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>
+>
+>class NewClass implements NewInterface {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+                ^^^^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                           ^^^^^^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>	currentData: Data;
+  ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+               ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts entity.name.type.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>	setVal(d: Data){
+  ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts variable.parameter.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+            ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>		this.currentData = d;
+   ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.language.this.ts
+       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.accessor.ts
+        ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.property.ts
+                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.assignment.ts
+                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>	}
+  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>	constructor(m: number, n: string){}
+  ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts variable.parameter.ts
+               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                 ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.separator.parameter.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts variable.parameter.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                            ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>
+>/*
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+>	Testing comments
+ ^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.ts
+>*/
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts

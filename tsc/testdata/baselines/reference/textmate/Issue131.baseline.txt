@@ -1,0 +1,33 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>foo.namespace
+ ^^^
+ source.ts variable.other.object.ts
+    ^
+ source.ts punctuation.accessor.ts
+     ^^^^^^^^^
+ source.ts variable.other.property.ts
+>foo.any
+ ^^^
+ source.ts variable.other.object.ts
+    ^
+ source.ts punctuation.accessor.ts
+     ^^^
+ source.ts variable.other.property.ts
+>var number, string;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+           ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+             ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                   ^
+ source.ts punctuation.terminator.statement.ts
+>number
+ ^^^^^^
+ source.ts variable.other.readwrite.ts
+>string
+ ^^^^^^
+ source.ts variable.other.readwrite.ts

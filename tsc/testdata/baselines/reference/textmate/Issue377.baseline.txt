@@ -1,0 +1,90 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>dt = ((dt[0] * 1e9 + dt[1]) / 1e6).toFixed(3).replace(/\.?0+$/, '') + 'ms';
+ ^^
+ source.ts variable.other.readwrite.ts
+    ^
+ source.ts keyword.operator.assignment.ts
+      ^
+ source.ts meta.brace.round.ts
+       ^
+ source.ts meta.brace.round.ts
+        ^^
+ source.ts variable.other.readwrite.ts
+          ^
+ source.ts meta.brace.square.ts
+           ^
+ source.ts constant.numeric.decimal.ts
+            ^
+ source.ts meta.brace.square.ts
+              ^
+ source.ts keyword.operator.arithmetic.ts
+                ^^^
+ source.ts constant.numeric.decimal.ts
+                    ^
+ source.ts keyword.operator.arithmetic.ts
+                      ^^
+ source.ts variable.other.readwrite.ts
+                        ^
+ source.ts meta.brace.square.ts
+                         ^
+ source.ts constant.numeric.decimal.ts
+                          ^
+ source.ts meta.brace.square.ts
+                           ^
+ source.ts meta.brace.round.ts
+                             ^
+ source.ts keyword.operator.arithmetic.ts
+                               ^^^
+ source.ts constant.numeric.decimal.ts
+                                  ^
+ source.ts meta.brace.round.ts
+                                   ^
+ source.ts punctuation.accessor.ts
+                                    ^^^^^^^
+ source.ts entity.name.function.ts
+                                           ^
+ source.ts meta.brace.round.ts
+                                            ^
+ source.ts constant.numeric.decimal.ts
+                                             ^
+ source.ts meta.brace.round.ts
+                                              ^
+ source.ts punctuation.accessor.ts
+                                               ^^^^^^^
+ source.ts entity.name.function.ts
+                                                      ^
+ source.ts meta.brace.round.ts
+                                                       ^
+ source.ts string.regexp.ts punctuation.definition.string.begin.ts
+                                                        ^^
+ source.ts string.regexp.ts constant.character.escape.ts
+                                                          ^
+ source.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                                           ^
+ source.ts string.regexp.ts
+                                                            ^
+ source.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                                             ^
+ source.ts string.regexp.ts keyword.control.anchor.regexp
+                                                              ^
+ source.ts string.regexp.ts punctuation.definition.string.end.ts
+                                                               ^
+ source.ts punctuation.separator.comma.ts
+                                                                 ^
+ source.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                                                  ^
+ source.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                                   ^
+ source.ts meta.brace.round.ts
+                                                                     ^
+ source.ts keyword.operator.arithmetic.ts
+                                                                       ^
+ source.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                                                        ^^
+ source.ts string.quoted.single.ts
+                                                                          ^
+ source.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                                           ^
+ source.ts punctuation.terminator.statement.ts
+>

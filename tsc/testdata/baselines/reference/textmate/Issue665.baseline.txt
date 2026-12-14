@@ -1,0 +1,59 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>import * as _ from 'lodash';
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^
+ source.ts meta.import.ts constant.language.import-export-all.ts
+          ^^
+ source.ts meta.import.ts keyword.control.as.ts
+             ^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+               ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                    ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                     ^^^^^^
+ source.ts meta.import.ts string.quoted.single.ts
+                           ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                            ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+>import * as $ from 'jquery';
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^
+ source.ts meta.import.ts constant.language.import-export-all.ts
+          ^^
+ source.ts meta.import.ts keyword.control.as.ts
+            ^^^
+ source.ts meta.import.ts
+               ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                    ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                     ^^^^^^
+ source.ts meta.import.ts string.quoted.single.ts
+                           ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                            ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+>import * as React from 'react';
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^
+ source.ts meta.import.ts constant.language.import-export-all.ts
+          ^^
+ source.ts meta.import.ts keyword.control.as.ts
+             ^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+                   ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                        ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                         ^^^^^
+ source.ts meta.import.ts string.quoted.single.ts
+                              ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                               ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts

@@ -1,0 +1,20 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>func(1)
+ ^^^^
+ source.ts entity.name.function.ts
+     ^
+ source.ts meta.brace.round.ts
+      ^
+ source.ts constant.numeric.decimal.ts
+       ^
+ source.ts meta.brace.round.ts
+>async(1)
+ ^^^^^
+ source.ts storage.modifier.async.ts
+      ^
+ source.ts meta.brace.round.ts
+       ^
+ source.ts constant.numeric.decimal.ts
+        ^
+ source.ts meta.brace.round.ts

@@ -1,0 +1,251 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>function* fn1() {}
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+         ^
+ source.ts meta.function.ts keyword.generator.asterisk.ts
+           ^^^
+ source.ts meta.function.ts entity.name.function.ts
+              ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+               ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                 ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                  ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>function * fn2() {}
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^
+ source.ts meta.function.ts keyword.generator.asterisk.ts
+            ^^^
+ source.ts meta.function.ts entity.name.function.ts
+               ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                  ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                   ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>function *fn3() {}
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^
+ source.ts meta.function.ts keyword.generator.asterisk.ts
+           ^^^
+ source.ts meta.function.ts entity.name.function.ts
+              ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+               ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                 ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                  ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>
+>const foo = {
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>    * fn4() {},
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.arithmetic.ts
+       ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts entity.name.function.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>    *fn5() {},
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.arithmetic.ts
+      ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts entity.name.function.ts
+         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>    fn6: function*() {}, // Incorrect
+     ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+          ^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts storage.type.function.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts keyword.generator.asterisk.ts
+                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                       ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                          ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                            ^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.line.double-slash.ts
+>    fn7: function* () {}, // Incorrect
+     ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+          ^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts storage.type.function.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts keyword.generator.asterisk.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                       ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                           ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                             ^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.line.double-slash.ts
+>    fn8: function *() {},
+     ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+          ^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts storage.type.function.ts
+                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts keyword.generator.asterisk.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                       ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>}
+ ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>
+>class Bar {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    * fn9() {}
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts keyword.generator.asterisk.ts
+       ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>    *fn10() {}
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts keyword.generator.asterisk.ts
+      ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>    fn11 = function*() {} // Incorrect
+     ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+            ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts storage.type.function.ts
+                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts keyword.generator.asterisk.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                           ^^
+ source.ts meta.class.ts meta.class.body.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                             ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.line.double-slash.ts
+>    fn12 = function* () {} // Incorrect
+     ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+            ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts storage.type.function.ts
+                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts keyword.generator.asterisk.ts
+                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                            ^^
+ source.ts meta.class.ts meta.class.body.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                              ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.line.double-slash.ts
+>    fn13 = function *() {}
+     ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+            ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts storage.type.function.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts keyword.generator.asterisk.ts
+                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

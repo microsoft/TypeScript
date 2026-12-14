@@ -1,0 +1,99 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const { loading, error, data } = useQuery<{
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.object.ts
+         ^^^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.object.ts
+                ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                  ^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.object.ts
+                       ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                         ^^^^
+ source.ts meta.var.expr.ts variable.other.constant.object.ts
+                              ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.object.ts
+                                ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                                  ^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                                          ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                                           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>  tasks: Array<Pick<Task, 'id' | 'title'>>
+   ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+          ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.relational.ts
+                ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.relational.ts
+                     ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                            ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts
+                              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.bitwise.ts
+                                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                   ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts
+                                        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                         ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.bitwise.shift.ts
+>}>(taskListQuery)
+ ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+  ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+   ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+    ^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                 ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+>
+>if (loading) return true
+ ^^
+ source.ts keyword.control.conditional.ts
+    ^
+ source.ts meta.brace.round.ts
+     ^^^^^^^
+ source.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.brace.round.ts
+              ^^^^^^
+ source.ts keyword.control.flow.ts
+                     ^^^^
+ source.ts constant.language.boolean.true.ts
+>if (error)
+ ^^
+ source.ts keyword.control.conditional.ts
+    ^
+ source.ts meta.brace.round.ts
+     ^^^^^
+ source.ts variable.other.readwrite.ts
+          ^
+ source.ts meta.brace.round.ts
+>  return false
+   ^^^^^^
+ source.ts keyword.control.flow.ts
+          ^^^^^
+ source.ts constant.language.boolean.false.ts

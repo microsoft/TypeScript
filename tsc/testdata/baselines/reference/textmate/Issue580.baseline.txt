@@ -1,0 +1,27 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>(a[0] / 2) / (2)
+ ^
+ source.ts meta.brace.round.ts
+  ^
+ source.ts variable.other.readwrite.ts
+   ^
+ source.ts meta.brace.square.ts
+    ^
+ source.ts constant.numeric.decimal.ts
+     ^
+ source.ts meta.brace.square.ts
+       ^
+ source.ts keyword.operator.arithmetic.ts
+         ^
+ source.ts constant.numeric.decimal.ts
+          ^
+ source.ts meta.brace.round.ts
+            ^
+ source.ts keyword.operator.arithmetic.ts
+              ^
+ source.ts meta.brace.round.ts
+               ^
+ source.ts constant.numeric.decimal.ts
+                ^
+ source.ts meta.brace.round.ts

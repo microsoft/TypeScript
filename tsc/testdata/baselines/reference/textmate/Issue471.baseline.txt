@@ -1,0 +1,45 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const foo =
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+>    true || `${'hello'}.txt`
+     ^^^^
+ source.ts constant.language.boolean.true.ts
+          ^^
+ source.ts keyword.operator.logical.ts
+             ^
+ source.ts string.template.ts punctuation.definition.string.template.begin.ts
+              ^^
+ source.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                ^
+ source.ts string.template.ts meta.template.expression.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                 ^^^^^
+ source.ts string.template.ts meta.template.expression.ts string.quoted.single.ts
+                      ^
+ source.ts string.template.ts meta.template.expression.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                       ^
+ source.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                        ^^^^
+ source.ts string.template.ts
+                            ^
+ source.ts string.template.ts punctuation.definition.string.template.end.ts
+>
+>function syntaxHighlightingIsBroken() {
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.function.ts entity.name.function.ts
+                                    ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                     ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                       ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts

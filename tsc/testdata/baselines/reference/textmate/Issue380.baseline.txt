@@ -1,0 +1,40 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let namespace;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+              ^
+ source.ts punctuation.terminator.statement.ts
+>namespace = `${"a"}`;
+ ^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+           ^
+ source.ts keyword.operator.assignment.ts
+             ^
+ source.ts string.template.ts punctuation.definition.string.template.begin.ts
+              ^^
+ source.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                ^
+ source.ts string.template.ts meta.template.expression.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                 ^
+ source.ts string.template.ts meta.template.expression.ts string.quoted.double.ts
+                  ^
+ source.ts string.template.ts meta.template.expression.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                   ^
+ source.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                    ^
+ source.ts string.template.ts punctuation.definition.string.template.end.ts
+                     ^
+ source.ts punctuation.terminator.statement.ts
+>
+>let x = 1
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts

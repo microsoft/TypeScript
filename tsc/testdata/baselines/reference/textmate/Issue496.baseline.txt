@@ -1,0 +1,56 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>// @onlyOwnGrammar - As this has cast expression
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>var x = 0;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+          ^
+ source.ts punctuation.terminator.statement.ts
+>var y = 1;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+          ^
+ source.ts punctuation.terminator.statement.ts
+>var z = <number>x + <number>y;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+          ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                 ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                   ^
+ source.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+                     ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                      ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                            ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                             ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                              ^
+ source.ts punctuation.terminator.statement.ts

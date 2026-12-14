@@ -1,0 +1,119 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>// Good
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^
+ source.ts comment.line.double-slash.ts
+>const foo = 5; // The json data that the extension sent
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+              ^
+ source.ts punctuation.terminator.statement.ts
+                ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>console.log(`${foo}`)
+ ^^^^^^^
+ source.ts variable.other.object.ts
+        ^
+ source.ts punctuation.accessor.ts
+         ^^^
+ source.ts entity.name.function.ts
+            ^
+ source.ts meta.brace.round.ts
+             ^
+ source.ts string.template.ts punctuation.definition.string.template.begin.ts
+              ^^
+ source.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                ^^^
+ source.ts string.template.ts meta.template.expression.ts variable.other.readwrite.ts
+                   ^
+ source.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                    ^
+ source.ts string.template.ts punctuation.definition.string.template.end.ts
+                     ^
+ source.ts meta.brace.round.ts
+>
+>// Good
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^
+ source.ts comment.line.double-slash.ts
+>const foo = 5
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+>console.log(`${foo}`)
+ ^^^^^^^
+ source.ts variable.other.object.ts
+        ^
+ source.ts punctuation.accessor.ts
+         ^^^
+ source.ts entity.name.function.ts
+            ^
+ source.ts meta.brace.round.ts
+             ^
+ source.ts string.template.ts punctuation.definition.string.template.begin.ts
+              ^^
+ source.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                ^^^
+ source.ts string.template.ts meta.template.expression.ts variable.other.readwrite.ts
+                   ^
+ source.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                    ^
+ source.ts string.template.ts punctuation.definition.string.template.end.ts
+                     ^
+ source.ts meta.brace.round.ts
+>
+>// Bad
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^
+ source.ts comment.line.double-slash.ts
+>const foo = 5 // The json data that the extension sent
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+               ^^
+ source.ts meta.var.expr.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts comment.line.double-slash.ts
+>console.log(`${foo}`)
+ ^^^^^^^
+ source.ts variable.other.object.ts
+        ^
+ source.ts punctuation.accessor.ts
+         ^^^
+ source.ts entity.name.function.ts
+            ^
+ source.ts meta.brace.round.ts
+             ^
+ source.ts string.template.ts punctuation.definition.string.template.begin.ts
+              ^^
+ source.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                ^^^
+ source.ts string.template.ts meta.template.expression.ts variable.other.readwrite.ts
+                   ^
+ source.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                    ^
+ source.ts string.template.ts punctuation.definition.string.template.end.ts
+                     ^
+ source.ts meta.brace.round.ts

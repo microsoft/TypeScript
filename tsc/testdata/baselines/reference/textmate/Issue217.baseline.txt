@@ -1,0 +1,113 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>export class StatusSelector {
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+              ^^^^^^^^^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>  @Output() select = new EventEmitter()
+   ^
+ source.ts meta.class.ts meta.class.body.ts meta.decorator.ts punctuation.decorator.ts
+    ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.decorator.ts entity.name.function.ts
+          ^^^
+ source.ts meta.class.ts meta.class.body.ts
+             ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                    ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                      ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.new.ts keyword.operator.new.ts
+                          ^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.new.ts entity.name.type.ts
+                                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.round.ts
+                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.round.ts
+>  statuses = ["started", "completed"]
+   ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+               ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.separator.comma.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                           ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts
+                                    ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>
+>export class StatusSelector2 {
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+              ^^^^^^^^^^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>  @Output() select = new EventEmitter();
+   ^
+ source.ts meta.class.ts meta.class.body.ts meta.decorator.ts punctuation.decorator.ts
+    ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.decorator.ts entity.name.function.ts
+          ^^^
+ source.ts meta.class.ts meta.class.body.ts
+             ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                    ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                      ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.new.ts keyword.operator.new.ts
+                          ^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.new.ts entity.name.type.ts
+                                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.round.ts
+                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.round.ts
+                                        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>  statuses = ["started", "completed"]
+   ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+               ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.separator.comma.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                           ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts
+                                    ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

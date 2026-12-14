@@ -1,0 +1,14 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>// single-line comment
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>/* multi-line comment */
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.ts
+                       ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts

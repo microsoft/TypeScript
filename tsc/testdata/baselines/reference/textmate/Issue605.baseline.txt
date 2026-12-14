@@ -1,0 +1,43 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>interface Foo {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+               ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>    new: number;
+     ^^^
+ source.ts meta.interface.ts meta.interface.body.ts storage.modifier.ts
+        ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+          ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+                ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>
+>interface Foo2 {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+                ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>    new?: number;
+     ^^^
+ source.ts meta.interface.ts meta.interface.body.ts storage.modifier.ts
+        ^
+ source.ts meta.interface.ts meta.interface.body.ts
+         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+           ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+                 ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts

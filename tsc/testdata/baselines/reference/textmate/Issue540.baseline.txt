@@ -1,0 +1,378 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>// 1. Correct highlighting
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>doSomething = (param, { a = "default" } = {}) => {
+ ^^^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+             ^
+ source.ts keyword.operator.assignment.ts
+               ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                ^^^^^
+ source.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                     ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.separator.parameter.ts
+                       ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.binding-pattern.object.ts
+                         ^
+ source.ts meta.arrow.ts meta.parameters.ts variable.other.readwrite.ts
+                           ^
+ source.ts meta.arrow.ts meta.parameters.ts keyword.operator.assignment.ts
+                             ^
+ source.ts meta.arrow.ts meta.parameters.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                              ^^^^^^^
+ source.ts meta.arrow.ts meta.parameters.ts string.quoted.double.ts
+                                     ^
+ source.ts meta.arrow.ts meta.parameters.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                       ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.binding-pattern.object.ts
+                                         ^
+ source.ts meta.arrow.ts meta.parameters.ts keyword.operator.assignment.ts
+                                           ^
+ source.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                            ^
+ source.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                             ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                               ^^
+ source.ts meta.arrow.ts meta.block.ts storage.type.function.arrow.ts
+                                                  ^
+ source.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+>    //noop
+     ^^
+ source.ts meta.arrow.ts meta.block.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+       ^^^^
+ source.ts meta.arrow.ts meta.block.ts comment.line.double-slash.ts
+>}
+ ^
+ source.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+>
+>// 2. Incorrect highlighting - limitation of grammar
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>doSomething = (param, { 
+ ^^^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+             ^
+ source.ts keyword.operator.assignment.ts
+               ^
+ source.ts meta.brace.round.ts
+                ^^^^^
+ source.ts variable.other.readwrite.ts
+                     ^
+ source.ts punctuation.separator.comma.ts
+                       ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+>    a = "default" 
+     ^
+ source.ts meta.objectliteral.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.objectliteral.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+          ^^^^^^^
+ source.ts meta.objectliteral.ts string.quoted.double.ts
+                 ^
+ source.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.end.ts
+>} = {}) => {
+ ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+   ^
+ source.ts keyword.operator.assignment.ts
+     ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+      ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+       ^
+ source.ts meta.brace.round.ts
+         ^^
+ source.ts storage.type.function.arrow.ts
+            ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>    //noop
+     ^^
+ source.ts meta.block.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+       ^^^^
+ source.ts meta.block.ts comment.line.double-slash.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>
+>// 3. Correct highlighting
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>doSomething(param, {
+ ^^^^^^^^^^^
+ source.ts entity.name.function.ts
+            ^
+ source.ts meta.brace.round.ts
+             ^^^^^
+ source.ts variable.other.readwrite.ts
+                  ^
+ source.ts punctuation.separator.comma.ts
+                    ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+>    a = "default"
+     ^
+ source.ts meta.objectliteral.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.objectliteral.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+          ^^^^^^^
+ source.ts meta.objectliteral.ts string.quoted.double.ts
+                 ^
+ source.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.end.ts
+>} = {}) {
+ ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+   ^
+ source.ts keyword.operator.assignment.ts
+     ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+      ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+       ^
+ source.ts meta.brace.round.ts
+         ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>    //noop
+     ^^
+ source.ts meta.block.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+       ^^^^
+ source.ts meta.block.ts comment.line.double-slash.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>
+>// 4. Correct highlighting
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>doSomething(param, { a = "default" } = {}) {
+ ^^^^^^^^^^^
+ source.ts entity.name.function.ts
+            ^
+ source.ts meta.brace.round.ts
+             ^^^^^
+ source.ts variable.other.readwrite.ts
+                  ^
+ source.ts punctuation.separator.comma.ts
+                    ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+                      ^
+ source.ts meta.objectliteral.ts variable.other.readwrite.ts
+                        ^
+ source.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                          ^
+ source.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                           ^^^^^^^
+ source.ts meta.objectliteral.ts string.quoted.double.ts
+                                  ^
+ source.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                    ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                      ^
+ source.ts keyword.operator.assignment.ts
+                                        ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                         ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                          ^
+ source.ts meta.brace.round.ts
+                                            ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>    //noop
+     ^^
+ source.ts meta.block.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+       ^^^^
+ source.ts meta.block.ts comment.line.double-slash.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>
+>// 5. Correct highlighting (notice config module)
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>doSomething(param, {
+ ^^^^^^^^^^^
+ source.ts entity.name.function.ts
+            ^
+ source.ts meta.brace.round.ts
+             ^^^^^
+ source.ts variable.other.readwrite.ts
+                  ^
+ source.ts punctuation.separator.comma.ts
+                    ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+>    a = config.get("a") 
+     ^
+ source.ts meta.objectliteral.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.objectliteral.ts keyword.operator.assignment.ts
+         ^^^^^^
+ source.ts meta.objectliteral.ts variable.other.object.ts
+               ^
+ source.ts meta.objectliteral.ts punctuation.accessor.ts
+                ^^^
+ source.ts meta.objectliteral.ts entity.name.function.ts
+                   ^
+ source.ts meta.objectliteral.ts meta.brace.round.ts
+                    ^
+ source.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                     ^
+ source.ts meta.objectliteral.ts string.quoted.double.ts
+                      ^
+ source.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                       ^
+ source.ts meta.objectliteral.ts meta.brace.round.ts
+>} = {}) {
+ ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+   ^
+ source.ts keyword.operator.assignment.ts
+     ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+      ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+       ^
+ source.ts meta.brace.round.ts
+         ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>    //noop
+     ^^
+ source.ts meta.block.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+       ^^^^
+ source.ts meta.block.ts comment.line.double-slash.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>
+>// 6. Correct highlighting (notice config module)
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>doSomething(param, { a = config.get("a") } = {}) {
+ ^^^^^^^^^^^
+ source.ts entity.name.function.ts
+            ^
+ source.ts meta.brace.round.ts
+             ^^^^^
+ source.ts variable.other.readwrite.ts
+                  ^
+ source.ts punctuation.separator.comma.ts
+                    ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+                      ^
+ source.ts meta.objectliteral.ts variable.other.readwrite.ts
+                        ^
+ source.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                          ^^^^^^
+ source.ts meta.objectliteral.ts variable.other.object.ts
+                                ^
+ source.ts meta.objectliteral.ts punctuation.accessor.ts
+                                 ^^^
+ source.ts meta.objectliteral.ts entity.name.function.ts
+                                    ^
+ source.ts meta.objectliteral.ts meta.brace.round.ts
+                                     ^
+ source.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                      ^
+ source.ts meta.objectliteral.ts string.quoted.double.ts
+                                       ^
+ source.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.objectliteral.ts meta.brace.round.ts
+                                          ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                            ^
+ source.ts keyword.operator.assignment.ts
+                                              ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                               ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                                ^
+ source.ts meta.brace.round.ts
+                                                  ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>    //noop
+     ^^
+ source.ts meta.block.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+       ^^^^
+ source.ts meta.block.ts comment.line.double-slash.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>
+>// 7. Incorrect highlighting (notice config module) while 1. does
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>doSomething = (param, { a = config.get("a")  } = {}) => {
+ ^^^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+             ^
+ source.ts keyword.operator.assignment.ts
+               ^
+ source.ts meta.brace.round.ts
+                ^^^^^
+ source.ts variable.other.readwrite.ts
+                     ^
+ source.ts punctuation.separator.comma.ts
+                       ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+                         ^
+ source.ts meta.objectliteral.ts variable.other.readwrite.ts
+                           ^
+ source.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                             ^^^^^^
+ source.ts meta.objectliteral.ts variable.other.object.ts
+                                   ^
+ source.ts meta.objectliteral.ts punctuation.accessor.ts
+                                    ^^^
+ source.ts meta.objectliteral.ts entity.name.function.ts
+                                       ^
+ source.ts meta.objectliteral.ts meta.brace.round.ts
+                                        ^
+ source.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                         ^
+ source.ts meta.objectliteral.ts string.quoted.double.ts
+                                          ^
+ source.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                           ^
+ source.ts meta.objectliteral.ts meta.brace.round.ts
+                                              ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                                ^
+ source.ts keyword.operator.assignment.ts
+                                                  ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                                   ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                                    ^
+ source.ts meta.brace.round.ts
+                                                      ^^
+ source.ts storage.type.function.arrow.ts
+                                                         ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>    //noop
+     ^^
+ source.ts meta.block.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+       ^^^^
+ source.ts meta.block.ts comment.line.double-slash.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts

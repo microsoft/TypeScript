@@ -1,0 +1,35 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>type T = { a: number } & ({ b: number })
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+        ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+          ^
+ source.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts
+            ^
+ source.ts meta.type.declaration.ts meta.object.type.ts variable.object.property.ts
+             ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+               ^^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts support.type.primitive.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts
+                        ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                          ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.brace.round.ts
+                           ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.object.type.ts punctuation.definition.block.ts
+                             ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.object.type.ts variable.object.property.ts
+                              ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.object.type.ts meta.return.type.ts support.type.primitive.ts
+                                       ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.object.type.ts punctuation.definition.block.ts
+                                        ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.brace.round.ts

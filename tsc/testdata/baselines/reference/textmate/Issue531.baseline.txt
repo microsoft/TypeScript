@@ -1,0 +1,28 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class Test { }
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>export {
+ ^^^^^^
+ source.ts meta.export.ts keyword.control.export.ts
+        ^
+ source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts
+> Test as default
+  ^^^^
+ source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts
+       ^^
+ source.ts meta.export.ts meta.block.ts keyword.control.as.ts
+          ^^^^^^^
+ source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts
+>};
+ ^
+ source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts
+  ^
+ source.ts meta.export.ts punctuation.terminator.statement.ts

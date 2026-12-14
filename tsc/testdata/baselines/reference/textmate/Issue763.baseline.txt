@@ -1,0 +1,70 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>interface SomeInterface {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^^^^^^^^^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+                         ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>  onStart(callback: Function): void;
+   ^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts entity.name.function.ts
+          ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+           ^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts variable.parameter.ts
+                   ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                     ^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                             ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                              ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+                                    ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>  onError(callback: (obj: { videoPath: string }) => void): void;
+   ^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts entity.name.function.ts
+          ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+           ^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts variable.parameter.ts
+                   ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                     ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.brace.round.ts
+                      ^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts variable.parameter.ts
+                         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts keyword.operator.type.annotation.ts
+                           ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.object.type.ts punctuation.definition.block.ts
+                             ^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.object.type.ts variable.object.property.ts
+                                      ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                        ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.object.type.ts meta.return.type.ts support.type.primitive.ts
+                                               ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.object.type.ts punctuation.definition.block.ts
+                                                ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                  ^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts storage.type.function.arrow.ts
+                                                     ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                                                         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                          ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                            ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+                                                                ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts

@@ -1,0 +1,21 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let regex = /**/ /foo/;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+               ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+                  ^
+ source.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+                   ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                      ^
+ source.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+                       ^
+ source.ts punctuation.terminator.statement.ts

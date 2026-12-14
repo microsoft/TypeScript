@@ -1,0 +1,5 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>#!/usr/bin/env node -r babel-register
+ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.shebang.ts

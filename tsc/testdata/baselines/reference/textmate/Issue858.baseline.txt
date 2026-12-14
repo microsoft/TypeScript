@@ -1,0 +1,248 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class Foo {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    bar(): typeof Baz {
+     ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.type.annotation.ts
+            ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.expression.typeof.ts
+                   ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts entity.name.type.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>        if (true) {
+         ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.conditional.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+             ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts constant.language.boolean.true.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>            console.log('Hello World')
+             ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.object.ts
+                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                     ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts entity.name.function.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                          ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts string.quoted.single.ts
+                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts
+>        }
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>        return
+         ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.flow.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class X {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    constructor() {
+     ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>        foo(false ? typeof defaultValue : undefined);
+         ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts entity.name.function.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+             ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts constant.language.boolean.false.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.ternary.ts
+                     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.expression.typeof.ts
+                            ^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.readwrite.ts
+                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.ternary.ts
+                                           ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts constant.language.undefined.ts
+                                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>    public foo() { }
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+            ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>let c: typeof a & [boolean][];
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+      ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+        ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.expression.typeof.ts
+               ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts entity.name.type.ts
+                 ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.ts
+                   ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                    ^^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.tuple.ts support.type.primitive.ts
+                           ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                            ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                             ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                              ^
+ source.ts punctuation.terminator.statement.ts
+>type Foo = { [K in keyof typeof foo & keyof typeof bar]: 1 };
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^
+ source.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts
+              ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.brace.square.ts
+               ^
+ source.ts meta.type.declaration.ts meta.object.type.ts entity.name.type.ts
+                 ^^
+ source.ts meta.type.declaration.ts meta.object.type.ts keyword.operator.expression.in.ts
+                    ^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts keyword.operator.expression.keyof.ts
+                          ^^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts keyword.operator.expression.typeof.ts
+                                 ^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts entity.name.type.ts
+                                     ^
+ source.ts meta.type.declaration.ts meta.object.type.ts keyword.operator.type.ts
+                                       ^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts keyword.operator.expression.keyof.ts
+                                             ^^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts keyword.operator.expression.typeof.ts
+                                                    ^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts entity.name.type.ts
+                                                       ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.brace.square.ts
+                                                        ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                          ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts constant.numeric.decimal.ts
+                                                            ^
+ source.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts
+                                                             ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>const foo = {
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>    get bar(): typeof foo['leet'] {
+     ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+         ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts entity.name.function.ts
+            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.ternary.ts
+                ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.expression.typeof.ts
+                       ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.square.ts
+                           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                            ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts
+                                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>        return this.leet;
+         ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.language.this.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                     ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.property.ts
+                         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>    },
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>    leet: 1
+     ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+>};
+ ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+  ^
+ source.ts punctuation.terminator.statement.ts

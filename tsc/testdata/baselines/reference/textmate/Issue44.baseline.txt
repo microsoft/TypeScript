@@ -1,0 +1,46 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>
+>interface TestInterface {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^^^^^^^^^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+                         ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>  testvar: string;
+   ^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+          ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+            ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+                  ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>  testfunc(): string;
+   ^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts entity.name.function.ts
+           ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+            ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+             ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+               ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+                     ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>
+>/*
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+>	Testing Comments
+ ^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.ts
+>*/
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+>

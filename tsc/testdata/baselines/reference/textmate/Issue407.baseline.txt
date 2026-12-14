@@ -1,0 +1,44 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let x: Map<string, string>;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+      ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+        ^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts entity.name.type.ts
+           ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+            ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts support.type.primitive.ts
+                  ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                    ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts support.type.primitive.ts
+                          ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                           ^
+ source.ts punctuation.terminator.statement.ts
+>let Y: Map<string, string>;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+      ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+        ^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts entity.name.type.ts
+           ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+            ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts support.type.primitive.ts
+                  ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                    ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts support.type.primitive.ts
+                          ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                           ^
+ source.ts punctuation.terminator.statement.ts

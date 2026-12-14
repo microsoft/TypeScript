@@ -1,0 +1,63 @@
+Grammar: TypeScriptReact.tmLanguage.json
+-----------------------------------
+>// @onlyOwnGrammar - As this has jsx 
+ ^^
+ source.tsx comment.line.double-slash.tsx punctuation.definition.comment.tsx
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.tsx comment.line.double-slash.tsx
+>bar => (
+ ^^^
+ source.tsx meta.arrow.tsx variable.parameter.tsx
+     ^^
+ source.tsx meta.arrow.tsx storage.type.function.arrow.tsx
+        ^
+ source.tsx meta.brace.round.tsx
+>    [
+     ^
+ source.tsx meta.brace.square.tsx
+>        <Baz key={`bar-${bar.id}`} />,
+         ^
+ source.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+          ^^^
+ source.tsx meta.tag.tsx support.class.component.tsx
+              ^^^
+ source.tsx meta.tag.tsx entity.other.attribute-name.tsx
+                 ^
+ source.tsx meta.tag.tsx keyword.operator.assignment.tsx
+                  ^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.section.embedded.begin.tsx
+                   ^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx string.template.tsx punctuation.definition.string.template.begin.tsx
+                    ^^^^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx string.template.tsx
+                        ^^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx string.template.tsx meta.template.expression.tsx punctuation.definition.template-expression.begin.tsx
+                          ^^^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx string.template.tsx meta.template.expression.tsx variable.other.object.tsx
+                             ^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx string.template.tsx meta.template.expression.tsx punctuation.accessor.tsx
+                              ^^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx string.template.tsx meta.template.expression.tsx variable.other.property.tsx
+                                ^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx string.template.tsx meta.template.expression.tsx punctuation.definition.template-expression.end.tsx
+                                 ^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx string.template.tsx punctuation.definition.string.template.end.tsx
+                                  ^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.section.embedded.end.tsx
+                                    ^^
+ source.tsx meta.tag.tsx punctuation.definition.tag.end.tsx
+                                      ^
+ source.tsx punctuation.separator.comma.tsx
+>        <Qux />
+         ^
+ source.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+          ^^^
+ source.tsx meta.tag.tsx support.class.component.tsx
+              ^^
+ source.tsx meta.tag.tsx punctuation.definition.tag.end.tsx
+>    ]
+     ^
+ source.tsx meta.brace.square.tsx
+>)
+ ^
+ source.tsx meta.brace.round.tsx

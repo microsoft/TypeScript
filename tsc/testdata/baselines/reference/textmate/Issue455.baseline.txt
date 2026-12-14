@@ -1,0 +1,49 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>func(function () // }
+ ^^^^
+ source.ts entity.name.function.ts
+     ^
+ source.ts meta.brace.round.ts
+      ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+               ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                  ^^
+ source.ts meta.function.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                    ^^
+ source.ts meta.function.ts comment.line.double-slash.ts
+>{
+ ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+>    if (false)
+     ^^
+ source.ts meta.objectliteral.ts entity.name.function.ts
+        ^
+ source.ts meta.objectliteral.ts meta.brace.round.ts
+         ^^^^^
+ source.ts meta.objectliteral.ts constant.language.boolean.false.ts
+              ^
+ source.ts meta.objectliteral.ts meta.brace.round.ts
+>        return 1
+         ^^^^^^
+ source.ts meta.objectliteral.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.objectliteral.ts constant.numeric.decimal.ts
+>    else
+     ^^^^
+ source.ts meta.objectliteral.ts variable.other.readwrite.ts
+>        return 2
+         ^^^^^^
+ source.ts meta.objectliteral.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.objectliteral.ts constant.numeric.decimal.ts
+>});
+ ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+  ^
+ source.ts meta.brace.round.ts
+   ^
+ source.ts punctuation.terminator.statement.ts

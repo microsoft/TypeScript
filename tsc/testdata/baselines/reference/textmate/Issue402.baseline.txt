@@ -1,0 +1,395 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>ipcMain.on('ELECTRON_GUEST_WINDOW_MANAGER_WEB_CONTENTS_METHOD', function (event, guestId, method, ...args) {
+ ^^^^^^^
+ source.ts variable.other.object.ts
+        ^
+ source.ts punctuation.accessor.ts
+         ^^
+ source.ts entity.name.function.ts
+           ^
+ source.ts meta.brace.round.ts
+            ^
+ source.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts string.quoted.single.ts
+                                                              ^
+ source.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                               ^
+ source.ts punctuation.separator.comma.ts
+                                                                 ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                                                                          ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                                                           ^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                                                                ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                                                  ^^^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                                                                         ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                                                           ^^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                                                                                 ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                                                                   ^^^
+ source.ts meta.function.ts meta.parameters.ts keyword.operator.rest.ts
+                                                                                                      ^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                                                                                          ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                                                                            ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>  const guestContents = webContents.fromId(guestId)
+   ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts storage.type.ts
+         ^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.constant.ts
+                       ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                         ^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.object.ts
+                                    ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts punctuation.accessor.ts
+                                     ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts entity.name.function.ts
+                                           ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts
+                                            ^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                                                   ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts
+>  if (guestContents == null) return
+   ^^
+ source.ts meta.function.ts meta.block.ts keyword.control.conditional.ts
+      ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+       ^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                     ^^
+ source.ts meta.function.ts meta.block.ts keyword.operator.comparison.ts
+                        ^^^^
+ source.ts meta.function.ts meta.block.ts constant.language.null.ts
+                            ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                              ^^^^^^
+ source.ts meta.function.ts meta.block.ts keyword.control.flow.ts
+>
+>  if (canAccessWindow(event.sender, guestContents)) {
+   ^^
+ source.ts meta.function.ts meta.block.ts keyword.control.conditional.ts
+      ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+       ^^^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts entity.name.function.ts
+                      ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                       ^^^^^
+ source.ts meta.function.ts meta.block.ts variable.other.object.ts
+                            ^
+ source.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                             ^^^^^^
+ source.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                   ^
+ source.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                     ^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                  ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                   ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                     ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>    guestContents[method](...args)
+     ^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                   ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                         ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                          ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                           ^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts keyword.operator.rest.ts
+                              ^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                                  ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>  } else {
+   ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+     ^^^^
+ source.ts meta.function.ts meta.block.ts keyword.control.conditional.ts
+          ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>    console.error(`Blocked ${event.sender.getURL()} from calling ${method} on its opener.`)
+     ^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts variable.other.object.ts
+            ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+             ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts entity.name.function.ts
+                  ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                   ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts punctuation.definition.string.template.begin.ts
+                    ^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts
+                            ^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                              ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts variable.other.object.ts
+                                   ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts punctuation.accessor.ts
+                                    ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts variable.other.property.ts
+                                          ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts punctuation.accessor.ts
+                                           ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts entity.name.function.ts
+                                                 ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts meta.brace.round.ts
+                                                  ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts meta.brace.round.ts
+                                                   ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                    ^^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts
+                                                                  ^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                                    ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts variable.other.readwrite.ts
+                                                                          ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                           ^^^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts
+                                                                                          ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                                                           ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts meta.brace.round.ts
+>  }
+   ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>})
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+  ^
+ source.ts meta.brace.round.ts
+>
+>ipcMain.on('ELECTRON_GUEST_WINDOW_MANAGER_WEB_CONTENTS_METHOD_SYNC', function (event, guestId, method, ...args) {
+ ^^^^^^^
+ source.ts variable.other.object.ts
+        ^
+ source.ts punctuation.accessor.ts
+         ^^
+ source.ts entity.name.function.ts
+           ^
+ source.ts meta.brace.round.ts
+            ^
+ source.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts string.quoted.single.ts
+                                                                   ^
+ source.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                                    ^
+ source.ts punctuation.separator.comma.ts
+                                                                      ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                                                                               ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                                                                ^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                                                                     ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                                                       ^^^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                                                                              ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                                                                ^^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                                                                                      ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                                                                        ^^^
+ source.ts meta.function.ts meta.parameters.ts keyword.operator.rest.ts
+                                                                                                           ^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                                                                                               ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                                                                                 ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>  const guestContents = webContents.fromId(guestId)
+   ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts storage.type.ts
+         ^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.constant.ts
+                       ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                         ^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.object.ts
+                                    ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts punctuation.accessor.ts
+                                     ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts entity.name.function.ts
+                                           ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts
+                                            ^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                                                   ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts
+>  if (guestContents == null) {
+   ^^
+ source.ts meta.function.ts meta.block.ts keyword.control.conditional.ts
+      ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+       ^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                     ^^
+ source.ts meta.function.ts meta.block.ts keyword.operator.comparison.ts
+                        ^^^^
+ source.ts meta.function.ts meta.block.ts constant.language.null.ts
+                            ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                              ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>    event.returnValue = null
+     ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts variable.other.object.ts
+          ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+           ^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts variable.other.property.ts
+                       ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                         ^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts constant.language.null.ts
+>    return
+     ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+>  }
+   ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>
+>  if (canAccessWindow(event.sender, guestContents)) {
+   ^^
+ source.ts meta.function.ts meta.block.ts keyword.control.conditional.ts
+      ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+       ^^^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts entity.name.function.ts
+                      ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                       ^^^^^
+ source.ts meta.function.ts meta.block.ts variable.other.object.ts
+                            ^
+ source.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                             ^^^^^^
+ source.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                   ^
+ source.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                     ^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                  ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                   ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                     ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>    event.returnValue = guestContents[method](...args)
+     ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts variable.other.object.ts
+          ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+           ^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts variable.other.property.ts
+                       ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                         ^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                       ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                             ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                              ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                               ^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts keyword.operator.rest.ts
+                                                  ^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                                                      ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>  } else {
+   ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+     ^^^^
+ source.ts meta.function.ts meta.block.ts keyword.control.conditional.ts
+          ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>    console.error(`Blocked ${event.sender.getURL()} from calling ${method} on its opener.`)
+     ^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts variable.other.object.ts
+            ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+             ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts entity.name.function.ts
+                  ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                   ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts punctuation.definition.string.template.begin.ts
+                    ^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts
+                            ^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                              ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts variable.other.object.ts
+                                   ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts punctuation.accessor.ts
+                                    ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts variable.other.property.ts
+                                          ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts punctuation.accessor.ts
+                                           ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts entity.name.function.ts
+                                                 ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts meta.brace.round.ts
+                                                  ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts meta.brace.round.ts
+                                                   ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                    ^^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts
+                                                                  ^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                                    ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts variable.other.readwrite.ts
+                                                                          ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                           ^^^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts
+                                                                                          ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                                                           ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts meta.brace.round.ts
+>    event.returnValue = null
+     ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts variable.other.object.ts
+          ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+           ^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts variable.other.property.ts
+                       ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                         ^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts constant.language.null.ts
+>  }
+   ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>})
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+  ^
+ source.ts meta.brace.round.ts

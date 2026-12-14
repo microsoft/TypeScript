@@ -1,0 +1,62 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>declare function f<T, U>(): void;
+ ^^^^^^^
+ source.ts storage.modifier.ts
+         ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                  ^
+ source.ts meta.function.ts entity.name.function.ts
+                   ^
+ source.ts meta.function.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                    ^
+ source.ts meta.function.ts meta.type.parameters.ts entity.name.type.ts
+                     ^
+ source.ts meta.function.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                       ^
+ source.ts meta.function.ts meta.type.parameters.ts entity.name.type.ts
+                        ^
+ source.ts meta.function.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                         ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                          ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                           ^
+ source.ts meta.function.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                             ^^^^
+ source.ts meta.function.ts meta.return.type.ts support.type.primitive.ts
+                                 ^
+ source.ts meta.function.ts punctuation.terminator.statement.ts
+>const x = f<"a", "b">();
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.var.expr.ts entity.name.function.ts
+            ^
+ source.ts meta.var.expr.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+             ^
+ source.ts meta.var.expr.ts meta.type.parameters.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+              ^
+ source.ts meta.var.expr.ts meta.type.parameters.ts string.quoted.double.ts
+               ^
+ source.ts meta.var.expr.ts meta.type.parameters.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                ^
+ source.ts meta.var.expr.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                  ^
+ source.ts meta.var.expr.ts meta.type.parameters.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                   ^
+ source.ts meta.var.expr.ts meta.type.parameters.ts string.quoted.double.ts
+                    ^
+ source.ts meta.var.expr.ts meta.type.parameters.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                     ^
+ source.ts meta.var.expr.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                      ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                       ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                        ^
+ source.ts punctuation.terminator.statement.ts

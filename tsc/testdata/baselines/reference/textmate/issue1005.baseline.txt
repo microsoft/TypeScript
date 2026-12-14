@@ -1,0 +1,33 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>import foo from "./foo.json" with { type: "json" };
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+            ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                 ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                  ^^^^^^^^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                            ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                              ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts keyword.control.with.ts
+                                   ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+                                     ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts meta.object-literal.key.ts
+                                         ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.separator.key-value.ts
+                                           ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                            ^^^^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts
+                                                ^
+ source.ts meta.import.ts meta.import-attributes.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                  ^
+ source.ts meta.import.ts meta.import-attributes.ts punctuation.definition.block.ts
+                                                   ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts

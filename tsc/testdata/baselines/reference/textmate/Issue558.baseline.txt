@@ -1,0 +1,175 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>export const interview = async (
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+              ^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+                        ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                          ^^^^^
+ source.ts meta.var.expr.ts storage.modifier.async.ts
+                                ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+>   fabricatedCase : FabricatedCase
+    ^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.parameter.ts
+                   ^
+ source.ts meta.var.expr.ts keyword.operator.type.annotation.ts
+                     ^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts entity.name.type.ts
+>) : Promise<InterviewTest> => {
+ ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+   ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+     ^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+             ^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                          ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                            ^^
+ source.ts meta.var.expr.ts storage.type.function.arrow.ts
+                               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>   const res = await fetch(API_URL + '/interviews', {
+    ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+          ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.control.flow.ts
+                      ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts entity.name.function.ts
+                           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+                            ^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.constant.ts
+                                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.arithmetic.ts
+                                      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                       ^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts
+                                                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                                                     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>       method: 'POST',
+        ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.object-literal.key.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                 ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts string.quoted.single.ts
+                     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>       headers: new Headers({
+        ^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.object-literal.key.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                 ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.new.ts keyword.operator.new.ts
+                     ^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.new.ts entity.name.type.ts
+                            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>           'Content-Type': 'application/json',
+            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+             ^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.quoted.single.ts
+                         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts keyword.operator.ternary.ts
+                            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                             ^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.quoted.single.ts
+                                             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>       }),
+        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>       body: JSON.stringify(fabricatedTest),
+        ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.object-literal.key.ts
+            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+              ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.constant.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                   ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts entity.name.function.ts
+                            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                             ^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                                            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>   });
+    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>   const interviewTest = await res.json();
+    ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+          ^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                          ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.control.flow.ts
+                                ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.object.ts
+                                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.accessor.ts
+                                    ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts entity.name.function.ts
+                                        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+                                         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+                                          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>   return interviewTest;
+    ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+           ^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>};
+ ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+  ^
+ source.ts punctuation.terminator.statement.ts

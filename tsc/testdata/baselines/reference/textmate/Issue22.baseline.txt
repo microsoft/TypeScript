@@ -1,0 +1,40 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>app.get('/test/', (req, res) => {
+ ^^^
+ source.ts variable.other.object.ts
+    ^
+ source.ts punctuation.accessor.ts
+     ^^^
+ source.ts entity.name.function.ts
+        ^
+ source.ts meta.brace.round.ts
+         ^
+ source.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+          ^^^^^^
+ source.ts string.quoted.single.ts
+                ^
+ source.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                 ^
+ source.ts punctuation.separator.comma.ts
+                   ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                    ^^^
+ source.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                       ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.separator.parameter.ts
+                         ^^^
+ source.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                            ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                              ^^
+ source.ts meta.arrow.ts meta.block.ts storage.type.function.arrow.ts
+                                 ^
+ source.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+>});
+ ^
+ source.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+  ^
+ source.ts meta.brace.round.ts
+   ^
+ source.ts punctuation.terminator.statement.ts

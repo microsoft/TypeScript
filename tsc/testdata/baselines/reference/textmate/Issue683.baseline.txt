@@ -1,0 +1,41 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>for (var i = 0 in collection) {
+ ^^^
+ source.ts meta.for.ts keyword.control.loop.ts
+     ^
+ source.ts meta.for.ts meta.brace.round.ts
+      ^^^
+ source.ts meta.for.ts meta.var.expr.ts storage.type.ts
+          ^
+ source.ts meta.for.ts meta.var.expr.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.for.ts meta.var.expr.ts keyword.operator.assignment.ts
+              ^
+ source.ts meta.for.ts meta.var.expr.ts constant.numeric.decimal.ts
+                ^^
+ source.ts meta.for.ts meta.var.expr.ts keyword.operator.expression.in.ts
+                   ^^^^^^^^^^
+ source.ts meta.for.ts meta.var.expr.ts variable.other.readwrite.ts
+                             ^
+ source.ts meta.for.ts meta.brace.round.ts
+                               ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>    const x = 1; // Not classified
+     ^^^^^
+ source.ts meta.block.ts meta.var.expr.ts storage.type.ts
+           ^
+ source.ts meta.block.ts meta.var.expr.ts variable.other.constant.ts
+             ^
+ source.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^
+ source.ts meta.block.ts meta.var.expr.ts constant.numeric.decimal.ts
+                ^
+ source.ts meta.block.ts punctuation.terminator.statement.ts
+                  ^^
+ source.ts meta.block.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                    ^^^^^^^^^^^^^^^
+ source.ts meta.block.ts comment.line.double-slash.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts

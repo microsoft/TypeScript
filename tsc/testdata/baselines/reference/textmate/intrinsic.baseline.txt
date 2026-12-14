@@ -1,0 +1,65 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>type Uppercase<S extends string> = intrinsic;
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                  ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                          ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts support.type.primitive.ts
+                                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                  ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                                    ^^^^^^^^^
+ source.ts meta.type.declaration.ts support.type.builtin.ts
+                                             ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>type Lowercase<S extends string> = intrinsic;
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                  ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                          ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts support.type.primitive.ts
+                                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                  ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                                    ^^^^^^^^^
+ source.ts meta.type.declaration.ts support.type.builtin.ts
+                                             ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>type Capitalize<S extends string> = intrinsic;
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                   ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                           ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts support.type.primitive.ts
+                                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                   ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                                     ^^^^^^^^^
+ source.ts meta.type.declaration.ts support.type.builtin.ts
+                                              ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts

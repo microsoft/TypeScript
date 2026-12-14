@@ -1,0 +1,63 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const array = a?.b?.c?.d?.g;
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^
+ source.ts meta.var.expr.ts variable.other.object.ts
+                ^^
+ source.ts meta.var.expr.ts punctuation.accessor.ts
+                  ^
+ source.ts meta.var.expr.ts variable.other.property.ts
+                   ^^
+ source.ts meta.var.expr.ts punctuation.accessor.ts
+                     ^
+ source.ts meta.var.expr.ts variable.other.property.ts
+                      ^^
+ source.ts meta.var.expr.ts punctuation.accessor.ts
+                        ^
+ source.ts meta.var.expr.ts variable.other.property.ts
+                         ^^
+ source.ts meta.var.expr.ts punctuation.accessor.ts
+                           ^
+ source.ts meta.var.expr.ts variable.other.property.ts
+                            ^
+ source.ts punctuation.terminator.statement.ts
+>const prop = obj?.[expr];
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+            ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+              ^^^
+ source.ts meta.var.expr.ts variable.other.object.ts
+                 ^^
+ source.ts meta.var.expr.ts punctuation.accessor.optional.ts
+                   ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+                    ^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                        ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+                         ^
+ source.ts punctuation.terminator.statement.ts
+>func?.(...args);
+ ^^^^
+ source.ts variable.other.object.ts
+     ^^
+ source.ts punctuation.accessor.optional.ts
+       ^
+ source.ts meta.brace.round.ts
+        ^^^
+ source.ts keyword.operator.spread.ts
+           ^^^^
+ source.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.brace.round.ts
+                ^
+ source.ts punctuation.terminator.statement.ts

@@ -1,0 +1,116 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let r2 = { x: 20, y: 10 } as const;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+        ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+               ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                      ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+                           ^^
+ source.ts meta.var.expr.ts meta.type.assertion.ts keyword.control.as.ts
+                              ^^^^^
+ source.ts meta.var.expr.ts meta.type.assertion.ts entity.name.type.ts
+                                   ^
+ source.ts punctuation.terminator.statement.ts
+>let r2 = {...p} as const;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+        ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+           ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.spread.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+                 ^^
+ source.ts meta.var.expr.ts meta.type.assertion.ts keyword.control.as.ts
+                    ^^^^^
+ source.ts meta.var.expr.ts meta.type.assertion.ts entity.name.type.ts
+                         ^
+ source.ts punctuation.terminator.statement.ts
+>let p1 = { x: 10, y: 20 as const };
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+        ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+               ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                      ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                         ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.type.assertion.ts keyword.control.as.ts
+                            ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.type.assertion.ts entity.name.type.ts
+                                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                   ^
+ source.ts punctuation.terminator.statement.ts
+>let p2 = { 10 as const, 'foo' as const };
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+        ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+            ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+               ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.type.assertion.ts keyword.control.as.ts
+                  ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.type.assertion.ts entity.name.type.ts
+                       ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                          ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts
+                             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                               ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.type.assertion.ts keyword.control.as.ts
+                                  ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.type.assertion.ts entity.name.type.ts
+                                        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                         ^
+ source.ts punctuation.terminator.statement.ts

@@ -1,0 +1,122 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class Sample2
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+>{
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    constructor()
+     ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>    {
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+>
+>    callback = (): void =>
+     ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts meta.return.type.arrow.ts keyword.operator.type.annotation.ts
+                    ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts meta.return.type.arrow.ts support.type.primitive.ts
+                         ^^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts storage.type.function.arrow.ts
+>    {
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+>
+>    public method1(): void
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+            ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                       ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts support.type.primitive.ts
+>    {
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+>    private method2 () : number
+     ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+             ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                          ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts support.type.primitive.ts
+>    {
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+>        return 2;
+         ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts keyword.control.flow.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts constant.numeric.decimal.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+>    method3 () : string
+     ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                  ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts support.type.primitive.ts
+>    {
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+>        return "method3";
+         ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts keyword.control.flow.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                 ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts string.quoted.double.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

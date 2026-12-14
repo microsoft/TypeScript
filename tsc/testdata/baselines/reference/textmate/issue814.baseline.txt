@@ -1,0 +1,97 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class A{}
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class B{}
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>
+>const a = new A()
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^^^
+ source.ts meta.var.expr.ts meta.new.ts keyword.operator.new.ts
+               ^
+ source.ts meta.var.expr.ts meta.new.ts entity.name.type.ts
+                ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                 ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+>const b = new B()
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^^^
+ source.ts meta.var.expr.ts meta.new.ts keyword.operator.new.ts
+               ^
+ source.ts meta.var.expr.ts meta.new.ts entity.name.type.ts
+                ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                 ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+>
+>a instanceof A !== b instanceof B
+ ^
+ source.ts variable.other.readwrite.ts
+   ^^^^^^^^^^
+ source.ts keyword.operator.expression.instanceof.ts
+              ^
+ source.ts variable.other.readwrite.ts
+                ^^^
+ source.ts keyword.operator.comparison.ts
+                    ^
+ source.ts variable.other.readwrite.ts
+                      ^^^^^^^^^^
+ source.ts keyword.operator.expression.instanceof.ts
+                                 ^
+ source.ts variable.other.readwrite.ts
+>a instanceof A > b instanceof B
+ ^
+ source.ts variable.other.readwrite.ts
+   ^^^^^^^^^^
+ source.ts keyword.operator.expression.instanceof.ts
+              ^
+ source.ts variable.other.readwrite.ts
+                ^
+ source.ts keyword.operator.relational.ts
+                  ^
+ source.ts variable.other.readwrite.ts
+                    ^^^^^^^^^^
+ source.ts keyword.operator.expression.instanceof.ts
+                               ^
+ source.ts variable.other.readwrite.ts
+>a instanceof A & b instanceof B
+ ^
+ source.ts variable.other.readwrite.ts
+   ^^^^^^^^^^
+ source.ts keyword.operator.expression.instanceof.ts
+              ^
+ source.ts variable.other.readwrite.ts
+                ^
+ source.ts keyword.operator.bitwise.ts
+                  ^
+ source.ts variable.other.readwrite.ts
+                    ^^^^^^^^^^
+ source.ts keyword.operator.expression.instanceof.ts
+                               ^
+ source.ts variable.other.readwrite.ts

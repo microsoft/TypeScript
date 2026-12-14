@@ -1,0 +1,71 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const modifiersRelated = relation === comparableRelation || (
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+                        ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                          ^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                                   ^^^
+ source.ts meta.var.expr.ts keyword.operator.comparison.ts
+                                       ^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                                                          ^^
+ source.ts meta.var.expr.ts keyword.operator.logical.ts
+                                                             ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+>                    relation === identityRelation ? getMappedTypeModifiers(source) === getMappedTypeModifiers(target) :
+                     ^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                              ^^^
+ source.ts meta.var.expr.ts keyword.operator.comparison.ts
+                                  ^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                                                   ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+                                                     ^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                                                                           ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                                                            ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                                                                                  ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                                                                    ^^^
+ source.ts meta.var.expr.ts keyword.operator.comparison.ts
+                                                                                        ^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                                                                                                              ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                                                                                               ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                                                                                                                     ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                                                                                                       ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+>                        getCombinedMappedTypeOptionality(source) <= getCombinedMappedTypeOptionality(target));
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                                                         ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                                          ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                                                                ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                                                  ^^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                                                                                                     ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                                                                                      ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                                                                                                            ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                                                                                             ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                                                                                              ^
+ source.ts punctuation.terminator.statement.ts

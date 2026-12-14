@@ -690,9 +690,17 @@ async function runGenerateTokens() {
 
 export const generateTokens = task({
     name: "generate:tokens",
-    description: "Generates shared token, precedence, and grammar artifacts from tokens.json. Pass --force to regenerate unchanged files.",
+    description: "Generates shared Go scanner/precedence tables and Tree-sitter token/highlight data from tokens.json. Pass --force to regenerate unchanged files.",
     outputs: tokenOutputs,
     run: runGenerateTokens,
+});
+
+export const testGrammars = task({
+    name: "test:grammars",
+    description: "Runs cross-grammar validation, TextMate baseline tests, and Tree-sitter grammar/scanner checks.",
+    run: async () => {
+        await run("node", ["--test", "tools/scripts/tsc/grammars.test.ts"]);
+    },
 });
 
 async function runGenerateContentMapper() {
@@ -1041,7 +1049,7 @@ async function checkUnusedBaselines(trackingDir) {
         return [];
     }
 
-    const allBaselines = await globFiles(`${refBaseline}/**`);
+    const allBaselines = await globFiles(`${refBaseline}/**`, [`${refBaseline}/textmate/**`]);
     const unusedBaselines = allBaselines
         .map(p => path.relative(refBaseline, p))
         .filter(p => !usedBaselines.has(p));

@@ -1,0 +1,19 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>object.length('it should be function type')
+ ^^^^^^
+ source.ts variable.other.object.ts
+       ^
+ source.ts punctuation.accessor.ts
+        ^^^^^^
+ source.ts entity.name.function.ts
+              ^
+ source.ts meta.brace.round.ts
+               ^
+ source.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts string.quoted.single.ts
+                                          ^
+ source.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                           ^
+ source.ts meta.brace.round.ts

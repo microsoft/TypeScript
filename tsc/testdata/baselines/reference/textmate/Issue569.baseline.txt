@@ -1,0 +1,28 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>export { default as x } 
+ ^^^^^^
+ source.ts meta.export.ts keyword.control.export.ts
+        ^
+ source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts
+          ^^^^^^^
+ source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts
+                  ^^
+ source.ts meta.export.ts meta.block.ts keyword.control.as.ts
+                     ^
+ source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts
+                       ^
+ source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts
+>export { x as default }
+ ^^^^^^
+ source.ts meta.export.ts variable.other.readwrite.alias.ts
+        ^
+ source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts
+          ^
+ source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts
+            ^^
+ source.ts meta.export.ts meta.block.ts keyword.control.as.ts
+               ^^^^^^^
+ source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts
+                       ^
+ source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts

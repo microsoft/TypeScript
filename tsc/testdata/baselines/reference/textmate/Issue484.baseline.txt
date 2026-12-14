@@ -1,0 +1,48 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>declare module 'foo';
+ ^^^^^^^
+ source.ts storage.modifier.ts
+         ^^^^^^
+ source.ts meta.namespace.declaration.ts storage.type.namespace.ts
+                ^^^^^
+ source.ts meta.namespace.declaration.ts string.quoted.double.ts
+                     ^
+ source.ts meta.namespace.declaration.ts punctuation.terminator.statement.ts
+>declare module 'bar';
+ ^^^^^^^
+ source.ts storage.modifier.ts
+         ^^^^^^
+ source.ts meta.namespace.declaration.ts storage.type.namespace.ts
+                ^^^^^
+ source.ts meta.namespace.declaration.ts string.quoted.double.ts
+                     ^
+ source.ts meta.namespace.declaration.ts punctuation.terminator.statement.ts
+>declare module 'baz';
+ ^^^^^^^
+ source.ts storage.modifier.ts
+         ^^^^^^
+ source.ts meta.namespace.declaration.ts storage.type.namespace.ts
+                ^^^^^
+ source.ts meta.namespace.declaration.ts string.quoted.double.ts
+                     ^
+ source.ts meta.namespace.declaration.ts punctuation.terminator.statement.ts
+>interface Foo {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+               ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>    bar: string;
+     ^^^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+        ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+          ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+                ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts

@@ -1,0 +1,61 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class C {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    accessor a: number;
+     ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+               ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                 ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>    accessor b = 1;
+     ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts constant.numeric.decimal.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>    abstract accessor c: number;
+     ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+              ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                          ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>    static accessor d = 1;
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+            ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts constant.numeric.decimal.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>

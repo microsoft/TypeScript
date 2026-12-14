@@ -1,0 +1,88 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>var letter;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+           ^
+ source.ts punctuation.terminator.statement.ts
+>let variable;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+             ^
+ source.ts punctuation.terminator.statement.ts
+>
+>variable;
+ ^^^^^^^^
+ source.ts variable.other.readwrite.ts
+         ^
+ source.ts punctuation.terminator.statement.ts
+>letter;
+ ^^^^^^
+ source.ts variable.other.readwrite.ts
+       ^
+ source.ts punctuation.terminator.statement.ts
+>
+>var constenum = 10;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                 ^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                   ^
+ source.ts punctuation.terminator.statement.ts
+>constenum += 10;
+ ^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+           ^^
+ source.ts keyword.operator.assignment.ts
+              ^^
+ source.ts constant.numeric.decimal.ts
+                ^
+ source.ts punctuation.terminator.statement.ts
+>const enum E { }
+ ^^^^^
+ source.ts meta.enum.declaration.ts storage.modifier.ts
+       ^^^^
+ source.ts meta.enum.declaration.ts storage.type.enum.ts
+            ^
+ source.ts meta.enum.declaration.ts entity.name.type.enum.ts
+              ^
+ source.ts meta.enum.declaration.ts punctuation.definition.block.ts
+                ^
+ source.ts meta.enum.declaration.ts punctuation.definition.block.ts
+>
+>var constable = "I am rrrrrroyal!";
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                 ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                  ^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                                  ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                   ^
+ source.ts punctuation.terminator.statement.ts
+>constable += " Royal, I say!";
+ ^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+           ^^
+ source.ts keyword.operator.assignment.ts
+              ^
+ source.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+               ^^^^^^^^^^^^^^
+ source.ts string.quoted.double.ts
+                             ^
+ source.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                              ^
+ source.ts punctuation.terminator.statement.ts

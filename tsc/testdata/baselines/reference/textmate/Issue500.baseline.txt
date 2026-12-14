@@ -1,0 +1,15 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>0 as any as string;
+ ^
+ source.ts constant.numeric.decimal.ts
+   ^^
+ source.ts meta.type.assertion.ts keyword.control.as.ts
+      ^^^
+ source.ts meta.type.assertion.ts support.type.builtin.ts
+          ^^
+ source.ts meta.type.assertion.ts keyword.control.as.ts
+             ^^^^^^
+ source.ts meta.type.assertion.ts support.type.primitive.ts
+                   ^
+ source.ts punctuation.terminator.statement.ts

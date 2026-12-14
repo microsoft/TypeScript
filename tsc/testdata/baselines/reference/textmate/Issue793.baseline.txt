@@ -1,0 +1,13 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>return`tagged string`;
+ ^^^^^^
+ source.ts keyword.control.flow.ts
+       ^
+ source.ts string.template.ts punctuation.definition.string.template.begin.ts
+        ^^^^^^^^^^^^^
+ source.ts string.template.ts
+                     ^
+ source.ts string.template.ts punctuation.definition.string.template.end.ts
+                      ^
+ source.ts punctuation.terminator.statement.ts

@@ -1,0 +1,106 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class c {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>	readonly options: string[] = _.map(this.objects, 'name').
+  ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+           ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                    ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                               ^
+ source.ts meta.class.ts meta.class.body.ts variable.other.object.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.accessor.ts
+                                 ^^^
+ source.ts meta.class.ts meta.class.body.ts entity.name.function.ts
+                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.round.ts
+                                     ^^^^
+ source.ts meta.class.ts meta.class.body.ts variable.language.this.ts
+                                         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.accessor.ts
+                                          ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts variable.other.property.ts
+                                                 ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.separator.comma.ts
+                                                   ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                                    ^^^^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.single.ts
+                                                        ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.round.ts
+                                                          ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.accessor.ts
+>	  concat('Blob', 'Time', 'String', 'Boolean', 'Date', 'Datetime', 'Decimal', 'Double', 'ID', 'Integer', 'Long', 'Object')
+    ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+           ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.separator.parameter.ts
+                  ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.separator.parameter.ts
+                          ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts
+                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                    ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts
+                                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                               ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts
+                                                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                       ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts
+                                                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                                   ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts
+                                                                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                                              ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts
+                                                                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                                                        ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts
+                                                                                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                                                              ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts
+                                                                                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                                                                         ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts
+                                                                                                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                                                                                 ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts
+                                                                                                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

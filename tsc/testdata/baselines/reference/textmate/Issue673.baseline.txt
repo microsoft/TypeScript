@@ -1,0 +1,47 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>+new Date - 1 < 2;
+ ^
+ source.ts keyword.operator.arithmetic.ts
+  ^^^
+ source.ts meta.new.ts keyword.operator.new.ts
+      ^^^^
+ source.ts meta.new.ts entity.name.type.ts
+           ^
+ source.ts keyword.operator.arithmetic.ts
+             ^
+ source.ts constant.numeric.decimal.ts
+               ^
+ source.ts keyword.operator.relational.ts
+                 ^
+ source.ts constant.numeric.decimal.ts
+                  ^
+ source.ts punctuation.terminator.statement.ts
+>var abc = 'abc';
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+            ^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+               ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                ^
+ source.ts punctuation.terminator.statement.ts
+>function abc2() { }
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^^^^
+ source.ts meta.function.ts entity.name.function.ts
+              ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+               ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                 ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                   ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts

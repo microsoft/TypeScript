@@ -1,0 +1,56 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class Foo {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>  prop = () =>
+   ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+        ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+             ^^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts storage.type.function.arrow.ts
+>    this.condition
+ ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts
+          ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+>      ? fn(this.value)
+ ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts
+         ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+            ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts
+                 ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts variable.parameter.ts
+                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>      : fn(this.value)
+       ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+         ^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts entity.name.type.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.brace.round.ts
+            ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts variable.language.this.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts
+                 ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts entity.name.type.ts
+                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.brace.round.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

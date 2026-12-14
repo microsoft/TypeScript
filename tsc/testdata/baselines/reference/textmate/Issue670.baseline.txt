@@ -1,0 +1,97 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const Foo = {
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>    /*good*/foooo/*good*/:/*good*/ 123/*good*/, 
+     ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts punctuation.definition.comment.ts
+       ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts
+           ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts punctuation.definition.comment.ts
+             ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                  ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts punctuation.definition.comment.ts
+                    ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts
+                        ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts punctuation.definition.comment.ts
+                          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.ternary.ts
+                           ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts punctuation.definition.comment.ts
+                             ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts
+                                 ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts punctuation.definition.comment.ts
+                                    ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                                       ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts punctuation.definition.comment.ts
+                                         ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts
+                                             ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts punctuation.definition.comment.ts
+                                               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>    /*good*/'foo'/*BAD*/: 456, 
+     ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts punctuation.definition.comment.ts
+       ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts
+           ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts punctuation.definition.comment.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+              ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts
+                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                  ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts punctuation.definition.comment.ts
+                    ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts
+                       ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts punctuation.definition.comment.ts
+                         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.ternary.ts
+                           ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>    /*good*/"fooo"/*BAD*/: 789, 
+     ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts punctuation.definition.comment.ts
+       ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts
+           ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts punctuation.definition.comment.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+              ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.double.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                   ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts punctuation.definition.comment.ts
+                     ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts
+                        ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.block.ts punctuation.definition.comment.ts
+                          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.ternary.ts
+                            ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>}
+ ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts

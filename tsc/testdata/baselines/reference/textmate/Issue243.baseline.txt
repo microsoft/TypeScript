@@ -1,0 +1,1955 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>'use strict';
+ ^
+ source.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+  ^^^^^^^^^^
+ source.ts string.quoted.single.ts
+            ^
+ source.ts string.quoted.single.ts punctuation.definition.string.end.ts
+             ^
+ source.ts punctuation.terminator.statement.ts
+>
+>        var pieces = [];
+         ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+             ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                    ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                      ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+                       ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+                        ^
+ source.ts punctuation.terminator.statement.ts
+>        var numeration = [];
+         ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+             ^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                        ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                          ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+                           ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+                            ^
+ source.ts punctuation.terminator.statement.ts
+>
+>        for (var i in pieces) {
+         ^^^
+ source.ts meta.for.ts keyword.control.loop.ts
+             ^
+ source.ts meta.for.ts meta.brace.round.ts
+              ^^^
+ source.ts meta.for.ts meta.var.expr.ts storage.type.ts
+                  ^
+ source.ts meta.for.ts meta.var.expr.ts variable.other.readwrite.ts
+                    ^^
+ source.ts meta.for.ts keyword.operator.expression.in.ts
+                       ^^^^^^
+ source.ts meta.for.ts variable.other.readwrite.ts
+                             ^
+ source.ts meta.for.ts meta.brace.round.ts
+                               ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>            switch (true) {
+             ^^^^^^
+ source.ts meta.block.ts keyword.control.switch.ts
+                    ^
+ source.ts meta.block.ts meta.brace.round.ts
+                     ^^^^
+ source.ts meta.block.ts constant.language.boolean.true.ts
+                         ^
+ source.ts meta.block.ts meta.brace.round.ts
+                           ^
+ source.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                case /^\"?Accession\"?/.test(pieces[i]):
+                 ^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.switch.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.control.anchor.regexp
+                        ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                           ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts
+                                    ^^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts constant.character.escape.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                       ^
+ source.ts meta.block.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                              ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                      ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+>                    numeration[0] = i;
+                     ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>                    break;
+                     ^^^^^
+ source.ts meta.block.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>            }
+             ^
+ source.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>        }
+         ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>

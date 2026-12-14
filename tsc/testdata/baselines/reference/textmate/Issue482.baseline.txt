@@ -1,0 +1,37 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let a = 1;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+          ^
+ source.ts punctuation.terminator.statement.ts
+>let b = [new Object]
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+          ^^^
+ source.ts meta.var.expr.ts meta.new.ts keyword.operator.new.ts
+              ^^^^^^
+ source.ts meta.var.expr.ts meta.new.ts entity.name.type.ts
+                    ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+>let c = 1
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts

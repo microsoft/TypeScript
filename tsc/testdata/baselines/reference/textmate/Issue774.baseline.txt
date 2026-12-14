@@ -1,0 +1,196 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>import util from "util"
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+             ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                  ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                   ^^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                       ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+>import chalk from "chalk" // import
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+              ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                   ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                    ^^^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                         ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                           ^^
+ source.ts meta.import.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                             ^^^^^^^
+ source.ts meta.import.ts comment.line.double-slash.ts
+>
+>const Levels = {
+ ^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+       ^^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+              ^
+ source.ts meta.import.ts keyword.operator.assignment.ts
+                ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+>    0: { label: "DEBUG", color: chalk.gray.bold },
+ ^^^^^^^^^
+ source.ts meta.import.ts meta.block.ts
+          ^^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+               ^^
+ source.ts meta.import.ts meta.block.ts
+                 ^
+ source.ts meta.import.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                  ^^^^^
+ source.ts meta.import.ts meta.block.ts string.quoted.double.ts
+                       ^
+ source.ts meta.import.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                        ^
+ source.ts meta.import.ts meta.block.ts punctuation.separator.comma.ts
+                          ^^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                               ^^
+ source.ts meta.import.ts meta.block.ts
+                                 ^^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                                      ^
+ source.ts meta.import.ts meta.block.ts
+                                       ^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                                           ^
+ source.ts meta.import.ts meta.block.ts
+                                            ^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                                                 ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                                                  ^
+ source.ts meta.import.ts punctuation.separator.comma.ts
+>    1: { label: "INFO ", color: chalk.blueBright.bold },
+ ^^^^^^^
+ source.ts meta.import.ts
+        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+          ^^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+               ^^
+ source.ts meta.import.ts meta.block.ts
+                 ^
+ source.ts meta.import.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                  ^^^^^
+ source.ts meta.import.ts meta.block.ts string.quoted.double.ts
+                       ^
+ source.ts meta.import.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                        ^
+ source.ts meta.import.ts meta.block.ts punctuation.separator.comma.ts
+                          ^^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                               ^^
+ source.ts meta.import.ts meta.block.ts
+                                 ^^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                                      ^
+ source.ts meta.import.ts meta.block.ts
+                                       ^^^^^^^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                                                 ^
+ source.ts meta.import.ts meta.block.ts
+                                                  ^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                                                       ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                                                        ^
+ source.ts meta.import.ts punctuation.separator.comma.ts
+>    2: { label: "WARN ", color: chalk.magenta.bold },
+ ^^^^^^^
+ source.ts meta.import.ts
+        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+          ^^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+               ^^
+ source.ts meta.import.ts meta.block.ts
+                 ^
+ source.ts meta.import.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                  ^^^^^
+ source.ts meta.import.ts meta.block.ts string.quoted.double.ts
+                       ^
+ source.ts meta.import.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                        ^
+ source.ts meta.import.ts meta.block.ts punctuation.separator.comma.ts
+                          ^^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                               ^^
+ source.ts meta.import.ts meta.block.ts
+                                 ^^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                                      ^
+ source.ts meta.import.ts meta.block.ts
+                                       ^^^^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                                              ^
+ source.ts meta.import.ts meta.block.ts
+                                               ^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                                                    ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                                                     ^
+ source.ts meta.import.ts punctuation.separator.comma.ts
+>    3: { label: "ERROR", color: chalk.red.bold },
+ ^^^^^^^
+ source.ts meta.import.ts
+        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+          ^^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+               ^^
+ source.ts meta.import.ts meta.block.ts
+                 ^
+ source.ts meta.import.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                  ^^^^^
+ source.ts meta.import.ts meta.block.ts string.quoted.double.ts
+                       ^
+ source.ts meta.import.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                        ^
+ source.ts meta.import.ts meta.block.ts punctuation.separator.comma.ts
+                          ^^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                               ^^
+ source.ts meta.import.ts meta.block.ts
+                                 ^^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                                      ^
+ source.ts meta.import.ts meta.block.ts
+                                       ^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                                          ^
+ source.ts meta.import.ts meta.block.ts
+                                           ^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                                                ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                                                 ^
+ source.ts meta.import.ts punctuation.separator.comma.ts
+>}
+ ^^
+ source.ts meta.import.ts
+>type Level = keyof typeof Levels
+ ^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+      ^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+            ^
+ source.ts meta.import.ts keyword.operator.assignment.ts
+              ^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+                    ^^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+                           ^^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts

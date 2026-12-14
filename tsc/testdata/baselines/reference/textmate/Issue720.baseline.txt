@@ -1,0 +1,84 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class Bar {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>  myFunc1 = () =>
+   ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                ^^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts storage.type.function.arrow.ts
+>    1 < 2 &&
+     ^
+ source.ts meta.class.ts meta.class.body.ts constant.numeric.decimal.ts
+      ^^^
+ source.ts meta.class.ts meta.class.body.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts constant.numeric.decimal.ts
+          ^^^^
+ source.ts meta.class.ts meta.class.body.ts
+>    2 > 1 &&
+     ^
+ source.ts meta.class.ts meta.class.body.ts constant.numeric.decimal.ts
+      ^^^
+ source.ts meta.class.ts meta.class.body.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts constant.numeric.decimal.ts
+          ^^^^
+ source.ts meta.class.ts meta.class.body.ts
+>    FOO < FOOO;
+ ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts
+           ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+               ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>  myFunc2 = () =>
+   ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                ^^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts storage.type.function.arrow.ts
+>    1 < 2 &&
+     ^
+ source.ts meta.class.ts meta.class.body.ts constant.numeric.decimal.ts
+      ^^^
+ source.ts meta.class.ts meta.class.body.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts constant.numeric.decimal.ts
+          ^^^^
+ source.ts meta.class.ts meta.class.body.ts
+>    2 > 1 &&
+     ^
+ source.ts meta.class.ts meta.class.body.ts constant.numeric.decimal.ts
+      ^^^
+ source.ts meta.class.ts meta.class.body.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts constant.numeric.decimal.ts
+          ^^^^
+ source.ts meta.class.ts meta.class.body.ts
+>    FOO < FOOO;
+ ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts
+           ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+               ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

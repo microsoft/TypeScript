@@ -1,0 +1,52 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>export class TestClient {
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+              ^^^^^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    private readonly test1;
+     ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+             ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                      ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>    private readonly test2?;
+     ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+             ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                      ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts keyword.operator.optional.ts
+                            ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>    private readonly test3;
+     ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+             ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                      ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>    private readonly test4;
+     ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+             ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                      ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

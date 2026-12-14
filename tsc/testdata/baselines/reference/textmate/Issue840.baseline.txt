@@ -1,0 +1,123 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>type Union<A,B> = A|B;
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+           ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+            ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+             ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.separator.comma.ts
+              ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                 ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                   ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                    ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                     ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                      ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>
+>const fn = (
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+          ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+            ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+>// newline here
+ ^^
+ source.ts meta.var.expr.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts comment.line.double-slash.ts
+>): Array<Union<Array<number>, string>>=>{
+ ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+  ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+    ^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+          ^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                ^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                     ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                      ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                            ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                             ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                              ^^^^^^^^^
+ source.ts meta.var.expr.ts
+                                       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                                        ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                                         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>    try {
+     ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>        return [[1]]
+         ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.square.ts
+                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.square.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.square.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.square.ts
+>    } catch (e){
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+       ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts entity.name.function.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>        return [[1]]
+         ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.square.ts
+                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.square.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.square.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.square.ts
+>    }
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts

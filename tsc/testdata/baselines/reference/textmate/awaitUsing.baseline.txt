@@ -1,0 +1,1628 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>// await using as expression
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>await using;
+ ^^^^^
+ source.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts variable.other.readwrite.ts
+            ^
+ source.ts punctuation.terminator.statement.ts
+>await using = a;
+ ^^^^^
+ source.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts variable.other.readwrite.ts
+             ^
+ source.ts keyword.operator.assignment.ts
+               ^
+ source.ts variable.other.readwrite.ts
+                ^
+ source.ts punctuation.terminator.statement.ts
+>await using[x];
+ ^^^^^
+ source.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.brace.square.ts
+             ^
+ source.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.brace.square.ts
+               ^
+ source.ts punctuation.terminator.statement.ts
+>await using[x] = a;
+ ^^^^^
+ source.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.brace.square.ts
+             ^
+ source.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.brace.square.ts
+                ^
+ source.ts keyword.operator.assignment.ts
+                  ^
+ source.ts variable.other.readwrite.ts
+                   ^
+ source.ts punctuation.terminator.statement.ts
+>await using.x;
+ ^^^^^
+ source.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts variable.other.object.ts
+            ^
+ source.ts punctuation.accessor.ts
+             ^
+ source.ts variable.other.property.ts
+              ^
+ source.ts punctuation.terminator.statement.ts
+>await using.x = a;
+ ^^^^^
+ source.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts variable.other.object.ts
+            ^
+ source.ts punctuation.accessor.ts
+             ^
+ source.ts variable.other.property.ts
+               ^
+ source.ts keyword.operator.assignment.ts
+                 ^
+ source.ts variable.other.readwrite.ts
+                  ^
+ source.ts punctuation.terminator.statement.ts
+>[await using];
+ ^
+ source.ts meta.brace.square.ts
+  ^^^^^
+ source.ts keyword.control.flow.ts
+        ^^^^^
+ source.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.brace.square.ts
+              ^
+ source.ts punctuation.terminator.statement.ts
+>[await using] = a;
+ ^
+ source.ts meta.brace.square.ts
+  ^^^^^
+ source.ts keyword.control.flow.ts
+        ^^^^^
+ source.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.brace.square.ts
+               ^
+ source.ts keyword.operator.assignment.ts
+                 ^
+ source.ts variable.other.readwrite.ts
+                  ^
+ source.ts punctuation.terminator.statement.ts
+>({x: await using});
+ ^
+ source.ts meta.brace.round.ts
+  ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+   ^
+ source.ts meta.objectliteral.ts meta.object-literal.key.ts
+    ^
+ source.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+      ^^^^^
+ source.ts meta.objectliteral.ts keyword.control.flow.ts
+            ^^^^^
+ source.ts meta.objectliteral.ts variable.other.readwrite.ts
+                 ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+                  ^
+ source.ts meta.brace.round.ts
+                   ^
+ source.ts punctuation.terminator.statement.ts
+>({x: await using} = a);
+ ^
+ source.ts meta.brace.round.ts
+  ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+   ^
+ source.ts meta.objectliteral.ts meta.object-literal.key.ts
+    ^
+ source.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+      ^^^^^
+ source.ts meta.objectliteral.ts keyword.control.flow.ts
+            ^^^^^
+ source.ts meta.objectliteral.ts variable.other.readwrite.ts
+                 ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+                   ^
+ source.ts keyword.operator.assignment.ts
+                     ^
+ source.ts variable.other.readwrite.ts
+                      ^
+ source.ts meta.brace.round.ts
+                       ^
+ source.ts punctuation.terminator.statement.ts
+>a = await using;
+ ^
+ source.ts variable.other.readwrite.ts
+   ^
+ source.ts keyword.operator.assignment.ts
+     ^^^^^
+ source.ts keyword.control.flow.ts
+           ^^^^^
+ source.ts variable.other.readwrite.ts
+                ^
+ source.ts punctuation.terminator.statement.ts
+>a = await using[x];
+ ^
+ source.ts variable.other.readwrite.ts
+   ^
+ source.ts keyword.operator.assignment.ts
+     ^^^^^
+ source.ts keyword.control.flow.ts
+           ^^^^^
+ source.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.brace.square.ts
+                 ^
+ source.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.brace.square.ts
+                   ^
+ source.ts punctuation.terminator.statement.ts
+>a = [await using];
+ ^
+ source.ts variable.other.readwrite.ts
+   ^
+ source.ts keyword.operator.assignment.ts
+     ^
+ source.ts meta.brace.square.ts
+      ^^^^^
+ source.ts keyword.control.flow.ts
+            ^^^^^
+ source.ts variable.other.readwrite.ts
+                 ^
+ source.ts meta.brace.square.ts
+                  ^
+ source.ts punctuation.terminator.statement.ts
+>a = {x: await using};
+ ^
+ source.ts variable.other.readwrite.ts
+   ^
+ source.ts keyword.operator.assignment.ts
+     ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+      ^
+ source.ts meta.block.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.block.ts keyword.operator.ternary.ts
+         ^^^^^
+ source.ts meta.block.ts keyword.control.flow.ts
+               ^^^^^
+ source.ts meta.block.ts variable.other.readwrite.ts
+                    ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+                     ^
+ source.ts punctuation.terminator.statement.ts
+>async function f(a = await using) {}
+ ^^^^^
+ source.ts meta.function.ts storage.modifier.async.ts
+       ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                ^
+ source.ts meta.function.ts entity.name.function.ts
+                 ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                  ^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                    ^
+ source.ts meta.function.ts meta.parameters.ts keyword.operator.assignment.ts
+                      ^^^^^
+ source.ts meta.function.ts meta.parameters.ts keyword.control.flow.ts
+                            ^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.other.readwrite.ts
+                                 ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                   ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                                    ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>async () => await using;
+ ^^^^^
+ source.ts meta.arrow.ts storage.modifier.async.ts
+       ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+        ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+          ^^
+ source.ts meta.arrow.ts storage.type.function.arrow.ts
+             ^^^^^
+ source.ts keyword.control.flow.ts
+                   ^^^^^
+ source.ts variable.other.readwrite.ts
+                        ^
+ source.ts punctuation.terminator.statement.ts
+>class C extends (await using) {}
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                ^^
+ source.ts meta.class.ts meta.heritage-clause.ts
+                  ^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                        ^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                             ^^
+ source.ts meta.class.ts meta.heritage-clause.ts
+                               ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class C<using> {}
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+        ^
+ source.ts meta.class.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+         ^^^^^
+ source.ts meta.class.ts meta.type.parameters.ts entity.name.type.ts
+              ^
+ source.ts meta.class.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class C { [await using]; }
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+            ^^^^^
+ source.ts meta.class.ts meta.class.body.ts keyword.control.flow.ts
+                  ^^^^^
+ source.ts meta.class.ts meta.class.body.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class C { static [await using]; }
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+           ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                   ^^^^^
+ source.ts meta.class.ts meta.class.body.ts keyword.control.flow.ts
+                         ^^^^^
+ source.ts meta.class.ts meta.class.body.ts variable.other.readwrite.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                               ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+                                 ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class C { readonly [await using]; }
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+           ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                     ^^^^^
+ source.ts meta.class.ts meta.class.body.ts keyword.control.flow.ts
+                           ^^^^^
+ source.ts meta.class.ts meta.class.body.ts variable.other.readwrite.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                                 ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+                                   ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class C { declare [await using]; }
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+           ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                    ^^^^^
+ source.ts meta.class.ts meta.class.body.ts keyword.control.flow.ts
+                          ^^^^^
+ source.ts meta.class.ts meta.class.body.ts variable.other.readwrite.ts
+                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+                                  ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class C { abstract [await using]; }
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+           ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                     ^^^^^
+ source.ts meta.class.ts meta.class.body.ts keyword.control.flow.ts
+                           ^^^^^
+ source.ts meta.class.ts meta.class.body.ts variable.other.readwrite.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                                 ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+                                   ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class C { accessor [await using]; }
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+           ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                     ^^^^^
+ source.ts meta.class.ts meta.class.body.ts keyword.control.flow.ts
+                           ^^^^^
+ source.ts meta.class.ts meta.class.body.ts variable.other.readwrite.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                                 ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+                                   ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class C { static accessor [await using]; }
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+           ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                  ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                            ^^^^^
+ source.ts meta.class.ts meta.class.body.ts keyword.control.flow.ts
+                                  ^^^^^
+ source.ts meta.class.ts meta.class.body.ts variable.other.readwrite.ts
+                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                                        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+                                          ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class C { readonly accessor [await using]; }
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+           ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                    ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                              ^^^^^
+ source.ts meta.class.ts meta.class.body.ts keyword.control.flow.ts
+                                    ^^^^^
+ source.ts meta.class.ts meta.class.body.ts variable.other.readwrite.ts
+                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                                          ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+                                            ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class C { [await using]() {} }
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+            ^^^^^
+ source.ts meta.class.ts meta.class.body.ts keyword.control.flow.ts
+                  ^^^^^
+ source.ts meta.class.ts meta.class.body.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                        ^^^
+ source.ts meta.class.ts meta.class.body.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class C { static [await using]() {} }
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+           ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                   ^^^^^
+ source.ts meta.class.ts meta.class.body.ts keyword.control.flow.ts
+                         ^^^^^
+ source.ts meta.class.ts meta.class.body.ts variable.other.readwrite.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                               ^^^
+ source.ts meta.class.ts meta.class.body.ts
+                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+                                     ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class C { abstract [await using]() }
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+           ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                     ^^^^^
+ source.ts meta.class.ts meta.class.body.ts keyword.control.flow.ts
+                           ^^^^^
+ source.ts meta.class.ts meta.class.body.ts variable.other.readwrite.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                                 ^^^
+ source.ts meta.class.ts meta.class.body.ts
+                                    ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class C { get [await using]() {} }
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+           ^^^
+ source.ts meta.class.ts meta.class.body.ts storage.type.property.ts
+               ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                ^^^^^
+ source.ts meta.class.ts meta.class.body.ts keyword.control.flow.ts
+                      ^^^^^
+ source.ts meta.class.ts meta.class.body.ts variable.other.readwrite.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                            ^^^
+ source.ts meta.class.ts meta.class.body.ts
+                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+                                  ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class C { static get [await using]() {} }
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+           ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                  ^^^
+ source.ts meta.class.ts meta.class.body.ts storage.type.property.ts
+                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                       ^^^^^
+ source.ts meta.class.ts meta.class.body.ts keyword.control.flow.ts
+                             ^^^^^
+ source.ts meta.class.ts meta.class.body.ts variable.other.readwrite.ts
+                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                                   ^^^
+ source.ts meta.class.ts meta.class.body.ts
+                                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+                                         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class C { abstract get [await using](); }
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+           ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                    ^^^
+ source.ts meta.class.ts meta.class.body.ts storage.type.property.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                         ^^^^^
+ source.ts meta.class.ts meta.class.body.ts keyword.control.flow.ts
+                               ^^^^^
+ source.ts meta.class.ts meta.class.body.ts variable.other.readwrite.ts
+                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                                     ^^
+ source.ts meta.class.ts meta.class.body.ts
+                                       ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+                                         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class C { set [await using]() {} }
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+           ^^^
+ source.ts meta.class.ts meta.class.body.ts storage.type.property.ts
+               ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                ^^^^^
+ source.ts meta.class.ts meta.class.body.ts keyword.control.flow.ts
+                      ^^^^^
+ source.ts meta.class.ts meta.class.body.ts variable.other.readwrite.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                            ^^^
+ source.ts meta.class.ts meta.class.body.ts
+                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+                                  ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class C { static set [await using](v) {} }
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+           ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                  ^^^
+ source.ts meta.class.ts meta.class.body.ts storage.type.property.ts
+                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                       ^^^^^
+ source.ts meta.class.ts meta.class.body.ts keyword.control.flow.ts
+                             ^^^^^
+ source.ts meta.class.ts meta.class.body.ts variable.other.readwrite.ts
+                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                                   ^^^^
+ source.ts meta.class.ts meta.class.body.ts
+                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+                                          ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class C { abstract set [await using](v); }
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+           ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                    ^^^
+ source.ts meta.class.ts meta.class.body.ts storage.type.property.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                         ^^^^^
+ source.ts meta.class.ts meta.class.body.ts keyword.control.flow.ts
+                               ^^^^^
+ source.ts meta.class.ts meta.class.body.ts variable.other.readwrite.ts
+                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                                     ^^^
+ source.ts meta.class.ts meta.class.body.ts
+                                        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+                                          ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>enum E { a = await using };
+ ^^^^
+ source.ts meta.enum.declaration.ts storage.type.enum.ts
+      ^
+ source.ts meta.enum.declaration.ts entity.name.type.enum.ts
+        ^
+ source.ts meta.enum.declaration.ts punctuation.definition.block.ts
+          ^
+ source.ts meta.enum.declaration.ts variable.other.enummember.ts
+            ^
+ source.ts meta.enum.declaration.ts keyword.operator.assignment.ts
+              ^^^^^
+ source.ts meta.enum.declaration.ts keyword.control.flow.ts
+                    ^^^^^
+ source.ts meta.enum.declaration.ts variable.other.readwrite.ts
+                          ^
+ source.ts meta.enum.declaration.ts punctuation.definition.block.ts
+                           ^
+ source.ts punctuation.terminator.statement.ts
+>switch (await using) {
+ ^^^^^^
+ source.ts keyword.control.switch.ts
+        ^
+ source.ts meta.brace.round.ts
+         ^^^^^
+ source.ts keyword.control.flow.ts
+               ^^^^^
+ source.ts variable.other.readwrite.ts
+                    ^
+ source.ts meta.brace.round.ts
+                      ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>    case await using:
+     ^^^^
+ source.ts meta.block.ts keyword.control.switch.ts
+          ^^^^^
+ source.ts meta.block.ts keyword.control.flow.ts
+                ^^^^^
+ source.ts meta.block.ts variable.other.readwrite.ts
+                     ^
+ source.ts meta.block.ts keyword.operator.ternary.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>for (await using;;);
+ ^^^
+ source.ts meta.for.ts keyword.control.loop.ts
+     ^
+ source.ts meta.for.ts meta.brace.round.ts
+      ^^^^^
+ source.ts meta.for.ts keyword.control.flow.ts
+            ^^^^^
+ source.ts meta.for.ts variable.other.readwrite.ts
+                 ^
+ source.ts meta.for.ts punctuation.terminator.statement.ts
+                  ^
+ source.ts meta.for.ts punctuation.terminator.statement.ts
+                   ^
+ source.ts meta.for.ts meta.brace.round.ts
+                    ^
+ source.ts punctuation.terminator.statement.ts
+>for (await using[x];;);
+ ^^^
+ source.ts meta.for.ts keyword.control.loop.ts
+     ^
+ source.ts meta.for.ts meta.brace.round.ts
+      ^^^^^
+ source.ts meta.for.ts keyword.control.flow.ts
+            ^^^^^
+ source.ts meta.for.ts variable.other.readwrite.ts
+                 ^
+ source.ts meta.for.ts meta.brace.square.ts
+                  ^
+ source.ts meta.for.ts variable.other.readwrite.ts
+                   ^
+ source.ts meta.for.ts meta.brace.square.ts
+                    ^
+ source.ts meta.for.ts punctuation.terminator.statement.ts
+                     ^
+ source.ts meta.for.ts punctuation.terminator.statement.ts
+                      ^
+ source.ts meta.for.ts meta.brace.round.ts
+                       ^
+ source.ts punctuation.terminator.statement.ts
+>
+>await using
+ ^^^^^
+ source.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts variable.other.readwrite.ts
+>x = a;
+ ^
+ source.ts variable.other.readwrite.ts
+   ^
+ source.ts keyword.operator.assignment.ts
+     ^
+ source.ts variable.other.readwrite.ts
+      ^
+ source.ts punctuation.terminator.statement.ts
+>
+>await
+ ^^^^^
+ source.ts keyword.control.flow.ts
+>using
+ ^^^^^
+ source.ts variable.other.readwrite.ts
+>x = a;
+ ^
+ source.ts variable.other.readwrite.ts
+   ^
+ source.ts keyword.operator.assignment.ts
+     ^
+ source.ts variable.other.readwrite.ts
+      ^
+ source.ts punctuation.terminator.statement.ts
+>
+>await using
+ ^^^^^
+ source.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts variable.other.readwrite.ts
+>[x] = a;
+ ^
+ source.ts meta.brace.square.ts
+  ^
+ source.ts variable.other.readwrite.ts
+   ^
+ source.ts meta.brace.square.ts
+     ^
+ source.ts keyword.operator.assignment.ts
+       ^
+ source.ts variable.other.readwrite.ts
+        ^
+ source.ts punctuation.terminator.statement.ts
+>
+>await
+ ^^^^^
+ source.ts keyword.control.flow.ts
+>using
+ ^^^^^
+ source.ts variable.other.readwrite.ts
+>[x] = a;
+ ^
+ source.ts meta.brace.square.ts
+  ^
+ source.ts variable.other.readwrite.ts
+   ^
+ source.ts meta.brace.square.ts
+     ^
+ source.ts keyword.operator.assignment.ts
+       ^
+ source.ts variable.other.readwrite.ts
+        ^
+ source.ts punctuation.terminator.statement.ts
+>
+>// await using as keyword
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>await using x = a;
+ ^^^^^
+ source.ts meta.var.expr.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+             ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                 ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                  ^
+ source.ts punctuation.terminator.statement.ts
+>await using x = a, y = b;
+ ^^^^^
+ source.ts meta.var.expr.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+             ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                 ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                    ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                      ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                        ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                         ^
+ source.ts punctuation.terminator.statement.ts
+>
+>await using x
+ ^^^^^
+ source.ts meta.var.expr.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+             ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+>= a;
+ ^
+ source.ts keyword.operator.assignment.ts
+   ^
+ source.ts variable.other.readwrite.ts
+    ^
+ source.ts punctuation.terminator.statement.ts
+>
+>await using x
+ ^^^^^
+ source.ts meta.var.expr.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+             ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+>= a, y = b;
+ ^
+ source.ts keyword.operator.assignment.ts
+   ^
+ source.ts variable.other.readwrite.ts
+    ^
+ source.ts punctuation.separator.comma.ts
+      ^
+ source.ts variable.other.readwrite.ts
+        ^
+ source.ts keyword.operator.assignment.ts
+          ^
+ source.ts variable.other.readwrite.ts
+           ^
+ source.ts punctuation.terminator.statement.ts
+>
+>await using x = a
+ ^^^^^
+ source.ts meta.var.expr.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+             ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                 ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+>    , y = b;
+     ^
+ source.ts punctuation.separator.comma.ts
+       ^
+ source.ts variable.other.readwrite.ts
+         ^
+ source.ts keyword.operator.assignment.ts
+           ^
+ source.ts variable.other.readwrite.ts
+            ^
+ source.ts punctuation.terminator.statement.ts
+>
+>await using x = a,
+ ^^^^^
+ source.ts meta.var.expr.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+             ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                 ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+>      y = b;
+       ^
+ source.ts variable.other.readwrite.ts
+         ^
+ source.ts keyword.operator.assignment.ts
+           ^
+ source.ts variable.other.readwrite.ts
+            ^
+ source.ts punctuation.terminator.statement.ts
+>
+>for (await using x of a);
+ ^^^
+ source.ts meta.for.ts keyword.control.loop.ts
+     ^
+ source.ts meta.for.ts meta.brace.round.ts
+      ^^^^^
+ source.ts meta.for.ts meta.var.expr.ts keyword.control.flow.ts
+            ^^^^^
+ source.ts meta.for.ts meta.var.expr.ts storage.type.ts
+                  ^
+ source.ts meta.for.ts meta.var.expr.ts variable.other.readwrite.ts
+                    ^^
+ source.ts meta.for.ts keyword.operator.expression.of.ts
+                       ^
+ source.ts meta.for.ts variable.other.readwrite.ts
+                        ^
+ source.ts meta.for.ts meta.brace.round.ts
+                         ^
+ source.ts punctuation.terminator.statement.ts
+>for (await using x = a;;);
+ ^^^
+ source.ts meta.for.ts keyword.control.loop.ts
+     ^
+ source.ts meta.for.ts meta.brace.round.ts
+      ^^^^^
+ source.ts meta.for.ts meta.var.expr.ts keyword.control.flow.ts
+            ^^^^^
+ source.ts meta.for.ts meta.var.expr.ts storage.type.ts
+                  ^
+ source.ts meta.for.ts meta.var.expr.ts variable.other.readwrite.ts
+                    ^
+ source.ts meta.for.ts meta.var.expr.ts keyword.operator.assignment.ts
+                      ^
+ source.ts meta.for.ts meta.var.expr.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.for.ts punctuation.terminator.statement.ts
+                        ^
+ source.ts meta.for.ts punctuation.terminator.statement.ts
+                         ^
+ source.ts meta.for.ts meta.brace.round.ts
+                          ^
+ source.ts punctuation.terminator.statement.ts
+>for (await using x = a, y = b;;);
+ ^^^
+ source.ts meta.for.ts keyword.control.loop.ts
+     ^
+ source.ts meta.for.ts meta.brace.round.ts
+      ^^^^^
+ source.ts meta.for.ts meta.var.expr.ts keyword.control.flow.ts
+            ^^^^^
+ source.ts meta.for.ts meta.var.expr.ts storage.type.ts
+                  ^
+ source.ts meta.for.ts meta.var.expr.ts variable.other.readwrite.ts
+                    ^
+ source.ts meta.for.ts meta.var.expr.ts keyword.operator.assignment.ts
+                      ^
+ source.ts meta.for.ts meta.var.expr.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.for.ts meta.var.expr.ts punctuation.separator.comma.ts
+                         ^
+ source.ts meta.for.ts meta.var.expr.ts variable.other.readwrite.ts
+                           ^
+ source.ts meta.for.ts meta.var.expr.ts keyword.operator.assignment.ts
+                             ^
+ source.ts meta.for.ts meta.var.expr.ts variable.other.readwrite.ts
+                              ^
+ source.ts meta.for.ts punctuation.terminator.statement.ts
+                               ^
+ source.ts meta.for.ts punctuation.terminator.statement.ts
+                                ^
+ source.ts meta.for.ts meta.brace.round.ts
+                                 ^
+ source.ts punctuation.terminator.statement.ts
+>
+>for (await using x
+ ^^^
+ source.ts meta.for.ts keyword.control.loop.ts
+     ^
+ source.ts meta.for.ts meta.brace.round.ts
+      ^^^^^
+ source.ts meta.for.ts meta.var.expr.ts keyword.control.flow.ts
+            ^^^^^
+ source.ts meta.for.ts meta.var.expr.ts storage.type.ts
+                  ^
+ source.ts meta.for.ts meta.var.expr.ts variable.other.readwrite.ts
+>= a;;);
+ ^
+ source.ts meta.for.ts keyword.operator.assignment.ts
+   ^
+ source.ts meta.for.ts variable.other.readwrite.ts
+    ^
+ source.ts meta.for.ts punctuation.terminator.statement.ts
+     ^
+ source.ts meta.for.ts punctuation.terminator.statement.ts
+      ^
+ source.ts meta.for.ts meta.brace.round.ts
+       ^
+ source.ts punctuation.terminator.statement.ts
+>
+>for (await using x
+ ^^^
+ source.ts meta.for.ts keyword.control.loop.ts
+     ^
+ source.ts meta.for.ts meta.brace.round.ts
+      ^^^^^
+ source.ts meta.for.ts meta.var.expr.ts keyword.control.flow.ts
+            ^^^^^
+ source.ts meta.for.ts meta.var.expr.ts storage.type.ts
+                  ^
+ source.ts meta.for.ts meta.var.expr.ts variable.other.readwrite.ts
+>= a, y = b;;);
+ ^
+ source.ts meta.for.ts keyword.operator.assignment.ts
+   ^
+ source.ts meta.for.ts variable.other.readwrite.ts
+    ^
+ source.ts meta.for.ts punctuation.separator.comma.ts
+      ^
+ source.ts meta.for.ts variable.other.readwrite.ts
+        ^
+ source.ts meta.for.ts keyword.operator.assignment.ts
+          ^
+ source.ts meta.for.ts variable.other.readwrite.ts
+           ^
+ source.ts meta.for.ts punctuation.terminator.statement.ts
+            ^
+ source.ts meta.for.ts punctuation.terminator.statement.ts
+             ^
+ source.ts meta.for.ts meta.brace.round.ts
+              ^
+ source.ts punctuation.terminator.statement.ts
+>
+>for (await using x = a
+ ^^^
+ source.ts meta.for.ts keyword.control.loop.ts
+     ^
+ source.ts meta.for.ts meta.brace.round.ts
+      ^^^^^
+ source.ts meta.for.ts meta.var.expr.ts keyword.control.flow.ts
+            ^^^^^
+ source.ts meta.for.ts meta.var.expr.ts storage.type.ts
+                  ^
+ source.ts meta.for.ts meta.var.expr.ts variable.other.readwrite.ts
+                    ^
+ source.ts meta.for.ts meta.var.expr.ts keyword.operator.assignment.ts
+                      ^
+ source.ts meta.for.ts meta.var.expr.ts variable.other.readwrite.ts
+>         , y = b;;);
+          ^
+ source.ts meta.for.ts punctuation.separator.comma.ts
+            ^
+ source.ts meta.for.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.for.ts keyword.operator.assignment.ts
+                ^
+ source.ts meta.for.ts variable.other.readwrite.ts
+                 ^
+ source.ts meta.for.ts punctuation.terminator.statement.ts
+                  ^
+ source.ts meta.for.ts punctuation.terminator.statement.ts
+                   ^
+ source.ts meta.for.ts meta.brace.round.ts
+                    ^
+ source.ts punctuation.terminator.statement.ts
+>
+>for (await using x = a,
+ ^^^
+ source.ts meta.for.ts keyword.control.loop.ts
+     ^
+ source.ts meta.for.ts meta.brace.round.ts
+      ^^^^^
+ source.ts meta.for.ts meta.var.expr.ts keyword.control.flow.ts
+            ^^^^^
+ source.ts meta.for.ts meta.var.expr.ts storage.type.ts
+                  ^
+ source.ts meta.for.ts meta.var.expr.ts variable.other.readwrite.ts
+                    ^
+ source.ts meta.for.ts meta.var.expr.ts keyword.operator.assignment.ts
+                      ^
+ source.ts meta.for.ts meta.var.expr.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.for.ts meta.var.expr.ts punctuation.separator.comma.ts
+>           y = b;;);
+            ^
+ source.ts meta.for.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.for.ts keyword.operator.assignment.ts
+                ^
+ source.ts meta.for.ts variable.other.readwrite.ts
+                 ^
+ source.ts meta.for.ts punctuation.terminator.statement.ts
+                  ^
+ source.ts meta.for.ts punctuation.terminator.statement.ts
+                   ^
+ source.ts meta.for.ts meta.brace.round.ts
+                    ^
+ source.ts punctuation.terminator.statement.ts
+>
+>function f() {
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^
+ source.ts meta.function.ts entity.name.function.ts
+           ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+            ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+              ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>    await using x = a;
+     ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts keyword.control.flow.ts
+           ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts storage.type.ts
+                 ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                   ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                     ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                      ^
+ source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>
+>(() => {
+ ^
+ source.ts meta.brace.round.ts
+  ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+   ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+     ^^
+ source.ts meta.arrow.ts meta.block.ts storage.type.function.arrow.ts
+        ^
+ source.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+>    await using x = a;
+     ^^^^^
+ source.ts meta.arrow.ts meta.block.ts meta.var.expr.ts keyword.control.flow.ts
+           ^^^^^
+ source.ts meta.arrow.ts meta.block.ts meta.var.expr.ts storage.type.ts
+                 ^
+ source.ts meta.arrow.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                   ^
+ source.ts meta.arrow.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                     ^
+ source.ts meta.arrow.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                      ^
+ source.ts meta.arrow.ts meta.block.ts punctuation.terminator.statement.ts
+>})
+ ^
+ source.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+  ^
+ source.ts meta.brace.round.ts
+>
+>namespace N {
+ ^^^^^^^^^
+ source.ts meta.namespace.declaration.ts storage.type.namespace.ts
+           ^
+ source.ts meta.namespace.declaration.ts entity.name.type.module.ts
+             ^
+ source.ts meta.namespace.declaration.ts meta.block.ts punctuation.definition.block.ts
+>    await using x = a;
+     ^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.var.expr.ts keyword.control.flow.ts
+           ^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.var.expr.ts storage.type.ts
+                 ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                   ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                     ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                      ^
+ source.ts meta.namespace.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.namespace.declaration.ts meta.block.ts punctuation.definition.block.ts
+>
+>class C {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    constructor() {
+     ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>        await using x = a;
+         ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.var.expr.ts keyword.control.flow.ts
+               ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.var.expr.ts storage.type.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>    method() {
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>        await using x = a;
+         ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.var.expr.ts keyword.control.flow.ts
+               ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.var.expr.ts storage.type.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>    get p() {
+     ^^^
+ source.ts meta.class.ts meta.class.body.ts storage.type.property.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>        await using x = a;
+         ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.var.expr.ts keyword.control.flow.ts
+               ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.var.expr.ts storage.type.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>    set p(v) {
+     ^^^
+ source.ts meta.class.ts meta.class.body.ts storage.type.property.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts variable.parameter.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>        await using x = a;
+         ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.var.expr.ts keyword.control.flow.ts
+               ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.var.expr.ts storage.type.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>    static {
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.block.static.ts storage.modifier.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.static.ts meta.block.ts punctuation.definition.block.ts
+>        await using x = a;
+         ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.block.static.ts meta.block.ts meta.var.expr.ts keyword.control.flow.ts
+               ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.block.static.ts meta.block.ts meta.var.expr.ts storage.type.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.static.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.static.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.static.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.static.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.static.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>
+>// await using as expression, illegal syntax
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>await using {x};
+ ^^^^^
+ source.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+              ^
+ source.ts meta.block.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+                ^
+ source.ts punctuation.terminator.statement.ts
+>await using {x: y};
+ ^^^^^
+ source.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+              ^
+ source.ts meta.block.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.block.ts keyword.operator.ternary.ts
+                 ^
+ source.ts meta.block.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+                   ^
+ source.ts punctuation.terminator.statement.ts
+>
+>// await using as keyword, illegal syntax
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>await using x;
+ ^^^^^
+ source.ts meta.var.expr.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+             ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+              ^
+ source.ts punctuation.terminator.statement.ts
+>await using x, y;
+ ^^^^^
+ source.ts meta.var.expr.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+             ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                 ^
+ source.ts punctuation.terminator.statement.ts
+>await using x, [y];
+ ^^^^^
+ source.ts meta.var.expr.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+             ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.array.ts
+                 ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.array.ts
+                   ^
+ source.ts punctuation.terminator.statement.ts
+>await using x, {y};
+ ^^^^^
+ source.ts meta.var.expr.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+             ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.object.ts
+                 ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.object.ts
+                   ^
+ source.ts punctuation.terminator.statement.ts
+>await using x, {y: z};
+ ^^^^^
+ source.ts meta.var.expr.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+             ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.object.ts
+                 ^
+ source.ts meta.var.expr.ts meta.object-literal.key.ts
+                  ^
+ source.ts meta.var.expr.ts punctuation.separator.key-value.ts
+                    ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                     ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.object.ts
+                      ^
+ source.ts punctuation.terminator.statement.ts
+>await using x = a, y;
+ ^^^^^
+ source.ts meta.var.expr.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+             ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                 ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                    ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                     ^
+ source.ts punctuation.terminator.statement.ts
+>await using x = a, [y];
+ ^^^^^
+ source.ts meta.var.expr.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+             ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                 ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                    ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.array.ts
+                     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                      ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.array.ts
+                       ^
+ source.ts punctuation.terminator.statement.ts
+>await using x = a, {y};
+ ^^^^^
+ source.ts meta.var.expr.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+             ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                 ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                    ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.object.ts
+                     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                      ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.object.ts
+                       ^
+ source.ts punctuation.terminator.statement.ts
+>await using x = a, {y: z};
+ ^^^^^
+ source.ts meta.var.expr.ts keyword.control.flow.ts
+       ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+             ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                 ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                    ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.object.ts
+                     ^
+ source.ts meta.var.expr.ts meta.object-literal.key.ts
+                      ^
+ source.ts meta.var.expr.ts punctuation.separator.key-value.ts
+                        ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                         ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.object.ts
+                          ^
+ source.ts punctuation.terminator.statement.ts
+>declare await using x;
+ ^^^^^^^
+ source.ts variable.other.readwrite.ts
+         ^^^^^
+ source.ts meta.var.expr.ts keyword.control.flow.ts
+               ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+                     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                      ^
+ source.ts punctuation.terminator.statement.ts
+>declare await using x = a;
+ ^^^^^^^
+ source.ts variable.other.readwrite.ts
+         ^^^^^
+ source.ts meta.var.expr.ts keyword.control.flow.ts
+               ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+                     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                          ^
+ source.ts punctuation.terminator.statement.ts
+>export await using x;
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^
+ source.ts meta.var.expr.ts keyword.control.flow.ts
+              ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+                    ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                     ^
+ source.ts punctuation.terminator.statement.ts
+>export await using x = a;
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^
+ source.ts meta.var.expr.ts keyword.control.flow.ts
+              ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+                    ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                      ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                        ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                         ^
+ source.ts punctuation.terminator.statement.ts
+>

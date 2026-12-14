@@ -1,0 +1,62 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>// @onlyOwnGrammar - As this has type assertion
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>let r1 = <const>{ x: 10, y: 29, foo() { this.x = 20 } };
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+        ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+          ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+           ^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                      ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+                           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                             ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                                 ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts entity.name.function.ts
+                                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+                                     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+                                       ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                         ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.language.this.ts
+                                             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                                              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.property.ts
+                                                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                                                  ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                                                     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                                       ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                                        ^
+ source.ts punctuation.terminator.statement.ts
