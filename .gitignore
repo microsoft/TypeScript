@@ -81,6 +81,10 @@ __debug_bin*
 # Local compiler baselines and test output
 tsc/testdata/baselines/local
 tsc/testdata/baselines/tmp
+packages/typescript/grammars/tree-sitter/*/src/parser.c
+packages/typescript/grammars/tree-sitter/*/src/grammar.json
+packages/typescript/grammars/tree-sitter/*/src/node-types.json
+packages/typescript/grammars/tree-sitter/*/src/tree_sitter/
 
 # Legacy Strada build and test output
 /.node_modules/

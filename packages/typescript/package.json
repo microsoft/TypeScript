@@ -30,8 +30,13 @@
         "lib",
         "schemas",
         "grammars",
+        "!grammars/**/test/**",
         "!grammars/textmate/*.base.json",
         "!grammars/textmate/*.overlay.json",
+        "!grammars/tree-sitter/*/src/parser.c",
+        "!grammars/tree-sitter/*/src/grammar.json",
+        "!grammars/tree-sitter/*/src/node-types.json",
+        "!grammars/tree-sitter/*/src/tree_sitter/**",
         "dist",
         "enums",
         "vendor"
@@ -47,6 +52,7 @@
         "./schemas/contentmapper.schema.json": "./schemas/contentmapper.schema.json",
         "./grammars/textmate/TypeScript.tmLanguage.json": "./grammars/textmate/TypeScript.tmLanguage.json",
         "./grammars/textmate/TypeScriptReact.tmLanguage.json": "./grammars/textmate/TypeScriptReact.tmLanguage.json",
+        "./grammars/tree-sitter/tree-sitter.json": "./grammars/tree-sitter/tree-sitter.json",
         ".": "./lib/version.cjs",
         "./vscode": {
             "@typescript/source": "./src/vscode/extensionApi.ts",

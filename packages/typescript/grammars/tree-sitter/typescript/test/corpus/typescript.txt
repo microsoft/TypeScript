@@ -1,0 +1,604 @@
+==================
+Variance annotations (upstream #370)
+==================
+
+interface Box<in T, out U, in out V> {
+  get(): U;
+  set(v: T): void;
+  both(v: V): V;
+}
+
+---
+
+(source_file
+  (interface_declaration
+    (identifier)
+    (type_parameter
+      (identifier))
+    (type_parameter
+      (identifier))
+    (type_parameter
+      (identifier))
+    (type_literal
+      (method_signature
+        (identifier))
+      (property_signature)
+      (call_signature
+        (parameter
+          (identifier)
+          (identifier)))
+      (property_signature
+        (identifier))
+      (call_signature
+        (parameter
+          (identifier)
+          (identifier))
+        (identifier)))))
+
+==================
+Export type namespace re-export (upstream #348)
+==================
+
+export type * as Types from "./types";
+
+---
+
+(source_file
+  (export_declaration
+    (identifier)
+    (string_literal)))
+
+==================
+Keyof and typeof import types (upstream #352, #367)
+==================
+
+type Keys = keyof import("./mod").Foo;
+type Mod = typeof import("./mod");
+
+---
+
+(source_file
+  (type_alias_declaration
+    (identifier)
+    (type_operator
+      (import_type
+        (literal_type
+          (string_literal))
+        (identifier))))
+  (type_alias_declaration
+    (identifier)
+    (type_query
+      (import_type
+        (literal_type
+          (string_literal))))))
+
+==================
+ASI before identifier starting with in (upstream #373)
+==================
+
+const x = 1
+in_point()
+
+---
+
+(source_file
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (numeric_literal)))
+  (expression_statement
+    (call_expression
+      (identifier))))
+
+==================
+Contextual keywords as identifiers and members (upstream #369, #377, #378, #379, #380, #386)
+==================
+
+class C {
+  abstract() {}
+  type = 1;
+  override(override: number) { return override; }
+  accessor() {
+    const using = 1;
+    const namespace = 2;
+    const accessor = 3;
+    return using + namespace + accessor;
+  }
+}
+
+---
+
+(source_file
+  (class_declaration
+    (identifier)
+    (method_declaration
+      (block))
+    (property_declaration
+      (numeric_literal))
+    (method_declaration
+      (parameter)
+      (block
+        (return_statement)))
+    (method_declaration
+      (block
+        (variable_statement
+          (variable_declaration
+            (numeric_literal)))
+        (variable_statement
+          (variable_declaration
+            (numeric_literal)))
+        (variable_statement
+          (variable_declaration
+            (numeric_literal)))
+        (return_statement
+          (binary_expression
+            (binary_expression)))))))
+
+==================
+As expression with intersection and object types
+==================
+
+const x = node as Node & { readonly modifiers?: readonly ModifierLike[]; };
+const y = items.map(({ field }) => field.name);
+let symbol = 1;
+
+---
+
+(source_file
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (as_expression
+        (identifier)
+        (intersection_type
+          (identifier)
+          (type_literal
+            (property_signature
+              (identifier)
+              (type_operator
+                (array_type
+                  (identifier)))))))))
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (call_expression
+        (property_access_expression
+          (identifier)
+          (identifier))
+        (arrow_function
+          (parameter
+            (object_binding_pattern
+              (identifier)))
+          (property_access_expression
+            (identifier)
+            (identifier))))))
+  (variable_statement
+    (variable_declaration
+      (numeric_literal))))
+
+==================
+Decorators with type arguments and satisfies
+==================
+
+@dec<{ a: number }>()
+class Service {
+  readonly config = { port: 8080 } satisfies Record<string, number>;
+}
+
+---
+
+(source_file
+  (class_declaration
+    (decorator
+      (call_expression
+        (identifier)
+        (type_literal
+          (property_signature
+            (identifier)))))
+    (identifier)
+    (property_declaration
+      (identifier)
+      (satisfies_expression
+        (object_literal_expression
+          (property_assignment
+            (identifier)
+            (numeric_literal)))
+        (type_reference
+          (identifier))))))
+
+==================
+Using declarations and mapped conditional types
+==================
+
+using resource = acquire();
+type Mapped<T> = { readonly [K in keyof T as `get_${K & string}`]?: T[K] extends infer U ? U : never };
+
+---
+
+(source_file
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (call_expression
+        (identifier))))
+  (type_alias_declaration
+    (identifier)
+    (type_parameter
+      (identifier))
+    (type_literal
+      (mapped_type
+        (identifier)
+        (type_operator
+          (identifier))
+        (literal_type
+          (template_literal_type
+            (intersection_type
+              (identifier))))
+        (conditional_type
+          (indexed_access_type
+            (identifier)
+            (identifier))
+          (infer_type
+            (identifier))
+          (identifier))))))
+
+==================
+Arrow parameter defaults, destructuring, and ASI before brace
+==================
+
+@dec
+export class A
+{
+  constructor ()
+  {
+  }
+}
+
+const f = (x = 1, { a = 0 } = {}) => x + a;
+const g = (a?, ...b) => {};
+const h = ([value = false]) => value;
+import { x } from "./a"
+(function() { return x; }())
+export import Y = N.Y;
+type T = typeof this.foo;
+
+---
+
+(source_file
+  (export_declaration
+    (decorator
+      (identifier))
+    (class_declaration
+      (identifier)
+      (method_declaration
+        (block))))
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (arrow_function
+        (parameter
+          (binding_element
+            (identifier)
+            (numeric_literal)))
+        (parameter
+          (binding_element
+            (object_binding_pattern
+              (binding_element
+                (identifier)
+                (numeric_literal)))
+            (object_literal_expression)))
+        (binary_expression
+          (identifier)
+          (identifier)))))
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (arrow_function
+        (parameter
+          (identifier))
+        (parameter
+          (identifier))
+        (block))))
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (arrow_function
+        (parameter
+          (array_binding_pattern
+            (binding_element
+              (identifier))))
+        (identifier))))
+  (import_declaration
+    (import_clause
+      (named_imports
+        (import_specifier
+          (identifier))))
+    (string_literal))
+  (expression_statement
+    (parenthesized_expression
+      (call_expression
+        (function_expression
+          (block
+            (return_statement
+              (identifier)))))))
+  (export_declaration
+    (import_declaration
+      (import_equals_declaration
+        (identifier)
+        (qualified_name
+          (identifier)
+          (identifier)))))
+  (type_alias_declaration
+    (identifier)
+    (type_query
+      (qualified_name
+        (identifier)))))
+
+==================
+TS 7 imports, ambient module attributes, infer extends, and interface ASI
+==================
+
+import defer * as ns from "./a.js";
+import source mod from "./a.wasm"
+  with { type: "webassembly" };
+const d = import.defer("./a.js");
+const s = import.source("./a.wasm");
+declare module "*.css" with { type: "css" } {
+  global {
+    interface I {
+      foo: string
+      [k: string]: string
+    }
+  }
+}
+export default abstract class {}
+const bar = goodDeclaration<{}>;
+type X<T> = T extends (infer U extends number ? 1 : 0) ? keyof infer V extends string : 0;
+async function loop(x: any) {
+  for await (async of x) {}
+}
+
+---
+
+(source_file
+  (import_declaration
+    (import_clause
+      (namespace_import
+        (identifier)))
+    (string_literal))
+  (import_declaration
+    (import_clause
+      (identifier))
+    (string_literal)
+    (import_attributes
+      (import_attribute
+        (string_literal))))
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (call_expression
+        (meta_property)
+        (string_literal))))
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (call_expression
+        (meta_property)
+        (string_literal))))
+  (module_declaration
+    (string_literal)
+    (import_attributes
+      (import_attribute
+        (string_literal)))
+    (block
+      (module_declaration
+        (block
+          (interface_declaration
+            (identifier)
+            (type_literal
+              (property_signature
+                (identifier))
+              (index_signature
+                (identifier))))))))
+  (export_declaration
+    (class_declaration))
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (expression_with_type_arguments
+        (identifier)
+        (type_literal))))
+  (type_alias_declaration
+    (identifier)
+    (type_parameter
+      (identifier))
+    (conditional_type
+      (identifier)
+      (parenthesized_type
+        (conditional_type
+          (infer_type
+            (identifier))
+          (literal_type
+            (numeric_literal))
+          (literal_type
+            (numeric_literal))))
+      (type_operator
+        (infer_type
+          (identifier)))
+      (literal_type
+        (numeric_literal))))
+  (function_declaration
+    (identifier)
+    (parameter
+      (identifier))
+    (block
+      (for_in_statement
+        (identifier)
+        (block)))))
+
+==================
+Conditional type no-line-break extends, parenthesized object types, and for-in assignment
+==================
+
+interface JSONSchema4 {
+  a?: number
+  extends?: string | string[]
+}
+type T2 = ({ a });
+type F2 = ({ a }) => void;
+for (a = 1 in b) {}
+
+---
+
+(source_file
+  (interface_declaration
+    (identifier)
+    (type_literal
+      (property_signature
+        (identifier))
+      (property_signature
+        (union_type
+          (array_type)))))
+  (type_alias_declaration
+    (identifier)
+    (parenthesized_type
+      (type_literal
+        (property_signature
+          (identifier)))))
+  (type_alias_declaration
+    (identifier)
+    (function_type
+      (parameter
+        (object_binding_pattern
+          (identifier)))))
+  (for_in_statement
+    (binary_expression
+      (identifier)
+      (numeric_literal))
+    (identifier)
+    (block)))
+
+==================
+Async await scoping, let ASI, coalesce precedence, chained destructuring, and typeof no-line-break
+==================
+
+function syncFn() {
+  const x = await(Promise.resolve(1));
+  const f = async () => await this;
+  return x;
+}
+async function asyncFn() {
+  return await(Promise.resolve(1));
+}
+let
+x;
+({} = { x, y } = a);
+const q = a ?? b || c;
+const t = a ? (b) : c => (d) : e => f;
+interface I {
+  (a: number): typeof a
+
+  <T>(): void;
+}
+interface GenericCallSigs {
+  <T>(value: T): T
+  <T>(value: T, other: any): T
+}
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (block
+      (variable_statement
+        (variable_declaration
+          (identifier)
+          (call_expression
+            (call_expression
+              (property_access_expression
+                (identifier)
+                (identifier))
+              (numeric_literal)))))
+      (variable_statement
+        (variable_declaration
+          (identifier)
+          (arrow_function
+            (await_expression))))
+      (return_statement
+        (identifier))))
+  (function_declaration
+    (identifier)
+    (block
+      (return_statement
+        (await_expression
+          (parenthesized_expression
+            (call_expression
+              (property_access_expression
+                (identifier)
+                (identifier))
+              (numeric_literal)))))))
+  (variable_statement
+    (variable_declaration
+      (identifier)))
+  (expression_statement
+    (parenthesized_expression
+      (binary_expression
+        (object_binding_pattern)
+        (binary_expression
+          (object_binding_pattern
+            (identifier)
+            (identifier))
+          (identifier)))))
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (binary_expression
+        (binary_expression
+          (identifier)
+          (identifier))
+        (identifier))))
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (conditional_expression
+        (identifier)
+        (arrow_function
+          (parameter
+            (identifier))
+          (identifier)
+          (parenthesized_expression
+            (identifier)))
+        (arrow_function
+          (identifier)
+          (identifier)))))
+  (interface_declaration
+    (identifier)
+    (type_literal
+      (call_signature
+        (parameter
+          (identifier))
+        (type_query
+          (identifier)))
+      (call_signature
+        (type_parameter
+          (identifier)))))
+  (interface_declaration
+    (identifier)
+    (type_literal
+      (call_signature
+        (type_parameter
+          (identifier))
+        (parameter
+          (identifier)
+          (identifier))
+        (identifier))
+      (call_signature
+        (type_parameter
+          (identifier))
+        (parameter
+          (identifier)
+          (identifier))
+        (parameter
+          (identifier))
+        (identifier)))))
