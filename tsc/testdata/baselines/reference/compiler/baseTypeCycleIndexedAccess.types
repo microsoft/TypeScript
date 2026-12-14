@@ -1,0 +1,44 @@
+//// [tests/cases/compiler/baseTypeCycleIndexedAccess.ts] ////
+
+=== types.ts ===
+interface FromA { fromA: number; }
+>fromA : number
+
+interface FromB { fromB: string; }
+>fromB : string
+
+interface FromIdx { fromIdx: boolean; }
+>fromIdx : boolean
+
+interface Box<T> { v: T; }
+>v : T
+
+type ForceEval<T, K extends keyof T> = T[K] extends never ? Box<1> : Box<2>;
+>ForceEval : ForceEval<T, K>
+
+type ReadB<T, K extends keyof T> = T[K] & {};
+>ReadB : ReadB<T, K>
+
+=== use.ts ===
+declare const fromA: A["b"];
+>fromA : any
+
+declare const fromB: ReadB<B, "a" | "b">;
+>fromB : ReadB<B, "a" | "b">
+
+const check: FromA | FromB = fromB;
+>check : FromA | FromB
+>fromB : ReadB<B, "a" | "b">
+
+=== cycle.ts ===
+// @ts-expect-error
+interface C extends B, ForceEval<B, "a" | "b"> {}
+// @ts-expect-error
+interface A extends B { a: FromA; }
+>a : FromA
+
+// @ts-expect-error
+interface B extends A { b: FromB; [k: string]: FromIdx | FromA | FromB; }
+>b : FromB
+>k : string
+

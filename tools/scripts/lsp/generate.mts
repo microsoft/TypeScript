@@ -81,6 +81,12 @@ const customStructures: Structure[] = [
                 documentation: "RunExternalCode allows configured content mappers to launch external plugin processes. The client should set this only for trusted workspaces. It mirrors the --runExternalCode CLI flag.",
             },
             {
+                name: "nodeExecutablePath",
+                type: { kind: "base", name: "string" },
+                optional: true,
+                documentation: "If set, replaces a bare `node` command in a content mapper's `exec`.",
+            },
+            {
                 name: "trackFlakyDiagnostics",
                 type: { kind: "reference", name: "DiagnosticFlakeLogLevel" },
                 optional: true,
@@ -407,7 +413,7 @@ const customStructures: Structure[] = [
                 name: "pipe",
                 type: { kind: "base", name: "string" },
                 optional: true,
-                documentation: "Optional path to use for the named pipe or Unix domain socket. If not provided, a unique path will be generated.",
+                documentation: "Optional named pipe path on Windows. On Unix, the path must not exist and will be created as a private directory containing a socket named 'socket'. If not provided, a unique path will be generated.",
             },
         ],
         documentation: "Parameters for the initializeAPISession request.",
@@ -460,6 +466,7 @@ const customStructures: Structure[] = [
             { name: "compilerOptions", type: { kind: "array", element: { kind: "base", name: "string" } }, optional: true, documentation: "Compiler option names forwarded to the mapper." },
             { name: "dynamicConfig", type: { kind: "base", name: "boolean" }, optional: true, documentation: "Whether the mapper uses project-scoped dynamic configuration." },
             { name: "outputExtensions", type: { kind: "map", key: { kind: "base", name: "string" }, value: { kind: "base", name: "string" } }, optional: true, documentation: "Default source-to-runtime output extension mappings." },
+            { name: "extensions", type: { kind: "array", element: { kind: "base", name: "string" } }, optional: true, documentation: "Default source extensions handled by the mapper." },
         ],
         documentation: "Inline content mapper manifest supplied by a contributing extension.",
     },
@@ -475,7 +482,7 @@ const customStructures: Structure[] = [
         name: "ContentMapperContribution",
         properties: [
             { name: "contributorId", type: { kind: "base", name: "string" }, documentation: "Unique identifier of the contributor extension." },
-            { name: "extensions", type: { kind: "array", element: { kind: "base", name: "string" } }, documentation: "File extensions handled by this content mapper." },
+            { name: "extensions", type: { kind: "array", element: { kind: "base", name: "string" } }, optional: true, documentation: "File extensions handled by this content mapper." },
             { name: "inferredProjectContribution", type: { kind: "reference", name: "InferredProjectContentMapperContribution" }, optional: true, documentation: "When present, contributes this mapper to inferred projects." },
         ],
         documentation: "One extension-provided content mapper contribution.",
@@ -1105,7 +1112,7 @@ function patchAndPreprocessModel() {
     }
 
     for (const structure of model.structures) {
-        // Patch ServerCapabilities to add custom tsgo capability flags
+        // Patch ServerCapabilities to add custom TypeScript capability flags
         if (structure.name === "ServerCapabilities") {
             structure.properties.push({
                 name: "_vs_onAutoInsertProvider",

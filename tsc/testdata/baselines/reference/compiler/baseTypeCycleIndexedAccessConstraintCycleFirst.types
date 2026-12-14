@@ -1,0 +1,38 @@
+//// [tests/cases/compiler/baseTypeCycleIndexedAccessConstraintCycleFirst.ts] ////
+
+=== types.ts ===
+type Dict = { [k: string]: Box<1> };
+>Dict : Dict
+>k : string
+
+interface Box<T> { }
+type RequireString<T extends string> = T;
+>RequireString : T
+
+=== cycle.ts ===
+// @ts-expect-error
+interface A extends B { a: "fromA"; }
+>a : "fromA"
+
+// @ts-expect-error
+interface B extends A { b: "fromB"; [k: string]: "fromA" | "fromB" | boolean; }
+>b : "fromB"
+>k : string
+
+=== use.ts ===
+function f<K extends "a" | "b">() {
+>f : <K extends "a" | "b">() => number
+
+    interface C extends Box<Dict[B[K]]> {
+        check: RequireString<B[K]>;
+>check : B[K]
+    }
+    let x!: B[K];
+>x : B[K]
+
+    return x.length;
+>x.length : number
+>x : "fromA" | "fromB"
+>length : number
+}
+

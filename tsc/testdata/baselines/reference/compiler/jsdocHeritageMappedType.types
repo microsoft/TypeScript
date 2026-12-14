@@ -1,0 +1,44 @@
+//// [tests/cases/compiler/jsdocHeritageMappedType.ts] ////
+
+=== a.js ===
+/** @template T */
+class Base {}
+>Base : Base<T>
+
+/** @extends {Base<{ [K in string]: K }>} */
+class ExtendsMapped extends Base {}
+>ExtendsMapped : ExtendsMapped
+>Base : Base<{ [x: string]: string; }>
+
+/** @augments {Base<{ [K in string]: K }>} */
+class AugmentsMapped extends Base {}
+>AugmentsMapped : AugmentsMapped
+>Base : Base<{ [x: string]: string; }>
+
+/** @typedef {{ open: (value: number) => void, close: () => void }} Events */
+
+/** @extends {Base<{ [K in keyof Events]: Parameters<Events[K]> }>} */
+class ExtendsKeyof extends Base {}
+>ExtendsKeyof : ExtendsKeyof
+>Base : Base<{ open: [value: number]; close: []; }>
+
+/** @augments {Base<{ [K in keyof Events]: Parameters<Events[K]> }>} */
+class AugmentsKeyof extends Base {}
+>AugmentsKeyof : AugmentsKeyof
+>Base : Base<{ open: [value: number]; close: []; }>
+
+/** @extends {Base<{ [K in "first" | "second" as `get${K}`]?: K }>} */
+class RenamedKeys extends Base {}
+>RenamedKeys : RenamedKeys
+>Base : Base<{ getfirst?: "first" | undefined; getsecond?: "second" | undefined; }>
+
+/** @extends {Base<{ [K in string]: { [P in K]: P } }>} */
+class NestedMapped extends Base {}
+>NestedMapped : NestedMapped
+>Base : Base<{ [x: string]: { [x: string]: string; }; }>
+
+/** @type {{ [K in string]: K }} */
+let value = {};
+>value : { [x: string]: string; }
+>{} : {}
+

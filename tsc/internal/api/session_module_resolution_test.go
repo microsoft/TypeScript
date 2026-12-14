@@ -25,6 +25,9 @@ func (c *failingModuleResolutionConn) Run(context.Context) error {
 func (c *failingModuleResolutionConn) Call(ctx context.Context, _ string, _ any) (json.Value, error) {
 	c.calls++
 	c.contexts = append(c.contexts, ctx)
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	return nil, errors.New("callback error")
 }
 
@@ -64,6 +67,98 @@ func TestModuleResolverUsesSnapshotFileSystem(t *testing.T) {
 	assert.Equal(t, result.ResolvedModule.ResolvedFileName, "/home/projects/p/node_modules/pkg/index.d.ts")
 	assert.Equal(t, result.ResolvedModule.PackageId.Name, "pkg")
 	assert.Assert(t, len(result.Trace) > 0)
+}
+
+func TestResolveTypeReferenceDirectiveRejectsInvalidRequests(t *testing.T) {
+	t.Parallel()
+
+	projectSession, _ := projecttestutil.Setup(map[string]any{})
+	t.Cleanup(projectSession.Close)
+	session := NewLSPSession(projectSession, nil)
+	t.Cleanup(session.Close)
+	resolver, err := session.handleCreateModuleResolver(&CreateModuleResolverParams{})
+	assert.NilError(t, err)
+	invalidMode := ResolutionMode(core.ModuleKindAMD)
+	for _, test := range []struct {
+		name   string
+		change func(*ResolveTypeReferenceDirectiveParams)
+		error  string
+	}{
+		{"empty name", func(p *ResolveTypeReferenceDirectiveParams) { p.TypeReferenceDirectiveName = "" }, "typeReferenceDirectiveName is empty"},
+		{"missing containing file", func(p *ResolveTypeReferenceDirectiveParams) { p.ContainingFile = DocumentIdentifier{} }, "containingFile is empty"},
+		{"invalid mode", func(p *ResolveTypeReferenceDirectiveParams) { p.ResolutionMode = &invalidMode }, "invalid resolutionMode"},
+		{"unknown resolver", func(p *ResolveTypeReferenceDirectiveParams) { p.Resolver++ }, "module resolver"},
+		{"unknown snapshot", func(p *ResolveTypeReferenceDirectiveParams) { p.Snapshot = 999 }, "snapshot"},
+		{"unknown in-progress snapshot", func(p *ResolveTypeReferenceDirectiveParams) { p.InProgressSnapshot = 999 }, "in-progress snapshot"},
+		{"conflicting snapshots", func(p *ResolveTypeReferenceDirectiveParams) { p.Snapshot, p.InProgressSnapshot = 999, 999 }, "mutually exclusive"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			params := &ResolveTypeReferenceDirectiveParams{
+				Resolver:                   resolver,
+				TypeReferenceDirectiveName: "pkg",
+				ContainingFile:             DocumentIdentifier{FileName: "/src/index.ts"},
+			}
+			test.change(params)
+			_, resolutionErr := session.handleResolveTypeReferenceDirective(t.Context(), params)
+			assert.ErrorContains(t, resolutionErr, test.error)
+		})
+	}
+}
+
+func TestContentMapperModuleResolverProjectContext(t *testing.T) {
+	t.Parallel()
+	init, _ := projecttestutil.GetSessionInitOptions(map[string]any{
+		"/a/tsconfig.json": `{
+			"files": ["a.ts"], "compilerOptions": {"noLib": true},
+			"contentMappers": [{"package": "mapper", "extensions": [".blob.toml"], "include": ["../b"]}]
+		}`,
+		"/b/tsconfig.json": `{
+			"files": ["b.ts"], "compilerOptions": {"noLib": true},
+			"contentMappers": [{"package": "mapper", "extensions": [".toml"]}]
+		}`,
+		"/a/a.ts":             "export {};",
+		"/b/b.ts":             "export {};",
+		"/b/x.blob.toml":      "",
+		"/c/x.blob.toml":      "",
+		"/c/x.d.blob.toml.ts": "export {};",
+		"/node_modules/mapper/package.json": `{
+			"name": "mapper", "typescript": {"contentMapper": {"exec": ["run"]}}
+		}`,
+	}, nil, nil)
+	init.Options.RunExternalCode = true
+	session := NewStandaloneSession(init, nil)
+	defer session.Close()
+	snapshot, err := session.handleCreateSnapshot(t.Context(), &CreateSnapshotParams{
+		OpenProjects: []DocumentIdentifier{{FileName: "/a/tsconfig.json"}, {FileName: "/b/tsconfig.json"}},
+	})
+	assert.NilError(t, err)
+	for _, test := range []struct {
+		configPath tspath.RootedFilePath
+		extension  string
+		directory  string
+		expected   tspath.RootedFilePath
+	}{
+		{configPath: "/a/tsconfig.json", directory: "/b", extension: ".blob.toml", expected: "/b/x.blob.toml"},
+		{configPath: "/a/tsconfig.json", directory: "/c", extension: ".d.blob.toml.ts", expected: "/c/x.d.blob.toml.ts"},
+		{configPath: "/b/tsconfig.json", directory: "/b", extension: ".toml", expected: "/b/x.blob.toml"},
+		{directory: "/c", extension: ".blob.toml", expected: "/c/x.blob.toml"},
+	} {
+		resolver, err := session.handleCreateModuleResolver(&CreateModuleResolverParams{
+			CompilerOptions: core.CompilerOptions{
+				ConfigFilePath: test.configPath, Module: core.ModuleKindPreserve, ModuleResolution: core.ModuleResolutionKindBundler,
+			},
+		})
+		assert.NilError(t, err)
+		result, err := session.handleResolveModuleName(t.Context(), &ResolveModuleNameParams{
+			Snapshot: snapshot.Snapshot, Resolver: resolver, ModuleName: "./x.blob.toml",
+			ContainingDirectory: DocumentIdentifier{FileName: test.directory},
+		})
+		assert.NilError(t, err)
+		assert.Assert(t, result.ResolvedModule != nil)
+		assert.Equal(t, result.ResolvedModule.Extension, test.extension)
+		assert.Equal(t, result.ResolvedModule.ResolvedFileName, test.expected.AsString())
+	}
 }
 
 func TestStaticModuleResolutionSpecificityAndLifetime(t *testing.T) {
@@ -172,7 +267,7 @@ func TestCreateProgramUsesStaticModuleResolutions(t *testing.T) {
 		},
 	})
 	assert.NilError(t, err)
-	projectID := (*response.Operation.CreatedPrograms)[0].AsID()
+	projectID := session.snapshots[response.Snapshot].snapshot.ProjectCollection.GetProject((*response.Operation.CreatedPrograms)[0].AsID()).Handle()
 	fileNames, err := session.handleGetSourceFileNames(context.Background(), &GetSourceFileNamesParams{
 		Snapshot: response.Snapshot,
 		Project:  projectID,
@@ -231,7 +326,7 @@ func TestCustomModuleResolutionsSkipUnsafeRewriteDiagnostic(t *testing.T) {
 	assert.NilError(t, err)
 	diagnostics, err := session.handleGetSemanticDiagnostics(t.Context(), &GetDiagnosticsParams{
 		Snapshot: response.Snapshot,
-		Project:  (*response.Operation.CreatedPrograms)[0].AsID(),
+		Project:  session.snapshots[response.Snapshot].snapshot.ProjectCollection.GetProject((*response.Operation.CreatedPrograms)[0].AsID()).Handle(),
 		Files:    []DocumentIdentifier{{FileName: root}},
 	})
 	assert.NilError(t, err)
@@ -347,42 +442,57 @@ func TestModuleResolutionFactoryUsesCurrentContext(t *testing.T) {
 
 func TestModuleResolutionCallbackErrorRejectsLanguageServerUpdate(t *testing.T) {
 	t.Parallel()
-
-	projectSession, _ := projecttestutil.Setup(map[string]any{
-		"/src/index.ts": `import "pkg";`,
-	})
-	defer projectSession.Close()
-	session := NewLSPSession(projectSession, nil)
-	defer session.Close()
-	session.conn = &failingModuleResolutionConn{}
-	resolver, err := session.handleCreateModuleResolver(&CreateModuleResolverParams{
-		CompilerOptions: core.CompilerOptions{
-			NoLib:            core.TSTrue,
-			Module:           core.ModuleKindNodeNext,
-			ModuleResolution: core.ModuleResolutionKindNodeNext,
-		},
-		ResolveModuleNameCallback: "resolveModuleName/1",
-	})
-	assert.NilError(t, err)
-	baseSnapshot := projectSession.Snapshot()
-
-	_, err = session.handleGetCurrentLanguageServerSnapshot(context.Background(), &GetCurrentLanguageServerSnapshotParams{
-		Changes: &LanguageServerSnapshotChanges{SnapshotRequestChangesParams{
-			CreatePrograms: []*CreateSnapshotProgramParams{{
-				RootFiles: []DocumentIdentifier{{FileName: "/src/index.ts"}},
+	for _, name := range []string{"callback error", "cancelled context"} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			projectSession, _ := projecttestutil.Setup(map[string]any{
+				"/src/index.ts": `import "pkg";`,
+			})
+			defer projectSession.Close()
+			session := NewLSPSession(projectSession, nil)
+			defer session.Close()
+			conn := &failingModuleResolutionConn{}
+			session.conn = conn
+			resolver, err := session.handleCreateModuleResolver(&CreateModuleResolverParams{
 				CompilerOptions: core.CompilerOptions{
 					NoLib:            core.TSTrue,
 					Module:           core.ModuleKindNodeNext,
 					ModuleResolution: core.ModuleResolutionKindNodeNext,
 				},
-				Options: &CreateProgramOptions{ModuleResolver: resolver},
-			}},
-		}},
-	})
-	assert.ErrorContains(t, err, "callback error")
-	assert.Equal(t, len(session.programResolutionContexts), 0)
-	assert.Assert(t, projectSession.Snapshot() == baseSnapshot)
-	assert.Equal(t, len(projectSession.Snapshot().ProjectCollection.SyntheticProjects()), 0)
+				ResolveModuleNameCallback: "resolveModuleName/1",
+			})
+			assert.NilError(t, err)
+			baseSnapshot := projectSession.Snapshot()
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			if name == "cancelled context" {
+				cancel()
+			}
+
+			_, err = session.handleGetCurrentLanguageServerSnapshot(ctx, &GetCurrentLanguageServerSnapshotParams{
+				Changes: &LanguageServerSnapshotChanges{SnapshotRequestChangesParams{
+					CreatePrograms: []*CreateSnapshotProgramParams{{
+						RootFiles: []DocumentIdentifier{{FileName: "/src/index.ts"}},
+						CompilerOptions: core.CompilerOptions{
+							NoLib:            core.TSTrue,
+							Module:           core.ModuleKindNodeNext,
+							ModuleResolution: core.ModuleResolutionKindNodeNext,
+						},
+						Options: &CreateProgramOptions{ModuleResolver: resolver},
+					}},
+				}},
+			})
+			if name == "cancelled context" {
+				assert.Assert(t, errors.Is(err, context.Canceled))
+			} else {
+				assert.ErrorContains(t, err, "callback error")
+			}
+			assert.Equal(t, conn.calls, 1)
+			assert.Equal(t, len(session.programResolutionContexts), 0)
+			assert.Assert(t, projectSession.Snapshot() == baseSnapshot)
+			assert.Equal(t, len(projectSession.Snapshot().ProjectCollection.SyntheticProjects()), 0)
+		})
+	}
 }
 
 func staticResolutionEntry(moduleName string, directory string, mode *core.ModuleKind, fileName string) *ModuleResolutionEntry {

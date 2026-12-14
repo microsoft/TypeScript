@@ -1,0 +1,37 @@
+//// [tests/cases/compiler/lateBoundPropertyImplicitAnyConstructorAssignment.ts] ////
+
+=== lateBoundPropertyImplicitAnyConstructorAssignment.ts ===
+declare const k: "foo";
+>k : "foo"
+
+class C {
+>C : C
+
+  [k];
+>[k] : any
+>k : "foo"
+
+  constructor() { this.foo = "x"; }
+>this.foo = "x" : "x"
+>this.foo : any
+>this : this
+>foo : any
+>"x" : "x"
+}
+const c = new C();
+>c : C
+>new C() : C
+>C : typeof C
+
+const s: number = c.foo;
+>s : number
+>c.foo : any
+>c : C
+>foo : any
+
+const s2: number = c[k];
+>s2 : number
+>c[k] : any
+>c : C
+>k : "foo"
+

@@ -2,7 +2,6 @@ package autoimport
 
 import (
 	"slices"
-	"unicode"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/checker"
@@ -111,7 +110,7 @@ func (v *View) search(searchFn func(*RegistryBucket) []*Export) []*Export {
 		exports := searchFn(bucket)
 		results = slices.Grow(results, len(exports))
 		for _, e := range exports {
-			if modulePath, ok := e.ModuleID.AsPathKey(); ok && modulePath == v.importingFile.PathKey() {
+			if e.ModuleID.IsFile(v.importingFile.PathKey()) {
 				// Don't auto-import from the importing file itself
 				continue
 			}
@@ -191,7 +190,7 @@ outer:
 		if !scanner.IsIdentifierText(name, core.LanguageVariantStandard) {
 			continue
 		}
-		if forJSX && !(unicode.IsUpper(rune(name[0])) || e.IsRenameable()) {
+		if forJSX && scanner.IsIntrinsicJsxName(name) && !e.IsRenameable() {
 			continue
 		}
 		target := e.ExportID

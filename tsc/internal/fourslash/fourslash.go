@@ -168,6 +168,7 @@ func NewFourslash(t *testing.T, capabilities *lsproto.ClientCapabilities, conten
 
 type FourslashOptions struct {
 	Capabilities         *lsproto.ClientCapabilities
+	InitializeParams     *lsproto.InitializeParams
 	ContentMapperSpawner contentmapper.Spawner
 	RunExternalCode      bool
 	// Makes every textDocument/diagnostic request also emit the program and compare
@@ -385,6 +386,14 @@ func (f *FourslashTest) initialize(t *testing.T, options *FourslashOptions) {
 		InitializationOptions: &lsproto.InitializationOptionsOrNull{
 			InitializationOptions: initializationOptions,
 		},
+	}
+	if options.InitializeParams != nil {
+		params.RootUri = options.InitializeParams.RootUri
+		params.RootPath = options.InitializeParams.RootPath
+		params.WorkspaceFolders = options.InitializeParams.WorkspaceFolders
+	}
+	if options.RunExternalCode {
+		params.RootUri = lsproto.DocumentUriOrNull{DocumentUri: new(lsproto.DocumentUri("file:///"))}
 	}
 	params.Capabilities = getCapabilitiesWithDefaults(options.Capabilities)
 	f.capabilities = params.Capabilities
@@ -870,7 +879,7 @@ func (f *FourslashTest) goToPosition(t *testing.T, position lsproto.Position) {
 
 func (f *FourslashTest) GoToEachMarker(t *testing.T, markerNames []string, action func(marker *Marker, index int)) {
 	var markers []*Marker
-	if len(markers) == 0 {
+	if len(markerNames) == 0 {
 		markers = f.Markers()
 	} else {
 		markers = make([]*Marker, 0, len(markerNames))
@@ -4754,6 +4763,10 @@ func (f *FourslashTest) BaselineAutoImportsCompletions(t *testing.T, markerNames
 // string | *Marker | *RangeMarker
 type MarkerOrRangeOrName = any
 
+// renameBaselinePlaceholder is an identifier, so rename edits take the same form
+// as renames to an ordinary new name.
+const renameBaselinePlaceholder = "RENAME_PLACEHOLDER"
+
 func (f *FourslashTest) VerifyBaselineRename(
 	t *testing.T,
 	preferences *lsutil.UserPreferences,
@@ -4797,7 +4810,7 @@ func (f *FourslashTest) verifyBaselineRename(
 				Uri: lsconv.FileNameToDocumentURI(f.activeFilename),
 			},
 			Position: f.currentCaretPosition,
-			NewName:  "?",
+			NewName:  renameBaselinePlaceholder,
 		}
 
 		result := f.sendRequest(t, lsproto.TextDocumentRenameInfo, params)
@@ -4834,7 +4847,7 @@ func (f *FourslashTest) verifyBaselineRename(
 				endMarker:  "RENAME|]",
 				startMarkerPrefix: func(span documentSpan) *string {
 					text := spanToText[span]
-					prefixAndSuffix := strings.Split(text, "?")
+					prefixAndSuffix := strings.Split(text, renameBaselinePlaceholder)
 					if prefixAndSuffix[0] != "" {
 						return new("/*START PREFIX*/" + prefixAndSuffix[0])
 					}
@@ -4842,7 +4855,7 @@ func (f *FourslashTest) verifyBaselineRename(
 				},
 				endMarkerSuffix: func(span documentSpan) *string {
 					text := spanToText[span]
-					prefixAndSuffix := strings.Split(text, "?")
+					prefixAndSuffix := strings.Split(text, renameBaselinePlaceholder)
 					if prefixAndSuffix[1] != "" {
 						return new(prefixAndSuffix[1] + "/*END SUFFIX*/")
 					}
@@ -4887,7 +4900,10 @@ func (f *FourslashTest) VerifyRenameSucceeded(t *testing.T, preferences *lsutil.
 		Position: f.currentCaretPosition,
 		NewName:  "RENAME_SUCCEEDED_TEST",
 	})
-	if renameResult.WorkspaceEdit == nil || renameResult.WorkspaceEdit.Changes == nil || len(*renameResult.WorkspaceEdit.Changes) == 0 {
+	edit := renameResult.WorkspaceEdit
+	if edit == nil ||
+		((edit.Changes == nil || len(*edit.Changes) == 0) &&
+			(edit.DocumentChanges == nil || len(*edit.DocumentChanges) == 0)) {
 		t.Fatal(prefix + "prepareRename succeeded but textDocument/rename returned no changes")
 	}
 }
@@ -5220,7 +5236,10 @@ func (f *FourslashTest) VerifyRenameFailed(t *testing.T, preferences *lsutil.Use
 	if renameMsg != nil && renameMsg.AsResponse().Error != nil {
 		return
 	}
-	if renameResult.WorkspaceEdit != nil && renameResult.WorkspaceEdit.Changes != nil && len(*renameResult.WorkspaceEdit.Changes) > 0 {
+	edit := renameResult.WorkspaceEdit
+	if edit != nil &&
+		((edit.Changes != nil && len(*edit.Changes) > 0) ||
+			(edit.DocumentChanges != nil && len(*edit.DocumentChanges) > 0)) {
 		t.Fatalf("%sprepareRename returned null but textDocument/rename returned changes", prefix)
 	}
 }

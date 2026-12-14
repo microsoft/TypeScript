@@ -1,0 +1,32 @@
+//// [tests/cases/compiler/unionElaborationBestMatchAssignability.ts] ////
+
+=== unionElaborationBestMatchAssignability.ts ===
+declare const s: string;
+>s : string
+
+type A = { kind: "a"; v: number; q: number };
+>A : A
+>kind : "a"
+>v : number
+>q : number
+
+type B = { kind: "b"; w: number };
+>B : B
+>kind : "b"
+>w : number
+
+type C = { kind: string; v: string };
+>C : C
+>kind : string
+>v : string
+
+const x: A | B | C = { kind: s, v: 1, q: 1 };
+>x : A | B | C
+>{ kind: s, v: 1, q: 1 } : { kind: string; v: number; q: number; }
+>kind : string
+>s : string
+>v : number
+>1 : 1
+>q : number
+>1 : 1
+

@@ -1,0 +1,25 @@
+//// [tests/cases/compiler/restTypeOfSignatureAnyRestOverload.ts] ////
+
+=== restTypeOfSignatureAnyRestOverload.ts ===
+declare function f(x: string, ...r: any): void;
+>f : { (x: string, ...r: any): void; (x: number, ...r: ((a: string) => void)[]): void; }
+>x : string
+>r : any
+
+declare function f(x: number, ...r: ((a: string) => void)[]): void;
+>f : { (x: string, ...r: any): void; (x: number, ...r: ((a: string) => void)[]): void; }
+>x : number
+>r : ((a: string) => void)[]
+>a : string
+
+f(true as any as boolean, (a) => { const n: number = a; });
+>f(true as any as boolean, (a) => { const n: number = a; }) : void
+>f : { (x: string, ...r: any): void; (x: number, ...r: ((a: string) => void)[]): void; }
+>true as any as boolean : boolean
+>true as any : any
+>true : true
+>(a) => { const n: number = a; } : (a: string) => void
+>a : string
+>n : number
+>a : string
+

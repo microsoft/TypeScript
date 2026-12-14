@@ -365,7 +365,13 @@ func (c *Checker) getTypeAtFlowCondition(f *FlowState, flow *ast.FlowNode) FlowT
 	// *only* place a silent never type is ever generated.
 	assumeTrue := flow.Flags&ast.FlowFlagsTrueCondition != 0
 	nonEvolvingType := c.finalizeEvolvingArrayType(flowType.t)
-	narrowedType := c.narrowType(f, nonEvolvingType, flow.Node, assumeTrue)
+	var narrowedType *Type
+	if flow.Flags&ast.FlowFlagsNonNullish != 0 {
+		node := ast.SkipOuterExpressions(flow.Node, ast.OEKAll)
+		narrowedType = c.narrowTypeByTruthiness(f, c.narrowTypeByOptionality(f, nonEvolvingType, node, true /*assumePresent*/), node, false /*assumeTrue*/)
+	} else {
+		narrowedType = c.narrowType(f, nonEvolvingType, flow.Node, assumeTrue)
+	}
 	if narrowedType == nonEvolvingType {
 		return flowType
 	}
@@ -940,8 +946,8 @@ func (c *Checker) getNarrowedTypeWorker(t *Type, candidate *Type, assumeTrue boo
 		}
 		return c.mapType(t, func(t *Type) *Type {
 			if c.maybeTypeOfKind(t, TypeFlagsInstantiable) {
-				constraint := c.getBaseConstraintOfType(t)
-				if constraint == nil || isRelated(n, constraint) {
+				constraint := core.OrElse(c.getBaseConstraintOfType(t), c.unknownType)
+				if isRelated(n, constraint) {
 					return c.getIntersectionType([]*Type{t, n})
 				}
 			}
@@ -1610,8 +1616,19 @@ func (c *Checker) isMatchingReference(source *ast.Node, target *ast.Node) bool {
 		if ast.IsThisInTypeQuery(source) {
 			return target.Kind == ast.KindThisKeyword
 		}
-		return ast.IsIdentifier(target) && c.getResolvedSymbol(source) == c.getResolvedSymbol(target) ||
-			(ast.IsVariableDeclaration(target) || ast.IsBindingElement(target)) && c.getExportSymbolOfValueSymbolIfExported(c.getResolvedSymbol(source)) == c.getSymbolOfDeclaration(target)
+		if ast.IsIdentifier(target) {
+			return c.getResolvedSymbol(source) == c.getResolvedSymbol(target)
+		}
+		if ast.IsVariableDeclaration(target) || ast.IsBindingElement(target) {
+			// A declaration's symbol is named by its identifier, so a reference with a
+			// different name cannot resolve to it. Checking names first avoids loading
+			// the symbols of every unrelated declaration seen while walking flow nodes.
+			if name := target.Name(); name != nil && ast.IsIdentifier(name) && name.AsIdentifier().Text != source.Text() {
+				return false
+			}
+			return c.getExportSymbolOfValueSymbolIfExported(c.getResolvedSymbol(source)) == c.getSymbolOfDeclaration(target)
+		}
+		return false
 	case ast.KindThisKeyword:
 		return target.Kind == ast.KindThisKeyword
 	case ast.KindSuperKeyword:
@@ -1619,11 +1636,12 @@ func (c *Checker) isMatchingReference(source *ast.Node, target *ast.Node) bool {
 	case ast.KindNonNullExpression, ast.KindParenthesizedExpression, ast.KindSatisfiesExpression:
 		return c.isMatchingReference(source.Expression(), target)
 	case ast.KindPropertyAccessExpression, ast.KindElementAccessExpression:
+		if !ast.IsAccessExpression(target) {
+			return false
+		}
 		if sourcePropertyName, ok := c.getAccessedPropertyName(source); ok {
-			if ast.IsAccessExpression(target) {
-				if targetPropertyName, ok := c.getAccessedPropertyName(target); ok {
-					return targetPropertyName == sourcePropertyName && c.isMatchingReference(source.Expression(), target.Expression())
-				}
+			if targetPropertyName, ok := c.getAccessedPropertyName(target); ok {
+				return targetPropertyName == sourcePropertyName && c.isMatchingReference(source.Expression(), target.Expression())
 			}
 		}
 		if ast.IsElementAccessExpression(source) && ast.IsElementAccessExpression(target) {
@@ -2618,6 +2636,7 @@ func (c *Checker) isPostSuperFlowNodeWorker(f *FlowState, flow *ast.FlowNode, no
 				}
 				postSuper := c.isPostSuperFlowNodeWorker(f, flow, true /*noCacheCheck*/)
 				c.flowNodePostSuper[flow] = postSuper
+				return postSuper
 			}
 			noCacheCheck = false
 		}

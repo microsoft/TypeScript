@@ -86,40 +86,41 @@ type CompilerOptions struct {
 	OutDir                                    tspath.RootedDirectoryPath                `json:"outDir,omitzero"`
 	Paths                                     *collections.OrderedMap[string, []string] `json:"paths,omitzero"`
 	// Plugins are parsed only so tools can report that native TypeScript does not support them.
-	Plugins                         []PluginImport               `json:"plugins,omitzero"`
-	PreserveConstEnums              Tristate                     `json:"preserveConstEnums,omitzero"`
-	PreserveSymlinks                Tristate                     `json:"preserveSymlinks,omitzero"`
-	Project                         tspath.RootedPath            `json:"project,omitzero"`
-	ResolveJsonModule               Tristate                     `json:"resolveJsonModule,omitzero"`
-	ResolvePackageJsonExports       Tristate                     `json:"resolvePackageJsonExports,omitzero"`
-	ResolvePackageJsonImports       Tristate                     `json:"resolvePackageJsonImports,omitzero"`
-	RemoveComments                  Tristate                     `json:"removeComments,omitzero"`
-	RewriteRelativeImportExtensions Tristate                     `json:"rewriteRelativeImportExtensions,omitzero"`
-	ReactNamespace                  string                       `json:"reactNamespace,omitzero"`
-	RootDir                         tspath.RootedDirectoryPath   `json:"rootDir,omitzero"`
-	RootDirs                        []tspath.RootedDirectoryPath `json:"rootDirs,omitzero"`
-	SkipLibCheck                    Tristate                     `json:"skipLibCheck,omitzero"`
-	StableTypeOrdering              Tristate                     `json:"stableTypeOrdering,omitzero"`
-	Strict                          Tristate                     `json:"strict,omitzero"`
-	StrictBindCallApply             Tristate                     `json:"strictBindCallApply,omitzero"`
-	StrictBuiltinIteratorReturn     Tristate                     `json:"strictBuiltinIteratorReturn,omitzero"`
-	StrictFunctionTypes             Tristate                     `json:"strictFunctionTypes,omitzero"`
-	StrictNullChecks                Tristate                     `json:"strictNullChecks,omitzero"`
-	StrictPropertyInitialization    Tristate                     `json:"strictPropertyInitialization,omitzero"`
-	StripInternal                   Tristate                     `json:"stripInternal,omitzero"`
-	SkipDefaultLibCheck             Tristate                     `json:"skipDefaultLibCheck,omitzero"`
-	SourceMap                       Tristate                     `json:"sourceMap,omitzero"`
-	SourceRoot                      tspath.SourceMapLocation     `json:"sourceRoot,omitzero"`
-	SuppressOutputPathCheck         Tristate                     `json:"suppressOutputPathCheck,omitzero"`
-	Target                          ScriptTarget                 `json:"target,omitzero"`
-	TraceResolution                 Tristate                     `json:"traceResolution,omitzero"`
-	TsBuildInfoFile                 tspath.RootedFilePath        `json:"tsBuildInfoFile,omitzero"`
-	TypeRoots                       []tspath.RootedDirectoryPath `json:"typeRoots,omitzero"`
-	Types                           []string                     `json:"types,omitzero"`
-	UseDefineForClassFields         Tristate                     `json:"useDefineForClassFields,omitzero"`
-	UseUnknownInCatchVariables      Tristate                     `json:"useUnknownInCatchVariables,omitzero"`
-	VerbatimModuleSyntax            Tristate                     `json:"verbatimModuleSyntax,omitzero"`
-	MaxNodeModuleJsDepth            *int                         `json:"maxNodeModuleJsDepth,omitzero"`
+	Plugins                                []PluginImport               `json:"plugins,omitzero"`
+	PreserveConstEnums                     Tristate                     `json:"preserveConstEnums,omitzero"`
+	PreserveSymlinks                       Tristate                     `json:"preserveSymlinks,omitzero"`
+	Project                                tspath.RootedPath            `json:"project,omitzero"`
+	ResolveJsonModule                      Tristate                     `json:"resolveJsonModule,omitzero"`
+	ResolvePackageJsonExports              Tristate                     `json:"resolvePackageJsonExports,omitzero"`
+	ResolvePackageJsonImports              Tristate                     `json:"resolvePackageJsonImports,omitzero"`
+	RemoveComments                         Tristate                     `json:"removeComments,omitzero"`
+	DisableDynamicImportExtensionRewriting Tristate                     `json:"disableDynamicImportExtensionRewriting,omitzero"`
+	RewriteRelativeImportExtensions        Tristate                     `json:"rewriteRelativeImportExtensions,omitzero"`
+	ReactNamespace                         string                       `json:"reactNamespace,omitzero"`
+	RootDir                                tspath.RootedDirectoryPath   `json:"rootDir,omitzero"`
+	RootDirs                               []tspath.RootedDirectoryPath `json:"rootDirs,omitzero"`
+	SkipLibCheck                           Tristate                     `json:"skipLibCheck,omitzero"`
+	StableTypeOrdering                     Tristate                     `json:"stableTypeOrdering,omitzero"`
+	Strict                                 Tristate                     `json:"strict,omitzero"`
+	StrictBindCallApply                    Tristate                     `json:"strictBindCallApply,omitzero"`
+	StrictBuiltinIteratorReturn            Tristate                     `json:"strictBuiltinIteratorReturn,omitzero"`
+	StrictFunctionTypes                    Tristate                     `json:"strictFunctionTypes,omitzero"`
+	StrictNullChecks                       Tristate                     `json:"strictNullChecks,omitzero"`
+	StrictPropertyInitialization           Tristate                     `json:"strictPropertyInitialization,omitzero"`
+	StripInternal                          Tristate                     `json:"stripInternal,omitzero"`
+	SkipDefaultLibCheck                    Tristate                     `json:"skipDefaultLibCheck,omitzero"`
+	SourceMap                              Tristate                     `json:"sourceMap,omitzero"`
+	SourceRoot                             tspath.SourceMapLocation     `json:"sourceRoot,omitzero"`
+	SuppressOutputPathCheck                Tristate                     `json:"suppressOutputPathCheck,omitzero"`
+	Target                                 ScriptTarget                 `json:"target,omitzero"`
+	TraceResolution                        Tristate                     `json:"traceResolution,omitzero"`
+	TsBuildInfoFile                        tspath.RootedFilePath        `json:"tsBuildInfoFile,omitzero"`
+	TypeRoots                              []tspath.RootedDirectoryPath `json:"typeRoots,omitzero"`
+	Types                                  []string                     `json:"types,omitzero"`
+	UseDefineForClassFields                Tristate                     `json:"useDefineForClassFields,omitzero"`
+	UseUnknownInCatchVariables             Tristate                     `json:"useUnknownInCatchVariables,omitzero"`
+	VerbatimModuleSyntax                   Tristate                     `json:"verbatimModuleSyntax,omitzero"`
+	MaxNodeModuleJsDepth                   *int                         `json:"maxNodeModuleJsDepth,omitzero"`
 	// Deprecated: Do not use outside of options parsing and validation.
 	AllowSyntheticDefaultImports Tristate `json:"allowSyntheticDefaultImports,omitzero"`
 	// Deprecated: Do not use outside of options parsing and validation.
@@ -136,30 +137,30 @@ type CompilerOptions struct {
 	// Internal fields
 
 	ConfigFilePath      tspath.RootedFilePath      `json:"configFilePath,omitzero"`
-	NoDtsResolution     Tristate                   `json:"noDtsResolution,omitzero"`
-	PathsBasePath       tspath.RootedDirectoryPath `json:"pathsBasePath,omitzero"`
-	Diagnostics         Tristate                   `json:"diagnostics,omitzero"`
-	ExtendedDiagnostics Tristate                   `json:"extendedDiagnostics,omitzero"`
-	GenerateCpuProfile  tspath.RootedFilePath      `json:"generateCpuProfile,omitzero"`
-	GenerateTrace       tspath.RootedDirectoryPath `json:"generateTrace,omitzero"`
-	ListEmittedFiles    Tristate                   `json:"listEmittedFiles,omitzero"`
-	ListFiles           Tristate                   `json:"listFiles,omitzero"`
-	ExplainFiles        Tristate                   `json:"explainFiles,omitzero"`
-	ListFilesOnly       Tristate                   `json:"listFilesOnly,omitzero"`
-	NoEmitForJsFiles    Tristate                   `json:"noEmitForJsFiles,omitzero"`
-	PreserveWatchOutput Tristate                   `json:"preserveWatchOutput,omitzero"`
-	Pretty              Tristate                   `json:"pretty,omitzero"`
-	Version             Tristate                   `json:"version,omitzero"`
-	Watch               Tristate                   `json:"watch,omitzero"`
-	ShowConfig          Tristate                   `json:"showConfig,omitzero"`
-	Build               Tristate                   `json:"build,omitzero"`
-	Help                Tristate                   `json:"help,omitzero"`
-	All                 Tristate                   `json:"all,omitzero"`
-	RunExternalCode     Tristate                   `json:"runExternalCode,omitzero"`
-	PprofDir            tspath.RootedDirectoryPath `json:"pprofDir,omitzero"`
-	SingleThreaded      Tristate                   `json:"singleThreaded,omitzero"`
-	Quiet               Tristate                   `json:"quiet,omitzero"`
-	Checkers            *int                       `json:"checkers,omitzero"`
+	NoDtsResolution     Tristate                   `json:"noDtsResolution,omitzero" internal:"true"`
+	PathsBasePath       tspath.RootedDirectoryPath `json:"pathsBasePath,omitzero" internal:"true"`
+	Diagnostics         Tristate                   `json:"diagnostics,omitzero" internal:"true"`
+	ExtendedDiagnostics Tristate                   `json:"extendedDiagnostics,omitzero" internal:"true"`
+	GenerateCpuProfile  tspath.RootedFilePath      `json:"generateCpuProfile,omitzero" internal:"true"`
+	GenerateTrace       tspath.RootedDirectoryPath `json:"generateTrace,omitzero" internal:"true"`
+	ListEmittedFiles    Tristate                   `json:"listEmittedFiles,omitzero" internal:"true"`
+	ListFiles           Tristate                   `json:"listFiles,omitzero" internal:"true"`
+	ExplainFiles        Tristate                   `json:"explainFiles,omitzero" internal:"true"`
+	ListFilesOnly       Tristate                   `json:"listFilesOnly,omitzero" internal:"true"`
+	NoEmitForJsFiles    Tristate                   `json:"noEmitForJsFiles,omitzero" internal:"true"`
+	PreserveWatchOutput Tristate                   `json:"preserveWatchOutput,omitzero" internal:"true"`
+	Pretty              Tristate                   `json:"pretty,omitzero" internal:"true"`
+	Version             Tristate                   `json:"version,omitzero" internal:"true"`
+	Watch               Tristate                   `json:"watch,omitzero" internal:"true"`
+	ShowConfig          Tristate                   `json:"showConfig,omitzero" internal:"true"`
+	Build               Tristate                   `json:"build,omitzero" internal:"true"`
+	Help                Tristate                   `json:"help,omitzero" internal:"true"`
+	All                 Tristate                   `json:"all,omitzero" internal:"true"`
+	RunExternalCode     Tristate                   `json:"runExternalCode,omitzero" internal:"true"`
+	PprofDir            tspath.RootedDirectoryPath `json:"pprofDir,omitzero" internal:"true"`
+	SingleThreaded      Tristate                   `json:"singleThreaded,omitzero" internal:"true"`
+	Quiet               Tristate                   `json:"quiet,omitzero" internal:"true"`
+	Checkers            *int                       `json:"checkers,omitzero" internal:"true"`
 }
 
 // Clone creates a shallow copy of the CompilerOptions.
@@ -240,6 +241,7 @@ func (options *CompilerOptions) Clone() *CompilerOptions {
 		ResolvePackageJsonExports:               options.ResolvePackageJsonExports,
 		ResolvePackageJsonImports:               options.ResolvePackageJsonImports,
 		RemoveComments:                          options.RemoveComments,
+		DisableDynamicImportExtensionRewriting:  options.DisableDynamicImportExtensionRewriting,
 		RewriteRelativeImportExtensions:         options.RewriteRelativeImportExtensions,
 		ReactNamespace:                          options.ReactNamespace,
 		RootDir:                                 options.RootDir,
@@ -536,6 +538,9 @@ func (options *CompilerOptions) Equals(other *CompilerOptions) bool {
 	if options.RemoveComments != other.RemoveComments {
 		return false
 	}
+	if options.DisableDynamicImportExtensionRewriting != other.DisableDynamicImportExtensionRewriting {
+		return false
+	}
 	if options.RewriteRelativeImportExtensions != other.RewriteRelativeImportExtensions {
 		return false
 	}
@@ -712,6 +717,8 @@ func (options *CompilerOptions) Equals(other *CompilerOptions) bool {
 
 type ModuleDetectionKind int32
 
+// These numeric values are part of the content mapper protocol's permanent backward-compatibility contract.
+// Existing numeric values must never be changed or reused.
 const (
 	ModuleDetectionKindNone   ModuleDetectionKind = 0
 	ModuleDetectionKindAuto   ModuleDetectionKind = 1
@@ -721,6 +728,8 @@ const (
 
 type ModuleKind int32
 
+// These numeric values are part of the content mapper protocol's permanent backward-compatibility contract.
+// Existing numeric values must never be changed or reused.
 const (
 	ModuleKindNone     ModuleKind = 0
 	ModuleKindCommonJS ModuleKind = 1
@@ -748,6 +757,8 @@ const (
 
 type ModuleResolutionKind int32
 
+// These numeric values are part of the content mapper protocol's permanent backward-compatibility contract.
+// Existing numeric values must never be changed or reused.
 const (
 	ModuleResolutionKindUnknown ModuleResolutionKind = 0
 	// Deprecated: Do not use outside of options parsing and validation.
@@ -766,6 +777,8 @@ const (
 
 type NewLineKind int32
 
+// These numeric values are part of the content mapper protocol's permanent backward-compatibility contract.
+// Existing numeric values must never be changed or reused.
 const (
 	NewLineKindNone NewLineKind = 0
 	NewLineKindCRLF NewLineKind = 1
@@ -774,6 +787,8 @@ const (
 
 type ScriptTarget int32
 
+// These numeric values are part of the content mapper protocol's permanent backward-compatibility contract.
+// Existing numeric values must never be changed or reused.
 const (
 	ScriptTargetNone ScriptTarget = 0
 	// Deprecated: Do not use outside of options parsing and validation.
@@ -798,6 +813,8 @@ const (
 
 type JsxEmit int32
 
+// These numeric values are part of the content mapper protocol's permanent backward-compatibility contract.
+// Existing numeric values must never be changed or reused.
 const (
 	JsxEmitNone        JsxEmit = 0
 	JsxEmitPreserve    JsxEmit = 1

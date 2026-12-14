@@ -1,0 +1,24 @@
+//// [tests/cases/compiler/jsdocOptionalThisContextualArity.ts] ////
+
+=== a.js ===
+/** @type {{ m: (x: number) => number }} */
+const obj = {
+>obj : { m: (x: number) => number; }
+>{  /**   * @this {any}   * @param {any} [this]   */  m(...args) { args[1]; return args.length; }} : { m(this?: any, x: number): 1; }
+
+  /**
+   * @this {any}
+   * @param {any} [this]
+   */
+  m(...args) { args[1]; return args.length; }
+>m : (this?: any, x: number) => 1
+>args : [x: number]
+>args[1] : undefined
+>args : [x: number]
+>1 : 1
+>args.length : 1
+>args : [x: number]
+>length : 1
+
+};
+

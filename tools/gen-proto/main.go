@@ -500,7 +500,7 @@ func (r *typeRenderer) namedType(named *types.Named) string {
 	case r.apiPackagePath + ".EnsurePrograms":
 		return "EnsurePrograms"
 	case r.apiPackagePath + ".SymbolOwnerKind":
-		return r.importType("SymbolOwnerKind", "#enums/symbolOwnerKind")
+		return r.importType("SymbolOwnerKind", "../../enums/symbolOwnerKind.js")
 	case "github.com/microsoft/TypeScript/tsc/internal/project.ID":
 		r.importTypeOnly("PathKey", "../ast/index.ts")
 		return "ProjectId"
@@ -520,22 +520,23 @@ func (r *typeRenderer) namedType(named *types.Named) string {
 		return r.importTypeOnly("CompilerOptions", "./compilerOptions.generated.ts")
 	case "github.com/microsoft/TypeScript/tsc/internal/core.PluginImport":
 		return r.importTypeOnly("PluginImport", "./compilerOptions.generated.ts")
-	case "github.com/microsoft/TypeScript/tsc/internal/ls/lsutil.UserPreferences":
+	case "github.com/microsoft/TypeScript/tsc/internal/ls/lsutil.UserPreferences",
+		"github.com/microsoft/TypeScript/tsc/internal/ls/lsutil.FormatCodeSettings":
 		return r.importTypeOnly(obj.Name(), "./userPreferences.generated.ts")
 	case "github.com/microsoft/TypeScript/tsc/internal/core.JsxEmit":
-		return r.importType("JsxEmit", "#enums/jsxEmit")
+		return r.importType("JsxEmit", "../../enums/jsxEmit.js")
 	case "github.com/microsoft/TypeScript/tsc/internal/core.ModuleDetectionKind":
-		return r.importType("ModuleDetectionKind", "#enums/moduleDetectionKind")
+		return r.importType("ModuleDetectionKind", "../../enums/moduleDetectionKind.js")
 	case "github.com/microsoft/TypeScript/tsc/internal/core.ModuleKind":
-		return r.importType("ModuleKind", "#enums/moduleKind")
+		return r.importType("ModuleKind", "../../enums/moduleKind.js")
 	case "github.com/microsoft/TypeScript/tsc/internal/core.ModuleResolutionKind":
-		return r.importType("ModuleResolutionKind", "#enums/moduleResolutionKind")
+		return r.importType("ModuleResolutionKind", "../../enums/moduleResolutionKind.js")
 	case "github.com/microsoft/TypeScript/tsc/internal/core.NewLineKind":
-		return r.importType("NewLineKind", "#enums/newLineKind")
+		return r.importType("NewLineKind", "../../enums/newLineKind.js")
 	case "github.com/microsoft/TypeScript/tsc/internal/core.ScriptTarget":
-		return r.importType("ScriptTarget", "#enums/scriptTarget")
+		return r.importType("ScriptTarget", "../../enums/scriptTarget.js")
 	case "github.com/microsoft/TypeScript/tsc/internal/core.ScriptKind":
-		return r.importType("ScriptKind", "#enums/scriptKind")
+		return r.importType("ScriptKind", "../../enums/scriptKind.js")
 	case "github.com/microsoft/TypeScript/tsc/internal/tspath.RootedPath":
 		return r.importTypeOnly("RootedPath", "../ast/index.ts")
 	case "github.com/microsoft/TypeScript/tsc/internal/tspath.RootedFilePath":
@@ -545,7 +546,7 @@ func (r *typeRenderer) namedType(named *types.Named) string {
 	case "github.com/microsoft/TypeScript/tsc/internal/tspath.PathKey":
 		return r.importTypeOnly("PathKey", "../ast/index.ts")
 	case "github.com/microsoft/TypeScript/tsc/internal/tspath.CaseSensitivity":
-		return r.importType("CaseSensitivity", "#enums/caseSensitivity")
+		return r.importType("CaseSensitivity", "../../enums/caseSensitivity.js")
 	case "github.com/microsoft/TypeScript/tsc/internal/tsoptions.RawCompilerOptions":
 		r.rawCompilerOptions = obj
 		compilerOptions := r.packages["github.com/microsoft/TypeScript/tsc/internal/core"].Types.Scope().Lookup("CompilerOptions").(*types.TypeName)
@@ -602,7 +603,7 @@ func (r *typeRenderer) inlineStruct(structType *types.Struct) string {
 	var fields []string
 	multiline := false
 	for i := range structType.NumFields() {
-		field, include, optional, nonnil, _, _ := jsonField(structType, i)
+		field, include, optional, nonnil, _ := jsonField(structType, i)
 		if !include {
 			continue
 		}
@@ -664,7 +665,7 @@ func (r *typeRenderer) declarations() (string, error) {
 			if structType.Field(i).Embedded() {
 				continue
 			}
-			field, include, optional, nonnil, _, _ := jsonField(structType, i)
+			field, include, optional, nonnil, _ := jsonField(structType, i)
 			if !include {
 				continue
 			}
@@ -685,15 +686,19 @@ func (r *typeRenderer) declarations() (string, error) {
 		writeDoc(&out, "", r.docs[r.rawCompilerOptions])
 		out.WriteString("export interface RawCompilerOptions {\n")
 		for i := range compilerOptions.NumFields() {
-			field, include, optional, nonnil, deprecated, internal := jsonField(compilerOptions, i)
-			if !include || deprecated || internal {
+			field, include, optional, nonnil, internal := jsonField(compilerOptions, i)
+			if !include {
 				continue
 			}
 			fieldType := r.rawCompilerOptionType(compilerOptions.Field(i).Type(), !optional && !nonnil)
 			if optional {
 				fieldType += " | undefined"
 			}
-			writeDoc(&out, "    ", r.docs[compilerOptions.Field(i)])
+			doc := r.docs[compilerOptions.Field(i)]
+			if internal {
+				doc = strings.TrimPrefix(doc+"\n@internal", "\n")
+			}
+			writeDoc(&out, "    ", doc)
 			fmt.Fprintf(&out, "    %s%s: %s;\n", propertyName(field), optionalMarker(optional), fieldType)
 		}
 		out.WriteString("}\n\n")
@@ -830,20 +835,19 @@ func (r *typeRenderer) referencedNames() []string {
 	return names
 }
 
-func jsonField(structType *types.Struct, index int) (name string, include bool, optional bool, nonnil bool, deprecated bool, internal bool) {
+func jsonField(structType *types.Struct, index int) (name string, include bool, optional bool, nonnil bool, internal bool) {
 	field := structType.Field(index)
 	if !field.Exported() {
-		return "", false, false, false, false, false
+		return "", false, false, false, false
 	}
 	structTag := reflect.StructTag(structType.Tag(index))
 	tag := structTag.Get("json")
 	noniltag := structTag.Get("nonnil")
-	deprecated = structTag.Get("deprecated") == "true"
 	internal = structTag.Get("internal") == "true"
 	parts := strings.Split(tag, ",")
 	name = parts[0]
 	if name == "-" {
-		return "", false, false, noniltag == "true", deprecated, internal
+		return "", false, false, noniltag == "true", internal
 	}
 	if name == "" {
 		name = field.Name()
@@ -853,7 +857,7 @@ func jsonField(structType *types.Struct, index int) (name string, include bool, 
 			optional = true
 		}
 	}
-	return name, true, optional, noniltag == "true", deprecated, internal
+	return name, true, optional, noniltag == "true", internal
 }
 
 func exportedName(value string) string {

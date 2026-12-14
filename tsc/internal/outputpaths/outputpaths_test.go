@@ -19,8 +19,8 @@ func (h outputPathsHost) CommonSourceDirectory() tspath.RootedDirectoryPath {
 	return h.commonSourceDirectory
 }
 
-func (h outputPathsHost) ContentMapperExtensions() []string {
-	return h.contentMapperExtensions
+func (h outputPathsHost) ContentMapperExtensionForFileName(fileName tspath.RootedFilePath) string {
+	return fileName.LongestExtension(h.contentMapperExtensions, h.CaseSensitivity())
 }
 
 func (h outputPathsHost) ContentMapperExtensionRewrites() []tspath.ExtensionRewrite {
@@ -117,6 +117,19 @@ func TestGetBuildInfoFileNameAcrossRoots(t *testing.T) {
 			outDir:         "c:/out",
 			configFilePath: "c:/src/project/...json",
 			expected:       "c:/out/...tsbuildinfo",
+		},
+		{
+			name:           "drive-like filename stem without rootDir",
+			outDir:         "c:/out",
+			configFilePath: "c:/src/project/c:.json",
+			expected:       "c:/out/c:.tsbuildinfo",
+		},
+		{
+			name:           "drive-like filename stem in rootDir",
+			rootDir:        "c:/src",
+			outDir:         "c:/out",
+			configFilePath: "c:/src/c:.json",
+			expected:       "c:/out/c:.tsbuildinfo",
 		},
 		{
 			name:           "empty filename stem without outDir",

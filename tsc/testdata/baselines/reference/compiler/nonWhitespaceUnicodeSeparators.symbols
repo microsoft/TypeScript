@@ -1,0 +1,52 @@
+//// [tests/cases/compiler/nonWhitespaceUnicodeSeparators.ts] ////
+
+=== a.ts ===
+varnel;
+>nel : Symbol(nel, Decl(a.ts, 0, 4), Decl(b.js, 0, 4))
+
+var​zwsp;
+>zwsp : Symbol(zwsp, Decl(a.ts, 1, 4), Decl(b.js, 1, 4))
+
+var᠎mvs;
+>mvs : Symbol(mvs, Decl(a.ts, 2, 4))
+
+var a = 1;var b = 2;
+>a : Symbol(a, Decl(a.ts, 3, 3))
+>b : Symbol(b, Decl(a.ts, 3, 14))
+
+var c = 1;​var d = 2;
+>c : Symbol(c, Decl(a.ts, 4, 3))
+>d : Symbol(d, Decl(a.ts, 4, 14))
+
+=== b.js ===
+varnel;
+>nel : Symbol(nel, Decl(a.ts, 0, 4), Decl(b.js, 0, 4))
+
+var​zwsp;
+>zwsp : Symbol(zwsp, Decl(a.ts, 1, 4), Decl(b.js, 1, 4))
+
+=== c.tsx ===
+declare var React: any;
+>React : Symbol(React, Decl(c.tsx, 0, 11))
+
+declare namespace JSX { interface IntrinsicElements { [x: string]: any } }
+>JSX : Symbol(JSX, Decl(c.tsx, 0, 23))
+>IntrinsicElements : Symbol(IntrinsicElements, Decl(c.tsx, 1, 23))
+>x : Symbol(x, Decl(c.tsx, 1, 55))
+
+const x = <div>
+>x : Symbol(x, Decl(c.tsx, 2, 5))
+>div : Symbol(JSX.IntrinsicElements.__index, Decl(c.tsx, 1, 53))
+
+    ​text​
+</div>;
+>div : Symbol(JSX.IntrinsicElements.__index, Decl(c.tsx, 1, 53))
+
+const y = <div>
+>y : Symbol(y, Decl(c.tsx, 5, 5))
+>div : Symbol(JSX.IntrinsicElements.__index, Decl(c.tsx, 1, 53))
+
+    text
+</div>;
+>div : Symbol(JSX.IntrinsicElements.__index, Decl(c.tsx, 1, 53))
+

@@ -79,6 +79,42 @@ func (mapper *projectReferenceFileMapper) getProjectReferenceFromSource(path tsp
 	return mapper.sourceToProjectReference[path]
 }
 
+// contentMappedSources returns referenced projects' content-mapped sources and extensions.
+// These sources must resolve whether the program loads them directly or redirects to outputs.
+func (mapper *projectReferenceFileMapper) contentMappedSources() (*collections.Set[tspath.PathKey], []string) {
+	var sources *collections.Set[tspath.PathKey]
+	var extensions []string
+	mapper.rangeResolvedProjectReference(func(_ tspath.PathKey, config *tsoptions.ParsedCommandLine, _ *tsoptions.ParsedCommandLine, _ int) bool {
+		if config == nil {
+			return true
+		}
+		configExtensions := config.ContentMapperExtensions()
+		if len(configExtensions) == 0 {
+			return true
+		}
+		extensions = append(extensions, configExtensions...)
+		for path, ref := range config.SourceToProjectReference() {
+			if config.GetContentMapperForFileName(ref.Source) != nil {
+				if sources == nil {
+					sources = &collections.Set[tspath.PathKey]{}
+				}
+				sources.Add(path)
+			}
+		}
+		return true
+	})
+	return sources, extensions
+}
+
+// getContentMapperConfigForSource returns the config that owns a source path, regardless of whether
+// the program loads that source or its declaration output.
+func (mapper *projectReferenceFileMapper) getContentMapperConfigForSource(path tspath.PathKey) *tsoptions.ParsedCommandLine {
+	if source := mapper.getProjectReferenceFromSource(path); source != nil {
+		return source.Resolved
+	}
+	return mapper.config
+}
+
 func (mapper *projectReferenceFileMapper) getProjectReferenceFromOutputDts(path tspath.PathKey) *tsoptions.SourceOutputAndProjectReference {
 	return mapper.outputDtsToProjectReference[path]
 }
@@ -99,6 +135,9 @@ func (mapper *projectReferenceFileMapper) getRedirectParsedCommandLineForResolut
 
 func (mapper *projectReferenceFileMapper) getRedirectForResolution(file ast.HasFileName) (*tsoptions.ParsedCommandLine, tspath.RootedFilePath) {
 	path := file.PathKey()
+	if source, ok := file.(*ast.SourceFile); ok && source.CanonicalSourceFile() != nil {
+		path = source.CanonicalSourceFile().PathKey()
+	}
 	// Check if outputdts of source file from project reference
 	output := mapper.getProjectReferenceFromSource(path)
 	if output != nil {

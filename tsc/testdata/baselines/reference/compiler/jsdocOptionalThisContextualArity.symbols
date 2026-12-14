@@ -1,0 +1,21 @@
+//// [tests/cases/compiler/jsdocOptionalThisContextualArity.ts] ////
+
+=== a.js ===
+/** @type {{ m: (x: number) => number }} */
+const obj = {
+>obj : Symbol(obj, Decl(a.js, 1, 5))
+
+  /**
+   * @this {any}
+   * @param {any} [this]
+   */
+  m(...args) { args[1]; return args.length; }
+>m : Symbol(m, Decl(a.js, 1, 13))
+>args : Symbol(args, Decl(a.js, 6, 4))
+>args : Symbol(args, Decl(a.js, 6, 4))
+>args.length : Symbol(length)
+>args : Symbol(args, Decl(a.js, 6, 4))
+>length : Symbol(length)
+
+};
+

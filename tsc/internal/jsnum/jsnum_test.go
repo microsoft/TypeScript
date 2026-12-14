@@ -678,6 +678,13 @@ func TestExponentiate(t *testing.T) {
 		{-1, Inf(1), NaN()},
 		{-1, Inf(-1), NaN()},
 		{1, NaN(), NaN()},
+		{0x1p63, 1, 0x1p63},
+		{0x1p63, 2, 0x1p126},
+		{0x1p63, 3, 0x1p189},
+		{-0x1p63, 1, -0x1p63},
+		{-0x1p63, 2, 0x1p126},
+		{-0x1p63, 3, -0x1p189},
+		{0x1.fffffffffffffp62, 1, 0x1.fffffffffffffp62},
 		// Cases where math.Pow diverges from V8 by >1 ULP.
 		// Expected values are the correctly-rounded IEEE 754 results
 		// computed via exact integer arithmetic (big.Int).

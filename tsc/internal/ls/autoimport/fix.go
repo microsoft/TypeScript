@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/astnav"
@@ -146,12 +147,8 @@ func addImportType(f *Fix, file *ast.SourceFile, preferences lsutil.UserPreferen
 	if f.UsagePosition == nil {
 		panic("UsagePosition must be set for JSDoc type import fix")
 	}
-	quotePreference := lsutil.GetQuotePreference(file, preferences)
-	quoteChar := "\""
-	if quotePreference == lsutil.QuotePreferenceSingle {
-		quoteChar = "'"
-	}
-	importTypePrefix := fmt.Sprintf("import(%s%s%s).", quoteChar, f.ModuleSpecifier, quoteChar)
+	quoteChar := lsutil.GetQuotePreference(file, preferences).QuoteChar()
+	importTypePrefix := "import(" + lsutil.QuoteString(f.ModuleSpecifier, quoteChar) + ")."
 	tracker.InsertText(file, *f.UsagePosition, importTypePrefix)
 	return diagnostics.Change_0_to_1.Localize(locale, f.Name, importTypePrefix+f.Name)
 }
@@ -579,7 +576,7 @@ func (v *View) GetFixes(export *Export, forJSX bool, isValidTypeOnlyUseSite bool
 	}
 
 	// Check if we need a JSDoc import type fix (for JS files with type-only imports)
-	isJs := v.importingFile.FileName().HasJSFileExtension()
+	isJs := ast.IsSourceFileJS(v.importingFile)
 	importedSymbolHasValueMeaning := export.Flags&ast.SymbolFlagsValue != 0 || export.IsUnresolvedAlias()
 	if !importedSymbolHasValueMeaning && isJs && usagePosition != nil {
 		// For pure types in JS files, use JSDoc import type syntax
@@ -602,10 +599,10 @@ func (v *View) GetFixes(export *Export, forJSX bool, isValidTypeOnlyUseSite bool
 	addAsTypeOnly := getAddAsTypeOnly(isValidTypeOnlyUseSite, export, v.program.Options())
 
 	name := export.Name()
-	startsWithUpper := unicode.IsUpper(rune(name[0]))
-	if forJSX && !startsWithUpper {
+	if forJSX && scanner.IsIntrinsicJsxName(name) {
 		if export.IsRenameable() {
-			name = fmt.Sprintf("%c%s", unicode.ToUpper(rune(name[0])), name[1:])
+			first, size := utf8.DecodeRuneInString(name)
+			name = string(unicode.ToUpper(first)) + name[size:]
 		} else {
 			return nil
 		}
@@ -1037,23 +1034,32 @@ func (v *View) compareModuleSpecifiersForRanking(a, b *Fix) int {
 	if comparison := compareModuleSpecifierRelativity(a, b, v.preferences); comparison != 0 {
 		return comparison
 	}
-	if a.ModuleSpecifierKind == modulespecifiers.ResultKindAmbient && b.ModuleSpecifierKind == modulespecifiers.ResultKindAmbient {
-		if comparison := v.compareNodeCoreModuleSpecifiers(a.ModuleSpecifier, b.ModuleSpecifier, v.importingFile, v.program); comparison != 0 {
-			return comparison
-		}
+	if comparison := v.compareNodeCoreModuleSpecifiers(a.ModuleSpecifier, b.ModuleSpecifier, v.importingFile, v.program); comparison != 0 {
+		return comparison
 	}
-	if a.ModuleSpecifierKind == modulespecifiers.ResultKindRelative && b.ModuleSpecifierKind == modulespecifiers.ResultKindRelative {
-		if comparison := core.CompareBooleans(
-			isFixPossiblyReExportingImportingFile(a, v.importingFile.FileName(), v.program.CaseSensitivity()),
-			isFixPossiblyReExportingImportingFile(b, v.importingFile.FileName(), v.program.CaseSensitivity()),
-		); comparison != 0 {
-			return comparison
-		}
+	if comparison := core.CompareBooleans(
+		isFixPossiblyReExportingImportingFile(a, v.importingFile.FileName(), v.program.CaseSensitivity()),
+		isFixPossiblyReExportingImportingFile(b, v.importingFile.FileName(), v.program.CaseSensitivity()),
+	); comparison != 0 {
+		return comparison
 	}
 	if comparison := tspath.CompareNumberOfDirectorySeparators(a.ModuleSpecifier, b.ModuleSpecifier); comparison != 0 {
 		return comparison
 	}
+	aIsIndexReExport := isPreferredIndexReExport(a)
+	bIsIndexReExport := isPreferredIndexReExport(b)
+	if aIsIndexReExport != bIsIndexReExport {
+		if aIsIndexReExport {
+			return -1
+		}
+		return 1
+	}
 	return 0
+}
+
+func isPreferredIndexReExport(fix *Fix) bool {
+	return (fix.ModuleSpecifierKind == modulespecifiers.ResultKindRelative || fix.ModuleSpecifierKind == modulespecifiers.ResultKindPaths) &&
+		fix.IsReExport && isIndexFileName(fix.ModuleFileName)
 }
 
 func (v *View) compareModuleSpecifiersForSorting(a, b *Fix) int {
@@ -1137,7 +1143,7 @@ func promoteFromTypeOnly(
 					// Create a synthetic specifier with isTypeOnly=false to compute sorted position
 					var propertyName *ast.Node
 					if spec.PropertyName != nil {
-						propertyName = changes.NodeFactory.NewIdentifier(spec.PropertyName.Text()).AsIdentifier().AsNode()
+						propertyName = changes.NodeFactory.DeepCloneNode(spec.PropertyName)
 					}
 					newSpecifier := changes.NodeFactory.NewImportSpecifier(
 						false, // isTypeOnly = false

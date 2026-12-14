@@ -1,0 +1,77 @@
+//// [tests/cases/compiler/destructuringAssignmentPropertyTargetGenericSource.ts] ////
+
+=== destructuringAssignmentPropertyTargetGenericSource.ts ===
+function f<T extends string | number>(obj: (string | number | boolean)[], t: T, a: { b: string | number }) {
+>f : <T extends string | number>(obj: (string | number | boolean)[], t: T, a: { b: string | number; }) => void
+>obj : (string | number | boolean)[]
+>t : T
+>a : { b: string | number; }
+>b : string | number
+
+    obj[0] = t as T;
+>obj[0] = t as T : T
+>obj[0] : string | number | boolean
+>obj : (string | number | boolean)[]
+>0 : 0
+>t as T : T
+>t : T
+
+    [a.b] = obj;
+>[a.b] = obj : (string | number | boolean)[]
+>[a.b] : [string | number]
+>a.b : string | number
+>a : { b: string | number; }
+>b : string | number
+>obj : (string | number | boolean)[]
+}
+
+function g<T extends string | number>(obj: (string | number | boolean)[], t: T) {
+>g : <T extends string | number>(obj: (string | number | boolean)[], t: T) => void
+>obj : (string | number | boolean)[]
+>t : T
+
+    obj[0] = t as T;
+>obj[0] = t as T : T
+>obj[0] : string | number | boolean
+>obj : (string | number | boolean)[]
+>0 : 0
+>t as T : T
+>t : T
+
+    let [x] = obj;
+>x : string | number | boolean
+>obj : (string | number | boolean)[]
+
+    x = true;
+>x = true : true
+>x : string | number | boolean
+>true : true
+}
+
+function h<T extends string | number>(obj: { p: string | number | boolean }, t: T, a: { b: string | number }) {
+>h : <T extends string | number>(obj: { p: string | number | boolean; }, t: T, a: { b: string | number; }) => void
+>obj : { p: string | number | boolean; }
+>p : string | number | boolean
+>t : T
+>a : { b: string | number; }
+>b : string | number
+
+    obj.p = t as T;
+>obj.p = t as T : T
+>obj.p : string | number | boolean
+>obj : { p: string | number | boolean; }
+>p : string | number | boolean
+>t as T : T
+>t : T
+
+    ({ p: a.b } = obj);
+>({ p: a.b } = obj) : { p: string | number | boolean; }
+>{ p: a.b } = obj : { p: string | number | boolean; }
+>{ p: a.b } : { p: string | number; }
+>p : string | number
+>a.b : string | number
+>a : { b: string | number; }
+>b : string | number
+>obj : { p: string | number | boolean; }
+}
+

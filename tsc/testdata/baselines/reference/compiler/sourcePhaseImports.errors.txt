@@ -1,0 +1,52 @@
+dynamic.ts(2,8): error TS1260: Keywords cannot contain escape characters.
+dynamic.ts(3,8): error TS1260: Keywords cannot contain escape characters.
+invalidStatic.ts(1,8): error TS18111: A source phase import must specify a local binding.
+invalidStatic.ts(2,8): error TS18112: Named and namespace imports are not allowed in a source phase import.
+invalidStatic.ts(3,8): error TS18112: Named and namespace imports are not allowed in a source phase import.
+invalidStatic.ts(4,8): error TS18112: Named and namespace imports are not allowed in a source phase import.
+
+
+==== mod.ts (0 errors) ====
+    export default 0;
+    export const value = 0;
+    
+==== staticSource.ts (0 errors) ====
+    import source sourceImport from "./mod";
+    import source attributedImport from "./mod" with { type: "webassembly" };
+    import source from from "./mod";
+    
+==== sourceBinding.ts (0 errors) ====
+    import source from "./mod";
+    import { value } from "./mod";
+    source;
+    value;
+    
+==== escapedBindings.ts (0 errors) ====
+    import s\u006furce from "./mod";
+    import d\u0065fer = require("./mod");
+    s\u006furce;
+    d\u0065fer;
+    
+==== invalidStatic.ts (4 errors) ====
+    import source "./mod";
+           ~~~~~~
+!!! error TS18111: A source phase import must specify a local binding.
+    import source * as namespaceImport from "./mod";
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18112: Named and namespace imports are not allowed in a source phase import.
+    import source { value } from "./mod";
+           ~~~~~~~~~~~~~~~~
+!!! error TS18112: Named and namespace imports are not allowed in a source phase import.
+    import source defaultImport, { value as renamedValue } from "./mod";
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18112: Named and namespace imports are not allowed in a source phase import.
+    
+==== dynamic.ts (2 errors) ====
+    import.source("./mod", { with: { type: "webassembly" } });
+    import.d\u0065fer("./mod");
+           ~~~~~~~~~~
+!!! error TS1260: Keywords cannot contain escape characters.
+    import.s\u006furce("./mod");
+           ~~~~~~~~~~~
+!!! error TS1260: Keywords cannot contain escape characters.
+    

@@ -235,6 +235,13 @@ func (p *commandLineParser) parseOptionValue(
 	opt *CommandLineOption,
 	diag *diagnostics.Message,
 ) int {
+	if opt.Name == "runExternalCode" && p.responseFileStack.Len() > 0 {
+		p.errors = append(p.errors, ast.NewCompilerDiagnostic(diagnostics.Option_0_can_only_be_specified_on_command_line, opt.Name))
+		if i < len(args) && (args[i] == "true" || args[i] == "false" || args[i] == "null") {
+			i++
+		}
+		return i
+	}
 	if opt.IsTSConfigOnly && i <= len(args) {
 		optValue := ""
 		if i < len(args) {
@@ -305,7 +312,9 @@ func (p *commandLineParser) parseOptionValue(
 				}
 			case "string":
 				val, err := validateJsonOptionValue(opt, args[i], nil, nil)
-				if err == nil {
+				if path, ok := val.(string); ok && err == nil && opt.PathKind.IsRooted() && isNetworkPathValue(path, p.currentDirectory) {
+					p.errors = append(p.errors, ast.NewCompilerDiagnostic(diagnostics.Network_path_0_is_not_supported, path))
+				} else if err == nil {
 					p.options.Set(opt.Name, val)
 				} else {
 					p.errors = append(p.errors, err...)

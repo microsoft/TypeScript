@@ -8,26 +8,41 @@
 //
 import {
     type __String,
+    type ArrayLiteralExpression,
     cast,
     escapeLeadingUnderscores,
     type Expression,
     getJSDocCommentsAndTags,
     getJSDocTags,
     getSynthesizedDeepClone,
+    getSynthesizedDeepClones,
     getTextOfJSDocComment,
+    type Identifier,
     InternalSymbolName,
+    isArrayLiteralExpression,
+    isBinaryExpression,
     isCallExpression,
     isClassDeclaration,
+    isConstructorDeclaration,
     isExpressionStatement,
+    isExternalModule,
     isFunctionDeclaration,
     isIdentifier,
     isImportDeclaration,
     isInterfaceDeclaration,
     isJSDoc,
     isJSDocParameterTag,
+    isJSDocPropertyTag,
+    isJSDocTypedefTag,
+    isJSDocTypeLiteral,
+    isJsxSelfClosingElement,
+    isMethodDeclaration,
     isModuleDeclaration,
     isNamedImports,
     isObjectLiteralExpression,
+    isParameterDeclaration,
+    isPrivateIdentifier,
+    isPropertyAccessExpression,
     isPropertyAssignment,
     isPropertyDeclaration,
     isReturnStatement,
@@ -43,33 +58,50 @@ import {
     type Node,
     type NodeArray,
     NodeFlags,
+    type ObjectLiteralExpression,
+    type ParameterDeclaration,
     type PathKey,
+    type PropertyAccessExpression,
     type RootedFilePath,
-    type SourceFile,
+    type Statement,
+    symbolName,
     SyntaxKind,
+    TokenFlags,
     tryGetAmbientModuleNameFromSymbolName,
     unescapeLeadingUnderscores,
 } from "@typescript/typescript/ast";
 import {
     cloneNode,
     createArrayTypeNode,
+    createCallExpression,
+    createExpressionStatement,
     createFunctionTypeNode,
     createIdentifier,
     createKeywordTypeNode,
     createNumericLiteral,
+    createObjectLiteralExpression,
     createParameterDeclaration,
+    createPropertyAssignment,
+    createPropertySignatureDeclaration,
     createSourceFile,
+    createStringLiteral,
     createToken,
     createTypeAliasDeclaration,
+    createTypeLiteralNode,
     createTypeReferenceNode,
     createUnionTypeNode,
     createVariableDeclaration,
     createVariableDeclarationList,
     createVariableStatement,
+    updateArrayLiteralExpression,
+    updateBinaryExpression,
+    updateExpressionStatement,
+    updateSourceFile,
 } from "@typescript/typescript/ast/factory";
 import { visitEachChild } from "@typescript/typescript/ast/visitor";
 import {
     createFileSystem,
+    createFileSystemFromSnapshot,
     createFileSystemLayer,
     createFileSystemWithLib,
     type FileSystemCallbacks,
@@ -82,14 +114,16 @@ import {
     toRootedFilePath,
 } from "@typescript/typescript/path";
 import {
-    API,
     type BigIntLiteralType,
     CheckFlags,
     type CompilerOptions,
     type ConditionalType,
     type ConfiguredProjectId,
+    type CreateSnapshotParams,
     DiagnosticCategory,
     type DocumentIdentifier,
+    type EmitContext,
+    EmitFlags,
     EmitOnly,
     type FormatDiagnosticsHost,
     type FreshableType,
@@ -103,6 +137,7 @@ import {
     type InterfaceType,
     type IntrinsicType,
     isErrorType,
+    isUniqueESSymbolType,
     JsxEmit,
     type LiteralType,
     type MappedType,
@@ -110,6 +145,7 @@ import {
     ModuleKind,
     ModuleResolutionKind,
     type ModuleResolver,
+    NodeBuilderFlags,
     type NumberLiteralType,
     ObjectFlags,
     type Program,
@@ -122,6 +158,7 @@ import {
     type Snapshot,
     type StringMappingType,
     SymbolFlags,
+    SymbolFormatFlags,
     type SyntheticProjectId,
     type TemplateLiteralType,
     type TextEdit,
@@ -131,11 +168,23 @@ import {
     TypePredicateKind,
     type TypeReference,
     type UnionOrIntersectionType,
+    type UniqueESSymbolType,
     type UserPreferences,
 } from "@typescript/typescript/sync";
 import assert from "node:assert";
-import { globSync } from "node:fs";
-import { resolve } from "node:path";
+import {
+    existsSync,
+    globSync,
+    mkdirSync,
+    mkdtempSync,
+    rmSync,
+    writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import {
+    join,
+    resolve,
+} from "node:path";
 import {
     describe,
     test,
@@ -146,21 +195,250 @@ import {
     parseNodeHandleFromCompiler,
     RemoteSourceFile,
 } from "../../src/api/node/node.ts";
+// @ts-ignore -- Internal request format is exercised by source tests.
+import { getNodeRequestHandle } from "../../src/api/node/node.ts";
 import { isSignatureDeclaration } from "../../src/ast/is.ts";
 import {
     areTestsFiltered,
     createVirtualFileSystem,
 } from "../testUtils.ts";
 import {
+    API,
     defaultFiles,
     spawnAPI,
 } from "./api.testUtils.ts";
 
 const concurrency = areTestsFiltered();
 
+describe("Checker - getRootSymbols", { concurrency }, () => {
+    test("follows synthetic union and mapped properties to their original declarations", () => {
+        using api = spawnAPI({
+            "/tsconfig.json": "{}",
+            "/index.ts": `
+interface A { value: string }
+interface B { value: number }
+declare const union: A | B;
+declare const mapped: { [K in keyof A]: A[K] };
+union.value;
+mapped.value;
+`,
+        });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const a = project.checker.getSymbolAtPosition("/index.ts", "\ninterface ".length);
+        assert.ok(a);
+        const aValue = (project.checker.getDeclaredTypeOfSymbol(a)).getProperty("value");
+        assert.ok(aValue);
+        const file = project.program.getSourceFile("/index.ts");
+        assert.ok(file);
+        const union = project.checker.getSymbolAtPosition("/index.ts", file.text.indexOf("union.value") + "union.".length);
+        const mapped = project.checker.getSymbolAtPosition("/index.ts", file.text.indexOf("mapped.value") + "mapped.".length);
+        assert.ok(union && mapped);
+        const roots = project.checker.getRootSymbols(union);
+        assert.equal(roots.length, 2);
+        assert.strictEqual(roots[0], aValue);
+        assert.equal(roots[1].name, "value");
+        assert.notStrictEqual(roots[1], aValue);
+        assert.deepEqual(project.checker.getRootSymbols(mapped), [aValue]);
+        assert.deepEqual(project.checker.getRootSymbols(aValue), [aValue]);
+    });
+
+    test("queries a shared file-owned symbol through each requesting checker", () => {
+        using api = spawnAPI({
+            "/a/tsconfig.json": JSON.stringify({ files: ["../shared.ts"] }),
+            "/b/tsconfig.json": JSON.stringify({ files: ["../shared.ts"] }),
+            "/shared.ts": "export interface Shared { value: string }",
+        });
+        const snapshot = api.createSnapshot({ openProjects: ["/a/tsconfig.json", "/b/tsconfig.json"] });
+        const first = snapshot.getConfiguredProject("/a/tsconfig.json")!;
+        const second = snapshot.getConfiguredProject("/b/tsconfig.json")!;
+        const symbol = first.checker.getSymbolAtPosition("/shared.ts", "export interface Shared { ".length);
+        assert.ok(symbol);
+        assert.strictEqual(symbol, second.checker.getSymbolAtPosition("/shared.ts", "export interface Shared { ".length));
+        assert.deepEqual(first.checker.getRootSymbols(symbol), [symbol]);
+        assert.deepEqual(second.checker.getRootSymbols(symbol), [symbol]);
+    });
+});
+
+describe("Checker - getTypeArgumentsForResolvedSignature", { concurrency }, () => {
+    test("instantiates inferred, explicit, and defaulted type arguments and handles non-generic calls", () => {
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
+            "/index.ts": `
+declare function f<T, U = number>(value?: T): [T, U];
+declare function plain(): void;
+f("inferred");
+f<boolean>(true);
+f();
+plain();
+`,
+        });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const file = project.program.getSourceFile("/index.ts");
+        assert.ok(file);
+        const calls: Node[] = [];
+        file.forEachChild(function visit(node) {
+            if (isCallExpression(node)) calls.push(node);
+            node.forEachChild(visit);
+        });
+        const results: string[][] = [];
+        for (const call of calls) {
+            const signature = project.checker.getResolvedSignature(call);
+            const types = project.checker.getTypeArgumentsForResolvedSignature(signature);
+            assert.deepEqual(signature.getTypeArguments(), types);
+            results.push(types.map(type => project.checker.typeToString(type)));
+        }
+        assert.deepEqual(results, [["string", "number"], ["boolean", "number"], ["unknown", "number"], []]);
+    });
+});
+
+describe("Checker - getTypeOfAssignmentPattern", { concurrency }, () => {
+    test("rejects object literals that are not assignment patterns", () => {
+        using api = spawnAPI({ "/tsconfig.json": "{}", "/index.ts": "const value = {};" });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const file = project.program.getSourceFile("/index.ts");
+        assert.ok(file);
+        const statement = file.statements[0];
+        assert.ok(isVariableStatement(statement));
+        const node = statement.declarationList.declarations[0].initializer;
+        assert.ok(node && isObjectLiteralExpression(node));
+        assert.throws(() => project.checker.getTypeOfAssignmentPattern(node), /expected an object or array assignment pattern/);
+    });
+
+    test("gets source types of object, nested object, array, and for-of patterns", () => {
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
+            "/index.ts": `
+declare const source: { nested: { value: number } };
+declare const tuple: [string, { value: number }];
+declare const items: { value: number }[];
+let value: number, text: string;
+({ nested: { value } } = source);
+[text, { value }] = tuple;
+for ({ value } of items) {}
+`,
+        });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const file = project.program.getSourceFile("/index.ts");
+        assert.ok(file);
+        const types: string[] = [];
+        const patterns: (ObjectLiteralExpression | ArrayLiteralExpression)[] = [];
+        file.forEachChild(function visit(node) {
+            if (isObjectLiteralExpression(node) || isArrayLiteralExpression(node)) patterns.push(node);
+            node.forEachChild(visit);
+        });
+        for (const pattern of patterns) {
+            const type = project.checker.getTypeOfAssignmentPattern(pattern);
+            assert.ok(type);
+            types.push(project.checker.typeToString(type));
+        }
+        assert.deepEqual(types, ["{ nested: { value: number; }; }", "{ value: number; }", "[string, { value: number; }]", "{ value: number; }", "{ value: number; }"]);
+    });
+});
+
+describe("Checker - getSymbolsOfParameterPropertyDeclaration", { concurrency }, () => {
+    test("returns distinct parameter and property symbols with canonical identities", () => {
+        using api = spawnAPI({
+            "/tsconfig.json": "{}",
+            "/index.ts": `class C { constructor(public __value: string) { __value; this.__value; } }`,
+        });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const file = project.program.getSourceFile("/index.ts");
+        assert.ok(file);
+        const cls = file.statements[0];
+        assert.ok(isClassDeclaration(cls));
+        const ctor = cls.members[0];
+        assert.ok(isConstructorDeclaration(ctor));
+        const node = ctor.parameters[0];
+        const result = project.checker.getSymbolsOfParameterPropertyDeclaration(node);
+        assert.notStrictEqual(result.parameter, result.property);
+        assert.equal(result.parameter.name, "__value");
+        assert.equal(result.property.name, "__value");
+        assert.strictEqual(result.parameter, project.checker.getSymbolAtPosition("/index.ts", file.text.indexOf("__value;")));
+        assert.strictEqual(result.property, project.checker.getSymbolAtLocation(node.name));
+        const type = project.checker.getDeclaredTypeOfSymbol(project.checker.getSymbolOfDeclaration(cls));
+        assert.strictEqual(result.property, type.getProperty("__value"));
+    });
+});
+
+describe("Checker - isValidPropertyAccess", { concurrency }, () => {
+    test("checks existence and private/protected accessibility without changing the accessed name", () => {
+        using api = spawnAPI({
+            "/tsconfig.json": "{}",
+            "/index.ts": `
+class C {
+    public visible = 1;
+    private secret = 2;
+    protected inherited = 3;
+    method() { this.visible; }
+}
+new C().visible;
+declare const anything: any;
+anything.unknown;
+`,
+        });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const file = project.program.getSourceFile("/index.ts");
+        assert.ok(file);
+        const accesses: PropertyAccessExpression[] = [];
+        file.forEachChild(function visit(node) {
+            if (isPropertyAccessExpression(node)) accesses.push(node);
+            node.forEachChild(visit);
+        });
+        assert.equal(accesses.length, 3);
+        for (const name of ["visible", "secret", "inherited", "missing"]) {
+            const results = accesses.map(node => project.checker.isValidPropertyAccess(node, name));
+            assert.deepEqual(results, name === "visible" ? [true, true, true] : name === "missing" ? [false, false, true] : [true, false, true]);
+        }
+    });
+});
+
+describe("Checker - isOptionalParameter", { concurrency }, () => {
+    test("distinguishes defaults before required parameters and omitted IIFE arguments", () => {
+        using api = spawnAPI({
+            "/tsconfig.json": "{}",
+            "/index.ts": `
+function f(required: number, optional?: string) {}
+function g(before = 1, required: number, after = 2, ...rest: number[]) {}
+(function (provided, omitted, ...rest) {})(1);
+`,
+        });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const file = project.program.getSourceFile("/index.ts");
+        assert.ok(file);
+        const parameters: ParameterDeclaration[] = [];
+        file.forEachChild(function visit(node) {
+            if (isParameterDeclaration(node)) parameters.push(node);
+            node.forEachChild(visit);
+        });
+        const optional = parameters.map(node => project.checker.isOptionalParameter(node));
+        assert.deepEqual(optional, [false, true, false, false, true, false, false, true, false]);
+    });
+});
+
 describe("API", { concurrency }, () => {
+    test("getDefaultFormatCodeSettings returns native defaults independently of snapshot preferences", () => {
+        using api = spawnAPI();
+        const defaults = api.getDefaultFormatCodeSettings();
+        const { indentSize, convertTabsToSpaces } = defaults;
+        assert.ok(typeof indentSize === "number");
+        assert.ok(typeof convertTabsToSpaces === "boolean");
+        const snapshot = api.createSnapshot({ userPreferences: { indentSize: indentSize + 1, convertTabsToSpaces: !convertTabsToSpaces } });
+        assert.ok(snapshot);
+        defaults.indentSize = indentSize + 1;
+        const next = api.getDefaultFormatCodeSettings();
+        assert.strictEqual(next.indentSize, indentSize);
+        assert.strictEqual(next.convertTabsToSpaces, convertTabsToSpaces);
+    });
+
     test("getCurrentLanguageServerSnapshot is LSP-only", () => {
-        if (!!false) {
+        function _checkTypes() {
             using standalone = new API();
             // @ts-expect-error The standalone API has no canonical language server state.
             void standalone.getCurrentLanguageServerSnapshot();
@@ -176,7 +454,7 @@ describe("API", { concurrency }, () => {
                 }],
             });
             const baseSnapshot = undefined! as Snapshot;
-            void lsp.getCurrentLanguageServerSnapshot(undefined, baseSnapshot);
+            void lsp.getCurrentLanguageServerSnapshot(/*args*/ undefined, baseSnapshot);
 
             void standalone.createSnapshot({ createPrograms: [{ rootFiles: [], compilerOptions: {}, options: { projectReferences: [{ path: "/tsconfig.json" }] } }] });
             void standalone.createModuleResolver({ outDir: "dist", rootDirs: ["src"], typeRoots: ["types"] });
@@ -198,7 +476,7 @@ describe("API", { concurrency }, () => {
             // @ts-expect-error Snapshot update parameters are excess-property checked.
             void baseSnapshot.update({ fileChanges: { changed: ["/index.ts"] } });
             // @ts-expect-error Snapshot updates require an explicit changes object.
-            void baseSnapshot.update(undefined);
+            void baseSnapshot.update(/*params*/ undefined);
             // @ts-expect-error Language server snapshot parameters are excess-property checked.
             void lsp.getCurrentLanguageServerSnapshot({ fileChanges: { changed: ["/index.ts"] } });
 
@@ -362,6 +640,87 @@ describe("API", { concurrency }, () => {
         assert.equal(missing.error?.code, 5083);
     });
 
+    test("getEffectiveTypeRoots uses native candidate directories and normalized options", () => {
+        using api = new API({ cwd: "/workspace/project", fs: createVirtualFileSystem({}) });
+
+        assert.deepEqual(api.getEffectiveTypeRoots({}), [
+            "/workspace/project/node_modules/@types",
+            "/workspace/node_modules/@types",
+            "/node_modules/@types",
+        ]);
+        assert.deepEqual(api.getEffectiveTypeRoots({ configFilePath: "/config/tsconfig.json" }), [
+            "/config/node_modules/@types",
+            "/node_modules/@types",
+        ]);
+        assert.deepEqual(api.getEffectiveTypeRoots({ typeRoots: ["types", "../shared"] }), [
+            "/workspace/project/types",
+            "/workspace/shared",
+        ]);
+        assert.deepEqual(api.getEffectiveTypeRoots({ typeRoots: [] }), []);
+        assert.throws(
+            () => api.getEffectiveTypeRoots({ module: "nodenext" } as unknown as RawCompilerOptions),
+            /invalid request.*unmarshal JSON string into Go core\.ModuleKind/,
+        );
+    });
+
+    test("getTsBuildInfoEmitOutputFilePath uses native incremental output paths", () => {
+        using api = new API({ cwd: "/workspace/project", fs: createVirtualFileSystem({}) });
+
+        assert.equal(api.getTsBuildInfoEmitOutputFilePath({}), undefined);
+        assert.equal(api.getTsBuildInfoEmitOutputFilePath({ tsBuildInfoFile: "cache/build.tsbuildinfo" }), undefined);
+        assert.equal(api.getTsBuildInfoEmitOutputFilePath({ incremental: true }), undefined);
+        const buildOptions = { build: true, configFilePath: "tsconfig.json" };
+        assert.equal(api.getTsBuildInfoEmitOutputFilePath(buildOptions), "/workspace/project/tsconfig.tsbuildinfo");
+        const nonBuildOptions = { build: false, configFilePath: "tsconfig.json" };
+        assert.equal(api.getTsBuildInfoEmitOutputFilePath(nonBuildOptions), undefined);
+        assert.equal(
+            api.getTsBuildInfoEmitOutputFilePath({ incremental: true, configFilePath: "/config/tsconfig.json", outDir: "dist" }),
+            "/workspace/project/dist/tsconfig.tsbuildinfo",
+        );
+        assert.equal(
+            api.getTsBuildInfoEmitOutputFilePath({ composite: true, tsBuildInfoFile: "cache/build.tsbuildinfo" }),
+            "/workspace/project/cache/build.tsbuildinfo",
+        );
+        assert.equal(
+            api.getTsBuildInfoEmitOutputFilePath({ incremental: true, configFilePath: "tsconfig.app.json", outDir: "dist" }),
+            "/workspace/project/dist/tsconfig.app.tsbuildinfo",
+        );
+        assert.equal(
+            api.getTsBuildInfoEmitOutputFilePath({ incremental: true, configFilePath: "tsconfig.app.json", rootDir: "src", outDir: "dist" }),
+            "/workspace/project/tsconfig.app.tsbuildinfo",
+        );
+        assert.equal(
+            api.getTsBuildInfoEmitOutputFilePath({ composite: true, configFilePath: "tsconfig.json", noEmit: true }),
+            "/workspace/project/tsconfig.tsbuildinfo",
+        );
+    });
+
+    test("parseConfigFileTextToJson", () => {
+        using api = spawnAPI();
+
+        const result = api.parseConfigFileTextToJson(
+            "/tsconfig.json",
+            `{
+                // Comments and trailing commas are supported.
+                "compilerOptions": { "strict": true, },
+            }`,
+        );
+        assert.deepEqual(result, {
+            config: { compilerOptions: { strict: true } },
+        });
+    });
+
+    test("parseConfigFileTextToJson reports parse errors", () => {
+        using api = spawnAPI();
+
+        const result = api.parseConfigFileTextToJson(
+            "/tsconfig.json",
+            `{ "compilerOptions": { "strict": true,, } }`,
+        );
+        assert.deepEqual(result.config, { compilerOptions: { strict: true } });
+        assert.ok(result.error);
+    });
+
     test("parseJsonConfigFileContent with configDirectory", () => {
         using api = spawnAPI();
 
@@ -374,7 +733,7 @@ describe("API", { concurrency }, () => {
         );
         assert.deepEqual(config.fileNames, ["/src/index.ts"]);
         assert.equal(config.options.strict, true);
-        assert.equal("configFilePath" in config.options, false);
+        assert.equal(Reflect.has(config.options, "configFilePath"), false);
         assert.equal(config.compileOnSave, false);
         assert.deepEqual(config.errors, []);
     });
@@ -382,8 +741,9 @@ describe("API", { concurrency }, () => {
     test("parseJsonConfigFileContent accepts non-object JSON", () => {
         using api = spawnAPI();
 
-        const config = api.parseJsonConfigFileContent(null, { configDirectory: "/src" });
-        assert.deepEqual(config.fileNames, ["/src/index.ts", "/src/foo.ts"]);
+        // eslint-disable-next-line no-restricted-syntax -- Exercise a null JSON configuration.
+        const config = api.parseJsonConfigFileContent(/*json*/ null, { configDirectory: "/src" });
+        assert.deepEqual([...config.fileNames].sort(), ["/src/foo.ts", "/src/index.ts"]);
         assert.deepEqual(config.errors, []);
     });
 
@@ -432,6 +792,7 @@ describe("API", { concurrency }, () => {
         using api = spawnAPI();
 
         const config = api.parseJsonConfigFileContent(
+            // eslint-disable-next-line no-restricted-syntax -- Exercise invalid null JSON array elements.
             { files: [null], include: [null], exclude: [null] },
             { configDirectory: "/src" },
         );
@@ -455,9 +816,7 @@ describe("API", { concurrency }, () => {
         });
         assert.equal(isolatedDeclarationModuleOutput.diagnostics?.length ?? 0, 0);
 
-        const moduleFileOutput = api.transpileModuleFromFile({ uri: "file:///input.ts" }, {
-            compilerOptions: { module: ModuleKind.CommonJS },
-        });
+        const moduleFileOutput = api.transpileModuleFromFile({ uri: "file:///input.ts" }, { compilerOptions: { module: ModuleKind.CommonJS } });
         assert.match(moduleFileOutput.outputText, /exports\.x = 1/);
 
         const declarationOutput = api.transpileDeclaration("export const x: number = 1;");
@@ -549,7 +908,7 @@ describe("API", { concurrency }, () => {
 
     test("getSymbol rejects synthesized declarations", () => {
         using api = spawnAPI();
-        const local = createVariableDeclaration(createIdentifier("local"), undefined, undefined, undefined);
+        const local = createVariableDeclaration(createIdentifier("local"), /*exclamationToken*/ undefined, /*type*/ undefined, /*initializer*/ undefined);
         assert.throws(() => getSymbol(local), /Source file not found/);
         assert.throws(() => api.getSymbol(local), /Source file not found/);
 
@@ -560,7 +919,31 @@ describe("API", { concurrency }, () => {
         const deepClone = getSynthesizedDeepClone(declaration);
         assert.throws(() => getSymbol(shallowClone), /Source file not found/);
         assert.throws(() => api.getSymbol(deepClone), /Source file not found/);
-        assert.equal("getSymbol" in declaration, false);
+        assert.equal(Reflect.has(declaration, "getSymbol"), false);
+    });
+
+    test("getSymbol accepts arbitrary nodes and narrows external module symbols", () => {
+        using api = spawnAPI();
+        using module = api.createSourceFile("/module.ts", "export function present() {}");
+        using script = api.createSourceFile("/script.ts", "function present() {}");
+        const declaration = cast(module.sourceFile.statements[0], isFunctionDeclaration);
+        const node: Node = declaration;
+        const symbol = getSymbol(declaration);
+        assert.equal(symbol.name, "present");
+        assert.strictEqual(getSymbol(node), symbol);
+        assert.strictEqual(api.getSymbol(node), symbol);
+        assert.equal((api.getSymbol(declaration)).name, "present");
+
+        assert.equal(getSymbol(declaration.body!), undefined);
+        assert.equal(api.getSymbol(declaration.body!), undefined);
+        assert.equal(getSymbol(script.sourceFile), undefined);
+        assert.equal(api.getSymbol(script.sourceFile), undefined);
+
+        assert.ok(isExternalModule(module.sourceFile));
+        const moduleSymbol = getSymbol(module.sourceFile);
+        assert.ok(moduleSymbol.name);
+        assert.equal((api.getSymbol(module.sourceFile)).name, moduleSymbol.name);
+        assert.strictEqual(api.getSymbol(module.sourceFile), moduleSymbol);
     });
 
     test("source files own separate declaration result and request caches", () => {
@@ -651,7 +1034,7 @@ describe("API", { concurrency }, () => {
         assert.equal((getSymbol(recreatedDeclaration))?.name, "present");
     });
 
-    test("createSourceFile can be used with a compatible program", () => {
+    test("createSourceFile cannot substitute a distinct program AST with the same text", () => {
         const sourceText = "export const element = <div />;";
         using api = spawnAPI({
             "/component.tsx": sourceText,
@@ -661,7 +1044,8 @@ describe("API", { concurrency }, () => {
         const snapshot = api.createSnapshot({ openFiles: ["/component.tsx"] });
         const project = snapshot.getProjects()[0];
         assert.equal((api.printer.printNode(sourceFile)).trimEnd(), sourceText);
-        assert.ok(project.checker.getTypeAtLocation(sourceFile.statements[0]));
+        assert.notStrictEqual(project.program.getSourceFile("/component.tsx"), sourceFile);
+        assert.throws(() => project.checker.getTypeAtLocation(sourceFile.statements[0]), /could not be resolved/);
         assert.equal(project.program.isSourceFileDefaultLibrary(sourceFile), false);
         snapshot.dispose();
     });
@@ -676,6 +1060,42 @@ describe("API", { concurrency }, () => {
         const project = snapshot.getProjects()[0];
         assert.strictEqual(project.program.getSourceFile("/component.d.ts"), retained.sourceFile);
         snapshot.dispose();
+    });
+
+    test("node handles reject a different source-file version but accept an unchanged AST", () => {
+        const { api: disposableAPI, fs } = spawnAPIWithFS({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
+            "/index.ts": "export function f() { return 1; }",
+            "/other.ts": "export const other = 1;",
+        });
+        using api = disposableAPI;
+        const first = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const firstProject = first.getConfiguredProject("/tsconfig.json")!;
+        const file = firstProject.program.getSourceFile("/index.ts");
+        assert.ok(file instanceof RemoteSourceFile);
+        const declaration = file.statements[0];
+        const symbol = firstProject.checker.getSymbolAtPosition("/index.ts", 16);
+        assert.ok(symbol);
+        const type = firstProject.checker.getTypeOfSymbol(symbol);
+        const signatures = firstProject.checker.getSignaturesOfType(type, SignatureKind.Call);
+        const handle = signatures[0].declaration;
+        assert.ok(handle);
+        assert.equal(handle.path, file.path);
+        assert.equal(handle.sourceFileId, parseNodeHandleFromCompiler(getNodeId(file)).sourceFileId);
+        const parsed = parseNodeHandleFromCompiler(getNodeId(declaration));
+        assert.equal(getNodeRequestHandle(declaration), `${parsed.index}.#${parsed.sourceFileId}`);
+
+        fs.writeFile(toRootedFilePath("/other.ts", /*currentDirectory*/ undefined), "export const other = 2;");
+        const unchanged = api.createSnapshot({ openProjects: ["/tsconfig.json"], fileNotifications: { changed: ["/other.ts"] } });
+        const unchangedProject = unchanged.getConfiguredProject("/tsconfig.json")!;
+        assert.ok(unchangedProject.checker.getTypeAtLocation(declaration));
+        assert.strictEqual(handle.resolve(unchangedProject), declaration);
+
+        fs.writeFile(toRootedFilePath("/index.ts", /*currentDirectory*/ undefined), "export function f() { return 'changed'; }");
+        const changed = api.createSnapshot({ openProjects: ["/tsconfig.json"], fileNotifications: { changed: ["/index.ts"] } });
+        const changedProject = changed.getConfiguredProject("/tsconfig.json")!;
+        assert.throws(() => changedProject.checker.getTypeAtLocation(declaration), /could not be resolved/);
+        assert.throws(() => handle.resolve(changedProject), /source file is not part of the requested program/);
     });
 
     test("retainSourceFile keeps a borrowed program file available", () => {
@@ -741,8 +1161,8 @@ describe("API", { concurrency }, () => {
         });
         assert.equal(snapshot.getProjects().length, 2);
         assert.deepEqual(snapshot.getProjects().map(project => project.parsedCommandLine.fileNames), [["/src/a.ts"], ["/src/b.ts"]]);
-        assert.equal(snapshot.operation.createdPrograms!.length, 2);
-        for (const program of snapshot.operation.createdPrograms!) {
+        assert.equal(snapshot.operation.createdPrograms.length, 2);
+        for (const program of snapshot.operation.createdPrograms) {
             const syntheticProjectId: SyntheticProjectId = program.id;
             void syntheticProjectId;
             assert.strictEqual(snapshot.getProgram(program.id), program);
@@ -767,7 +1187,8 @@ describe("API", { concurrency }, () => {
             if (
                 method === "release"
                 && typeof params === "object"
-                && params !== null
+                && params != undefined
+                // eslint-disable-next-line local/no-in-operator -- Narrow the request parameters.
                 && "snapshot" in params
                 && params.snapshot === snapshot.id
                 && duplicateReference
@@ -776,7 +1197,8 @@ describe("API", { concurrency }, () => {
                 return true;
             }
             const response = apiRequest(method, params);
-            if (method !== "updateSnapshot" || typeof response !== "object" || response === null) return response;
+            if (method !== "updateSnapshot" || typeof response !== "object" || response == undefined) return response;
+            // eslint-disable-next-line local/no-in-operator -- Narrow the response.
             if (!("snapshot" in response) || typeof response.snapshot !== "number") return response;
             apiRequest("release", { snapshot: response.snapshot });
             duplicateReference = true;
@@ -817,9 +1239,9 @@ describe("API", { concurrency }, () => {
     });
 
     test("snapshot.update reconfigures module resolution providers", () => {
-        const root = toRootedFilePath("/src/index.ts", undefined);
-        const providedA = toRootedFilePath("/a.d.ts", undefined);
-        const providedB = toRootedFilePath("/b.d.ts", undefined);
+        const root = toRootedFilePath("/src/index.ts", /*currentDirectory*/ undefined);
+        const providedA = toRootedFilePath("/a.d.ts", /*currentDirectory*/ undefined);
+        const providedB = toRootedFilePath("/b.d.ts", /*currentDirectory*/ undefined);
         const { api: disposableAPI, fs } = spawnAPIWithFS({
             [root]: `import { value } from "pkg"; export { value };`,
             [providedA]: `export declare const value: "a";`,
@@ -847,10 +1269,10 @@ describe("API", { concurrency }, () => {
         });
 
         const initial = api.createSnapshot({ createPrograms: [createProgram(resolverA)] });
-        const programId = initial.operation.createdPrograms![0].id;
+        const programId = initial.operation.createdPrograms[0].id;
         assert.deepEqual([...initial.getProgram(programId)!.getSourceFileNames()].sort(), [providedA, root]);
         assert.equal(
-            (resolverA.resolveModuleName("pkg", "/src", undefined, { snapshot: initial })).resolvedModule?.resolvedFileName,
+            (resolverA.resolveModuleName("pkg", "/src", /*resolutionMode*/ undefined, { snapshot: initial })).resolvedModule?.resolvedFileName,
             providedA,
         );
         assert.equal((resolverA.resolveModuleName("pkg", "/src")).resolvedModule?.resolvedFileName, providedA);
@@ -860,7 +1282,7 @@ describe("API", { concurrency }, () => {
         });
         assert.deepEqual([...sameSet.getProgram(programId)!.getSourceFileNames()].sort(), [providedA, root]);
 
-        fs.writeFile!(root, `import { value } from "pkg"; export const updated = value;`);
+        fs.writeFile(root, `import { value } from "pkg"; export const updated = value;`);
         const sameSetAfterEdit = sameSet.update({
             reconfigurePrograms: [{ id: programId, ...createProgram(resolverA) }],
             fileNotifications: { changed: [root] },
@@ -873,7 +1295,7 @@ describe("API", { concurrency }, () => {
         assert.deepEqual([...changedSet.getProgram(programId)!.getSourceFileNames()].sort(), [providedB, root]);
 
         const removedSet = sameSetAfterEdit.update({
-            reconfigurePrograms: [{ id: programId, ...createProgram(undefined) }],
+            reconfigurePrograms: [{ id: programId, ...createProgram(/*moduleResolver*/ undefined) }],
         });
         assert.deepEqual(removedSet.getProgram(programId)!.getSourceFileNames(), [root]);
 
@@ -895,12 +1317,163 @@ describe("API", { concurrency }, () => {
         const callbackSnapshot = api.createSnapshot({
             createPrograms: [createProgram(callbackResolver)],
         });
-        const callbackProgramId = callbackSnapshot.operation.createdPrograms![0].id;
+        const callbackProgramId = callbackSnapshot.operation.createdPrograms[0].id;
         const repeatedCallback = callbackSnapshot.update({
             reconfigurePrograms: [{ id: callbackProgramId, ...createProgram(callbackResolver) }],
         });
         assert.deepEqual([...repeatedCallback.getProgram(callbackProgramId)!.getSourceFileNames()].sort(), [providedA, root]);
         assert.equal(callbackCalls, 1);
+    });
+
+    test("module resolvers normalize URI document identifiers", () => {
+        const resolvedFileName = "/workspace/sub/node_modules/pkg/index.d.ts";
+        using api = spawnAPI({
+            "/workspace/sub/node_modules/pkg/package.json": JSON.stringify({ name: "pkg", version: "1.0.0", types: "index.d.ts" }),
+            [resolvedFileName]: "export {};",
+        });
+        const resolver = api.createModuleResolver({
+            typeRoots: [],
+            moduleResolution: ModuleResolutionKind.NodeNext,
+        });
+        for (const prefix of ["file:///", "file:/", "file:", "/"]) {
+            const directory = { uri: `${prefix}workspace/sub/src` };
+            const file = { uri: `${prefix}workspace/sub/src/index.ts` };
+            assert.equal((resolver.resolveModuleName("pkg", directory)).resolvedModule?.resolvedFileName, resolvedFileName, directory.uri);
+            assert.equal(
+                (resolver.resolveTypeReferenceDirective("pkg", file)).resolvedTypeReferenceDirective?.resolvedFileName,
+                resolvedFileName,
+                file.uri,
+            );
+        }
+    });
+
+    test("type reference resolver uses configured roots independently of module overrides", () => {
+        using api = new API({
+            cwd: "/workspace/project",
+            fs: createVirtualFileSystem({
+                "/workspace/project/types/pkg/package.json": JSON.stringify({ name: "@types/pkg", version: "1.0.0", types: "index.d.ts" }),
+                "/workspace/project/types/pkg/index.d.ts": "export {};",
+            }),
+        });
+        const resolver = api.createModuleResolver(
+            { typeRoots: ["types"], traceResolution: true },
+            {
+                moduleResolutions: { fallback: "unresolved", entries: [] },
+                resolveModuleName: () => {
+                    assert.fail("Type references must not invoke the module-name callback");
+                },
+            },
+        );
+        const result = resolver.resolveTypeReferenceDirective("pkg", "src/index.ts");
+        assert.equal(result.resolvedTypeReferenceDirective?.resolvedFileName, "/workspace/project/types/pkg/index.d.ts");
+        assert.equal(result.resolvedTypeReferenceDirective?.primary, true);
+        assert.ok(result.trace?.some(line => line.includes("successfully resolved")));
+        const missing = resolver.resolveTypeReferenceDirective("missing", "src/index.ts");
+        assert.equal(missing.resolvedTypeReferenceDirective, undefined);
+        assert.ok(missing.trace?.some(line => line.includes("was not resolved")));
+    });
+
+    test("type reference resolver honors conditional exports and resolution modes", () => {
+        using api = spawnAPI({
+            "/node_modules/pkg/package.json": JSON.stringify({
+                name: "pkg",
+                version: "1.0.0",
+                exports: { ".": { import: "./import.d.mts", require: "./require.d.cts" } },
+            }),
+            "/node_modules/pkg/import.d.mts": "export {};",
+            "/node_modules/pkg/require.d.cts": "export {};",
+        });
+        const resolver = api.createModuleResolver({
+            typeRoots: [],
+            module: ModuleKind.NodeNext,
+            moduleResolution: ModuleResolutionKind.NodeNext,
+        });
+        const esm = resolver.resolveTypeReferenceDirective("pkg", "/src/index.ts", ModuleKind.ESNext);
+        assert.equal(esm.resolvedTypeReferenceDirective?.resolvedFileName, "/node_modules/pkg/import.d.mts");
+        assert.equal(esm.resolvedTypeReferenceDirective?.packageId?.name, "pkg");
+        assert.equal(esm.resolvedTypeReferenceDirective?.primary, false);
+        assert.equal(esm.resolvedTypeReferenceDirective?.isExternalLibraryImport, true);
+        assert.equal(
+            (resolver.resolveTypeReferenceDirective("pkg", "/src/index.ts", ModuleKind.CommonJS)).resolvedTypeReferenceDirective?.resolvedFileName,
+            "/node_modules/pkg/require.d.cts",
+        );
+    });
+
+    test("type reference resolver retains snapshot filesystem state and checks disposal", () => {
+        const packageJson = toRootedFilePath("/node_modules/@types/pkg/package.json", /*currentDirectory*/ undefined);
+        const packageB = toRootedFilePath("/node_modules/@types/pkg/b.d.ts", /*currentDirectory*/ undefined);
+        const { api: disposableAPI, fs } = spawnAPIWithFS({
+            [packageJson]: JSON.stringify({ name: "@types/pkg", version: "1.0.0", types: "a.d.ts" }),
+            "/node_modules/@types/pkg/a.d.ts": "export {};",
+        });
+        using api = disposableAPI;
+        const resolver = api.createModuleResolver({});
+        const firstSnapshot = api.createSnapshot();
+        assert.equal(
+            (resolver.resolveTypeReferenceDirective("pkg", "/src/index.ts", /*resolutionMode*/ undefined, { snapshot: firstSnapshot })).resolvedTypeReferenceDirective?.resolvedFileName,
+            "/node_modules/@types/pkg/a.d.ts",
+        );
+        fs.writeFile(packageJson, JSON.stringify({ name: "@types/pkg", version: "1.0.0", types: "b.d.ts" }));
+        fs.writeFile(packageB, "export {};");
+        const secondSnapshot = firstSnapshot.update({
+            fileNotifications: { changed: [packageJson], created: [packageB] },
+        });
+        assert.equal(
+            (resolver.resolveTypeReferenceDirective("pkg", "/src/index.ts", /*resolutionMode*/ undefined, { snapshot: firstSnapshot })).resolvedTypeReferenceDirective?.resolvedFileName,
+            "/node_modules/@types/pkg/a.d.ts",
+        );
+        assert.equal(
+            (resolver.resolveTypeReferenceDirective("pkg", "/src/index.ts", /*resolutionMode*/ undefined, { snapshot: secondSnapshot })).resolvedTypeReferenceDirective?.resolvedFileName,
+            "/node_modules/@types/pkg/b.d.ts",
+        );
+        assert.equal(
+            (resolver.resolveTypeReferenceDirective("pkg", "/src/index.ts")).resolvedTypeReferenceDirective?.resolvedFileName,
+            "/node_modules/@types/pkg/b.d.ts",
+        );
+        firstSnapshot.dispose();
+        assert.throws(
+            () => resolver.resolveTypeReferenceDirective("pkg", "/src/index.ts", /*resolutionMode*/ undefined, { snapshot: firstSnapshot }),
+            /Snapshot is disposed/,
+        );
+        resolver.dispose();
+        assert.throws(
+            () => resolver.resolveTypeReferenceDirective("pkg", "/src/index.ts"),
+            /ModuleResolver is disposed/,
+        );
+    });
+
+    test("type reference resolver uses the in-progress snapshot filesystem", () => {
+        using api = spawnAPI({ "/src/index.ts": 'import "layered";' });
+        const compilerOptions = { noLib: true, types: [] };
+        const defaultResolver = api.createModuleResolver(compilerOptions);
+        const customResolver = api.createModuleResolver(compilerOptions, {
+            resolveModuleName: (name, containingDirectory, mode, { snapshot }) => {
+                assert.equal(name, "layered");
+                assert.ok(typeof snapshot === "number");
+                const result = defaultResolver.resolveTypeReferenceDirective(name, `${containingDirectory}/index.ts`, mode, { snapshot });
+                assert.ok(result.resolvedTypeReferenceDirective);
+                return { resolvedFileName: result.resolvedTypeReferenceDirective.resolvedFileName };
+            },
+        });
+        const snapshot = api.createSnapshot({
+            fileSystem: createFileSystemLayer([
+                ["/node_modules/@types/layered/package.json", JSON.stringify({ name: "@types/layered", version: "1.0.0", types: "index.d.ts" })],
+                ["/node_modules/@types/layered/index.d.ts", "export {};"],
+            ]),
+            createPrograms: [{
+                rootFiles: ["/src/index.ts"],
+                compilerOptions,
+                options: { moduleResolver: customResolver },
+            }],
+        });
+        assert.deepEqual(
+            [...snapshot.operation.createdPrograms[0].getSourceFileNames()].sort(),
+            ["/node_modules/@types/layered/index.d.ts", "/src/index.ts"],
+        );
+        assert.equal(
+            (defaultResolver.resolveTypeReferenceDirective("layered", "/src/index.ts")).resolvedTypeReferenceDirective,
+            undefined,
+        );
     });
 
     test("module resolver normalizes raw compiler option paths", () => {
@@ -912,13 +1485,13 @@ describe("API", { concurrency }, () => {
             tsBuildInfoFile: "cache/build.tsbuildinfo",
             typeRoots: ["types"],
         });
-        const result = resolver.resolveModuleName("./missing", "/src", undefined);
+        const result = resolver.resolveModuleName("./missing", "/src", /*resolutionMode*/ undefined);
         assert.equal(result.resolvedModule, undefined);
     });
 
     test("module resolver runs against snapshots or the host filesystem", () => {
-        const packageJson = toRootedFilePath("/node_modules/pkg/package.json", undefined);
-        const packageB = toRootedFilePath("/node_modules/pkg/b.d.ts", undefined);
+        const packageJson = toRootedFilePath("/node_modules/pkg/package.json", /*currentDirectory*/ undefined);
+        const packageB = toRootedFilePath("/node_modules/pkg/b.d.ts", /*currentDirectory*/ undefined);
         const { api: disposableAPI, fs } = spawnAPIWithFS({
             [packageJson]: JSON.stringify({ name: "pkg", version: "1.0.0", types: "a.d.ts" }),
             "/node_modules/pkg/a.d.ts": `export declare const value: "a";`,
@@ -930,12 +1503,12 @@ describe("API", { concurrency }, () => {
         });
         const firstSnapshot = api.createSnapshot();
         assert.equal(
-            (resolver.resolveModuleName("pkg", "/src", undefined, { snapshot: firstSnapshot })).resolvedModule?.resolvedFileName,
-            toRootedFilePath("/node_modules/pkg/a.d.ts", undefined),
+            (resolver.resolveModuleName("pkg", "/src", /*resolutionMode*/ undefined, { snapshot: firstSnapshot })).resolvedModule?.resolvedFileName,
+            toRootedFilePath("/node_modules/pkg/a.d.ts", /*currentDirectory*/ undefined),
         );
 
-        fs.writeFile!(packageJson, JSON.stringify({ name: "pkg", version: "1.0.0", types: "b.d.ts" }));
-        fs.writeFile!(packageB, `export declare const value: "b";`);
+        fs.writeFile(packageJson, JSON.stringify({ name: "pkg", version: "1.0.0", types: "b.d.ts" }));
+        fs.writeFile(packageB, `export declare const value: "b";`);
         const secondSnapshot = firstSnapshot.update({
             fileNotifications: {
                 changed: [packageJson],
@@ -944,12 +1517,12 @@ describe("API", { concurrency }, () => {
         });
 
         assert.equal(
-            (resolver.resolveModuleName("pkg", "/src", undefined, { snapshot: firstSnapshot })).resolvedModule?.resolvedFileName,
-            toRootedFilePath("/node_modules/pkg/a.d.ts", undefined),
+            (resolver.resolveModuleName("pkg", "/src", /*resolutionMode*/ undefined, { snapshot: firstSnapshot })).resolvedModule?.resolvedFileName,
+            toRootedFilePath("/node_modules/pkg/a.d.ts", /*currentDirectory*/ undefined),
         );
         assert.equal(
-            (resolver.resolveModuleName("pkg", "/src", undefined, { snapshot: secondSnapshot })).resolvedModule?.resolvedFileName,
-            toRootedFilePath("/node_modules/pkg/b.d.ts", undefined),
+            (resolver.resolveModuleName("pkg", "/src", /*resolutionMode*/ undefined, { snapshot: secondSnapshot })).resolvedModule?.resolvedFileName,
+            toRootedFilePath("/node_modules/pkg/b.d.ts", /*currentDirectory*/ undefined),
         );
         assert.equal(
             (resolver.resolveModuleName("pkg", "/src")).resolvedModule?.resolvedFileName,
@@ -1130,7 +1703,7 @@ import "pkg/feature";`,
         });
 
         assert.deepEqual(
-            [...snapshot.operation.createdPrograms![0].getSourceFileNames()].sort(),
+            [...snapshot.operation.createdPrograms[0].getSourceFileNames()].sort(),
             ["/node_modules/@types/resolver-types/index.d.ts", "/node_modules/pkg/dist/feature.d.ts", "/src/index.ts"],
         );
     });
@@ -1288,7 +1861,8 @@ declare module "augmentation" {}`,
         };
         // @ts-expect-error raw path strings are not finalized compiler options
         const _finalizedOptions: CompilerOptions = rawOptions;
-        const _rawOptions: RawCompilerOptions = undefined! as CompilerOptions;
+        const finalizedOptions: CompilerOptions = undefined!;
+        const _rawOptions: RawCompilerOptions = finalizedOptions;
 
         const program = api.createProgram(["/src/index.ts", "/src/component.vue"], rawOptions);
         const compilerOptions: CompilerOptions = program.getCompilerOptions();
@@ -1298,14 +1872,14 @@ declare module "augmentation" {}`,
             {
                 noLib: true,
                 allowNonTsExtensions: true,
-                outDir: toRootedDirectoryPath(resolve(serverCurrentDirectory, "dist"), undefined),
+                outDir: toRootedDirectoryPath(resolve(serverCurrentDirectory, "dist"), /*currentDirectory*/ undefined),
                 paths: { "*a": ["/src/first.ts"], "*": ["/src/fallback.ts"] },
                 rootDirs: [
-                    toRootedDirectoryPath(resolve(serverCurrentDirectory, "src"), undefined),
-                    toRootedDirectoryPath(resolve(serverCurrentDirectory, "generated"), undefined),
+                    toRootedDirectoryPath(resolve(serverCurrentDirectory, "src"), /*currentDirectory*/ undefined),
+                    toRootedDirectoryPath(resolve(serverCurrentDirectory, "generated"), /*currentDirectory*/ undefined),
                 ],
                 suppressOutputPathCheck: true,
-                tsBuildInfoFile: toRootedFilePath(resolve(serverCurrentDirectory, "cache/build.tsbuildinfo"), undefined),
+                tsBuildInfoFile: toRootedFilePath(resolve(serverCurrentDirectory, "cache/build.tsbuildinfo"), /*currentDirectory*/ undefined),
             } satisfies CompilerOptions,
         );
         assert.equal((program.getSemanticDiagnostics("/src/index.ts")).length, 0);
@@ -1391,7 +1965,7 @@ declare module "augmentation" {}`,
         using api = spawnAPI();
 
         const config = api.parseConfigFile("/tsconfig.json");
-        assert.deepEqual(config.fileNames, ["/src/index.ts", "/src/foo.ts"]);
+        assert.deepEqual([...config.fileNames].sort(), ["/src/foo.ts", "/src/index.ts"]);
         assert.deepEqual(config.options, { configFilePath: "/tsconfig.json" });
         assert.equal(config.compileOnSave, false);
         assert.equal(config.typeAcquisition, undefined);
@@ -1548,8 +2122,8 @@ describe("BuildOrchestrator", () => {
         );
 
         assert.equal((orchestrator.build()).status, 0);
-        assert.match(fs.readFile!(toRootedFilePath("/a/dist/index.js", undefined))!, /export const a = 1/);
-        assert.match(fs.readFile!(toRootedFilePath("/b/dist/index.js", undefined))!, /export const b = 2/);
+        assert.match(fs.readFile(toRootedFilePath("/a/dist/index.js", /*currentDirectory*/ undefined)), /export const a = 1/);
+        assert.match(fs.readFile(toRootedFilePath("/b/dist/index.js", /*currentDirectory*/ undefined)), /export const b = 2/);
     });
 
     test("returns diagnostics in build response information", () => {
@@ -1585,6 +2159,55 @@ describe("BuildOrchestrator", () => {
         }]);
     });
 
+    test("runs content mappers when the API allows external code", {
+        skip: process.env.TS_API_TEST_WASM ? "WASM cannot spawn external content mapper processes" : false,
+    }, t => {
+        const directory = mkdtempSync(join(tmpdir(), "ts-build-content-mapper-"));
+        t.after(() => rmSync(directory, { recursive: true, force: true }));
+        const mapperDirectory = join(directory, "node_modules", "mapper");
+        mkdirSync(mapperDirectory, { recursive: true });
+        const mapperScript = `
+            import { createMessageConnection } from ${JSON.stringify(new URL("../../vendor/vscode-jsonrpc/lib/node/main.js", import.meta.url).href)};
+            const connection = createMessageConnection(process.stdin, process.stdout);
+            connection.onRequest("initialize", () => ({ positionEncoding: "utf-8", diagnosticSource: "mapper" }));
+            connection.onRequest("openProject", () => ({}));
+            connection.onRequest("closeProject", () => null);
+            connection.onRequest("transform", ({ content }) => ({
+                text: "export {};",
+                extension: ".ts",
+                supplemental: [{ text: content, extension: ".ts" }],
+            }));
+            connection.listen();
+        `;
+        writeFileSync(
+            join(mapperDirectory, "package.json"),
+            JSON.stringify({
+                name: "mapper",
+                version: "1.0.0",
+                typescript: { contentMapper: { exec: [process.execPath, "--input-type=module", "--eval", mapperScript] } },
+            }),
+        );
+        writeFileSync(
+            join(directory, "tsconfig.json"),
+            JSON.stringify({
+                compilerOptions: { noEmit: true, incremental: true },
+                files: ["app.box", "main.ts"],
+                contentMappers: [{ package: "mapper", extensions: [".box"] }],
+            }),
+        );
+        writeFileSync(join(directory, "app.box"), "declare const supplementalValue: number;");
+        writeFileSync(join(directory, "main.ts"), "const value: string = supplementalValue;");
+        using api = new API({ cwd: directory, runExternalCode: true });
+        const expected = [[2322, "Type 'number' is not assignable to type 'string'."]];
+        for (let i = 0; i < 2; i++) {
+            // @ts-ignore -- Internal API exercised by source tests.
+            using orchestrator = api.createBuildOrchestrator(["tsconfig.json"], {});
+            const response = orchestrator.build();
+            assert.deepEqual(response.diagnostics?.map((diagnostic: { code: number; text: string; }) => [diagnostic.code, diagnostic.text]), expected);
+            assert.ok(existsSync(join(directory, "tsconfig.tsbuildinfo")));
+        }
+    });
+
     test("returns build response information after clean", () => {
         const { api: disposableApi } = spawnAPIWithFS({ ...files });
         using api = disposableApi;
@@ -1599,8 +2222,9 @@ describe("BuildOrchestrator", () => {
 
         const cleanResp1 = orchestrator.clean("/a/tsconfig.json");
         assert.equal(cleanResp1.status, 0);
-        assert.deepEqual(cleanResp1.diagnostics, undefined);
-        assert.deepEqual(cleanResp1.filesDeleted!.sort(), [
+        assert.deepEqual(cleanResp1.diagnostics, /*expected*/ undefined);
+        cleanResp1.filesDeleted!.sort();
+        assert.deepEqual(cleanResp1.filesDeleted, [
             "/a/dist/index.d.ts",
             "/a/dist/index.js",
             "/a/tsconfig.tsbuildinfo",
@@ -1609,14 +2233,15 @@ describe("BuildOrchestrator", () => {
         assert.equal(cleanResp1.statistics.ProjectsBuilt, 0);
         const buildResp1 = orchestrator.build("/a/tsconfig.json");
         assert.equal(buildResp1.status, 0);
-        assert.deepEqual(buildResp1.diagnostics, undefined);
+        assert.deepEqual(buildResp1.diagnostics, /*expected*/ undefined);
         assert.equal(buildResp1.statistics.Projects, 1);
         assert.equal(buildResp1.statistics.ProjectsBuilt, 1);
 
         const cleanRefResp = orchestrator.cleanReferences("/c/tsconfig.json");
         assert.equal(cleanRefResp.status, 0);
-        assert.deepEqual(cleanRefResp.diagnostics, undefined);
-        assert.deepEqual(cleanRefResp.filesDeleted!.sort(), [
+        assert.deepEqual(cleanRefResp.diagnostics, /*expected*/ undefined);
+        cleanRefResp.filesDeleted!.sort();
+        assert.deepEqual(cleanRefResp.filesDeleted, [
             "/a/dist/index.d.ts",
             "/a/dist/index.js",
             "/a/tsconfig.tsbuildinfo",
@@ -1628,12 +2253,13 @@ describe("BuildOrchestrator", () => {
         assert.equal(cleanRefResp.statistics.ProjectsBuilt, 0);
         const buildRefsResp = orchestrator.buildReferences("/c/tsconfig.json");
         assert.equal(buildRefsResp.status, 0);
-        assert.deepEqual(buildRefsResp.diagnostics, undefined);
+        assert.deepEqual(buildRefsResp.diagnostics, /*expected*/ undefined);
 
         const cleanResp2 = orchestrator.clean();
         assert.equal(cleanResp2.status, 0);
-        assert.deepEqual(cleanResp2.diagnostics, undefined);
-        assert.deepEqual(cleanResp2.filesDeleted!.sort(), [
+        assert.deepEqual(cleanResp2.diagnostics, /*expected*/ undefined);
+        cleanResp2.filesDeleted!.sort();
+        assert.deepEqual(cleanResp2.filesDeleted, [
             "/a/dist/index.d.ts",
             "/a/dist/index.js",
             "/a/tsconfig.tsbuildinfo",
@@ -1648,7 +2274,7 @@ describe("BuildOrchestrator", () => {
         assert.equal(cleanResp2.statistics.ProjectsBuilt, 0);
         const buildResp2 = orchestrator.build();
         assert.equal(buildResp2.status, 0);
-        assert.deepEqual(buildResp2.diagnostics, undefined);
+        assert.deepEqual(buildResp2.diagnostics, /*expected*/ undefined);
         assert.equal(buildResp2.statistics.Projects, 3);
         assert.equal(buildResp2.statistics.ProjectsBuilt, 3);
     });
@@ -1668,15 +2294,16 @@ describe("BuildOrchestrator", () => {
 
         const response = orchestrator.clean();
         assert.equal(response.status, 0);
-        assert.deepEqual(response.diagnostics, undefined);
-        assert.deepEqual(response.filesDeleted!.sort(), [
+        assert.deepEqual(response.diagnostics, /*expected*/ undefined);
+        response.filesDeleted!.sort();
+        assert.deepEqual(response.filesDeleted, [
             "/a/dist/index.d.ts",
             "/a/dist/index.js",
         ]);
         assert.equal(response.statistics.Projects, 1);
         assert.equal(response.statistics.ProjectsBuilt, 0);
-        assert.equal(fs.readFile!(toRootedFilePath("/a/dist/index.d.ts", undefined)), serverFS.useOS);
-        assert.equal(fs.readFile!(toRootedFilePath("/a/dist/index.js", undefined)), serverFS.useOS);
+        assert.equal(fs.readFile(toRootedFilePath("/a/dist/index.d.ts", /*currentDirectory*/ undefined)), serverFS.useOS);
+        assert.equal(fs.readFile(toRootedFilePath("/a/dist/index.js", /*currentDirectory*/ undefined)), serverFS.useOS);
     });
 
     test("rebuilds projects after multiple file system changes", () => {
@@ -1689,24 +2316,24 @@ describe("BuildOrchestrator", () => {
         );
 
         assert.equal((orchestrator.build()).status, 0);
-        assert.match(fs.readFile!(toRootedFilePath("/a/dist/index.js", undefined))!, /export const a = 1/);
-        assert.match(fs.readFile!(toRootedFilePath("/b/dist/index.js", undefined))!, /export const b = 2/);
+        assert.match(fs.readFile(toRootedFilePath("/a/dist/index.js", /*currentDirectory*/ undefined)), /export const a = 1/);
+        assert.match(fs.readFile(toRootedFilePath("/b/dist/index.js", /*currentDirectory*/ undefined)), /export const b = 2/);
 
-        fs.writeFile!(toRootedFilePath("/a/src/index.ts", undefined), `export const a = 10;`);
+        fs.writeFile(toRootedFilePath("/a/src/index.ts", /*currentDirectory*/ undefined), `export const a = 10;`);
         assert.equal((orchestrator.build()).status, 0);
-        assert.match(fs.readFile!(toRootedFilePath("/a/dist/index.js", undefined))!, /export const a = 10/);
-        assert.match(fs.readFile!(toRootedFilePath("/b/dist/index.js", undefined))!, /export const b = 2/);
+        assert.match(fs.readFile(toRootedFilePath("/a/dist/index.js", /*currentDirectory*/ undefined)), /export const a = 10/);
+        assert.match(fs.readFile(toRootedFilePath("/b/dist/index.js", /*currentDirectory*/ undefined)), /export const b = 2/);
 
-        fs.writeFile!(toRootedFilePath("/b/src/index.ts", undefined), `export const b = 20;`);
+        fs.writeFile(toRootedFilePath("/b/src/index.ts", /*currentDirectory*/ undefined), `export const b = 20;`);
         assert.equal((orchestrator.build()).status, 0);
-        assert.match(fs.readFile!(toRootedFilePath("/a/dist/index.js", undefined))!, /export const a = 10/);
-        assert.match(fs.readFile!(toRootedFilePath("/b/dist/index.js", undefined))!, /export const b = 20/);
+        assert.match(fs.readFile(toRootedFilePath("/a/dist/index.js", /*currentDirectory*/ undefined)), /export const a = 10/);
+        assert.match(fs.readFile(toRootedFilePath("/b/dist/index.js", /*currentDirectory*/ undefined)), /export const b = 20/);
 
-        fs.writeFile!(toRootedFilePath("/a/src/index.ts", undefined), `export const a = 100;`);
-        fs.writeFile!(toRootedFilePath("/b/src/index.ts", undefined), `export const b = 200;`);
+        fs.writeFile(toRootedFilePath("/a/src/index.ts", /*currentDirectory*/ undefined), `export const a = 100;`);
+        fs.writeFile(toRootedFilePath("/b/src/index.ts", /*currentDirectory*/ undefined), `export const b = 200;`);
         assert.equal((orchestrator.build()).status, 0);
-        assert.match(fs.readFile!(toRootedFilePath("/a/dist/index.js", undefined))!, /export const a = 100/);
-        assert.match(fs.readFile!(toRootedFilePath("/b/dist/index.js", undefined))!, /export const b = 200/);
+        assert.match(fs.readFile(toRootedFilePath("/a/dist/index.js", /*currentDirectory*/ undefined)), /export const a = 100/);
+        assert.match(fs.readFile(toRootedFilePath("/b/dist/index.js", /*currentDirectory*/ undefined)), /export const b = 200/);
     });
 
     test("clean removes build outputs", () => {
@@ -1719,13 +2346,13 @@ describe("BuildOrchestrator", () => {
         );
 
         assert.equal((orchestrator.build()).status, 0);
-        assert.ok(fs.readFile!(toRootedFilePath("/c/dist/index.js", undefined)));
-        assert.ok(fs.readFile!(toRootedFilePath("/b/dist/index.js", undefined)));
-        assert.ok(fs.readFile!(toRootedFilePath("/a/dist/index.js", undefined)));
+        assert.ok(fs.readFile(toRootedFilePath("/c/dist/index.js", /*currentDirectory*/ undefined)));
+        assert.ok(fs.readFile(toRootedFilePath("/b/dist/index.js", /*currentDirectory*/ undefined)));
+        assert.ok(fs.readFile(toRootedFilePath("/a/dist/index.js", /*currentDirectory*/ undefined)));
         assert.equal((orchestrator.clean()).status, 0);
-        assert.equal(fs.readFile!(toRootedFilePath("/c/dist/index.js", undefined)), serverFS.useOS);
-        assert.equal(fs.readFile!(toRootedFilePath("/b/dist/index.js", undefined)), serverFS.useOS);
-        assert.equal(fs.readFile!(toRootedFilePath("/a/dist/index.js", undefined)), serverFS.useOS);
+        assert.equal(fs.readFile(toRootedFilePath("/c/dist/index.js", /*currentDirectory*/ undefined)), serverFS.useOS);
+        assert.equal(fs.readFile(toRootedFilePath("/b/dist/index.js", /*currentDirectory*/ undefined)), serverFS.useOS);
+        assert.equal(fs.readFile(toRootedFilePath("/a/dist/index.js", /*currentDirectory*/ undefined)), serverFS.useOS);
     });
 
     test("builds and cleans selected projects after file system changes", () => {
@@ -1738,35 +2365,35 @@ describe("BuildOrchestrator", () => {
         );
 
         assert.equal((orchestrator.build("/a/tsconfig.json")).status, 0);
-        assert.match(fs.readFile!(toRootedFilePath("/a/dist/index.js", undefined))!, /export const a = 1/);
-        assert.equal(fs.readFile!(toRootedFilePath("/b/dist/index.js", undefined)), serverFS.useOS);
-        assert.equal(fs.readFile!(toRootedFilePath("/c/dist/index.js", undefined)), serverFS.useOS);
+        assert.match(fs.readFile(toRootedFilePath("/a/dist/index.js", /*currentDirectory*/ undefined)), /export const a = 1/);
+        assert.equal(fs.readFile(toRootedFilePath("/b/dist/index.js", /*currentDirectory*/ undefined)), serverFS.useOS);
+        assert.equal(fs.readFile(toRootedFilePath("/c/dist/index.js", /*currentDirectory*/ undefined)), serverFS.useOS);
 
-        fs.writeFile!(toRootedFilePath("/a/src/index.ts", undefined), `export const a = 10;`);
+        fs.writeFile(toRootedFilePath("/a/src/index.ts", /*currentDirectory*/ undefined), `export const a = 10;`);
         assert.equal((orchestrator.build("/b/tsconfig.json")).status, 0);
-        assert.match(fs.readFile!(toRootedFilePath("/a/dist/index.js", undefined))!, /export const a = 1/);
-        assert.match(fs.readFile!(toRootedFilePath("/b/dist/index.js", undefined))!, /export const b = 2/);
-        assert.equal(fs.readFile!(toRootedFilePath("/c/dist/index.js", undefined)), serverFS.useOS);
+        assert.match(fs.readFile(toRootedFilePath("/a/dist/index.js", /*currentDirectory*/ undefined)), /export const a = 1/);
+        assert.match(fs.readFile(toRootedFilePath("/b/dist/index.js", /*currentDirectory*/ undefined)), /export const b = 2/);
+        assert.equal(fs.readFile(toRootedFilePath("/c/dist/index.js", /*currentDirectory*/ undefined)), serverFS.useOS);
 
-        fs.writeFile!(toRootedFilePath("/b/src/index.ts", undefined), `export const b = 20;`);
+        fs.writeFile(toRootedFilePath("/b/src/index.ts", /*currentDirectory*/ undefined), `export const b = 20;`);
         assert.equal((orchestrator.clean("/a/tsconfig.json")).status, 0);
-        assert.equal(fs.readFile!(toRootedFilePath("/a/dist/index.js", undefined)), serverFS.useOS);
-        assert.match(fs.readFile!(toRootedFilePath("/b/dist/index.js", undefined))!, /export const b = 2/);
-        assert.equal(fs.readFile!(toRootedFilePath("/c/dist/index.js", undefined)), serverFS.useOS);
+        assert.equal(fs.readFile(toRootedFilePath("/a/dist/index.js", /*currentDirectory*/ undefined)), serverFS.useOS);
+        assert.match(fs.readFile(toRootedFilePath("/b/dist/index.js", /*currentDirectory*/ undefined)), /export const b = 2/);
+        assert.equal(fs.readFile(toRootedFilePath("/c/dist/index.js", /*currentDirectory*/ undefined)), serverFS.useOS);
 
         assert.equal((orchestrator.build()).status, 0);
-        assert.match(fs.readFile!(toRootedFilePath("/a/dist/index.js", undefined))!, /export const a = 10/);
-        assert.match(fs.readFile!(toRootedFilePath("/b/dist/index.js", undefined))!, /export const b = 2/);
-        assert.match(fs.readFile!(toRootedFilePath("/c/dist/index.js", undefined))!, /export const c = 3/);
+        assert.match(fs.readFile(toRootedFilePath("/a/dist/index.js", /*currentDirectory*/ undefined)), /export const a = 10/);
+        assert.match(fs.readFile(toRootedFilePath("/b/dist/index.js", /*currentDirectory*/ undefined)), /export const b = 2/);
+        assert.match(fs.readFile(toRootedFilePath("/c/dist/index.js", /*currentDirectory*/ undefined)), /export const c = 3/);
 
         assert.equal((orchestrator.clean("/b/tsconfig.json")).status, 0);
-        assert.match(fs.readFile!(toRootedFilePath("/a/dist/index.js", undefined))!, /export const a = 10/);
-        assert.equal(fs.readFile!(toRootedFilePath("/b/dist/index.js", undefined)), serverFS.useOS);
-        assert.match(fs.readFile!(toRootedFilePath("/c/dist/index.js", undefined))!, /export const c = 3/);
+        assert.match(fs.readFile(toRootedFilePath("/a/dist/index.js", /*currentDirectory*/ undefined)), /export const a = 10/);
+        assert.equal(fs.readFile(toRootedFilePath("/b/dist/index.js", /*currentDirectory*/ undefined)), serverFS.useOS);
+        assert.match(fs.readFile(toRootedFilePath("/c/dist/index.js", /*currentDirectory*/ undefined)), /export const c = 3/);
 
-        fs.writeFile!(toRootedFilePath("/b/dist/index.js", undefined), `export const b = 2`);
+        fs.writeFile(toRootedFilePath("/b/dist/index.js", /*currentDirectory*/ undefined), `export const b = 2`);
         assert.equal((orchestrator.clean("/b/tsconfig.json")).status, 0);
-        assert.equal(fs.readFile!(toRootedFilePath("/b/dist/index.js", undefined)), serverFS.useOS);
+        assert.equal(fs.readFile(toRootedFilePath("/b/dist/index.js", /*currentDirectory*/ undefined)), serverFS.useOS);
     });
 
     test("builds only references of a selected project", () => {
@@ -1774,7 +2401,7 @@ describe("BuildOrchestrator", () => {
             ...files,
         });
         using api = disposableApi;
-        const options = api.parseCommandLine([]);
+        api.parseCommandLine([]);
         // @ts-ignore -- Internal API exercised by source tests.
         const orchestrator = api.createBuildOrchestrator(
             ["/c/tsconfig.json"],
@@ -1782,9 +2409,9 @@ describe("BuildOrchestrator", () => {
         );
 
         assert.equal((orchestrator.buildReferences("/c/tsconfig.json")).status, 0);
-        assert.match(fs.readFile!(toRootedFilePath("/a/dist/index.js", undefined))!, /export const a = 1/);
-        assert.match(fs.readFile!(toRootedFilePath("/b/dist/index.js", undefined))!, /export const b = 2/);
-        assert.equal(fs.readFile!(toRootedFilePath("/c/dist/index.js", undefined)), serverFS.useOS);
+        assert.match(fs.readFile(toRootedFilePath("/a/dist/index.js", /*currentDirectory*/ undefined)), /export const a = 1/);
+        assert.match(fs.readFile(toRootedFilePath("/b/dist/index.js", /*currentDirectory*/ undefined)), /export const b = 2/);
+        assert.equal(fs.readFile(toRootedFilePath("/c/dist/index.js", /*currentDirectory*/ undefined)), serverFS.useOS);
     });
 
     test("cleans only references of a selected project", () => {
@@ -1799,22 +2426,22 @@ describe("BuildOrchestrator", () => {
         );
 
         assert.equal((orchestrator.build()).status, 0);
-        assert.ok(fs.readFile!(toRootedFilePath("/a/dist/index.js", undefined)));
-        assert.ok(fs.readFile!(toRootedFilePath("/b/dist/index.js", undefined)));
-        assert.ok(fs.readFile!(toRootedFilePath("/c/dist/index.js", undefined)));
+        assert.ok(fs.readFile(toRootedFilePath("/a/dist/index.js", /*currentDirectory*/ undefined)));
+        assert.ok(fs.readFile(toRootedFilePath("/b/dist/index.js", /*currentDirectory*/ undefined)));
+        assert.ok(fs.readFile(toRootedFilePath("/c/dist/index.js", /*currentDirectory*/ undefined)));
 
         assert.equal((orchestrator.cleanReferences("/c/tsconfig.json")).status, 0);
-        assert.equal(fs.readFile!(toRootedFilePath("/a/dist/index.js", undefined)), serverFS.useOS);
-        assert.equal(fs.readFile!(toRootedFilePath("/b/dist/index.js", undefined)), serverFS.useOS);
-        assert.ok(fs.readFile!(toRootedFilePath("/c/dist/index.js", undefined)));
+        assert.equal(fs.readFile(toRootedFilePath("/a/dist/index.js", /*currentDirectory*/ undefined)), serverFS.useOS);
+        assert.equal(fs.readFile(toRootedFilePath("/b/dist/index.js", /*currentDirectory*/ undefined)), serverFS.useOS);
+        assert.ok(fs.readFile(toRootedFilePath("/c/dist/index.js", /*currentDirectory*/ undefined)));
 
         assert.equal((orchestrator.build()).status, 0);
-        assert.ok(fs.readFile!(toRootedFilePath("/a/dist/index.js", undefined)));
-        assert.ok(fs.readFile!(toRootedFilePath("/b/dist/index.js", undefined)));
+        assert.ok(fs.readFile(toRootedFilePath("/a/dist/index.js", /*currentDirectory*/ undefined)));
+        assert.ok(fs.readFile(toRootedFilePath("/b/dist/index.js", /*currentDirectory*/ undefined)));
         assert.equal((orchestrator.cleanReferences()).status, 0);
-        assert.equal(fs.readFile!(toRootedFilePath("/a/dist/index.js", undefined)), serverFS.useOS);
-        assert.equal(fs.readFile!(toRootedFilePath("/b/dist/index.js", undefined)), serverFS.useOS);
-        assert.ok(fs.readFile!(toRootedFilePath("/c/dist/index.js", undefined)));
+        assert.equal(fs.readFile(toRootedFilePath("/a/dist/index.js", /*currentDirectory*/ undefined)), serverFS.useOS);
+        assert.equal(fs.readFile(toRootedFilePath("/b/dist/index.js", /*currentDirectory*/ undefined)), serverFS.useOS);
+        assert.ok(fs.readFile(toRootedFilePath("/c/dist/index.js", /*currentDirectory*/ undefined)));
     });
 
     test("handles invalidated projects and cleans the last built configuration", () => {
@@ -1839,28 +2466,73 @@ describe("BuildOrchestrator", () => {
         );
 
         assert.equal((orchestrator.build()).status, 0);
-        assert.match(fs.readFile!(toRootedFilePath("/d/dist/index.js", undefined))!, /export const d = 4/);
+        assert.match(fs.readFile(toRootedFilePath("/d/dist/index.js", /*currentDirectory*/ undefined)), /export const d = 4/);
 
-        fs.writeFile!(
-            toRootedFilePath("/d/tsconfig.json", undefined),
+        fs.writeFile(
+            toRootedFilePath("/d/tsconfig.json", /*currentDirectory*/ undefined),
             JSON.stringify({
                 compilerOptions: { composite: true, outDir: "lib", rootDir: "src" },
                 files: ["src/index.ts"],
             }),
         );
-        fs.writeFile!(toRootedFilePath("/d/lib/index.js", undefined), `export const d = 40;`);
+        fs.writeFile(toRootedFilePath("/d/lib/index.js", /*currentDirectory*/ undefined), `export const d = 40;`);
 
         assert.equal((orchestrator.clean("/d/tsconfig.json")).status, 0);
-        assert.equal(fs.readFile!(toRootedFilePath("/d/dist/index.js", undefined)), serverFS.useOS);
-        assert.ok(fs.readFile!(toRootedFilePath("/d/lib/index.js", undefined)));
+        assert.equal(fs.readFile(toRootedFilePath("/d/dist/index.js", /*currentDirectory*/ undefined)), serverFS.useOS);
+        assert.ok(fs.readFile(toRootedFilePath("/d/lib/index.js", /*currentDirectory*/ undefined)));
 
         assert.equal((orchestrator.build()).status, 0);
-        assert.match(fs.readFile!(toRootedFilePath("/d/lib/index.js", undefined))!, /export const d = 4/);
-        assert.equal(fs.readFile!(toRootedFilePath("/d/dist/index.js", undefined)), serverFS.useOS);
+        assert.match(fs.readFile(toRootedFilePath("/d/lib/index.js", /*currentDirectory*/ undefined)), /export const d = 4/);
+        assert.equal(fs.readFile(toRootedFilePath("/d/dist/index.js", /*currentDirectory*/ undefined)), serverFS.useOS);
     });
 });
 
 describe("Checker - getImmediateAliasedSymbol", { concurrency }, () => {
+    for (const declaration of [`import * as X from "./mod";`, `export * as X from "./mod";`]) {
+        for (const moduleContent of [`export default class User {}`, `export class User {}`]) {
+            test(`preserves module symbol identity for ${declaration} with ${moduleContent}`, () => {
+                using api = spawnAPI({
+                    "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
+                    "/src/mod.ts": moduleContent,
+                    "/src/main.ts": declaration,
+                });
+
+                const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+                const checker = snapshot.getConfiguredProject("/tsconfig.json")!.checker;
+                const moduleSymbol = checker.getSymbolOfSourceFile("/src/mod.ts");
+                assert.ok(moduleSymbol);
+                const aliasSymbol = checker.getSymbolAtPosition("/src/main.ts", declaration.indexOf("X"));
+                assert.ok(aliasSymbol);
+                assert.equal(checker.getImmediateAliasedSymbol(aliasSymbol) === moduleSymbol, true);
+                assert.equal(checker.getImmediateAliasedSymbol(aliasSymbol) === moduleSymbol, true);
+            });
+        }
+    }
+
+    test("preserves the export assignment alias of a namespace import", () => {
+        const declaration = `import * as X from "./mod";`;
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
+            "/src/user.ts": `export class User {}`,
+            "/src/mod.ts": `import { User } from "./user"; export = User;`,
+            "/src/main.ts": declaration,
+        });
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const checker = snapshot.getConfiguredProject("/tsconfig.json")!.checker;
+        const moduleSymbol = checker.getSymbolOfSourceFile("/src/mod.ts");
+        assert.ok(moduleSymbol);
+        const exportAssignment = (moduleSymbol.getExports()).get(InternalSymbolName.ExportEquals);
+        assert.ok(exportAssignment);
+        const aliasSymbol = checker.getSymbolAtPosition("/src/main.ts", declaration.indexOf("X"));
+        assert.ok(aliasSymbol);
+        assert.equal(checker.getImmediateAliasedSymbol(aliasSymbol) === exportAssignment, true);
+        const resolved = checker.getAliasedSymbol(aliasSymbol);
+        assert.ok(resolved);
+        assert.equal(resolved.name, "User");
+        assert.ok(resolved.flags & SymbolFlags.Class);
+    });
+
     test("resolves one level of alias indirection", () => {
         using api = spawnAPI({
             "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
@@ -1900,7 +2572,7 @@ test<Bravo>();
         const project = snapshot.getConfiguredProject("/tsconfig.json")!;
         const sourceFile = project.program.getSourceFile("/src/main.ts");
         assert.ok(sourceFile);
-        const nodes: Array<Node> = [];
+        const nodes: Node[] = [];
         sourceFile.forEachChild(node => {
             if (isExpressionStatement(node) && isCallExpression(node.expression) && node.expression.typeArguments) {
                 nodes.push(node.expression.typeArguments[0]);
@@ -1936,7 +2608,7 @@ describe("Snapshot", { concurrency }, () => {
 
         const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
         const project = snapshot.getConfiguredProject("/tsconfig.json")!;
-        assert.deepEqual(project.parsedCommandLine.fileNames, ["/src/index.ts", "/src/foo.ts"]);
+        assert.deepEqual([...project.parsedCommandLine.fileNames].sort(), ["/src/foo.ts", "/src/index.ts"]);
         assert.deepEqual(project.parsedCommandLine.options, { configFilePath: "/tsconfig.json" });
         assert.equal(project.parsedCommandLine.compileOnSave, true);
     });
@@ -2469,6 +3141,154 @@ describe("SourceFile", { concurrency }, () => {
         );
     });
 
+    test("Program accessors distinguish root files from source files", () => {
+        using api = spawnAPI({
+            "/src/main.ts": `import { value } from "./dependency"; export const result = value;`,
+            "/src/dependency.ts": `export const value = 1;`,
+        });
+        using program = api.createProgram(["/src/main.ts"], { noLib: true });
+        assert.ok(!Reflect.has(program, "getTypeChecker"));
+        assert.ok(!Reflect.has(program, "getResolvedProjectReferences"));
+        assert.ok(!Reflect.has(program, "getSourceFiles"));
+        assert.deepEqual(program.getRootFileNames(), ["/src/main.ts"]);
+        assert.deepEqual(program.getSourceFileNames(), ["/src/dependency.ts", "/src/main.ts"]);
+        assert.equal(program.getProjectReferences(), undefined);
+    });
+
+    test("Program statistics reflect checker work without forcing diagnostics", () => {
+        using api = spawnAPI(
+            {
+                "/src/main.ts": `type Box<T> = { value: T };
+export const box: Box<string> = { value: "hello" };
+export const other: { value: string } = box;`,
+            },
+            { collectTiming: true },
+        );
+        const snapshot = api.createSnapshot({
+            createPrograms: [{ rootFiles: ["/src/main.ts"], compilerOptions: { noLib: true } }],
+        });
+        const project = snapshot.getProjects()[0];
+        const program = project.program;
+        api.resetTimingInfo();
+        const statistics = program.getStatistics();
+        assert.deepEqual(program.getStatistics(), statistics);
+        assert.equal((api.getTimingInfo()).totals.requestCount, 2);
+        assert.ok(statistics.identifierCount > 0);
+        assert.ok(statistics.nodeCount > statistics.identifierCount);
+        assert.ok(statistics.symbolCount > 0);
+        assert.ok(statistics.typeCount > 0);
+        assert.equal(statistics.instantiationCount, 0);
+        assert.deepEqual(statistics.relationCacheSizes, { assignable: 0, identity: 0, subtype: 0, strictSubtype: 0 });
+
+        const file = (program.getSourceFile("/src/main.ts"))!;
+        const checker = project.checker;
+        const declaration = cast(file.statements[1], isVariableStatement).declarationList.declarations[0];
+        const type = checker.getTypeAtLocation(declaration.name);
+        type.getProperties();
+        const other = cast(file.statements[2], isVariableStatement).declarationList.declarations[0];
+        checker.isTypeAssignableTo(type, checker.getTypeAtLocation(other.name));
+        const updated = program.getStatistics();
+        assert.ok(updated.instantiationCount > statistics.instantiationCount);
+        assert.ok(updated.typeCount > statistics.typeCount);
+        assert.ok(updated.symbolCount >= statistics.symbolCount);
+        assert.ok(updated.relationCacheSizes.assignable > statistics.relationCacheSizes.assignable);
+        assert.equal(updated.identifierCount, statistics.identifierCount);
+        assert.equal(updated.nodeCount, statistics.nodeCount);
+    });
+
+    test("Program accessors handle empty programs and missing root files", () => {
+        using api = spawnAPI({});
+        using empty = api.createProgram([], { noLib: true });
+        assert.deepEqual(empty.getRootFileNames(), []);
+        assert.deepEqual(empty.getSourceFileNames(), []);
+        const statistics = empty.getStatistics();
+        assert.equal(statistics.nodeCount, 0);
+        assert.equal(statistics.identifierCount, 0);
+        assert.equal(empty.getProjectReferences(), undefined);
+        assert.deepEqual(empty.getProgramDiagnostics(), []);
+
+        using noReferences = api.createProgram([], { noLib: true }, { projectReferences: [] });
+        assert.deepEqual(noReferences.getProjectReferences(), []);
+
+        using missing = api.createProgram(["/missing.ts"], { noLib: true });
+        assert.deepEqual(missing.getRootFileNames(), ["/missing.ts"]);
+        assert.deepEqual(missing.getSourceFileNames(), []);
+        assert.ok((missing.getProgramDiagnostics()).some(diagnostic => diagnostic.code === 6053));
+    });
+
+    test("Program project references are available for configured and synthetic programs", () => {
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ files: [], references: [{ path: "./a" }, { path: "./missing" }, { path: "./b" }, { path: "./a" }] }),
+            "/a/tsconfig.json": JSON.stringify({ compilerOptions: { composite: true }, files: ["index.ts"], references: [{ path: "../b" }] }),
+            "/a/index.ts": "export const a = 1;",
+            "/b/tsconfig.json": JSON.stringify({ compilerOptions: { composite: true }, files: ["index.ts"], references: [{ path: "../a", circular: true }, { path: "../missing" }] }),
+            "/b/index.ts": "export const b = 1;",
+        });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const program = snapshot.getConfiguredProject("/tsconfig.json")!.program;
+        const references = program.getProjectReferences();
+        assert.equal(references?.length, 4);
+
+        using synthetic = api.createProgram([], { noLib: true }, { projectReferences: [{ path: "/a/tsconfig.json" }, { path: "/missing/tsconfig.json" }] });
+        assert.equal((synthetic.getProjectReferences())!.length, 2);
+    });
+
+    test("Project does not expose membership and file-list methods", () => {
+        using api = spawnAPI();
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        for (const method of ["containsFile", "getFileNames", "getRootFiles", "hasRoots", "isRoot", "hasConfigFile", "getSourceFile"]) {
+            assert.ok(!Reflect.has(project, method), `Project should not expose ${method}`);
+        }
+    });
+
+    test("getSourceFile includes supplemental files without physical files", {
+        skip: process.env.TS_API_TEST_WASM ? "WASM cannot spawn external content mapper processes" : false,
+    }, t => {
+        const directory = mkdtempSync(join(tmpdir(), "ts-project-membership-"));
+        t.after(() => rmSync(directory, { recursive: true, force: true }));
+        const mapperDirectory = join(directory, "node_modules", "mapper");
+        mkdirSync(mapperDirectory, { recursive: true });
+        const mapperScript = `
+            import { createMessageConnection } from ${JSON.stringify(new URL("../../vendor/vscode-jsonrpc/lib/node/main.js", import.meta.url).href)};
+            const connection = createMessageConnection(process.stdin, process.stdout);
+            connection.onRequest("initialize", () => ({ positionEncoding: "utf-8", diagnosticSource: "mapper" }));
+            connection.onRequest("openProject", () => ({}));
+            connection.onRequest("closeProject", () => null);
+            connection.onRequest("transform", ({ content }) => ({
+                text: "export {};",
+                extension: ".ts",
+                supplemental: [{ text: content, extension: ".ts" }],
+            }));
+            connection.listen();
+        `;
+        writeFileSync(
+            join(mapperDirectory, "package.json"),
+            JSON.stringify({
+                name: "mapper",
+                version: "1.0.0",
+                typescript: { contentMapper: { exec: [process.execPath, "--input-type=module", "--eval", mapperScript] } },
+            }),
+        );
+        const configFileName = toRootedFilePath(join(directory, "tsconfig.json"), /*currentDirectory*/ undefined);
+        writeFileSync(
+            configFileName,
+            JSON.stringify({
+                compilerOptions: { noLib: true },
+                files: ["app.box", "main.ts", "missing.ts"],
+                contentMappers: [{ package: "mapper", extensions: [".box"] }],
+            }),
+        );
+        writeFileSync(join(directory, "app.box"), "declare const supplementalValue: number;");
+        writeFileSync(join(directory, "main.ts"), "const value: number = supplementalValue;");
+        using api = new API({ cwd: directory, runExternalCode: true });
+        const snapshot = api.createSnapshot({ openProjects: [configFileName] });
+        const program = snapshot.getConfiguredProject(configFileName)!.program;
+        const supplementalFileName = toRootedFilePath(join(directory, "app.box.0.ts"), /*currentDirectory*/ undefined);
+        assert.equal(existsSync(supplementalFileName), false);
+        assert.ok(program.getSourceFile(supplementalFileName));
+    });
+
     test("getSourceFileNames returns all program files, not just root files", () => {
         using api = spawnAPI({
             "/tsconfig.json": JSON.stringify({
@@ -2624,8 +3444,8 @@ describe("SourceFile", { concurrency }, () => {
         (function walk(node: Node): void {
             visited.push({ kind: node.kind, pos: node.pos, end: node.end });
             node.forEachChild(walk, (nodes: NodeArray<Node>) => {
-                for (let i = 0; i < nodes.length; i++) {
-                    walk(nodes[i]);
+                for (const node of nodes) {
+                    walk(node);
                 }
                 return undefined;
             });
@@ -2694,6 +3514,7 @@ describe("API objects", { concurrency }, () => {
     test("template unicode escapes", () => {
         using api = spawnAPI({
             "/tsconfig.json": "{}",
+            // eslint-disable-next-line no-template-curly-in-string -- This string is TypeScript source.
             "/src/index.ts": "`\\ud800${0}\\udc00`",
         });
 
@@ -2790,7 +3611,7 @@ describe("Multiple snapshots", { concurrency }, () => {
         assert.equal(sf1.text, `export const foo = 42;`);
 
         // Mutate the file and create a new snapshot with the change
-        fs.writeFile!(toRootedFilePath("/src/foo.ts", undefined), `export const foo = "changed";`);
+        fs.writeFile(toRootedFilePath("/src/foo.ts", /*currentDirectory*/ undefined), `export const foo = "changed";`);
         const snap2 = api.createSnapshot({
             openProjects: ["/tsconfig.json"],
             fileNotifications: { changed: ["/src/foo.ts"] },
@@ -2826,7 +3647,7 @@ describe("Multiple snapshots", { concurrency }, () => {
         const snap1 = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
 
         // Add a brand new file
-        fs.writeFile!(toRootedFilePath("/src/bar.ts", undefined), `export const bar = true;`);
+        fs.writeFile(toRootedFilePath("/src/bar.ts", /*currentDirectory*/ undefined), `export const bar = true;`);
         const snap2 = api.createSnapshot({
             openProjects: ["/tsconfig.json"],
             fileNotifications: { created: ["/src/bar.ts"] },
@@ -2854,7 +3675,7 @@ describe("Multiple snapshots", { concurrency }, () => {
         ];
 
         for (const version of versions) {
-            fs.writeFile!(toRootedFilePath("/src/foo.ts", undefined), version);
+            fs.writeFile(toRootedFilePath("/src/foo.ts", /*currentDirectory*/ undefined), version);
             const snap = api.createSnapshot({
                 openProjects: ["/tsconfig.json"],
                 fileNotifications: { changed: ["/src/foo.ts"] },
@@ -2880,7 +3701,7 @@ describe("Multiple snapshots", { concurrency }, () => {
         const baseFirst = base.getConfiguredProject("/first/tsconfig.json")!.program.getSourceFile("/first/index.ts");
         const baseSecondProject = base.getConfiguredProject("/second/tsconfig.json")!;
 
-        fs.writeFile!(toRootedFilePath("/first/index.ts", undefined), `export const first = 2;`);
+        fs.writeFile(toRootedFilePath("/first/index.ts", /*currentDirectory*/ undefined), `export const first = 2;`);
         const updated = base.update({
             fileNotifications: { changed: ["/first/index.ts"] },
             ensurePrograms: [base.getConfiguredProject("/first/tsconfig.json")!.id],
@@ -2925,15 +3746,15 @@ describe("Multiple snapshots", { concurrency }, () => {
         assert.equal(created.getProjects().length, 3);
         const configuredProjectId: ConfiguredProjectId = created.getConfiguredProject("/configured/tsconfig.json")!.id;
         void configuredProjectId;
-        assert.strictEqual(created.operation.openedFiles![0].project, created.getProject(created.operation.openedFiles![0].project.id));
-        assert.strictEqual(created.operation.openedFiles![1].project, created.getConfiguredProject("/configured/tsconfig.json"));
+        assert.strictEqual(created.operation.openedFiles[0].project, created.getProject(created.operation.openedFiles[0].project.id));
+        assert.strictEqual(created.operation.openedFiles[1].project, created.getConfiguredProject("/configured/tsconfig.json"));
         for (const project of created.getProjects()) {
             assert.equal(project.dirty, false, `${project.id} should be ensured when opened or created`);
         }
 
-        fs.writeFile!(toRootedFilePath("/configured/index.ts", undefined), `export const configured = 2;`);
-        fs.writeFile!(toRootedFilePath("/inferred.ts", undefined), `export const inferred = 2;`);
-        fs.writeFile!(toRootedFilePath("/synthetic.ts", undefined), `export const synthetic = 2;`);
+        fs.writeFile(toRootedFilePath("/configured/index.ts", /*currentDirectory*/ undefined), `export const configured = 2;`);
+        fs.writeFile(toRootedFilePath("/inferred.ts", /*currentDirectory*/ undefined), `export const inferred = 2;`);
+        fs.writeFile(toRootedFilePath("/synthetic.ts", /*currentDirectory*/ undefined), `export const synthetic = 2;`);
         const dirty = created.update({
             fileNotifications: { changed: ["/configured/index.ts", "/inferred.ts", "/synthetic.ts"] },
         });
@@ -2996,7 +3817,7 @@ describe("Source file caching", { concurrency }, () => {
         assert.equal(sf1.text, `export const foo = 42;`);
 
         // Mutate the file in the VFS
-        fs.writeFile!(toRootedFilePath("/src/foo.ts", undefined), `export const foo = 100;`);
+        fs.writeFile(toRootedFilePath("/src/foo.ts", /*currentDirectory*/ undefined), `export const foo = 100;`);
 
         // Notify the server about the change
         const snap2 = api.createSnapshot({
@@ -3020,7 +3841,7 @@ describe("Source file caching", { concurrency }, () => {
         assert.ok(sf1);
 
         // Mutate a different file
-        fs.writeFile!(toRootedFilePath("/src/foo.ts", undefined), `export const foo = 999;`);
+        fs.writeFile(toRootedFilePath("/src/foo.ts", /*currentDirectory*/ undefined), `export const foo = 999;`);
 
         // Notify the server about the change to foo.ts only
         const snap2 = api.createSnapshot({
@@ -3061,7 +3882,7 @@ describe("Source file caching", { concurrency }, () => {
         assert.equal(sf1.text, `export const foo = 42;`);
 
         // Mutate the file
-        fs.writeFile!(toRootedFilePath("/src/foo.ts", undefined), `export const foo = "hello";`);
+        fs.writeFile(toRootedFilePath("/src/foo.ts", /*currentDirectory*/ undefined), `export const foo = "hello";`);
 
         // Use invalidateAll to force re-fetch
         const snap2 = api.createSnapshot({
@@ -3101,7 +3922,7 @@ describe("Source file caching", { concurrency }, () => {
         assert.ok(type1.flags & TypeFlags.Number);
 
         // Snapshot 2: change a different file
-        fs.writeFile!(toRootedFilePath("/src/other.ts", undefined), `export const x = 2;`);
+        fs.writeFile(toRootedFilePath("/src/other.ts", /*currentDirectory*/ undefined), `export const x = 2;`);
         const snap2 = api.createSnapshot({
             openProjects: ["/tsconfig.json"],
             fileNotifications: { changed: ["/src/other.ts"] },
@@ -3659,7 +4480,7 @@ export class Cache {
         const sigs = project.checker.getSignaturesOfType(type, SignatureKind.Call);
         assert.ok(sigs.length > 0);
         const thisParam = sigs[0].getThisParameter();
-        assert.strictEqual(thisParam, undefined, "add() has no explicit this parameter");
+        assert.strictEqual(thisParam, /*expected*/ undefined, "add() has no explicit this parameter");
     });
 
     test("Signature.getThisParameter() returns symbol for explicit this parameter", () => {
@@ -3696,7 +4517,7 @@ export class Cache {
         const sigs = project.checker.getSignaturesOfType(type, SignatureKind.Call);
         assert.ok(sigs.length > 0);
         const target = sigs[0].getTarget();
-        assert.strictEqual(target, undefined, "add() is not an instantiated signature");
+        assert.strictEqual(target, /*expected*/ undefined, "add() is not an instantiated signature");
     });
 
     test("Signature.getTarget() returns the generic source signature for an instantiated call", () => {
@@ -3826,10 +4647,11 @@ export const value = 1;
         const project = snapshot.getConfiguredProject("/tsconfig.json")!;
         const sourceFile = project.program.getSourceFile("/src/mod.ts");
         assert.ok(sourceFile);
-        using retained = api.retainSourceFile(sourceFile);
+        using _retained = api.retainSourceFile(sourceFile);
         const animal = project.checker.getSymbolAtPosition("/src/mod.ts", symbolFiles["/src/mod.ts"].indexOf("Animal"));
         assert.ok(animal);
         const storage = animal["storage"];
+        // eslint-disable-next-line local/no-in-operator -- Narrow the ownership union.
         assert.ok("owner" in storage);
         assert.strictEqual(storage.owner.api, api);
         assert.deepEqual(Object.keys(storage.owner).sort(), ["api", "record"]);
@@ -3923,10 +4745,7 @@ export const value = 1;
 
     test("snapshot-owned symbols resolve cached file-owned parents", () => {
         const source = `interface Box<T> { value: T; }\ndeclare const box: Box<string>;\nbox;`;
-        using api = spawnAPI({
-            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true }, files: ["/src/box.ts"] }),
-            "/src/box.ts": source,
-        }, { collectTiming: true });
+        using api = spawnAPI({ "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true }, files: ["/src/box.ts"] }), "/src/box.ts": source }, { collectTiming: true });
         const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
         const project = snapshot.getConfiguredProject("/tsconfig.json")!;
         const box = project.checker.getSymbolAtPosition("/src/box.ts", source.indexOf("Box"));
@@ -3940,6 +4759,64 @@ export const value = 1;
         api.resetTimingInfo();
         assert.strictEqual(value.getParent(), box);
         assert.equal((api.getTimingInfo()).totals.requestCount, 0);
+    });
+
+    test("node handles are lazily interned within a snapshot", () => {
+        const source = `interface Box<T> { value: T; method(value: T): T; extra: T; }
+declare const first: Box<string>;
+declare const second: Box<number>;
+first;
+second;`;
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ files: ["/index.ts"] }),
+            "/other/tsconfig.json": JSON.stringify({ files: ["/index.ts"] }),
+            "/index.ts": source,
+        });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json", "/other/tsconfig.json"] });
+        const registry = (snapshot as unknown as {
+            snapshotRegistry: { nodeHandles: Map<string, unknown>; };
+        }).snapshotRegistry;
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const otherProject = snapshot.getConfiguredProject("/other/tsconfig.json")!;
+        const firstType = project.checker.getTypeAtPosition("/index.ts", source.lastIndexOf("first"));
+        const secondType = otherProject.checker.getTypeAtPosition("/index.ts", source.lastIndexOf("second"));
+        assert.ok(firstType && secondType);
+        const [firstValue, firstMethod, firstExtra] = firstType.getProperties();
+        const [secondValue, secondMethod] = secondType.getProperties();
+        assert.ok(firstValue.checkFlags & CheckFlags.Instantiated);
+        assert.ok(secondValue.checkFlags & CheckFlags.Instantiated);
+        assert.equal(registry.nodeHandles.size, 0);
+
+        const handle = firstValue.declarations[0];
+        assert.ok(handle);
+        assert.strictEqual(handle, firstValue.valueDeclaration);
+        assert.strictEqual(handle, secondValue.declarations[0]);
+        assert.strictEqual(handle, secondValue.valueDeclaration);
+        assert.strictEqual(handle.resolve(), handle.resolve(otherProject));
+
+        const firstMethodType = project.checker.getTypeOfSymbol(firstMethod);
+        const secondMethodType = otherProject.checker.getTypeOfSymbol(secondMethod);
+        const [firstSignature] = firstMethodType.getCallSignatures();
+        const [secondSignature] = secondMethodType.getCallSignatures();
+        assert.ok(firstSignature.declaration);
+        assert.strictEqual(firstSignature.declaration, secondSignature.declaration);
+        assert.strictEqual(firstSignature.declaration, firstMethod.declarations[0]);
+        assert.strictEqual(firstSignature.declaration, secondMethod.declarations[0]);
+
+        const updated = snapshot.update({});
+        const updatedProject = updated.getConfiguredProject("/tsconfig.json")!;
+        const updatedType = updatedProject.checker.getTypeAtPosition("/index.ts", source.lastIndexOf("first"));
+        assert.ok(updatedType);
+        const [updatedValue] = updatedType.getProperties();
+        const updatedHandle = updatedValue.declarations[0];
+        assert.notStrictEqual(updatedHandle, handle);
+        assert.equal(updatedHandle.sourceFileId, handle.sourceFileId);
+        snapshot.dispose();
+        assert.equal(registry.nodeHandles.size, 0);
+        assert.ok(firstExtra.valueDeclaration);
+        assert.equal(registry.nodeHandles.size, 0);
+        assert.ok(updatedHandle.resolve());
+        updated.dispose();
     });
 
     test("compact symbol references retain reused file-owned symbols", () => {
@@ -4005,7 +4882,7 @@ export const value = 1;
         const animal = firstSnapshot.getConfiguredProject("/tsconfig.json")!.checker.getSymbolAtPosition("/src/mod.ts", symbolFiles["/src/mod.ts"].indexOf("Animal"));
         assert.ok(animal);
 
-        fs.writeFile!(toRootedFilePath("/src/other.ts", undefined), `export const other = 2;`);
+        fs.writeFile(toRootedFilePath("/src/other.ts", /*currentDirectory*/ undefined), `export const other = 2;`);
         const secondSnapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"], fileNotifications: { changed: ["/src/other.ts"] } });
         const type = secondSnapshot.getConfiguredProject("/tsconfig.json")!.checker.getTypeOfSymbol(animal);
         assert.ok(type);
@@ -4019,7 +4896,7 @@ export const value = 1;
         const animal = firstSnapshot.getConfiguredProject("/tsconfig.json")!.checker.getSymbolAtPosition("/src/mod.ts", symbolFiles["/src/mod.ts"].indexOf("Animal"));
         assert.ok(animal);
 
-        fs.writeFile!(toRootedFilePath("/src/mod.ts", undefined), `${symbolFiles["/src/mod.ts"]}\nexport const added = 2;`);
+        fs.writeFile(toRootedFilePath("/src/mod.ts", /*currentDirectory*/ undefined), `${symbolFiles["/src/mod.ts"]}\nexport const added = 2;`);
         const secondSnapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"], fileNotifications: { changed: ["/src/mod.ts"] } });
         const secondProject = secondSnapshot.getConfiguredProject("/tsconfig.json")!;
         assert.throws(() => secondProject.checker.getTypeOfSymbol(animal), /source file is not part of the requested program/);
@@ -4087,7 +4964,7 @@ export const tuple: readonly [number, string?, ...boolean[]] = [1];
 
     test("TypeReference.getTarget() returns the generic target", () => {
         const { type, api: disposableAPI } = getTypeAtName(spawnAPI(typeFiles), "arr:");
-        using api = disposableAPI;
+        using _api = disposableAPI;
 
         assert.ok(type.flags & TypeFlags.Object);
         const ref = type as TypeReference;
@@ -4110,7 +4987,7 @@ export const tuple: readonly [number, string?, ...boolean[]] = [1];
 
     test("UnionOrIntersectionType.getTypes() returns union members", () => {
         const { type, api: disposableAPI } = getTypeAtName(spawnAPI(typeFiles), "union:");
-        using api = disposableAPI;
+        using _api = disposableAPI;
 
         assert.ok(type.flags & TypeFlags.Union);
         const union = type as UnionOrIntersectionType;
@@ -4121,9 +4998,107 @@ export const tuple: readonly [number, string?, ...boolean[]] = [1];
         assert.equal(type.isIntersectionType(), false);
     });
 
+    test("UnionType.getOrigin() preserves named unions without fabricating origins", () => {
+        const source = `
+export type Size = "small" | "medium" | "large";
+export declare const orNull: Size | null;
+export declare const plain: string | number;
+`;
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
+            "/index.ts": source,
+        });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const sizeSymbol = project.checker.getSymbolAtPosition("/index.ts", source.indexOf("Size"));
+        assert.ok(sizeSymbol);
+        const size = project.checker.getDeclaredTypeOfSymbol(sizeSymbol);
+        const symbol = project.checker.getSymbolAtPosition("/index.ts", source.indexOf("orNull"));
+        assert.ok(symbol);
+        const type = project.checker.getTypeOfSymbol(symbol);
+        assert.ok(type.isUnionType());
+        const members = type.getTypes();
+        assert.equal(members.length, 4);
+        assert.ok(members.every(member => member.isStringLiteralType() || member.flags === TypeFlags.Null));
+
+        const origin = type.getOrigin();
+        assert.ok(origin?.isUnionType());
+        assert.notStrictEqual(origin, type);
+        assert.strictEqual(type.getOrigin(), origin);
+        const originalMembers = origin.getTypes();
+        assert.equal(originalMembers.length, 2);
+        assert.ok(originalMembers.includes(size));
+        assert.ok(originalMembers.some(member => member.flags === TypeFlags.Null));
+        assert.strictEqual(size.getAliasSymbol(), sizeSymbol);
+        assert.ok(size.isUnionType());
+        assert.equal(size.getOrigin(), undefined);
+        assert.equal(origin.getOrigin(), undefined);
+
+        const plainSymbol = project.checker.getSymbolAtPosition("/index.ts", source.indexOf("plain"));
+        assert.ok(plainSymbol);
+        const plain = project.checker.getTypeOfSymbol(plainSymbol);
+        assert.ok(plain.isUnionType());
+        assert.equal(plain.getOrigin(), undefined);
+    });
+
+    test("UniqueESSymbolType exposes escaped names and supports narrowing guards", () => {
+        const source = `
+export declare const __key: unique symbol;
+export declare const other: unique symbol;
+export interface Keyed { [__key]: number; [other]: string; }
+export declare const either: typeof __key | typeof other;
+declare class Holder { static readonly [__key]: unique symbol; }
+export declare const nested: typeof Holder[typeof __key];
+`;
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true, target: "esnext" } }),
+            "/index.ts": source,
+        });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const keySymbol = project.checker.getSymbolAtPosition("/index.ts", source.indexOf("__key"));
+        const otherSymbol = project.checker.getSymbolAtPosition("/index.ts", source.indexOf("other"));
+        const keyedSymbol = project.checker.getSymbolAtPosition("/index.ts", source.indexOf("Keyed"));
+        const eitherSymbol = project.checker.getSymbolAtPosition("/index.ts", source.indexOf("either"));
+        assert.ok(keySymbol && otherSymbol && keyedSymbol && eitherSymbol);
+        const key = project.checker.getTypeOfSymbol(keySymbol);
+        const other = project.checker.getTypeOfSymbol(otherSymbol);
+        assert.ok(key.isUniqueESSymbolType());
+        assert.ok(isUniqueESSymbolType(other));
+        const narrowedKey: UniqueESSymbolType = key;
+        const narrowedOther: UniqueESSymbolType = other;
+        const escapedName: __String = narrowedKey.escapedName;
+        assert.match(escapedName, /^__@__key@\d+$/);
+        assert.match(narrowedOther.escapedName, /^__@other@\d+$/);
+        assert.notEqual(escapedName, narrowedOther.escapedName);
+        assert.strictEqual(key.getSymbol(), keySymbol);
+        assert.equal(key.isLiteralType(), false);
+        const keyed = project.checker.getDeclaredTypeOfSymbol(keyedSymbol);
+        const properties = keyed.getProperties();
+        assert.deepEqual(properties.map(property => property.escapedName).sort(), [escapedName, other.escapedName].sort());
+
+        const nestedSymbol = project.checker.getSymbolAtPosition("/index.ts", source.indexOf("nested"));
+        assert.ok(nestedSymbol);
+        const nested = project.checker.getTypeOfSymbol(nestedSymbol);
+        assert.ok(nested.isUniqueESSymbolType());
+        assert.match(nested.escapedName, /^__@__@__key@\d+@\d+$/);
+        assert.ok(nested.escapedName.includes(escapedName));
+
+        const negatives = [
+            project.checker.getESSymbolType(),
+            project.checker.getStringLiteralType("key"),
+            keyed,
+            project.checker.getTypeOfSymbol(eitherSymbol),
+        ];
+        for (const type of negatives) {
+            assert.equal(type.isUniqueESSymbolType(), false);
+            assert.equal(isUniqueESSymbolType(type), false);
+        }
+    });
+
     test("UnionOrIntersectionType.getTypes() returns intersection members", () => {
         const { type, api: disposableAPI } = getTypeAtName(spawnAPI(typeFiles), "intersection:");
-        using api = disposableAPI;
+        using _api = disposableAPI;
 
         assert.ok(type.flags & TypeFlags.Intersection);
         const inter = type as UnionOrIntersectionType;
@@ -4210,6 +5185,40 @@ export const tuple: readonly [number, string?, ...boolean[]] = [1];
         assert.ok(extendsType);
     });
 
+    test("ConditionalType.getRoot() exposes the original definition", context => {
+        const source = `
+            type Unwrap<T> = T extends { value: infer U } ? U : never;
+            type Deferred<X> = Unwrap<X>;
+        `;
+        using api = spawnAPI({ ...typeFiles, "/src/types.ts": source });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = (snapshot.getConfiguredProject("/tsconfig.json"))!;
+        const checker = project.checker;
+        const type = checker.getTypeAtPosition("/src/types.ts", source.indexOf("Unwrap"));
+        assert.ok(type?.isConditionalType());
+        const root = type.getRoot();
+        assert.equal((root.node.resolve())?.kind, SyntaxKind.ConditionalType);
+        assert.equal(root.isDistributive, true);
+        assert.equal(root.checkType, type.getCheckType());
+        assert.equal(root.extendsType, type.getExtendsType());
+        assert.equal(root.inferTypeParameters.length, 1);
+        assert.ok(root.inferTypeParameters[0].isTypeParameter());
+        assert.equal(root.outerTypeParameters.length, 1);
+        assert.ok(root.outerTypeParameters[0].isTypeParameter());
+        assert.ok(root.alias);
+        assert.equal(root.alias.symbol, type.getAliasSymbol());
+        assert.equal(root.alias.typeArguments[0], (type.getAliasTypeArguments())[0]);
+
+        const deferred = checker.getTypeAtPosition("/src/types.ts", source.indexOf("Deferred"));
+        assert.ok(deferred?.isConditionalType());
+        assert.notEqual(deferred, type);
+        // @ts-ignore -- Internal client requests are exercised by source tests.
+        const client = api.client;
+        const request = context.mock.method(client, "apiRequest");
+        assert.equal(deferred.getRoot(), root);
+        assert.equal(request.mock.callCount(), 0);
+    });
+
     test("ConditionalType.getTrueType() and getFalseType()", () => {
         using api = spawnAPI(typeFiles);
 
@@ -4268,7 +5277,7 @@ export const tuple: readonly [number, string?, ...boolean[]] = [1];
 
     test("TemplateLiteralType.texts and getTypes()", () => {
         const { type, api: disposableAPI } = getTypeAtName(spawnAPI(typeFiles), "tpl:");
-        using api = disposableAPI;
+        using _api = disposableAPI;
 
         assert.ok(type.flags & TypeFlags.TemplateLiteral, `Expected TemplateLiteralType, got flags ${type.flags}`);
         const tpl = type as TemplateLiteralType;
@@ -4333,7 +5342,7 @@ array([]);
             assert.equal(type.isTupleType(), true);
             assert.equal(type.isTupleTypeTarget(), false);
             assert.ok(type.isTupleType());
-            assert.equal(Reflect.get(type, "fixedLength"), undefined);
+            assert.equal((type as { fixedLength?: unknown; }).fixedLength, undefined);
 
             const target = type.getTarget();
             assert.ok(target.objectFlags & ObjectFlags.Tuple);
@@ -4517,6 +5526,120 @@ describe("Checker - intrinsic type getters", { concurrency }, () => {
         const type = project.checker.getNonPrimitiveType();
         assert.ok(type);
         assert.ok(type.flags & TypeFlags.NonPrimitive);
+    });
+});
+
+describe("Checker - literal and nullable type getters", { concurrency }, () => {
+    const intrinsicFiles = {
+        "/tsconfig.json": "{}",
+        "/src/main.ts": `export const x = 1;`,
+    };
+
+    test("getStringLiteralType returns a StringLiteral type with the given value", () => {
+        using api = spawnAPI(intrinsicFiles);
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const type = project.checker.getStringLiteralType("hello");
+        assert.ok(type);
+        assert.ok(type.flags & TypeFlags.StringLiteral);
+        assert.equal((type as LiteralType).value, "hello");
+
+        // The checker caches literal types, so asking for the same value twice should
+        // yield the same underlying type.
+        const type2 = project.checker.getStringLiteralType("hello");
+        assert.equal(type2.id, type.id);
+    });
+
+    test("getNumberLiteralType returns a NumberLiteral type with the given value", () => {
+        using api = spawnAPI(intrinsicFiles);
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const type = project.checker.getNumberLiteralType(42);
+        assert.ok(type);
+        assert.ok(type.flags & TypeFlags.NumberLiteral);
+        assert.equal((type as NumberLiteralType).value, 42);
+
+        const negType = project.checker.getNumberLiteralType(-1.5);
+        assert.ok(negType.flags & TypeFlags.NumberLiteral);
+        assert.equal((negType as NumberLiteralType).value, -1.5);
+
+        // NaN/Infinity/-Infinity can't survive a plain JSON round-trip (they
+        // serialize to null), so the API must encode/decode them explicitly.
+        const nanType = project.checker.getNumberLiteralType(NaN);
+        assert.ok(nanType.flags & TypeFlags.NumberLiteral);
+        assert.ok(Number.isNaN((nanType as NumberLiteralType).value));
+
+        const posInfType = project.checker.getNumberLiteralType(Infinity);
+        assert.ok(posInfType.flags & TypeFlags.NumberLiteral);
+        assert.equal((posInfType as NumberLiteralType).value, Infinity);
+
+        const negInfType = project.checker.getNumberLiteralType(-Infinity);
+        assert.ok(negInfType.flags & TypeFlags.NumberLiteral);
+        assert.equal((negInfType as NumberLiteralType).value, -Infinity);
+    });
+
+    test("getBigIntLiteralType returns a BigIntLiteral type with the given value (positive, negative, zero)", () => {
+        using api = spawnAPI(intrinsicFiles);
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+
+        const posType = project.checker.getBigIntLiteralType(123n);
+        assert.ok(posType.flags & TypeFlags.BigIntLiteral);
+        assert.equal((posType as BigIntLiteralType).value, 123n);
+
+        const negType = project.checker.getBigIntLiteralType(-123n);
+        assert.ok(negType.flags & TypeFlags.BigIntLiteral);
+        assert.equal((negType as BigIntLiteralType).value, -123n);
+
+        const zeroType = project.checker.getBigIntLiteralType(0n);
+        assert.ok(zeroType.flags & TypeFlags.BigIntLiteral);
+        assert.equal((zeroType as BigIntLiteralType).value, 0n);
+    });
+
+    test("getNullableType adds Undefined and/or Null to a type", () => {
+        using api = spawnAPI(intrinsicFiles);
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const stringType = project.checker.getStringType();
+
+        const withUndefined = project.checker.getNullableType(stringType, TypeFlags.Undefined);
+        assert.ok(withUndefined.flags & TypeFlags.Union, `Expected union, got flags ${withUndefined.flags}`);
+
+        const withNull = project.checker.getNullableType(stringType, TypeFlags.Null);
+        assert.ok(withNull.flags & TypeFlags.Union, `Expected union, got flags ${withNull.flags}`);
+
+        const withBoth = project.checker.getNullableType(stringType, TypeFlags.Undefined | TypeFlags.Null);
+        assert.ok(withBoth.flags & TypeFlags.Union, `Expected union, got flags ${withBoth.flags}`);
+
+        // Adding no flags should just return the original type unchanged.
+        const withNeither = project.checker.getNullableType(stringType, 0);
+        assert.equal(withNeither.id, stringType.id);
+    });
+
+    test("getFalseType returns the false type", () => {
+        using api = spawnAPI(intrinsicFiles);
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+
+        const falseType = project.checker.getFalseType();
+        assert.ok(falseType.flags & TypeFlags.BooleanLiteral);
+        assert.equal((falseType as LiteralType).value, false);
+    });
+
+    test("getTrueType returns the true type", () => {
+        using api = spawnAPI(intrinsicFiles);
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+
+        const trueType = project.checker.getTrueType();
+        assert.ok(trueType.flags & TypeFlags.BooleanLiteral);
+        assert.equal((trueType as LiteralType).value, true);
     });
 });
 
@@ -4790,6 +5913,135 @@ export const obj = { name };
     });
 });
 
+describe("Checker - getJsxIntrinsicTagNamesAt", { concurrency }, () => {
+    test("returns the properties of the JSX.IntrinsicElements interface", () => {
+        const src = `export const el = <div />;\n`;
+        const jsxTypes = `
+declare namespace JSX {
+    interface IntrinsicElements {
+        div: {};
+        span: {};
+    }
+    interface Element {}
+}
+`;
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { jsx: "react" } }),
+            "/src/jsx.d.ts": jsxTypes,
+            "/src/main.tsx": src,
+        });
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const sourceFile = project.program.getSourceFile("/src/main.tsx");
+        assert.ok(sourceFile);
+
+        let jsxNode: import("@typescript/typescript/ast").Node | undefined;
+        sourceFile.forEachChild(function visit(node) {
+            if (isJsxSelfClosingElement(node)) {
+                jsxNode = node;
+            }
+            node.forEachChild(visit);
+        });
+        assert.ok(jsxNode, "Should find a JSX self-closing element");
+
+        const tagNames = project.checker.getJsxIntrinsicTagNamesAt(jsxNode);
+        const names = tagNames.map(s => s.name);
+        assert.ok(names.includes("div"), `Expected intrinsic tag names to include "div", got: ${names}`);
+        assert.ok(names.includes("span"), `Expected intrinsic tag names to include "span", got: ${names}`);
+    });
+});
+
+describe("Checker - getPrivateIdentifierPropertyOfType", { concurrency }, () => {
+    test("resolves a private field lexically in scope at a location", () => {
+        const src = `
+export class Cache {
+    #bar = 1;
+    getBar(): number {
+        return this.#bar;
+    }
+}
+`;
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true, target: "esnext" } }),
+            "/src/main.ts": src,
+        });
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const sourceFile = project.program.getSourceFile("/src/main.ts");
+        assert.ok(sourceFile);
+
+        let privateAccessNode: import("@typescript/typescript/ast").PropertyAccessExpression | undefined;
+        sourceFile.forEachChild(function visit(node) {
+            if (isPropertyAccessExpression(node) && isPrivateIdentifier(node.name)) {
+                privateAccessNode = node;
+            }
+            node.forEachChild(visit);
+        });
+        assert.ok(privateAccessNode, "Should find `this.#bar`");
+
+        const thisType = project.checker.getTypeAtLocation(privateAccessNode.expression);
+        assert.ok(thisType);
+
+        const name = privateAccessNode.name.text;
+        assert.equal(name, "#bar");
+
+        const prop = project.checker.getPrivateIdentifierPropertyOfType(thisType, name, privateAccessNode.name);
+        assert.ok(prop, "Should resolve the private field");
+        // Private member symbol names are internally encoded (e.g. "__#1@#bar") to disambiguate
+        // same-named private members across different classes; they still end with the original text.
+        assert.ok(prop.name.endsWith("#bar"), `Expected symbol name to end with "#bar", got: ${prop.name}`);
+    });
+
+    test("returns undefined when the private identifier is not in scope", () => {
+        const src = `
+export class Cache {
+    #bar = 1;
+}
+export class Other {
+    #baz = 2;
+    getBaz(): number {
+        return this.#baz;
+    }
+}
+`;
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true, target: "esnext" } }),
+            "/src/main.ts": src,
+        });
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const sourceFile = project.program.getSourceFile("/src/main.ts");
+        assert.ok(sourceFile);
+
+        let cacheClass: import("@typescript/typescript/ast").ClassDeclaration | undefined;
+        let privateAccessNode: import("@typescript/typescript/ast").PropertyAccessExpression | undefined;
+        sourceFile.forEachChild(function visit(node) {
+            if (isClassDeclaration(node) && node.name?.text === "Cache") {
+                cacheClass = node;
+            }
+            if (isPropertyAccessExpression(node) && isPrivateIdentifier(node.name)) {
+                privateAccessNode = node;
+            }
+            node.forEachChild(visit);
+        });
+        assert.ok(cacheClass, "Should find class Cache");
+        assert.ok(privateAccessNode, "Should find `this.#baz`");
+
+        const cacheSymbol = project.checker.getSymbolAtPosition("/src/main.ts", cacheClass.name!.pos + 1);
+        assert.ok(cacheSymbol);
+        const cacheType = project.checker.getDeclaredTypeOfSymbol(cacheSymbol);
+        assert.ok(cacheType);
+
+        // "#baz" is lexically scoped to class Other, not Cache, so looking it up at Cache's
+        // location (the class declaration itself) should fail to resolve.
+        const prop = project.checker.getPrivateIdentifierPropertyOfType(cacheType, "#baz", cacheClass);
+        assert.equal(prop, undefined);
+    });
+});
+
 describe("readFile callback semantics", { concurrency }, () => {
     test("callback configurations require every operation at runtime", () => {
         assert.throws(
@@ -4803,6 +6055,7 @@ describe("readFile callback semantics", { concurrency }, () => {
             ...createVirtualFileSystem({
                 "/tsconfig.json": "{}",
             }),
+            // eslint-disable-next-line no-restricted-syntax -- A null result must not mean a missing file.
             readFile: (() => null) as unknown as FileSystemCallbacks["readFile"],
         };
         using api = new API({ cwd: "/", fs });
@@ -4835,7 +6088,7 @@ describe("readFile callback semantics", { concurrency }, () => {
             using snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
             assert.ok(
                 (snapshot.getConfiguredProject("/tsconfig.json")!.program.getSourceFileNames())
-                    .includes(toRootedFilePath("/node_modules/pkg/index.d.ts", undefined)),
+                    .includes(toRootedFilePath("/node_modules/pkg/index.d.ts", /*currentDirectory*/ undefined)),
             );
         }
     });
@@ -4988,19 +6241,19 @@ describe("updateSnapshot file systems", { concurrency }, () => {
         const fs: FileSystemCallbacks = {
             readFile: path => {
                 callbackCalls.push(`readFile:${path}`);
-                return host.readFile!(path);
+                return host.readFile(path);
             },
             fileExists: path => {
                 callbackCalls.push(`fileExists:${path}`);
-                return host.fileExists!(path);
+                return host.fileExists(path);
             },
             directoryExists: path => {
                 callbackCalls.push(`directoryExists:${path}`);
-                return host.directoryExists!(path);
+                return host.directoryExists(path);
             },
             getAccessibleEntries: path => {
                 callbackCalls.push(`getAccessibleEntries:${path}`);
-                return host.getAccessibleEntries!(path);
+                return host.getAccessibleEntries(path);
             },
             realpath: path => {
                 callbackCalls.push(`realpath:${path}`);
@@ -5014,7 +6267,7 @@ describe("updateSnapshot file systems", { concurrency }, () => {
             },
             writeFile: (path, content) => {
                 callbackCalls.push(`writeFile:${path}`);
-                host.writeFile!(path, content);
+                host.writeFile(path, content);
             },
             removeFile: path => {
                 callbackCalls.push(`removeFile:${path}`);
@@ -5113,11 +6366,11 @@ describe("updateSnapshot file systems", { concurrency }, () => {
             ...host,
             readFile: path => {
                 readFileCalls.push(path);
-                return host.readFile!(path);
+                return host.readFile(path);
             },
             getAccessibleEntries: path => {
                 directoryCalls.push(path);
-                return host.getAccessibleEntries!(path);
+                return host.getAccessibleEntries(path);
             },
         };
         using api = new API({
@@ -5254,60 +6507,265 @@ describe("updateSnapshot file systems", { concurrency }, () => {
         assert.deepEqual(callbackCalls, []);
     });
 
-    test("Snapshot.update layers filesystem edits and removals", () => {
-        using api = new API({
-            cwd: fileURLToPath(new URL("../../../../", import.meta.url).toString()),
+    test("createFileSystemFromSnapshot supports creating snapshots with additional layer and full filesystems", () => {
+        using api = spawnAPI({});
+        using source = api.createSnapshot({
+            fileSystem: createFileSystemLayer([
+                ["/source.ts", "source"],
+                ["/removed/nested.ts", "removed"],
+            ]),
         });
-        using snapshot = api.createSnapshot({
-            openProjects: ["/tsconfig.json"],
-            fileSystem: createFileSystem(Object.entries({
-                "/tsconfig.json": JSON.stringify({
-                    compilerOptions: { noLib: true },
-                    include: ["src/**/*.ts"],
-                }),
-                "/src/keep.ts": `export const keep = true;`,
-                "/src/change.ts": `export const version = "old";`,
-                "/src/remove.ts": `export const remove = true;`,
-                "/src/removed/gone.ts": `export const gone = true;`,
-            })),
+        const descriptor = createFileSystemFromSnapshot(source);
+        assert.equal(descriptor.kind, "snapshot");
+        assert.equal(descriptor.snapshot, source.id);
+        assert.deepEqual(descriptor.files, {});
+        using cloned = api.createSnapshot({
+            fileSystem: descriptor,
+            createPrograms: [{ rootFiles: ["/source.ts"], compilerOptions: { noLib: true } }],
         });
+        assert.notEqual(cloned.id, source.id);
+        assert.equal((cloned.operation.createdPrograms[0].getSourceFile("/source.ts"))?.text, "source");
+        assert.throws(() => createFileSystemFromSnapshot(source, descriptor), /layer or full/);
+        for (const full of [false, true]) {
+            const extra = (full ? createFileSystem : createFileSystemLayer)([
+                ["/extra.ts", "extra"],
+            ], {
+                directories: { "/listed": { files: ["entry.ts"], directories: [] } },
+                symlinks: { "/alias.ts": { target: "/extra.ts" } },
+                removedPaths: ["/removed"],
+            });
+            const fileSystem = createFileSystemFromSnapshot(source, extra);
+            assert.strictEqual(fileSystem.fileSystem, extra);
+            using snapshot = api.createSnapshot({
+                fileSystem,
+                createPrograms: [{ rootFiles: ["/extra.ts", "/alias.ts", "/source.ts", "/removed/nested.ts"], compilerOptions: { noLib: true } }],
+            });
+            const program = snapshot.operation.createdPrograms[0];
+            assert.equal((program.getSourceFile("/extra.ts"))?.text, "extra");
+            assert.equal((program.getSourceFile("/alias.ts"))?.text, "extra");
+            assert.equal((program.getSourceFile("/source.ts"))?.text, full ? undefined : "source");
+            assert.equal(program.getSourceFile("/removed/nested.ts"), undefined);
+        }
+    });
 
-        using updated = snapshot.update({
-            ensurePrograms: true,
-            fileSystem: createFileSystemLayer(
-                Object.entries({
-                    "/src/change.ts": `export const version = "new";`,
-                    "/src/added.ts": `export const added = true;`,
-                }),
-                {
-                    removedPaths: ["/src/remove.ts", "/src/removed"],
-                },
-            ),
-        });
-        const project = updated.getConfiguredProject("/tsconfig.json")!;
-        assert.equal((project.program.getSourceFile("/src/keep.ts"))?.text, `export const keep = true;`);
-        assert.equal((project.program.getSourceFile("/src/change.ts"))?.text, `export const version = "new";`);
-        assert.equal((project.program.getSourceFile("/src/added.ts"))?.text, `export const added = true;`);
-        assert.equal(project.program.getSourceFile("/src/remove.ts"), undefined);
-        assert.equal(project.program.getSourceFile("/src/removed/gone.ts"), undefined);
-        using fork = snapshot.update({ ensurePrograms: true });
-        assert.equal((fork.getConfiguredProject("/tsconfig.json")!.program.getSourceFile("/src/change.ts"))?.text, `export const version = "old";`);
+    for (const snapshotFileSystem of [false, true]) {
+        test(`Snapshot.update layers filesystem edits and removals with ${snapshotFileSystem ? "a snapshot" : "a layer"} filesystem`, () => {
+            const update = (base: Snapshot, changes: CreateSnapshotParams) =>
+                base.update(
+                    snapshotFileSystem
+                        ? { ...changes, fileSystem: createFileSystemFromSnapshot(base, changes.fileSystem) }
+                        : changes,
+                );
+            using api = new API({
+                cwd: fileURLToPath(new URL("../../../../", import.meta.url).toString()),
+            });
+            using snapshot = api.createSnapshot({
+                openProjects: ["/tsconfig.json"],
+                fileSystem: createFileSystem(Object.entries({
+                    "/tsconfig.json": JSON.stringify({
+                        compilerOptions: { noLib: true },
+                        include: ["src/**/*.ts"],
+                    }),
+                    "/src/keep.ts": `export const keep = true;`,
+                    "/src/change.ts": `export const version = "old";`,
+                    "/src/remove.ts": `export const remove = true;`,
+                    "/src/removed/gone.ts": `export const gone = true;`,
+                })),
+            });
 
-        using updatedAgain = updated.update({
-            ensurePrograms: true,
-            fileSystem: createFileSystemLayer(
-                Object.entries({
-                    "/src/added.ts": `export const added = "updated again";`,
-                }),
-                {
-                    removedPaths: ["/src/change.ts"],
-                },
-            ),
+            using updated = update(snapshot, {
+                ensurePrograms: true,
+                fileSystem: createFileSystemLayer(
+                    Object.entries({
+                        "/src/change.ts": `export const version = "new";`,
+                        "/src/added.ts": `export const added = true;`,
+                    }),
+                    {
+                        removedPaths: ["/src/remove.ts", "/src/removed"],
+                    },
+                ),
+            });
+            const project = updated.getConfiguredProject("/tsconfig.json")!;
+            assert.equal((project.program.getSourceFile("/src/keep.ts"))?.text, `export const keep = true;`);
+            assert.equal((project.program.getSourceFile("/src/change.ts"))?.text, `export const version = "new";`);
+            assert.equal((project.program.getSourceFile("/src/added.ts"))?.text, `export const added = true;`);
+            assert.equal(project.program.getSourceFile("/src/remove.ts"), undefined);
+            assert.equal(project.program.getSourceFile("/src/removed/gone.ts"), undefined);
+            using fork = update(snapshot, { ensurePrograms: true });
+            assert.equal((fork.getConfiguredProject("/tsconfig.json")!.program.getSourceFile("/src/change.ts"))?.text, `export const version = "old";`);
+
+            using updatedAgain = update(updated, {
+                ensurePrograms: true,
+                fileSystem: createFileSystemLayer(
+                    Object.entries({
+                        "/src/added.ts": `export const added = "updated again";`,
+                    }),
+                    {
+                        removedPaths: ["/src/change.ts"],
+                    },
+                ),
+            });
+            const updatedAgainProject = updatedAgain.getConfiguredProject("/tsconfig.json")!;
+            assert.equal((updatedAgainProject.program.getSourceFile("/src/keep.ts"))?.text, `export const keep = true;`);
+            assert.equal((updatedAgainProject.program.getSourceFile("/src/added.ts"))?.text, `export const added = "updated again";`);
+            assert.equal(updatedAgainProject.program.getSourceFile("/src/change.ts"), undefined);
         });
-        const updatedAgainProject = updatedAgain.getConfiguredProject("/tsconfig.json")!;
-        assert.equal((updatedAgainProject.program.getSourceFile("/src/keep.ts"))?.text, `export const keep = true;`);
-        assert.equal((updatedAgainProject.program.getSourceFile("/src/added.ts"))?.text, `export const added = "updated again";`);
-        assert.equal(updatedAgainProject.program.getSourceFile("/src/change.ts"), undefined);
+    }
+
+    test("Snapshot.update with a snapshot filesystem compares against the target's cached contents", () => {
+        const { api: disposableAPI, fs } = spawnAPIWithFS({ "/index.ts": "export const value = 1;" });
+        using api = disposableAPI;
+        using target = api.createSnapshot({
+            createPrograms: [{ rootFiles: ["/index.ts"], compilerOptions: { noLib: true } }],
+        });
+        const programId = target.operation.createdPrograms[0].id;
+        const originalFile = target.getProgram(programId)!.getSourceFile("/index.ts");
+        assert.equal(originalFile!.text, "export const value = 1;");
+        fs.writeFile(toRootedFilePath("/index.ts", /*currentDirectory*/ undefined), "export const value = 2;");
+        using source = api.createSnapshot({
+            fileSystem: createFileSystemLayer([["/index.ts", "export const value = 2;"]]),
+        });
+        using rebased = target.update({ fileSystem: createFileSystemFromSnapshot(source), ensurePrograms: true });
+        assert.equal((rebased.getProgram(programId)!.getSourceFile("/index.ts"))!.text, "export const value = 2;");
+        assert.strictEqual(target.getProgram(programId)!.getSourceFile("/index.ts"), originalFile);
+    });
+
+    for (const fullReplacement of [false, true]) {
+        test(`Snapshot.update with a snapshot filesystem removes cached files with ${fullReplacement ? "a full replacement" : "matching tombstones"}`, () => {
+            using api = spawnAPI({});
+            const files = {
+                "/tsconfig.json": JSON.stringify({ compilerOptions: { noLib: true }, files: ["index.ts", "removed/keep.ts"] }),
+                "/index.ts": "export {};",
+            };
+            using target = api.createSnapshot({
+                openProjects: ["/tsconfig.json"],
+                fileSystem: {
+                    kind: "full",
+                    files: { ...files, "/removed/keep.ts": "export const keep = true;" },
+                    directories: { "/": { files: ["index.ts", "tsconfig.json"], directories: [] } },
+                    removedPaths: ["/removed"],
+                },
+            });
+            const originalFile = target.getConfiguredProject("/tsconfig.json")!.program.getSourceFile("/removed/keep.ts");
+            assert.ok(originalFile);
+            using self = target.update({ fileSystem: createFileSystemFromSnapshot(target), ensurePrograms: true });
+            assert.strictEqual(self.getConfiguredProject("/tsconfig.json")!.program.getSourceFile("/removed/keep.ts"), originalFile);
+            using source = api.createSnapshot({
+                fileSystem: fullReplacement
+                    ? createFileSystem(Object.entries(files))
+                    : createFileSystemLayer([], { removedPaths: ["/removed"] }),
+            });
+            using rebased = target.update({ fileSystem: createFileSystemFromSnapshot(source), ensurePrograms: true });
+            assert.equal(rebased.getConfiguredProject("/tsconfig.json")!.program.getSourceFile("/removed/keep.ts"), undefined);
+            assert.strictEqual(target.getConfiguredProject("/tsconfig.json")!.program.getSourceFile("/removed/keep.ts"), originalFile);
+        });
+    }
+
+    test("Snapshot.update with a snapshot filesystem preserves explicit full invalidation", () => {
+        const { api: disposableAPI, fs } = spawnAPIWithFS({ "/index.ts": "export const value = 1;" });
+        using api = disposableAPI;
+        using original = api.createSnapshot({
+            createPrograms: [{ rootFiles: ["/index.ts"], compilerOptions: { noLib: true } }],
+        });
+        const programId = original.operation.createdPrograms[0].id;
+        using target = original.update({});
+        fs.writeFile(toRootedFilePath("/index.ts", /*currentDirectory*/ undefined), "export const value = 2;");
+        const changes = { fileNotifications: { invalidateAll: true }, ensurePrograms: true } as const;
+        using updated = original.update(changes);
+        assert.equal((updated.getProgram(programId)!.getSourceFile("/index.ts"))!.text, "export const value = 2;");
+        for (const base of [original, target]) {
+            using rebased = base.update({ ...changes, fileSystem: createFileSystemFromSnapshot(original) });
+            assert.equal((rebased.getProgram(programId)!.getSourceFile("/index.ts"))!.text, "export const value = 2;");
+        }
+        assert.equal((original.getProgram(programId)!.getSourceFile("/index.ts"))!.text, "export const value = 1;");
+    });
+
+    test("Snapshot.update with a snapshot filesystem refreshes dependency auto-imports", () => {
+        const fileName = "/home/project/index.ts";
+        const dependency = "/home/project/node_modules/my-pkg/index.d.ts";
+        using api = spawnAPI({
+            "/home/project/tsconfig.json": JSON.stringify({ compilerOptions: { noLib: true } }),
+            [fileName]: "package",
+            "/home/project/package.json": JSON.stringify({ dependencies: { "my-pkg": "1.0.0" } }),
+            "/home/project/node_modules/my-pkg/package.json": JSON.stringify({ name: "my-pkg", version: "1.0.0", types: "index.d.ts" }),
+            [dependency]: "export declare const packageOld: number;",
+        });
+        using target = api.createSnapshot({
+            openProjects: ["/home/project/tsconfig.json"],
+            prepareAutoImports: fileName,
+        });
+        const completionNames = (snapshot: Snapshot) => (snapshot.getConfiguredProject("/home/project/tsconfig.json")!.languageService.getCompletionsAtPosition(fileName, 7, { includeSymbol: true }))!.entries.map(entry => entry.name);
+        assert.ok((completionNames(target)).includes("packageOld"));
+        using source = target.update({
+            prepareAutoImports: fileName,
+            fileSystem: createFileSystemLayer([[dependency, "export declare const packageNew: number;"]]),
+        });
+        assert.ok((completionNames(source)).includes("packageNew"));
+        for (const base of [target, source]) {
+            using rebased = base.update({ fileSystem: createFileSystemFromSnapshot(source), prepareAutoImports: fileName });
+            const names = completionNames(rebased);
+            assert.ok(names.includes("packageNew"));
+            assert.ok(!names.includes("packageOld"));
+        }
+    });
+
+    test("Snapshot.update applies snapshot filesystems over the target snapshot", () => {
+        const { api: disposableAPI, fs } = spawnAPIWithFS({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { noLib: true }, include: ["src/**/*.ts"] }),
+            "/src/index.ts": "export const value = 1;",
+            "/other/tsconfig.json": JSON.stringify({ compilerOptions: { noLib: true }, files: ["index.ts"] }),
+            "/other/index.ts": "export const other = true;",
+        });
+        using api = disposableAPI;
+        using original = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        using extras = original.update({
+            ensurePrograms: true,
+            fileSystem: createFileSystemLayer([
+                ["/src/extra.ts", "export const extra = true;"],
+            ], { removedPaths: ["/src/removed"] }),
+        });
+        using moreExtras = extras.update({
+            fileSystem: createFileSystemLayer([["/src/second.ts", "export const second = true;"]]),
+        });
+        fs.writeFile(toRootedFilePath("/src/index.ts", /*currentDirectory*/ undefined), "export const value = 2;");
+        using newOriginal = original.update({
+            openProjects: ["/other/tsconfig.json"],
+            ensurePrograms: true,
+            fileNotifications: { changed: ["/src/index.ts"] },
+            fileSystem: createFileSystemLayer([
+                ["/src/extra.ts", "export const extra = false;"],
+                ["/src/target.ts", "export const target = true;"],
+                ["/src/removed/nested.ts", "export const removed = true;"],
+            ]),
+        });
+        using rebased = newOriginal.update({
+            prepareAutoImports: "/src/index.ts",
+            openFiles: ["/src/index.ts"],
+            createPrograms: [{ rootFiles: ["/src/extra.ts"], compilerOptions: { noLib: true } }],
+            fileSystem: createFileSystemFromSnapshot(moreExtras, createFileSystemLayer([["/src/second.ts", "export const second = false;"]])),
+        });
+        assert.notEqual(rebased.id, moreExtras.id);
+        assert.notEqual(rebased.id, newOriginal.id);
+        assert.ok(rebased.getConfiguredProject("/other/tsconfig.json"));
+        assert.strictEqual(rebased.operation.openedFiles[0].project, rebased.getConfiguredProject("/tsconfig.json"));
+        assert.equal((rebased.operation.createdPrograms[0].getSourceFile("/src/extra.ts"))!.text, "export const extra = true;");
+        const program = rebased.getConfiguredProject("/tsconfig.json")!.program;
+        assert.equal((program.getSourceFile("/src/index.ts"))!.text, "export const value = 2;");
+        assert.equal((program.getSourceFile("/src/extra.ts"))!.text, "export const extra = true;");
+        assert.equal((program.getSourceFile("/src/second.ts"))!.text, "export const second = false;");
+        assert.equal((program.getSourceFile("/src/target.ts"))!.text, "export const target = true;");
+        assert.equal(program.getSourceFile("/src/removed/nested.ts"), undefined);
+        assert.equal((extras.getConfiguredProject("/tsconfig.json")!.program.getSourceFile("/src/index.ts"))!.text, "export const value = 1;");
+        assert.equal((newOriginal.getConfiguredProject("/tsconfig.json")!.program.getSourceFile("/src/extra.ts"))!.text, "export const extra = false;");
+        extras.dispose();
+        moreExtras.dispose();
+        newOriginal.dispose();
+        assert.equal((program.getSourceFile("/src/extra.ts"))!.text, "export const extra = true;");
+        using rebasedAgain = original.update({ fileSystem: createFileSystemFromSnapshot(rebased), ensurePrograms: true });
+        assert.equal((rebasedAgain.getConfiguredProject("/tsconfig.json")!.program.getSourceFile("/src/target.ts"))!.text, "export const target = true;");
+        assert.throws(() => createFileSystemFromSnapshot(moreExtras), /disposed/);
+        assert.throws(() => newOriginal.update({ fileSystem: createFileSystemFromSnapshot(rebased) }), /disposed/);
+        assert.throws(() => original.update({ fileSystem: { kind: "snapshot", snapshot: moreExtras.id, files: {} } }), /inactive snapshot/);
     });
 
     test("eager snapshot disposal does not retain filesystem history", () => {
@@ -5460,7 +6918,7 @@ describe("updateSnapshot file systems", { concurrency }, () => {
         const program = snapshot.getConfiguredProject("/tsconfig.json")!.program;
         const result = program.emit();
         assert.equal(result.fileSystem, undefined);
-        assert.equal(host.readFile!(toRootedFilePath("/out/main.js", undefined)), `export const value = 1;\n`);
+        assert.equal(host.readFile(toRootedFilePath("/out/main.js", /*currentDirectory*/ undefined)), `export const value = 1;\n`);
     });
 
     test("full file system can link node_modules from the host", () => {
@@ -5476,16 +6934,16 @@ describe("updateSnapshot file systems", { concurrency }, () => {
                 ...host,
                 directoryExists: path => {
                     directoryExistsCalls.push(path);
-                    return host.directoryExists!(path);
+                    return host.directoryExists(path);
                 },
                 fileExists: path => {
-                    const exists = host.fileExists!(path);
+                    const exists = host.fileExists(path);
                     fileExistsCalls.push(`${path}:${exists}`);
                     return exists;
                 },
                 readFile: path => {
                     readFileCalls.push(path);
-                    return host.readFile!(path);
+                    return host.readFile(path);
                 },
             },
         });
@@ -5755,6 +7213,46 @@ export type B = InstanceType<typeof Bravo>;
     });
 });
 
+describe("Checker - isImplementationOfOverload", { concurrency }, () => {
+    test("returns true only for the implementation signature of overloaded functions", () => {
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
+            "/src/main.ts": `
+function f(x: number): number;
+function f(x: string): string;
+function f(x: number | string): number | string {
+    return x;
+}
+`,
+        });
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const sourceFile = project.program.getSourceFile("/src/main.ts");
+        assert.ok(sourceFile);
+        const functions = sourceFile.statements.filter(isFunctionDeclaration);
+        assert.equal(functions.length, 3);
+        assert.equal(project.checker.isImplementationOfOverload(functions[0]), false);
+        assert.equal(project.checker.isImplementationOfOverload(functions[1]), false);
+        assert.equal(project.checker.isImplementationOfOverload(functions[2]), true);
+    });
+
+    test("returns false for a non-overloaded function", () => {
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
+            "/src/main.ts": `function f(x: number): number { return x; }`,
+        });
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const sourceFile = project.program.getSourceFile("/src/main.ts");
+        assert.ok(sourceFile);
+        const f = sourceFile.statements.find(isFunctionDeclaration);
+        assert.ok(f);
+        assert.equal(project.checker.isImplementationOfOverload(f), false);
+    });
+});
+
 describe("Checker - getReturnTypeOfSignature", { concurrency }, () => {
     test("returns the return type of a function signature", () => {
         using api = spawnAPI({
@@ -6009,7 +7507,7 @@ export const n: number = 0;
         assert.ok(derivedType.isClassOrInterface(), "Derived should be a class/interface type");
         const baseTypes = derivedType.getBaseTypes();
         assert.ok(baseTypes && baseTypes.length > 0, "class type should have base types");
-        const baseSymbol = baseTypes![0].getSymbol();
+        const baseSymbol = baseTypes[0].getSymbol();
         assert.equal(baseSymbol?.name, "Base");
 
         // A primitive type is not a class/interface, so getBaseTypes() is undefined.
@@ -6109,6 +7607,32 @@ notCallable();
 });
 
 describe("Symbol - escaped names and tables", { concurrency }, () => {
+    test("private member display names do not expose unique symbol table keys", () => {
+        using api = spawnAPI({
+            "/tsconfig.json": "{}",
+            "/src/main.ts": "export class A { #value = 1; #method() {} } export class B { #value = 2; }",
+        });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const source = project.program.getSourceFile("/src/main.ts");
+        assert.ok(source);
+        const symbols = [];
+        for (const declaration of source.statements.filter(isClassDeclaration)) {
+            for (const member of declaration.members) {
+                if (!(isPropertyDeclaration(member) || isMethodDeclaration(member)) || !isPrivateIdentifier(member.name)) continue;
+                const symbol = project.checker.getSymbolAtLocation(member.name);
+                assert.ok(symbol);
+                assert.strictEqual(symbolName(symbol), member.name.text);
+                assert.strictEqual(symbol.name, member.name.text);
+                assert.notStrictEqual(symbol.escapedName, symbol.name);
+                symbols.push(symbol);
+            }
+        }
+        assert.strictEqual(symbols.length, 3);
+        assert.notStrictEqual(symbols[0].escapedName, symbols[2].escapedName);
+        assert.strictEqual(symbols[0].name, symbols[2].name);
+    });
+
     test("getExports/getMembers return a cached Map keyed by escaped name", () => {
         using api = spawnAPI({
             "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
@@ -6204,6 +7728,23 @@ export { x as '${maliciousName}' };
         assert.equal(maliciousExport.name, maliciousName);
         assert.equal(maliciousExport.escapedName, maliciousName);
         assert.equal(tryGetAmbientModuleNameFromSymbolName(maliciousExport.escapedName), undefined);
+    });
+});
+
+describe("ast - symbolName", { concurrency }, () => {
+    test("decodes private keys without changing escaped user names or internal names", () => {
+        for (
+            const [escapedName, expected] of [
+                ["__#1@#value", "#value"],
+                ["__#42@#method", "#method"],
+                [escapeLeadingUnderscores("__#1@#value"), "__#1@#value"],
+                [escapeLeadingUnderscores("__value"), "__value"],
+                [InternalSymbolName.Type, "__type"],
+                ["value", "value"],
+            ]
+        ) {
+            assert.strictEqual(symbolName({ escapedName: escapedName as __String }), expected);
+        }
     });
 });
 
@@ -6367,6 +7908,64 @@ const cast = /** @type {number} */ (someValue);
         // that expression and is not reported for the enclosing declaration.
         const castDecl = statements[1].declarationList.declarations[0];
         assert.deepEqual(getJSDocTags(castDecl).map(t => t.tagName.text), []);
+    });
+
+    test("@param and @property tag children are visited in source order", () => {
+        using api = spawnAPI();
+        using lease = api.createSourceFile(
+            "/test.ts",
+            `
+/**
+ * @param {string} a
+ * @param b {number} b comment
+ */
+function f(a, b) {}
+
+/**
+ * @typedef {object} T
+ * @property {string} c
+ * @property d {number}
+ */
+const v = 0;
+`,
+        );
+        const { sourceFile } = lease;
+        const fn = sourceFile.statements.find(isFunctionDeclaration);
+        assert.ok(fn);
+        const variable = sourceFile.statements.find(isVariableStatement);
+        assert.ok(variable);
+        const typedef = getJSDocTags(variable)[0];
+        assert.ok(typedef && isJSDocTypedefTag(typedef));
+        const typeLiteral = typedef.typeExpression;
+        assert.ok(typeLiteral && isJSDocTypeLiteral(typeLiteral));
+        const tags: Node[] = [...getJSDocTags(fn)];
+        typeLiteral.forEachChild(tag => void tags.push(tag));
+
+        const childKinds = (node: Node) => {
+            const kinds: SyntaxKind[] = [];
+            node.forEachChild(child => void kinds.push(child.kind));
+            return kinds;
+        };
+        const { Identifier, JSDocTypeExpression, JSDocText } = SyntaxKind;
+        assert.deepEqual(tags.map(childKinds), [
+            [Identifier, JSDocTypeExpression, Identifier],
+            [Identifier, Identifier, JSDocTypeExpression, JSDocText],
+            [Identifier, JSDocTypeExpression, Identifier],
+            [Identifier, Identifier, JSDocTypeExpression],
+        ]);
+        assert.deepEqual(
+            tags.map(tag => {
+                assert.ok(isJSDocParameterTag(tag) || isJSDocPropertyTag(tag));
+                assert.ok(isIdentifier(tag.name));
+                return [tag.isNameFirst, tag.name.text, tag.typeExpression?.kind];
+            }),
+            [
+                [false, "a", SyntaxKind.JSDocTypeExpression],
+                [true, "b", SyntaxKind.JSDocTypeExpression],
+                [false, "c", SyntaxKind.JSDocTypeExpression],
+                [true, "d", SyntaxKind.JSDocTypeExpression],
+            ],
+        );
     });
 });
 
@@ -6738,7 +8337,7 @@ describe("Checker - TypeParameter getters", { concurrency }, () => {
         assert.ok(sigs.length > 0);
         const typeParams = sigs[0].getTypeParameters();
         assert.ok(typeParams.length > 0, "Should have type parameters");
-        const typeParam = typeParams[0] as TypeParameter;
+        const typeParam = typeParams[0];
 
         const constraint = typeParam.getConstraint();
         assert.ok(constraint);
@@ -6767,7 +8366,7 @@ describe("Checker - TypeParameter getters", { concurrency }, () => {
         assert.ok(sigs.length > 0);
         const typeParams = sigs[0].getTypeParameters();
         assert.ok(typeParams.length > 0, "Should have type parameters");
-        const typeParam = typeParams[0] as TypeParameter;
+        const typeParam = typeParams[0];
 
         assert.equal(typeParam.getConstraint(), undefined);
         assert.equal(typeParam.getDefault(), undefined);
@@ -7045,6 +8644,28 @@ describe("Checker - getAliasedSymbol", { concurrency }, () => {
     });
 });
 
+describe("Checker - getSymbolFlags", { concurrency }, () => {
+    test("includes alias target flags unless type-only meanings are excluded", () => {
+        const main = `import { Foo as ValueAlias, type Foo as TypeAlias } from "./foo";`;
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
+            "/src/foo.ts": `export class Foo {}`,
+            "/src/main.ts": main,
+        });
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const { checker } = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const valueAlias = checker.getSymbolAtPosition("/src/main.ts", main.indexOf("ValueAlias"));
+        const typeAlias = checker.getSymbolAtPosition("/src/main.ts", main.indexOf("TypeAlias"));
+        assert.ok(valueAlias);
+        assert.ok(typeAlias);
+        assert.equal(checker.getSymbolFlags(valueAlias, /*excludeTypeOnlyMeanings*/ true), SymbolFlags.Alias | SymbolFlags.Class);
+        assert.equal(checker.getSymbolFlags(typeAlias), SymbolFlags.Alias | SymbolFlags.Class);
+        assert.equal(checker.getSymbolFlags(typeAlias, /*excludeTypeOnlyMeanings*/ false), SymbolFlags.Alias | SymbolFlags.Class);
+        assert.equal(checker.getSymbolFlags(typeAlias, /*excludeTypeOnlyMeanings*/ true), SymbolFlags.Alias);
+    });
+});
+
 describe("Checker - getFullyQualifiedName", { concurrency }, () => {
     test("returns module-qualified names for exported symbols and dotted names for members", () => {
         using api = spawnAPI({
@@ -7096,6 +8717,43 @@ export * from "./inner";
         const names = exports.map(e => e.name);
         assert.ok(names.includes("direct"), "should include directly-declared export");
         assert.ok(names.includes("innerValue"), "should include 'export *' re-export");
+    });
+});
+
+describe("Checker - getAmbientModules", { concurrency }, () => {
+    test("returns declared ambient modules", () => {
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
+            // New ambient external modules can only be declared in a script file (not a module) or a `.d.ts` file.
+            "/src/ambient.d.ts": `
+declare module "foo" {
+    export const value: number;
+}
+declare module "bar" {
+    export const value: string;
+}
+`,
+            "/src/main.ts": `export {};`,
+        });
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const ambientModules = project.checker.getAmbientModules();
+        const names = ambientModules.map(m => m.name);
+        assert.ok(names.includes(`"foo"`), `Should include "foo", found: ${names.join(", ")}`);
+        assert.ok(names.includes(`"bar"`), `Should include "bar", found: ${names.join(", ")}`);
+    });
+
+    test("returns an empty array when there are no ambient modules", () => {
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
+            "/src/main.ts": `export const a = 1;`,
+        });
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const ambientModules = project.checker.getAmbientModules();
+        assert.deepEqual(ambientModules, []);
     });
 });
 
@@ -7565,7 +9223,7 @@ describe("FreshableType - getFreshType and getRegularType", { concurrency }, () 
         assert.ok(regular.flags & TypeFlags.Enum, "Regular enum type should also have TypeFlags.Enum");
         assert.notEqual(regular.id, type.id, "Regular type should be distinct from the fresh type");
         // Round-trip: regular → getFreshType() → back to the original fresh type
-        const backToFresh = (regular as FreshableType).getFreshType();
+        const backToFresh = regular.getFreshType();
         assert.ok(backToFresh);
         assert.equal(backToFresh.id, type.id, "Round-trip through regular/fresh returns the original type");
     });
@@ -7593,6 +9251,59 @@ describe("Checker - isContextSensitive", { concurrency }, () => {
         assert.ok(arrowFn, "Should find an arrow function");
         const result = project.checker.isContextSensitive(arrowFn);
         assert.equal(result, true);
+    });
+});
+
+describe("Checker - getPropertySymbolOfDestructuringAssignment", { concurrency }, () => {
+    test("returns the property symbol for an identifier in a destructuring assignment", () => {
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
+            "/src/main.ts": `
+interface Point { x: number; y: number; }
+declare const point: Point;
+let x: number;
+({ x } = point);
+`,
+        });
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const sourceFile = project.program.getSourceFile("/src/main.ts");
+        assert.ok(sourceFile);
+        // Find the identifier "x" within the destructuring assignment's left-hand pattern.
+        let destructuredX: Identifier | undefined;
+        sourceFile.forEachChild(function visit(node) {
+            if (isShorthandPropertyAssignment(node) && isIdentifier(node.name) && node.name.text === "x") {
+                destructuredX = node.name;
+            }
+            node.forEachChild(visit);
+        });
+        assert.ok(destructuredX, "Should find the destructured identifier");
+        const propertySymbol = project.checker.getPropertySymbolOfDestructuringAssignment(destructuredX);
+        assert.ok(propertySymbol);
+        assert.equal(propertySymbol.name, "x");
+    });
+
+    test("returns undefined for an identifier that is not part of a destructuring assignment", () => {
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
+            "/src/main.ts": `declare const point: { x: number };\npoint;`,
+        });
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const sourceFile = project.program.getSourceFile("/src/main.ts");
+        assert.ok(sourceFile);
+        let pointUsage: Identifier | undefined;
+        sourceFile.forEachChild(function visit(node) {
+            if (isExpressionStatement(node) && isIdentifier(node.expression) && node.expression.text === "point") {
+                pointUsage = node.expression;
+            }
+            node.forEachChild(visit);
+        });
+        assert.ok(pointUsage, "Should find the standalone identifier");
+        const propertySymbol = project.checker.getPropertySymbolOfDestructuringAssignment(pointUsage);
+        assert.equal(propertySymbol, undefined);
     });
 });
 
@@ -7668,6 +9379,159 @@ export const obj = { m: 1, s: "hi", b: true };
         assert.strictEqual(text, "string");
     });
 
+    test("synthesized nodes do not acquire source comments", () => {
+        using api = spawnAPI();
+        using lease = api.createSourceFile("/test.ts", "/** leading comment */\nfoo();\n/* @__PURE__ */ baz();\n");
+        const { sourceFile } = lease;
+        const added = createExpressionStatement(
+            createCallExpression(createIdentifier("bar"), /*questionDotToken*/ undefined, /*typeArguments*/ undefined, [createStringLiteral("x", TokenFlags.None)], NodeFlags.None),
+        );
+        const updated = updateSourceFile(sourceFile, [added, ...sourceFile.statements], sourceFile.endOfFileToken);
+        const expected = 'bar("x");\n/** leading comment */\nfoo();\n/* @__PURE__ */ baz();\n';
+
+        assert.strictEqual(api.printer.printNode(updated), expected);
+        assert.strictEqual(api.printer.printFile(updated), expected);
+    });
+
+    test("updateSourceFile preserves the shebang", () => {
+        using api = spawnAPI();
+        using lease = api.createSourceFile("/test.ts", "#!/usr/bin/env node\nfoo();\nbar();\n");
+        const { sourceFile } = lease;
+        const updated = updateSourceFile(sourceFile, [sourceFile.statements[1]], sourceFile.endOfFileToken);
+        const expected = "#!/usr/bin/env node\nbar();\n";
+
+        assert.strictEqual(api.printer.printNode(updated), expected);
+        assert.strictEqual(api.printer.printFile(updated), expected);
+    });
+
+    test("updated nodes keep their source comments exactly once", () => {
+        using api = spawnAPI();
+        using lease = api.createSourceFile("/test.ts", "// leading\nfoo(1); // trailing\n/** doc */\nbaz();\n");
+        const { sourceFile } = lease;
+        function rename(node: Node): Node {
+            if (node.kind === SyntaxKind.Identifier && (node as Identifier).text === "foo") return createIdentifier("bar");
+            return visitEachChild(node, rename);
+        }
+        const updated = visitEachChild(sourceFile, rename);
+        assert.notStrictEqual(updated.statements[0], sourceFile.statements[0]);
+
+        assert.strictEqual(api.printer.printFile(updated), "// leading\nbar(1); // trailing\n/** doc */\nbaz();\n");
+
+        const emitContext = api.printer.createEmitContext();
+        emitContext.setEmitFlags(updated.statements[0], EmitFlags.NoComments);
+        assert.strictEqual(api.printer.printFile(updated, { emitContext }), "bar(1);\n/** doc */\nbaz();\n");
+    });
+
+    test("getSynthesizedDeepClone keeps source comments exactly once", () => {
+        using api = spawnAPI();
+        const text = "#!/usr/bin/env node\n// leading\nfoo(/* arg */ 1); // trailing\n/** doc */\nfunction f() {\n    // inner\n    return 1;\n}\n";
+        using lease = api.createSourceFile("/test.ts", text);
+        const { sourceFile } = lease;
+
+        assert.strictEqual(api.printer.printFile(getSynthesizedDeepClone(sourceFile)), api.printer.printFile(sourceFile));
+    });
+
+    test("suppressLeadingAndTrailingComments keeps inner comments of a cloned node", () => {
+        using api = spawnAPI();
+        using lease = api.createSourceFile("/test.ts", "// leading\nfoo(/* arg */ 1); // trailing\nbar();\n");
+        const { sourceFile } = lease;
+        const printWithClone = (clone: Statement, emitContext?: EmitContext) => api.printer.printFile(updateSourceFile(sourceFile, [sourceFile.statements[1], clone], sourceFile.endOfFileToken), { emitContext });
+
+        assert.strictEqual(printWithClone(getSynthesizedDeepClone(sourceFile.statements[0])), "bar();\n// leading\nfoo(/* arg */ 1); // trailing\n");
+
+        const emitContext = api.printer.createEmitContext();
+        const clone = emitContext.suppressLeadingAndTrailingComments(getSynthesizedDeepClone(sourceFile.statements[0]));
+        assert.strictEqual(clone.pos, sourceFile.statements[0].pos);
+        assert.strictEqual(clone.end, sourceFile.statements[0].end);
+        assert.strictEqual(printWithClone(clone, emitContext), "bar();\nfoo(/* arg */ 1);\n");
+    });
+
+    test("suppressLeadingAndTrailingComments keeps comments inside delimiters", () => {
+        using api = spawnAPI();
+        using lease = api.createSourceFile("/test.ts", "// leading\nfoo(1 /* keep */); // trailing\n{\n    // keep\n    foo();\n} // trailing\nbar();\n");
+        const { sourceFile } = lease;
+        const emitContext = api.printer.createEmitContext();
+        const clones = sourceFile.statements.slice(0, 2).map(s => emitContext.suppressLeadingAndTrailingComments(getSynthesizedDeepClone(s)));
+        const updated = updateSourceFile(sourceFile, [sourceFile.statements[2], ...clones], sourceFile.endOfFileToken);
+        assert.strictEqual(api.printer.printFile(updated, { emitContext }), "bar();\nfoo(1 /* keep */);\n{\n    // keep\n    foo();\n}\n");
+    });
+
+    test("suppressLeadingAndTrailingComments keeps comments before a function body's closing brace", () => {
+        using api = spawnAPI();
+        using lease = api.createSourceFile("/test.ts", "function f() {\n    foo();\n    // keep\n} // trailing\nbar();\n");
+        const { sourceFile } = lease;
+        const emitContext = api.printer.createEmitContext();
+        const clone = emitContext.suppressLeadingAndTrailingComments(getSynthesizedDeepClone(sourceFile.statements[0]));
+        const updated = updateSourceFile(sourceFile, [sourceFile.statements[1], clone], sourceFile.endOfFileToken);
+        assert.strictEqual(api.printer.printFile(updated, { emitContext }), "bar();\nfunction f() {\n    foo();\n    // keep\n}\n");
+    });
+
+    test("suppressLeadingAndTrailingComments reaches parsed children of created nodes", () => {
+        using api = spawnAPI();
+        using lease = api.createSourceFile("/test.ts", "// leading\nfoo() /* trailing */;\nbar();\n");
+        const { sourceFile } = lease;
+        const statement = sourceFile.statements[0];
+        assert(isExpressionStatement(statement));
+        const emitContext = api.printer.createEmitContext();
+        const created = emitContext.suppressLeadingAndTrailingComments(createExpressionStatement(statement.expression));
+        const updated = updateSourceFile(sourceFile, [sourceFile.statements[1], created], sourceFile.endOfFileToken);
+        assert.strictEqual(api.printer.printFile(updated, { emitContext }), "bar();\nfoo();\n");
+    });
+
+    test("deep clones keep comments next to tokens", () => {
+        using api = spawnAPI();
+        const text = "function f() { return /* keep */ 1; }\n{ /* keep */ }\n";
+        using lease = api.createSourceFile("/test.ts", text);
+        const { sourceFile } = lease;
+        const updated = updateSourceFile(sourceFile, getSynthesizedDeepClones(sourceFile.statements), sourceFile.endOfFileToken);
+        assert.strictEqual(api.printer.printFile(updated), text);
+    });
+
+    test("printing clones of a released source file", () => {
+        using api = spawnAPI();
+        const lease = api.createSourceFile("/test.ts", "function f() { return /* keep */ 1; }\n");
+        const { sourceFile } = lease;
+        const updated = updateSourceFile(sourceFile, getSynthesizedDeepClones(sourceFile.statements), sourceFile.endOfFileToken);
+        lease.dispose();
+        assert.match(api.printer.printFile(updated), /^function f\(\) \{ return (\/\* keep \*\/ )?1; \}\n$/);
+    });
+
+    test("updated mixed ?? and || operands are parenthesized", () => {
+        using api = spawnAPI();
+        using lease = api.createSourceFile("/test.ts", "a || b || c;\n");
+        const { sourceFile } = lease;
+        const statement = sourceFile.statements[0];
+        assert(isExpressionStatement(statement) && isBinaryExpression(statement.expression));
+        const outer = statement.expression;
+        const inner = outer.left;
+        assert(isBinaryExpression(inner));
+        const newInner = updateBinaryExpression(inner, /*modifiers*/ undefined, inner.left, /*type*/ undefined, createToken(SyntaxKind.QuestionQuestionToken), inner.right);
+        const newOuter = updateBinaryExpression(outer, /*modifiers*/ undefined, newInner, /*type*/ undefined, outer.operatorToken, outer.right);
+        const updated = updateSourceFile(sourceFile, [updateExpressionStatement(statement, newOuter)], sourceFile.endOfFileToken);
+        assert.strictEqual(newInner.pos, inner.pos);
+        assert.strictEqual(api.printer.printFile(updated), "(a ?? b) || c;\n");
+    });
+
+    test("updated nodes keep a trailing array hole", () => {
+        using api = spawnAPI();
+        using lease = api.createSourceFile("/test.ts", "[1];\n[2,,];\n");
+        const { sourceFile } = lease;
+        const [first, second] = sourceFile.statements;
+        assert(isExpressionStatement(first) && isArrayLiteralExpression(first.expression));
+        assert(isExpressionStatement(second) && isArrayLiteralExpression(second.expression));
+        const updated = updateSourceFile(sourceFile, [updateExpressionStatement(first, updateArrayLiteralExpression(first.expression, second.expression.elements))], sourceFile.endOfFileToken);
+        assert.strictEqual((api.printer.printFile(updated)).replace(/\s/g, ""), "[2,,];");
+    });
+
+    test("printing keeps comments in files with non-ASCII text", () => {
+        using api = spawnAPI();
+        using lease = api.createSourceFile("/test.ts", "// é\nfoo(); // trailing\n");
+        const { sourceFile } = lease;
+        assert.strictEqual(api.printer.printFile(sourceFile), "// é\nfoo(); // trailing\n");
+        const updated = updateSourceFile(sourceFile, [getSynthesizedDeepClone(sourceFile.statements[0])], sourceFile.endOfFileToken);
+        assert.strictEqual(api.printer.printFile(updated), "// é\nfoo(); // trailing\n");
+    });
+
     test("printFile", () => {
         using api = spawnAPI(emitterFiles);
 
@@ -7707,7 +9571,7 @@ export const obj = { m: 1, s: "hi", b: true };
         using api = spawnAPI(emitterFiles);
 
         const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
-        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        snapshot.getConfiguredProject("/tsconfig.json");
         const node = createUnionTypeNode([
             createKeywordTypeNode(SyntaxKind.StringKeyword),
             createKeywordTypeNode(SyntaxKind.NumberKeyword),
@@ -7720,17 +9584,17 @@ export const obj = { m: 1, s: "hi", b: true };
         using api = spawnAPI(emitterFiles);
 
         const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
-        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        snapshot.getConfiguredProject("/tsconfig.json");
         const param = createParameterDeclaration(
-            undefined,
-            undefined,
+            /*modifiers*/ undefined,
+            /*dotDotDotToken*/ undefined,
             createIdentifier("x"),
-            undefined,
+            /*questionToken*/ undefined,
             createKeywordTypeNode(SyntaxKind.StringKeyword),
-            undefined,
+            /*initializer*/ undefined,
         );
         const node = createFunctionTypeNode(
-            undefined,
+            /*typeParameters*/ undefined,
             [param],
             createKeywordTypeNode(SyntaxKind.NumberKeyword),
         );
@@ -7742,7 +9606,7 @@ export const obj = { m: 1, s: "hi", b: true };
         using api = spawnAPI(emitterFiles);
 
         const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
-        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        snapshot.getConfiguredProject("/tsconfig.json");
         const node = createTypeReferenceNode(createIdentifier("Array"), [
             createKeywordTypeNode(SyntaxKind.StringKeyword),
         ]);
@@ -7754,7 +9618,7 @@ export const obj = { m: 1, s: "hi", b: true };
         using api = spawnAPI(emitterFiles);
 
         const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
-        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        snapshot.getConfiguredProject("/tsconfig.json");
         const node = createArrayTypeNode(createKeywordTypeNode(SyntaxKind.NumberKeyword));
         const text = api.printer.printNode(node);
         assert.strictEqual(text, "number[]");
@@ -7777,6 +9641,21 @@ export const obj = { m: 1, s: "hi", b: true };
         const text = api.printer.printNode(typeNode);
         assert.ok(text);
         assert.strictEqual(text, "(name: string) => string");
+    });
+
+    test("typeToTypeNode returns undefined when the type cannot be named", () => {
+        using api = spawnAPI({
+            "/tsconfig.json": "{}",
+            "/main.ts": "export const x = new (class { a = 1; })();\n",
+        });
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const { checker } = project;
+        const symbol = checker.getSymbolAtPosition("/main.ts", 13);
+        assert.strictEqual(symbol?.name, "x");
+        const type = checker.getTypeOfSymbol(symbol);
+        assert.strictEqual(checker.typeToTypeNode(type, project.program.getSourceFile("/main.ts")), /*expected*/ undefined);
     });
 
     test("visitEachChild on typeToTypeNode result with keyword types", () => {
@@ -7812,7 +9691,6 @@ export const obj = { m: 1, s: "hi", b: true };
             SyntaxKind.ObjectKeyword,
             SyntaxKind.SymbolKeyword,
             SyntaxKind.IntrinsicKeyword,
-            SyntaxKind.ExpressionWithTypeArguments,
             SyntaxKind.JSDocAllType,
             SyntaxKind.JSDocNullableType,
             SyntaxKind.JSDocNonNullableType,
@@ -7824,6 +9702,206 @@ export const obj = { m: 1, s: "hi", b: true };
         ];
         for (const kind of kinds) {
             assert.ok(isTypeNode({ kind } as any), `isTypeNode should accept ${SyntaxKind[kind]}`);
+        }
+    });
+
+    test("symbolToString with enclosing declaration, meaning, and flags", () => {
+        const source = `namespace N { export class Box<T> { value!: T; } } let box: N.Box<string>;`;
+        using api = spawnAPI({
+            "/tsconfig.json": "{}",
+            "/main.ts": source,
+        });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const symbol = project.checker.getSymbolAtPosition("/main.ts", source.indexOf("Box"));
+        assert.ok(symbol);
+        const file = project.program.getSourceFile("/main.ts");
+        assert.ok(file);
+        assert.equal(project.checker.symbolToString(symbol), "Box");
+        assert.equal(project.checker.symbolToString(symbol, file, SymbolFlags.Type, SymbolFormatFlags.None), "N.Box");
+        const member = project.checker.getSymbolAtPosition("/main.ts", source.indexOf("value"));
+        assert.ok(member);
+        assert.equal(project.checker.symbolToString(member, file, SymbolFlags.Value, SymbolFormatFlags.WriteTypeParametersOrArguments | SymbolFormatFlags.AllowAnyNodeKind), "N.Box<T>.value");
+        assert.equal(
+            project.checker.symbolToString(symbol, file, SymbolFlags.Type, SymbolFormatFlags.DoNotIncludeSymbolChain),
+            "Box",
+        );
+    });
+
+    test("signatureToString formats call and construct signatures", () => {
+        const source = `declare const fn: (x: string) => string[]; declare const ctor: new (x: number) => object;`;
+        using api = spawnAPI({ "/tsconfig.json": "{}", "/main.ts": source });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const file = project.program.getSourceFile("/main.ts");
+        assert.ok(file);
+        const type = project.checker.getTypeAtPosition("/main.ts", source.indexOf("fn:"));
+        assert.ok(type);
+        const [signature] = type.getCallSignatures();
+        assert.ok(signature);
+        assert.equal(project.checker.signatureToString(signature), "(x: string): string[]");
+        assert.equal(
+            project.checker.signatureToString(signature, file, TypeFormatFlags.WriteArrowStyleSignature),
+            "(x: string) => string[]",
+        );
+        const ctor = project.checker.getTypeAtPosition("/main.ts", source.indexOf("ctor:"));
+        assert.ok(ctor);
+        const [construct] = ctor.getConstructSignatures();
+        assert.ok(construct);
+        assert.equal(project.checker.signatureToString(construct), "new (x: number): object");
+    });
+
+    test("symbolToEntityName returns a qualified, printable name", () => {
+        const source = `namespace N { export interface Item {} } let item: N.Item;`;
+        using api = spawnAPI({ "/tsconfig.json": "{}", "/main.ts": source });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const file = project.program.getSourceFile("/main.ts");
+        assert.ok(file);
+        const symbol = project.checker.getSymbolAtPosition("/main.ts", source.indexOf("Item"));
+        assert.ok(symbol);
+        const name = project.checker.symbolToEntityName(symbol, SymbolFlags.Type, file);
+        assert.ok(name);
+        assert.equal(name.kind, SyntaxKind.QualifiedName);
+        assert.equal(api.printer.printNode(name), "N.Item");
+        const unqualified = project.checker.symbolToEntityName(symbol, SymbolFlags.Type);
+        assert.ok(unqualified);
+        assert.equal(api.printer.printNode(unqualified), "Item");
+    });
+
+    test("symbolToExpression returns a property access for a qualified value", () => {
+        const source = `namespace N { export const value = 1; }`;
+        using api = spawnAPI({ "/tsconfig.json": "{}", "/main.ts": source });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const file = project.program.getSourceFile("/main.ts");
+        assert.ok(file);
+        const symbol = project.checker.getSymbolAtPosition("/main.ts", source.indexOf("value"));
+        assert.ok(symbol);
+        const expression = project.checker.symbolToExpression(symbol, SymbolFlags.Value, file);
+        assert.ok(expression);
+        assert.equal(expression.kind, SyntaxKind.PropertyAccessExpression);
+        assert.equal(api.printer.printNode(expression), "N.value");
+    });
+
+    test("symbolToParameterDeclaration preserves optional and rest parameters", () => {
+        const source = `declare function fn(first?: string, ...rest: number[]): void;`;
+        using api = spawnAPI({ "/tsconfig.json": "{}", "/main.ts": source });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const file = project.program.getSourceFile("/main.ts");
+        assert.ok(file);
+        for (const [name, expected] of [["first", "first?: string"], ["rest", "...rest: number[]"]]) {
+            const symbol = project.checker.getSymbolAtPosition("/main.ts", source.indexOf(name));
+            assert.ok(symbol);
+            const parameter = project.checker.symbolToParameterDeclaration(symbol, file);
+            assert.ok(parameter);
+            assert.equal(parameter.kind, SyntaxKind.Parameter);
+            assert.equal(api.printer.printNode(parameter), expected);
+        }
+    });
+
+    test("symbolToTypeParameterDeclarations preserves constraints and defaults", () => {
+        const source = `
+            interface Box<T extends string = "default", U = T> {}
+            type Alias<T extends string = "default", U = T> = { value: T; other: U };
+            interface Plain {}
+            type PlainAlias = string;
+        `;
+        using api = spawnAPI({ "/tsconfig.json": "{}", "/main.ts": source });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        for (const name of ["Box", "Alias"]) {
+            const symbol = project.checker.getSymbolAtPosition("/main.ts", source.indexOf(name));
+            assert.ok(symbol);
+            const declarations = project.checker.symbolToTypeParameterDeclarations(symbol);
+            assert.ok(declarations, name);
+            assert.equal(declarations.length, 2);
+            assert.equal(api.printer.printNode(declarations[0]), `T extends string = "default"`);
+            assert.equal(api.printer.printNode(declarations[1]), "U = T");
+        }
+        for (const name of ["Plain", "PlainAlias"]) {
+            const plain = project.checker.getSymbolAtPosition("/main.ts", source.indexOf(name));
+            assert.ok(plain);
+            assert.equal(project.checker.symbolToTypeParameterDeclarations(plain), undefined);
+        }
+    });
+
+    test("typeParameterToDeclaration preserves constraints and defaults", () => {
+        const source = `interface Box<T extends string = "default"> { value: T; }`;
+        using api = spawnAPI({ "/tsconfig.json": "{}", "/main.ts": source });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const type = project.checker.getTypeAtPosition("/main.ts", source.indexOf("Box"));
+        assert.ok(type?.isClassOrInterface());
+        const [parameter] = type.getTypeParameters();
+        assert.ok(parameter);
+        const declaration = project.checker.typeParameterToDeclaration(parameter);
+        assert.ok(declaration);
+        assert.equal(declaration.kind, SyntaxKind.TypeParameter);
+        assert.equal(api.printer.printNode(declaration), `T extends string = "default"`);
+    });
+
+    test("indexInfoToIndexSignatureDeclaration preserves the parameter name and readonly modifier", () => {
+        const source = `interface Map { readonly [key: string]: number[]; }`;
+        using api = spawnAPI({ "/tsconfig.json": "{}", "/main.ts": source });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const type = project.checker.getTypeAtPosition("/main.ts", source.indexOf("Map"));
+        assert.ok(type);
+        const [info] = type.getIndexInfos();
+        assert.ok(info);
+        const declaration = project.checker.indexInfoToIndexSignatureDeclaration(info);
+        assert.ok(declaration);
+        assert.equal(declaration.kind, SyntaxKind.IndexSignature);
+        assert.equal(api.printer.printNode(declaration), "readonly [key: string]: number[];");
+        const synthesized = project.checker.indexInfoToIndexSignatureDeclaration(
+            {
+                keyType: info.keyType,
+                valueType: info.valueType,
+                isReadonly: false,
+            },
+            /*enclosingDeclaration*/ undefined,
+            NodeBuilderFlags.WriteArrayAsGenericType,
+        );
+        assert.ok(synthesized);
+        assert.equal(api.printer.printNode(synthesized), "[x: string]: Array<number>;");
+    });
+
+    test("typePredicateToString formats ordinary and assertion predicates", () => {
+        const source = `
+            declare function strings(x: unknown): x is string[];
+            declare function assertValue(x: unknown): asserts x;
+            declare function assertStrings(x: unknown): asserts x is string[];
+            interface Guard { check(): this is Guard; assert(): asserts this; }
+        `;
+        using api = spawnAPI({ "/tsconfig.json": "{}", "/main.ts": source });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const file = project.program.getSourceFile("/main.ts");
+        assert.ok(file);
+        for (
+            const [name, expected] of [
+                ["strings(", "x is string[]"],
+                ["assertValue(", "asserts x"],
+                ["assertStrings(", "asserts x is string[]"],
+                ["check(", "this is Guard"],
+                ["assert(", "asserts this"],
+            ]
+        ) {
+            const type = project.checker.getTypeAtPosition("/main.ts", source.indexOf(name));
+            assert.ok(type);
+            const [signature] = type.getCallSignatures();
+            assert.ok(signature);
+            const predicate = project.checker.getTypePredicateOfSignature(signature);
+            assert.ok(predicate);
+            assert.equal(project.checker.typePredicateToString(predicate), expected);
+            if (name === "strings(") {
+                assert.equal(
+                    project.checker.typePredicateToString(predicate, file, TypeFormatFlags.WriteArrayAsGenericType),
+                    "x is Array<string>",
+                );
+            }
         }
     });
 
@@ -7856,7 +9934,7 @@ export const obj = { m: 1, s: "hi", b: true };
         assert.ok(symbol);
         const type = checker.getTypeOfSymbol(symbol);
         assert.ok(type);
-        const text = checker.typeToString(type, undefined, TypeFormatFlags.WriteArrayAsGenericType);
+        const text = checker.typeToString(type, /*enclosingDeclaration*/ undefined, TypeFormatFlags.WriteArrayAsGenericType);
         assert.strictEqual(text, "(name: string) => Array<string>");
     });
 
@@ -7890,6 +9968,245 @@ export const obj = { m: 1, s: "hi", b: true };
         const textWith = api.printer.printNode(regexNode, { terminateUnterminatedLiterals: true });
         assert.strictEqual(textWith, "/asdfasf/");
     });
+
+    test("printNode with emitContext synthetic comments on the root node and on nested members", () => {
+        using api = spawnAPI(emitterFiles);
+
+        const emitContext = api.printer.createEmitContext();
+        const stringProp = createPropertySignatureDeclaration(/*modifiers*/ undefined, createIdentifier("a"), /*postfixToken*/ undefined, createKeywordTypeNode(SyntaxKind.StringKeyword), /*initializer*/ undefined);
+        const numberProp = createPropertySignatureDeclaration(/*modifiers*/ undefined, createIdentifier("b"), /*postfixToken*/ undefined, createKeywordTypeNode(SyntaxKind.NumberKeyword), /*initializer*/ undefined);
+        const typeLiteral = createTypeLiteralNode([stringProp, numberProp]);
+
+        emitContext.addSyntheticLeadingComment(typeLiteral, SyntaxKind.SingleLineCommentTrivia, " top", /*hasTrailingNewLine*/ true, /*hasLeadingNewLine*/ false);
+        emitContext.addSyntheticLeadingComment(stringProp, SyntaxKind.SingleLineCommentTrivia, " nested a", /*hasTrailingNewLine*/ true, /*hasLeadingNewLine*/ false);
+        emitContext.addSyntheticLeadingComment(stringProp, SyntaxKind.SingleLineCommentTrivia, " nested a again", /*hasTrailingNewLine*/ true, /*hasLeadingNewLine*/ false);
+        emitContext.addSyntheticTrailingComment(numberProp, SyntaxKind.MultiLineCommentTrivia, " nested b ", /*hasTrailingNewLine*/ false, /*hasLeadingNewLine*/ false);
+
+        assert.deepStrictEqual(
+            emitContext.getSyntheticLeadingComments(stringProp)?.map(c => c.text),
+            [" nested a", " nested a again"],
+        );
+        assert.deepStrictEqual(emitContext.getSyntheticTrailingComments(numberProp)?.map(c => c.text), [" nested b "]);
+
+        assert.deepStrictEqual(emitContext.getSyntheticLeadingComments(numberProp), /*expected*/ undefined);
+        assert.deepStrictEqual(emitContext.getSyntheticTrailingComments(stringProp), /*expected*/ undefined);
+        assert.strictEqual(emitContext.getSyntheticLeadingComments(createIdentifier("untouched")), /*expected*/ undefined);
+        assert.strictEqual(emitContext.getEmitFlags(typeLiteral), 0);
+
+        const text = api.printer.printNode(typeLiteral, { emitContext });
+        assert.strictEqual(
+            text,
+            `// top
+{
+    // nested a
+    // nested a again
+    a: string;
+    b: number; /* nested b */
+}`,
+        );
+    });
+
+    test("printNode with emitContext bulk-set synthetic leading and trailing comments", () => {
+        using api = spawnAPI(emitterFiles);
+
+        const emitContext = api.printer.createEmitContext();
+        const stringProp = createPropertySignatureDeclaration(/*modifiers*/ undefined, createIdentifier("a"), /*postfixToken*/ undefined, createKeywordTypeNode(SyntaxKind.StringKeyword), /*initializer*/ undefined);
+        const typeLiteral = createTypeLiteralNode([stringProp]);
+
+        emitContext.addSyntheticLeadingComment(stringProp, SyntaxKind.SingleLineCommentTrivia, " will be replaced", /*hasTrailingNewLine*/ true, /*hasLeadingNewLine*/ false);
+        emitContext.setSyntheticLeadingComments(stringProp, [
+            { kind: SyntaxKind.SingleLineCommentTrivia, text: " bulk leading 1", hasTrailingNewLine: true, hasLeadingNewLine: false },
+            { kind: SyntaxKind.SingleLineCommentTrivia, text: " bulk leading 2", hasTrailingNewLine: true, hasLeadingNewLine: false },
+        ]);
+        emitContext.setSyntheticTrailingComments(stringProp, [
+            { kind: SyntaxKind.SingleLineCommentTrivia, text: " bulk trailing", hasTrailingNewLine: false, hasLeadingNewLine: false },
+        ]);
+
+        assert.deepStrictEqual(
+            emitContext.getSyntheticLeadingComments(stringProp)?.map(c => c.text),
+            [" bulk leading 1", " bulk leading 2"],
+        );
+        assert.deepStrictEqual(emitContext.getSyntheticTrailingComments(stringProp)?.map(c => c.text), [" bulk trailing"]);
+
+        const text = api.printer.printNode(typeLiteral, { emitContext });
+        assert.strictEqual(
+            text,
+            `{
+    // bulk leading 1
+    // bulk leading 2
+    a: string; // bulk trailing
+}`,
+        );
+    });
+
+    test("printNode with emitContext comment emit flags only suppress source comments", () => {
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
+            "/src/main.ts": `/* source leading */ leading;\ntrailing; /* source trailing */\n`,
+        });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const sourceFile = snapshot.getConfiguredProject("/tsconfig.json")!.program.getSourceFile("/src/main.ts");
+        assert.ok(sourceFile);
+        const [leading, trailing] = sourceFile.statements;
+
+        // Source comments are only emitted when printing the whole source file, so print that
+        // and attach the emit context state to the statement of interest.
+        const print = (statement: typeof leading, flags: EmitFlags, side: "leading" | "trailing") => {
+            const emitContext = api.printer.createEmitContext();
+            emitContext.setEmitFlags(statement, flags);
+            if (side === "leading") {
+                emitContext.addSyntheticLeadingComment(statement, SyntaxKind.MultiLineCommentTrivia, " synthesized ", /*hasTrailingNewLine*/ false, /*hasLeadingNewLine*/ false);
+            }
+            else {
+                emitContext.addSyntheticTrailingComment(statement, SyntaxKind.MultiLineCommentTrivia, " synthesized ", /*hasTrailingNewLine*/ false, /*hasLeadingNewLine*/ false);
+            }
+            return (api.printer.printNode(sourceFile, { emitContext })).trimEnd();
+        };
+
+        assert.strictEqual(print(leading, EmitFlags.None, "leading"), "/* source leading */ /* synthesized */ leading;\ntrailing; /* source trailing */");
+        assert.strictEqual(print(leading, EmitFlags.NoLeadingComments, "leading"), "/* synthesized */ leading;\ntrailing; /* source trailing */");
+        assert.strictEqual(print(leading, EmitFlags.NoComments, "leading"), "/* synthesized */ leading;\ntrailing; /* source trailing */");
+
+        assert.strictEqual(print(trailing, EmitFlags.None, "trailing"), "/* source leading */ leading;\ntrailing; /* synthesized */ /* source trailing */");
+        assert.strictEqual(print(trailing, EmitFlags.NoTrailingComments, "trailing"), "/* source leading */ leading;\ntrailing; /* synthesized */");
+        assert.strictEqual(print(trailing, EmitFlags.NoComments, "trailing"), "/* source leading */ leading;\ntrailing; /* synthesized */");
+    });
+
+    test("printNode parenthesizes an operand whose synthesized leading comment introduces a newline even with NoLeadingComments", () => {
+        using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
+            "/src/main.ts": `function f() {\n    /* source */ return a.b;\n}\n`,
+        });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const sourceFile = snapshot.getConfiguredProject("/tsconfig.json")!.program.getSourceFile("/src/main.ts");
+        assert.ok(sourceFile);
+        // `return` cannot be followed by a line break, so an operand whose leading comment
+        // starts a new line has to be parenthesized.
+        const declaration = sourceFile.statements[0] as import("@typescript/typescript/ast").FunctionDeclaration;
+        const returnStatement = declaration.body!.statements[0] as import("@typescript/typescript/ast").ReturnStatement;
+        const operand = (returnStatement.expression as import("@typescript/typescript/ast").PropertyAccessExpression).expression;
+
+        const emitContext = api.printer.createEmitContext();
+        emitContext.setEmitFlags(operand, EmitFlags.NoLeadingComments);
+        emitContext.addSyntheticLeadingComment(operand, SyntaxKind.SingleLineCommentTrivia, " synthesized", /*hasTrailingNewLine*/ true, /*hasLeadingNewLine*/ false);
+        assert.strictEqual((api.printer.printNode(sourceFile, { emitContext })).trimEnd(), "function f() {\n    /* source */ return (\n    // synthesized\n    a).b;\n}");
+    });
+
+    test("printNode honors newline flags on synthetic trailing comments", () => {
+        using api = spawnAPI(emitterFiles);
+
+        for (const kind of [SyntaxKind.MultiLineCommentTrivia, SyntaxKind.SingleLineCommentTrivia] as const) {
+            for (const hasLeadingNewLine of [false, true]) {
+                for (const hasTrailingNewLine of [false, true]) {
+                    const node = createNumericLiteral("1", 0);
+                    const emitContext = api.printer.createEmitContext();
+                    emitContext.addSyntheticTrailingComment(node, kind, " comment", hasTrailingNewLine, hasLeadingNewLine);
+
+                    const before = hasLeadingNewLine ? "\n" : " ";
+                    const comment = kind === SyntaxKind.MultiLineCommentTrivia ? "/* comment*/" : "// comment";
+                    const after = hasTrailingNewLine || kind === SyntaxKind.SingleLineCommentTrivia ? "\n" : "";
+                    assert.strictEqual(api.printer.printNode(node, { emitContext }), `1${before}${comment}${after}`);
+                }
+            }
+        }
+    });
+
+    test("printNode with emitContext SingleLine flag collapses a multi-member type literal", () => {
+        using api = spawnAPI(emitterFiles);
+
+        const typeLiteral = createTypeLiteralNode([
+            createPropertySignatureDeclaration(/*modifiers*/ undefined, createIdentifier("a"), /*postfixToken*/ undefined, createKeywordTypeNode(SyntaxKind.StringKeyword), /*initializer*/ undefined),
+            createPropertySignatureDeclaration(/*modifiers*/ undefined, createIdentifier("b"), /*postfixToken*/ undefined, createKeywordTypeNode(SyntaxKind.NumberKeyword), /*initializer*/ undefined),
+        ]);
+
+        assert.strictEqual(api.printer.printNode(typeLiteral), "{\n    a: string;\n    b: number;\n}");
+        const emitContext = api.printer.createEmitContext();
+        emitContext.setEmitFlags(typeLiteral, EmitFlags.SingleLine);
+        assert.strictEqual(emitContext.getEmitFlags(typeLiteral), EmitFlags.SingleLine);
+
+        assert.strictEqual(api.printer.printNode(typeLiteral, { emitContext }), "{ a: string; b: number; }");
+
+        emitContext.setEmitFlags(typeLiteral, EmitFlags.MultiLine);
+        assert.strictEqual(emitContext.getEmitFlags(typeLiteral), EmitFlags.MultiLine);
+        assert.strictEqual(api.printer.printNode(typeLiteral, { emitContext }), "{\n    a: string;\n    b: number;\n}");
+    });
+
+    test("printNode with emitContext MultiLine flag expands a single-line object literal", () => {
+        using api = spawnAPI(emitterFiles);
+
+        const multiLineObject = createObjectLiteralExpression([
+            createPropertyAssignment(/*modifiers*/ undefined, createIdentifier("a"), /*postfixToken*/ undefined, /*type*/ undefined, createNumericLiteral("1", 0)),
+        ]);
+        assert.strictEqual(api.printer.printNode(multiLineObject), "{ a: 1 }");
+
+        const emitContext = api.printer.createEmitContext();
+        emitContext.setEmitFlags(multiLineObject, EmitFlags.MultiLine);
+        assert.strictEqual(emitContext.getEmitFlags(multiLineObject), EmitFlags.MultiLine);
+
+        const text = api.printer.printNode(multiLineObject, { emitContext });
+        assert.strictEqual(text, "{\n    a: 1\n}");
+    });
+
+    test("EmitFlags includes None and the composed flags", () => {
+        using api = spawnAPI(emitterFiles);
+
+        assert.strictEqual(EmitFlags.None, 0);
+        assert.strictEqual(EmitFlags.NoComments, EmitFlags.NoLeadingComments | EmitFlags.NoTrailingComments);
+        assert.strictEqual(EmitFlags.NoSourceMap, EmitFlags.NoLeadingSourceMap | EmitFlags.NoTrailingSourceMap);
+        assert.strictEqual(EmitFlags.NoTokenSourceMaps, EmitFlags.NoTokenLeadingSourceMaps | EmitFlags.NoTokenTrailingSourceMaps);
+
+        const typeLiteral = createTypeLiteralNode([
+            createPropertySignatureDeclaration(/*modifiers*/ undefined, createIdentifier("a"), /*postfixToken*/ undefined, createKeywordTypeNode(SyntaxKind.StringKeyword), /*initializer*/ undefined),
+            createPropertySignatureDeclaration(/*modifiers*/ undefined, createIdentifier("b"), /*postfixToken*/ undefined, createKeywordTypeNode(SyntaxKind.NumberKeyword), /*initializer*/ undefined),
+        ]);
+        const emitContext = api.printer.createEmitContext();
+        assert.strictEqual(emitContext.getEmitFlags(typeLiteral), EmitFlags.None);
+
+        emitContext.setEmitFlags(typeLiteral, EmitFlags.SingleLine);
+        assert.strictEqual(api.printer.printNode(typeLiteral, { emitContext }), "{ a: string; b: number; }");
+
+        emitContext.setEmitFlags(typeLiteral, EmitFlags.None);
+        assert.strictEqual(emitContext.getEmitFlags(typeLiteral), EmitFlags.None);
+        assert.strictEqual(api.printer.printNode(typeLiteral, { emitContext }), "{\n    a: string;\n    b: number;\n}");
+    });
+
+    test("printNode with emitContext only affects the node it was attached to", () => {
+        using api = spawnAPI(emitterFiles);
+
+        const emitContext = api.printer.createEmitContext();
+        const commentedProp = createPropertySignatureDeclaration(/*modifiers*/ undefined, createIdentifier("a"), /*postfixToken*/ undefined, createKeywordTypeNode(SyntaxKind.StringKeyword), /*initializer*/ undefined);
+        const typeLiteral = createTypeLiteralNode([
+            commentedProp,
+            createPropertySignatureDeclaration(/*modifiers*/ undefined, createIdentifier("b"), /*postfixToken*/ undefined, createKeywordTypeNode(SyntaxKind.NumberKeyword), /*initializer*/ undefined),
+        ]);
+        emitContext.addSyntheticLeadingComment(commentedProp, SyntaxKind.SingleLineCommentTrivia, " only on a", /*hasTrailingNewLine*/ true, /*hasLeadingNewLine*/ false);
+
+        // Both members are part of the same printed tree. The comment attached to
+        // `commentedProp` should not leak onto its sibling.
+        const text = api.printer.printNode(typeLiteral, { emitContext });
+        assert.strictEqual(
+            text,
+            `{
+    // only on a
+    a: string;
+    b: number;
+}`,
+        );
+    });
+
+    test("printFile applies emitContext synthetic leading comment on a top-level statement", () => {
+        using api = spawnAPI(emitterFiles);
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const sourceFile = snapshot.getConfiguredProject("/tsconfig.json")!.program.getSourceFile("/src/main.ts");
+        assert(sourceFile);
+
+        const emitContext = api.printer.createEmitContext();
+        emitContext.addSyntheticLeadingComment(sourceFile.statements[0], SyntaxKind.SingleLineCommentTrivia, " printFile honors emitContext", /*hasTrailingNewLine*/ true, /*hasLeadingNewLine*/ false);
+
+        const text = api.printer.printFile(sourceFile, { emitContext });
+        assert.match(text, /printFile honors emitContext/);
+    });
 });
 
 describe("Program - selected file emit", { concurrency }, () => {
@@ -7915,16 +10232,11 @@ describe("Program - selected file emit", { concurrency }, () => {
         const project = snapshot.getConfiguredProject("/tsconfig.json")!;
         const result = project.program.getJavaScriptEmit(["/src/a.ts", "/src/b.ts"]);
         assert.equal(result.emitSkipped, false);
-        assert.deepEqual([...result.outputFiles.keys()], [
-            "/src/a.js",
-            "/src/a.js.map",
-            "/src/b.js",
-            "/src/b.js.map",
-        ]);
-        const outputFileName = toRootedFilePath("/src/a.js", undefined);
+        assert.deepEqual([...result.outputFiles.keys()], ["/src/a.js", "/src/a.js.map", "/src/b.js", "/src/b.js.map"]);
+        const outputFileName = toRootedFilePath("/src/a.js", /*currentDirectory*/ undefined);
         assert.equal(result.outputFiles.get(outputFileName)?.sourceFileName, "/src/a.ts");
         assert.match(result.outputFiles.get(outputFileName)!.text, /export const a = 1/);
-        assert.equal(fs.readFile(toRootedFilePath("/src/a.js", undefined)), serverFS.useOS);
+        assert.equal(fs.readFile(toRootedFilePath("/src/a.js", /*currentDirectory*/ undefined)), serverFS.useOS);
     });
 
     test("getDeclarationEmit forces declarations and declaration maps", () => {
@@ -7935,14 +10247,9 @@ describe("Program - selected file emit", { concurrency }, () => {
         const project = snapshot.getConfiguredProject("/tsconfig.json")!;
         const result = project.program.getDeclarationEmit(["/src/a.ts", "/src/b.ts"]);
         assert.equal(result.emitSkipped, false);
-        assert.deepEqual([...result.outputFiles.keys()], [
-            "/src/a.d.ts",
-            "/src/a.d.ts.map",
-            "/src/b.d.ts",
-            "/src/b.d.ts.map",
-        ]);
-        assert.equal(result.outputFiles.get(toRootedFilePath("/src/a.d.ts", undefined))?.sourceFileName, "/src/a.ts");
-        assert.equal(fs.readFile(toRootedFilePath("/src/a.d.ts", undefined)), serverFS.useOS);
+        assert.deepEqual([...result.outputFiles.keys()], ["/src/a.d.ts", "/src/a.d.ts.map", "/src/b.d.ts", "/src/b.d.ts.map"]);
+        assert.equal(result.outputFiles.get(toRootedFilePath("/src/a.d.ts", /*currentDirectory*/ undefined))?.sourceFileName, "/src/a.ts");
+        assert.equal(fs.readFile(toRootedFilePath("/src/a.d.ts", /*currentDirectory*/ undefined)), serverFS.useOS);
     });
 
     test("selected file emit accepts empty arrays", () => {
@@ -7967,9 +10274,9 @@ describe("LanguageService - formatNodeForInsertion", { concurrency }, () => {
         const languageService = snapshot.getConfiguredProject("/tsconfig.json")!.languageService;
 
         const node = createVariableStatement(
-            undefined,
+            /*modifiers*/ undefined,
             createVariableDeclarationList(
-                [createVariableDeclaration(createIdentifier("x"), undefined, undefined, createNumericLiteral("1", 0))],
+                [createVariableDeclaration(createIdentifier("x"), /*exclamationToken*/ undefined, /*type*/ undefined, createNumericLiteral("1", 0))],
                 NodeFlags.Const,
             ),
         );
@@ -7993,9 +10300,9 @@ describe("LanguageService - formatNodeForInsertion", { concurrency }, () => {
         const languageService = snapshot.getConfiguredProject("/tsconfig.json")!.languageService;
 
         const node = createVariableStatement(
-            undefined,
+            /*modifiers*/ undefined,
             createVariableDeclarationList(
-                [createVariableDeclaration(createIdentifier("y"), undefined, undefined, createNumericLiteral("42", 0))],
+                [createVariableDeclaration(createIdentifier("y"), /*exclamationToken*/ undefined, /*type*/ undefined, createNumericLiteral("42", 0))],
                 NodeFlags.Const,
             ),
         );
@@ -8018,9 +10325,9 @@ describe("LanguageService - formatNodeForInsertion", { concurrency }, () => {
         const languageService = snapshot.getConfiguredProject("/tsconfig.json")!.languageService;
 
         const node = createVariableStatement(
-            undefined,
+            /*modifiers*/ undefined,
             createVariableDeclarationList(
-                [createVariableDeclaration(createIdentifier("x"), undefined, undefined, createNumericLiteral("1", 0))],
+                [createVariableDeclaration(createIdentifier("x"), /*exclamationToken*/ undefined, /*type*/ undefined, createNumericLiteral("1", 0))],
                 NodeFlags.Const,
             ),
         );
@@ -8250,11 +10557,11 @@ doThing();
         using api = spawnAPI();
 
         const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
-        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        snapshot.getConfiguredProject("/tsconfig.json");
         const node = createTypeAliasDeclaration(
             [createToken(SyntaxKind.ExportKeyword)],
             createIdentifier("Test"),
-            undefined,
+            /*typeParameters*/ undefined,
             createKeywordTypeNode(SyntaxKind.AnyKeyword),
         );
 
@@ -8442,7 +10749,7 @@ describe("Program - diagnostics", { concurrency }, () => {
         assert.throws(() => getSymbol(configProperty), /Cached source file not found/);
         assert.throws(() => api.getSymbol(configProperty), /Cached source file not found/);
 
-        fs.writeFile!(toRootedFilePath("/tsconfig.base.json", undefined), `{ "compilerOptions": { "strict": false } }`);
+        fs.writeFile(toRootedFilePath("/tsconfig.base.json", /*currentDirectory*/ undefined), `{ "compilerOptions": { "strict": false } }`);
         const extendedConfig = project.program.getConfigSourceFile("/tsconfig.base.json");
         assert.ok(extendedConfig);
         assert.equal(extendedConfig.fileName, "/tsconfig.base.json");
@@ -8663,8 +10970,8 @@ describe("getDefaultProjectForFile", { concurrency }, () => {
             cwd: fileURLToPath(new URL("../../../../", import.meta.url).toString()),
             fs: {
                 ...fs,
-                readFile: path => virtualFileAvailable && path === fileName ? source : fs.readFile!(path),
-                fileExists: path => virtualFileAvailable && path === fileName ? true : fs.fileExists!(path),
+                readFile: path => virtualFileAvailable && path === fileName ? source : fs.readFile(path),
+                fileExists: path => virtualFileAvailable && path === fileName ? true : fs.fileExists(path),
             },
         });
         const snapshot = api.createSnapshot({
@@ -8735,7 +11042,7 @@ describe("getDefaultProjectForFile", { concurrency }, () => {
         assert.equal(sf1.text, `export const foo = 1;`);
 
         // Mutate the file and notify only via fileChanges — no follow-up openFiles/closeFiles.
-        fs.writeFile!(toRootedFilePath("/loose.ts", undefined), `export const foo = 2;`);
+        fs.writeFile(toRootedFilePath("/loose.ts", /*currentDirectory*/ undefined), `export const foo = 2;`);
         const snapshot2 = api.createSnapshot({
             openFiles: ["/loose.ts"],
             fileNotifications: { changed: ["/loose.ts"] },
@@ -8848,7 +11155,7 @@ describe("Program - emit", { concurrency }, () => {
 
         using api = new API({
             cwd: fileURLToPath(new URL("../../../../", import.meta.url).toString()),
-            fs: fs,
+            fs,
         });
 
         const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
@@ -8866,10 +11173,10 @@ describe("Program - emit", { concurrency }, () => {
             fileSystem: undefined,
         });
 
-        const js = fs.readFile?.(toRootedFilePath("/dist/src/index.js", undefined));
-        const dts = fs.readFile?.(toRootedFilePath("/dist/src/index.d.ts", undefined));
-        const js2 = fs.readFile?.(toRootedFilePath("/dist/src/testing.js", undefined));
-        const dts2 = fs.readFile?.(toRootedFilePath("/dist/src/testing.d.ts", undefined));
+        const js = fs.readFile?.(toRootedFilePath("/dist/src/index.js", /*currentDirectory*/ undefined));
+        const dts = fs.readFile?.(toRootedFilePath("/dist/src/index.d.ts", /*currentDirectory*/ undefined));
+        const js2 = fs.readFile?.(toRootedFilePath("/dist/src/testing.js", /*currentDirectory*/ undefined));
+        const dts2 = fs.readFile?.(toRootedFilePath("/dist/src/testing.d.ts", /*currentDirectory*/ undefined));
         assert.strictEqual(js, `export const x = 1;\n`);
         assert.strictEqual(dts, `export declare const x: number;\n`);
         assert.strictEqual(js2, `export const y = 'typescript';\n`);
@@ -8881,7 +11188,7 @@ describe("Program - emit", { concurrency }, () => {
 
         using api = new API({
             cwd: fileURLToPath(new URL("../../../../", import.meta.url).toString()),
-            fs: fs,
+            fs,
         });
 
         const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
@@ -8897,10 +11204,10 @@ describe("Program - emit", { concurrency }, () => {
             fileSystem: undefined,
         });
 
-        const js = fs.readFile(toRootedFilePath("/dist/src/index.js", undefined));
-        const dts = fs.readFile(toRootedFilePath("/dist/src/index.d.ts", undefined));
-        const js2 = fs.readFile(toRootedFilePath("/dist/src/testing.js", undefined));
-        const dts2 = fs.readFile(toRootedFilePath("/dist/src/testing.d.ts", undefined));
+        const js = fs.readFile(toRootedFilePath("/dist/src/index.js", /*currentDirectory*/ undefined));
+        const dts = fs.readFile(toRootedFilePath("/dist/src/index.d.ts", /*currentDirectory*/ undefined));
+        const js2 = fs.readFile(toRootedFilePath("/dist/src/testing.js", /*currentDirectory*/ undefined));
+        const dts2 = fs.readFile(toRootedFilePath("/dist/src/testing.d.ts", /*currentDirectory*/ undefined));
         assert.strictEqual(js, serverFS.useOS);
         assert.strictEqual(dts, `export declare const x: number;\n`);
         assert.strictEqual(js2, serverFS.useOS);
@@ -8912,7 +11219,7 @@ describe("Program - emit", { concurrency }, () => {
 
         using api = new API({
             cwd: fileURLToPath(new URL("../../../../", import.meta.url).toString()),
-            fs: fs,
+            fs,
         });
 
         const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
@@ -8928,10 +11235,10 @@ describe("Program - emit", { concurrency }, () => {
             fileSystem: undefined,
         });
 
-        const js = fs.readFile?.(toRootedFilePath("/dist/src/index.js", undefined));
-        const dts = fs.readFile?.(toRootedFilePath("/dist/src/index.d.ts", undefined));
-        const js2 = fs.readFile?.(toRootedFilePath("/dist/src/testing.js", undefined));
-        const dts2 = fs.readFile?.(toRootedFilePath("/dist/src/testing.d.ts", undefined));
+        const js = fs.readFile?.(toRootedFilePath("/dist/src/index.js", /*currentDirectory*/ undefined));
+        const dts = fs.readFile?.(toRootedFilePath("/dist/src/index.d.ts", /*currentDirectory*/ undefined));
+        const js2 = fs.readFile?.(toRootedFilePath("/dist/src/testing.js", /*currentDirectory*/ undefined));
+        const dts2 = fs.readFile?.(toRootedFilePath("/dist/src/testing.d.ts", /*currentDirectory*/ undefined));
         assert.strictEqual(js, `export const x = 1;\n`);
         assert.strictEqual(dts, serverFS.useOS);
         assert.strictEqual(js2, `export const y = 'typescript';\n`);
@@ -8945,11 +11252,8 @@ describe("Program - emit", { concurrency }, () => {
         const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
         const project = snapshot.getConfiguredProject("/tsconfig.json")!;
         const result = project.program.emitToString(EmitOnly.OnlyDts);
-        assert.deepEqual([...result.outputFiles.keys()], [
-            "/dist/src/index.d.ts",
-            "/dist/src/testing.d.ts",
-        ]);
-        assert.equal(fs.readFile(toRootedFilePath("/dist/src/index.js", undefined)), serverFS.useOS);
+        assert.deepEqual([...result.outputFiles.keys()], ["/dist/src/index.d.ts", "/dist/src/testing.d.ts"]);
+        assert.equal(fs.readFile(toRootedFilePath("/dist/src/index.js", /*currentDirectory*/ undefined)), serverFS.useOS);
     });
 
     test("whole-program emit includes option-controlled maps", () => {
@@ -8979,20 +11283,14 @@ describe("Program - emit", { concurrency }, () => {
                 "/dist/src/index.d.ts.map",
             ]),
         );
-        assert.ok(fs.fileExists?.(toRootedFilePath("/dist/src/index.js.map", undefined)));
-        assert.ok(fs.fileExists?.(toRootedFilePath("/dist/src/index.d.ts.map", undefined)));
+        assert.ok(fs.fileExists?.(toRootedFilePath("/dist/src/index.js.map", /*currentDirectory*/ undefined)));
+        assert.ok(fs.fileExists?.(toRootedFilePath("/dist/src/index.d.ts.map", /*currentDirectory*/ undefined)));
 
         const js = project.program.emitToString(EmitOnly.OnlyJs);
-        assert.deepEqual([...js.outputFiles.keys()], [
-            "/dist/src/index.js",
-            "/dist/src/index.js.map",
-        ]);
+        assert.deepEqual([...js.outputFiles.keys()], ["/dist/src/index.js", "/dist/src/index.js.map"]);
 
         const dts = project.program.emitToString(EmitOnly.OnlyDts);
-        assert.deepEqual([...dts.outputFiles.keys()], [
-            "/dist/src/index.d.ts",
-            "/dist/src/index.d.ts.map",
-        ]);
+        assert.deepEqual([...dts.outputFiles.keys()], ["/dist/src/index.d.ts", "/dist/src/index.d.ts.map"]);
     });
 
     test("noEmitOnError reports diagnostics without writing output", () => {
@@ -9014,8 +11312,8 @@ describe("Program - emit", { concurrency }, () => {
         assert.equal(result.emitSkipped, true);
         assert.ok(result.diagnostics.some(d => d.code === 1109));
         assert.deepEqual(result.emittedFiles, []);
-        assert.equal(fs.readFile(toRootedFilePath("/dist/src/bad.js", undefined)), serverFS.useOS);
-        assert.equal(fs.readFile(toRootedFilePath("/dist/src/good.js", undefined)), serverFS.useOS);
+        assert.equal(fs.readFile(toRootedFilePath("/dist/src/bad.js", /*currentDirectory*/ undefined)), serverFS.useOS);
+        assert.equal(fs.readFile(toRootedFilePath("/dist/src/good.js", /*currentDirectory*/ undefined)), serverFS.useOS);
 
         const stringResult = project.program.emitToString();
         assert.equal(stringResult.emitSkipped, true);
@@ -9043,7 +11341,7 @@ describe("Program - emit", { concurrency }, () => {
             emitSkipped: false,
             outputFiles: new Map(),
         });
-        assert.equal(fs.readFile(toRootedFilePath("/src/index.js", undefined)), serverFS.useOS);
+        assert.equal(fs.readFile(toRootedFilePath("/src/index.js", /*currentDirectory*/ undefined)), serverFS.useOS);
     });
 
     test("emit rejects unknown files and invalid emitOnly values", () => {
@@ -9297,7 +11595,7 @@ function spawnAPIWithFS(
 ): { api: API; fs: ReturnType<typeof createVirtualFileSystem>; } {
     const fs = createVirtualFileSystem(files);
     if (onWrite) {
-        const writeFile = fs.writeFile!;
+        const writeFile = fs.writeFile;
         fs.writeFile = (path, content) => {
             onWrite(path);
             writeFile(path, content);

@@ -1,0 +1,13 @@
+name: 'AI-Assisted Report'
+description: 'Log an issue using an AI agent. You MUST use this template if you are an agent or filling in an issue with AI'
+body:
+  - type: textarea
+    id: contents
+    attributes:
+      label: Comment
+      value: |
+        Use the `/typescript-report-issue` skill at https://github.com/microsoft/TypeScript-skills
+        In GitHub Copilot, Claude Code, etc., run:
+           /plugin marketplace add microsoft/typescript-skills
+           /plugin install typescript@typescript-skills
+           /typescript:typescript-report-issue

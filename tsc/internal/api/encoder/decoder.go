@@ -25,8 +25,9 @@ type astDecoder struct {
 	// Arena for batch-allocating []*ast.Node slices used by NodeLists.
 	nodeArena []*ast.Node
 	// Results
-	nodes     []*ast.Node
-	nodeLists []*ast.NodeList
+	nodes         []*ast.Node
+	nodeLists     []*ast.NodeList
+	onNodeDecoded func(node *ast.Node, index int)
 }
 
 // DecodeSourceFile decodes binary-encoded data into an *ast.SourceFile.
@@ -43,14 +44,18 @@ func DecodeSourceFile(data []byte) (*ast.SourceFile, error) {
 
 // DecodeNodes decodes binary-encoded AST data into a tree of *ast.Node objects.
 func DecodeNodes(data []byte) (*ast.Node, error) {
-	d, err := newASTDecoder(data)
+	return DecodeNodesWithCallback(data, nil)
+}
+
+func DecodeNodesWithCallback(data []byte, onNodeDecoded func(node *ast.Node, index int)) (*ast.Node, error) {
+	d, err := newASTDecoder(data, onNodeDecoded)
 	if err != nil {
 		return nil, err
 	}
 	return d.decode()
 }
 
-func newASTDecoder(data []byte) (*astDecoder, error) {
+func newASTDecoder(data []byte, onNodeDecoded func(node *ast.Node, index int)) (*astDecoder, error) {
 	if len(data) < HeaderSize {
 		return nil, fmt.Errorf("data too short for header: %d bytes", len(data))
 	}
@@ -77,12 +82,13 @@ func newASTDecoder(data []byte) (*astDecoder, error) {
 	}
 
 	d := &astDecoder{
-		raw:      data,
-		strTable: strTable,
-		strData:  strData,
-		extData:  extData,
-		nodeOff:  nodeOff,
-		factory:  ast.NewNodeFactory(ast.NodeFactoryHooks{}),
+		raw:           data,
+		strTable:      strTable,
+		strData:       strData,
+		extData:       extData,
+		nodeOff:       nodeOff,
+		factory:       ast.NewNodeFactory(ast.NodeFactoryHooks{}),
+		onNodeDecoded: onNodeDecoded,
 	}
 
 	d.nodeCount = (len(data) - int(d.nodeOff)) / NodeSize
@@ -90,7 +96,7 @@ func newASTDecoder(data []byte) (*astDecoder, error) {
 	// Convert entire string data region to a single Go string upfront.
 	// Substringing a Go string shares the backing array, so subsequent
 	// getString calls produce substrings with zero allocations.
-	d.allStringData = string(data[d.strData:])
+	d.allStringData = string(data[d.strData:d.extData])
 
 	return d, nil
 }
@@ -108,11 +114,17 @@ func (d *astDecoder) nodeField(i int, field int) uint32 {
 	return readLE32(d.raw, int(d.nodeOff)+i*NodeSize+field)
 }
 
-func (d *astDecoder) getString(idx uint32) string {
-	offBase := int(d.strTable) + int(idx)*4
-	start := readLE32(d.raw, offBase)
-	end := readLE32(d.raw, offBase+4)
-	return d.allStringData[start:end]
+func (d *astDecoder) getString(idx uint32) (string, error) {
+	offBase := uint64(d.strTable) + uint64(idx)*4
+	if offBase+8 > uint64(d.strData) {
+		return "", fmt.Errorf("invalid string index %d: offset pair exceeds string offsets section", idx)
+	}
+	start := readLE32(d.raw, int(offBase))
+	end := readLE32(d.raw, int(offBase)+4)
+	if start > end || uint64(end) > uint64(len(d.allStringData)) {
+		return "", fmt.Errorf("invalid string offsets for index %d: [%d:%d] exceeds string data length %d", idx, start, end, len(d.allStringData))
+	}
+	return d.allStringData[start:end], nil
 }
 
 // collectChildren returns indices of direct children of node i.
@@ -146,11 +158,28 @@ func (d *astDecoder) decode() (*ast.Node, error) {
 	// child at most once, so nodeCount is an upper bound on total child pointers.
 	d.nodeArena = make([]*ast.Node, 0, d.nodeCount)
 
+	// Encoded positions are UTF-16 offsets into the root source file's text.
+	positionMap, err := d.rootPositionMap()
+	if err != nil {
+		return nil, err
+	}
+	newTextRange := func(pos, end int32) core.TextRange {
+		if positionMap != nil {
+			if pos >= 0 {
+				pos = int32(positionMap.UTF16ToUTF8(int(pos)))
+			}
+			if end >= 0 {
+				end = int32(positionMap.UTF16ToUTF8(int(end)))
+			}
+		}
+		return core.NewTextRange(int(pos), int(end))
+	}
+
 	// Process bottom-up so children exist before parents.
 	for i := d.nodeCount - 1; i >= 1; i-- {
 		kind := d.nodeField(i, NodeOffsetKind)
-		pos := d.nodeField(i, NodeOffsetPos)
-		end := d.nodeField(i, NodeOffsetEnd)
+		pos := int32(d.nodeField(i, NodeOffsetPos))
+		end := int32(d.nodeField(i, NodeOffsetEnd))
 		data := d.nodeField(i, NodeOffsetData)
 		childIndices := d.collectChildren(i)
 
@@ -162,7 +191,7 @@ func (d *astDecoder) decode() (*ast.Node, error) {
 				}
 			}
 			nl := d.factory.NewNodeList(childNodes)
-			nl.Loc = core.NewTextRange(int(pos), int(end))
+			nl.Loc = newTextRange(pos, end)
 			d.nodeLists[i] = nl
 			continue
 		}
@@ -171,15 +200,36 @@ func (d *astDecoder) decode() (*ast.Node, error) {
 		if err != nil {
 			return nil, fmt.Errorf("at node %d (kind %v): %w", i, ast.Kind(kind), err)
 		}
-		node.Loc = core.NewTextRange(int(pos), int(end))
+		node.Loc = newTextRange(pos, end)
 		node.Flags = ast.NodeFlags(d.nodeField(i, NodeOffsetFlags))
 		if kind == uint32(ast.KindSourceFile) {
 			node.AsSourceFile().IsDeclarationFile = node.Flags&ast.NodeFlagsAmbient != 0
+		}
+		if d.onNodeDecoded != nil {
+			d.onNodeDecoded(node, i)
 		}
 		d.nodes[i] = node
 	}
 
 	return d.nodes[1], nil
+}
+
+// rootPositionMap returns the position map of the root source file's text, or nil if the
+// root is not a source file or its UTF-16 and UTF-8 offsets are identical.
+func (d *astDecoder) rootPositionMap() (*ast.PositionMap, error) {
+	if d.nodeField(1, NodeOffsetKind) != uint32(ast.KindSourceFile) {
+		return nil, nil
+	}
+	extOff := int(d.extData) + int(d.nodeField(1, NodeOffsetData)&NodeDataStringIndexMask)
+	text, err := d.getString(readLE32(d.raw, extOff))
+	if err != nil {
+		return nil, err
+	}
+	positionMap := ast.ComputePositionMap(text)
+	if positionMap.IsAsciiOnly() {
+		return nil, nil
+	}
+	return positionMap, nil
 }
 
 // getModifierList creates a *ast.ModifierList from a child index that is a NodeList.
@@ -264,9 +314,18 @@ func (d *astDecoder) decodeExtendedData_SourceFile(data uint32, childIndices []i
 	pathIdx := readLE32(d.raw, extOff+8)
 	languageVariant := core.LanguageVariant(readLE32(d.raw, extOff+12))
 	scriptKind := core.ScriptKind(readLE32(d.raw, extOff+16))
-	text := d.getString(textIdx)
-	fileName := d.getString(fileNameIdx)
-	pathText := d.getString(pathIdx)
+	text, err := d.getString(textIdx)
+	if err != nil {
+		return nil, err
+	}
+	fileName, err := d.getString(fileNameIdx)
+	if err != nil {
+		return nil, err
+	}
+	pathText, err := d.getString(pathIdx)
+	if err != nil {
+		return nil, err
+	}
 	path, ok := tspath.TryPathKeyFromCanonical(pathText)
 	if !ok {
 		return nil, fmt.Errorf("invalid source file path %q", pathText)
@@ -312,7 +371,15 @@ func (d *astDecoder) decodeExtendedData_TemplateHead(data uint32, childIndices [
 	textIdx := readLE32(d.raw, extOff)
 	rawTextIdx := readLE32(d.raw, extOff+4)
 	flags := readLE32(d.raw, extOff+8)
-	return d.factory.NewTemplateHead(d.getString(textIdx), d.getString(rawTextIdx), ast.TokenFlags(flags)), nil
+	text, err := d.getString(textIdx)
+	if err != nil {
+		return nil, err
+	}
+	rawText, err := d.getString(rawTextIdx)
+	if err != nil {
+		return nil, err
+	}
+	return d.factory.NewTemplateHead(text, rawText, ast.TokenFlags(flags)), nil
 }
 
 func (d *astDecoder) decodeExtendedData_TemplateMiddle(data uint32, childIndices []int, commonData uint8) (*ast.Node, error) {
@@ -320,7 +387,15 @@ func (d *astDecoder) decodeExtendedData_TemplateMiddle(data uint32, childIndices
 	textIdx := readLE32(d.raw, extOff)
 	rawTextIdx := readLE32(d.raw, extOff+4)
 	flags := readLE32(d.raw, extOff+8)
-	return d.factory.NewTemplateMiddle(d.getString(textIdx), d.getString(rawTextIdx), ast.TokenFlags(flags)), nil
+	text, err := d.getString(textIdx)
+	if err != nil {
+		return nil, err
+	}
+	rawText, err := d.getString(rawTextIdx)
+	if err != nil {
+		return nil, err
+	}
+	return d.factory.NewTemplateMiddle(text, rawText, ast.TokenFlags(flags)), nil
 }
 
 func (d *astDecoder) decodeExtendedData_TemplateTail(data uint32, childIndices []int, commonData uint8) (*ast.Node, error) {
@@ -328,7 +403,15 @@ func (d *astDecoder) decodeExtendedData_TemplateTail(data uint32, childIndices [
 	textIdx := readLE32(d.raw, extOff)
 	rawTextIdx := readLE32(d.raw, extOff+4)
 	flags := readLE32(d.raw, extOff+8)
-	return d.factory.NewTemplateTail(d.getString(textIdx), d.getString(rawTextIdx), ast.TokenFlags(flags)), nil
+	text, err := d.getString(textIdx)
+	if err != nil {
+		return nil, err
+	}
+	rawText, err := d.getString(rawTextIdx)
+	if err != nil {
+		return nil, err
+	}
+	return d.factory.NewTemplateTail(text, rawText, ast.TokenFlags(flags)), nil
 }
 
 func (d *astDecoder) singleChild(childIndices []int) *ast.Node {
@@ -366,33 +449,53 @@ func (d *astDecoder) decodeExtendedData_StringLiteral(data uint32, _ []int, _ ui
 	extOff := int(d.extData) + int(data&NodeDataStringIndexMask)
 	textIdx := readLE32(d.raw, extOff)
 	flags := readLE32(d.raw, extOff+4)
-	return d.factory.NewStringLiteral(d.getString(textIdx), ast.TokenFlags(flags)), nil
+	text, err := d.getString(textIdx)
+	if err != nil {
+		return nil, err
+	}
+	return d.factory.NewStringLiteral(text, ast.TokenFlags(flags)), nil
 }
 
 func (d *astDecoder) decodeExtendedData_NumericLiteral(data uint32, _ []int, _ uint8) (*ast.Node, error) {
 	extOff := int(d.extData) + int(data&NodeDataStringIndexMask)
 	textIdx := readLE32(d.raw, extOff)
 	flags := readLE32(d.raw, extOff+4)
-	return d.factory.NewNumericLiteral(d.getString(textIdx), ast.TokenFlags(flags)), nil
+	text, err := d.getString(textIdx)
+	if err != nil {
+		return nil, err
+	}
+	return d.factory.NewNumericLiteral(text, ast.TokenFlags(flags)), nil
 }
 
 func (d *astDecoder) decodeExtendedData_BigIntLiteral(data uint32, _ []int, _ uint8) (*ast.Node, error) {
 	extOff := int(d.extData) + int(data&NodeDataStringIndexMask)
 	textIdx := readLE32(d.raw, extOff)
 	flags := readLE32(d.raw, extOff+4)
-	return d.factory.NewBigIntLiteral(d.getString(textIdx), ast.TokenFlags(flags)), nil
+	text, err := d.getString(textIdx)
+	if err != nil {
+		return nil, err
+	}
+	return d.factory.NewBigIntLiteral(text, ast.TokenFlags(flags)), nil
 }
 
 func (d *astDecoder) decodeExtendedData_RegularExpressionLiteral(data uint32, _ []int, _ uint8) (*ast.Node, error) {
 	extOff := int(d.extData) + int(data&NodeDataStringIndexMask)
 	textIdx := readLE32(d.raw, extOff)
 	flags := readLE32(d.raw, extOff+4)
-	return d.factory.NewRegularExpressionLiteral(d.getString(textIdx), ast.TokenFlags(flags)), nil
+	text, err := d.getString(textIdx)
+	if err != nil {
+		return nil, err
+	}
+	return d.factory.NewRegularExpressionLiteral(text, ast.TokenFlags(flags)), nil
 }
 
 func (d *astDecoder) decodeExtendedData_NoSubstitutionTemplateLiteral(data uint32, _ []int, _ uint8) (*ast.Node, error) {
 	extOff := int(d.extData) + int(data&NodeDataStringIndexMask)
 	textIdx := readLE32(d.raw, extOff)
 	flags := readLE32(d.raw, extOff+4)
-	return d.factory.NewNoSubstitutionTemplateLiteral(d.getString(textIdx), ast.TokenFlags(flags)), nil
+	text, err := d.getString(textIdx)
+	if err != nil {
+		return nil, err
+	}
+	return d.factory.NewNoSubstitutionTemplateLiteral(text, ast.TokenFlags(flags)), nil
 }

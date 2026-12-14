@@ -33,7 +33,8 @@ func TestGenerate(t *testing.T) {
 		`export interface UpdateSnapshotParams`,
 		`export interface CreateSnapshotParams extends SnapshotRequestChangesParams`,
 		`export interface LanguageServerSnapshotChanges extends SnapshotRequestChangesParams`,
-		`import type { UserPreferences } from "./userPreferences.generated.ts";`,
+		`import type { FormatCodeSettings, UserPreferences } from "./userPreferences.generated.ts";`,
+		`getDefaultFormatCodeSettings: APIMethod<null, FormatCodeSettings>;`,
 		`userPreferences?: UserPreferences | undefined;`,
 		`prepareAutoImports?: DocumentIdentifier | undefined;`,
 		`openProjects?: readonly DocumentIdentifier[] | undefined;`,
@@ -62,7 +63,7 @@ func TestGenerate(t *testing.T) {
 		`export interface SourceFileDescriptor {
     fileName: RootedFilePath;
     path: PathKey;`,
-		`import { SymbolOwnerKind } from "#enums/symbolOwnerKind";`,
+		`import { SymbolOwnerKind } from "../../enums/symbolOwnerKind.js";`,
 		`kind: SymbolOwnerKind;`,
 		`/** InitializeResponse is returned by the initialize method. */
 export interface InitializeResponse`,
