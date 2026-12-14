@@ -28,7 +28,7 @@ TypeScript 7.1 introduces a JavaScript API that aims to support nearly every sce
 
 Essentially every important change in the TypeScript 7 API stems from the fact that JavaScript and the native `tsc` can't share structured memory—a `Node` in the native compiler can't be passed to a JavaScript program or vice versa, much less a program or type checker with methods that mutate their internal state. All information moving between the JavaScript program and the native compiler must be serialized and deserialized, and operations must be done by passing messages back and forth.
 
-The TypeScript 7 API does this by spawning the native compiler as a server child process and communicating with it via inter-process communication (IPC). Methods called on an `API` instance make requests to the native compiler server. Responses are deserialized into JavaScript convenience wrappers, often with methods that make additional requests to return related information.
+The TypeScript 7 API does this by spawning the native compiler as a server child process and communicating with it via inter-process communication (IPC). Methods called on a JavaScript `API` instance make requests to the native compiler server. Responses are deserialized into convenience wrappers, often with methods that make additional requests to return related information.
 
 All the low-level communication is handled by the API, so many functions look and act exactly as they did in TypeScript 6:
 
@@ -59,7 +59,7 @@ This is the most frequently seen kind of change across the API, but not all the 
 Making IPC requests has a performance cost, as we'll discuss in more depth later. Consequently, some pieces of the API are implemented in JavaScript and don't make requests. These are largely AST-related helpers and components:
 
 - `"typescript/path"`: file path utilities
-- Everything accessible from `"typescript/ast"`
+- `"typescript/ast"` and all its subpaths:
   - `"typescript/ast/is"`: Node guards like `isIdentifier(node)`
   - `"typescript/ast/factory"`: Synthesized ASTs can be navigated client-side, and serialized to pass into native compiler requests
   - `"typescript/ast/utils"`: Various utilities that read information already present on nodes
