@@ -1,7 +1,7 @@
 - [-] Understanding the TypeScript 7 API
   - [x] intro to dual-process architecture and IPC
   - [x] what remains client-side
-  - [ ] sync and async APIs
+  - [x] sync and async APIs
   - [ ] snapshot model
   - [ ] object model (identities and lifetimes)
   - [ ] AST representation
@@ -73,4 +73,60 @@ Making IPC requests has a performance cost, as we'll discuss in more depth later
 Most functions and methods exposed by `"typescript/sync"` and `"typescript/async"` make IPC calls.
 
 ### Sync and async APIs
+
+The core of the API comes in a synchronous and an asynchronous variant:
+
+```ts
+import { API } from "typescript/sync";
+
+const api = new API();
+const file = api.createSourceFile("main.ts", "const x = 1;");
+```
+
+```ts
+import { API } from "typescript/async";
+
+const api = new API();
+const file = await api.createSourceFile("main.ts", "const x = 1;");
+```
+
+For the most part, each variant exposes exactly the same functionality, with a few differences:
+
+- **Batching.** Both formats allow batching multiple requests into a single IPC round trip, but the sync API provides more flexible and explicit control and usually achieves a much lower total request count for the same API calls. [[Performance considerations, batching, and generators]](#performance-considerations-batching-and-generators)
+- **Overall performance.** Batching aside, the the asynchronous API has an overhead of about 10 µs per request, and transfers source files about 2.5 times slower. Depending on the application and the ability to batch requests, this overhead might either disappear into noise or add up to a noticeable difference. [[Performance considerations, batching, and generators]](#performance-considerations-batching-and-generators)
+- **Only the async API can connect to the LSP server.** [[LSP integration]](#lsp-integration)
+
+In general, it's recommended to use the synchronous API unless the time spent waiting for responses could otherwise be put to good use, like managing other I/O.
+
+One other consequence of using the asynchronous API is worth mentioning. A TypeScript `Node` has a `forEachChild` method that terminates early and returns the first non-`undefined` result from its callback:
+
+```ts
+function getFirstAnyTypedChild(node: Node): Node {
+  return node.forEachChild(child => {
+    // synchronous API:
+    const t = checker.getTypeAtLocation(child);
+    if (!t.isErrorType() && t.flags & TypeFlags.Any !== 0) {
+      // stop iteration and return `child`
+      return child;
+    }
+    // continue iterating
+  });
+}
+```
+
+This doesn't translate cleanly to the async API, because adding an `await` to `checker.getTypeAtLocation` necessitates making the callback `async`, which makes it always return a `Promise`, unconditionally ending iteration after visiting the first child. To help with this pattern, TypeScript 7.1 adds an iterator-returning method to `Node` providing the same visitor order as `forEachChild`:
+
+```ts
+async function getFirstAnyTypedChild(node: Node): Promise<Node> {
+  for (const child of node.childrenIter()) {
+    const t = await checker.getTypeAtLocation(child);
+    if (!t.isErrorType() && t.flags & TypeFlags.Any !== 0) {
+      return child;
+    }
+  }
+}
+```
+
+### The snapshot model
+
 
