@@ -796,6 +796,8 @@ export const generateAPIDiff = task({
 
 const vendorJsonrpcDir = "packages/typescript/vendor/vscode-jsonrpc";
 const vendorJsonrpcSrc = "node_modules/vscode-jsonrpc";
+// Applied to the vendored copy after it is copied from the installed package.
+const vendorJsonrpcPatch = "packages/typescript/patches/vscode-jsonrpc.patch";
 // Files copied verbatim from the installed vscode-jsonrpc package into the
 // vendored copy. Only the runtime files needed by the API's vscode-jsonrpc
 // import (lib + typings + package.json) plus license/readme are vendored.
@@ -808,7 +810,7 @@ async function runGenerateVendor() {
     if (!fs.existsSync(src)) {
         throw new Error(`${vendorJsonrpcSrc} is not installed; run \`npm ci\` first.`);
     }
-    const manifest = new GeneratedFile(path.join(dest, "package.json"), [__filename, path.join(src, "package.json")]);
+    const manifest = new GeneratedFile(path.join(dest, "package.json"), [__filename, path.join(src, "package.json"), path.join(__dirname, vendorJsonrpcPatch)]);
     if (manifest.isCurrent(!!options.force)) {
         return;
     }
@@ -818,12 +820,13 @@ async function runGenerateVendor() {
     for (const file of vendorJsonrpcFiles) {
         await cpRecursive(path.join(src, file), path.join(dest, file));
     }
+    await run("git", ["apply", `--directory=${vendorJsonrpcDir}`, vendorJsonrpcPatch], { cwd: __dirname });
     manifest.markCurrent();
 }
 
 export const generateVendor = task({
     name: "generate:vendor",
-    description: "Updates the vendored copy of vscode-jsonrpc from node_modules. Pass --force to regenerate unchanged files.",
+    description: "Updates the vendored copy of vscode-jsonrpc from node_modules and applies local patches. Pass --force to regenerate unchanged files.",
     outputs: [vendorJsonrpcDir],
     run: runGenerateVendor,
 });
