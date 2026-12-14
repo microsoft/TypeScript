@@ -1,0 +1,249 @@
+/**
+ * Generates shared lexical token tables and binary operator precedence from tools/scripts/tsc/tokens.json.
+ * Usage: npx hereby generate:tokens [--force]
+ */
+
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { GeneratedFile } from "../gen/generatedFile.mts";
+import {
+    formatFilesSync,
+    parseGeneratorArgs,
+    repoRoot,
+} from "../gen/utils.mts";
+
+export interface KeywordToken {
+    kind: string;
+    text: string;
+    scope?: string;
+}
+
+export interface KeywordGroup {
+    scope: string;
+    tokens: KeywordToken[];
+}
+
+export interface BinaryOperatorSpec {
+    kind: string;
+    text: string;
+    scope: string;
+    rhsIsType?: boolean;
+}
+
+export interface BinaryPrecedenceLevel {
+    name: string;
+    associativity: "left" | "right";
+    sameLevelAs?: string;
+    operators: BinaryOperatorSpec[];
+}
+
+export interface LiteralSpec {
+    pattern: string;
+    scope: string;
+}
+
+export interface TokensSpec {
+    $schema?: string;
+    keywords: {
+        control: KeywordGroup;
+        declaration: KeywordGroup;
+        modifier: KeywordGroup;
+        operator: KeywordGroup;
+        primitiveType: KeywordGroup;
+        literal: KeywordGroup;
+        variable: KeywordGroup;
+        contextual: KeywordGroup;
+    };
+    punctuation: Record<string, string>;
+    binaryPrecedence: BinaryPrecedenceLevel[];
+    literals: Record<string, LiteralSpec>;
+    comments: {
+        line: string;
+        blockStart: string;
+        blockEnd: string;
+        jsdocStart: string;
+        tripleSlashAttributes: string[];
+    };
+    regexFlags: string[];
+    escapes: string[];
+}
+
+const tokensFile = "tools/scripts/tsc/tokens.json";
+const astFile = "tools/scripts/tsc/ast.json";
+const tokensPath = path.join(repoRoot, tokensFile);
+const astPath = path.join(repoRoot, astFile);
+
+export const outputs = [
+    "tsc/internal/scanner/tokens_generated.go",
+    "tsc/internal/ast/precedence_generated.go",
+] as const;
+
+export function loadTokensSpec(): TokensSpec {
+    const spec = JSON.parse(fs.readFileSync(tokensPath, "utf8")) as TokensSpec;
+    validateTokensAgainstAST(spec);
+    return spec;
+}
+
+export function validateTokensAgainstAST(spec: TokensSpec): void {
+    const ast = JSON.parse(fs.readFileSync(astPath, "utf8")) as {
+        kinds: { elements: Array<string | { name?: string; comment?: string; }>; };
+    };
+    const astKinds = new Set(
+        ast.kinds.elements
+            .map(e => typeof e === "string" ? e : e.name)
+            .filter((name): name is string => Boolean(name)),
+    );
+
+    const seenKeywordKinds = new Set<string>();
+    const seenKeywordTexts = new Set<string>();
+    for (const [groupName, group] of Object.entries(spec.keywords)) {
+        for (const tok of group.tokens) {
+            assert.ok(astKinds.has(tok.kind), `Keyword ${groupName}.${tok.kind} not found in ${astFile}`);
+            assert.ok(!seenKeywordKinds.has(tok.kind), `Duplicate keyword kind ${tok.kind} in ${tokensFile}`);
+            assert.ok(!seenKeywordTexts.has(tok.text), `Duplicate keyword text ${JSON.stringify(tok.text)} in ${tokensFile}`);
+            assert.ok(/^[a-z]{2,}$/.test(tok.text), `Keyword ${tok.text} must be at least 2 lowercase ASCII letters`);
+            seenKeywordKinds.add(tok.kind);
+            seenKeywordTexts.add(tok.text);
+        }
+    }
+
+    const astKeywords = [...astKinds].filter(k => k.endsWith("Keyword"));
+    const missingKeywords = astKeywords.filter(k => !seenKeywordKinds.has(k));
+    assert.deepEqual(missingKeywords, [], `Keywords present in ${astFile} but missing from ${tokensFile}`);
+
+    const seenPunctTexts = new Set<string>();
+    for (const [kind, text] of Object.entries(spec.punctuation)) {
+        assert.ok(astKinds.has(kind), `Punctuation kind ${kind} not found in ${astFile}`);
+        assert.ok(!seenPunctTexts.has(text), `Duplicate punctuation text ${JSON.stringify(text)} in ${tokensFile}`);
+        seenPunctTexts.add(text);
+    }
+
+    const seenPrecKinds = new Set<string>();
+    for (const level of spec.binaryPrecedence) {
+        for (const op of level.operators) {
+            assert.ok(astKinds.has(op.kind), `Binary operator kind ${op.kind} not found in ${astFile}`);
+            assert.ok(!seenPrecKinds.has(op.kind), `Duplicate binary operator kind ${op.kind} in ${tokensFile}`);
+            const expectedText = spec.punctuation[op.kind] ?? allKeywords(spec).find(k => k.kind === op.kind)?.text;
+            assert.equal(op.text, expectedText, `Binary operator ${op.kind} text mismatch`);
+            seenPrecKinds.add(op.kind);
+        }
+    }
+}
+
+export function allKeywords(spec: TokensSpec): KeywordToken[] {
+    return Object.values(spec.keywords).flatMap(group => group.tokens);
+}
+
+function keywordHash(text: string, multiplier: number): number {
+    const x = (text.length | (text.charCodeAt(0) << 8) | (text.charCodeAt(1) << 16) | (text.charCodeAt(text.length - 1) << 24)) >>> 0;
+    return Math.imul(x, multiplier) >>> 24;
+}
+
+function findKeywordHashMultiplier(keywords: KeywordToken[]): number {
+    for (let mult = 0x9E3779B1;; mult = (mult + 2) >>> 0) {
+        const seen = new Uint8Array(256);
+        let ok = true;
+        for (const kw of keywords) {
+            const hash = keywordHash(kw.text, mult);
+            if (seen[hash]) {
+                ok = false;
+                break;
+            }
+            seen[hash] = 1;
+        }
+        if (ok) return mult;
+    }
+}
+
+function generateGoScannerTokens(spec: TokensSpec): string {
+    const keywords = [...allKeywords(spec)].sort((a, b) => a.text < b.text ? -1 : a.text > b.text ? 1 : 0);
+    const minLen = Math.min(...keywords.map(k => k.text.length));
+    const maxLen = Math.max(...keywords.map(k => k.text.length));
+    const multiplier = findKeywordHashMultiplier(keywords);
+
+    const lines: string[] = [
+        `// Code generated by tools/scripts/tsc/generate-tokens.ts from ${tokensFile}; DO NOT EDIT.`,
+        "",
+        "package scanner",
+        "",
+        "import (",
+        '\t"maps"',
+        "",
+        '\t"github.com/microsoft/TypeScript/tsc/internal/ast"',
+        ")",
+        "",
+        "var textToKeyword = map[string]ast.Kind{",
+    ];
+    for (const kw of keywords) {
+        lines.push(`\t${JSON.stringify(kw.text)}: ast.Kind${kw.kind},`);
+    }
+    lines.push("}", "");
+    lines.push("const (");
+    lines.push(`\tminKeywordLength = ${minLen}`);
+    lines.push(`\tmaxKeywordLength = ${maxLen}`);
+    lines.push(")", "");
+    lines.push("// keywordHashMultiplier gives keywordHash no collisions over textToKeyword.");
+    lines.push(`const keywordHashMultiplier = 0x${multiplier.toString(16).toUpperCase()}`);
+    lines.push("");
+    lines.push("var textToToken = func() map[string]ast.Kind {");
+    lines.push("\tm := map[string]ast.Kind{");
+    for (const [kind, text] of Object.entries(spec.punctuation)) {
+        lines.push(`\t\t${JSON.stringify(text)}: ast.Kind${kind},`);
+    }
+    lines.push("\t}");
+    lines.push("\tmaps.Copy(m, textToKeyword)");
+    lines.push("\treturn m");
+    lines.push("}()", "");
+    return lines.join("\n");
+}
+
+function generateGoPrecedence(spec: TokensSpec): string {
+    const lines: string[] = [
+        `// Code generated by tools/scripts/tsc/generate-tokens.ts from ${tokensFile}; DO NOT EDIT.`,
+        "",
+        "package ast",
+        "",
+        "// Gets the precedence of a binary operator",
+        "func GetBinaryOperatorPrecedence(operatorKind Kind) OperatorPrecedence {",
+        "\tswitch operatorKind {",
+    ];
+    for (const level of spec.binaryPrecedence) {
+        const cases = level.operators.map(op => `Kind${op.kind}`).join(", ");
+        lines.push(`\tcase ${cases}:`);
+        lines.push(`\t\treturn OperatorPrecedence${level.name}`);
+    }
+    lines.push("\t}");
+    lines.push("\t// -1 is lower than all other precedences.  Returning it will cause binary expression");
+    lines.push("\t// parsing to stop.");
+    lines.push("\treturn OperatorPrecedenceInvalid");
+    lines.push("}", "");
+    return lines.join("\n");
+}
+
+export default function generate(force = false): void {
+    const spec = loadTokensSpec();
+    const tasks: Array<{ file: string; inputs: string[]; build: (s: TokensSpec) => string; format: boolean; }> = [
+        { file: outputs[0], inputs: [import.meta.filename, tokensPath, astPath], build: generateGoScannerTokens, format: true },
+        { file: outputs[1], inputs: [import.meta.filename, tokensPath, astPath], build: generateGoPrecedence, format: true },
+    ];
+    const formatTargets: string[] = [];
+    for (const task of tasks) {
+        const output = new GeneratedFile(path.join(repoRoot, task.file), task.inputs);
+        if (output.isCurrent(force)) continue;
+        output.write(task.build(spec));
+        if (task.format) {
+            formatTargets.push(output.fileName);
+        }
+        output.markCurrent();
+        console.log(`Wrote ${output.fileName}`);
+    }
+    if (formatTargets.length > 0) {
+        formatFilesSync(formatTargets);
+    }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+    generate(parseGeneratorArgs({}).force);
+}

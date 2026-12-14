@@ -3,7 +3,6 @@ package scanner
 import (
 	"fmt"
 	"iter"
-	"maps"
 	"strconv"
 	"strings"
 	"unicode"
@@ -41,107 +40,10 @@ const (
 
 type ErrorCallback func(diagnostic *diagnostics.Message, start, length int, args ...any)
 
-var textToKeyword = map[string]ast.Kind{
-	"abstract":    ast.KindAbstractKeyword,
-	"accessor":    ast.KindAccessorKeyword,
-	"any":         ast.KindAnyKeyword,
-	"as":          ast.KindAsKeyword,
-	"asserts":     ast.KindAssertsKeyword,
-	"assert":      ast.KindAssertKeyword,
-	"bigint":      ast.KindBigIntKeyword,
-	"boolean":     ast.KindBooleanKeyword,
-	"break":       ast.KindBreakKeyword,
-	"case":        ast.KindCaseKeyword,
-	"catch":       ast.KindCatchKeyword,
-	"class":       ast.KindClassKeyword,
-	"continue":    ast.KindContinueKeyword,
-	"const":       ast.KindConstKeyword,
-	"constructor": ast.KindConstructorKeyword,
-	"debugger":    ast.KindDebuggerKeyword,
-	"declare":     ast.KindDeclareKeyword,
-	"default":     ast.KindDefaultKeyword,
-	"defer":       ast.KindDeferKeyword,
-	"delete":      ast.KindDeleteKeyword,
-	"do":          ast.KindDoKeyword,
-	"else":        ast.KindElseKeyword,
-	"enum":        ast.KindEnumKeyword,
-	"export":      ast.KindExportKeyword,
-	"extends":     ast.KindExtendsKeyword,
-	"false":       ast.KindFalseKeyword,
-	"finally":     ast.KindFinallyKeyword,
-	"for":         ast.KindForKeyword,
-	"from":        ast.KindFromKeyword,
-	"function":    ast.KindFunctionKeyword,
-	"get":         ast.KindGetKeyword,
-	"if":          ast.KindIfKeyword,
-	"implements":  ast.KindImplementsKeyword,
-	"import":      ast.KindImportKeyword,
-	"in":          ast.KindInKeyword,
-	"infer":       ast.KindInferKeyword,
-	"instanceof":  ast.KindInstanceOfKeyword,
-	"interface":   ast.KindInterfaceKeyword,
-	"intrinsic":   ast.KindIntrinsicKeyword,
-	"is":          ast.KindIsKeyword,
-	"keyof":       ast.KindKeyOfKeyword,
-	"let":         ast.KindLetKeyword,
-	"module":      ast.KindModuleKeyword,
-	"namespace":   ast.KindNamespaceKeyword,
-	"never":       ast.KindNeverKeyword,
-	"new":         ast.KindNewKeyword,
-	"null":        ast.KindNullKeyword,
-	"number":      ast.KindNumberKeyword,
-	"object":      ast.KindObjectKeyword,
-	"package":     ast.KindPackageKeyword,
-	"private":     ast.KindPrivateKeyword,
-	"protected":   ast.KindProtectedKeyword,
-	"public":      ast.KindPublicKeyword,
-	"override":    ast.KindOverrideKeyword,
-	"out":         ast.KindOutKeyword,
-	"readonly":    ast.KindReadonlyKeyword,
-	"require":     ast.KindRequireKeyword,
-	"global":      ast.KindGlobalKeyword,
-	"return":      ast.KindReturnKeyword,
-	"satisfies":   ast.KindSatisfiesKeyword,
-	"set":         ast.KindSetKeyword,
-	"source":      ast.KindSourceKeyword,
-	"static":      ast.KindStaticKeyword,
-	"string":      ast.KindStringKeyword,
-	"super":       ast.KindSuperKeyword,
-	"switch":      ast.KindSwitchKeyword,
-	"symbol":      ast.KindSymbolKeyword,
-	"this":        ast.KindThisKeyword,
-	"throw":       ast.KindThrowKeyword,
-	"true":        ast.KindTrueKeyword,
-	"try":         ast.KindTryKeyword,
-	"type":        ast.KindTypeKeyword,
-	"typeof":      ast.KindTypeOfKeyword,
-	"undefined":   ast.KindUndefinedKeyword,
-	"unique":      ast.KindUniqueKeyword,
-	"unknown":     ast.KindUnknownKeyword,
-	"using":       ast.KindUsingKeyword,
-	"var":         ast.KindVarKeyword,
-	"void":        ast.KindVoidKeyword,
-	"while":       ast.KindWhileKeyword,
-	"with":        ast.KindWithKeyword,
-	"yield":       ast.KindYieldKeyword,
-	"async":       ast.KindAsyncKeyword,
-	"await":       ast.KindAwaitKeyword,
-	"of":          ast.KindOfKeyword,
-}
-
-const (
-	minKeywordLength = 2
-	maxKeywordLength = 11
-)
-
 type keywordEntry struct {
 	text string
 	kind ast.Kind
 }
-
-// keywordHashMultiplier gives keywordHash no collisions over textToKeyword. If the keyword set changes,
-// search odd multipliers upwards from 0x9E3779B1 for a new one.
-const keywordHashMultiplier = 0x9E6867BF
 
 // keywordTable is a perfect hash of textToKeyword, indexed by keywordHash, so a lookup is one hash plus one comparison.
 var keywordTable = func() [256]keywordEntry {
@@ -173,74 +75,6 @@ func lookupKeyword(str string) ast.Kind {
 	}
 	return ast.KindUnknown
 }
-
-var textToToken = func() map[string]ast.Kind {
-	m := map[string]ast.Kind{
-		"{":    ast.KindOpenBraceToken,
-		"}":    ast.KindCloseBraceToken,
-		"(":    ast.KindOpenParenToken,
-		")":    ast.KindCloseParenToken,
-		"[":    ast.KindOpenBracketToken,
-		"]":    ast.KindCloseBracketToken,
-		".":    ast.KindDotToken,
-		"...":  ast.KindDotDotDotToken,
-		";":    ast.KindSemicolonToken,
-		",":    ast.KindCommaToken,
-		"<":    ast.KindLessThanToken,
-		">":    ast.KindGreaterThanToken,
-		"<=":   ast.KindLessThanEqualsToken,
-		">=":   ast.KindGreaterThanEqualsToken,
-		"==":   ast.KindEqualsEqualsToken,
-		"!=":   ast.KindExclamationEqualsToken,
-		"===":  ast.KindEqualsEqualsEqualsToken,
-		"!==":  ast.KindExclamationEqualsEqualsToken,
-		"=>":   ast.KindEqualsGreaterThanToken,
-		"+":    ast.KindPlusToken,
-		"-":    ast.KindMinusToken,
-		"**":   ast.KindAsteriskAsteriskToken,
-		"*":    ast.KindAsteriskToken,
-		"/":    ast.KindSlashToken,
-		"%":    ast.KindPercentToken,
-		"++":   ast.KindPlusPlusToken,
-		"--":   ast.KindMinusMinusToken,
-		"<<":   ast.KindLessThanLessThanToken,
-		"</":   ast.KindLessThanSlashToken,
-		">>":   ast.KindGreaterThanGreaterThanToken,
-		">>>":  ast.KindGreaterThanGreaterThanGreaterThanToken,
-		"&":    ast.KindAmpersandToken,
-		"|":    ast.KindBarToken,
-		"^":    ast.KindCaretToken,
-		"!":    ast.KindExclamationToken,
-		"~":    ast.KindTildeToken,
-		"&&":   ast.KindAmpersandAmpersandToken,
-		"||":   ast.KindBarBarToken,
-		"?":    ast.KindQuestionToken,
-		"??":   ast.KindQuestionQuestionToken,
-		"?.":   ast.KindQuestionDotToken,
-		":":    ast.KindColonToken,
-		"=":    ast.KindEqualsToken,
-		"+=":   ast.KindPlusEqualsToken,
-		"-=":   ast.KindMinusEqualsToken,
-		"*=":   ast.KindAsteriskEqualsToken,
-		"**=":  ast.KindAsteriskAsteriskEqualsToken,
-		"/=":   ast.KindSlashEqualsToken,
-		"%=":   ast.KindPercentEqualsToken,
-		"<<=":  ast.KindLessThanLessThanEqualsToken,
-		">>=":  ast.KindGreaterThanGreaterThanEqualsToken,
-		">>>=": ast.KindGreaterThanGreaterThanGreaterThanEqualsToken,
-		"&=":   ast.KindAmpersandEqualsToken,
-		"|=":   ast.KindBarEqualsToken,
-		"^=":   ast.KindCaretEqualsToken,
-		"||=":  ast.KindBarBarEqualsToken,
-		"&&=":  ast.KindAmpersandAmpersandEqualsToken,
-		"??=":  ast.KindQuestionQuestionEqualsToken,
-		"@":    ast.KindAtToken,
-		"#":    ast.KindHashToken,
-		"`":    ast.KindBacktickToken,
-	}
-	maps.Copy(m, textToKeyword)
-	return m
-}()
 
 type ScannerState struct {
 	pos                       int            // Current position in text (and ending position of current token)
