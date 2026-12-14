@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -51,7 +52,11 @@ func repoRootForGrammarTests(t *testing.T) string {
 func TestTokensJSONMatchesGoScannerAndPrecedence(t *testing.T) {
 	t.Parallel()
 	root := repoRootForGrammarTests(t)
-	raw, err := os.ReadFile(filepath.Join(root, "tools", "scripts", "tsc", "tokens.json"))
+	tokensPath := filepath.Join(root, "tools", "scripts", "tsc", "tokens.json")
+	raw, err := os.ReadFile(tokensPath)
+	if os.IsNotExist(err) {
+		t.Skip("tools/scripts/tsc/tokens.json not present in standalone tsc module checkout")
+	}
 	assert.NilError(t, err)
 
 	var spec tokensJSON
@@ -98,6 +103,9 @@ func TestGoParserAcceptsTreeSitterCorpus(t *testing.T) {
 
 	for _, corpus := range corpora {
 		raw, err := os.ReadFile(filepath.Join(root, corpus.relPath))
+		if os.IsNotExist(err) {
+			t.Skip("packages/typescript/grammars not present in standalone tsc module checkout")
+		}
 		assert.NilError(t, err)
 		matches := treeSitterCorpusCaseRe.FindAllStringSubmatch(string(raw), -1)
 		assert.Assert(t, len(matches) > 0, "expected corpus cases in %s", corpus.relPath)
@@ -317,8 +325,15 @@ func expectedTreeSitterKinds(k ast.Kind) []string {
 
 func TestGoAndTreeSitterASTParity(t *testing.T) {
 	t.Parallel()
+	if runtime.GOOS == "wasip1" {
+		t.Skip("subprocess execution not supported under wasip1")
+	}
 	root := repoRootForGrammarTests(t)
-	tsBin := filepath.Join(root, "node_modules", ".bin", "tree-sitter")
+	tsBinName := "tree-sitter"
+	if runtime.GOOS == "windows" {
+		tsBinName = "tree-sitter.cmd"
+	}
+	tsBin := filepath.Join(root, "node_modules", ".bin", tsBinName)
 	if _, err := os.Stat(tsBin); err != nil {
 		t.Skip("tree-sitter CLI not installed in node_modules")
 	}
