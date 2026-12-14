@@ -12,25 +12,27 @@ Grammar: TypeScript.tmLanguage.json
                        ^^^
  source.ts meta.var.expr.ts meta.new.ts entity.name.type.ts
                           ^
- source.ts meta.var.expr.ts meta.arrow.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+ source.ts meta.var.expr.ts meta.new.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
                            ^
- source.ts meta.var.expr.ts meta.arrow.ts meta.type.parameters.ts entity.name.type.ts
+ source.ts meta.var.expr.ts meta.new.ts meta.type.parameters.ts entity.name.type.ts
                             ^
- source.ts meta.var.expr.ts meta.arrow.ts meta.type.parameters.ts punctuation.separator.comma.ts
+ source.ts meta.var.expr.ts meta.new.ts meta.type.parameters.ts punctuation.separator.comma.ts
                               ^
- source.ts meta.var.expr.ts meta.arrow.ts meta.type.parameters.ts entity.name.type.ts
+ source.ts meta.var.expr.ts meta.new.ts meta.type.parameters.ts entity.name.type.ts
                                ^
- source.ts meta.var.expr.ts meta.arrow.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+ source.ts meta.var.expr.ts meta.new.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
                                 ^
- source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+ source.ts meta.var.expr.ts meta.brace.round.ts
                                  ^
- source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
                                   ^
- source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.separator.parameter.ts
-                                   ^^^
- source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                                    ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                     ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
                                       ^
- source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+ source.ts meta.var.expr.ts meta.brace.round.ts
                                        ^
  source.ts punctuation.terminator.statement.ts
 >const result1 = foo<_, string>(0, "");
@@ -134,25 +136,27 @@ Grammar: TypeScript.tmLanguage.json
                        ^^^
  source.ts meta.var.expr.ts meta.new.ts entity.name.type.ts
                           ^
- source.ts meta.var.expr.ts meta.arrow.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+ source.ts meta.var.expr.ts meta.new.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
                            ^^^^^^
- source.ts meta.var.expr.ts meta.arrow.ts meta.type.parameters.ts entity.name.type.ts
+ source.ts meta.var.expr.ts meta.new.ts meta.type.parameters.ts support.type.primitive.ts
                                  ^
- source.ts meta.var.expr.ts meta.arrow.ts meta.type.parameters.ts punctuation.separator.comma.ts
+ source.ts meta.var.expr.ts meta.new.ts meta.type.parameters.ts punctuation.separator.comma.ts
                                    ^
- source.ts meta.var.expr.ts meta.arrow.ts meta.type.parameters.ts entity.name.type.ts
+ source.ts meta.var.expr.ts meta.new.ts meta.type.parameters.ts entity.name.type.ts
                                     ^
- source.ts meta.var.expr.ts meta.arrow.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+ source.ts meta.var.expr.ts meta.new.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
                                      ^
- source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+ source.ts meta.var.expr.ts meta.brace.round.ts
                                       ^
- source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
                                        ^
- source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.separator.parameter.ts
-                                        ^^^
- source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                                         ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                          ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
                                            ^
- source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+ source.ts meta.var.expr.ts meta.brace.round.ts
                                             ^
  source.ts punctuation.terminator.statement.ts
 >const result2 = foo<number, _>(0, "");

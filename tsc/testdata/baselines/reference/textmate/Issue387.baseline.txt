@@ -185,76 +185,74 @@ Grammar: TypeScript.tmLanguage.json
                     ^^^^^^^
  source.ts meta.function.ts meta.block.ts meta.new.ts entity.name.type.ts
                            ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+ source.ts meta.function.ts meta.block.ts meta.new.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
                             ^^^^^^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.type.parameters.ts entity.name.type.ts
+ source.ts meta.function.ts meta.block.ts meta.new.ts meta.type.parameters.ts support.type.primitive.ts
                                   ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+ source.ts meta.function.ts meta.block.ts meta.new.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
                                     ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
                                       ^^^^^^^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
-                                              ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts keyword.operator.assignment.ts
-                                               ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts keyword.operator.relational.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts variable.parameter.ts
+                                              ^^
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts storage.type.function.arrow.ts
                                                  ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.definition.block.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts punctuation.definition.block.ts
 >            readlineInterface.question ( message , answer => {
              ^^^^^^^^^^^^^^^^^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.object.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts variable.other.object.ts
                               ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.accessor.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts punctuation.accessor.ts
                                ^^^^^^^^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts entity.name.function.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts entity.name.function.ts
                                         ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.brace.round.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.brace.round.ts
                                           ^^^^^^^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.readwrite.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts variable.other.readwrite.ts
                                                   ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.separator.comma.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts punctuation.separator.comma.ts
                                                     ^^^^^^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.arrow.ts variable.parameter.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.arrow.ts variable.parameter.ts
                                                            ^^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.arrow.ts storage.type.function.arrow.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.arrow.ts storage.type.function.arrow.ts
                                                               ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.arrow.ts punctuation.definition.block.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.arrow.ts punctuation.definition.block.ts
 >                readlineInterface.close( );
                  ^^^^^^^^^^^^^^^^^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.arrow.ts variable.other.object.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.arrow.ts variable.other.object.ts
                                   ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.arrow.ts punctuation.accessor.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.arrow.ts punctuation.accessor.ts
                                    ^^^^^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.arrow.ts entity.name.function.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.arrow.ts entity.name.function.ts
                                         ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.arrow.ts meta.brace.round.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.arrow.ts meta.brace.round.ts
                                           ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.arrow.ts meta.brace.round.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.arrow.ts meta.brace.round.ts
                                            ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.arrow.ts punctuation.terminator.statement.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.arrow.ts punctuation.terminator.statement.ts
 >                resolve( answer );
                  ^^^^^^^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.arrow.ts entity.name.function.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.arrow.ts entity.name.function.ts
                         ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.arrow.ts meta.brace.round.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.arrow.ts meta.brace.round.ts
                           ^^^^^^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.arrow.ts variable.other.readwrite.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.arrow.ts variable.other.readwrite.ts
                                  ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.arrow.ts meta.brace.round.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.arrow.ts meta.brace.round.ts
                                   ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.arrow.ts punctuation.terminator.statement.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.arrow.ts punctuation.terminator.statement.ts
 >            });
              ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.arrow.ts punctuation.definition.block.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.arrow.ts punctuation.definition.block.ts
               ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.brace.round.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.brace.round.ts
                ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts punctuation.terminator.statement.ts
 >        });
          ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.definition.block.ts
+ source.ts meta.function.ts meta.block.ts meta.arrow.ts punctuation.definition.block.ts
           ^
- source.ts meta.function.ts meta.block.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
            ^
  source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
 >    }

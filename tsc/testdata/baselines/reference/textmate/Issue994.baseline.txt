@@ -1,0 +1,54 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>/**
+ ^^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+> * @template Value
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+              ^^^^^^
+ source.ts comment.block.documentation.ts variable.other.jsdoc
+> * @template [Output=Value]
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+              ^
+ source.ts comment.block.documentation.ts punctuation.definition.optional-value.begin.bracket.square.jsdoc
+               ^^^^^^
+ source.ts comment.block.documentation.ts variable.other.jsdoc
+                     ^
+ source.ts comment.block.documentation.ts keyword.operator.assignment.jsdoc
+                      ^^^^^
+ source.ts comment.block.documentation.ts entity.name.type.instance.jsdoc
+                           ^
+ source.ts comment.block.documentation.ts punctuation.definition.optional-value.end.bracket.square.jsdoc
+> */
+  ^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>class A<Value, Output = Value> {}
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+        ^
+ source.ts meta.class.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+         ^^^^^
+ source.ts meta.class.ts meta.type.parameters.ts entity.name.type.ts
+              ^
+ source.ts meta.class.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                ^^^^^^
+ source.ts meta.class.ts meta.type.parameters.ts entity.name.type.ts
+                       ^
+ source.ts meta.class.ts meta.type.parameters.ts keyword.operator.assignment.ts
+                         ^^^^^
+ source.ts meta.class.ts meta.type.parameters.ts entity.name.type.ts
+                              ^
+ source.ts meta.class.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+                                 ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>

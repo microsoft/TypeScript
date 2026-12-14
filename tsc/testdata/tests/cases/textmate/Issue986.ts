@@ -1,0 +1,4 @@
+/**
+ * @access package
+ */
+function f() {}

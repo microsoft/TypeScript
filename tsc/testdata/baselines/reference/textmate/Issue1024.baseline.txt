@@ -1,0 +1,50 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>1
+ ^
+ source.ts constant.numeric.decimal.ts
+>    / f(/u/g);
+     ^
+ source.ts string.regexp.ts punctuation.definition.string.begin.ts
+      ^^^
+ source.ts string.regexp.ts
+         ^
+ source.ts string.regexp.ts punctuation.definition.string.end.ts
+          ^
+ source.ts string.regexp.ts keyword.other.ts
+           ^
+ source.ts keyword.operator.arithmetic.ts
+            ^
+ source.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.brace.round.ts
+              ^
+ source.ts punctuation.terminator.statement.ts
+>function f(_: RegExp) {
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^
+ source.ts meta.function.ts entity.name.function.ts
+           ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+            ^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+             ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+               ^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                     ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                       ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>    return 1;
+     ^^^^^^
+ source.ts meta.function.ts meta.block.ts keyword.control.flow.ts
+            ^
+ source.ts meta.function.ts meta.block.ts constant.numeric.decimal.ts
+             ^
+ source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>

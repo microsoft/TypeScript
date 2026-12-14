@@ -12,13 +12,13 @@ Grammar: TypeScriptReact.tmLanguage.json
                ^^^^^
  source.tsx meta.var.expr.tsx meta.new.tsx entity.name.type.tsx
                     ^
- source.tsx meta.var.expr.tsx keyword.operator.relational.tsx
+ source.tsx meta.var.expr.tsx meta.new.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.begin.tsx
                      ^
- source.tsx meta.var.expr.tsx meta.objectliteral.tsx punctuation.definition.block.tsx
+ source.tsx meta.var.expr.tsx meta.new.tsx meta.type.parameters.tsx meta.object.type.tsx punctuation.definition.block.tsx
                       ^
- source.tsx meta.var.expr.tsx meta.objectliteral.tsx punctuation.definition.block.tsx
+ source.tsx meta.var.expr.tsx meta.new.tsx meta.type.parameters.tsx meta.object.type.tsx punctuation.definition.block.tsx
                        ^
- source.tsx meta.var.expr.tsx keyword.operator.relational.tsx
+ source.tsx meta.var.expr.tsx meta.new.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.end.tsx
                         ^
  source.tsx meta.var.expr.tsx meta.brace.round.tsx
                          ^

@@ -102,7 +102,52 @@
                             }
                         },
                         {
-                            "match": "(@(?:param|arg|argument|template|typeParam|property|prop|typedef|callback))\\s+(?:(\\{)([^}]*)(\\})\\s+)?(\\[?\\s*(?:\\.\\.\\.)?[a-zA-Z_$][a-zA-Z0-9_$.]*\\s*(?:=[^\\]]*)?\\]?)",
+                            "match": "(@(?:access|api))\\s+(package|private|protected|public)\\b",
+                            "captures": {
+                                "1": {
+                                    "name": "storage.type.class.jsdoc"
+                                },
+                                "2": {
+                                    "name": "constant.language.access-type.jsdoc"
+                                }
+                            }
+                        },
+                        {
+                            "match": "(@(?:template|typeParam))\\s+(\\[)\\s*([a-zA-Z_$][a-zA-Z0-9_$]*)\\s*(=)\\s*([^\\]]+)\\s*(\\])",
+                            "captures": {
+                                "1": {
+                                    "name": "storage.type.class.jsdoc"
+                                },
+                                "2": {
+                                    "name": "punctuation.definition.optional-value.begin.bracket.square.jsdoc"
+                                },
+                                "3": {
+                                    "name": "variable.other.jsdoc"
+                                },
+                                "4": {
+                                    "name": "keyword.operator.assignment.jsdoc"
+                                },
+                                "5": {
+                                    "name": "entity.name.type.instance.jsdoc"
+                                },
+                                "6": {
+                                    "name": "punctuation.definition.optional-value.end.bracket.square.jsdoc"
+                                }
+                            }
+                        },
+                        {
+                            "match": "(@(?:extends|augments))\\s+([a-zA-Z_$][a-zA-Z0-9_$.]*(?:<[^>*\\n]+>)?)",
+                            "captures": {
+                                "1": {
+                                    "name": "storage.type.class.jsdoc"
+                                },
+                                "2": {
+                                    "name": "entity.name.type.instance.jsdoc"
+                                }
+                            }
+                        },
+                        {
+                            "match": "(@(?:param|arg|argument|template|typeParam|property|prop|typedef|callback))\\s+(?:(\\{)((?!@)[^}]*)(\\})\\s+)?(\\[?\\s*(?:\\.\\.\\.)?[a-zA-Z_$][a-zA-Z0-9_$.]*\\s*(?:=[^\\]]*)?\\]?)",
                             "captures": {
                                 "1": {
                                     "name": "storage.type.class.jsdoc"
@@ -122,7 +167,24 @@
                             }
                         },
                         {
-                            "match": "(@[a-zA-Z][a-zA-Z0-9_-]*)(?:\\s+(\\{)([^}]*)(\\}))?",
+                            "match": "(\\{)(@(?:link(?:code|plain)?|tutorial))\\s+([^}]+)(\\})",
+                            "captures": {
+                                "1": {
+                                    "name": "punctuation.definition.bracket.curly.begin.jsdoc"
+                                },
+                                "2": {
+                                    "name": "storage.type.class.jsdoc"
+                                },
+                                "3": {
+                                    "name": "variable.other.description.jsdoc"
+                                },
+                                "4": {
+                                    "name": "punctuation.definition.bracket.curly.end.jsdoc"
+                                }
+                            }
+                        },
+                        {
+                            "match": "(@[a-zA-Z][a-zA-Z0-9_-]*)(?:\\s+(\\{)((?!@)[^}]*)(\\}))?",
                             "captures": {
                                 "1": {
                                     "name": "storage.type.class.jsdoc"
@@ -2539,16 +2601,41 @@
             ]
         },
         "new-expression": {
-            "name": "meta.new.ts",
-            "match": "(?<![.$])\\b(new)\\s+([_$a-zA-Z][_$a-zA-Z0-9]*)",
-            "captures": {
-                "1": {
-                    "name": "keyword.operator.new.ts"
+            "patterns": [
+                {
+                    "name": "meta.new.ts",
+                    "begin": "(?<![.$])\\b(new)\\s+([_$a-zA-Z][_$a-zA-Z0-9]*)(?=\\s*<)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.operator.new.ts"
+                        },
+                        "2": {
+                            "name": "entity.name.type.ts"
+                        }
+                    },
+                    "end": "(?<=>)|(?=[;,)\\]}]|$)",
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#type-arguments"
+                        }
+                    ]
                 },
-                "2": {
-                    "name": "entity.name.type.ts"
+                {
+                    "name": "meta.new.ts",
+                    "match": "(?<![.$])\\b(new)\\s+([_$a-zA-Z][_$a-zA-Z0-9]*)",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.operator.new.ts"
+                        },
+                        "2": {
+                            "name": "entity.name.type.ts"
+                        }
+                    }
                 }
-            }
+            ]
         },
         "block": {
             "name": "meta.block.ts",

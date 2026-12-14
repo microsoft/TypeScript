@@ -1,0 +1,36 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>/**
+ ^^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+> * @default { "a": 1 }
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+            ^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts
+> * @default { open: "---", close: "---" }
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts
+> */
+  ^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>const opts = {};
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+            ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+                ^
+ source.ts punctuation.terminator.statement.ts
+>

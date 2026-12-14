@@ -10,7 +10,7 @@
             "patterns": [
                 {
                     "name": "meta.arrow.tsx",
-                    "begin": "(?<![.$])(?:\\b(async)\\s+(?=<(?:[^<>;={}]|<[^<>;={}]*>)*>\\s*\\()|(?=<(?:const\\s+)?[_$a-zA-Z][_$a-zA-Z0-9]*(?:\\s*,|\\s+extends\\b)(?:[^<>;={}]|<[^<>;={}]*>)*>\\s*\\())",
+                    "begin": "(?<![.$])(?:\\b(async)\\s+(?=<(?:[^<>;{}]|<(?:[^<>;{}]|<[^<>;{}]*>)*>)*>\\s*\\()|(?=<(?:const\\s+)?[_$a-zA-Z][_$a-zA-Z0-9]*(?:\\s*,|\\s+extends\\b|\\s*=(?!>))(?:[^<>;{}]|<(?:[^<>;{}]|<[^<>;{}]*>)*>)*>\\s*\\())",
                     "beginCaptures": {
                         "1": {
                             "name": "storage.modifier.async.tsx"
@@ -301,7 +301,7 @@
                 },
                 {
                     "name": "meta.tag.tsx",
-                    "begin": "(<)([a-z][_$a-zA-Z0-9:-]*)",
+                    "begin": "(?!<const\\s+[_$a-zA-Z][_$a-zA-Z0-9]*\\s*(?:extends\\b|=|,))(<)([a-z][_$a-zA-Z0-9:-]*)(?!\\s*(?:extends\\b|=|,))",
                     "beginCaptures": {
                         "1": {
                             "name": "punctuation.definition.tag.begin.tsx"

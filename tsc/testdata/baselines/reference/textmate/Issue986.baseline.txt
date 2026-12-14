@@ -1,0 +1,29 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>/**
+ ^^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+> * @access package
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+            ^^^^^^^
+ source.ts comment.block.documentation.ts constant.language.access-type.jsdoc
+> */
+  ^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>function f() {}
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^
+ source.ts meta.function.ts entity.name.function.ts
+           ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+            ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+              ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+               ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>
