@@ -29,6 +29,9 @@
         "bin",
         "lib",
         "schemas",
+        "grammars",
+        "!grammars/textmate/*.base.json",
+        "!grammars/textmate/*.overlay.json",
         "dist",
         "enums",
         "vendor"
@@ -42,6 +45,8 @@
         "./schemas/jsconfig.schema.json": "./schemas/jsconfig.schema.json",
         "./schemas/compileroptions.schema.json": "./schemas/compileroptions.schema.json",
         "./schemas/contentmapper.schema.json": "./schemas/contentmapper.schema.json",
+        "./grammars/textmate/TypeScript.tmLanguage.json": "./grammars/textmate/TypeScript.tmLanguage.json",
+        "./grammars/textmate/TypeScriptReact.tmLanguage.json": "./grammars/textmate/TypeScriptReact.tmLanguage.json",
         ".": "./lib/version.cjs",
         "./vscode": {
             "@typescript/source": "./src/vscode/extensionApi.ts",

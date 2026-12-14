@@ -72,12 +72,18 @@ export interface TokensSpec {
 
 const tokensFile = "tools/scripts/tsc/tokens.json";
 const astFile = "tools/scripts/tsc/ast.json";
+const tmBaseFile = "packages/typescript/grammars/textmate/TypeScript.tmLanguage.base.json";
+const tmOverlayFile = "packages/typescript/grammars/textmate/TypeScriptReact.tmLanguage.overlay.json";
 const tokensPath = path.join(repoRoot, tokensFile);
 const astPath = path.join(repoRoot, astFile);
+const tmBasePath = path.join(repoRoot, tmBaseFile);
+const tmOverlayPath = path.join(repoRoot, tmOverlayFile);
 
 export const outputs = [
     "tsc/internal/scanner/tokens_generated.go",
     "tsc/internal/ast/precedence_generated.go",
+    "packages/typescript/grammars/textmate/TypeScript.tmLanguage.json",
+    "packages/typescript/grammars/textmate/TypeScriptReact.tmLanguage.json",
 ] as const;
 
 export function loadTokensSpec(): TokensSpec {
@@ -222,11 +228,89 @@ function generateGoPrecedence(spec: TokensSpec): string {
     return lines.join("\n");
 }
 
+function expandTextMateVariables(value: unknown, vars: Record<string, string>): unknown {
+    if (typeof value === "string") {
+        return value.replace(/\{\{(\w+)\}\}/g, (match, key: string) => vars[key] ?? match);
+    }
+    if (Array.isArray(value)) {
+        return value.map(item => expandTextMateVariables(item, vars));
+    }
+    if (value && typeof value === "object") {
+        return Object.fromEntries(
+            Object.entries(value).map(([k, v]) => [k, expandTextMateVariables(v, vars)]),
+        );
+    }
+    return value;
+}
+
+function rewriteTextMateScopesToTSX(value: unknown): unknown {
+    if (Array.isArray(value)) {
+        return value.map(rewriteTextMateScopesToTSX);
+    }
+    if (value && typeof value === "object") {
+        const result: Record<string, unknown> = {};
+        for (const [k, v] of Object.entries(value)) {
+            if ((k === "name" || k === "contentName") && typeof v === "string") {
+                result[k] = v.replace(/\.ts\b/g, ".tsx");
+            }
+            else {
+                result[k] = rewriteTextMateScopesToTSX(v);
+            }
+        }
+        return result;
+    }
+    return value;
+}
+
+function buildTextMateVars(spec: TokensSpec): Record<string, string> {
+    return {
+        numericHex: spec.literals.numericHex.pattern,
+        numericBinary: spec.literals.numericBinary.pattern,
+        numericOctal: spec.literals.numericOctal.pattern,
+        numericDecimal: spec.literals.numericDecimal.pattern,
+        regexFlags: spec.regexFlags.join(""),
+        tripleSlashAttributes: spec.comments.tripleSlashAttributes.join("|"),
+    };
+}
+
+function generateTextMateTS(spec: TokensSpec): string {
+    const base = JSON.parse(fs.readFileSync(tmBasePath, "utf8")) as Record<string, unknown>;
+    const expanded = expandTextMateVariables(base, buildTextMateVars(spec)) as Record<string, unknown>;
+    expanded.comment = `Generated from ${tmBaseFile} and ${tokensFile}; DO NOT EDIT.`;
+    return JSON.stringify(expanded, undefined, 4) + "\n";
+}
+
+function generateTextMateTSX(spec: TokensSpec): string {
+    const base = JSON.parse(fs.readFileSync(tmBasePath, "utf8")) as { repository: Record<string, unknown>; [key: string]: unknown; };
+    const overlay = JSON.parse(fs.readFileSync(tmOverlayPath, "utf8")) as {
+        name: string;
+        scopeName: string;
+        fileTypes?: string[];
+        repository: Record<string, unknown>;
+    };
+    const vars = buildTextMateVars(spec);
+    const expandedBase = rewriteTextMateScopesToTSX(expandTextMateVariables(base, vars)) as {
+        repository: Record<string, unknown>;
+        [key: string]: unknown;
+    };
+    const expandedOverlay = expandTextMateVariables(overlay.repository, vars) as Record<string, unknown>;
+    expandedBase.name = overlay.name;
+    expandedBase.scopeName = overlay.scopeName;
+    if (overlay.fileTypes) expandedBase.fileTypes = overlay.fileTypes;
+    expandedBase.comment = `Generated from ${tmBaseFile}, ${tmOverlayFile}, and ${tokensFile}; DO NOT EDIT.`;
+    for (const [key, rule] of Object.entries(expandedOverlay)) {
+        expandedBase.repository[key] = rule;
+    }
+    return JSON.stringify(expandedBase, undefined, 4) + "\n";
+}
+
 export default function generate(force = false): void {
     const spec = loadTokensSpec();
     const tasks: Array<{ file: string; inputs: string[]; build: (s: TokensSpec) => string; format: boolean; }> = [
         { file: outputs[0], inputs: [import.meta.filename, tokensPath, astPath], build: generateGoScannerTokens, format: true },
         { file: outputs[1], inputs: [import.meta.filename, tokensPath, astPath], build: generateGoPrecedence, format: true },
+        { file: outputs[2], inputs: [import.meta.filename, tokensPath, tmBasePath], build: generateTextMateTS, format: true },
+        { file: outputs[3], inputs: [import.meta.filename, tokensPath, tmBasePath, tmOverlayPath], build: generateTextMateTSX, format: true },
     ];
     const formatTargets: string[] = [];
     for (const task of tasks) {
