@@ -468,6 +468,7 @@ export interface ConfigFileResponse {
     buildOptions?: BuildOptions | undefined;
     projectReferences?: ProjectReference[] | undefined;
     typeAcquisition?: TypeAcquisition | undefined;
+    contentMappers?: ContentMappersConfig | undefined;
     compileOnSave?: boolean | undefined;
     raw?: unknown | undefined;
     errors: DiagnosticResponse[];
@@ -1929,6 +1930,15 @@ export interface TypeAcquisition {
     disableFilenameBasedTypeAcquisition?: boolean | undefined;
 }
 
+/**
+ * ContentMappersConfig specifies content mapper entries and the directory from which
+ * their packages and relative include patterns resolve.
+ */
+export interface ContentMappersConfig {
+    directory: RootedDirectoryPath;
+    entries: ContentMapperEntry[];
+}
+
 export interface CreateSourceFileOptions {
     scriptKind?: ScriptKind | undefined;
 }
@@ -2073,6 +2083,15 @@ export interface ModuleResolutionEntry {
     result: StaticModuleResolution;
 }
 
+/** ContentMapperEntry mirrors a tsconfig's top-level "contentMappers" element. */
+export interface ContentMapperEntry {
+    package: string;
+    extensions?: string[] | undefined;
+    include?: string[] | undefined;
+    outputExtensions?: Record<string, string> | null | undefined;
+    options?: Record<string, unknown> | undefined;
+}
+
 /** CompletionEntryLabelDetailsResponse holds additional label display text for a completion entry. */
 export interface CompletionEntryLabelDetailsResponse {
     detail?: string | undefined;
@@ -2091,6 +2110,7 @@ export interface CreateProgramOptions {
     projectReferences?: ProjectReference[] | undefined;
     configFileParsingDiagnostics?: DiagnosticResponse[] | undefined;
     moduleResolver?: number | undefined;
+    contentMappers?: ContentMappersConfig | undefined;
 }
 
 export interface StaticModuleResolution {

@@ -258,19 +258,35 @@ func newSyntheticProject(
 	rootFileNames []tspath.RootedFilePath,
 	projectReferences []*core.ProjectReference,
 	contentMappers []*contentmapper.Mapper,
+	contentMappersDirectory tspath.RootedDirectoryPath,
 	builder *ProjectCollectionBuilder,
 	logger *logging.LogTree,
 ) *Project {
 	project := NewProject(id.AsID(), KindSynthetic, projectDirectory, builder, logger)
-	project.CommandLine = newInferredProjectCommandLine(
+	project.CommandLine = newSyntheticProjectCommandLine(
 		compilerOptions,
 		rootFileNames,
 		projectReferences,
 		contentMappers,
+		contentMappersDirectory,
 		projectDirectory,
 		builder.fs.fs.CaseSensitivity(),
 	)
 	return project
+}
+
+func newSyntheticProjectCommandLine(
+	compilerOptions *core.CompilerOptions,
+	rootFileNames []tspath.RootedFilePath,
+	projectReferences []*core.ProjectReference,
+	contentMappers []*contentmapper.Mapper,
+	contentMappersDirectory tspath.RootedDirectoryPath,
+	projectDirectory tspath.RootedDirectoryPath,
+	caseSensitivity tspath.CaseSensitivity,
+) *tsoptions.ParsedCommandLine {
+	commandLine := tsoptions.NewParsedCommandLine(compilerOptions, rootFileNames, projectReferences, projectDirectory, caseSensitivity)
+	commandLine.SetContentMappers(contentMappers, contentMappersDirectory, contentMappersDirectory)
+	return commandLine
 }
 
 func newInferredProjectCommandLine(

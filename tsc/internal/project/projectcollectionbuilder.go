@@ -321,30 +321,48 @@ func (b *ProjectCollectionBuilder) HandleAPIRequest(apiRequest *APISnapshotReque
 	createdPrograms := make([]*Project, len(apiRequest.CreatePrograms))
 	createdEntries := make([]dirty.Value[*Project], len(apiRequest.CreatePrograms))
 	for i, request := range apiRequest.CreatePrograms {
+		contentMappers, contentMappersDirectory, configDiagnostics := b.resolveSyntheticContentMappers(
+			request.ContentMappers,
+			request.CompilerOptions,
+			request.ConfigFileParsingDiagnostics,
+		)
 		entry := b.updateOrCreateSyntheticProject(
 			b.nextSyntheticProjectID(),
 			slices.Clone(request.RootFileNames),
 			request.CompilerOptions,
 			request.ProjectReferences,
-			request.ConfigFileParsingDiagnostics,
+			configDiagnostics,
 			request.ModuleResolverFactory,
 			request.ModuleResolverID,
-			b.inferredContentMappers,
+			contentMappers,
+			contentMappersDirectory,
 			logger,
 		)
 		createdEntries[i] = entry
 	}
 	reconfiguredEntries := make([]dirty.Value[*Project], len(apiRequest.ReconfigurePrograms))
 	for i, request := range apiRequest.ReconfigurePrograms {
+		effectiveCompilerOptions := request.CompilerOptions
+		if effectiveCompilerOptions == nil {
+			if existing, ok := b.syntheticProjects.Load(request.ProgramID); ok {
+				effectiveCompilerOptions = existing.Value().CommandLine.CompilerOptions()
+			}
+		}
+		contentMappers, contentMappersDirectory, configDiagnostics := b.resolveSyntheticContentMappers(
+			request.ContentMappers,
+			effectiveCompilerOptions,
+			request.ConfigFileParsingDiagnostics,
+		)
 		reconfiguredEntries[i] = b.updateOrCreateSyntheticProject(
 			request.ProgramID,
 			slices.Clone(request.RootFileNames),
 			request.CompilerOptions,
 			request.ProjectReferences,
-			request.ConfigFileParsingDiagnostics,
+			configDiagnostics,
 			request.ModuleResolverFactory,
 			request.ModuleResolverID,
-			b.inferredContentMappers,
+			contentMappers,
+			contentMappersDirectory,
 			logger,
 		)
 	}
@@ -1412,6 +1430,27 @@ func (b *ProjectCollectionBuilder) updateInferredProjectRoots(rootFileNames []ts
 	return b.updateInferredProject(rootFileNames, b.compilerOptionsForInferredProjects, projectReferences, configFileParsingDiagnostics, b.inferredContentMappers, logger)
 }
 
+func (b *ProjectCollectionBuilder) resolveSyntheticContentMappers(
+	config *tsoptions.ContentMappersConfig,
+	compilerOptions *core.CompilerOptions,
+	baseDiagnostics []*ast.Diagnostic,
+) ([]*contentmapper.Mapper, tspath.RootedDirectoryPath, []*ast.Diagnostic) {
+	if config == nil {
+		return b.inferredContentMappers, "", baseDiagnostics
+	}
+	mappers, mapperDiagnostics := tsoptions.ResolveContentMappers(
+		config.Entries,
+		config.Directory,
+		compilerOptions,
+		b.configFileRegistryBuilder,
+	)
+	diagnostics := baseDiagnostics
+	if len(mapperDiagnostics) > 0 {
+		diagnostics = slices.Concat(baseDiagnostics, mapperDiagnostics)
+	}
+	return mappers, config.Directory, diagnostics
+}
+
 func (b *ProjectCollectionBuilder) updateOrCreateSyntheticProject(
 	projectID SyntheticProjectID,
 	rootFileNames []tspath.RootedFilePath,
@@ -1421,11 +1460,22 @@ func (b *ProjectCollectionBuilder) updateOrCreateSyntheticProject(
 	moduleResolverFactory ModuleResolverFactory,
 	moduleResolverID uint64,
 	contentMappers []*contentmapper.Mapper,
+	contentMappersDirectory tspath.RootedDirectoryPath,
 	logger *logging.LogTree,
 ) *dirty.SyncMapEntry[SyntheticProjectID, *Project] {
 	project, loaded := b.syntheticProjects.Load(projectID)
 	if !loaded {
-		syntheticProject := newSyntheticProject(projectID, b.sessionOptions.CurrentDirectory, compilerOptions, rootFileNames, projectReferences, contentMappers, b, logger)
+		syntheticProject := newSyntheticProject(
+			projectID,
+			b.sessionOptions.CurrentDirectory,
+			compilerOptions,
+			rootFileNames,
+			projectReferences,
+			contentMappers,
+			contentMappersDirectory,
+			b,
+			logger,
+		)
 		syntheticProject.CommandLine.Errors = configFileParsingDiagnostics
 		syntheticProject.moduleResolverFactory = moduleResolverFactory
 		syntheticProject.moduleResolverID = moduleResolverID
@@ -1436,11 +1486,16 @@ func (b *ProjectCollectionBuilder) updateOrCreateSyntheticProject(
 	if compilerOptions == nil {
 		compilerOptions = currentProject.CommandLine.CompilerOptions()
 	}
-	newCommandLine := newInferredProjectCommandLine(
+	mappersEqual := slices.EqualFunc(currentProject.CommandLine.ContentMappers(), contentMappers, (*contentmapper.Mapper).Equals)
+	if mappersEqual {
+		contentMappers = currentProject.CommandLine.ContentMappers()
+	}
+	newCommandLine := newSyntheticProjectCommandLine(
 		compilerOptions,
 		rootFileNames,
 		projectReferences,
 		contentMappers,
+		contentMappersDirectory,
 		currentProject.projectDirectory,
 		b.fs.fs.CaseSensitivity(),
 	)
@@ -1450,8 +1505,11 @@ func (b *ProjectCollectionBuilder) updateOrCreateSyntheticProject(
 			return !slices.Equal(p.CommandLine.FileNames(), newCommandLine.FileNames()) ||
 				!p.CommandLine.CompilerOptions().Equals(compilerOptions) ||
 				!projectReferencesEqual(p.CommandLine.ProjectReferences(), projectReferences) ||
-				!reflect.DeepEqual(p.CommandLine.Errors, configFileParsingDiagnostics) ||
-				!slices.Equal(p.CommandLine.ContentMappers(), newCommandLine.ContentMappers()) ||
+				len(p.CommandLine.Errors) != len(configFileParsingDiagnostics) ||
+				(len(configFileParsingDiagnostics) > 0 && !reflect.DeepEqual(p.CommandLine.Errors, configFileParsingDiagnostics)) ||
+				!mappersEqual ||
+				p.CommandLine.ContentMappersDirectory() != newCommandLine.ContentMappersDirectory() ||
+				p.CommandLine.ContentMappersIncludeDirectory() != newCommandLine.ContentMappersIncludeDirectory() ||
 				p.moduleResolverID != moduleResolverID
 		},
 		func(p *Project) {

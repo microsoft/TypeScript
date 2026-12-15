@@ -23,6 +23,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/project/dirty"
 	"github.com/microsoft/TypeScript/tsc/internal/project/logging"
 	"github.com/microsoft/TypeScript/tsc/internal/sourcemap"
+	"github.com/microsoft/TypeScript/tsc/internal/tsoptions"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
 	"github.com/microsoft/TypeScript/tsc/internal/vfs"
 	"github.com/microsoft/TypeScript/tsc/internal/vfs/vfsmatch"
@@ -66,6 +67,9 @@ func (s *Snapshot) contentMapperWatchState() ([]string, *collections.Set[tspath.
 			s.contentMapperExtensions = slices.Clone(configured.extensions)
 		}
 		s.contentMapperExtensions = append(s.contentMapperExtensions, s.inferredProjectContentMapperExtensions...)
+		for _, project := range s.ProjectCollection.SyntheticProjects() {
+			s.contentMapperExtensions = append(s.contentMapperExtensions, project.CommandLine.ContentMapperExtensions()...)
+		}
 		slices.Sort(s.contentMapperExtensions)
 		s.contentMapperExtensions = slices.Compact(s.contentMapperExtensions)
 
@@ -177,6 +181,9 @@ func (s *Snapshot) processFileChanges(
 				contentMapperExtensions = slices.Clone(configuredContentMappers.extensions)
 			}
 			contentMapperExtensions = append(contentMapperExtensions, contentMapperContributions.Extensions...)
+			for _, project := range s.ProjectCollection.SyntheticProjects() {
+				contentMapperExtensions = append(contentMapperExtensions, project.CommandLine.ContentMapperExtensions()...)
+			}
 		}
 		_, contentMapperWatchedFiles := s.contentMapperWatchState()
 		fileChanges = fs.expandAndFilterWatchEvents(fileChanges, contentMapperExtensions, contentMapperWatchedFiles, previousOpenFiles, openFiles)
@@ -329,6 +336,7 @@ type APICreateProgramRequest struct {
 	ConfigFileParsingDiagnostics []*ast.Diagnostic
 	ModuleResolverFactory        ModuleResolverFactory
 	ModuleResolverID             uint64
+	ContentMappers               *tsoptions.ContentMappersConfig
 }
 
 type ModuleResolverFactory interface {

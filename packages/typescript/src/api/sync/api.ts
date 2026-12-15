@@ -111,6 +111,8 @@ import type {
     CompletionPreferences,
     ConditionalTypeRootResponse,
     ConfiguredProjectId,
+    ContentMapperEntry,
+    ContentMappersConfig,
     CreateBuildOrchestratorResponse,
     CreateProgramOptions as ProtocolCreateProgramOptions,
     CreateSnapshotParams as ProtocolCreateSnapshotParams,
@@ -254,6 +256,8 @@ export type {
     ConditionalType,
     ConditionalTypeRoot,
     ConfiguredProjectId,
+    ContentMapperEntry,
+    ContentMappersConfig,
     CreateSourceFileOptions,
     Diagnostic,
     DocumentIdentifier,
@@ -338,9 +342,19 @@ export type InProgressSnapshot = number & { readonly [inProgressSnapshotBrand]: 
 
 export type ResolveModuleNameCallback = (moduleName: string, containingDirectory: string, resolutionMode: ResolutionMode | undefined, options: ResolveModuleNameCallbackOptions) => StaticModuleResolution | undefined;
 
-export type CreateProgramOptions = Omit<ProtocolCreateProgramOptions, "moduleResolver" | "projectReferences"> & {
+export type CreateProgramOptions = Omit<ProtocolCreateProgramOptions, "moduleResolver" | "projectReferences" | "contentMappers"> & {
     moduleResolver?: ModuleResolver | undefined;
     projectReferences?: readonly (Omit<ProjectReference, "path"> & { path: string; })[] | undefined;
+    contentMappers?: {
+        directory: string;
+        entries: readonly (Omit<ContentMapperEntry, "extensions" | "include" | "outputExtensions" | "options"> & {
+            extensions?: readonly string[] | undefined;
+            include?: readonly string[] | undefined;
+            // eslint-disable-next-line no-restricted-syntax -- Null explicitly clears manifest default outputExtensions.
+            outputExtensions?: Readonly<Record<string, string>> | null | undefined;
+            options?: Readonly<Record<string, unknown>> | undefined;
+        })[];
+    } | undefined;
 };
 export type CreateSnapshotProgramParams = Omit<ProtocolCreateSnapshotProgramParams, "options"> & { options?: CreateProgramOptions | undefined; };
 export type ReconfigureSnapshotProgramParams = Omit<ProtocolReconfigureSnapshotProgramParams, "options"> & { options?: CreateProgramOptions | undefined; };
@@ -1196,7 +1210,7 @@ export class API<FromLSP extends boolean = false> implements FormatDiagnosticsHo
         }
         const prepareOptions = (options: CreateProgramOptions | undefined): ProtocolCreateProgramOptions | undefined => {
             if (!options) return undefined;
-            const { moduleResolver, projectReferences, ...rest } = options;
+            const { moduleResolver, projectReferences, contentMappers, ...rest } = options;
             moduleResolver?.ensureNotDisposed();
             return {
                 ...rest,
@@ -1205,6 +1219,16 @@ export class API<FromLSP extends boolean = false> implements FormatDiagnosticsHo
                     ...reference,
                     path: toRootedPath(reference.path, this.getCurrentDirectory()),
                 })),
+                contentMappers: contentMappers && {
+                    directory: toRootedDirectoryPath(contentMappers.directory, this.getCurrentDirectory()),
+                    entries: contentMappers.entries.map(entry => ({
+                        ...entry,
+                        extensions: entry.extensions && [...entry.extensions],
+                        include: entry.include && [...entry.include],
+                        outputExtensions: entry.outputExtensions ? { ...entry.outputExtensions } : entry.outputExtensions,
+                        options: entry.options && { ...entry.options },
+                    })),
+                },
             };
         };
         return {

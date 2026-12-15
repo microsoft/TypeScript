@@ -81,11 +81,12 @@ func collectConfiguredContentMappers(commandLines []*tsoptions.ParsedCommandLine
 					extensions = append(extensions, extension)
 				}
 			}
+			includeBase := commandLine.ContentMappersIncludeDirectory()
 			for _, include := range mapper.Definition.Include {
-				include = tspath.GetNormalizedAbsolutePath(include, commandLine.BaseDirectory())
+				include = tspath.GetNormalizedAbsolutePath(include, includeBase)
 				for _, extension := range mapper.Definition.Extensions {
 					if pattern, ok := contentMapperSelectorPattern(include, extension); ok {
-						selectors = append(selectors, contentMapperSelector(commandLine.BaseDirectory(), pattern, extension))
+						selectors = append(selectors, contentMapperSelector(includeBase, pattern, extension))
 					}
 				}
 			}

@@ -119,7 +119,8 @@ func (p *callbackModuleResolver) resolveModuleName(
 	if err := json.Unmarshal(callbackResult, &staticResolution); err != nil {
 		return nil, nil, fmt.Errorf("invalid resolveModuleName callback result: %w", err)
 	}
-	return staticModuleResolutionToResolvedModule(&staticResolution, p.currentDirectory, p.caseSensitivity), nil, nil
+	result := staticModuleResolutionToResolvedModule(&staticResolution, p.currentDirectory, p.caseSensitivity)
+	return p.fallbackResolver.GetResolutionData().ApplyContentMapperResolution(result, p.caseSensitivity), nil, nil
 }
 
 func (p *callbackModuleResolver) ResolveTypeReferenceDirective(

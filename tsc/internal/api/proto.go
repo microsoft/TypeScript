@@ -5,6 +5,8 @@ package api
 import (
 	"errors"
 	"fmt"
+	"slices"
+	"strings"
 	"sync/atomic"
 
 	"github.com/microsoft/TypeScript/tsc/internal/api/requestfilesystem"
@@ -529,6 +531,108 @@ type CreateProgramOptions struct {
 	ProjectReferences            []*core.ProjectReference `json:"projectReferences,omitempty"`
 	ConfigFileParsingDiagnostics []*DiagnosticResponse    `json:"configFileParsingDiagnostics,omitempty"`
 	ModuleResolver               ModuleResolverID         `json:"moduleResolver,omitempty"`
+	ContentMappers               *ContentMappersConfig    `json:"contentMappers,omitempty"`
+}
+
+// ContentMappersConfig specifies content mapper entries and the directory from which
+// their packages and relative include patterns resolve.
+type ContentMappersConfig struct {
+	Directory tspath.RootedDirectoryPath `json:"directory"`
+	Entries   []*ContentMapperEntry      `json:"entries" nonnil:"true"`
+}
+
+// ContentMapperEntry mirrors a tsconfig's top-level "contentMappers" element.
+type ContentMapperEntry struct {
+	Package          string                        `json:"package"`
+	Extensions       []string                      `json:"extensions,omitzero"`
+	Include          []string                      `json:"include,omitzero"`
+	OutputExtensions ContentMapperOutputExtensions `json:"outputExtensions,omitzero"`
+	Options          ContentMapperOptions          `json:"options,omitzero"`
+}
+
+// ContentMapperOutputExtensions distinguishes an omitted outputExtensions field
+// (inheriting manifest defaults) from an explicit null or object map.
+type ContentMapperOutputExtensions struct {
+	Set    bool
+	Values map[string]string
+}
+
+var (
+	_ json.UnmarshalerFrom = (*ContentMapperOutputExtensions)(nil)
+	_ json.MarshalerTo     = ContentMapperOutputExtensions{}
+)
+
+func (o ContentMapperOutputExtensions) IsZero() bool {
+	return !o.Set
+}
+
+func (o *ContentMapperOutputExtensions) UnmarshalJSONFrom(dec *json.Decoder) error {
+	value, err := dec.ReadValue()
+	if err != nil {
+		return err
+	}
+	if value.Kind() == 'n' {
+		*o = ContentMapperOutputExtensions{Set: true}
+		return nil
+	}
+	if value.Kind() != '{' {
+		return errors.New("contentMappers outputExtensions must be an object or null")
+	}
+	var raw map[string]*string
+	if err := json.Unmarshal(value, &raw); err != nil {
+		return err
+	}
+	values := make(map[string]string, len(raw))
+	for k, v := range raw {
+		if v == nil {
+			return errors.New("contentMappers outputExtensions values must be strings")
+		}
+		values[k] = *v
+	}
+	*o = ContentMapperOutputExtensions{Set: true, Values: values}
+	return nil
+}
+
+func (o ContentMapperOutputExtensions) MarshalJSONTo(enc *json.Encoder) error {
+	if !o.Set || o.Values == nil {
+		return enc.WriteToken(json.Null)
+	}
+	return json.MarshalEncode(enc, o.Values, json.Deterministic(true))
+}
+
+// ContentMapperOptions is a JSON object passed to a content mapper's openProject request.
+type ContentMapperOptions json.Value
+
+var (
+	_ json.UnmarshalerFrom = (*ContentMapperOptions)(nil)
+	_ json.MarshalerTo     = ContentMapperOptions(nil)
+)
+
+func (o ContentMapperOptions) IsZero() bool {
+	return len(o) == 0
+}
+
+func (o *ContentMapperOptions) UnmarshalJSONFrom(dec *json.Decoder) error {
+	value, err := dec.ReadValue()
+	if err != nil {
+		return err
+	}
+	if value.Kind() != '{' {
+		return errors.New("contentMappers options must be a JSON object")
+	}
+	compacted := value.Clone()
+	if err := compacted.Compact(); err != nil {
+		return err
+	}
+	*o = ContentMapperOptions(compacted)
+	return nil
+}
+
+func (o ContentMapperOptions) MarshalJSONTo(enc *json.Encoder) error {
+	if len(o) == 0 {
+		return enc.WriteToken(json.Null)
+	}
+	return enc.WriteValue(json.Value(o))
 }
 
 type (
@@ -1117,6 +1221,7 @@ type ConfigFileResponse struct {
 	BuildOptions      *core.BuildOptions       `json:"buildOptions,omitempty"`
 	ProjectReferences []*core.ProjectReference `json:"projectReferences,omitzero"`
 	TypeAcquisition   *core.TypeAcquisition    `json:"typeAcquisition,omitempty"`
+	ContentMappers    *ContentMappersConfig    `json:"contentMappers,omitempty"`
 	CompileOnSave     *bool                    `json:"compileOnSave,omitempty"`
 	Raw               any                      `json:"raw,omitempty"`
 	Errors            []*DiagnosticResponse    `json:"errors" nonnil:"true"`
@@ -1173,10 +1278,90 @@ func NewConfigFileResponse(parsedCommandLine *tsoptions.ParsedCommandLine) *Conf
 		Options:           compilerOptions,
 		ProjectReferences: parsedCommandLine.ProjectReferences(),
 		TypeAcquisition:   parsedCommandLine.TypeAcquisition(),
+		ContentMappers:    newContentMappersConfig(parsedCommandLine),
 		CompileOnSave:     compileOnSave,
 		Raw:               parsedCommandLine.Raw,
 		Errors:            errors,
 	}
+}
+
+func newContentMappersConfig(parsedCommandLine *tsoptions.ParsedCommandLine) *ContentMappersConfig {
+	mappers := parsedCommandLine.ContentMappers()
+	if len(mappers) == 0 {
+		return nil
+	}
+	directory := parsedCommandLine.ContentMappersDirectory()
+	includeDirectory := parsedCommandLine.ContentMappersIncludeDirectory()
+	canonical := parsedCommandLine.CaseSensitivity().Canonicalize
+	entries := make([]*ContentMapperEntry, 0, len(mappers))
+	for _, mapper := range mappers {
+		if mapper == nil || mapper.Package == "" {
+			continue
+		}
+		var include []string
+		if mapper.Include != nil {
+			include = make([]string, len(mapper.Include))
+			for i, spec := range mapper.Include {
+				if includeDirectory != "" && includeDirectory != directory && tspath.GetRootLength(spec) == 0 {
+					include[i] = resolveContentMapperIncludeSpec(spec, includeDirectory)
+				} else {
+					include[i] = spec
+				}
+			}
+		}
+		var outputExtensions ContentMapperOutputExtensions
+		if len(mapper.Definition.OutputExtensions) > 0 {
+			filtered := make(map[string]string, len(mapper.Definition.Extensions))
+			for _, ext := range mapper.Definition.Extensions {
+				canonicalExt := canonical(ext)
+				for source, target := range mapper.Definition.OutputExtensions {
+					if canonical(source) == canonicalExt {
+						filtered[ext] = target
+						break
+					}
+				}
+			}
+			if len(filtered) > 0 {
+				outputExtensions = ContentMapperOutputExtensions{Set: true, Values: filtered}
+			} else if len(mapper.Manifest.DefaultOutputExtensions) > 0 {
+				outputExtensions = ContentMapperOutputExtensions{Set: true, Values: nil}
+			}
+		} else if len(mapper.Manifest.DefaultOutputExtensions) > 0 {
+			if mapper.Definition.OutputExtensions != nil {
+				outputExtensions = ContentMapperOutputExtensions{Set: true, Values: map[string]string{}}
+			} else {
+				outputExtensions = ContentMapperOutputExtensions{Set: true, Values: nil}
+			}
+		}
+		var options ContentMapperOptions
+		if len(mapper.Options) > 0 {
+			options = ContentMapperOptions(slices.Clone(mapper.Options))
+		}
+		entries = append(entries, &ContentMapperEntry{
+			Package:          mapper.Package,
+			Extensions:       slices.Clone(mapper.Extensions),
+			Include:          include,
+			OutputExtensions: outputExtensions,
+			Options:          options,
+		})
+	}
+	if len(entries) == 0 {
+		return nil
+	}
+	return &ContentMappersConfig{
+		Directory: directory,
+		Entries:   entries,
+	}
+}
+
+func resolveContentMapperIncludeSpec(spec string, includeDirectory tspath.RootedDirectoryPath) string {
+	if tspath.GetRootLength(spec) != 0 {
+		return spec
+	}
+	if wildcard := strings.IndexAny(spec, "*?"); wildcard >= 0 && strings.Contains(spec[wildcard:], "..") {
+		return tspath.CombinePaths(includeDirectory.AsString(), spec)
+	}
+	return tspath.GetNormalizedAbsolutePath(spec, includeDirectory)
 }
 
 func NewProjectResponse(p *project.Project) *ProjectResponse {

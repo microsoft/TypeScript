@@ -499,6 +499,10 @@ func (r *typeRenderer) namedType(named *types.Named) string {
 		return "ResolutionMode"
 	case r.apiPackagePath + ".EnsurePrograms":
 		return "EnsurePrograms"
+	case r.apiPackagePath + ".ContentMapperOutputExtensions":
+		return "Record<string, string> | null"
+	case r.apiPackagePath + ".ContentMapperOptions":
+		return "Record<string, unknown>"
 	case r.apiPackagePath + ".SymbolOwnerKind":
 		return r.importType("SymbolOwnerKind", "../../enums/symbolOwnerKind.js")
 	case "github.com/microsoft/TypeScript/tsc/internal/project.ID":

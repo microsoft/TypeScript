@@ -72,6 +72,8 @@ type ParsedCommandLine struct {
 	filePaths                   *collections.Set[tspath.PathKey]
 	filePathsOnce               sync.Once
 
+	contentMappersDirectory            tspath.RootedDirectoryPath
+	contentMappersIncludeDirectory     tspath.RootedDirectoryPath
 	contentMapperExtensionRewrites     []tspath.ExtensionRewrite
 	contentMapperExtensionRewritesOnce sync.Once
 	contentMapperFileMatcherOnce       sync.Once
@@ -103,18 +105,20 @@ func (p *ParsedCommandLine) WithFileNames(fileNames []tspath.RootedFilePath) *Pa
 	parsedConfig := *p.ParsedConfig
 	parsedConfig.FileNames = fileNames
 	return &ParsedCommandLine{
-		ParsedConfig:                &parsedConfig,
-		ConfigFile:                  p.ConfigFile,
-		Errors:                      p.Errors,
-		Raw:                         p.Raw,
-		CompileOnSave:               p.CompileOnSave,
-		configFileSpecs:             p.configFileSpecs,
-		baseDirectory:               p.baseDirectory,
-		caseSensitivity:             p.caseSensitivity,
-		wildcardDirectories:         p.wildcardDirectories,
-		includeGlobs:                p.includeGlobs,
-		literalFileNamesLen:         p.literalFileNamesLen,
-		rootFileNamesForDiagnostics: p.rootFileNamesForDiagnostics,
+		ParsedConfig:                   &parsedConfig,
+		ConfigFile:                     p.ConfigFile,
+		Errors:                         p.Errors,
+		Raw:                            p.Raw,
+		CompileOnSave:                  p.CompileOnSave,
+		configFileSpecs:                p.configFileSpecs,
+		baseDirectory:                  p.baseDirectory,
+		caseSensitivity:                p.caseSensitivity,
+		wildcardDirectories:            p.wildcardDirectories,
+		includeGlobs:                   p.includeGlobs,
+		literalFileNamesLen:            p.literalFileNamesLen,
+		rootFileNamesForDiagnostics:    p.rootFileNamesForDiagnostics,
+		contentMappersDirectory:        p.contentMappersDirectory,
+		contentMappersIncludeDirectory: p.contentMappersIncludeDirectory,
 	}
 }
 
@@ -437,6 +441,30 @@ func getContentMapperOutputExtension(outputExtensions map[string]string, sourceE
 	return "", false
 }
 
+func (p *ParsedCommandLine) ContentMappersDirectory() tspath.RootedDirectoryPath {
+	if p.contentMappersDirectory != "" {
+		return p.contentMappersDirectory
+	}
+	return p.baseDirectory
+}
+
+func (p *ParsedCommandLine) ContentMappersIncludeDirectory() tspath.RootedDirectoryPath {
+	if p.contentMappersIncludeDirectory != "" {
+		return p.contentMappersIncludeDirectory
+	}
+	return p.baseDirectory
+}
+
+func (p *ParsedCommandLine) SetContentMappers(
+	mappers []*contentmapper.Mapper,
+	directory tspath.RootedDirectoryPath,
+	includeDirectory tspath.RootedDirectoryPath,
+) {
+	p.ParsedConfig.ContentMappers = mappers
+	p.contentMappersDirectory = directory
+	p.contentMappersIncludeDirectory = includeDirectory
+}
+
 // GetContentMapperForFileName selects a mapper without executing it. Explicit include filters take
 // precedence over extension-only registrations; otherwise preserve longest-extension matching.
 func (p *ParsedCommandLine) GetContentMapperForFileName(fileName tspath.RootedFilePath) *contentmapper.Mapper {
@@ -445,7 +473,7 @@ func (p *ParsedCommandLine) GetContentMapperForFileName(fileName tspath.RootedFi
 
 func (p *ParsedCommandLine) ContentMapperFileMatcher() *contentmapper.FileMatcher {
 	p.contentMapperFileMatcherOnce.Do(func() {
-		p.contentMapperFileMatcher = contentmapper.NewFileMatcher(p.ContentMappers(), p.baseDirectory, p.CaseSensitivity())
+		p.contentMapperFileMatcher = contentmapper.NewFileMatcher(p.ContentMappers(), p.ContentMappersIncludeDirectory(), p.CaseSensitivity())
 	})
 	return p.contentMapperFileMatcher
 }
@@ -574,18 +602,20 @@ func (p *ParsedCommandLine) ReloadFileNamesOfParsedCommandLine(fs vfs.FS) *Parse
 	)
 	parsedConfig.FileNames = fileNames
 	parsedCommandLine := ParsedCommandLine{
-		ParsedConfig:                &parsedConfig,
-		ConfigFile:                  p.ConfigFile,
-		Errors:                      p.Errors,
-		Raw:                         p.Raw,
-		CompileOnSave:               p.CompileOnSave,
-		configFileSpecs:             p.configFileSpecs,
-		baseDirectory:               p.baseDirectory,
-		caseSensitivity:             p.caseSensitivity,
-		wildcardDirectories:         p.wildcardDirectories,
-		includeGlobs:                p.includeGlobs,
-		literalFileNamesLen:         literalFileNamesLen,
-		rootFileNamesForDiagnostics: p.rootFileNamesForDiagnostics,
+		ParsedConfig:                   &parsedConfig,
+		ConfigFile:                     p.ConfigFile,
+		Errors:                         p.Errors,
+		Raw:                            p.Raw,
+		CompileOnSave:                  p.CompileOnSave,
+		configFileSpecs:                p.configFileSpecs,
+		baseDirectory:                  p.baseDirectory,
+		caseSensitivity:                p.caseSensitivity,
+		wildcardDirectories:            p.wildcardDirectories,
+		includeGlobs:                   p.includeGlobs,
+		literalFileNamesLen:            literalFileNamesLen,
+		rootFileNamesForDiagnostics:    p.rootFileNamesForDiagnostics,
+		contentMappersDirectory:        p.contentMappersDirectory,
+		contentMappersIncludeDirectory: p.contentMappersIncludeDirectory,
 	}
 	return &parsedCommandLine
 }

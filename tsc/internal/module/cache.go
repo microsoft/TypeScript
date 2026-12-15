@@ -107,6 +107,33 @@ func (c *ResolutionData) PackageJsonCacheEntries(f func(key tspath.PathKey, valu
 	c.packageJsonInfoCache.Range(f)
 }
 
+// ApplyContentMapperResolution marks a custom-resolved module with its matching content mapper
+// extension and ResolvedUsingExtraExtensions when claimed by a configured content mapper or
+// referenced project's content-mapped sources. It clones result before mutating it so shared
+// static entries can be reused across programs.
+func (c *ResolutionData) ApplyContentMapperResolution(result *ResolvedModule, caseSensitivity tspath.CaseSensitivity) *ResolvedModule {
+	if c == nil || result == nil || result.ResolvedFileName == "" {
+		return result
+	}
+	var ext string
+	if c.contentMappers.FileMatcher != nil {
+		ext = c.contentMappers.FileMatcher.ExtensionForFileName(result.ResolvedFileName)
+	} else if len(c.contentMappers.Extensions) > 0 {
+		ext = result.ResolvedFileName.LongestExtension(c.contentMappers.Extensions, caseSensitivity)
+	}
+	if ext == "" && c.contentMappers.ProjectReferenceSources != nil &&
+		c.contentMappers.ProjectReferenceSources.Has(result.ResolvedPath) {
+		ext = result.ResolvedFileName.LongestExtension(c.contentMappers.ProjectReferenceExtensions, caseSensitivity)
+	}
+	if ext == "" {
+		return result
+	}
+	clone := *result
+	clone.Extension = ext
+	clone.ResolvedUsingExtraExtensions = true
+	return &clone
+}
+
 func getRedirectConfigName(redirect ResolvedProjectReference) tspath.RootedFilePath {
 	if redirect == nil {
 		return ""

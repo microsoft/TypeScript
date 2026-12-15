@@ -1340,8 +1340,6 @@ func parseJsonConfigFileContentWorker(
 	}
 
 	contentMapperSourceFile := parsedConfig.contentMapperSourceFile
-	var contentMappers []*contentmapper.Mapper
-	contentMapperIndices := make(map[*contentmapper.Mapper]int)
 	containingFile := parsedConfig.contentMappersConfigFile
 	if containingFile == "" {
 		containingFile = configFileName
@@ -1350,186 +1348,29 @@ func parseJsonConfigFileContentWorker(
 		}
 	}
 	contentMappersOfRaw := getPropFromRaw("contentMappers", func(element any) bool { return reflect.TypeOf(element) == orderedMapType }, "object")
+	rawContentMapperEntries := make([]ContentMapperEntry, 0, len(contentMappersOfRaw.sliceValue))
+	rawContentMapperIndices := make([]int, 0, len(contentMappersOfRaw.sliceValue))
 	for i, element := range contentMappersOfRaw.sliceValue {
-		mapper, mapperErrors := parseContentMapper(element)
+		entry, mapperErrors := parseContentMapper(element)
 		for _, mapperError := range mapperErrors {
 			errors = append(errors, setContentMapperDiagnosticLocation(mapperError, contentMapperSourceFile, getContentMapperSyntax(contentMapperSourceFile, i, "")))
 		}
-		if mapper != nil {
-			rawMapper := element.(*collections.OrderedMap[string, any])
-			manifest, packageDirectory, diagnostic := resolveContentMapperManifest(host, containingFile, mapper.Package)
-			mapper.PackageDirectory = packageDirectory
-			if diagnostic != nil {
-				errors = append(errors, setContentMapperDiagnosticLocation(diagnostic, contentMapperSourceFile, getContentMapperSyntax(contentMapperSourceFile, i, "package")))
-			} else {
-				mapper.Manifest = manifest
-				if mapper.Extensions == nil {
-					mapper.Extensions = slices.Clone(manifest.DefaultExtensions)
-					if mapper.Extensions == nil {
-						errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(
-							diagnostics.Content_mapper_0_must_specify_extensions_in_tsconfig_or_its_package_manifest, mapper.Package,
-						), contentMapperSourceFile, getContentMapperSyntax(contentMapperSourceFile, i, "package")))
-						continue
-					}
-				}
-				if !rawMapper.Has("outputExtensions") {
-					mapper.Definition.OutputExtensions = maps.Clone(manifest.DefaultOutputExtensions)
-				}
-			}
-			for _, spec := range mapper.Include {
-				if diagnostic := specToDiagnostic(spec, true, basePathForFileNames); diagnostic != nil {
-					errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostic, spec), contentMapperSourceFile, getContentMapperSyntax(contentMapperSourceFile, i, "include")))
-				}
-			}
-			if substituted := getSubstitutedStringArrayWithConfigDirTemplate(mapper.Include, basePathForFileNames); substituted != nil {
-				mapper.Include = substituted
-			}
-			contentMappers = append(contentMappers, mapper)
-			contentMapperIndices[mapper] = i
+		if entry != nil {
+			rawContentMapperEntries = append(rawContentMapperEntries, *entry)
+			rawContentMapperIndices = append(rawContentMapperIndices, i)
 		}
 	}
-	totalContentMapperExtensions := 0
-	for _, mapper := range contentMappers {
-		totalContentMapperExtensions += len(mapper.Definition.Extensions)
-	}
-	seenContentMapperExtensions := make(map[string]struct{}, totalContentMapperExtensions)
-	contentMapperExtensions := make([]string, 0, totalContentMapperExtensions)
-	canonicalExtension := func(extension string) string {
-		return fs.CaseSensitivity().Canonicalize(extension)
-	}
-	for _, mapper := range contentMappers {
-		index := contentMapperIndices[mapper]
-		rawMapper := contentMappersOfRaw.sliceValue[index].(*collections.OrderedMap[string, any])
-		validExtensions := make([]string, 0, len(mapper.Definition.Extensions))
-		seenMapperExtensions := make(map[string]struct{}, len(mapper.Definition.Extensions))
-		for _, ext := range mapper.Definition.Extensions {
-			extNode := getContentMapperExtensionSyntax(contentMapperSourceFile, index, ext)
-			if !rawMapper.Has("extensions") {
-				extNode = getContentMapperSyntax(contentMapperSourceFile, index, "package")
-			}
-			canonicalExt := canonicalExtension(ext)
-			switch {
-			case !strings.HasPrefix(ext, "."):
-				errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mapper_file_extension_0_must_begin_with_a, ext), contentMapperSourceFile, extNode))
-			case strings.ContainsAny(ext, "/\\"):
-				errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mapper_extension_0_must_not_contain_path_separators, ext), contentMapperSourceFile, extNode))
-			case contentmapper.HasReservedSourceExtension(ext):
-				errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mapper_file_extension_0_cannot_be_registered_because_it_ends_in_a_built_in_extension, ext), contentMapperSourceFile, extNode))
-			default:
-				_, seenByMapper := seenMapperExtensions[canonicalExt]
-				_, seenByFallback := seenContentMapperExtensions[canonicalExt]
-				if seenByMapper || seenByFallback && mapper.Include == nil {
-					errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mapper_file_extension_0_is_registered_by_more_than_one_content_mapper, ext), contentMapperSourceFile, extNode))
-				} else {
-					seenMapperExtensions[canonicalExt] = struct{}{}
-					if mapper.Include == nil {
-						seenContentMapperExtensions[canonicalExt] = struct{}{}
-					}
-					contentMapperExtensions = append(contentMapperExtensions, ext)
-					validExtensions = append(validExtensions, ext)
-				}
-			}
-		}
-		mapper.Definition.Extensions = validExtensions
-		for _, sourceExtension := range slices.Sorted(maps.Keys(mapper.Definition.OutputExtensions)) {
-			outputExtension := mapper.Definition.OutputExtensions[sourceExtension]
-			outputExtensionsNode := getContentMapperSyntax(contentMapperSourceFile, index, "outputExtensions")
-			if strings.ContainsAny(sourceExtension, "/\\") {
-				errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mapper_extension_0_must_not_contain_path_separators, sourceExtension), contentMapperSourceFile, outputExtensionsNode))
-			} else if !contentmapper.IsValidExtension(sourceExtension) {
-				errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mapper_output_extension_0_must_be_non_empty_and_begin_with_a, sourceExtension), contentMapperSourceFile, outputExtensionsNode))
-			}
-			if strings.ContainsAny(outputExtension, "/\\") {
-				errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mapper_extension_0_must_not_contain_path_separators, outputExtension), contentMapperSourceFile, outputExtensionsNode))
-			} else if !contentmapper.IsValidExtension(outputExtension) {
-				errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mapper_output_extension_0_must_be_non_empty_and_begin_with_a, outputExtension), contentMapperSourceFile, outputExtensionsNode))
-			}
-			if rawMapper.Has("outputExtensions") && !slices.ContainsFunc(validExtensions, func(extension string) bool {
-				return canonicalExtension(extension) == canonicalExtension(sourceExtension)
-			}) {
-				errors = append(errors, setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(diagnostics.Content_mapper_output_extension_mapping_source_0_is_not_registered_by_this_content_mapper, sourceExtension), contentMapperSourceFile, outputExtensionsNode))
-			}
-		}
-	}
-	if len(contentMappers) > 0 {
-		resolvedContentMappers := make([]*contentmapper.Mapper, 0, len(contentMappers))
-		for _, mapper := range contentMappers {
-			if mapper.Name == "" {
-				// Manifest resolution failed.
-				continue
-			}
-			for _, sourceExtension := range mapper.Definition.Extensions {
-				outputExtension, ok := getContentMapperOutputExtension(mapper.Definition.OutputExtensions, sourceExtension, fs.CaseSensitivity().IsCaseInsensitive())
-				identity := sourceExtension == outputExtension || fs.CaseSensitivity().IsCaseInsensitive() && strings.EqualFold(sourceExtension, outputExtension)
-				if ok && !identity && !parsedConfig.options.RewriteRelativeImportExtensions.IsTrue() {
-					errors = append(errors, setContentMapperDiagnosticLocation(
-						ast.NewCompilerDiagnostic(diagnostics.Content_mapper_output_extension_mapping_from_0_to_1_requires_rewriteRelativeImportExtensions_to_be_enabled, sourceExtension, outputExtension),
-						contentMapperSourceFile,
-						getContentMapperSyntax(contentMapperSourceFile, contentMapperIndices[mapper], ""),
-					))
-				}
-			}
-			resolvedContentMappers = append(resolvedContentMappers, mapper)
-		}
-		contentMappers = resolvedContentMappers
-		contentMapperExtensions = core.FlatMap(contentMappers, func(mapper *contentmapper.Mapper) []string {
-			return mapper.Definition.Extensions
-		})
-	}
-	type extensionOutput struct {
-		extension, output string
-		mapper            *contentmapper.Mapper
-		mapped            bool
-	}
-	var extensionOutputs []extensionOutput
-	for _, mapper := range contentMappers {
-		for _, extension := range mapper.Extensions {
-			output, ok := getContentMapperOutputExtension(mapper.Definition.OutputExtensions, extension, fs.CaseSensitivity().IsCaseInsensitive())
-			if !ok {
-				output = extension
-			}
-			extensionOutputs = append(extensionOutputs, extensionOutput{
-				extension: canonicalExtension(extension), output: canonicalExtension(output), mapper: mapper, mapped: ok,
-			})
-		}
-	}
-	for i, extension := range extensionOutputs {
-		for _, other := range extensionOutputs[i+1:] {
-			if extension.mapper == other.mapper {
-				continue
-			}
-			longer, shorter := extension, other
-			if len(longer.extension) < len(shorter.extension) {
-				longer, shorter = shorter, longer
-			}
-			if !strings.HasSuffix(longer.extension, shorter.extension) || longer.mapper.Include == nil && shorter.mapper.Include == nil {
-				continue
-			}
-			// A runtime rewrite cannot select an include filter. Compare resulting names:
-			// .part.vue -> .js and .vue -> .js remove different amounts of the source name.
-			if longer.output != strings.TrimSuffix(longer.extension, shorter.extension)+shorter.output {
-				message := diagnostics.Content_mapper_0_is_also_registered_for_the_extension_1_but_has_a_conflicting_outputExtensions_mapping_Each_registration_for_this_extension_must_produce_the_same_output_file_name
-				if !extension.mapped {
-					message = diagnostics.Content_mapper_0_is_also_registered_for_the_extension_1_but_has_no_outputExtensions_mapping_Each_registration_for_this_extension_must_produce_the_same_output_file_name
-				}
-				index := contentMapperIndices[extension.mapper]
-				rawMapper := contentMappersOfRaw.sliceValue[index].(*collections.OrderedMap[string, any])
-				relatedMessage := diagnostics.The_conflicting_mapper_registration_is_declared_here
-				if extension.mapped && !rawMapper.Has("outputExtensions") {
-					relatedMessage = diagnostics.The_conflicting_mapper_registration_is_declared_here_Its_outputExtensions_setting_is_inherited_from_the_mapper_s_package_json
-				}
-				diagnostic := setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(
-					message, extension.mapper.Package, extension.extension,
-				), contentMapperSourceFile, getContentMapperSyntax(contentMapperSourceFile, contentMapperIndices[other.mapper], ""))
-				diagnostic.AddRelatedInfo(setContentMapperDiagnosticLocation(ast.NewCompilerDiagnostic(
-					relatedMessage,
-				), contentMapperSourceFile, getContentMapperSyntax(contentMapperSourceFile, index, "")))
-				errors = append(errors, diagnostic)
-			}
-		}
-	}
+	contentMappers, contentMapperExtensions, contentMapperErrors := resolveContentMappers(
+		rawContentMapperEntries,
+		containingFile,
+		basePathForFileNames,
+		parsedConfig.options.CompilerOptions,
+		host,
+		contentMapperSourceFile,
+		rawContentMapperIndices,
+	)
+	errors = append(errors, contentMapperErrors...)
 
-	contentMapperExtensions = core.Deduplicate(contentMapperExtensions)
 	mapperMatcher := contentmapper.NewFileMatcher(contentMappers, basePathForFileNames, fs.CaseSensitivity())
 	getFileNames := func(basePath tspath.RootedDirectoryPath) ([]tspath.RootedFilePath, int) {
 		parsedConfigOptions := parsedConfig.options
@@ -1590,6 +1431,10 @@ func parseJsonConfigFileContentWorker(
 			compileOnSave = &value
 		}
 	}
+	var contentMappersDirectory tspath.RootedDirectoryPath
+	if len(contentMappers) > 0 {
+		contentMappersDirectory = containingFile.Directory()
+	}
 	return &ParsedCommandLine{
 		ParsedConfig: &ParsedOptions{
 			CompilerOptions:   parsedConfig.options.CompilerOptions,
@@ -1603,10 +1448,11 @@ func parseJsonConfigFileContentWorker(
 		Errors:        errors,
 		CompileOnSave: compileOnSave,
 
-		configFileSpecs:     &configFileSpecs,
-		baseDirectory:       basePathForFileNames,
-		caseSensitivity:     fs.CaseSensitivity(),
-		literalFileNamesLen: literalFileNamesLen,
+		configFileSpecs:         &configFileSpecs,
+		baseDirectory:           basePathForFileNames,
+		caseSensitivity:         fs.CaseSensitivity(),
+		literalFileNamesLen:     literalFileNamesLen,
+		contentMappersDirectory: contentMappersDirectory,
 	}
 }
 

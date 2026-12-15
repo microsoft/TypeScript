@@ -107,7 +107,7 @@ func (r *StaticResolver) ResolveModuleNameFromDirectory(
 	resolutionMode core.ResolutionMode,
 ) (*ResolvedModule, []DiagAndArgs, error) {
 	if result, found := r.resolutions.lookup(moduleName, containingDirectory, resolutionMode); found {
-		return result, nil, nil
+		return r.fallback.GetResolutionData().ApplyContentMapperResolution(result, r.resolutions.caseSensitivity), nil, nil
 	}
 	if !r.resolutions.fallbackToResolver {
 		return nil, nil, nil
@@ -123,7 +123,7 @@ func (r *StaticResolver) resolveModuleName(
 	redirectedReference ResolvedProjectReference,
 ) (*ResolvedModule, []DiagAndArgs, error) {
 	if result, found := r.resolutions.lookup(moduleName, containingDirectory, resolutionMode); found {
-		return result, nil, nil
+		return r.fallback.GetResolutionData().ApplyContentMapperResolution(result, r.resolutions.caseSensitivity), nil, nil
 	}
 	if !r.resolutions.fallbackToResolver {
 		return nil, nil, nil

@@ -1699,6 +1699,11 @@ func (s *Session) toAPISnapshotRequest(ctx context.Context, changes *SnapshotReq
 			}
 			request.ModuleResolverFactory = factory
 			request.ModuleResolverID = uint64(programParams.Options.ModuleResolver)
+			contentMappers, err := s.toContentMappersConfig(programParams.Options.ContentMappers)
+			if err != nil {
+				return nil, err
+			}
+			request.ContentMappers = contentMappers
 		} else {
 			request.ConfigFileParsingDiagnostics = optionDiagnostics
 		}
@@ -1741,6 +1746,11 @@ func (s *Session) toAPISnapshotRequest(ctx context.Context, changes *SnapshotReq
 			}
 			request.ModuleResolverFactory = factory
 			request.ModuleResolverID = uint64(programParams.Options.ModuleResolver)
+			contentMappers, err := s.toContentMappersConfig(programParams.Options.ContentMappers)
+			if err != nil {
+				return nil, err
+			}
+			request.ContentMappers = contentMappers
 		} else {
 			request.ConfigFileParsingDiagnostics = optionDiagnostics
 		}
@@ -1765,6 +1775,34 @@ func (s *Session) toAPISnapshotRequest(ctx context.Context, changes *SnapshotReq
 		}
 	}
 	return apiRequest, nil
+}
+
+func (s *Session) toContentMappersConfig(config *ContentMappersConfig) (*tsoptions.ContentMappersConfig, error) {
+	if config == nil {
+		return nil, nil
+	}
+	if config.Directory == "" {
+		return nil, fmt.Errorf("%w: contentMappers.directory must not be empty", ErrClientError)
+	}
+	directory := tspath.ToRootedDirectoryPath(config.Directory.AsString(), s.currentDirectory())
+	entries := make([]tsoptions.ContentMapperEntry, len(config.Entries))
+	for i, entry := range config.Entries {
+		if entry == nil {
+			return nil, fmt.Errorf("%w: contentMappers.entries[%d] must not be null", ErrClientError, i)
+		}
+		entries[i] = tsoptions.ContentMapperEntry{
+			Package:             entry.Package,
+			Extensions:          entry.Extensions,
+			Include:             entry.Include,
+			HasOutputExtensions: entry.OutputExtensions.Set,
+			OutputExtensions:    entry.OutputExtensions.Values,
+			Options:             json.Value(entry.Options),
+		}
+	}
+	return &tsoptions.ContentMappersConfig{
+		Directory: directory,
+		Entries:   entries,
+	}, nil
 }
 
 func (s *Session) validatePreparedAutoImports(ctx context.Context, snapshot *project.Snapshot, file *DocumentIdentifier) error {

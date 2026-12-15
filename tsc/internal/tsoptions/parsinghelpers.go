@@ -5,7 +5,6 @@ import (
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/collections"
-	"github.com/microsoft/TypeScript/tsc/internal/contentmapper"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/diagnostics"
 	"github.com/microsoft/TypeScript/tsc/internal/json"
@@ -141,16 +140,16 @@ func parseProjectReference(json any) *projectReferenceParseResult {
 	return nil
 }
 
-func parseContentMapper(value any) (*contentmapper.Mapper, []*ast.Diagnostic) {
+func parseContentMapper(value any) (*ContentMapperEntry, []*ast.Diagnostic) {
 	v, ok := value.(*collections.OrderedMap[string, any])
 	if !ok {
 		return nil, nil
 	}
 	var errors []*ast.Diagnostic
-	mapper := &contentmapper.Mapper{}
+	entry := &ContentMapperEntry{}
 	if pkg, ok := v.Get("package"); ok {
 		if str, isString := pkg.(string); isString && str != "" {
-			mapper.Package = str
+			entry.Package = str
 		} else {
 			errors = append(errors, ast.NewCompilerDiagnostic(diagnostics.Compiler_option_0_requires_a_value_of_type_1, "contentMapper.package", "string"))
 		}
@@ -159,36 +158,39 @@ func parseContentMapper(value any) (*contentmapper.Mapper, []*ast.Diagnostic) {
 	}
 	if extensions, ok := v.Get("extensions"); ok {
 		if strs, isStringArray := parseStringArrayStrict(extensions); isStringArray {
-			mapper.Definition.Extensions = strs
+			entry.Extensions = strs
 		} else {
 			errors = append(errors, ast.NewCompilerDiagnostic(diagnostics.Compiler_option_0_requires_a_value_of_type_1, "contentMapper.extensions", "string[]"))
 		}
 	}
 	if include, ok := v.Get("include"); ok {
 		if strs, isStringArray := parseStringArrayStrict(include); isStringArray {
-			mapper.Include = strs
+			entry.Include = strs
 		} else {
 			errors = append(errors, ast.NewCompilerDiagnostic(diagnostics.Compiler_option_0_requires_a_value_of_type_1, "contentMapper.include", "string[]"))
 		}
 	}
-	if outputExtensions, ok := v.Get("outputExtensions"); ok && outputExtensions != nil {
-		if values, isStringMap := parseStringStringMapStrict(outputExtensions); isStringMap {
-			mapper.Definition.OutputExtensions = values
-		} else {
-			errors = append(errors, ast.NewCompilerDiagnostic(diagnostics.Compiler_option_0_requires_a_value_of_type_1, "contentMapper.outputExtensions", "object or null"))
+	if outputExtensions, ok := v.Get("outputExtensions"); ok {
+		entry.HasOutputExtensions = true
+		if outputExtensions != nil {
+			if values, isStringMap := parseStringStringMapStrict(outputExtensions); isStringMap {
+				entry.OutputExtensions = values
+			} else {
+				errors = append(errors, ast.NewCompilerDiagnostic(diagnostics.Compiler_option_0_requires_a_value_of_type_1, "contentMapper.outputExtensions", "object or null"))
+			}
 		}
 	}
 	if options, ok := v.Get("options"); ok {
 		if _, isObject := options.(*collections.OrderedMap[string, any]); !isObject {
 			errors = append(errors, ast.NewCompilerDiagnostic(diagnostics.Compiler_option_0_requires_a_value_of_type_1, "contentMapper.options", "object"))
 		} else {
-			mapper.Options, _ = json.Marshal(options)
+			entry.Options, _ = json.Marshal(options)
 		}
 	}
 	if len(errors) != 0 {
 		return nil, errors
 	}
-	return mapper, errors
+	return entry, errors
 }
 
 func parseStringStringMapStrict(value any) (map[string]string, bool) {
