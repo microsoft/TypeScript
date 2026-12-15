@@ -583,18 +583,17 @@ type VarianceStackEntry struct {
 	symbol     *ast.Symbol
 	resolution int // Index in Checker.resolutions of the resolution of the measurement
 	// The lowest index in the variance stack of a measurement in progress
-	// that this one or one it reached needed, and the smallest type in the
-	// circularity so far, as in Tarjan's algorithm for strongly connected
-	// components.
-	low               int
-	min               *ast.Symbol
-	minTypeParameters []*Type
-	discardPoint      // When the measurement began
-	// The measurement is being repeated because the measurement from the
-	// canonical entry of its circularity did not reach it, so it is not
-	// superseded again.
-	remeasuring      bool
+	// that this one or one it reached needed, as in Tarjan's algorithm for
+	// strongly connected components.
+	low              int
 	provisionalStart int // Length of Checker.varianceProvisional when the measurement began
+	discardPoint         // When the measurement began
+}
+
+type varianceMember struct {
+	symbol         *ast.Symbol
+	typeParameters []*Type
+	variances      []VarianceFlags
 }
 
 type ResolvingObjectType struct {
@@ -665,6 +664,9 @@ type Checker struct {
 	querySave                  savedCurrentNode // Saved by the query in progress made outside of checking; see startEffects
 	queryRoot                  int              // 1-based index in resolutions of the computation of that query, or 0
 	varianceTypeParameter      *Type
+	// Variances assumed for the members of the variance circularities being
+	// refined; see refineVarianceCycle.
+	varianceGuesses map[*ast.Symbol][]VarianceFlags
 	// The parent last looked up in parentLateBindableKinds and its kinds, as
 	// members of one parent are often looked up together.
 	lastLateBindableParent                      *ast.Symbol
@@ -718,7 +720,6 @@ type Checker struct {
 	currentNodeErrorCollectors                  int                 // Number of computations collecting currentNodeErrors
 	currentNodeErrorsCyclic                     bool                // Whether a cycle was observed while collecting currentNodeErrors; see endCurrentNodeErrors
 	discardLog                                  []discardEntry      // Restores what was cached while anything may be discarded; see "Discard log" in memo.go
-	discardLogFloor                             int                 // Length of the discard log kept for measurements hidden by a canonical variance remeasurement; see trimDiscardLog
 	circularityMark                             int                 // Length of discard log when the cycle in progress was detected
 	innerCycles                                 []innerCycle        // Cycles detected inside the one in progress; see extendCircularity
 	flowDepthFailures                           map[FlowLoopKey]int // Largest depth budget known to be too small for a flow walk from a node; see getTypeAtFlowNode
@@ -726,11 +727,9 @@ type Checker struct {
 	cycleParticipants                           []*memoHeader       // Computations that observed a cycle in progress
 	effectsMarkDepth                            int                 // 1 + resolution index of the innermost effects mark that may be discarded, or 0
 	varianceStack                               []VarianceStackEntry
-	varianceCycleRoot                           int                // 1 + index in varianceStack of the outermost measurement re-entered in progress, or 0; see getRecursiveVariances
+	varianceCycleRoot                           int                // 1 + index in varianceStack of the outermost measurement in a circularity in progress, or 0; see getRecursiveVariances
 	heldEffects                                 []func(c *Checker) // See holdEffect
-	heldEffectsFloor                            int                // Number of held effects kept for measurements hidden by a canonical variance remeasurement; see trimDiscardLog
-	varianceSuperseded                          bool               // The measurement at the bottom of varianceStack is certain to be discarded; see getRecursiveVariances
-	varianceProvisional                         []*ast.Symbol      // Types measured in a circularity with a measurement in progress; see isGuessedVariance
+	varianceProvisional                         []varianceMember   // Types measured in a circularity with a measurement in progress; see isGuessedVariance
 	flushBuf                                    []*memoState
 	resumeBuf                                   []int
 	deferredAttach                              []deferredAttachment // See attachState

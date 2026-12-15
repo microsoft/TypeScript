@@ -36,8 +36,8 @@ namespace CovariantProperty {
 >x1 : G1<string | number>
 
     export const u = cond ? x1 : y1;
->u : G1<string>
->cond ? x1 : y1 : G1<string>
+>u : G1<string | number>
+>cond ? x1 : y1 : G1<string | number>
 >cond : boolean
 >x1 : G1<string | number>
 >y1 : G1<string>
@@ -115,8 +115,8 @@ namespace CallbackMethod {
 >x1 : G1<number>
 
     export const u = cond ? x1 : y1;
->u : G1<string>
->cond ? x1 : y1 : G1<string>
+>u : G1<string> | G1<number>
+>cond ? x1 : y1 : G1<string> | G1<number>
 >cond : boolean
 >x1 : G1<number>
 >y1 : G1<string>
@@ -194,8 +194,8 @@ namespace SwappedSelfReference {
 >x1 : G1<string | number, string | number>
 
     export const u = cond ? x1 : y1;
->u : G1<string | number, string>
->cond ? x1 : y1 : G1<string | number, string>
+>u : G1<string | number, string | number>
+>cond ? x1 : y1 : G1<string | number, string | number>
 >cond : boolean
 >x1 : G1<string | number, string | number>
 >y1 : G1<string | number, string>
@@ -233,8 +233,8 @@ namespace UnionProperty {
 >x1 : G1<string | number>
 
     export const u = cond ? x1 : y1;
->u : G1<string>
->cond ? x1 : y1 : G1<string>
+>u : G1<string | number>
+>cond ? x1 : y1 : G1<string | number>
 >cond : boolean
 >x1 : G1<string | number>
 >y1 : G1<string>
@@ -278,8 +278,8 @@ namespace ThreeTypes {
 >x1 : G1<string>
 
     export const u = cond ? x1 : y1;
->u : G1<string>
->cond ? x1 : y1 : G1<string>
+>u : G1<string> | G1<boolean>
+>cond ? x1 : y1 : G1<string> | G1<boolean>
 >cond : boolean
 >x1 : G1<string>
 >y1 : G1<boolean>
@@ -319,8 +319,8 @@ namespace TypeAliases {
 >x1 : G1<number>
 
     export const u = cond ? x1 : y1;
->u : G1<string>
->cond ? x1 : y1 : G1<string>
+>u : G1<string> | G1<number>
+>cond ? x1 : y1 : G1<string> | G1<number>
 >cond : boolean
 >x1 : G1<number>
 >y1 : G1<string>

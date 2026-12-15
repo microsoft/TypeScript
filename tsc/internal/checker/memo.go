@@ -1447,7 +1447,7 @@ func (c *Checker) checkingRecords() bool {
 // holdingEffects reports whether a check holds the effects it applies; see
 // holdEffect.
 func (c *Checker) holdingEffects() bool {
-	return c.varianceCycleRoot != 0
+	return c.varianceCycleRoot != 0 || len(c.varianceGuesses) != 0
 }
 
 // holdEffect holds an effect a check applies while a variance measurement in
@@ -1464,12 +1464,12 @@ func (c *Checker) holdEffect(effect func(c *Checker)) {
 	})
 }
 
-// applyHeldEffects applies the effects held by holdEffect above the floor
-// (see trimDiscardLog), as the check that produced them would have.
+// applyHeldEffects applies the effects held by holdEffect, as the check that
+// produced them would have.
 func (c *Checker) applyHeldEffects() {
-	effects := slices.Clone(c.heldEffects[c.heldEffectsFloor:])
-	clear(c.heldEffects[c.heldEffectsFloor:])
-	c.heldEffects = c.heldEffects[:c.heldEffectsFloor]
+	effects := slices.Clone(c.heldEffects)
+	clear(c.heldEffects)
+	c.heldEffects = c.heldEffects[:0]
 	saveChecking := c.checking
 	c.checking = true
 	c.syncObserving()
@@ -1775,13 +1775,13 @@ func (c *Checker) logMemoDiscard(memo *memoHeader, key memoKey, restore func()) 
 // logResults reports whether caching a result must be logged in the discard
 // log.
 func (c *Checker) logResults() bool {
-	return c.circularityStart != 0 || c.varianceCycleRoot != 0 || c.instantiationAborted
+	return c.circularityStart != 0 || c.holdingEffects() || c.instantiationAborted
 }
 
 // logEffects reports whether changing the effects of a result must be logged
 // in the discard log.
 func (c *Checker) logEffects() bool {
-	return c.circularityStart != 0 || c.effectsMarkDepth != 0 || c.varianceCycleRoot != 0 || c.instantiationAborted
+	return c.circularityStart != 0 || c.effectsMarkDepth != 0 || c.holdingEffects() || c.instantiationAborted
 }
 
 // discardLogSince restores everything logged in the discard log since
@@ -1790,9 +1790,6 @@ func (c *Checker) discardLogSince(start int) {
 	start = min(start, len(c.discardLog))
 	for i := range c.innerCycles {
 		c.innerCycles[i].mark = min(c.innerCycles[i].mark, start)
-	}
-	for i := range c.varianceStack {
-		c.varianceStack[i].discardLog = min(c.varianceStack[i].discardLog, start)
 	}
 	for i := len(c.discardLog) - 1; i >= start; i-- {
 		if d := c.discardLog[i].drop; d != nil {
@@ -1804,20 +1801,13 @@ func (c *Checker) discardLogSince(start int) {
 	c.discardLog = c.discardLog[:start]
 }
 
-// trimDiscardLog clears the discard log if nothing in progress can discard.
-// While a variance measurement is measured again from the canonical entry of
-// its circularity, the measurements in progress are hidden, but may still be
-// discarded once it finishes, so the part of the log logged for them before
-// it began is kept, with the effects a check held for them; see
-// getVariancesWorker.
+// trimDiscardLog clears the discard log if nothing in progress can discard,
+// and applies the effects a check held.
 func (c *Checker) trimDiscardLog() {
-	if !c.logEffects() && len(c.discardLog) > c.discardLogFloor {
-		for i := range c.varianceStack {
-			c.varianceStack[i].discardLog = min(c.varianceStack[i].discardLog, c.discardLogFloor)
-		}
-		clear(c.discardLog[c.discardLogFloor:])
-		c.discardLog = c.discardLog[:c.discardLogFloor]
-		if len(c.heldEffects) > c.heldEffectsFloor {
+	if !c.logEffects() && len(c.discardLog) != 0 {
+		clear(c.discardLog)
+		c.discardLog = c.discardLog[:0]
+		if len(c.heldEffects) != 0 {
 			c.applyHeldEffects()
 		}
 	}

@@ -1778,9 +1778,35 @@ func (c *Checker) getAliasVariances(symbol *ast.Symbol) []VarianceFlags {
 // instantiations of the generic type for type arguments with known relations. The function
 // returns an empty slice when invoked recursively for the given generic type.
 func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type) []VarianceFlags {
+	if variances, ok := c.varianceGuesses[symbol]; ok {
+		c.reliabilityFlags |= RelationComparisonResultReportsIncomplete
+		if c.varianceStack[len(c.varianceStack)-1].symbol == symbol {
+			// A direct self-reference, unknown as in a type in no circularity.
+			return []VarianceFlags{}
+		}
+		return variances
+	}
 	links := c.varianceLinks.Get(symbol)
 	if variances := links.variances.cached(c); variances != nil {
-		return variances
+		i, visible := c.getProvisionalIndex(symbol)
+		if visible {
+			// The type was measured in a circularity with the measurements
+			// in progress that began before it finished, so the measurement
+			// reading its guessed variances is in that circularity too.
+			j := len(c.varianceStack) - 1
+			for c.varianceStack[j].provisionalStart > i {
+				j--
+			}
+			top := &c.varianceStack[len(c.varianceStack)-1]
+			top.low = min(top.low, j)
+			c.reliabilityFlags |= RelationComparisonResultReportsIncomplete
+		}
+		if i < 0 || visible {
+			return variances
+		}
+		// A guess of a measurement hidden by the one in progress, which
+		// measures the type again, as it would from scratch.
+		links.variances.set(c, nil)
 	}
 	if stackIndex := c.getVarianceStackIndex(symbol); stackIndex >= 0 {
 		return c.getRecursiveVariances(stackIndex)
@@ -1807,39 +1833,17 @@ func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type)
 		c.beginCycleYield(nil, TypeSystemPropertyNameVariances, -1, len(c.resolutions)-1)
 	}
 	index := len(c.varianceStack)
-	c.varianceStack = append(c.varianceStack, VarianceStackEntry{symbol: symbol, resolution: len(c.resolutions), low: index, min: symbol, minTypeParameters: typeParameters, discardPoint: c.discardPoint(), provisionalStart: len(c.varianceProvisional)})
+	c.varianceStack = append(c.varianceStack, VarianceStackEntry{symbol: symbol, resolution: len(c.resolutions), low: index, provisionalStart: len(c.varianceProvisional), discardPoint: c.discardPoint()})
 	c.beginTypeResolution(symbol, TypeSystemPropertyNameVariances, &links.variances.memoHeader)
 	variances := c.measureVariances(symbol, typeParameters, links)
-	e := c.varianceStack[index]
-	if index == 0 {
-		// A superseded measurement found a smaller type in its circularity,
-		// from which it is measured again below.
-		debug.Assert(!c.varianceSuperseded || e.min != symbol && !c.isYieldingTo(e.min, TypeSystemPropertyNameVariances), "superseded variance measurement not measured again")
-		c.varianceSuperseded = false
-	}
-	if e.low == index && e.min != symbol && !c.isYieldingTo(e.min, TypeSystemPropertyNameVariances) {
-		// The measurement entered a circularity, of which this type is the
-		// first entered, at a type other than the canonical entry. What it
-		// measured depends on where the circularity was entered, so it is
-		// discarded, and the circularity measured again from the canonical
-		// entry, as if that type had been measured first, with nothing in
-		// progress visible. That measures this type as it reaches it.
-		c.discardVariancesSince(e)
-		saveVarianceStack, saveCycleRoot, saveProvisional, saveFloor, saveHeldFloor := c.varianceStack, c.varianceCycleRoot, c.varianceProvisional, c.discardLogFloor, c.heldEffectsFloor
-		c.varianceStack, c.varianceCycleRoot, c.varianceProvisional, c.discardLogFloor, c.heldEffectsFloor = nil, 0, nil, len(c.discardLog), len(c.heldEffects)
-		c.beginCycleYield(e.min, TypeSystemPropertyNameVariances, -1, len(c.resolutions))
-		c.getVariancesWorker(e.min, e.minTypeParameters)
-		c.endCycleYield()
-		c.varianceStack, c.varianceCycleRoot, c.varianceProvisional, c.discardLogFloor, c.heldEffectsFloor = saveVarianceStack, saveCycleRoot, saveProvisional, saveFloor, saveHeldFloor
-		variances = links.variances.cached(c)
-		if len(variances) == 0 {
-			c.varianceStack[index].remeasuring = true
-			variances = c.measureVariances(symbol, typeParameters, links)
-		}
-	} else if restarted := links.variances.cached(c); len(restarted) != 0 {
-		// A measurement from the canonical entry of a circularity measured
-		// this type while its own measurement was in progress, hidden.
+	if restarted := links.variances.cached(c); len(restarted) != 0 {
+		// A cycle yield hid this measurement, and the type was measured again
+		// while it was in progress.
 		variances = restarted
+	}
+	e := c.varianceStack[index]
+	if e.low == index && len(c.varianceProvisional) > e.provisionalStart {
+		variances = c.refineVarianceCycle(e, typeParameters, variances)
 	}
 	links.variances.set(c, variances)
 	if c.varianceCycleRoot == index+1 {
@@ -1851,13 +1855,12 @@ func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type)
 	if index != 0 && e.low < index {
 		// This type is in a circularity with the measurement that reached it,
 		// so its variances depend on those of a measurement in progress, and
-		// are as much a guess as those until it finishes.
-		c.varianceProvisional = append(c.varianceProvisional, symbol)
+		// are as much a guess as those until it finishes. A comparison
+		// observing a guess is not cached (see getRecursiveVariances).
+		c.varianceProvisional = append(c.varianceProvisional, varianceMember{symbol, typeParameters, variances})
+		c.reliabilityFlags |= RelationComparisonResultReportsIncomplete
 		parent := &c.varianceStack[index-1]
 		parent.low = min(parent.low, e.low)
-		if c.compareSymbols(e.min, parent.min) < 0 {
-			parent.min, parent.minTypeParameters = e.min, e.minTypeParameters
-		}
 	} else {
 		clear(c.varianceProvisional[e.provisionalStart:])
 		c.varianceProvisional = c.varianceProvisional[:e.provisionalStart]
@@ -1873,43 +1876,26 @@ func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type)
 // getRecursiveVariances handles a measurement needing the variances of the type at the given
 // index of the variance stack, whose measurement is in progress. Occurrences of type parameters
 // nested in such recursive references are not measured: the variances are an empty slice, which
-// comparisons treat as unknown. Since the variances measured then depend on where the
-// circularity was entered, each circularity (a strongly connected component of types whose
-// measurements need each other's variances) is measured from a canonical entry, the type with
-// the "smallest" symbol, as if that type had been measured first: the measurement of the type
-// at which it was entered finds the canonical entry once it finishes (see getVariancesWorker).
+// comparisons treat as unknown. The types whose measurements need each other's variances form a
+// circularity (a strongly connected component), whose variances are refined once its first
+// measurement finishes (see refineVarianceCycle).
 func (c *Checker) getRecursiveVariances(stackIndex int) []VarianceFlags {
 	top := &c.varianceStack[len(c.varianceStack)-1]
 	top.low = min(top.low, stackIndex)
-	// The variances are incomplete. Only comparisons and inferences read
-	// variances, and a comparison observing them is not cached. What else
-	// is computed from them is kept if the measurement is not discarded:
-	// the outermost measurement hides what is below it, so what is computed
-	// inside it is the same whatever led to it, and computing any of it
-	// first from scratch reaches the measurement and computes it again
-	// inside, the same way. What is cached from now on until the
-	// measurement re-entered finishes is logged, so that it can be discarded
-	// if the measurement is, and a check holds the effects it applies until
-	// then (see holdEffect).
+	// The variances are incomplete, and a comparison observing them is not
+	// cached. What is cached from now on until the measurement re-entered
+	// finishes is logged, and a check holds the effects it applies until
+	// then (see holdEffect), so that refining the circularity can discard
+	// what was computed from variances unknown or guessed. A type that only
+	// re-enters itself keeps what it computed: the outermost measurement
+	// hides what is below it, so what is computed inside it is the same
+	// whatever led to it.
 	if c.varianceCycleRoot == 0 {
 		c.varianceCycleRoot = stackIndex + 1
 	} else {
 		c.varianceCycleRoot = min(c.varianceCycleRoot, stackIndex+1)
 	}
-	bottom := &c.varianceStack[0]
 	c.reliabilityFlags |= RelationComparisonResultReportsIncomplete
-	if stackIndex == 0 && !c.varianceSuperseded && !c.varianceStack[0].remeasuring {
-		// The circularity includes the measurement at the bottom of the stack,
-		// so that is where it was entered. If it has a smaller type, what the
-		// measurement measures is discarded once it finishes, so it stops
-		// measuring now (see Relater.recursiveTypeRelatedTo).
-		for _, f := range c.varianceStack[1:] {
-			if c.compareSymbols(f.min, bottom.symbol) < 0 && !c.isYieldingTo(f.min, TypeSystemPropertyNameVariances) {
-				c.varianceSuperseded = true
-				break
-			}
-		}
-	}
 	return []VarianceFlags{}
 }
 
@@ -1922,6 +1908,93 @@ func (c *Checker) discardVariancesSince(e VarianceStackEntry) {
 	if f := c.resolutions[e.resolution-1].effects; f != nil {
 		f.truncate(0, 0)
 	}
+}
+
+// refineVarianceCycle measures again the types of the circularity whose
+// measurement e finishes. Each was measured with the variances of those in
+// progress unknown, so its own are a guess for as long as they differ from
+// what measuring it with the variances of the others gives. So each is
+// measured again with those assumed (direct self-references stay unknown, as
+// for a type in no circularity), until none changes. A measurement depends on
+// the variances assumed monotonically (see relateVariances), so starting from
+// the guesses, which are no stricter than the result, this finds the most
+// permissive variances consistent with each other, whatever the order of the
+// measurements. What is computed from the variances guessed or assumed is
+// discarded, so that each measurement depends only on the variances assumed.
+// The measurement of e, which is kept, does not keep its effects either.
+func (c *Checker) refineVarianceCycle(e VarianceStackEntry, typeParameters []*Type, variances []VarianceFlags) []VarianceFlags {
+	if c.varianceGuesses == nil {
+		c.varianceGuesses = make(map[*ast.Symbol][]VarianceFlags)
+	}
+	var members []varianceMember
+	for _, m := range c.varianceProvisional[e.provisionalStart:] {
+		if m.symbol == e.symbol {
+			continue
+		}
+		if _, exists := c.varianceGuesses[m.symbol]; !exists {
+			members = append(members, m)
+		}
+		if v := c.varianceLinks.Get(m.symbol).variances.peek(); v != nil {
+			c.varianceGuesses[m.symbol] = v
+		} else {
+			c.varianceGuesses[m.symbol] = m.variances
+		}
+	}
+	if len(members) == 0 {
+		c.discardVariancesSince(e)
+		return variances
+	}
+	members = append(members, varianceMember{e.symbol, typeParameters, variances})
+	c.varianceGuesses[e.symbol] = variances
+	c.discardVariancesSince(e)
+	changed := true
+	for pass := 0; changed && pass < 32; pass++ {
+		changed = false
+		for _, m := range members {
+			measured := c.measureVariancesAssumed(m)
+			c.discardVariancesSince(e)
+			if !slices.Equal(measured, c.varianceGuesses[m.symbol]) {
+				c.varianceGuesses[m.symbol] = measured
+				changed = true
+			}
+		}
+	}
+	for _, m := range members {
+		v := c.varianceGuesses[m.symbol]
+		delete(c.varianceGuesses, m.symbol)
+		if changed {
+			// The measurements do not settle, so they do not depend on the
+			// variances assumed monotonically. Comparisons are left to the
+			// structural relation.
+			v = slices.Clone(v)
+			for i, tp := range m.typeParameters {
+				if c.getTypeParameterModifiers(tp)&(ast.ModifierFlagsIn|ast.ModifierFlagsOut) == 0 {
+					v[i] = VarianceFlagsInvariant | VarianceFlagsUnmeasurable
+				}
+			}
+		}
+		if m.symbol == e.symbol {
+			variances = v
+		} else {
+			c.varianceLinks.Get(m.symbol).variances.set(c, v)
+		}
+	}
+	return variances
+}
+
+// measureVariancesAssumed measures the variances of a member of a circularity
+// being refined as if nothing were in progress, with the variances of the
+// members assumed (see refineVarianceCycle).
+func (c *Checker) measureVariancesAssumed(m varianceMember) []VarianceFlags {
+	stack, cycleRoot := c.varianceStack, c.varianceCycleRoot
+	// The entry of the member makes its instantiations with markers marker
+	// types (see isMarkerType).
+	c.varianceStack, c.varianceCycleRoot = []VarianceStackEntry{{symbol: m.symbol, provisionalStart: len(c.varianceProvisional)}}, 0
+	c.beginCycleYield(nil, TypeSystemPropertyNameVariances, -1, len(c.resolutions))
+	variances := c.measureVariances(m.symbol, m.typeParameters, nil)
+	c.endCycleYield()
+	c.varianceStack, c.varianceCycleRoot = stack, cycleRoot
+	return variances
 }
 
 func (c *Checker) measureVariances(symbol *ast.Symbol, typeParameters []*Type, links *VarianceLinks) []VarianceFlags {
@@ -1965,7 +2038,7 @@ func (c *Checker) measureVariances(symbol *ast.Symbol, typeParameters []*Type, l
 		}
 		// If variance computation was restarted due to a circularity we may have already
 		// computed variances for this generic type. If so, we exit early.
-		if len(links.variances.inProgress(c)) != 0 {
+		if links != nil && len(links.variances.inProgress(c)) != 0 {
 			break
 		}
 		variances[i] = variance
@@ -1974,9 +2047,25 @@ func (c *Checker) measureVariances(symbol *ast.Symbol, typeParameters []*Type, l
 }
 
 // isGuessedVariance reports whether the variances of symbol are a guess:
-// those of a measurement in progress, or measured in a circularity with one.
+// those of a measurement in progress, measured in a circularity with one, or
+// assumed while refining one.
 func (c *Checker) isGuessedVariance(symbol *ast.Symbol) bool {
-	return c.getVarianceStackIndex(symbol) >= 0 || slices.Contains(c.varianceProvisional, symbol)
+	_, assumed := c.varianceGuesses[symbol]
+	_, provisional := c.getProvisionalIndex(symbol)
+	return assumed || provisional || c.getVarianceStackIndex(symbol) >= 0
+}
+
+// getProvisionalIndex returns the index of symbol in varianceProvisional, or
+// -1, and whether it is visible: the measurement at the bottom of the variance
+// stack hides the measurements in progress below it (see getVariancesWorker
+// and measureVariancesAssumed), and with them the types they measured.
+func (c *Checker) getProvisionalIndex(symbol *ast.Symbol) (int, bool) {
+	for i, v := range slices.Backward(c.varianceProvisional) {
+		if v.symbol == symbol {
+			return i, len(c.varianceStack) != 0 && i >= c.varianceStack[0].provisionalStart
+		}
+	}
+	return -1, false
 }
 
 // getVarianceStackIndex returns the index in the variance stack of the
@@ -2019,8 +2108,8 @@ func (c *Checker) createMarkerType(symbol *ast.Symbol, source *Type, target *Typ
 // markers, such as those nested in the type being measured, are not marker
 // types, whether or not their own variances have been measured before. Nor
 // are those of measurements further down the variance stack: a reference to
-// them must get their variances, so that the circularity is found and
-// measured from its canonical entry (see getRecursiveVariances).
+// them must get their variances, so that the circularity is found (see
+// getRecursiveVariances).
 func (c *Checker) isMarkerType(t *Type) bool {
 	if len(c.varianceStack) == 0 && c.varianceTypeParameter == nil {
 		return false
@@ -3930,15 +4019,6 @@ func (r *Relater) recursiveTypeRelatedTo(source *Type, target *Type, reportError
 	if r.overflow {
 		// Note that stack depth overflows can cause _any_ relation involving structured types to become false, so it is
 		// important to have well-defined behavior even in cases that shouldn't normally occur.
-		return TernaryFalse
-	}
-	if r.c.varianceSuperseded && r.c.isMarkerType(r.topSource) {
-		// The measurement at the bottom of the variance stack is discarded
-		// once it finishes (see getRecursiveVariances), so the comparisons
-		// measuring variances stop here, as if reading its incomplete
-		// variances. Other comparisons go on: what is computed from their
-		// results may be kept.
-		r.c.reliabilityFlags |= RelationComparisonResultReportsIncomplete
 		return TernaryFalse
 	}
 	if !r.topBegun && !r.beginTop() {

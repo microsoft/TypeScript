@@ -23,7 +23,7 @@ class Box<T> {
 >value : T
 
     m() {
->m : () => Box<string>
+>m : () => Box<string> | Box<number>
 
         if (cond) return a1;
 >cond : boolean
@@ -54,14 +54,14 @@ class Other<U> {
 >box : Box<U>
 
     f = pick<U>(new Box<boolean>().m());
->f : { nope: true; }
->pick<U>(new Box<boolean>().m()) : { nope: true; }
+>f : (x: U) => void
+>pick<U>(new Box<boolean>().m()) : (x: U) => void
 >pick : { <U_1>(x: Box<string>): { nope: true; }; <U_1>(x: Box<string> | Box<number>): (x: U_1) => void; }
->new Box<boolean>().m() : Box<string>
->new Box<boolean>().m : () => Box<string>
+>new Box<boolean>().m() : Box<string> | Box<number>
+>new Box<boolean>().m : () => Box<string> | Box<number>
 >new Box<boolean>() : Box<boolean>
 >Box : typeof Box
->m : () => Box<string>
+>m : () => Box<string> | Box<number>
 }
 
 declare let b1: Box<string>;
@@ -76,5 +76,5 @@ b2 = b1;
 >b1 : Box<string>
 
 declare const checkOther: Other<string> extends Other<number> ? 1 : 0;
->checkOther : 1
+>checkOther : 0
 

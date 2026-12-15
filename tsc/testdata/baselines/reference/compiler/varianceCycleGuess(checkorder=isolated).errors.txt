@@ -1,5 +1,13 @@
+probe.ts(6,14): error TS2322: Type 'Ok<number, string>' is not assignable to type 'Ok<number, boolean>'.
+  Type 'string' is not assignable to type 'boolean'.
 probe.ts(7,14): error TS2322: Type 'Err<number, string>' is not assignable to type 'Err<number, boolean>'.
   Type 'string' is not assignable to type 'boolean'.
+probe.ts(13,14): error TS2322: Type 'Ok<number, A | B>' is not assignable to type 'Ok<number, A | C>'.
+  Type 'A | B' is not assignable to type 'A | C'.
+    Type 'B' is not assignable to type 'A | C'.
+      Type 'B' is not assignable to type 'C'.
+        Types of property 'tag' are incompatible.
+          Type '"b"' is not assignable to type '"c"'.
 probeSwapped.ts(6,14): error TS2322: Type 'Ok<number, string>' is not assignable to type 'Ok<number, boolean>'.
   Type 'string' is not assignable to type 'boolean'.
 probeSwapped.ts(7,14): error TS2322: Type 'Err<number, string>' is not assignable to type 'Err<number, boolean>'.
@@ -13,18 +21,27 @@ probeSwapped.ts(13,14): error TS2322: Type 'Ok<number, A | B>' is not assignable
 wider.ts(8,18): error TS2322: Type 'Ok<number, string | number>' is not assignable to type 'Ok<number, string | boolean>'.
   Type 'string | number' is not assignable to type 'string | boolean'.
     Type 'number' is not assignable to type 'string | boolean'.
+wider.ts(18,18): error TS2322: Type 'Ok<number, string | number>' is not assignable to type 'Ok<number, string | boolean>'.
+  Type 'string | number' is not assignable to type 'string | boolean'.
+    Type 'number' is not assignable to type 'string | boolean'.
 withoutWider.ts(6,18): error TS2322: Type 'Ok<number, string | number>' is not assignable to type 'Ok<number, string | boolean>'.
+  Type 'string | number' is not assignable to type 'string | boolean'.
+    Type 'number' is not assignable to type 'string | boolean'.
+withoutWider.ts(14,18): error TS2322: Type 'Ok<number, string | number>' is not assignable to type 'Ok<number, string | boolean>'.
   Type 'string | number' is not assignable to type 'string | boolean'.
     Type 'number' is not assignable to type 'string | boolean'.
 
 
-==== probe.ts (1 errors) ====
+==== probe.ts (3 errors) ====
     interface Err<T, E> { f(): Ok<T, E>; g(fn: (e: E) => void): void }
     interface Ok<T, E> { f(): Err<T, E> }
     
     declare const o: Ok<number, string>;
     declare const e: Err<number, string>;
     export const r1: Ok<number, boolean> = o; // Error
+                 ~~
+!!! error TS2322: Type 'Ok<number, string>' is not assignable to type 'Ok<number, boolean>'.
+!!! error TS2322:   Type 'string' is not assignable to type 'boolean'.
     export const r2: Err<number, boolean> = e; // Error
                  ~~
 !!! error TS2322: Type 'Err<number, string>' is not assignable to type 'Err<number, boolean>'.
@@ -35,6 +52,13 @@ withoutWider.ts(6,18): error TS2322: Type 'Ok<number, string | number>' is not a
     type C = { tag: "c" };
     declare const issue: Ok<number, A | B>;
     export const result: Ok<number, A | C> = issue; // Error
+                 ~~~~~~
+!!! error TS2322: Type 'Ok<number, A | B>' is not assignable to type 'Ok<number, A | C>'.
+!!! error TS2322:   Type 'A | B' is not assignable to type 'A | C'.
+!!! error TS2322:     Type 'B' is not assignable to type 'A | C'.
+!!! error TS2322:       Type 'B' is not assignable to type 'C'.
+!!! error TS2322:         Types of property 'tag' are incompatible.
+!!! error TS2322:           Type '"b"' is not assignable to type '"c"'.
     
 ==== probeSwapped.ts (3 errors) ====
     interface Ok<T, E> { f(): Err<T, E> }
@@ -64,7 +88,7 @@ withoutWider.ts(6,18): error TS2322: Type 'Ok<number, string | number>' is not a
 !!! error TS2322:         Types of property 'tag' are incompatible.
 !!! error TS2322:           Type '"b"' is not assignable to type '"c"'.
     
-==== wider.ts (1 errors) ====
+==== wider.ts (2 errors) ====
     export namespace OkFirst {
         interface Ok<T, E> { value: T; err(): Err<T, E> }
         interface Err<T, E> { orNull(): Err<T | null, E>; ok(): Ok<T, E>; error: E }
@@ -87,9 +111,13 @@ withoutWider.ts(6,18): error TS2322: Type 'Ok<number, string | number>' is not a
         declare const err: Err<number, string>;
         export const wider: Err<number, string | boolean> = err;
         export const bad: Ok<number, string | boolean> = ok; // Error
+                     ~~~
+!!! error TS2322: Type 'Ok<number, string | number>' is not assignable to type 'Ok<number, string | boolean>'.
+!!! error TS2322:   Type 'string | number' is not assignable to type 'string | boolean'.
+!!! error TS2322:     Type 'number' is not assignable to type 'string | boolean'.
     }
     
-==== withoutWider.ts (1 errors) ====
+==== withoutWider.ts (2 errors) ====
     export namespace OkFirst {
         interface Ok<T, E> { value: T; err(): Err<T, E> }
         interface Err<T, E> { orNull(): Err<T | null, E>; ok(): Ok<T, E>; error: E }
@@ -108,5 +136,9 @@ withoutWider.ts(6,18): error TS2322: Type 'Ok<number, string | number>' is not a
     
         declare const ok: Ok<number, string | number>;
         export const bad: Ok<number, string | boolean> = ok; // Error
+                     ~~~
+!!! error TS2322: Type 'Ok<number, string | number>' is not assignable to type 'Ok<number, string | boolean>'.
+!!! error TS2322:   Type 'string | number' is not assignable to type 'string | boolean'.
+!!! error TS2322:     Type 'number' is not assignable to type 'string | boolean'.
     }
     
