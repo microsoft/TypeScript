@@ -794,9 +794,6 @@ type Checker struct {
 	noConstraintType                            *Type
 	circularConstraintType                      *Type
 	resolvingDefaultType                        *Type
-	markerSuperType                             *Type
-	markerSubType                               *Type
-	markerOtherType                             *Type
 	markerSuperTypeForCheck                     *Type
 	markerSubTypeForCheck                       *Type
 	noTypePredicate                             *TypePredicate
@@ -1078,10 +1075,6 @@ func NewChecker(program Program, tracer *Tracer) (*Checker, *sync.Mutex) {
 	c.noConstraintType = c.newAnonymousType(nil /*symbol*/, nil, nil, nil, nil)
 	c.circularConstraintType = c.newAnonymousType(nil /*symbol*/, nil, nil, nil, nil)
 	c.resolvingDefaultType = c.newAnonymousType(nil /*symbol*/, nil, nil, nil, nil)
-	c.markerSuperType = c.newTypeParameter(nil)
-	c.markerSubType = c.newTypeParameter(nil)
-	c.markerSubType.AsTypeParameter().constraint = c.markerSuperType
-	c.markerOtherType = c.newTypeParameter(nil)
 	c.markerSuperTypeForCheck = c.newTypeParameter(nil)
 	c.markerSubTypeForCheck = c.newTypeParameter(nil)
 	c.markerSubTypeForCheck.AsTypeParameter().constraint = c.markerSuperTypeForCheck
