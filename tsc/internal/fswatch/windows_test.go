@@ -23,11 +23,8 @@ func TestWindowsZeroByteCompletionReportsOverflow(t *testing.T) {
 	}
 }
 
-// Closing a watch cancels its pending ReadDirectoryChangesW with CancelIoEx,
-// which waits for a kernel APC on the thread that issued the read. Windows
-// doesn't deliver that APC while the thread is blocked in synchronous I/O,
-// so the read must not be issued from the caller's thread: an LSP server's
-// stdin reader may later block on that same thread.
+// Close must not hang while the thread that called WatchDirectory is blocked
+// in synchronous I/O.
 func TestWindowsCloseWhileWatchingThreadBlockedInSynchronousRead(t *testing.T) {
 	t.Parallel()
 
@@ -48,7 +45,6 @@ func TestWindowsCloseWhileWatchingThreadBlockedInSynchronousRead(t *testing.T) {
 	watching := make(chan watchResult, 1)
 	readDone := make(chan error, 1)
 	go func() {
-		// Watch, then block in a synchronous read, on the same OS thread.
 		runtime.LockOSThread()
 		defer runtime.UnlockOSThread()
 		watch, err := Windows().WatchDirectory(dir, func([]Event, error) {})
@@ -74,8 +70,7 @@ func TestWindowsCloseWhileWatchingThreadBlockedInSynchronousRead(t *testing.T) {
 		}
 	}
 
-	// There's no way to observe the goroutine entering ReadFile; give it
-	// time to get there.
+	// Give the goroutine time to block in ReadFile.
 	time.Sleep(100 * time.Millisecond)
 
 	closed := make(chan error, 1)
@@ -88,6 +83,6 @@ func TestWindowsCloseWhileWatchingThreadBlockedInSynchronousRead(t *testing.T) {
 		}
 	case <-time.After(10 * time.Second):
 		unblockRead()
-		t.Fatal("Close hung while the thread that called WatchDirectory was blocked in a synchronous read")
+		t.Fatal("Close hung")
 	}
 }
