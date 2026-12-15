@@ -24,7 +24,7 @@ func deleteDeclaration(t *Tracker, deletedNodesInLists map[*ast.Node]bool, sourc
 			// Lambdas with exactly one parameter are special because, after removal, there
 			// must be an empty parameter list (i.e. `()`) and this won't necessarily be the
 			// case if the parameter is simply removed (e.g. in `x => 1`).
-			t.ReplaceTextRangeWithText(sourceFile, t.GetAdjustedRange(sourceFile, node, node, LeadingTriviaOptionIncludeAll, TrailingTriviaOptionInclude), "()")
+			t.ReplaceTextRangeWithText(sourceFile, t.GetAdjustedRange(sourceFile, node, node, LeadingTriviaOptionExclude, TrailingTriviaOptionExclude), "()")
 		} else {
 			deleteNodeInList(t, deletedNodesInLists, sourceFile, node)
 		}
@@ -40,7 +40,7 @@ func deleteDeclaration(t *Tracker, deletedNodesInLists map[*ast.Node]bool, sourc
 		} else if hasJSDocNodes(node) {
 			leadingTrivia = LeadingTriviaOptionJSDoc
 		}
-		deleteNode(t, sourceFile, node, leadingTrivia, TrailingTriviaOptionInclude)
+		deleteNode(t, sourceFile, node, leadingTrivia, TrailingTriviaOptionNone)
 
 	case ast.KindBindingElement:
 		pattern := node.Parent
@@ -85,7 +85,7 @@ func deleteDeclaration(t *Tracker, deletedNodesInLists map[*ast.Node]bool, sourc
 		if hasJSDocNodes(node) {
 			leadingTrivia = LeadingTriviaOptionJSDoc
 		}
-		deleteNode(t, sourceFile, node, leadingTrivia, TrailingTriviaOptionInclude)
+		deleteNode(t, sourceFile, node, leadingTrivia, TrailingTriviaOptionNone)
 
 	default:
 		if node.Parent == nil {
@@ -96,7 +96,7 @@ func deleteDeclaration(t *Tracker, deletedNodesInLists map[*ast.Node]bool, sourc
 		} else if node.Parent.Kind == ast.KindCallExpression && slices.Contains(node.Parent.AsCallExpression().Arguments.Nodes, node) {
 			deleteNodeInList(t, deletedNodesInLists, sourceFile, node)
 		} else {
-			deleteNode(t, sourceFile, node, LeadingTriviaOptionIncludeAll, TrailingTriviaOptionInclude)
+			deleteNode(t, sourceFile, node, LeadingTriviaOptionIncludeAll, TrailingTriviaOptionNone)
 		}
 	}
 }
@@ -105,7 +105,7 @@ func deleteDefaultImport(t *Tracker, sourceFile *ast.SourceFile, importClause *a
 	clause := importClause.AsImportClause()
 	if clause.NamedBindings == nil {
 		// Delete the whole import
-		deleteNode(t, sourceFile, importClause.Parent, LeadingTriviaOptionIncludeAll, TrailingTriviaOptionInclude)
+		deleteNode(t, sourceFile, importClause.Parent, LeadingTriviaOptionIncludeAll, TrailingTriviaOptionNone)
 	} else {
 		// import |d,| * as ns from './file'
 		name := clause.Name()
@@ -137,7 +137,7 @@ func deleteImportBinding(t *Tracker, sourceFile *ast.SourceFile, node *ast.Node)
 		// |import { a } from './file'|
 		importDecl := ast.FindAncestorKind(node, ast.KindImportDeclaration)
 		debug.Assert(importDecl != nil, "importDecl should not be nil")
-		deleteNode(t, sourceFile, importDecl, LeadingTriviaOptionIncludeAll, TrailingTriviaOptionInclude)
+		deleteNode(t, sourceFile, importDecl, LeadingTriviaOptionIncludeAll, TrailingTriviaOptionNone)
 	}
 }
 
@@ -164,14 +164,14 @@ func deleteVariableDeclaration(t *Tracker, deletedNodesInLists map[*ast.Node]boo
 		t.ReplaceNode(sourceFile, node, t.NodeFactory.NewObjectLiteralExpression(t.NodeFactory.NewNodeList([]*ast.Node{}), false), nil)
 
 	case ast.KindForStatement:
-		deleteNode(t, sourceFile, parent, LeadingTriviaOptionIncludeAll, TrailingTriviaOptionInclude)
+		deleteNode(t, sourceFile, parent, LeadingTriviaOptionIncludeAll, TrailingTriviaOptionNone)
 
 	case ast.KindVariableStatement:
 		leadingTrivia := LeadingTriviaOptionStartLine
 		if hasJSDocNodes(gp) {
 			leadingTrivia = LeadingTriviaOptionJSDoc
 		}
-		deleteNode(t, sourceFile, gp, leadingTrivia, TrailingTriviaOptionInclude)
+		deleteNode(t, sourceFile, gp, leadingTrivia, TrailingTriviaOptionNone)
 
 	default:
 		debug.Fail("Unexpected grandparent kind: " + gp.Kind.String())
