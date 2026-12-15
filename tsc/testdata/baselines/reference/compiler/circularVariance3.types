@@ -54,3 +54,57 @@ namespace B {
 >ok : Ok<number, string | number>
 }
 
+namespace C {
+>C : typeof C
+
+    export interface Err<T, E> { orNull(): Err<T | null, E>; ok(): Ok<T, E>; error: E }
+>orNull : () => Err<T | null, E>
+>ok : () => Ok<T, E>
+>error : E
+
+    export interface Ok<T, E> { value: T; err(): Err<T, E> }
+>value : T
+>err : () => Err<T, E>
+
+    declare const ok: Ok<number, string | number>
+>ok : Ok<number, string | number>
+
+    export const bad: Ok<number, string | boolean> = ok
+>bad : Ok<number, string | boolean>
+>ok : Ok<number, string | number>
+
+    declare const err: Err<number, string>
+>err : Err<number, string>
+
+    export const wider: Err<number, string | boolean> = err
+>wider : Err<number, string | boolean>
+>err : Err<number, string>
+}
+
+namespace D {
+>D : typeof D
+
+    export interface Err<T, E> { orNull(): Err<T | null, E>; ok(): Ok<T, E>; error: E }
+>orNull : () => Err<T | null, E>
+>ok : () => Ok<T, E>
+>error : E
+
+    export interface Ok<T, E> { value: T; err(): Err<T, E> }
+>value : T
+>err : () => Err<T, E>
+
+    declare const err: Err<number, string>
+>err : Err<number, string>
+
+    export const wider: Err<number, string | boolean> = err
+>wider : Err<number, string | boolean>
+>err : Err<number, string>
+
+    declare const ok: Ok<number, string | number>
+>ok : Ok<number, string | number>
+
+    export const bad: Ok<number, string | boolean> = ok
+>bad : Ok<number, string | boolean>
+>ok : Ok<number, string | number>
+}
+

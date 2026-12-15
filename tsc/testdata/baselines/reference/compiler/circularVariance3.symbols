@@ -95,3 +95,99 @@ namespace B {
 >ok : Symbol(ok, Decl(circularVariance3.ts, 17, 17))
 }
 
+namespace C {
+>C : Symbol(C, Decl(circularVariance3.ts, 22, 1))
+
+    export interface Err<T, E> { orNull(): Err<T | null, E>; ok(): Ok<T, E>; error: E }
+>Err : Symbol(Err, Decl(circularVariance3.ts, 24, 13))
+>T : Symbol(T, Decl(circularVariance3.ts, 25, 25))
+>E : Symbol(E, Decl(circularVariance3.ts, 25, 27))
+>orNull : Symbol(Err.orNull, Decl(circularVariance3.ts, 25, 32))
+>Err : Symbol(Err, Decl(circularVariance3.ts, 24, 13))
+>T : Symbol(T, Decl(circularVariance3.ts, 25, 25))
+>E : Symbol(E, Decl(circularVariance3.ts, 25, 27))
+>ok : Symbol(Err.ok, Decl(circularVariance3.ts, 25, 60))
+>Ok : Symbol(Ok, Decl(circularVariance3.ts, 25, 87))
+>T : Symbol(T, Decl(circularVariance3.ts, 25, 25))
+>E : Symbol(E, Decl(circularVariance3.ts, 25, 27))
+>error : Symbol(Err.error, Decl(circularVariance3.ts, 25, 76))
+>E : Symbol(E, Decl(circularVariance3.ts, 25, 27))
+
+    export interface Ok<T, E> { value: T; err(): Err<T, E> }
+>Ok : Symbol(Ok, Decl(circularVariance3.ts, 25, 87))
+>T : Symbol(T, Decl(circularVariance3.ts, 26, 24))
+>E : Symbol(E, Decl(circularVariance3.ts, 26, 26))
+>value : Symbol(Ok.value, Decl(circularVariance3.ts, 26, 31))
+>T : Symbol(T, Decl(circularVariance3.ts, 26, 24))
+>err : Symbol(Ok.err, Decl(circularVariance3.ts, 26, 41))
+>Err : Symbol(Err, Decl(circularVariance3.ts, 24, 13))
+>T : Symbol(T, Decl(circularVariance3.ts, 26, 24))
+>E : Symbol(E, Decl(circularVariance3.ts, 26, 26))
+
+    declare const ok: Ok<number, string | number>
+>ok : Symbol(ok, Decl(circularVariance3.ts, 27, 17))
+>Ok : Symbol(Ok, Decl(circularVariance3.ts, 25, 87))
+
+    export const bad: Ok<number, string | boolean> = ok
+>bad : Symbol(bad, Decl(circularVariance3.ts, 28, 16))
+>Ok : Symbol(Ok, Decl(circularVariance3.ts, 25, 87))
+>ok : Symbol(ok, Decl(circularVariance3.ts, 27, 17))
+
+    declare const err: Err<number, string>
+>err : Symbol(err, Decl(circularVariance3.ts, 29, 17))
+>Err : Symbol(Err, Decl(circularVariance3.ts, 24, 13))
+
+    export const wider: Err<number, string | boolean> = err
+>wider : Symbol(wider, Decl(circularVariance3.ts, 30, 16))
+>Err : Symbol(Err, Decl(circularVariance3.ts, 24, 13))
+>err : Symbol(err, Decl(circularVariance3.ts, 29, 17))
+}
+
+namespace D {
+>D : Symbol(D, Decl(circularVariance3.ts, 31, 1))
+
+    export interface Err<T, E> { orNull(): Err<T | null, E>; ok(): Ok<T, E>; error: E }
+>Err : Symbol(Err, Decl(circularVariance3.ts, 33, 13))
+>T : Symbol(T, Decl(circularVariance3.ts, 34, 25))
+>E : Symbol(E, Decl(circularVariance3.ts, 34, 27))
+>orNull : Symbol(Err.orNull, Decl(circularVariance3.ts, 34, 32))
+>Err : Symbol(Err, Decl(circularVariance3.ts, 33, 13))
+>T : Symbol(T, Decl(circularVariance3.ts, 34, 25))
+>E : Symbol(E, Decl(circularVariance3.ts, 34, 27))
+>ok : Symbol(Err.ok, Decl(circularVariance3.ts, 34, 60))
+>Ok : Symbol(Ok, Decl(circularVariance3.ts, 34, 87))
+>T : Symbol(T, Decl(circularVariance3.ts, 34, 25))
+>E : Symbol(E, Decl(circularVariance3.ts, 34, 27))
+>error : Symbol(Err.error, Decl(circularVariance3.ts, 34, 76))
+>E : Symbol(E, Decl(circularVariance3.ts, 34, 27))
+
+    export interface Ok<T, E> { value: T; err(): Err<T, E> }
+>Ok : Symbol(Ok, Decl(circularVariance3.ts, 34, 87))
+>T : Symbol(T, Decl(circularVariance3.ts, 35, 24))
+>E : Symbol(E, Decl(circularVariance3.ts, 35, 26))
+>value : Symbol(Ok.value, Decl(circularVariance3.ts, 35, 31))
+>T : Symbol(T, Decl(circularVariance3.ts, 35, 24))
+>err : Symbol(Ok.err, Decl(circularVariance3.ts, 35, 41))
+>Err : Symbol(Err, Decl(circularVariance3.ts, 33, 13))
+>T : Symbol(T, Decl(circularVariance3.ts, 35, 24))
+>E : Symbol(E, Decl(circularVariance3.ts, 35, 26))
+
+    declare const err: Err<number, string>
+>err : Symbol(err, Decl(circularVariance3.ts, 36, 17))
+>Err : Symbol(Err, Decl(circularVariance3.ts, 33, 13))
+
+    export const wider: Err<number, string | boolean> = err
+>wider : Symbol(wider, Decl(circularVariance3.ts, 37, 16))
+>Err : Symbol(Err, Decl(circularVariance3.ts, 33, 13))
+>err : Symbol(err, Decl(circularVariance3.ts, 36, 17))
+
+    declare const ok: Ok<number, string | number>
+>ok : Symbol(ok, Decl(circularVariance3.ts, 38, 17))
+>Ok : Symbol(Ok, Decl(circularVariance3.ts, 34, 87))
+
+    export const bad: Ok<number, string | boolean> = ok
+>bad : Symbol(bad, Decl(circularVariance3.ts, 39, 16))
+>Ok : Symbol(Ok, Decl(circularVariance3.ts, 34, 87))
+>ok : Symbol(ok, Decl(circularVariance3.ts, 38, 17))
+}
+
