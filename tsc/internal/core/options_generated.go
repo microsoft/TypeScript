@@ -104,6 +104,7 @@ type CompilerOptions struct {
 	Strict                                 Tristate                     `json:"strict,omitzero"`
 	StrictBindCallApply                    Tristate                     `json:"strictBindCallApply,omitzero"`
 	StrictBuiltinIteratorReturn            Tristate                     `json:"strictBuiltinIteratorReturn,omitzero"`
+	StrictControlFlowRefinement            Tristate                     `json:"strictControlFlowRefinement,omitzero"`
 	StrictFunctionTypes                    Tristate                     `json:"strictFunctionTypes,omitzero"`
 	StrictNullChecks                       Tristate                     `json:"strictNullChecks,omitzero"`
 	StrictPropertyInitialization           Tristate                     `json:"strictPropertyInitialization,omitzero"`
@@ -251,6 +252,7 @@ func (options *CompilerOptions) Clone() *CompilerOptions {
 		Strict:                                  options.Strict,
 		StrictBindCallApply:                     options.StrictBindCallApply,
 		StrictBuiltinIteratorReturn:             options.StrictBuiltinIteratorReturn,
+		StrictControlFlowRefinement:             options.StrictControlFlowRefinement,
 		StrictFunctionTypes:                     options.StrictFunctionTypes,
 		StrictNullChecks:                        options.StrictNullChecks,
 		StrictPropertyInitialization:            options.StrictPropertyInitialization,
@@ -566,6 +568,9 @@ func (options *CompilerOptions) Equals(other *CompilerOptions) bool {
 		return false
 	}
 	if options.StrictBuiltinIteratorReturn != other.StrictBuiltinIteratorReturn {
+		return false
+	}
+	if options.StrictControlFlowRefinement != other.StrictControlFlowRefinement {
 		return false
 	}
 	if options.StrictFunctionTypes != other.StrictFunctionTypes {

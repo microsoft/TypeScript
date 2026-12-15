@@ -1,0 +1,24 @@
+//// [tests/cases/compiler/strictControlFlowRefinementNonStrict.ts] ////
+
+=== strictControlFlowRefinementNonStrict.ts ===
+export function nonString(value: unknown) {
+>nonString : Symbol(nonString, Decl(strictControlFlowRefinementNonStrict.ts, 0, 0))
+>value : Symbol(value, Decl(strictControlFlowRefinementNonStrict.ts, 0, 26))
+
+    if (typeof value === "string") throw new Error();
+>value : Symbol(value, Decl(strictControlFlowRefinementNonStrict.ts, 0, 26))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+    const copy = value;
+>copy : Symbol(copy, Decl(strictControlFlowRefinementNonStrict.ts, 2, 9))
+>value : Symbol(value, Decl(strictControlFlowRefinementNonStrict.ts, 0, 26))
+
+    return copy;
+>copy : Symbol(copy, Decl(strictControlFlowRefinementNonStrict.ts, 2, 9))
+}
+
+export const notString = (value: unknown) => typeof value !== "string";
+>notString : Symbol(notString, Decl(strictControlFlowRefinementNonStrict.ts, 6, 12))
+>value : Symbol(value, Decl(strictControlFlowRefinementNonStrict.ts, 6, 26))
+>value : Symbol(value, Decl(strictControlFlowRefinementNonStrict.ts, 6, 26))
+

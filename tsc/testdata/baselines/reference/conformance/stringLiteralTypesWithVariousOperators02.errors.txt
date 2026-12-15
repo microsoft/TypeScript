@@ -4,14 +4,11 @@ stringLiteralTypesWithVariousOperators02.ts(8,9): error TS2365: Operator '+' can
 stringLiteralTypesWithVariousOperators02.ts(9,9): error TS2365: Operator '+' cannot be applied to types 'string | number' and 'boolean'.
 stringLiteralTypesWithVariousOperators02.ts(10,9): error TS2365: Operator '+' cannot be applied to types 'boolean' and 'string | number'.
 stringLiteralTypesWithVariousOperators02.ts(11,9): error TS2356: An arithmetic operand must be of type 'any', 'number', 'bigint' or an enum type.
-stringLiteralTypesWithVariousOperators02.ts(12,11): error TS2356: An arithmetic operand must be of type 'any', 'number', 'bigint' or an enum type.
-stringLiteralTypesWithVariousOperators02.ts(13,9): error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
-stringLiteralTypesWithVariousOperators02.ts(14,9): error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
 stringLiteralTypesWithVariousOperators02.ts(16,9): error TS2367: This comparison appears to be unintentional because the types '"ABC"' and '"XYZ"' have no overlap.
 stringLiteralTypesWithVariousOperators02.ts(17,9): error TS2367: This comparison appears to be unintentional because the types '"ABC"' and '"XYZ"' have no overlap.
 
 
-==== stringLiteralTypesWithVariousOperators02.ts (11 errors) ====
+==== stringLiteralTypesWithVariousOperators02.ts (8 errors) ====
     declare let abc: "ABC";
     declare let xyz: "XYZ";
     declare let abcOrXyz: "ABC" | "XYZ";
@@ -36,14 +33,8 @@ stringLiteralTypesWithVariousOperators02.ts(17,9): error TS2367: This comparison
             ~~~~~~~~~~~~~~~~
 !!! error TS2356: An arithmetic operand must be of type 'any', 'number', 'bigint' or an enum type.
     let g = --abcOrXyzOrNumber;
-              ~~~~~~~~~~~~~~~~
-!!! error TS2356: An arithmetic operand must be of type 'any', 'number', 'bigint' or an enum type.
     let h = abcOrXyzOrNumber ^ 10;
-            ~~~~~~~~~~~~~~~~
-!!! error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
     let i = abcOrXyzOrNumber | 10;
-            ~~~~~~~~~~~~~~~~
-!!! error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
     let j = abc < xyz;
     let k = abc === xyz;
             ~~~~~~~~~~~

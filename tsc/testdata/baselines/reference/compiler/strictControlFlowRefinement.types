@@ -1,0 +1,314 @@
+//// [tests/cases/compiler/strictControlFlowRefinement.ts] ////
+
+=== strictControlFlowRefinement.ts ===
+declare function identity<T>(value: T): T;
+>identity : <T>(value: T) => T
+>value : T
+
+declare function contextualIdentity<T>(callback: () => T): T;
+>contextualIdentity : <T>(callback: () => T) => T
+>callback : () => T
+
+export function nonString(value: unknown) {
+>nonString : (value: unknown) => { constant: not string; variable: not string; retained: not string; inferred: not string; contextual: not string; values: (not string)[]; }
+>value : unknown
+
+    if (typeof value === "string") throw new Error();
+>typeof value === "string" : boolean
+>typeof value : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>value : unknown
+>"string" : "string"
+>new Error() : Error
+>Error : ErrorConstructor
+
+    const constant = value;
+>constant : not string
+>value : not string
+
+    let variable = value;
+>variable : not string
+>value : not string
+
+    const retained: not string = constant;
+>retained : not string
+>constant : not string
+
+    const inferred: not string = identity(value);
+>inferred : not string
+>identity(value) : not string
+>identity : <T>(value: T) => T
+>value : not string
+
+    const contextual: not string = contextualIdentity(() => value);
+>contextual : not string
+>contextualIdentity(() => value) : not string
+>contextualIdentity : <T>(callback: () => T) => T
+>() => value : () => not string
+>value : not string
+
+    return { constant, variable, retained, inferred, contextual, values: [value] };
+>{ constant, variable, retained, inferred, contextual, values: [value] } : { constant: not string; variable: not string; retained: not string; inferred: not string; contextual: not string; values: (not string)[]; }
+>constant : not string
+>variable : not string
+>retained : not string
+>inferred : not string
+>contextual : not string
+>values : (not string)[]
+>[value] : (not string)[]
+>value : not string
+}
+
+export function nonZero(value: number) {
+>nonZero : (value: number) => { constant: number & not 0; variable: number; retained: number & not 0; inferred: number & not 0; contextual: number & not 0; values: (number & not 0)[]; }
+>value : number
+
+    if (value === 0) throw new Error();
+>value === 0 : boolean
+>value : number
+>0 : 0
+>new Error() : Error
+>Error : ErrorConstructor
+
+    const constant = value;
+>constant : number & not 0
+>value : number & not 0
+
+    let variable = value;
+>variable : number
+>value : number & not 0
+
+    variable = 0;
+>variable = 0 : 0
+>variable : number
+>0 : 0
+
+    const retained: number & not 0 = constant;
+>retained : number & not 0
+>constant : number & not 0
+
+    const inferred: number & not 0 = identity(value);
+>inferred : number & not 0
+>identity(value) : number & not 0
+>identity : <T>(value: T) => T
+>value : number & not 0
+
+    const contextual: number & not 0 = contextualIdentity(() => value);
+>contextual : number & not 0
+>contextualIdentity(() => value) : number & not 0
+>contextualIdentity : <T>(callback: () => T) => T
+>() => value : () => number & not 0
+>value : number & not 0
+
+    return { constant, variable, retained, inferred, contextual, values: [value] };
+>{ constant, variable, retained, inferred, contextual, values: [value] } : { constant: number & not 0; variable: number; retained: number & not 0; inferred: number & not 0; contextual: number & not 0; values: (number & not 0)[]; }
+>constant : number & not 0
+>variable : number
+>retained : number & not 0
+>inferred : number & not 0
+>contextual : number & not 0
+>values : (number & not 0)[]
+>[value] : (number & not 0)[]
+>value : number & not 0
+}
+
+export function mutableString(value: string) {
+>mutableString : (value: string) => string
+>value : string
+
+    if (value === "") throw new Error();
+>value === "" : boolean
+>value : string
+>"" : ""
+>new Error() : Error
+>Error : ErrorConstructor
+
+    let copy = value;
+>copy : string
+>value : string & not ""
+
+    copy = "";
+>copy = "" : ""
+>copy : string
+>"" : ""
+
+    return copy;
+>copy : string
+}
+
+export function mutableBigInt(value: bigint) {
+>mutableBigInt : (value: bigint) => bigint
+>value : bigint
+
+    if (value === 0n) throw new Error();
+>value === 0n : boolean
+>value : bigint
+>0n : 0n
+>new Error() : Error
+>Error : ErrorConstructor
+
+    let copy = value;
+>copy : bigint
+>value : bigint & not 0n
+
+    copy = 0n;
+>copy = 0n : 0n
+>copy : bigint
+>0n : 0n
+
+    return copy;
+>copy : bigint
+}
+
+export function inferredProperty(value: unknown) {
+>inferredProperty : (value: unknown) => (Anonymous class)
+>value : unknown
+
+    if (typeof value === "string") throw new Error();
+>typeof value === "string" : boolean
+>typeof value : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>value : unknown
+>"string" : "string"
+>new Error() : Error
+>Error : ErrorConstructor
+
+    const narrowed = value;
+>narrowed : not string
+>value : not string
+
+    return new class {
+>new class {        property = narrowed;        constructor(public parameter = narrowed) {}    }() : (Anonymous class)
+>class {        property = narrowed;        constructor(public parameter = narrowed) {}    } : typeof (Anonymous class)
+
+        property = narrowed;
+>property : not string
+>narrowed : not string
+
+        constructor(public parameter = narrowed) {}
+>parameter : not string
+>narrowed : not string
+
+    }();
+}
+
+export function explicitlyMerged(value: unknown, explicit: not string, condition: boolean) {
+>explicitlyMerged : (value: unknown, explicit: not string, condition: boolean) => not string
+>value : unknown
+>explicit : not string
+>condition : boolean
+
+    if (typeof value === "string") throw new Error();
+>typeof value === "string" : boolean
+>typeof value : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>value : unknown
+>"string" : "string"
+>new Error() : Error
+>Error : ErrorConstructor
+
+    return condition ? value : explicit;
+>condition ? value : explicit : not string
+>condition : boolean
+>value : not string
+>explicit : not string
+}
+
+export const notString = (value: unknown) => typeof value !== "string";
+>notString : (value: unknown) => value is not string
+>(value: unknown) => typeof value !== "string" : (value: unknown) => value is not string
+>value : unknown
+>typeof value !== "string" : boolean
+>typeof value : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>value : unknown
+>"string" : "string"
+
+export const notZero = (value: number) => value !== 0;
+>notZero : (value: number) => boolean
+>(value: number) => value !== 0 : (value: number) => boolean
+>value : number
+>value !== 0 : boolean
+>value : number
+>0 : 0
+
+export const notEmpty = (value: string) => value !== "";
+>notEmpty : (value: string) => boolean
+>(value: string) => value !== "" : (value: string) => boolean
+>value : string
+>value !== "" : boolean
+>value : string
+>"" : ""
+
+export const explicitlyNotEmpty = (value: string): value is string & not "" => value !== "";
+>explicitlyNotEmpty : (value: string) => value is string & not ""
+>(value: string): value is string & not "" => value !== "" : (value: string) => value is string & not ""
+>value : string
+>value !== "" : boolean
+>value : string
+>"" : ""
+
+export async function asyncNonString(value: unknown) {
+>asyncNonString : (value: unknown) => Promise<not string>
+>value : unknown
+
+    if (typeof value === "string") throw new Error();
+>typeof value === "string" : boolean
+>typeof value : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>value : unknown
+>"string" : "string"
+>new Error() : Error
+>Error : ErrorConstructor
+
+    return value;
+>value : not string
+}
+
+export function* generatorNonString(value: unknown) {
+>generatorNonString : (value: unknown) => Generator<not string, not string, unknown>
+>value : unknown
+
+    if (typeof value === "string") throw new Error();
+>typeof value === "string" : boolean
+>typeof value : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>value : unknown
+>"string" : "string"
+>new Error() : Error
+>Error : ErrorConstructor
+
+    yield value;
+>yield value : any
+>value : not string
+
+    return value;
+>value : not string
+}
+
+export function filtered(values: string[]) {
+>filtered : (values: string[]) => (string & not "")[]
+>values : string[]
+
+    return values.filter(explicitlyNotEmpty);
+>values.filter(explicitlyNotEmpty) : (string & not "")[]
+>values.filter : { <S extends string>(predicate: (value: string, index: number, array: string[]) => value is S, thisArg?: any): S[]; (predicate: (value: string, index: number, array: string[]) => unknown, thisArg?: any): string[]; }
+>values : string[]
+>filter : { <S extends string>(predicate: (value: string, index: number, array: string[]) => value is S, thisArg?: any): S[]; (predicate: (value: string, index: number, array: string[]) => unknown, thisArg?: any): string[]; }
+>explicitlyNotEmpty : (value: string) => value is string & not ""
+}
+
+export function filteredLiterals(values: ("init" | "help" | "other")[]) {
+>filteredLiterals : (values: ("init" | "help" | "other")[]) => "other"[]
+>values : ("help" | "init" | "other")[]
+
+    return values.filter(value => value !== "init" && value !== "help");
+>values.filter(value => value !== "init" && value !== "help") : "other"[]
+>values.filter : { <S extends "help" | "init" | "other">(predicate: (value: "help" | "init" | "other", index: number, array: ("help" | "init" | "other")[]) => value is S, thisArg?: any): S[]; (predicate: (value: "help" | "init" | "other", index: number, array: ("help" | "init" | "other")[]) => unknown, thisArg?: any): ("help" | "init" | "other")[]; }
+>values : ("help" | "init" | "other")[]
+>filter : { <S extends "help" | "init" | "other">(predicate: (value: "help" | "init" | "other", index: number, array: ("help" | "init" | "other")[]) => value is S, thisArg?: any): S[]; (predicate: (value: "help" | "init" | "other", index: number, array: ("help" | "init" | "other")[]) => unknown, thisArg?: any): ("help" | "init" | "other")[]; }
+>value => value !== "init" && value !== "help" : (value: "help" | "init" | "other") => value is "other"
+>value : "help" | "init" | "other"
+>value !== "init" && value !== "help" : boolean
+>value !== "init" : boolean
+>value : "help" | "init" | "other"
+>"init" : "init"
+>value !== "help" : boolean
+>value : "help" | "other"
+>"help" : "help"
+}
+

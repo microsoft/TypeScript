@@ -1,0 +1,138 @@
+//// [tests/cases/compiler/strictControlFlowRefinementOptions.ts] ////
+
+=== strictControlFlowRefinementOptions.ts ===
+export function infer(value: unknown) {
+>infer : (value: unknown) => { constant: not string; variable: not string; value: not string; }
+>value : unknown
+
+    if (typeof value === "string") throw new Error();
+>typeof value === "string" : boolean
+>typeof value : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>value : unknown
+>"string" : "string"
+>new Error() : Error
+>Error : ErrorConstructor
+
+    const constant = value;
+>constant : not string
+>value : not string
+
+    let variable = value;
+>variable : not string
+>value : not string
+
+    return { constant, variable, value };
+>{ constant, variable, value } : { constant: not string; variable: not string; value: not string; }
+>constant : not string
+>variable : not string
+>value : not string
+}
+
+export function literals(value: number) {
+>literals : (value: number) => { constant: number & not 0; variable: number; }
+>value : number
+
+    if (value === 0) throw new Error();
+>value === 0 : boolean
+>value : number
+>0 : 0
+>new Error() : Error
+>Error : ErrorConstructor
+
+    const constant = value;
+>constant : number & not 0
+>value : number & not 0
+
+    let variable = value;
+>variable : number
+>value : number & not 0
+
+    variable = 0;
+>variable = 0 : 0
+>variable : number
+>0 : 0
+
+    return { constant, variable };
+>{ constant, variable } : { constant: number & not 0; variable: number; }
+>constant : number & not 0
+>variable : number
+}
+
+export function generic<T>(value: T) {
+>generic : <T>(value: T) => T & not string
+>value : T
+
+    if (typeof value === "string") throw new Error();
+>typeof value === "string" : boolean
+>typeof value : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>value : T
+>"string" : "string"
+>new Error() : Error
+>Error : ErrorConstructor
+
+    return value;
+>value : T & not string
+}
+
+export const notString = (value: unknown) => typeof value !== "string";
+>notString : (value: unknown) => value is not string
+>(value: unknown) => typeof value !== "string" : (value: unknown) => value is not string
+>value : unknown
+>typeof value !== "string" : boolean
+>typeof value : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>value : unknown
+>"string" : "string"
+
+export const notZero = (value: number) => value !== 0;
+>notZero : (value: number) => boolean
+>(value: number) => value !== 0 : (value: number) => boolean
+>value : number
+>value !== 0 : boolean
+>value : number
+>0 : 0
+
+export function explicit(value: number) {
+>explicit : (value: number) => number & not 0
+>value : number
+
+    let variable = value as number & not 0;
+>variable : number & not 0
+>value as number & not 0 : number & not 0
+>value : number
+
+    // @ts-expect-error An explicit exclusion is retained even on a mutable variable.
+    variable = 0;
+>variable = 0 : 0
+>variable : number & not 0
+>0 : 0
+
+    let nonNull = (value as number & not 0)!;
+>nonNull : number & not 0
+>(value as number & not 0)! : number & not 0
+>(value as number & not 0) : number & not 0
+>value as number & not 0 : number & not 0
+>value : number
+
+    // @ts-expect-error Wrapping an assertion does not discard its exclusion.
+    nonNull = 0;
+>nonNull = 0 : 0
+>nonNull : number & not 0
+>0 : 0
+
+    let satisfies = (value as number & not 0) satisfies number;
+>satisfies : number & not 0
+>(value as number & not 0) satisfies number : number & not 0
+>(value as number & not 0) : number & not 0
+>value as number & not 0 : number & not 0
+>value : number
+
+    // @ts-expect-error A satisfies expression preserves an asserted exclusion.
+    satisfies = 0;
+>satisfies = 0 : 0
+>satisfies : number & not 0
+>0 : 0
+
+    return variable;
+>variable : number & not 0
+}
+

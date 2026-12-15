@@ -196,6 +196,8 @@ func parseCompilerOptions(key string, value any, allOptions *core.CompilerOption
 		allOptions.StrictBindCallApply = ParseTristate(value)
 	case "strictBuiltinIteratorReturn":
 		allOptions.StrictBuiltinIteratorReturn = ParseTristate(value)
+	case "strictControlFlowRefinement":
+		allOptions.StrictControlFlowRefinement = ParseTristate(value)
 	case "strictFunctionTypes":
 		allOptions.StrictFunctionTypes = ParseTristate(value)
 	case "strictNullChecks":
@@ -519,6 +521,9 @@ func CompilerOptionsAffectSemanticDiagnostics(oldOptions *core.CompilerOptions, 
 	if oldOptions.GetStrictOptionValue(oldOptions.StrictBuiltinIteratorReturn) != newOptions.GetStrictOptionValue(newOptions.StrictBuiltinIteratorReturn) {
 		return true
 	}
+	if oldOptions.GetStrictOptionValue(oldOptions.StrictControlFlowRefinement) != newOptions.GetStrictOptionValue(newOptions.StrictControlFlowRefinement) {
+		return true
+	}
 	if oldOptions.GetStrictOptionValue(oldOptions.StrictFunctionTypes) != newOptions.GetStrictOptionValue(newOptions.StrictFunctionTypes) {
 		return true
 	}
@@ -713,6 +718,9 @@ func CompilerOptionsAffectEmit(oldOptions *core.CompilerOptions, newOptions *cor
 		return true
 	}
 	if oldOptions.GetStrictOptionValue(oldOptions.StrictBuiltinIteratorReturn) != newOptions.GetStrictOptionValue(newOptions.StrictBuiltinIteratorReturn) {
+		return true
+	}
+	if oldOptions.GetStrictOptionValue(oldOptions.StrictControlFlowRefinement) != newOptions.GetStrictOptionValue(newOptions.StrictControlFlowRefinement) {
 		return true
 	}
 	if oldOptions.GetStrictOptionValue(oldOptions.StrictFunctionTypes) != newOptions.GetStrictOptionValue(newOptions.StrictFunctionTypes) {
@@ -956,6 +964,9 @@ func ForEachCompilerOptionAffectingBuildInfo(options *core.CompilerOptions, fn f
 	}
 	if options.StrictBuiltinIteratorReturn != core.TSUnknown {
 		fn(CommandLineCompilerOptionsMap.Get("strictBuiltinIteratorReturn"), options.StrictBuiltinIteratorReturn)
+	}
+	if options.StrictControlFlowRefinement != core.TSUnknown {
+		fn(CommandLineCompilerOptionsMap.Get("strictControlFlowRefinement"), options.StrictControlFlowRefinement)
 	}
 	if options.StrictFunctionTypes != core.TSUnknown {
 		fn(CommandLineCompilerOptionsMap.Get("strictFunctionTypes"), options.StrictFunctionTypes)
@@ -1441,6 +1452,11 @@ func mergeCompilerOptionFields(targetOptions, sourceOptions *core.CompilerOption
 		targetOptions.StrictBuiltinIteratorReturn = core.TSUnknown
 	} else if sourceOptions.StrictBuiltinIteratorReturn != core.TSUnknown {
 		targetOptions.StrictBuiltinIteratorReturn = sourceOptions.StrictBuiltinIteratorReturn
+	}
+	if explicitNullFields.Has("strictControlFlowRefinement") {
+		targetOptions.StrictControlFlowRefinement = core.TSUnknown
+	} else if sourceOptions.StrictControlFlowRefinement != core.TSUnknown {
+		targetOptions.StrictControlFlowRefinement = sourceOptions.StrictControlFlowRefinement
 	}
 	if explicitNullFields.Has("strictFunctionTypes") {
 		targetOptions.StrictFunctionTypes = core.TSUnknown
@@ -1967,6 +1983,9 @@ func serializeCompilerOptions(options *core.CompilerOptions, configFilePath tspa
 	}
 	if options.StrictBuiltinIteratorReturn == core.TSTrue || options.StrictBuiltinIteratorReturn == core.TSFalse {
 		result.Set("strictBuiltinIteratorReturn", options.StrictBuiltinIteratorReturn == core.TSTrue)
+	}
+	if options.StrictControlFlowRefinement == core.TSTrue || options.StrictControlFlowRefinement == core.TSFalse {
+		result.Set("strictControlFlowRefinement", options.StrictControlFlowRefinement == core.TSTrue)
 	}
 	if options.StrictFunctionTypes == core.TSTrue || options.StrictFunctionTypes == core.TSFalse {
 		result.Set("strictFunctionTypes", options.StrictFunctionTypes == core.TSTrue)

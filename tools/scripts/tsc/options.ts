@@ -1133,6 +1133,21 @@ export const options: OptionsModel = {
             },
         },
         {
+            name: "strictControlFlowRefinement",
+            type: "Tristate",
+            declaration: {
+                group: "optionsForCompiler",
+                affectsSemanticDiagnostics: true,
+                affectsEmit: true,
+                affectsBuildInfo: true,
+                strictFlag: true,
+                category: diagnostic("Type Checking"),
+                description: diagnostic("Preserve control-flow refinements when inferring types."),
+                documentationAnchor: false,
+                defaultValueDescription: diagnostic("`true`, unless `strict` is `false`"),
+            },
+        },
+        {
             name: "strictFunctionTypes",
             type: "Tristate",
             declaration: {
@@ -1768,6 +1783,7 @@ export const options: OptionsModel = {
             "strictBindCallApply",
             "strictPropertyInitialization",
             "strictBuiltinIteratorReturn",
+            "strictControlFlowRefinement",
             "noImplicitThis",
             "useUnknownInCatchVariables",
             "alwaysStrict",

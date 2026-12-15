@@ -1578,6 +1578,18 @@
                     "description": "Built-in iterators are instantiated with a 'TReturn' type of 'undefined' instead of 'any'.\n\nDefault: `true`, unless `strict` is `false`",
                     "markdownDescription": "Built-in iterators are instantiated with a 'TReturn' type of 'undefined' instead of 'any'.\n\nDefault: `true`, unless `strict` is `false`\n\nSee the [TSConfig reference](https://www.typescriptlang.org/tsconfig/#strictBuiltinIteratorReturn)."
                 },
+                "strictControlFlowRefinement": {
+                    "anyOf": [
+                        {
+                            "type": "boolean"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "Preserve control-flow refinements when inferring types.\n\nDefault: `true`, unless `strict` is `false`",
+                    "markdownDescription": "Preserve control-flow refinements when inferring types.\n\nDefault: `true`, unless `strict` is `false`"
+                },
                 "strictFunctionTypes": {
                     "anyOf": [
                         {

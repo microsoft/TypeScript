@@ -507,6 +507,13 @@ var optionsForCompiler = []*CommandLineOption{
 		DefaultValueDescription: diagnostics.X_true_unless_strict_is_false,
 	},
 	{
+		Name:                    "strictControlFlowRefinement",
+		Kind:                    CommandLineOptionTypeBoolean,
+		Category:                diagnostics.Type_Checking,
+		Description:             diagnostics.Preserve_control_flow_refinements_when_inferring_types,
+		DefaultValueDescription: diagnostics.X_true_unless_strict_is_false,
+	},
+	{
 		Name:                    "noImplicitThis",
 		Kind:                    CommandLineOptionTypeBoolean,
 		Category:                diagnostics.Type_Checking,

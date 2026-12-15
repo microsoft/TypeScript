@@ -1,0 +1,32 @@
+//// [tests/cases/compiler/strictControlFlowRefinementNonStrict.ts] ////
+
+=== strictControlFlowRefinementNonStrict.ts ===
+export function nonString(value: unknown) {
+>nonString : (value: unknown) => unknown
+>value : unknown
+
+    if (typeof value === "string") throw new Error();
+>typeof value === "string" : boolean
+>typeof value : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>value : unknown
+>"string" : "string"
+>new Error() : Error
+>Error : ErrorConstructor
+
+    const copy = value;
+>copy : unknown
+>value : not string
+
+    return copy;
+>copy : unknown
+}
+
+export const notString = (value: unknown) => typeof value !== "string";
+>notString : (value: unknown) => boolean
+>(value: unknown) => typeof value !== "string" : (value: unknown) => boolean
+>value : unknown
+>typeof value !== "string" : boolean
+>typeof value : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>value : unknown
+>"string" : "string"
+
