@@ -1,0 +1,86 @@
+//// [tests/cases/compiler/varianceSelfReferenceReadByOtherCheckOrder.ts] ////
+
+=== varianceSelfReferenceReadByOtherCheckOrder.ts ===
+// The return type of 'm' is a union reduced by relating instantiations of
+// 'Box', which measures the variances of 'Box'. 'Other' reads the return type
+// of 'm' through 'ReturnType', and 'Box' contains 'Other<T>', so measuring
+// either type can reach the other. 'Box' may be measured before or after
+// 'Other', and the variances of both and the return type of 'm' are tested in
+// each order.
+
+declare const cond: boolean;
+>cond : Symbol(cond, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 7, 13))
+
+declare let a1: Box<string>;
+>a1 : Symbol(a1, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 8, 11))
+>Box : Symbol(Box, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 9, 28))
+
+declare let a2: Box<number>;
+>a2 : Symbol(a2, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 9, 11))
+>Box : Symbol(Box, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 9, 28))
+
+class Box<T> {
+>Box : Symbol(Box, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 9, 28))
+>T : Symbol(T, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 11, 10))
+
+    value!: T;
+>value : Symbol(Box.value, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 11, 14))
+>T : Symbol(T, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 11, 10))
+
+    m() {
+>m : Symbol(Box.m, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 12, 14))
+
+        if (cond) return a1;
+>cond : Symbol(cond, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 7, 13))
+>a1 : Symbol(a1, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 8, 11))
+
+        return a2;
+>a2 : Symbol(a2, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 9, 11))
+    }
+    other!: Other<T>;
+>other : Symbol(Box.other, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 16, 5))
+>Other : Symbol(Other, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 18, 1))
+>T : Symbol(T, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 11, 10))
+}
+
+interface Other<U> {
+>Other : Symbol(Other, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 18, 1))
+>U : Symbol(U, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 20, 16))
+
+    f: number extends ReturnType<Box<boolean>["m"]>["value"] ? (x: U) => void : { nope: true };
+>f : Symbol(Other.f, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 20, 20))
+>ReturnType : Symbol(ReturnType, Decl(lib.es5.d.ts, --, --))
+>Box : Symbol(Box, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 9, 28))
+>x : Symbol(x, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 21, 64))
+>U : Symbol(U, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 20, 16))
+>nope : Symbol(nope, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 21, 81))
+}
+
+declare let b1: Box<string>;
+>b1 : Symbol(b1, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 24, 11))
+>Box : Symbol(Box, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 9, 28))
+
+declare let b2: Box<string | number>;
+>b2 : Symbol(b2, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 25, 11))
+>Box : Symbol(Box, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 9, 28))
+
+b2 = b1;
+>b2 : Symbol(b2, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 25, 11))
+>b1 : Symbol(b1, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 24, 11))
+
+declare const r1: ReturnType<Box<boolean>["m"]>;
+>r1 : Symbol(r1, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 28, 13))
+>ReturnType : Symbol(ReturnType, Decl(lib.es5.d.ts, --, --))
+>Box : Symbol(Box, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 9, 28))
+
+const r2 = new Box<boolean>().m();
+>r2 : Symbol(r2, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 29, 5))
+>new Box<boolean>().m : Symbol(Box.m, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 12, 14))
+>Box : Symbol(Box, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 9, 28))
+>m : Symbol(Box.m, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 12, 14))
+
+declare const checkOther: Other<string> extends Other<number> ? 1 : 0;
+>checkOther : Symbol(checkOther, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 31, 13))
+>Other : Symbol(Other, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 18, 1))
+>Other : Symbol(Other, Decl(varianceSelfReferenceReadByOtherCheckOrder.ts, 18, 1))
+

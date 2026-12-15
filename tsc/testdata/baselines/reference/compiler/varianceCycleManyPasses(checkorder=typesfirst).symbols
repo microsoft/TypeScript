@@ -1,0 +1,101 @@
+//// [tests/cases/compiler/varianceCycleManyPasses.ts] ////
+
+=== varianceCycleManyPasses.ts ===
+// The variances of G0 to G3 depend on each other, and each position moves up
+// the variance lattice only after the positions it depends on did, so
+// measuring them takes more passes than there are types. Every assignment
+// below is an error: the type argument that changes is witnessed in each type.
+
+interface G0<T, U> { next: (x: G1<T, U>) => void; value0(x: U): void; readonly value1: U; extra: G3<T, T>; }
+>G0 : Symbol(G0, Decl(varianceCycleManyPasses.ts, 0, 0))
+>T : Symbol(T, Decl(varianceCycleManyPasses.ts, 5, 13))
+>U : Symbol(U, Decl(varianceCycleManyPasses.ts, 5, 15))
+>next : Symbol(G0.next, Decl(varianceCycleManyPasses.ts, 5, 20))
+>x : Symbol(x, Decl(varianceCycleManyPasses.ts, 5, 28))
+>G1 : Symbol(G1, Decl(varianceCycleManyPasses.ts, 5, 108))
+>T : Symbol(T, Decl(varianceCycleManyPasses.ts, 5, 13))
+>U : Symbol(U, Decl(varianceCycleManyPasses.ts, 5, 15))
+>value0 : Symbol(G0.value0, Decl(varianceCycleManyPasses.ts, 5, 49))
+>x : Symbol(x, Decl(varianceCycleManyPasses.ts, 5, 57))
+>U : Symbol(U, Decl(varianceCycleManyPasses.ts, 5, 15))
+>value1 : Symbol(G0.value1, Decl(varianceCycleManyPasses.ts, 5, 69))
+>U : Symbol(U, Decl(varianceCycleManyPasses.ts, 5, 15))
+>extra : Symbol(G0.extra, Decl(varianceCycleManyPasses.ts, 5, 89))
+>G3 : Symbol(G3, Decl(varianceCycleManyPasses.ts, 7, 40))
+>T : Symbol(T, Decl(varianceCycleManyPasses.ts, 5, 13))
+>T : Symbol(T, Decl(varianceCycleManyPasses.ts, 5, 13))
+
+interface G1<T, U> { next(fn: (x: G2<(T | null), U>) => void): void; }
+>G1 : Symbol(G1, Decl(varianceCycleManyPasses.ts, 5, 108))
+>T : Symbol(T, Decl(varianceCycleManyPasses.ts, 6, 13))
+>U : Symbol(U, Decl(varianceCycleManyPasses.ts, 6, 15))
+>next : Symbol(G1.next, Decl(varianceCycleManyPasses.ts, 6, 20))
+>fn : Symbol(fn, Decl(varianceCycleManyPasses.ts, 6, 26))
+>x : Symbol(x, Decl(varianceCycleManyPasses.ts, 6, 31))
+>G2 : Symbol(G2, Decl(varianceCycleManyPasses.ts, 6, 70))
+>T : Symbol(T, Decl(varianceCycleManyPasses.ts, 6, 13))
+>U : Symbol(U, Decl(varianceCycleManyPasses.ts, 6, 15))
+
+interface G2<T, U> { next(): G3<T, U>; }
+>G2 : Symbol(G2, Decl(varianceCycleManyPasses.ts, 6, 70))
+>T : Symbol(T, Decl(varianceCycleManyPasses.ts, 7, 13))
+>U : Symbol(U, Decl(varianceCycleManyPasses.ts, 7, 15))
+>next : Symbol(G2.next, Decl(varianceCycleManyPasses.ts, 7, 20))
+>G3 : Symbol(G3, Decl(varianceCycleManyPasses.ts, 7, 40))
+>T : Symbol(T, Decl(varianceCycleManyPasses.ts, 7, 13))
+>U : Symbol(U, Decl(varianceCycleManyPasses.ts, 7, 15))
+
+interface G3<T, U> { readonly next: G0<T, U>; }
+>G3 : Symbol(G3, Decl(varianceCycleManyPasses.ts, 7, 40))
+>T : Symbol(T, Decl(varianceCycleManyPasses.ts, 8, 13))
+>U : Symbol(U, Decl(varianceCycleManyPasses.ts, 8, 15))
+>next : Symbol(G3.next, Decl(varianceCycleManyPasses.ts, 8, 20))
+>G0 : Symbol(G0, Decl(varianceCycleManyPasses.ts, 0, 0))
+>T : Symbol(T, Decl(varianceCycleManyPasses.ts, 8, 13))
+>U : Symbol(U, Decl(varianceCycleManyPasses.ts, 8, 15))
+
+declare const x_a0: G1<string | number, string | number>;
+>x_a0 : Symbol(x_a0, Decl(varianceCycleManyPasses.ts, 9, 13))
+>G1 : Symbol(G1, Decl(varianceCycleManyPasses.ts, 5, 108))
+
+export const a0: G1<string | number, string | boolean> = x_a0; // Error
+>a0 : Symbol(a0, Decl(varianceCycleManyPasses.ts, 10, 12))
+>G1 : Symbol(G1, Decl(varianceCycleManyPasses.ts, 5, 108))
+>x_a0 : Symbol(x_a0, Decl(varianceCycleManyPasses.ts, 9, 13))
+
+declare const x_a1: G2<string, boolean>;
+>x_a1 : Symbol(x_a1, Decl(varianceCycleManyPasses.ts, 11, 13))
+>G2 : Symbol(G2, Decl(varianceCycleManyPasses.ts, 6, 70))
+
+export const a1: G2<boolean, boolean> = x_a1; // Error
+>a1 : Symbol(a1, Decl(varianceCycleManyPasses.ts, 12, 12))
+>G2 : Symbol(G2, Decl(varianceCycleManyPasses.ts, 6, 70))
+>x_a1 : Symbol(x_a1, Decl(varianceCycleManyPasses.ts, 11, 13))
+
+declare const x_a2: G3<string, never>;
+>x_a2 : Symbol(x_a2, Decl(varianceCycleManyPasses.ts, 13, 13))
+>G3 : Symbol(G3, Decl(varianceCycleManyPasses.ts, 7, 40))
+
+export const a2: G3<boolean, never> = x_a2; // Error
+>a2 : Symbol(a2, Decl(varianceCycleManyPasses.ts, 14, 12))
+>G3 : Symbol(G3, Decl(varianceCycleManyPasses.ts, 7, 40))
+>x_a2 : Symbol(x_a2, Decl(varianceCycleManyPasses.ts, 13, 13))
+
+declare const x_a3: G0<string, boolean>;
+>x_a3 : Symbol(x_a3, Decl(varianceCycleManyPasses.ts, 15, 13))
+>G0 : Symbol(G0, Decl(varianceCycleManyPasses.ts, 0, 0))
+
+export const a3: G0<boolean, boolean> = x_a3; // Error
+>a3 : Symbol(a3, Decl(varianceCycleManyPasses.ts, 16, 12))
+>G0 : Symbol(G0, Decl(varianceCycleManyPasses.ts, 0, 0))
+>x_a3 : Symbol(x_a3, Decl(varianceCycleManyPasses.ts, 15, 13))
+
+declare const x_a4: G0<string, string>;
+>x_a4 : Symbol(x_a4, Decl(varianceCycleManyPasses.ts, 17, 13))
+>G0 : Symbol(G0, Decl(varianceCycleManyPasses.ts, 0, 0))
+
+export const a4: G0<boolean, string> = x_a4; // Error
+>a4 : Symbol(a4, Decl(varianceCycleManyPasses.ts, 18, 12))
+>G0 : Symbol(G0, Decl(varianceCycleManyPasses.ts, 0, 0))
+>x_a4 : Symbol(x_a4, Decl(varianceCycleManyPasses.ts, 17, 13))
+
