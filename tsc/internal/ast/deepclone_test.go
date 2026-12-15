@@ -76,6 +76,28 @@ func TestVisitEachChildElision(t *testing.T) {
 	assert.Equal(t, len(visitor.VisitEachChild(block).AsBlock().Statements.Nodes), 0)
 }
 
+func TestVisitEachChildEmbeddedStatementHook(t *testing.T) {
+	t.Parallel()
+	factory := ast.NewNodeFactory(ast.NodeFactoryHooks{})
+	thenStatement := factory.NewEmptyStatement()
+	node := factory.NewIfStatement(factory.NewIdentifier("x"), thenStatement, nil)
+	visitor := ast.NewNodeVisitor(func(node *ast.Node) *ast.Node { return node }, factory, ast.NodeVisitorHooks{
+		VisitNode: func(node *ast.Node, v *ast.NodeVisitor) *ast.Node { return v.VisitNode(node) },
+	})
+	visited := visitor.VisitEachChild(node).AsIfStatement()
+	assert.Assert(t, visited.ThenStatement == thenStatement)
+	assert.Assert(t, visited.ElseStatement == nil)
+
+	node = factory.NewIfStatement(factory.NewIdentifier("x"), thenStatement, factory.NewEmptyStatement())
+	visitor.Hooks.VisitNode = func(node *ast.Node, v *ast.NodeVisitor) *ast.Node {
+		if node.Kind == ast.KindEmptyStatement && node != thenStatement {
+			return nil
+		}
+		return v.VisitNode(node)
+	}
+	assert.Assert(t, visitor.VisitEachChild(node).AsIfStatement().ElseStatement == nil)
+}
+
 func TestVisitEachChildJSDocParameterTagOrder(t *testing.T) {
 	t.Parallel()
 	factory := ast.NewNodeFactory(ast.NodeFactoryHooks{})
