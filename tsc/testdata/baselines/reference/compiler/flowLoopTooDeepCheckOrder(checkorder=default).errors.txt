@@ -2,8 +2,8 @@ flowLoopTooDeepCheckOrder.ts(4,1): error TS2563: The containing function or modu
 
 
 ==== flowLoopTooDeepCheckOrder.ts (1 errors) ====
-    // The loop is too deep to analyze from any reference, so 'narrowed' gives
-    // up whether or not the reference in the loop analyzed the loop first.
+    // The first loop is too deep to analyze, so 'narrowed' and references
+    // after the following loop give up regardless of check order.
     
     declare function cond(): boolean;
     ~~~~~~~
@@ -1123,4 +1123,11 @@ flowLoopTooDeepCheckOrder.ts(4,1): error TS2563: The containing function or modu
     if (isString(w)) {
         const narrowed = w;
     }
+    while (cond()) {
+        if (b) {}
+    }
+    const afterSecondLoop = w;
+    (() => {
+        const insideIIFE = w;
+    })();
     

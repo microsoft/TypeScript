@@ -1,0 +1,169 @@
+deeplyNestedExpansionLimits.ts(11,18): error TS2322: Type 'G1<number, string>' is not assignable to type 'G1<number, boolean>'.
+  The types of 'extra.next' are incompatible between these types.
+    Type '(x: G1<G1<G1<string, G1<number, number>>, string>, string>) => void' is not assignable to type '(x: G1<G1<G1<boolean, G1<number, number>>, boolean>, boolean>) => void'.
+      Types of parameters 'x' and 'x' are incompatible.
+        Type 'G1<G1<G1<boolean, G1<number, number>>, boolean>, boolean>' is not assignable to type 'G1<G1<G1<string, G1<number, number>>, string>, string>'.
+          The types of 'extra.next' are incompatible between these types.
+            Type '(x: G1<G1<G1<boolean, G1<G1<G1<boolean, G1<number, number>>, boolean>, G1<G1<boolean, G1<number, number>>, boolean>>>, boolean>, boolean>) => void' is not assignable to type '(x: G1<G1<G1<string, G1<G1<G1<string, G1<number, number>>, string>, G1<G1<string, G1<number, number>>, string>>>, string>, string>) => void'.
+              Types of parameters 'x' and 'x' are incompatible.
+                Type 'G1<G1<G1<string, G1<G1<G1<string, G1<number, number>>, string>, G1<G1<string, G1<number, number>>, string>>>, string>, string>' is not assignable to type 'G1<G1<G1<boolean, G1<G1<G1<boolean, G1<number, number>>, boolean>, G1<G1<boolean, G1<number, number>>, boolean>>>, boolean>, boolean>'.
+                  Type 'G1<G1<string, G1<G1<G1<string, G1<number, number>>, string>, G1<G1<string, G1<number, number>>, string>>>, string>' is not assignable to type 'G1<G1<boolean, G1<G1<G1<boolean, G1<number, number>>, boolean>, G1<G1<boolean, G1<number, number>>, boolean>>>, boolean>'.
+                    Type 'G1<string, G1<G1<G1<string, G1<number, number>>, string>, G1<G1<string, G1<number, number>>, string>>>' is not assignable to type 'G1<boolean, G1<G1<G1<boolean, G1<number, number>>, boolean>, G1<G1<boolean, G1<number, number>>, boolean>>>'.
+                      Type 'string' is not assignable to type 'boolean'.
+deeplyNestedExpansionLimits.ts(13,18): error TS2322: Type 'G1<number, string>' is not assignable to type 'G1<symbol, boolean>'.
+  The types of 'extra.next' are incompatible between these types.
+    Type '(x: G1<G1<G1<string, G1<number, number>>, string>, string>) => void' is not assignable to type '(x: G1<G1<G1<boolean, G1<symbol, symbol>>, boolean>, boolean>) => void'.
+      Types of parameters 'x' and 'x' are incompatible.
+        Type 'G1<G1<G1<boolean, G1<symbol, symbol>>, boolean>, boolean>' is not assignable to type 'G1<G1<G1<string, G1<number, number>>, string>, string>'.
+          The types of 'extra.next' are incompatible between these types.
+            Type '(x: G1<G1<G1<boolean, G1<G1<G1<boolean, G1<symbol, symbol>>, boolean>, G1<G1<boolean, G1<symbol, symbol>>, boolean>>>, boolean>, boolean>) => void' is not assignable to type '(x: G1<G1<G1<string, G1<G1<G1<string, G1<number, number>>, string>, G1<G1<string, G1<number, number>>, string>>>, string>, string>) => void'.
+              Types of parameters 'x' and 'x' are incompatible.
+                Type 'G1<G1<G1<string, G1<G1<G1<string, G1<number, number>>, string>, G1<G1<string, G1<number, number>>, string>>>, string>, string>' is not assignable to type 'G1<G1<G1<boolean, G1<G1<G1<boolean, G1<symbol, symbol>>, boolean>, G1<G1<boolean, G1<symbol, symbol>>, boolean>>>, boolean>, boolean>'.
+                  Type 'G1<G1<string, G1<G1<G1<string, G1<number, number>>, string>, G1<G1<string, G1<number, number>>, string>>>, string>' is not assignable to type 'G1<G1<boolean, G1<G1<G1<boolean, G1<symbol, symbol>>, boolean>, G1<G1<boolean, G1<symbol, symbol>>, boolean>>>, boolean>'.
+                    Type 'G1<string, G1<G1<G1<string, G1<number, number>>, string>, G1<G1<string, G1<number, number>>, string>>>' is not assignable to type 'G1<boolean, G1<G1<G1<boolean, G1<symbol, symbol>>, boolean>, G1<G1<boolean, G1<symbol, symbol>>, boolean>>>'.
+                      Type 'string' is not assignable to type 'boolean'.
+deeplyNestedExpansionLimits.ts(35,18): error TS2322: Type 'Inv<"x">' is not assignable to type 'Inv<"y">'.
+  The types of 'x.x' are incompatible between these types.
+    Type 'Inv<"aax">' is not assignable to type 'Inv<"aay">'.
+      Type '"aax"' is not assignable to type '"aay"'.
+deeplyNestedExpansionLimits.ts(73,18): error TS2322: Type 'Inv<{ a: string; }>' is not assignable to type 'Inv<{ a: number; }>'.
+  The types of 'x.x' are incompatible between these types.
+    Type 'Inv<{ a: [[string]]; }>' is not assignable to type 'Inv<{ a: [[number]]; }>'.
+      Type '{ a: [[string]]; }' is not assignable to type '{ a: [[number]]; }'.
+        Types of property 'a' are incompatible.
+          Type '[[string]]' is not assignable to type '[[number]]'.
+            Type '[string]' is not assignable to type '[number]'.
+              Type 'string' is not assignable to type 'number'.
+
+
+==== deeplyNestedExpansionLimits.ts (4 errors) ====
+    // Contravariant parameter positions and invariant variance checks alternate
+    // source and target types while expanding nested type references.
+    namespace ContravariantInvariant {
+        interface G1<in out T, in out U> {
+            extra: G0<G1<T, T>, U>;
+        }
+        interface G0<in out T, in out U> {
+            next: (x: G1<G1<G1<U, T>, U>, U>) => void;
+        }
+        declare const x1: G1<number, string>;
+        export const y1: G1<number, boolean> = x1;
+                     ~~
+!!! error TS2322: Type 'G1<number, string>' is not assignable to type 'G1<number, boolean>'.
+!!! error TS2322:   The types of 'extra.next' are incompatible between these types.
+!!! error TS2322:     Type '(x: G1<G1<G1<string, G1<number, number>>, string>, string>) => void' is not assignable to type '(x: G1<G1<G1<boolean, G1<number, number>>, boolean>, boolean>) => void'.
+!!! error TS2322:       Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:         Type 'G1<G1<G1<boolean, G1<number, number>>, boolean>, boolean>' is not assignable to type 'G1<G1<G1<string, G1<number, number>>, string>, string>'.
+!!! error TS2322:           The types of 'extra.next' are incompatible between these types.
+!!! error TS2322:             Type '(x: G1<G1<G1<boolean, G1<G1<G1<boolean, G1<number, number>>, boolean>, G1<G1<boolean, G1<number, number>>, boolean>>>, boolean>, boolean>) => void' is not assignable to type '(x: G1<G1<G1<string, G1<G1<G1<string, G1<number, number>>, string>, G1<G1<string, G1<number, number>>, string>>>, string>, string>) => void'.
+!!! error TS2322:               Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:                 Type 'G1<G1<G1<string, G1<G1<G1<string, G1<number, number>>, string>, G1<G1<string, G1<number, number>>, string>>>, string>, string>' is not assignable to type 'G1<G1<G1<boolean, G1<G1<G1<boolean, G1<number, number>>, boolean>, G1<G1<boolean, G1<number, number>>, boolean>>>, boolean>, boolean>'.
+!!! error TS2322:                   Type 'G1<G1<string, G1<G1<G1<string, G1<number, number>>, string>, G1<G1<string, G1<number, number>>, string>>>, string>' is not assignable to type 'G1<G1<boolean, G1<G1<G1<boolean, G1<number, number>>, boolean>, G1<G1<boolean, G1<number, number>>, boolean>>>, boolean>'.
+!!! error TS2322:                     Type 'G1<string, G1<G1<G1<string, G1<number, number>>, string>, G1<G1<string, G1<number, number>>, string>>>' is not assignable to type 'G1<boolean, G1<G1<G1<boolean, G1<number, number>>, boolean>, G1<G1<boolean, G1<number, number>>, boolean>>>'.
+!!! error TS2322:                       Type 'string' is not assignable to type 'boolean'.
+        declare const x2: G1<number, string>;
+        export const y2: G1<symbol, boolean> = x2;
+                     ~~
+!!! error TS2322: Type 'G1<number, string>' is not assignable to type 'G1<symbol, boolean>'.
+!!! error TS2322:   The types of 'extra.next' are incompatible between these types.
+!!! error TS2322:     Type '(x: G1<G1<G1<string, G1<number, number>>, string>, string>) => void' is not assignable to type '(x: G1<G1<G1<boolean, G1<symbol, symbol>>, boolean>, boolean>) => void'.
+!!! error TS2322:       Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:         Type 'G1<G1<G1<boolean, G1<symbol, symbol>>, boolean>, boolean>' is not assignable to type 'G1<G1<G1<string, G1<number, number>>, string>, string>'.
+!!! error TS2322:           The types of 'extra.next' are incompatible between these types.
+!!! error TS2322:             Type '(x: G1<G1<G1<boolean, G1<G1<G1<boolean, G1<symbol, symbol>>, boolean>, G1<G1<boolean, G1<symbol, symbol>>, boolean>>>, boolean>, boolean>) => void' is not assignable to type '(x: G1<G1<G1<string, G1<G1<G1<string, G1<number, number>>, string>, G1<G1<string, G1<number, number>>, string>>>, string>, string>) => void'.
+!!! error TS2322:               Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:                 Type 'G1<G1<G1<string, G1<G1<G1<string, G1<number, number>>, string>, G1<G1<string, G1<number, number>>, string>>>, string>, string>' is not assignable to type 'G1<G1<G1<boolean, G1<G1<G1<boolean, G1<symbol, symbol>>, boolean>, G1<G1<boolean, G1<symbol, symbol>>, boolean>>>, boolean>, boolean>'.
+!!! error TS2322:                   Type 'G1<G1<string, G1<G1<G1<string, G1<number, number>>, string>, G1<G1<string, G1<number, number>>, string>>>, string>' is not assignable to type 'G1<G1<boolean, G1<G1<G1<boolean, G1<symbol, symbol>>, boolean>, G1<G1<boolean, G1<symbol, symbol>>, boolean>>>, boolean>'.
+!!! error TS2322:                     Type 'G1<string, G1<G1<G1<string, G1<number, number>>, string>, G1<G1<string, G1<number, number>>, string>>>' is not assignable to type 'G1<boolean, G1<G1<G1<boolean, G1<symbol, symbol>>, boolean>, G1<G1<boolean, G1<symbol, symbol>>, boolean>>>'.
+!!! error TS2322:                       Type 'string' is not assignable to type 'boolean'.
+    }
+    
+    // Evaluating concrete template literal type arguments produces fresh string
+    // literal types at each step of a branching structural comparison.
+    namespace TemplateLiteralRelation {
+        interface A<T extends string> {
+            x: A<`a${T}`>;
+            y: A<`b${T}`>;
+        }
+        interface B<T extends string> {
+            x: B<`a${T}`>;
+            y: B<`b${T}`>;
+        }
+        declare const a: A<"x">;
+        export const b: B<"y"> = a;
+    
+        interface Inv<in out T extends string> {
+            x: Inv<`a${T}`>;
+            y: Inv<`b${T}`>;
+        }
+        declare const i1: Inv<"x">;
+        export const i2: Inv<"y"> = i1;
+                     ~~
+!!! error TS2322: Type 'Inv<"x">' is not assignable to type 'Inv<"y">'.
+!!! error TS2322:   The types of 'x.x' are incompatible between these types.
+!!! error TS2322:     Type 'Inv<"aax">' is not assignable to type 'Inv<"aay">'.
+!!! error TS2322:       Type '"aax"' is not assignable to type '"aay"'.
+    }
+    
+    // Inferring through a type reference whose argument grows via concrete
+    // template literal evaluation expands into fresh string literals.
+    namespace TemplateLiteralInference {
+        interface A<T extends string> {
+            x: A<`a${T}`>;
+        }
+        interface B<T extends string> {
+            x: B<`a${T}`>;
+        }
+        declare function f<T extends string>(b: B<T>): T;
+        declare const a: A<"x">;
+        export const r = f(a);
+    }
+    
+    // Conditional type aliases extract an inner property via infer and rewrap
+    // it, expanding type arguments built from parts of the previous argument.
+    namespace InferExtractedRelation {
+        type Step1<T> = T extends { a: infer U } ? { a: [U] } : never;
+        type Step2<T> = T extends { a: infer U } ? { a: U[] } : never;
+        interface A<T> {
+            x: A<Step1<T>>;
+            y: A<Step2<T>>;
+        }
+        interface B<T> {
+            x: B<Step1<T>>;
+            y: B<Step2<T>>;
+        }
+        declare const a: A<{ a: string }>;
+        export const b: B<{ a: number }> = a;
+    
+        interface Inv<in out T> {
+            x: Inv<Step1<T>>;
+            y: Inv<Step2<T>>;
+        }
+        declare const i1: Inv<{ a: string }>;
+        export const i2: Inv<{ a: number }> = i1;
+                     ~~
+!!! error TS2322: Type 'Inv<{ a: string; }>' is not assignable to type 'Inv<{ a: number; }>'.
+!!! error TS2322:   The types of 'x.x' are incompatible between these types.
+!!! error TS2322:     Type 'Inv<{ a: [[string]]; }>' is not assignable to type 'Inv<{ a: [[number]]; }>'.
+!!! error TS2322:       Type '{ a: [[string]]; }' is not assignable to type '{ a: [[number]]; }'.
+!!! error TS2322:         Types of property 'a' are incompatible.
+!!! error TS2322:           Type '[[string]]' is not assignable to type '[[number]]'.
+!!! error TS2322:             Type '[string]' is not assignable to type '[number]'.
+!!! error TS2322:               Type 'string' is not assignable to type 'number'.
+    }
+    
+    // Inferring through a type reference whose argument rewraps an
+    // infer-extracted property expands without reusing the outer argument.
+    namespace InferExtractedInference {
+        type Step<T> = T extends { a: infer U } ? { a: [U] } : never;
+        interface A<T> {
+            x: A<Step<T>>;
+        }
+        interface B<T> {
+            x: B<Step<T>>;
+        }
+        declare function f<T>(b: B<T>): T;
+        declare const a: A<{ a: string }>;
+        export const r = f(a);
+    }
+    

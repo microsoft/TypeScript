@@ -1,8 +1,8 @@
 //// [tests/cases/compiler/flowLoopTooDeepCheckOrder.ts] ////
 
 === flowLoopTooDeepCheckOrder.ts ===
-// The loop is too deep to analyze from any reference, so 'narrowed' gives
-// up whether or not the reference in the loop analyzed the loop first.
+// The first loop is too deep to analyze, so 'narrowed' and references
+// after the following loop give up regardless of check order.
 
 declare function cond(): boolean;
 >cond : () => boolean
@@ -3358,4 +3358,25 @@ if (isString(w)) {
 >narrowed : any
 >w : any
 }
+while (cond()) {
+>cond() : boolean
+>cond : () => boolean
+
+    if (b) {}
+>b : any
+}
+const afterSecondLoop = w;
+>afterSecondLoop : any
+>w : any
+
+(() => {
+>(() => {    const insideIIFE = w;})() : void
+>(() => {    const insideIIFE = w;}) : () => void
+>() => {    const insideIIFE = w;} : () => void
+
+    const insideIIFE = w;
+>insideIIFE : any
+>w : any
+
+})();
 

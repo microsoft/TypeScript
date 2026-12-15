@@ -31,6 +31,22 @@ interface Pattern {
 }
 declare const pattern: Pattern;
 pattern./*pattern*/data_example;
+declare const multiPattern: { [k: ` + "`a${string}`" + `]: string | number; [k: ` + "`${string}b`" + `]: string | number };
+if (typeof multiPattern.ab === "string") {
+    multiPattern./*multiPatternNarrowed*/ab;
+}
+declare const intersected: { [k: ` + "`a${string}`" + `]: string | number } & { [k: ` + "`${string}b`" + `]: string | number };
+if (typeof intersected.ab === "string") {
+    intersected./*intersectedNarrowed*/ab;
+}
+interface Base {
+    [k: string]: number;
+}
+interface Sub extends Base {}
+declare const base: Base;
+declare const sub: Sub;
+base./*base*/a;
+sub./*sub*/a;
 `
 	f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
 	defer done()
@@ -38,4 +54,8 @@ pattern./*pattern*/data_example;
 	f.VerifyQuickInfoAt(t, "generic", "(index) Dictionary[string]: number", "")
 	f.VerifyQuickInfoAt(t, "multiple", "(index) Multiple[string | symbol]: number", "")
 	f.VerifyQuickInfoAt(t, "pattern", "(index) Pattern[`data_${string}`]: number", "")
+	f.VerifyQuickInfoAt(t, "multiPatternNarrowed", "(index) multiPattern[`a${string}` | `${string}b`]: string", "")
+	f.VerifyQuickInfoAt(t, "intersectedNarrowed", "(index) [`a${string}` | `${string}b`]: string", "")
+	f.VerifyQuickInfoAt(t, "base", "(index) Base[string]: number", "")
+	f.VerifyQuickInfoAt(t, "sub", "(index) Base[string]: number", "")
 }
