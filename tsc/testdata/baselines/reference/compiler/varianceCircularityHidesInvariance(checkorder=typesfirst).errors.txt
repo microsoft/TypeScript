@@ -1,36 +1,29 @@
 varianceCircularityHidesInvariance.ts(69,37): error TS2322: Type '(chart: Chart) => void' is not assignable to type '(chart: Chart<"bar", "bar">) => void'.
   Types of parameters 'chart' and 'chart' are incompatible.
     Type 'Chart<"bar", "bar">' is not assignable to type 'Chart<keyof ChartTypeRegistry, keyof ChartTypeRegistry>'.
-      The types of 'config.options' are incompatible between these types.
-        Type '_DeepPartialObject<CoreChartOptions<"bar"> & DatasetChartOptions<"bar"> & "bar">' is not assignable to type '_DeepPartialObject<CoreChartOptions<keyof ChartTypeRegistry> & DatasetChartOptions<keyof ChartTypeRegistry> & "bar"> | _DeepPartialObject<CoreChartOptions<keyof ChartTypeRegistry> & DatasetChartOptions<keyof ChartTypeRegistry> & "line">'.
-          Type '_DeepPartialObject<CoreChartOptions<"bar"> & DatasetChartOptions<"bar"> & "bar">' is not assignable to type '_DeepPartialObject<CoreChartOptions<keyof ChartTypeRegistry> & DatasetChartOptions<keyof ChartTypeRegistry> & "line">'.
-            Types of property 'backgroundColor' are incompatible.
-              Type 'Scriptable<number, ScriptableContext<"bar">> | undefined' is not assignable to type 'Scriptable<number, ScriptableContext<keyof ChartTypeRegistry>> | undefined'.
-                Type 'Scriptable<number, ScriptableContext<"bar">>' is not assignable to type 'Scriptable<number, ScriptableContext<keyof ChartTypeRegistry>>'.
-                  Type 'ScriptableContext<keyof ChartTypeRegistry>' is not assignable to type 'ScriptableContext<"bar">'.
-                    Types of property 'dataset' are incompatible.
-                      Type '_DeepPartialObject<{ defaultDataPoint: []; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>> & ChartDatasetProperties<keyof ChartTypeRegistry, keyof ChartTypeRegistry> & _DeepPartialObject<{ defaultDataPoint: null; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>>' is not assignable to type '_DeepPartialObject<{ defaultDataPoint: []; } & PluginDatasetOptionsByType<"bar">> & ChartDatasetProperties<"bar", "bar">'.
-                        Type '_DeepPartialObject<{ defaultDataPoint: []; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>> & ChartDatasetProperties<keyof ChartTypeRegistry, keyof ChartTypeRegistry> & _DeepPartialObject<{ defaultDataPoint: null; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>>' is not assignable to type '_DeepPartialObject<{ defaultDataPoint: []; } & PluginDatasetOptionsByType<"bar">>'.
-                          Types of property 'tooltip' are incompatible.
-                            Type '_DeepPartialObject<TooltipDatasetOptions<keyof ChartTypeRegistry>> | undefined' is not assignable to type '_DeepPartialObject<TooltipDatasetOptions<"bar">> | undefined'.
-                              Type '_DeepPartialObject<TooltipDatasetOptions<keyof ChartTypeRegistry>>' is not assignable to type '_DeepPartialObject<TooltipDatasetOptions<"bar">>'.
-                                Types of property 'callbacks' are incompatible.
-                                  Type 'TooltipDatasetCallbacks<keyof ChartTypeRegistry, TooltipModel<keyof ChartTypeRegistry>> | undefined' is not assignable to type 'TooltipDatasetCallbacks<"bar", TooltipModel<"bar">> | undefined'.
-                                    Type 'TooltipDatasetCallbacks<keyof ChartTypeRegistry, TooltipModel<keyof ChartTypeRegistry>>' is not assignable to type 'TooltipDatasetCallbacks<"bar", TooltipModel<"bar">>'.
-                                      Type 'TooltipModel<"bar">' is not assignable to type 'TooltipModel<keyof ChartTypeRegistry>'.
-                                        The types of 'chart.config.options' are incompatible between these types.
-                                          Type '_DeepPartialObject<CoreChartOptions<"bar"> & DatasetChartOptions<"bar"> & "bar">' is not assignable to type '_DeepPartialObject<CoreChartOptions<keyof ChartTypeRegistry> & DatasetChartOptions<keyof ChartTypeRegistry> & "bar"> | _DeepPartialObject<CoreChartOptions<keyof ChartTypeRegistry> & DatasetChartOptions<keyof ChartTypeRegistry> & "line">'.
-                                            Type '_DeepPartialObject<CoreChartOptions<"bar"> & DatasetChartOptions<"bar"> & "bar">' is not assignable to type '_DeepPartialObject<CoreChartOptions<keyof ChartTypeRegistry> & DatasetChartOptions<keyof ChartTypeRegistry> & "line">'.
-                                              Types of property 'backgroundColor' are incompatible.
-                                                Type 'Scriptable<number, ScriptableContext<"bar">> | undefined' is not assignable to type 'Scriptable<number, ScriptableContext<keyof ChartTypeRegistry>> | undefined'.
-                                                  Type 'Scriptable<number, ScriptableContext<"bar">>' is not assignable to type 'Scriptable<number, ScriptableContext<keyof ChartTypeRegistry>>'.
-                                                    Type 'ScriptableContext<keyof ChartTypeRegistry>' is not assignable to type 'ScriptableContext<"bar">'.
-                                                      Types of property 'dataset' are incompatible.
-                                                        Type '_DeepPartialObject<{ defaultDataPoint: []; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>> & ChartDatasetProperties<keyof ChartTypeRegistry, keyof ChartTypeRegistry> & _DeepPartialObject<{ defaultDataPoint: null; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>>' is not assignable to type '_DeepPartialObject<{ defaultDataPoint: []; } & PluginDatasetOptionsByType<"bar">> & ChartDatasetProperties<"bar", "bar">'.
-                                                          Type '_DeepPartialObject<{ defaultDataPoint: []; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>> & ChartDatasetProperties<keyof ChartTypeRegistry, keyof ChartTypeRegistry> & _DeepPartialObject<{ defaultDataPoint: null; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>>' is not assignable to type 'ChartDatasetProperties<"bar", "bar">'.
-                                                            Types of property 'data' are incompatible.
-                                                              Type 'keyof ChartTypeRegistry' is not assignable to type '"bar"'.
-                                                                Type '"line"' is not assignable to type '"bar"'.
+      The types of 'config.data.datasets.tooltip' are incompatible between these types.
+        Type '_DeepPartialObject<TooltipDatasetOptions<"bar">> | undefined' is not assignable to type '_DeepPartialObject<TooltipDatasetOptions<keyof ChartTypeRegistry>> | undefined'.
+          Type '_DeepPartialObject<TooltipDatasetOptions<"bar">>' is not assignable to type '_DeepPartialObject<TooltipDatasetOptions<keyof ChartTypeRegistry>>'.
+            Types of property 'callbacks' are incompatible.
+              Type 'TooltipDatasetCallbacks<"bar", TooltipModel<"bar">> | undefined' is not assignable to type 'TooltipDatasetCallbacks<keyof ChartTypeRegistry, TooltipModel<keyof ChartTypeRegistry>> | undefined'.
+                Type 'TooltipDatasetCallbacks<"bar", TooltipModel<"bar">>' is not assignable to type 'TooltipDatasetCallbacks<keyof ChartTypeRegistry, TooltipModel<keyof ChartTypeRegistry>>'.
+                  Type 'TooltipModel<keyof ChartTypeRegistry>' is not assignable to type 'TooltipModel<"bar">'.
+                    The types of 'chart.config.data.datasets.tooltip' are incompatible between these types.
+                      Type '_DeepPartialObject<TooltipDatasetOptions<keyof ChartTypeRegistry>> | undefined' is not assignable to type '_DeepPartialObject<TooltipDatasetOptions<"bar">> | undefined'.
+                        Type '_DeepPartialObject<TooltipDatasetOptions<keyof ChartTypeRegistry>>' is not assignable to type '_DeepPartialObject<TooltipDatasetOptions<"bar">>'.
+                          Types of property 'callbacks' are incompatible.
+                            Type 'TooltipDatasetCallbacks<keyof ChartTypeRegistry, TooltipModel<keyof ChartTypeRegistry>> | undefined' is not assignable to type 'TooltipDatasetCallbacks<"bar", TooltipModel<"bar">> | undefined'.
+                              Type 'TooltipDatasetCallbacks<keyof ChartTypeRegistry, TooltipModel<keyof ChartTypeRegistry>>' is not assignable to type 'TooltipDatasetCallbacks<"bar", TooltipModel<"bar">>'.
+                                Type 'TooltipModel<"bar">' is not assignable to type 'TooltipModel<keyof ChartTypeRegistry>'.
+                                  The types of 'options.animation.delay' are incompatible between these types.
+                                    Type 'Scriptable<number, ScriptableContext<"bar">>' is not assignable to type 'Scriptable<number, ScriptableContext<keyof ChartTypeRegistry>>'.
+                                      Type 'ScriptableContext<keyof ChartTypeRegistry>' is not assignable to type 'ScriptableContext<"bar">'.
+                                        Types of property 'dataset' are incompatible.
+                                          Type '_DeepPartialObject<{ defaultDataPoint: []; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>> & ChartDatasetProperties<keyof ChartTypeRegistry, keyof ChartTypeRegistry> & _DeepPartialObject<{ defaultDataPoint: null; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>>' is not assignable to type '_DeepPartialObject<{ defaultDataPoint: []; } & PluginDatasetOptionsByType<"bar">> & ChartDatasetProperties<"bar", "bar">'.
+                                            Type '_DeepPartialObject<{ defaultDataPoint: []; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>> & ChartDatasetProperties<keyof ChartTypeRegistry, keyof ChartTypeRegistry> & _DeepPartialObject<{ defaultDataPoint: null; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>>' is not assignable to type 'ChartDatasetProperties<"bar", "bar">'.
+                                              Types of property 'data' are incompatible.
+                                                Type 'keyof ChartTypeRegistry' is not assignable to type '"bar"'.
+                                                  Type '"line"' is not assignable to type '"bar"'.
 
 
 ==== varianceCircularityHidesInvariance.ts (1 errors) ====
@@ -107,35 +100,28 @@ varianceCircularityHidesInvariance.ts(69,37): error TS2322: Type '(chart: Chart)
 !!! error TS2322: Type '(chart: Chart) => void' is not assignable to type '(chart: Chart<"bar", "bar">) => void'.
 !!! error TS2322:   Types of parameters 'chart' and 'chart' are incompatible.
 !!! error TS2322:     Type 'Chart<"bar", "bar">' is not assignable to type 'Chart<keyof ChartTypeRegistry, keyof ChartTypeRegistry>'.
-!!! error TS2322:       The types of 'config.options' are incompatible between these types.
-!!! error TS2322:         Type '_DeepPartialObject<CoreChartOptions<"bar"> & DatasetChartOptions<"bar"> & "bar">' is not assignable to type '_DeepPartialObject<CoreChartOptions<keyof ChartTypeRegistry> & DatasetChartOptions<keyof ChartTypeRegistry> & "bar"> | _DeepPartialObject<CoreChartOptions<keyof ChartTypeRegistry> & DatasetChartOptions<keyof ChartTypeRegistry> & "line">'.
-!!! error TS2322:           Type '_DeepPartialObject<CoreChartOptions<"bar"> & DatasetChartOptions<"bar"> & "bar">' is not assignable to type '_DeepPartialObject<CoreChartOptions<keyof ChartTypeRegistry> & DatasetChartOptions<keyof ChartTypeRegistry> & "line">'.
-!!! error TS2322:             Types of property 'backgroundColor' are incompatible.
-!!! error TS2322:               Type 'Scriptable<number, ScriptableContext<"bar">> | undefined' is not assignable to type 'Scriptable<number, ScriptableContext<keyof ChartTypeRegistry>> | undefined'.
-!!! error TS2322:                 Type 'Scriptable<number, ScriptableContext<"bar">>' is not assignable to type 'Scriptable<number, ScriptableContext<keyof ChartTypeRegistry>>'.
-!!! error TS2322:                   Type 'ScriptableContext<keyof ChartTypeRegistry>' is not assignable to type 'ScriptableContext<"bar">'.
-!!! error TS2322:                     Types of property 'dataset' are incompatible.
-!!! error TS2322:                       Type '_DeepPartialObject<{ defaultDataPoint: []; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>> & ChartDatasetProperties<keyof ChartTypeRegistry, keyof ChartTypeRegistry> & _DeepPartialObject<{ defaultDataPoint: null; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>>' is not assignable to type '_DeepPartialObject<{ defaultDataPoint: []; } & PluginDatasetOptionsByType<"bar">> & ChartDatasetProperties<"bar", "bar">'.
-!!! error TS2322:                         Type '_DeepPartialObject<{ defaultDataPoint: []; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>> & ChartDatasetProperties<keyof ChartTypeRegistry, keyof ChartTypeRegistry> & _DeepPartialObject<{ defaultDataPoint: null; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>>' is not assignable to type '_DeepPartialObject<{ defaultDataPoint: []; } & PluginDatasetOptionsByType<"bar">>'.
-!!! error TS2322:                           Types of property 'tooltip' are incompatible.
-!!! error TS2322:                             Type '_DeepPartialObject<TooltipDatasetOptions<keyof ChartTypeRegistry>> | undefined' is not assignable to type '_DeepPartialObject<TooltipDatasetOptions<"bar">> | undefined'.
-!!! error TS2322:                               Type '_DeepPartialObject<TooltipDatasetOptions<keyof ChartTypeRegistry>>' is not assignable to type '_DeepPartialObject<TooltipDatasetOptions<"bar">>'.
-!!! error TS2322:                                 Types of property 'callbacks' are incompatible.
-!!! error TS2322:                                   Type 'TooltipDatasetCallbacks<keyof ChartTypeRegistry, TooltipModel<keyof ChartTypeRegistry>> | undefined' is not assignable to type 'TooltipDatasetCallbacks<"bar", TooltipModel<"bar">> | undefined'.
-!!! error TS2322:                                     Type 'TooltipDatasetCallbacks<keyof ChartTypeRegistry, TooltipModel<keyof ChartTypeRegistry>>' is not assignable to type 'TooltipDatasetCallbacks<"bar", TooltipModel<"bar">>'.
-!!! error TS2322:                                       Type 'TooltipModel<"bar">' is not assignable to type 'TooltipModel<keyof ChartTypeRegistry>'.
-!!! error TS2322:                                         The types of 'chart.config.options' are incompatible between these types.
-!!! error TS2322:                                           Type '_DeepPartialObject<CoreChartOptions<"bar"> & DatasetChartOptions<"bar"> & "bar">' is not assignable to type '_DeepPartialObject<CoreChartOptions<keyof ChartTypeRegistry> & DatasetChartOptions<keyof ChartTypeRegistry> & "bar"> | _DeepPartialObject<CoreChartOptions<keyof ChartTypeRegistry> & DatasetChartOptions<keyof ChartTypeRegistry> & "line">'.
-!!! error TS2322:                                             Type '_DeepPartialObject<CoreChartOptions<"bar"> & DatasetChartOptions<"bar"> & "bar">' is not assignable to type '_DeepPartialObject<CoreChartOptions<keyof ChartTypeRegistry> & DatasetChartOptions<keyof ChartTypeRegistry> & "line">'.
-!!! error TS2322:                                               Types of property 'backgroundColor' are incompatible.
-!!! error TS2322:                                                 Type 'Scriptable<number, ScriptableContext<"bar">> | undefined' is not assignable to type 'Scriptable<number, ScriptableContext<keyof ChartTypeRegistry>> | undefined'.
-!!! error TS2322:                                                   Type 'Scriptable<number, ScriptableContext<"bar">>' is not assignable to type 'Scriptable<number, ScriptableContext<keyof ChartTypeRegistry>>'.
-!!! error TS2322:                                                     Type 'ScriptableContext<keyof ChartTypeRegistry>' is not assignable to type 'ScriptableContext<"bar">'.
-!!! error TS2322:                                                       Types of property 'dataset' are incompatible.
-!!! error TS2322:                                                         Type '_DeepPartialObject<{ defaultDataPoint: []; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>> & ChartDatasetProperties<keyof ChartTypeRegistry, keyof ChartTypeRegistry> & _DeepPartialObject<{ defaultDataPoint: null; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>>' is not assignable to type '_DeepPartialObject<{ defaultDataPoint: []; } & PluginDatasetOptionsByType<"bar">> & ChartDatasetProperties<"bar", "bar">'.
-!!! error TS2322:                                                           Type '_DeepPartialObject<{ defaultDataPoint: []; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>> & ChartDatasetProperties<keyof ChartTypeRegistry, keyof ChartTypeRegistry> & _DeepPartialObject<{ defaultDataPoint: null; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>>' is not assignable to type 'ChartDatasetProperties<"bar", "bar">'.
-!!! error TS2322:                                                             Types of property 'data' are incompatible.
-!!! error TS2322:                                                               Type 'keyof ChartTypeRegistry' is not assignable to type '"bar"'.
-!!! error TS2322:                                                                 Type '"line"' is not assignable to type '"bar"'.
+!!! error TS2322:       The types of 'config.data.datasets.tooltip' are incompatible between these types.
+!!! error TS2322:         Type '_DeepPartialObject<TooltipDatasetOptions<"bar">> | undefined' is not assignable to type '_DeepPartialObject<TooltipDatasetOptions<keyof ChartTypeRegistry>> | undefined'.
+!!! error TS2322:           Type '_DeepPartialObject<TooltipDatasetOptions<"bar">>' is not assignable to type '_DeepPartialObject<TooltipDatasetOptions<keyof ChartTypeRegistry>>'.
+!!! error TS2322:             Types of property 'callbacks' are incompatible.
+!!! error TS2322:               Type 'TooltipDatasetCallbacks<"bar", TooltipModel<"bar">> | undefined' is not assignable to type 'TooltipDatasetCallbacks<keyof ChartTypeRegistry, TooltipModel<keyof ChartTypeRegistry>> | undefined'.
+!!! error TS2322:                 Type 'TooltipDatasetCallbacks<"bar", TooltipModel<"bar">>' is not assignable to type 'TooltipDatasetCallbacks<keyof ChartTypeRegistry, TooltipModel<keyof ChartTypeRegistry>>'.
+!!! error TS2322:                   Type 'TooltipModel<keyof ChartTypeRegistry>' is not assignable to type 'TooltipModel<"bar">'.
+!!! error TS2322:                     The types of 'chart.config.data.datasets.tooltip' are incompatible between these types.
+!!! error TS2322:                       Type '_DeepPartialObject<TooltipDatasetOptions<keyof ChartTypeRegistry>> | undefined' is not assignable to type '_DeepPartialObject<TooltipDatasetOptions<"bar">> | undefined'.
+!!! error TS2322:                         Type '_DeepPartialObject<TooltipDatasetOptions<keyof ChartTypeRegistry>>' is not assignable to type '_DeepPartialObject<TooltipDatasetOptions<"bar">>'.
+!!! error TS2322:                           Types of property 'callbacks' are incompatible.
+!!! error TS2322:                             Type 'TooltipDatasetCallbacks<keyof ChartTypeRegistry, TooltipModel<keyof ChartTypeRegistry>> | undefined' is not assignable to type 'TooltipDatasetCallbacks<"bar", TooltipModel<"bar">> | undefined'.
+!!! error TS2322:                               Type 'TooltipDatasetCallbacks<keyof ChartTypeRegistry, TooltipModel<keyof ChartTypeRegistry>>' is not assignable to type 'TooltipDatasetCallbacks<"bar", TooltipModel<"bar">>'.
+!!! error TS2322:                                 Type 'TooltipModel<"bar">' is not assignable to type 'TooltipModel<keyof ChartTypeRegistry>'.
+!!! error TS2322:                                   The types of 'options.animation.delay' are incompatible between these types.
+!!! error TS2322:                                     Type 'Scriptable<number, ScriptableContext<"bar">>' is not assignable to type 'Scriptable<number, ScriptableContext<keyof ChartTypeRegistry>>'.
+!!! error TS2322:                                       Type 'ScriptableContext<keyof ChartTypeRegistry>' is not assignable to type 'ScriptableContext<"bar">'.
+!!! error TS2322:                                         Types of property 'dataset' are incompatible.
+!!! error TS2322:                                           Type '_DeepPartialObject<{ defaultDataPoint: []; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>> & ChartDatasetProperties<keyof ChartTypeRegistry, keyof ChartTypeRegistry> & _DeepPartialObject<{ defaultDataPoint: null; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>>' is not assignable to type '_DeepPartialObject<{ defaultDataPoint: []; } & PluginDatasetOptionsByType<"bar">> & ChartDatasetProperties<"bar", "bar">'.
+!!! error TS2322:                                             Type '_DeepPartialObject<{ defaultDataPoint: []; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>> & ChartDatasetProperties<keyof ChartTypeRegistry, keyof ChartTypeRegistry> & _DeepPartialObject<{ defaultDataPoint: null; } & PluginDatasetOptionsByType<keyof ChartTypeRegistry>>' is not assignable to type 'ChartDatasetProperties<"bar", "bar">'.
+!!! error TS2322:                                               Types of property 'data' are incompatible.
+!!! error TS2322:                                                 Type 'keyof ChartTypeRegistry' is not assignable to type '"bar"'.
+!!! error TS2322:                                                   Type '"line"' is not assignable to type '"bar"'.
 !!! related TS6500 varianceCircularityHidesInvariance.ts:25:5: The expected type comes from property 'beforeDraw' which is declared here on type 'Plugin<"bar">'
     

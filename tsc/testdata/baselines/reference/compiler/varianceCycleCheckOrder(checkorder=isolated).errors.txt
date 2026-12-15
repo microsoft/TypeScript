@@ -1,0 +1,182 @@
+varianceCycleCheckOrder.ts(15,18): error TS2322: Type 'G1<string | number>' is not assignable to type 'G1<string>'.
+  Type 'string | number' is not assignable to type 'string'.
+    Type 'number' is not assignable to type 'string'.
+varianceCycleCheckOrder.ts(29,18): error TS2322: Type 'G1<string>' is not assignable to type 'G1<string | number>'.
+  Type 'string | number' is not assignable to type 'string'.
+    Type 'number' is not assignable to type 'string'.
+varianceCycleCheckOrder.ts(43,18): error TS2322: Type 'G1<number>' is not assignable to type 'G1<string>'.
+  Type 'number' is not assignable to type 'string'.
+varianceCycleCheckOrder.ts(57,18): error TS2322: Type 'G1<string>' is not assignable to type 'G1<string | number>'.
+  Type 'string | number' is not assignable to type 'string'.
+    Type 'number' is not assignable to type 'string'.
+varianceCycleCheckOrder.ts(71,18): error TS2322: Type 'G1<string | number, string | number>' is not assignable to type 'G1<string | number, string>'.
+  Type 'string | number' is not assignable to type 'string'.
+    Type 'number' is not assignable to type 'string'.
+varianceCycleCheckOrder.ts(85,18): error TS2322: Type 'G1<string | number>' is not assignable to type 'G1<string>'.
+  Type 'string | number' is not assignable to type 'string'.
+    Type 'number' is not assignable to type 'string'.
+varianceCycleCheckOrder.ts(100,18): error TS2322: Type 'G1<string>' is not assignable to type 'G1<boolean>'.
+  Type 'string' is not assignable to type 'boolean'.
+varianceCycleCheckOrder.ts(114,18): error TS2322: Type 'G1<number>' is not assignable to type 'G1<string>'.
+  The types returned by 'next().next' are incompatible between these types.
+    Type '(x: G1<number | null>) => void' is not assignable to type '(x: G1<string | null>) => void'.
+      Types of parameters 'x' and 'x' are incompatible.
+        Type 'G1<string | null>' is not assignable to type 'G1<number | null>'.
+          The types returned by 'next().value' are incompatible between these types.
+            Type 'string | null' is not assignable to type 'number | null'.
+              Type 'string' is not assignable to type 'number'.
+
+
+==== varianceCycleCheckOrder.ts (8 errors) ====
+    // In each namespace the generic types form a variance cycle. The assignment
+    // to `check` is an error, which must be reported whichever type in the cycle
+    // has its variance measured first: `trigger` measures G0's, `u` measures G1's.
+    
+    namespace CovariantProperty {
+        interface G0<T, U> { next(): G1<T>; value: U; }
+        interface G1<T> { next: G0<T, T>; }
+    
+        declare const x0: G0<number, string>;
+        export const trigger: G0<number, string | boolean> = x0;
+    
+        declare const cond: boolean;
+        declare const x1: G1<string | number>;
+        declare const y1: G1<string>;
+        export const check: G1<string> = x1;
+                     ~~~~~
+!!! error TS2322: Type 'G1<string | number>' is not assignable to type 'G1<string>'.
+!!! error TS2322:   Type 'string | number' is not assignable to type 'string'.
+!!! error TS2322:     Type 'number' is not assignable to type 'string'.
+        export const u = cond ? x1 : y1;
+    }
+    
+    namespace ContravariantFunction {
+        interface G0<T, U> { next(): G1<T>; accept: (x: U) => void; }
+        interface G1<T> { next(): G0<T, T>; }
+    
+        declare const x0: G0<never, string | boolean>;
+        export const trigger: G0<never, string> = x0;
+    
+        declare const cond: boolean;
+        declare const x1: G1<string>;
+        declare const y1: G1<string | number>;
+        export const check: G1<string | number> = x1;
+                     ~~~~~
+!!! error TS2322: Type 'G1<string>' is not assignable to type 'G1<string | number>'.
+!!! error TS2322:   Type 'string | number' is not assignable to type 'string'.
+!!! error TS2322:     Type 'number' is not assignable to type 'string'.
+        export const u = cond ? x1 : y1;
+    }
+    
+    namespace CallbackMethod {
+        interface G0<T, U> { next(): G1<T>; on(fn: (x: T) => void): void; }
+        interface G1<T> { next: G0<T, T>; }
+    
+        declare const x0: G0<number, string>;
+        export const trigger: G0<number, string | boolean> = x0;
+    
+        declare const cond: boolean;
+        declare const x1: G1<number>;
+        declare const y1: G1<string>;
+        export const check: G1<string> = x1;
+                     ~~~~~
+!!! error TS2322: Type 'G1<number>' is not assignable to type 'G1<string>'.
+!!! error TS2322:   Type 'number' is not assignable to type 'string'.
+        export const u = cond ? x1 : y1;
+    }
+    
+    namespace ExplicitIn {
+        interface G0<T, in U> { next(): G1<T>; value(x: U): void; }
+        interface G1<T> { next(): G0<T, T>; }
+    
+        declare const x0: G0<string, string | boolean>;
+        export const trigger: G0<string, string> = x0;
+    
+        declare const cond: boolean;
+        declare const x1: G1<string>;
+        declare const y1: G1<string | number>;
+        export const check: G1<string | number> = x1;
+                     ~~~~~
+!!! error TS2322: Type 'G1<string>' is not assignable to type 'G1<string | number>'.
+!!! error TS2322:   Type 'string | number' is not assignable to type 'string'.
+!!! error TS2322:     Type 'number' is not assignable to type 'string'.
+        export const u = cond ? x1 : y1;
+    }
+    
+    namespace SwappedSelfReference {
+        interface G0<T> { next(): G1<T | null, T>; readonly value: T; }
+        interface G1<T, U> { readonly next: G0<U | null>; extra(x: G1<U, T>): void; }
+    
+        declare const x0: G0<string>;
+        export const trigger: G0<string | boolean> = x0;
+    
+        declare const cond: boolean;
+        declare const x1: G1<string | number, string | number>;
+        declare const y1: G1<string | number, string>;
+        export const check: G1<string | number, string> = x1;
+                     ~~~~~
+!!! error TS2322: Type 'G1<string | number, string | number>' is not assignable to type 'G1<string | number, string>'.
+!!! error TS2322:   Type 'string | number' is not assignable to type 'string'.
+!!! error TS2322:     Type 'number' is not assignable to type 'string'.
+        export const u = cond ? x1 : y1;
+    }
+    
+    namespace UnionProperty {
+        type G0<T, U> = { next(): G1<U>; value: T | U; };
+        interface G1<T> { next: G0<T, T | null>; }
+    
+        declare const x0: G0<string, boolean>;
+        export const trigger: G0<string | boolean, boolean> = x0;
+    
+        declare const cond: boolean;
+        declare const x1: G1<string | number>;
+        declare const y1: G1<string>;
+        export const check: G1<string> = x1;
+                     ~~~~~
+!!! error TS2322: Type 'G1<string | number>' is not assignable to type 'G1<string>'.
+!!! error TS2322:   Type 'string | number' is not assignable to type 'string'.
+!!! error TS2322:     Type 'number' is not assignable to type 'string'.
+        export const u = cond ? x1 : y1;
+    }
+    
+    namespace ThreeTypes {
+        interface G0<T> { next(): G1<T>; value(): T; }
+        type G1<T> = { next(): G2<T>; };
+        type G2<T> = { next(fn: (x: G0<T | null>) => void): void; };
+    
+        declare const x0: G0<string>;
+        export const trigger: G0<string | boolean> = x0;
+    
+        declare const cond: boolean;
+        declare const x1: G1<string>;
+        declare const y1: G1<boolean>;
+        export const check: G1<boolean> = x1;
+                     ~~~~~
+!!! error TS2322: Type 'G1<string>' is not assignable to type 'G1<boolean>'.
+!!! error TS2322:   Type 'string' is not assignable to type 'boolean'.
+        export const u = cond ? x1 : y1;
+    }
+    
+    namespace TypeAliases {
+        type G0<T, U> = { next: (x: G1<T>) => void; readonly value: U; };
+        type G1<T> = { next(): G0<T | null, T>; };
+    
+        declare const x0: G0<string, string>;
+        export const trigger: G0<string, string | boolean> = x0;
+    
+        declare const cond: boolean;
+        declare const x1: G1<number>;
+        declare const y1: G1<string>;
+        export const check: G1<string> = x1;
+                     ~~~~~
+!!! error TS2322: Type 'G1<number>' is not assignable to type 'G1<string>'.
+!!! error TS2322:   The types returned by 'next().next' are incompatible between these types.
+!!! error TS2322:     Type '(x: G1<number | null>) => void' is not assignable to type '(x: G1<string | null>) => void'.
+!!! error TS2322:       Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:         Type 'G1<string | null>' is not assignable to type 'G1<number | null>'.
+!!! error TS2322:           The types returned by 'next().value' are incompatible between these types.
+!!! error TS2322:             Type 'string | null' is not assignable to type 'number | null'.
+!!! error TS2322:               Type 'string' is not assignable to type 'number'.
+        export const u = cond ? x1 : y1;
+    }
+    
