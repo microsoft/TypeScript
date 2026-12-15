@@ -1,0 +1,328 @@
+//// [tests/cases/compiler/varianceCycleCheckOrder.ts] ////
+
+=== varianceCycleCheckOrder.ts ===
+// In each namespace the generic types form a variance cycle. The assignment
+// to `check` is an error, which must be reported whichever type in the cycle
+// has its variance measured first: `trigger` measures G0's, `u` measures G1's.
+
+namespace CovariantProperty {
+>CovariantProperty : typeof CovariantProperty
+
+    interface G0<T, U> { next(): G1<T>; value: U; }
+>next : () => G1<T>
+>value : U
+
+    interface G1<T> { next: G0<T, T>; }
+>next : G0<T, T>
+
+    declare const x0: G0<number, string>;
+>x0 : G0<number, string>
+
+    export const trigger: G0<number, string | boolean> = x0;
+>trigger : G0<number, string | boolean>
+>x0 : G0<number, string>
+
+    declare const cond: boolean;
+>cond : boolean
+
+    declare const x1: G1<string | number>;
+>x1 : G1<string | number>
+
+    declare const y1: G1<string>;
+>y1 : G1<string>
+
+    export const check: G1<string> = x1;
+>check : G1<string>
+>x1 : G1<string | number>
+
+    export const u = cond ? x1 : y1;
+>u : G1<string>
+>cond ? x1 : y1 : G1<string>
+>cond : boolean
+>x1 : G1<string | number>
+>y1 : G1<string>
+}
+
+namespace ContravariantFunction {
+>ContravariantFunction : typeof ContravariantFunction
+
+    interface G0<T, U> { next(): G1<T>; accept: (x: U) => void; }
+>next : () => G1<T>
+>accept : (x: U) => void
+>x : U
+
+    interface G1<T> { next(): G0<T, T>; }
+>next : () => G0<T, T>
+
+    declare const x0: G0<never, string | boolean>;
+>x0 : G0<never, string | boolean>
+
+    export const trigger: G0<never, string> = x0;
+>trigger : G0<never, string>
+>x0 : G0<never, string | boolean>
+
+    declare const cond: boolean;
+>cond : boolean
+
+    declare const x1: G1<string>;
+>x1 : G1<string>
+
+    declare const y1: G1<string | number>;
+>y1 : G1<string | number>
+
+    export const check: G1<string | number> = x1;
+>check : G1<string | number>
+>x1 : G1<string>
+
+    export const u = cond ? x1 : y1;
+>u : G1<string>
+>cond ? x1 : y1 : G1<string>
+>cond : boolean
+>x1 : G1<string>
+>y1 : G1<string | number>
+}
+
+namespace CallbackMethod {
+>CallbackMethod : typeof CallbackMethod
+
+    interface G0<T, U> { next(): G1<T>; on(fn: (x: T) => void): void; }
+>next : () => G1<T>
+>on : (fn: (x: T) => void) => void
+>fn : (x: T) => void
+>x : T
+
+    interface G1<T> { next: G0<T, T>; }
+>next : G0<T, T>
+
+    declare const x0: G0<number, string>;
+>x0 : G0<number, string>
+
+    export const trigger: G0<number, string | boolean> = x0;
+>trigger : G0<number, string | boolean>
+>x0 : G0<number, string>
+
+    declare const cond: boolean;
+>cond : boolean
+
+    declare const x1: G1<number>;
+>x1 : G1<number>
+
+    declare const y1: G1<string>;
+>y1 : G1<string>
+
+    export const check: G1<string> = x1;
+>check : G1<string>
+>x1 : G1<number>
+
+    export const u = cond ? x1 : y1;
+>u : G1<string>
+>cond ? x1 : y1 : G1<string>
+>cond : boolean
+>x1 : G1<number>
+>y1 : G1<string>
+}
+
+namespace ExplicitIn {
+>ExplicitIn : typeof ExplicitIn
+
+    interface G0<T, in U> { next(): G1<T>; value(x: U): void; }
+>next : () => G1<T>
+>value : (x: U) => void
+>x : U
+
+    interface G1<T> { next(): G0<T, T>; }
+>next : () => G0<T, T>
+
+    declare const x0: G0<string, string | boolean>;
+>x0 : G0<string, string | boolean>
+
+    export const trigger: G0<string, string> = x0;
+>trigger : G0<string, string>
+>x0 : G0<string, string | boolean>
+
+    declare const cond: boolean;
+>cond : boolean
+
+    declare const x1: G1<string>;
+>x1 : G1<string>
+
+    declare const y1: G1<string | number>;
+>y1 : G1<string | number>
+
+    export const check: G1<string | number> = x1;
+>check : G1<string | number>
+>x1 : G1<string>
+
+    export const u = cond ? x1 : y1;
+>u : G1<string>
+>cond ? x1 : y1 : G1<string>
+>cond : boolean
+>x1 : G1<string>
+>y1 : G1<string | number>
+}
+
+namespace SwappedSelfReference {
+>SwappedSelfReference : typeof SwappedSelfReference
+
+    interface G0<T> { next(): G1<T | null, T>; readonly value: T; }
+>next : () => G1<T | null, T>
+>value : T
+
+    interface G1<T, U> { readonly next: G0<U | null>; extra(x: G1<U, T>): void; }
+>next : G0<U | null>
+>extra : (x: G1<U, T>) => void
+>x : G1<U, T>
+
+    declare const x0: G0<string>;
+>x0 : G0<string>
+
+    export const trigger: G0<string | boolean> = x0;
+>trigger : G0<string | boolean>
+>x0 : G0<string>
+
+    declare const cond: boolean;
+>cond : boolean
+
+    declare const x1: G1<string | number, string | number>;
+>x1 : G1<string | number, string | number>
+
+    declare const y1: G1<string | number, string>;
+>y1 : G1<string | number, string>
+
+    export const check: G1<string | number, string> = x1;
+>check : G1<string | number, string>
+>x1 : G1<string | number, string | number>
+
+    export const u = cond ? x1 : y1;
+>u : G1<string | number, string>
+>cond ? x1 : y1 : G1<string | number, string>
+>cond : boolean
+>x1 : G1<string | number, string | number>
+>y1 : G1<string | number, string>
+}
+
+namespace UnionProperty {
+>UnionProperty : typeof UnionProperty
+
+    type G0<T, U> = { next(): G1<U>; value: T | U; };
+>G0 : G0<T, U>
+>next : () => G1<U>
+>value : T | U
+
+    interface G1<T> { next: G0<T, T | null>; }
+>next : G0<T, T | null>
+
+    declare const x0: G0<string, boolean>;
+>x0 : G0<string, boolean>
+
+    export const trigger: G0<string | boolean, boolean> = x0;
+>trigger : G0<string | boolean, boolean>
+>x0 : G0<string, boolean>
+
+    declare const cond: boolean;
+>cond : boolean
+
+    declare const x1: G1<string | number>;
+>x1 : G1<string | number>
+
+    declare const y1: G1<string>;
+>y1 : G1<string>
+
+    export const check: G1<string> = x1;
+>check : G1<string>
+>x1 : G1<string | number>
+
+    export const u = cond ? x1 : y1;
+>u : G1<string>
+>cond ? x1 : y1 : G1<string>
+>cond : boolean
+>x1 : G1<string | number>
+>y1 : G1<string>
+}
+
+namespace ThreeTypes {
+>ThreeTypes : typeof ThreeTypes
+
+    interface G0<T> { next(): G1<T>; value(): T; }
+>next : () => G1<T>
+>value : () => T
+
+    type G1<T> = { next(): G2<T>; };
+>G1 : G1<T>
+>next : () => G2<T>
+
+    type G2<T> = { next(fn: (x: G0<T | null>) => void): void; };
+>G2 : G2<T>
+>next : (fn: (x: G0<T | null>) => void) => void
+>fn : (x: G0<T | null>) => void
+>x : G0<T | null>
+
+    declare const x0: G0<string>;
+>x0 : G0<string>
+
+    export const trigger: G0<string | boolean> = x0;
+>trigger : G0<string | boolean>
+>x0 : G0<string>
+
+    declare const cond: boolean;
+>cond : boolean
+
+    declare const x1: G1<string>;
+>x1 : G1<string>
+
+    declare const y1: G1<boolean>;
+>y1 : G1<boolean>
+
+    export const check: G1<boolean> = x1;
+>check : G1<boolean>
+>x1 : G1<string>
+
+    export const u = cond ? x1 : y1;
+>u : G1<string>
+>cond ? x1 : y1 : G1<string>
+>cond : boolean
+>x1 : G1<string>
+>y1 : G1<boolean>
+}
+
+namespace TypeAliases {
+>TypeAliases : typeof TypeAliases
+
+    type G0<T, U> = { next: (x: G1<T>) => void; readonly value: U; };
+>G0 : G0<T, U>
+>next : (x: G1<T>) => void
+>x : G1<T>
+>value : U
+
+    type G1<T> = { next(): G0<T | null, T>; };
+>G1 : G1<T>
+>next : () => G0<T | null, T>
+
+    declare const x0: G0<string, string>;
+>x0 : G0<string, string>
+
+    export const trigger: G0<string, string | boolean> = x0;
+>trigger : G0<string, string | boolean>
+>x0 : G0<string, string>
+
+    declare const cond: boolean;
+>cond : boolean
+
+    declare const x1: G1<number>;
+>x1 : G1<number>
+
+    declare const y1: G1<string>;
+>y1 : G1<string>
+
+    export const check: G1<string> = x1;
+>check : G1<string>
+>x1 : G1<number>
+
+    export const u = cond ? x1 : y1;
+>u : G1<string>
+>cond ? x1 : y1 : G1<string>
+>cond : boolean
+>x1 : G1<number>
+>y1 : G1<string>
+}
+
