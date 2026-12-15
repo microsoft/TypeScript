@@ -1183,14 +1183,14 @@ func countGlobalSymbols(files []*ast.SourceFile) int {
 }
 
 func (c *Checker) reportUnreliableWorker(t *Type) *Type {
-	if t == c.markerSuperType || t == c.markerSubType || t == c.markerOtherType {
+	if t.flags&TypeFlagsTypeParameter != 0 && t.objectFlags&ObjectFlagsMarkerType != 0 {
 		c.reliabilityFlags |= RelationComparisonResultReportsUnreliable
 	}
 	return t
 }
 
 func (c *Checker) reportUnmeasurableWorker(t *Type) *Type {
-	if t == c.markerSuperType || t == c.markerSubType || t == c.markerOtherType {
+	if t.flags&TypeFlagsTypeParameter != 0 && t.objectFlags&ObjectFlagsMarkerType != 0 {
 		c.reliabilityFlags |= RelationComparisonResultReportsUnmeasurable
 	}
 	return t
@@ -26154,6 +26154,10 @@ func (c *Checker) newTypeParameter(symbol *ast.Symbol) *Type {
 	t := c.newType(TypeFlagsTypeParameter, ObjectFlagsNone, c.typeParameterArena.New().AsType(), typeKindTypeParameter)
 	t.symbol = symbol
 	return t
+}
+
+func (c *Checker) newMarkerType() *Type {
+	return c.newType(TypeFlagsTypeParameter, ObjectFlagsMarkerType, c.typeParameterArena.New().AsType(), typeKindTypeParameter)
 }
 
 // This function is used to propagate certain flags when creating new object type references and union types.

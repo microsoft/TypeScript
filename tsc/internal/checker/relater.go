@@ -1390,6 +1390,7 @@ func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type)
 			}
 			c.varianceStack = append(c.varianceStack, VarianceStackEntry{symbol, typeParameters})
 			variances := make([]VarianceFlags, len(typeParameters))
+			var markerSuperType, markerSubType, markerOtherType *Type
 			for i, tp := range typeParameters {
 				modifiers := c.getTypeParameterModifiers(tp)
 				var variance VarianceFlags
@@ -1408,16 +1409,26 @@ func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type)
 					// We first compare instantiations where the type parameter is replaced with
 					// marker types that have a known subtype relationship. From this we can infer
 					// invariance, covariance, contravariance or bivariance.
-					typeWithSuper := c.createMarkerType(symbol, tp, c.markerSuperType)
-					typeWithSub := c.createMarkerType(symbol, tp, c.markerSubType)
+					if markerSuperType == nil {
+						markerSuperType = c.newMarkerType()
+						markerSubType = c.newMarkerType()
+						markerSubType.AsTypeParameter().constraint = markerSuperType
+					}
+					typeWithSuper := c.createMarkerType(symbol, tp, markerSuperType)
+					typeWithSub := c.createMarkerType(symbol, tp, markerSubType)
 					variance = core.IfElse(c.isTypeAssignableTo(typeWithSub, typeWithSuper), VarianceFlagsCovariant, 0) |
 						core.IfElse(c.isTypeAssignableTo(typeWithSuper, typeWithSub), VarianceFlagsContravariant, 0)
 					// If the instantiations appear to be related bivariantly it may be because the
 					// type parameter is independent (i.e. it isn't witnessed anywhere in the generic
 					// type). To determine this we compare instantiations where the type parameter is
 					// replaced with marker types that are known to be unrelated.
-					if variance == VarianceFlagsBivariant && c.isTypeAssignableTo(c.createMarkerType(symbol, tp, c.markerOtherType), typeWithSuper) {
-						variance = VarianceFlagsIndependent
+					if variance == VarianceFlagsBivariant {
+						if markerOtherType == nil {
+							markerOtherType = c.newMarkerType()
+						}
+						if c.isTypeAssignableTo(c.createMarkerType(symbol, tp, markerOtherType), typeWithSuper) {
+							variance = VarianceFlagsIndependent
+						}
 					}
 					if c.reliabilityFlags&RelationComparisonResultReportsUnmeasurable != 0 {
 						variance |= VarianceFlagsUnmeasurable
@@ -1456,13 +1467,17 @@ func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type)
 			if minIndex > stackIndex {
 				saveVarianceStack := c.varianceStack
 				c.varianceStack = append([]VarianceStackEntry(nil), c.varianceStack[:stackIndex]...)
+				// Reset any circularity marker for the symbol at which we're restarting the computation.
+				if e := c.varianceLinks.Get(saveVarianceStack[minIndex].symbol); e.variances != nil && len(e.variances) == 0 {
+					e.variances = nil
+				}
 				c.getVariancesWorker(saveVarianceStack[minIndex].symbol, saveVarianceStack[minIndex].typeParameters)
 				c.varianceStack = saveVarianceStack
 			}
 			// Store an empty slice to mark that we can't compute variances for this type because of a
 			// circularity. This causes relations to produce un-cached `TernaryUnknown` results. The empty
 			// slice is later replaced with actual variances once the circular computation completes.
-			if len(links.variances) == 0 {
+			if links.variances == nil {
 				links.variances = []VarianceFlags{}
 			}
 		}
