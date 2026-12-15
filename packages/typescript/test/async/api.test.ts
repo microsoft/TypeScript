@@ -11878,6 +11878,227 @@ describe("runWithTemporaryFileUpdate", { concurrency }, () => {
     });
 });
 
+describe("createPrograms contentMappers", { concurrency }, () => {
+    const skipWasm = { skip: process.env.TS_API_TEST_WASM ? "WASM cannot spawn external content mapper processes" : false };
+
+    function writeCompMapperPackage(directory: string): void {
+        const mapperDirectory = join(directory, "node_modules", "comp-mapper");
+        mkdirSync(mapperDirectory, { recursive: true });
+        const mapperScript = `
+            import { createMessageConnection } from ${JSON.stringify(new URL("../../vendor/vscode-jsonrpc/lib/node/main.js", import.meta.url).href)};
+            const connection = createMessageConnection(process.stdin, process.stdout);
+            connection.onRequest("initialize", () => ({ positionEncoding: "utf-8", diagnosticSource: "comp-mapper" }));
+            connection.onRequest("openProject", () => ({}));
+            connection.onRequest("closeProject", () => null);
+            connection.onRequest("transform", ({ content }) => {
+                const match = /<script>([\\s\\S]*?)<\\/script>/.exec(content);
+                return { text: match ? match[1] : "export {};", extension: ".ts" };
+            });
+            connection.listen();
+        `;
+        writeFileSync(
+            join(mapperDirectory, "package.json"),
+            JSON.stringify({
+                name: "comp-mapper",
+                version: "1.0.0",
+                typescript: {
+                    contentMapper: {
+                        exec: [process.execPath, "--input-type=module", "--eval", mapperScript],
+                        extensions: [".comp"],
+                        outputExtensions: { ".comp": ".ts" },
+                    },
+                },
+            }),
+        );
+    }
+
+    test("matches openProjects, supports parseConfigFile round-trip, and gates on runExternalCode", skipWasm, async t => {
+        const directory = mkdtempSync(join(tmpdir(), "ts-create-programs-mapper-"));
+        t.after(() => rmSync(directory, { recursive: true, force: true }));
+        writeCompMapperPackage(directory);
+        mkdirSync(join(directory, "src"), { recursive: true });
+        const configFile = toRootedFilePath(join(directory, "tsconfig.json"), /*currentDirectory*/ undefined);
+        const widgetFile = toRootedFilePath(join(directory, "src", "widget.comp"), /*currentDirectory*/ undefined);
+        const mainFile = toRootedFilePath(join(directory, "src", "main.ts"), /*currentDirectory*/ undefined);
+        writeFileSync(
+            configFile,
+            JSON.stringify({
+                compilerOptions: { noLib: true, module: "preserve", moduleResolution: "bundler" },
+                include: ["src"],
+                contentMappers: [{ package: "comp-mapper", extensions: [".comp"] }],
+            }),
+        );
+        writeFileSync(widgetFile, `<script>export const count: number = 42;</script><template>{{ count }}</template>`);
+        writeFileSync(mainFile, `import { count } from "./widget.comp"; export const doubled: number = count * 2;`);
+
+        await using api = new API({ cwd: directory, runExternalCode: true });
+        const parsed = await api.parseConfigFile(configFile);
+        assert.ok(parsed.contentMappers);
+        assert.equal(parsed.contentMappers.directory, toRootedFilePath(directory, /*currentDirectory*/ undefined));
+        assert.deepEqual(parsed.contentMappers.entries, [{
+            package: "comp-mapper",
+            extensions: [".comp"],
+            outputExtensions: { ".comp": ".ts" },
+        }]);
+
+        const configured = await api.createSnapshot({ openProjects: [configFile] });
+        const configuredProgram = configured.getConfiguredProject(configFile)!.program;
+        const configuredFiles = [...await configuredProgram.getSourceFileNames()].sort();
+        const configuredErrors = await configuredProgram.getSemanticDiagnostics();
+        assert.deepEqual(configuredFiles, [mainFile, widgetFile].sort());
+        assert.equal(configuredErrors.length, 0);
+
+        const synthetic = await api.createSnapshot({
+            createPrograms: [{
+                rootFiles: parsed.fileNames,
+                compilerOptions: parsed.options,
+                options: { contentMappers: parsed.contentMappers },
+            }],
+        });
+        const syntheticProgram = synthetic.operation.createdPrograms[0];
+        assert.deepEqual([...await syntheticProgram.getSourceFileNames()].sort(), configuredFiles);
+        assert.equal((await syntheticProgram.getSemanticDiagnostics()).length, 0);
+
+        // Relative directory is normalized against API cwd.
+        const relativeSynthetic = await api.createSnapshot({
+            createPrograms: [{
+                rootFiles: [mainFile],
+                compilerOptions: parsed.options,
+                options: { contentMappers: { directory: ".", entries: [{ package: "comp-mapper", extensions: [".comp"] }] } },
+            }],
+        });
+        const relativeProgram = relativeSynthetic.operation.createdPrograms[0];
+        assert.deepEqual([...await relativeProgram.getSourceFileNames()].sort(), configuredFiles);
+        assert.equal((await relativeProgram.getSemanticDiagnostics()).length, 0);
+
+        // Without runExternalCode, execution is gated and reports TS18068.
+        await using gatedApi = new API({ cwd: directory });
+        const gated = await gatedApi.createSnapshot({
+            createPrograms: [{
+                rootFiles: parsed.fileNames,
+                compilerOptions: parsed.options,
+                options: { contentMappers: parsed.contentMappers },
+            }],
+        });
+        const gatedDiags = await gated.operation.createdPrograms[0].getProgramDiagnostics();
+        assert.equal(gatedDiags.some(d => d.code === 18068), true);
+    });
+
+    test("combines contentMappers with static and callback moduleResolver", skipWasm, async t => {
+        const directory = mkdtempSync(join(tmpdir(), "ts-create-programs-mapper-resolver-"));
+        t.after(() => rmSync(directory, { recursive: true, force: true }));
+        writeCompMapperPackage(directory);
+        mkdirSync(join(directory, "src"), { recursive: true });
+        mkdirSync(join(directory, "packages", "ui"), { recursive: true });
+        const mainFile = toRootedFilePath(join(directory, "src", "main.ts"), /*currentDirectory*/ undefined);
+        const widgetFile = toRootedFilePath(join(directory, "packages", "ui", "widget.comp"), /*currentDirectory*/ undefined);
+        writeFileSync(widgetFile, `<script>export const label: string = "ok";</script>`);
+        writeFileSync(mainFile, `import { label } from "@ws/ui/widget"; export const out: string = label;`);
+
+        await using api = new API({ cwd: directory, runExternalCode: true });
+        const compilerOptions = { noLib: true, module: 200, moduleResolution: 100 };
+        const contentMappers = {
+            directory,
+            entries: [{ package: "comp-mapper", extensions: [".comp"] }],
+        };
+
+        const staticResolver = await api.createModuleResolver(compilerOptions, {
+            moduleResolutions: {
+                fallback: "resolve",
+                entries: [{ moduleName: "@ws/ui/widget", result: { resolvedFileName: widgetFile } }],
+            },
+        });
+        const staticSnapshot = await api.createSnapshot({
+            createPrograms: [{
+                rootFiles: [mainFile],
+                compilerOptions,
+                options: { moduleResolver: staticResolver, contentMappers },
+            }],
+        });
+        const staticProgram = staticSnapshot.operation.createdPrograms[0];
+        assert.deepEqual([...await staticProgram.getSourceFileNames()].sort(), [mainFile, widgetFile].sort());
+        assert.equal((await staticProgram.getSemanticDiagnostics()).length, 0);
+
+        const callbackResolver = await api.createModuleResolver(compilerOptions, {
+            resolveModuleName: (moduleName: string) => (
+                moduleName === "@ws/ui/widget" ? { resolvedFileName: widgetFile } : undefined
+            ),
+        });
+        const callbackSnapshot = await api.createSnapshot({
+            createPrograms: [{
+                rootFiles: [mainFile],
+                compilerOptions,
+                options: { moduleResolver: callbackResolver, contentMappers },
+            }],
+        });
+        const callbackProgram = callbackSnapshot.operation.createdPrograms[0];
+        assert.deepEqual([...await callbackProgram.getSourceFileNames()].sort(), [mainFile, widgetFile].sort());
+        assert.equal((await callbackProgram.getSemanticDiagnostics()).length, 0);
+    });
+
+    test("reconfigurePrograms adds and removes contentMappers and parseConfigFile preserves extends", skipWasm, async t => {
+        const directory = mkdtempSync(join(tmpdir(), "ts-create-programs-mapper-reconfig-"));
+        t.after(() => rmSync(directory, { recursive: true, force: true }));
+        writeCompMapperPackage(join(directory, "base"));
+        mkdirSync(join(directory, "app", "src"), { recursive: true });
+        const baseConfig = toRootedFilePath(join(directory, "base", "tsconfig.base.json"), /*currentDirectory*/ undefined);
+        const appConfig = toRootedFilePath(join(directory, "app", "tsconfig.json"), /*currentDirectory*/ undefined);
+        const widgetFile = toRootedFilePath(join(directory, "app", "src", "widget.comp"), /*currentDirectory*/ undefined);
+        const mainFile = toRootedFilePath(join(directory, "app", "src", "main.ts"), /*currentDirectory*/ undefined);
+        writeFileSync(
+            baseConfig,
+            JSON.stringify({
+                compilerOptions: { noLib: true, module: "preserve", moduleResolution: "bundler" },
+                // eslint-disable-next-line no-template-curly-in-string
+                contentMappers: [{ package: "comp-mapper", extensions: [".comp"], include: ["${configDir}/src/**/*.comp"] }],
+            }),
+        );
+        writeFileSync(
+            appConfig,
+            JSON.stringify({
+                extends: "../base/tsconfig.base.json",
+                include: ["src"],
+            }),
+        );
+        writeFileSync(widgetFile, `<script>export const count: number = 7;</script>`);
+        writeFileSync(mainFile, `import { count } from "./widget.comp"; export const out: number = count;`);
+
+        await using api = new API({ cwd: directory, runExternalCode: true });
+        const parsed = await api.parseConfigFile(appConfig);
+        assert.ok(parsed.contentMappers);
+        assert.equal(parsed.contentMappers.directory, toRootedFilePath(join(directory, "base"), /*currentDirectory*/ undefined));
+
+        const initial = await api.createSnapshot({
+            createPrograms: [{
+                rootFiles: [mainFile],
+                compilerOptions: parsed.options,
+            }],
+        });
+        const programId = initial.operation.createdPrograms[0].id;
+        assert.deepEqual((await initial.operation.createdPrograms[0].getSemanticDiagnostics()).map(d => d.code), [2307]);
+
+        const added = await initial.update({
+            reconfigurePrograms: [{
+                id: programId,
+                rootFiles: [mainFile],
+                compilerOptions: parsed.options,
+                options: { contentMappers: parsed.contentMappers },
+            }],
+        });
+        const addedDiags = await added.getProgram(programId)!.getSemanticDiagnostics();
+        assert.deepEqual(addedDiags.map(d => `${d.code}: ${d.text}`), []);
+
+        const removed = await added.update({
+            reconfigurePrograms: [{
+                id: programId,
+                rootFiles: [mainFile],
+                compilerOptions: parsed.options,
+            }],
+        });
+        assert.deepEqual((await removed.getProgram(programId)!.getSemanticDiagnostics()).map(d => d.code), [2307]);
+    });
+});
+
 function spawnAPIWithFS(
     files: Record<string, string> = { ...defaultFiles },
     onWrite?: (path: string) => void,
