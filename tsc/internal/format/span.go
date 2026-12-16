@@ -175,6 +175,7 @@ type formatSpanWorker struct {
 	childContextNode              *ast.Node
 	lastIndentedLine              int
 	indentationOnLastIndentedLine int
+	templateIndentationStack      []templateIndentationState
 
 	visitor                          *ast.NodeVisitor
 	visitingNode                     *ast.Node
@@ -183,6 +184,11 @@ type formatSpanWorker struct {
 	visitingUndecoratedNodeStartLine int
 
 	currentRules []*ruleImpl
+}
+
+type templateIndentationState struct {
+	lastIndentedLine              int
+	indentationOnLastIndentedLine int
 }
 
 func newFormatSpanWorker(
@@ -226,6 +232,7 @@ func (w *formatSpanWorker) execute(s *formattingScanner) []core.TextChange {
 	w.formattingScanner = s
 	w.indentationOnLastIndentedLine = -1
 	w.lastIndentedLine = -1
+	w.templateIndentationStack = w.templateIndentationStack[:0]
 	opt := GetFormatCodeSettingsFromContext(w.ctx)
 	w.formattingContext = NewFormattingContext(w.sourceFile, w.requestKind, opt)
 	// formatting context is used by rules provider
@@ -1110,6 +1117,24 @@ func (w *formatSpanWorker) consumeTokenAndAdvanceScanner(currentTokenInfo tokenI
 
 			w.lastIndentedLine = tokenStartLine
 			w.indentationOnLastIndentedLine = tokenIndentation
+		}
+	}
+
+	// Lines that begin inside template text are never indented, so after a multi-line template middle the
+	// last indented line may be inside a previous substitution. Restore the state from the template head
+	// so every substitution is indented relative to the statement containing the template.
+	switch currentTokenInfo.token.Kind {
+	case ast.KindTemplateHead:
+		w.templateIndentationStack = append(w.templateIndentationStack, templateIndentationState{w.lastIndentedLine, w.indentationOnLastIndentedLine})
+	case ast.KindTemplateMiddle:
+		if len(w.templateIndentationStack) > 0 && scanner.GetECMALineOfPosition(w.sourceFile, currentTokenInfo.token.Loc.End()) != tokenStartLine {
+			state := w.templateIndentationStack[len(w.templateIndentationStack)-1]
+			w.lastIndentedLine = state.lastIndentedLine
+			w.indentationOnLastIndentedLine = state.indentationOnLastIndentedLine
+		}
+	case ast.KindTemplateTail:
+		if len(w.templateIndentationStack) > 0 {
+			w.templateIndentationStack = w.templateIndentationStack[:len(w.templateIndentationStack)-1]
 		}
 	}
 
