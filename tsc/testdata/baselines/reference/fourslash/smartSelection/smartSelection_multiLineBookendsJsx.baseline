@@ -1,0 +1,33 @@
+// === Smart Selection ===
+const el = (
+    <div>
+        <span>/**/a</span>
+        <span>b</span>
+    </div>
+);
+
+              a       ↲
+        <span>a</span>↲
+
+        <span>a</span>
+        <span>b</span>↲
+••••      ↲
+
+    <div>
+        <span>a</span>
+        <span>b</span>
+    </div>↲
+
+           (
+    <div>
+        <span>a</span>
+        <span>b</span>
+    </div>
+) 
+
+const el = (
+    <div>
+        <span>a</span>
+        <span>b</span>
+    </div>
+);
