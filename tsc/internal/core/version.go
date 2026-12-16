@@ -5,7 +5,7 @@ import (
 )
 
 // This is a var so it can be overridden by ldflags.
-var version = "7.1.1-rc"
+var version = "7.1.2"
 
 func Version() string {
 	return version

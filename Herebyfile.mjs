@@ -136,7 +136,7 @@ const options = /** @type {Options} */ (rawOptions);
 
 // Release branches can edit this constant to publish a fixed stable version.
 // Main publishes prerelease builds of the TypeScript package.
-const typeScriptReleaseVersion = /** @type {string | undefined} */ ("7.1.1-rc");
+const typeScriptReleaseVersion = /** @type {string | undefined} */ ("7.1.2");
 const releaseVscodeTypescript = !!options.vscodeTypescriptRelease;
 const produceVscodeTypescriptVsix = releaseVscodeTypescript;
 // PR builds are published under a separate package name so that unreviewed
