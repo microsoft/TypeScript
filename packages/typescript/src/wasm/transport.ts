@@ -89,7 +89,17 @@ const poisonedExports = new WeakMap<WasmReactorExports, unknown>();
 const activeTransports = new WeakMap<WasmReactorExports, Set<WasmTransport>>();
 
 function toError(error: unknown): Error {
-    return error instanceof Error ? error : new Error(String(error));
+    if (error instanceof Error) {
+        return error;
+    }
+    let message: string;
+    try {
+        message = String(error);
+    }
+    catch {
+        message = "Unknown error";
+    }
+    return new Error(message, { cause: error });
 }
 
 function createPoisonedError(cause: unknown): Error {
