@@ -691,8 +691,7 @@ func functionSpan(ctx context.Context, node *ast.Node, body *ast.Node, sourceFil
 		foldingRange := rangeBetweenTokens(ctx, openToken, closeToken, sourceFile, true /*useFullStart*/, l)
 		// Strada marks non-arrow function bodies as autoCollapse, which VS uses for "Collapse to Definitions".
 		if foldingRange != nil && node.Kind != ast.KindArrowFunction && lsproto.GetClientCapabilities(ctx).VSSupportsVisualStudioExtensions {
-			kind := foldingRangeKindVSImplementation
-			foldingRange.Kind = &kind
+			foldingRange.Kind = new(foldingRangeKindVSImplementation)
 		}
 		return foldingRange
 	}
