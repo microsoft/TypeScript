@@ -122,6 +122,7 @@ extends:
                 displayName: Build and sign extensions
                 env:
                   MICROBUILD_PLUGIN_DIRECTORY: $(Agent.TempDirectory)/MicroBuild/Plugins
+                  NODE_USE_ENV_PROXY: '1'
                   SYSTEM_ACCESSTOKEN: $(System.AccessToken)
                   VSCODE_TYPESCRIPT_SIGN_TYPE: real
 

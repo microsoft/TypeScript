@@ -1,0 +1,13 @@
+{
+    "version": "7.0.2",
+    "tarballs": {
+        "typescript.tgz": "sha256:da2513f4b95176d6dde8b51aab7afe8a927656c9d277369793f77f7e59371c08",
+        "typescript-darwin-arm64.tgz": "sha256:902e2fe1cf0799198ef902c6b8c310a450fef629a6baba41d45641ef75c04ebd",
+        "typescript-darwin-x64.tgz": "sha256:eba158cb54050f723d5ff781438f33de5640054440bb4f2bd170cfe9bc2eb551",
+        "typescript-linux-arm.tgz": "sha256:33a15a7badb207a38957373c410b970319baac8960109232ab64502497caea06",
+        "typescript-linux-arm64.tgz": "sha256:c83d931ac9dd7549cde6e71246aa9d6a9812843023df3e277fe3b5dcf41dd0ea",
+        "typescript-linux-x64.tgz": "sha256:7ecad6f67377e831856367ab062ef394f21506a611405bf8ac0ff039348637d3",
+        "typescript-win32-arm64.tgz": "sha256:0a73534e6ee50cdbb2a29ac48657ca0ad13cf0f424cf63808e4df7baeb87b8be",
+        "typescript-win32-x64.tgz": "sha256:61fc4e141d2bc687db580e71bbfa63b9c209f0310645d82ca1b457eb3a24fd19"
+    }
+}
