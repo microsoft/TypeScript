@@ -462,5 +462,22 @@ describe("API over WebAssembly", () => {
         const asyncCallsAfterThrow = asyncMock.calls.length;
         asyncTransport.close();
         assert.strictEqual(asyncMock.calls.length, asyncCallsAfterThrow);
+
+        // Second transport constructor traps on an active instance: existing transport must not re-enter exports
+        const sharedError = new RangeError("constructor trap");
+        const sharedMock = makeMockInstance(() => 0);
+        const existingTransport = new WasmTransport({ instance: sharedMock.instance });
+        const origCreateSession = sharedMock.instance.exports.create_session;
+        sharedMock.instance.exports.create_session = () => {
+            sharedMock.calls.push("create_session");
+            throw sharedError;
+        };
+        assert.throws(() => new WasmTransport({ instance: sharedMock.instance }), error => error === sharedError);
+        sharedMock.instance.exports.create_session = origCreateSession;
+
+        const sharedCallsAfterThrow = sharedMock.calls.length;
+        assert.throws(() => existingTransport.requestSync("echo", "again"), /unusable after an unhandled exception/);
+        existingTransport.close();
+        assert.strictEqual(sharedMock.calls.length, sharedCallsAfterThrow);
     });
 });

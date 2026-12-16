@@ -126,7 +126,7 @@ export class WasmTransport {
             this.setFileSystem(options.fs);
         }
         catch (error) {
-            if (!this.poisoned) {
+            if (!this.isPoisoned()) {
                 this.callExport(() => this.exports.close_session());
             }
             throw error;
@@ -231,7 +231,7 @@ export class WasmTransport {
         if (this.closed) return;
         this.closed = true;
         try {
-            if (!this.poisoned) {
+            if (!this.isPoisoned()) {
                 this.callExport(() => this.exports.close_session());
             }
         }
@@ -411,6 +411,11 @@ export class WasmTransport {
     }
 
     private callExport<T>(fn: () => T): T {
+        if (this.isPoisoned()) {
+            const error = new Error("The TypeScript WASM reactor is unusable after an unhandled exception");
+            this.poison(error);
+            throw error;
+        }
         try {
             return fn();
         }
@@ -418,6 +423,10 @@ export class WasmTransport {
             this.poison(error);
             throw error;
         }
+    }
+
+    private isPoisoned(): boolean {
+        return this.poisoned || poisonedExports.has(this.exports);
     }
 
     private poison(error: unknown): void {
@@ -431,8 +440,10 @@ export class WasmTransport {
     }
 
     private ensureOpen(): void {
-        if (this.poisoned) {
-            throw new Error("The TypeScript WASM reactor is unusable after an unhandled exception");
+        if (this.isPoisoned()) {
+            const error = new Error("The TypeScript WASM reactor is unusable after an unhandled exception");
+            this.poison(error);
+            throw error;
         }
         if (this.closed) {
             throw new Error("The TypeScript WASM transport is closed");
