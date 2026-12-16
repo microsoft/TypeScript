@@ -794,6 +794,7 @@ type Checker struct {
 	noConstraintType                            *Type
 	circularConstraintType                      *Type
 	resolvingDefaultType                        *Type
+	markerTypeSymbols                           []*ast.Symbol
 	markerSuperTypeForCheck                     *Type
 	markerSubTypeForCheck                       *Type
 	noTypePredicate                             *TypePredicate
@@ -26149,8 +26150,11 @@ func (c *Checker) newTypeParameter(symbol *ast.Symbol) *Type {
 	return t
 }
 
-func (c *Checker) newMarkerType() *Type {
-	return c.newType(TypeFlagsTypeParameter, ObjectFlagsMarkerType, c.typeParameterArena.New().AsType(), typeKindTypeParameter)
+func (c *Checker) newMarkerType(rootSymbol *ast.Symbol) *Type {
+	t := c.newType(TypeFlagsTypeParameter, ObjectFlagsMarkerType, c.typeParameterArena.New().AsType(), typeKindTypeParameter)
+	t.AsTypeParameter().markerTypeIndex = int32(len(c.markerTypeSymbols))
+	c.markerTypeSymbols = append(c.markerTypeSymbols, rootSymbol)
+	return t
 }
 
 // This function is used to propagate certain flags when creating new object type references and union types.

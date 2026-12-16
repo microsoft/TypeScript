@@ -1512,6 +1512,7 @@ type TypeParameter struct {
 	constraint          *Type
 	target              *Type
 	mapper              *TypeMapper
+	markerTypeIndex     int32
 	isThisType          bool
 	isDistributed       bool
 	resolvedDefaultType *Type

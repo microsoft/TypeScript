@@ -1410,8 +1410,9 @@ func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type)
 					// marker types that have a known subtype relationship. From this we can infer
 					// invariance, covariance, contravariance or bivariance.
 					if markerSuperType == nil {
-						markerSuperType = c.newMarkerType()
-						markerSubType = c.newMarkerType()
+						c.markerTypeSymbols = append(c.markerTypeSymbols, symbol)
+						markerSuperType = c.newMarkerType(symbol)
+						markerSubType = c.newMarkerType(symbol)
 						markerSubType.AsTypeParameter().constraint = markerSuperType
 					}
 					typeWithSuper := c.createMarkerType(symbol, tp, markerSuperType)
@@ -1424,7 +1425,7 @@ func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type)
 					// replaced with marker types that are known to be unrelated.
 					if variance == VarianceFlagsBivariant {
 						if markerOtherType == nil {
-							markerOtherType = c.newMarkerType()
+							markerOtherType = c.newMarkerType(symbol)
 						}
 						if c.isTypeAssignableTo(c.createMarkerType(symbol, tp, markerOtherType), typeWithSuper) {
 							variance = VarianceFlagsIndependent
