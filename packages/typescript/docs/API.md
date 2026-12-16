@@ -2,8 +2,9 @@
   - [x] intro to dual-process architecture and IPC
   - [x] what remains client-side
   - [x] sync and async APIs
-  - [ ] snapshot model
-  - [ ] object model (identities and lifetimes)
+  - [x] snapshots and resource management
+    - [x] evolving snapshots
+    - [x] object model (identities and lifetimes)
   - [ ] AST representation
   - [ ] virtual file systems
   - [ ] performance considerations, batching, and generators
@@ -98,6 +99,8 @@ For the most part, each variant exposes exactly the same functionality, with a f
 
 In general, it's recommended to use the synchronous API unless the time spent waiting for responses could otherwise be put to good use, like managing other I/O.
 
+#### Async iteration
+
 One other consequence of using the asynchronous API is worth mentioning. A TypeScript `Node` has a `forEachChild` method that terminates early and returns the first non-`undefined` result from its callback:
 
 ```ts
@@ -127,6 +130,239 @@ async function getFirstAnyTypedChild(node: Node): Promise<Node> {
 }
 ```
 
-### The snapshot model
+#### Sync and async types
 
+Note that core compiler types like `Program`, `Type`, and `Symbol` are different between `"typescript/sync"` and `"typescript/async"` because they implement methods that make IPC calls, which return Promises in the async API.
 
+### Snapshots and resource management
+
+The biggest conceptual change in the TypeScript 7 API is that native compiler objects—that is, objects fetched over IPC and deserialized into JavaScript wrappers—have to be explicitly disposed in order to free them from memory. In TypeScript 6, you could rely on the garbage collector for everything:
+
+```ts
+// TS 6 API:
+{
+  const program = ts.createProgram(rootFilesAndOptions);
+  const checker = program.getTypeChecker();
+  const file = program.getSourceFile("main.ts");
+  const exports = checker.getExportsOfModule(file.symbol);
+  console.log(exports);
+}
+// All variables fall out of scope here and will be cleaned
+// up by the garbage collector.
+```
+
+But in TypeScript 7, the native compiler doesn't automatically know when JavaScript variables fall out of scope. The API server has to retain its copy of this program, type checker, source file, and list of symbols, because as far as it knows, additional requests that call methods on these objects could be coming at any time. But retaining unreachable objects forever would quickly cause long-running programs like editor plugins to run out of memory.
+
+Rather than making every object individually disposable, the TypeScript 7 API uses disposable _snapshots_ that own programs and control their lifetimes. Snapshots represent immutable compiler state that can be queried across the language boundary, cloned with specific changes, and retained or disposed as a unit:
+
+```ts
+import { API } from "typescript/sync";
+
+{
+  using api = new API();
+  using snapshot = api.createSnapshot({
+    createPrograms: [{ rootFiles, compilerOptions }]
+  });
+
+  const program = snapshot.createdPrograms[0];
+  const { checker } = program.getProject();
+  const file = program.getSourceFile("main.ts");
+  const exports = checker.getExportsOfModule(file.symbol);
+  console.log(exports);
+}
+// All variables fall out of scope here. `snapshot` and `api`
+// will have their `[Symbol.dispose]()` method called.
+```
+
+Here, we're creating a snapshot with one program in it. Once we have the program, everything following looks almost identical to TypeScript 6. The `using` declarations for `api` and `snapshot` register custom cleanup code for those resources that runs when they go out of scope. When the snapshot gets disposed, it cleans up client-side caches and sends a request to the native compiler to release the snapshot from memory. When the API instance gets disposed, the native compiler process is closed.
+
+> [!NOTE]
+> `using` declarations (and `await using` declarations) are part of the Stage 4 [Explicit Resource Management](https://github.com/tc39/proposal-explicit-resource-management) ECMAScript proposal, which is expected to be published as part of the ECMAScript 2027 language specification. Node.js added support for the proposal in v24.0.0, and TypeScript 5.2 or later will downlevel the syntax when `--target` is set to `es2026` or earlier. In the TypeScript 7 API, any `Disposable` or `AsyncDisposable` objects also have a `.dispose()` method that can be called manually. However, using `using` or `await using` is highly recommended, as it ensures proper cleanup of resources without needing to wrap code in `try`/`finally`.
+
+Note that some care is required to avoid use-after-free errors any time you store an object you obtained _inside_ a block _outside_ that block:
+
+```ts
+let program: Program;
+
+{
+  using snapshot = api.createSnapshot({
+    createPrograms: [{ rootFiles, compilerOptions }]
+  });
+  program = snapshot.createdPrograms[0];
+}
+
+// 💥 Error: program is used after the snapshot that owns it is disposed
+program.getSourceFile("main.ts");
+```
+
+For applications that only need to create a single program, or multiple disconnected programs at different times, a convenience `api.createProgram()` function is available that hides the snapshot management. In this case, the program itself is disposable and frees its owning snapshot under the hood:
+
+```ts
+import { API, ModuleKind } from "typescript/sync";
+
+using api = new API();
+using program = api.createProgram(["/home/ts/project/src/main.ts"], { module: ModuleKind.NodeNext });
+```
+
+But snapshots become useful in applications that react to changes over time, building new programs from old ones.
+
+#### Evolving snapshots
+
+Snapshots can be cloned with changes:
+
+```ts
+using snapWithOneProgram = api.createSnapshot({
+  createPrograms: [{ rootFiles: rootFilesProjectA, compilerOptions: compilerOptionsProjectA }]
+});
+
+using snapWithTwoPrograms = snapWithOneProgram.update({
+  createPrograms: [{ rootFiles: rootFilesProjectB, compilerOptions: compilerOptionsProjectB }]
+});
+
+snapWithTwoPrograms.getProjects().length; // 2
+```
+
+The `snapWithOneProgram.update()` call creates a new snapshot with the requested new programs, leaving intact everything that was already in `snapWithOneProgram`. This operation doesn't change `snapWithOneProgram`; it remains available to query for as long as it's not disposed, and any two identical queries against it will always return the same answer, regardless of what happens between them. A snapshot can be updated in any combination of the following ways:
+
+- **Synthetic project management**: `createPrograms` adds programs, `removePrograms` removes by id, and `reconfigurePrograms` recreates programs by id with different root files, compiler options, or other program options.
+- **Config-file-based project management**: An alternative way of creating and managing programs based on `tsconfig` files.
+  - `openProjects` and `closeProjects` take a path or URI to a config file. Opening a project creates its program.
+  - `openFiles` and `closeFiles` take a path or URI to a source file. The native compiler will search ancestor directories for a `tsconfig.json` or `jsconfig.json` file that includes the file using exactly the same search strategy the TypeScript LSP server uses when a file is opened. The project stays open as long as any `openFiles` or `openProjects` keep it open. If a containing config file isn't found, the file is placed in the “inferred project” as a root file. [[Unified project system]](#unified-project-system)
+- **File invalidation**: The native compiler caches file reads and doesn't invalidate them until notified (or after the file becomes unreferenced). `fileNotifications` allows the client to ensure individual files get reloaded next time they're read, or to invalidate the entire file cache. Affected projects (both synthetic and config-file-based) will be marked with `.dirty = true` until updated.
+- **Dirty project rebuilding**: `ensurePrograms` rebuilds programs from dirty projects, either with an array of ids or `true` for all of them.
+- **Virtual file system management**: Creates a full virtual file system or adds a layer of virtual files on top of the snapshot's existing file system that the native compiler uses for all its file system operations. [[Virtual file systems]](#virtual-file-systems)
+- **Language service request preparation**:
+  - `prepareAutoImports` specifies a file into which the updated snasphot should be ready to compute auto-imports. Must be used before requesting `languageService.getCompletionsAtPosition()` with auto-imports.
+  - `userPreferences` sets the language service preferences to be used in the updated snapshot.
+
+Let's look closer at how to update a program after a file has changed. Suppose you want to implement a function with this signature:
+
+```ts
+function updateSnapshotOnFileChange(
+  oldSnapshot: Snapshot,
+  changedFilePath: string,
+  changeKind: "change" | "create" | "delete"
+): Snapshot {
+  // TODO
+}
+```
+
+One option would be to return a fresh `api.createSnapshot({ createPrograms: ... })` with the same root files and compiler options as `oldSnapshot`'s program has. That's not a great solution, because the resulting snapshot would lose anything else it contains (user preferences, other programs, etc.), and the native compiler would build the new snapshot without using any file caches, when you seem to know that only one file has changed. To make the best use of `oldSnapshot`, you can tell the compiler which file should be invalidated:
+
+```ts
+function updateSnapshotOnFileChange(
+  oldSnapshot: Snapshot,
+  changedFilePath: string,
+  changeKind: "change" | "create" | "delete"
+): Snapshot {
+  try {
+    return oldSnapshot.update({
+      fileNotifications: {
+        changed: changeKind === "change" ? [changedFilePath] : undefined,
+        created: changeKind === "create" ? [changedFilePath] : undefined,
+        deleted: changeKind === "delete" ? [changedFilePath] : undefined,
+      }
+    });
+  } finally {
+    oldSnapshot.dispose();
+  }
+}
+```
+
+But this doesn't actually update any programs contained in the snapshot; it only marks them as needing an update if the file notification affected something touched during the program build:
+
+```ts
+const oldProject = oldSnapshot.getProjects()[0];
+console.log(oldProject.dirty); // false
+
+const newSnapshot = updateSnapshotOnFileChange(oldSnapshot, changedFilePath, changeKind);
+const newProject = newSnapshot.getProjects()[0];
+console.log(newProject.dirty); // true - native compiler program hasn't changed yet
+```
+
+To update the program, you need to pass `ensurePrograms` as well:
+
+```ts
+function updateSnapshotOnFileChange(
+  oldSnapshot: Snapshot,
+  changedFilePath: string,
+  changeKind: "change" | "create" | "delete"
+): Snapshot {
+  try {
+    return oldSnapshot.update({
+      fileNotifications: {
+        changed: changeKind === "change" ? [changedFilePath] : undefined,
+        created: changeKind === "create" ? [changedFilePath] : undefined,
+        deleted: changeKind === "delete" ? [changedFilePath] : undefined,
+      },
+      ensurePrograms: true
+    });
+  } finally {
+    oldSnapshot.dispose();
+  }
+}
+```
+
+`ensurePrograms: true` forces a program update for every dirty project, including ones made dirty by notifications sent in the same snapshot update request. Depending on the application, a better design may be to use a targeted `ensurePrograms` right before that program is needed:
+
+```ts
+function doSomethingWithProgram(currentSnapshot: Snapshot, projectId: ProjectId): Snapshot {
+  let program = currentSnapshot.getProgram(projectId);
+  if (program.dirty) {
+    using oldSnapshot = currentSnapshot;
+    currentSnapshot = oldSnapshot.update({ ensurePrograms: [projectId] });
+  }
+  // TODO: something with up-to-date program inside currentSnapshot
+  return currentSnapshot;
+}
+```
+
+This function could be used in combination with our first version of `updateSnapshotOnFileChange` that omitted `ensurePrograms`. It's very cheap to update a snapshot with a file notification compared to rebuilding a program. If `updateSnapshotOnFileChange` is called very often in real time, and snapshots contain multiple programs, updating programs only when needed could result in a dramatically more responsive application.
+
+#### Object equality and cache lifetimes
+
+Reference equality of JavaScript objects representing the same native compiler object is guaranteed **within a single snapshot**. Types, transient symbols, and signatures are cached within each snapshot so different calls that return “the same thing” are truly equal:
+
+```ts
+const stringType = checker.getStringType();
+const helloType = checker.getStringLiteralType("hello");
+console.log(checker.getBaseTypeOfLiteralType(helloType) === stringType); // true
+```
+
+But the same thing isn't true if `stringType` comes from a different snapshot, even if the native compiler program hasn't been rebuilt in that update:
+
+```ts
+using s0 = api.createSnapshot({ createPrograms: [{ rootFiles, compilerOptions }]});
+const stringType = s0.getProjects()[0].checker.getStringType();
+
+using s1 = s0.update({ userPreferences: newUserPreferences });
+const { checker } = s1.getProjects()[0];
+const helloType = checker.getStringLiteralType("hello");
+console.log(checker.getBaseTypeOfLiteralType(helloType) === stringType); // false
+```
+
+Types, symbols, and signatures should never be compared or operated on between two different snapshots. The only objects that are shared between snapshots are `SourceFile`s (ASTs) and their binder symbols. ASTs are cached in the `API` instance by their content (including file name), so any two `SourceFile` objects that are structurally identical and exist in memory simultaneously are automatically shared by reference, both in the native compiler and in the API client.
+
+```ts
+using snapshot = api.createSnapshot({ createPrograms: [{ rootFiles: ["/home/ts/src/main.ts"], compilerOptions }]});
+const program = snapshot.createdPrograms[0];
+
+using unrelatedSnapshot = api.createSnapshot({ createPrograms: [{ rootFiles: ["/home/ts/src/main.ts"], compilerOptions }]});
+const unrelatedProgram = snapshot.createdPrograms[0];
+
+const sf1 = program.getSourceFile("/home/ts/src/main.ts");
+const sf2 = unrelatedProgram.getSourceFile("/home/ts/src/main.ts");
+console.log(sf1 === sf2); // true
+console.log(api.getSymbol(sf1) === api.getSymbol(sf2)); // true
+```
+
+Even files created outside the context of a snapshot can be shared with programs inside a snapshot:
+
+```ts
+using lease = api.createSourceFile("/home/ts/src/main.ts", fs.readFileSync("/home/ts/src/main.ts", "utf8"));
+using snapshot = api.createSnapshot({ createPrograms: [{ rootFiles: ["/home/ts/src/main.ts"], compilerOptions }]});
+const program = snapshot.createdPrograms[0];
+console.log(lease.sourceFile === program.getSourceFile("/home/ts/src/main.ts")); // true
+```
+
+Here, the disposable lease owns one reference to the `SourceFile`, keeping it alive in the cache. After `program.getSourceFile("/home/ts/src/main.ts")`, one additional reference is owned by the snapshot. Once both the lease and the snapshot are disposed, the file is dropped from the cache.
