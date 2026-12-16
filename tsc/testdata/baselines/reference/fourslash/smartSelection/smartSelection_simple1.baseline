@@ -15,10 +15,11 @@ class Foo {
           return true;
       }↲
 
-      if (a === b) {
+••••••if (a === b) {
           return true;
       }
       return false;↲
+•• ↲
 
             {
       if (a === b) {
@@ -28,6 +29,13 @@ class Foo {
   }↲
 
   bar(a, b) {
+      if (a === b) {
+          return true;
+      }
+      return false;
+  }↲
+
+••bar(a, b) {
       if (a === b) {
           return true;
       }
@@ -57,14 +65,18 @@ class Foo {
                  true ↲
           return true;↲
 
+••••••••••return true;↲
+•••••• ↲
+
       if (a === b) {
           return true;
       }↲
 
-      if (a === b) {
+••••••if (a === b) {
           return true;
       }
       return false;↲
+•• ↲
 
             {
       if (a === b) {
@@ -74,6 +86,13 @@ class Foo {
   }↲
 
   bar(a, b) {
+      if (a === b) {
+          return true;
+      }
+      return false;
+  }↲
+
+••bar(a, b) {
       if (a === b) {
           return true;
       }

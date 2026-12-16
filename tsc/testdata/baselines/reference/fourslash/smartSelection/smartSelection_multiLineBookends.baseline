@@ -28,11 +28,18 @@ type M = {
             baz ↲
         var baz;↲
 
+••••••••var baz;↲
+•••• ↲
+
                    {
         var baz;
     }↲
 
     function bar() {
+        var baz;
+    }↲
+
+••••function bar() {
         var baz;
     }↲
 
@@ -104,7 +111,7 @@ type M = {
 
     2↲
 
-    1,
+••••1,
     2↲
 
             [
@@ -174,7 +181,7 @@ type M = {
     b   ↲
     b: 2↲
 
-    a: 1,
+••••a: 1,
     b: 2↲
 
             {
@@ -243,7 +250,7 @@ type M = {
 
     arr ↲
 
-    arr,
+••••arr,
     obj↲
 
 foo(
@@ -371,8 +378,8 @@ type M = {
 
     obj ↲
 
-    arr,
-    obj ↲
+••••arr,
+    obj,↲
 
 foo(
     arr,
@@ -440,7 +447,7 @@ type M = {
 
                                        number ↲
                                        number;↲
-    readonly [K in keyof typeof obj]?: number;↲
+••••readonly [K in keyof typeof obj]?: number;↲
 
          {
     readonly [K in keyof typeof obj]?: number;

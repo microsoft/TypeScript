@@ -8,6 +8,9 @@ type Foo = {
   readonly                ↲
   readonly status: number;↲
 
+••/** comment */
+  readonly status: number;↲
+
            {
   /** comment */
   readonly status: number;
@@ -33,6 +36,9 @@ type Foo = {
 };
 
            status         ↲
+  readonly status: number;↲
+
+••/** comment */
   readonly status: number;↲
 
            {
