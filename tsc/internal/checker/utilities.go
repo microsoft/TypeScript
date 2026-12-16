@@ -1292,13 +1292,12 @@ func isImportTypeQualifierPart(node *ast.Node) *ast.Node {
 	return nil
 }
 
-func isInNameOfExpressionWithTypeArgumentsOrHeritageTypeReference(node *ast.Node) bool {
-	for node.Parent.Kind == ast.KindPropertyAccessExpression || node.Parent.Kind == ast.KindQualifiedName {
+func isInNameOfExpressionWithTypeArguments(node *ast.Node) bool {
+	for node.Parent.Kind == ast.KindPropertyAccessExpression {
 		node = node.Parent
 	}
 
-	return node.Parent.Kind == ast.KindExpressionWithTypeArguments ||
-		ast.IsNameOfHeritageClauseTypeReference(node)
+	return node.Parent.Kind == ast.KindExpressionWithTypeArguments
 }
 
 func getIndexSymbolFromSymbolTable(symbolTable ast.SymbolTable) *ast.Symbol {

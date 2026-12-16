@@ -2,7 +2,7 @@
 // === /main.ts ===
 // import { bases as NS } from "./api";
 // export namespace /*RENAME*/[|NSRENAME|] { export interface Item { n: number } }
-// export class C extends NS.Base implements NS.Item {}
+// export class C extends NS.Base implements [|NSRENAME|].Item {}
 
 
 
@@ -10,4 +10,4 @@
 // === /main.ts ===
 // import { bases as /*RENAME*/[|NSRENAME|] } from "./api";
 // export namespace NS { export interface Item { n: number } }
-// export class C extends [|NSRENAME|].Base implements [|NSRENAME|].Item {}
+// export class C extends [|NSRENAME|].Base implements NS.Item {}
