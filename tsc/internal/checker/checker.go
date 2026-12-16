@@ -551,8 +551,6 @@ type WideningContext struct {
 type VarianceStackEntry struct {
 	symbol         *ast.Symbol
 	typeParameters []*Type
-	low            int
-	provisional    int
 }
 
 type ResolvingObjectType struct {
@@ -836,7 +834,6 @@ type Checker struct {
 	typeResolutions                             []TypeResolution
 	resolutionStart                             int
 	varianceStack                               []VarianceStackEntry
-	varianceProvisional                         []*ast.Symbol
 	callResolutionStack                         []*ast.Node
 	apparentArgumentCount                       *int
 	lastGetCombinedNodeFlagsNode                *ast.Node

@@ -1377,8 +1377,7 @@ func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type)
 			if len(c.varianceStack) == 0 {
 				c.resolutionStart = len(c.typeResolutions)
 			}
-			index := len(c.varianceStack)
-			c.varianceStack = append(c.varianceStack, VarianceStackEntry{symbol: symbol, typeParameters: typeParameters, low: index, provisional: len(c.varianceProvisional)})
+			c.varianceStack = append(c.varianceStack, VarianceStackEntry{symbol, typeParameters})
 			variances := make([]VarianceFlags, len(typeParameters))
 			for i, tp := range typeParameters {
 				modifiers := c.getTypeParameterModifiers(tp)
@@ -1428,15 +1427,7 @@ func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type)
 			if len(links.variances) == 0 {
 				links.variances = variances
 			}
-			e := c.varianceStack[index]
 			c.varianceStack = c.varianceStack[:len(c.varianceStack)-1]
-			if index > 0 && e.low < index {
-				c.varianceProvisional = append(c.varianceProvisional, symbol)
-				c.varianceStack[index-1].low = min(c.varianceStack[index-1].low, e.low)
-			} else {
-				clear(c.varianceProvisional[e.provisional:])
-				c.varianceProvisional = c.varianceProvisional[:e.provisional]
-			}
 			if len(c.varianceStack) == 0 {
 				c.resolutionStart = saveResolutionStart
 			}
@@ -1445,8 +1436,6 @@ func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type)
 			// we enter a circularity, we find the generic type with the "smallest" symbol in the circular
 			// region of the variance stack and restart the computation from there if necessary. This
 			// ensures stable results for circular generic types.
-			top := &c.varianceStack[len(c.varianceStack)-1]
-			top.low = min(top.low, stackIndex)
 			minIndex := stackIndex
 			for i := stackIndex + 1; i < len(c.varianceStack); i++ {
 				if c.compareSymbols(c.varianceStack[i].symbol, c.varianceStack[minIndex].symbol) < 0 {
@@ -1454,10 +1443,10 @@ func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type)
 				}
 			}
 			if minIndex > stackIndex {
-				saveVarianceStack, saveProvisional := c.varianceStack, c.varianceProvisional
-				c.varianceStack, c.varianceProvisional = nil, nil
+				saveVarianceStack := c.varianceStack
+				c.varianceStack = nil
 				c.getVariancesWorker(saveVarianceStack[minIndex].symbol, saveVarianceStack[minIndex].typeParameters)
-				c.varianceStack, c.varianceProvisional = saveVarianceStack, saveProvisional
+				c.varianceStack = saveVarianceStack
 			}
 			// Store an empty slice to mark that we can't compute variances for this type. We treat type
 			// parameters as co-variant in this case.
@@ -1467,15 +1456,6 @@ func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type)
 		}
 	}
 	return links.variances
-}
-
-// isGuessedVariance reports whether the variances of symbol are a guess:
-// those of a measurement in progress, or measured in a circularity with one.
-func (c *Checker) isGuessedVariance(symbol *ast.Symbol) bool {
-	if len(c.varianceStack) == 0 {
-		return false
-	}
-	return c.getVarianceStackIndex(symbol) >= 0 || slices.Contains(c.varianceProvisional, symbol)
 }
 
 func (c *Checker) getVarianceStackIndex(symbol *ast.Symbol) int {
@@ -3411,13 +3391,15 @@ func (r *Relater) isSourceIntersectionNeedingExtraCheck(source *Type, target *Ty
 
 // relateVariances relates type arguments according to the given variances. The boolean result
 // reports whether the returned Ternary is final; otherwise a structural comparison should follow.
-func (r *Relater) relateVariances(sourceTypeArguments []*Type, targetTypeArguments []*Type, variances []VarianceFlags, guessed bool, reportErrors bool, intersectionState IntersectionState, saveErrorState errorState, varianceCheckFailed *bool, originalErrorChain **ErrorChain) (Ternary, bool) {
+func (r *Relater) relateVariances(sourceTypeArguments []*Type, targetTypeArguments []*Type, variances []VarianceFlags, reportErrors bool, intersectionState IntersectionState, saveErrorState errorState, varianceCheckFailed *bool, originalErrorChain **ErrorChain) (Ternary, bool) {
 	if result := r.typeArgumentsRelatedTo(sourceTypeArguments, targetTypeArguments, variances, reportErrors, intersectionState); result != TernaryFalse {
 		return result, true
 	}
-	if guessed {
-		// Skip structural fallback for variances guessed inside a variance circularity,
-		// while still propagating unmeasurable variance flags to the enclosing measurement.
+	if len(r.c.varianceStack) != 0 {
+		// While variances are being measured, the variances of the types measured
+		// in a circularity with the measurement are guesses, and relating the types
+		// structurally would expand the circularity again for each of them. The
+		// measurement still learns of unmeasurable variances.
 		for i, v := range variances {
 			if v&VarianceFlagsUnmeasurable != 0 && i < len(sourceTypeArguments) {
 				r.c.instantiateType(sourceTypeArguments[i], r.c.reportUnmeasurableMapper)
@@ -3566,7 +3548,7 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 		nodeIsInJsFile := ast.IsInJSFile(source.alias.symbol.ValueDeclaration())
 		sourceTypes := r.c.fillMissingTypeArguments(source.alias.typeArguments, params, minParams, nodeIsInJsFile)
 		targetTypes := r.c.fillMissingTypeArguments(target.alias.typeArguments, params, minParams, nodeIsInJsFile)
-		varianceResult, ok := r.relateVariances(sourceTypes, targetTypes, variances, r.c.isGuessedVariance(source.alias.symbol), reportErrors, intersectionState, saveErrorState, &varianceCheckFailed, &originalErrorChain)
+		varianceResult, ok := r.relateVariances(sourceTypes, targetTypes, variances, reportErrors, intersectionState, saveErrorState, &varianceCheckFailed, &originalErrorChain)
 		if ok {
 			return varianceResult
 		}
@@ -4005,7 +3987,7 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 			if len(variances) == 0 {
 				return TernaryUnknown
 			}
-			varianceResult, ok := r.relateVariances(r.c.getTypeArguments(source), r.c.getTypeArguments(target), variances, r.c.isGuessedVariance(source.Target().symbol), reportErrors, intersectionState, saveErrorState, &varianceCheckFailed, &originalErrorChain)
+			varianceResult, ok := r.relateVariances(r.c.getTypeArguments(source), r.c.getTypeArguments(target), variances, reportErrors, intersectionState, saveErrorState, &varianceCheckFailed, &originalErrorChain)
 			if ok {
 				return varianceResult
 			}
