@@ -630,3 +630,97 @@ using snapshot = api.createSnapshot({
   ),
 });
 ```
+
+### Performance, batching, and generators
+
+TypeScript 7 is dramatically faster at core compilation work than TypeScript 6, especially for tasks that can be done in parallel—parsing, emitting, and to a degree, type checking. However, every cross-process API call pays an IPC round-trip cost that didn't exist in the TypeScript 6 API. Creating a program may now be an order of magnitude faster, but tiny cheap calls like `getSymbolAtLocation` are an order of magnitude slower. Whether an application is faster or slower overall after migrating to the TypeScript 7 API comes down to its balance between heavy, parallelizable compiler work and small, chatty API calls. Getting the best possible performance out of the API means finding strategies to shift that balance by minimizing the number of small requests. We've already discussed a few tips for this:
+
+- **Use the sync API when possible.** It has lower per-request overhead and faster AST transfer than the async API, and usually achieves better batching.
+- **Build and update programs together, and only when needed.** Multiple program builds requested in the same `createSnapshot()` or `snapshot.update()` call run in parallel on the native server. Defer rebuilding dirty projects with `ensurePrograms` until you actually need them.
+- **Use snapshot file systems instead of callback file systems.** A callback file system triggers an IPC round trip on every file system access during program construction, whereas a snapshot file system sends file contents in a single batch.
+
+To measure where your application is actually spending its time—native compiler work versus IPC transport overhead—construct `API` with `collectTiming: true` and call `api.getTimingInfo()`:
+
+```ts
+using api = new API({ collectTiming: true });
+// ...run workload...
+const { totals } = api.getTimingInfo();
+console.log({
+  requests: totals.requestCount,
+  roundTripMs: totals.roundTripMs,
+  serverTimeMs: totals.serverTimeMs,
+  transportOverheadMs: totals.transportOverheadMs,
+  bytesSent: totals.bytesSent,
+  bytesReceived: totals.bytesReceived,
+});
+```
+
+`totals` also tracks AST decoding (`sourceFilesFetched`, `nodesFetched`, and `nodesMaterialized`), and `recentRequests` breaks down the most recent requests individually. You can call `api.resetTimingInfo()` to isolate specific phases of a run, or set the `TS_API_TIMING_DIR` environment variable to enable timing collection without code changes and write a JSON report when the API is disposed.
+
+If you see many requests and the `transportOverheadMs` estimation is high, you may be able to cut that time by batching small requests.
+
+#### Batching in the async API
+
+The async API automatically batches all requests initiated on the same event-loop tick into a single IPC request. In practice, using `Promise.all` (instead of `await`ing inside a loop) is usually all you need:
+
+```ts
+const [typeA, typeB] = await Promise.all([
+  checker.getTypeAtLocation(nodeA),
+  checker.getTypeAtLocation(nodeB),
+]);
+```
+
+#### Batching in the sync API with generators
+
+Because synchronous calls block immediately until they return a value, the sync API can't wait until the end of a tick to group calls together. Instead, it uses JavaScript generators.
+
+Every IPC-call-making method on the sync API exposes a `.gen` property that returns a lazy generator instead of immediately sending a request. Passing generators to `api.batch()` executes them in lockstep, combining the requests yielded at each step into a single IPC batch before resuming each generator with its response. The sync equivalent of the `Promise.all` example above is:
+
+```ts
+const [typeA, typeB] = api.batch(
+  checker.getTypeAtLocation.gen(nodeA),
+  checker.getTypeAtLocation.gen(nodeB),
+);
+```
+
+Just like you can compose `async` functions with `await`, you can compose `.gen` calls inside your own `function*` generators with `yield*`, and run them together with `api.batch()`:
+
+```ts
+function* getTypeAndSymbol(node: Node) {
+  const type = yield* checker.getTypeAtLocation.gen(node);
+  const symbol = yield* type.getSymbol.gen();
+  return { type, symbol };
+}
+
+// Runs both generators in lockstep:
+// - Round trip 1: both getTypeAtLocation requests
+// - Round trip 2: both getSymbol requests
+const [a, b] = api.batch(
+  getTypeAndSymbol(nodeA),
+  getTypeAndSymbol(nodeB),
+);
+```
+
+`"typescript/sync"` also exports two helpers for coordinating sub-generators inside a custom generator:
+
+- **`all(...generators)`** is the generator equivalent of `Promise.all`—it runs a set of sub-generators in lockstep and yields their tuple of results.
+- **`defer(generator)`** is the generator equivalent of starting an unawaited promise—it schedules a sub-generator to run concurrently within the current `api.batch()` without blocking the caller or returning a value. This is useful for queueing independent work whose results are handled via side effects (such as reporting diagnostics).
+
+```ts
+import { all, defer } from "typescript/sync";
+
+function* checkCallArguments(call: CallExpression) {
+  const argTypes = yield* all(...call.arguments.map(arg => checker.getTypeAtLocation.gen(arg)));
+  // ...inspect argTypes and record diagnostics
+}
+
+function* checkCalls(calls: readonly CallExpression[]) {
+  for (const call of calls) {
+    yield* defer(checkCallArguments(call));
+  }
+}
+
+api.batch(checkCalls(callExpressions));
+```
+
+Here, `defer` queues every `checkCallArguments` generator up front, and `all` fans out the `getTypeAtLocation` requests for every argument, so all argument types across all calls in the file are fetched in a single IPC round trip.
