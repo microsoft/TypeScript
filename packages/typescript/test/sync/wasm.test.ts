@@ -440,9 +440,15 @@ describe("API over WebAssembly", () => {
         assert.throws(() => syncTransport.requestSync("echo", "hi"), error => error === syncError);
 
         const callsAfterThrow = syncMock.calls.length;
-        assert.throws(() => syncTransport.requestSync("echo", "again"), /unusable after an unhandled exception/);
+        assert.throws(
+            () => syncTransport.requestSync("echo", "again"),
+            error => error instanceof Error && /unusable after an unhandled exception/.test(error.message) && error.cause === syncError,
+        );
         syncTransport.close();
-        assert.throws(() => new WasmTransport({ instance: syncMock.instance }), /unusable after an unhandled exception/);
+        assert.throws(
+            () => new WasmTransport({ instance: syncMock.instance }),
+            error => error instanceof Error && /unusable after an unhandled exception/.test(error.message) && error.cause === syncError,
+        );
         assert.strictEqual(syncMock.calls.length, callsAfterThrow);
 
         // Async callback continuation: second receive_message throws
@@ -463,10 +469,39 @@ describe("API over WebAssembly", () => {
         asyncTransport.close();
         assert.strictEqual(asyncMock.calls.length, asyncCallsAfterThrow);
 
-        // Second transport constructor traps on an active instance: existing transport must not re-enter exports
+        // Async callback continuation: pump() throws outside callExport() (thenable.then throws)
+        const thenableError = new Error("broken thenable");
+        let thenableReceiveCount = 0;
+        const thenableMock = makeMockInstance(() => {
+            thenableReceiveCount++;
+            if (thenableReceiveCount <= 2) return 6; // MessageType.Call
+            return 0;
+        });
+        const thenableTransport = new WasmTransport({ instance: thenableMock.instance });
+        let callbackCount = 0;
+        thenableTransport.registerCallback("cb", () => {
+            callbackCount++;
+            if (callbackCount === 1) return Promise.resolve("ok");
+            return {
+                then() {
+                    throw thenableError;
+                },
+            };
+        });
+        await assert.rejects(
+            () => Promise.resolve(thenableTransport.request("echo", "hi")),
+            error => error === thenableError,
+        );
+        thenableTransport.close();
+
+        // Second transport constructor traps on an active instance: existing transport's
+        // pending request rejects with the original error and never re-enters exports
         const sharedError = new RangeError("constructor trap");
-        const sharedMock = makeMockInstance(() => 0);
+        const sharedMock = makeMockInstance(() => 6); // MessageType.Call
         const existingTransport = new WasmTransport({ instance: sharedMock.instance });
+        existingTransport.registerCallback("cb", () => new Promise(() => {}));
+        const pendingRequest = Promise.resolve(existingTransport.request("echo", "pending"));
+
         const origCreateSession = sharedMock.instance.exports.create_session;
         sharedMock.instance.exports.create_session = () => {
             sharedMock.calls.push("create_session");
@@ -475,8 +510,13 @@ describe("API over WebAssembly", () => {
         assert.throws(() => new WasmTransport({ instance: sharedMock.instance }), error => error === sharedError);
         sharedMock.instance.exports.create_session = origCreateSession;
 
+        await assert.rejects(() => pendingRequest, error => error === sharedError);
+
         const sharedCallsAfterThrow = sharedMock.calls.length;
-        assert.throws(() => existingTransport.requestSync("echo", "again"), /unusable after an unhandled exception/);
+        assert.throws(
+            () => existingTransport.requestSync("echo", "again"),
+            error => error instanceof Error && /unusable after an unhandled exception/.test(error.message) && error.cause === sharedError,
+        );
         existingTransport.close();
         assert.strictEqual(sharedMock.calls.length, sharedCallsAfterThrow);
     });

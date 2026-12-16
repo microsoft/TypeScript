@@ -85,7 +85,16 @@ type Frame = RequestFrame | CallFrame;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const fileContentDecoder = new Wtf8Decoder("utf-8", { ignoreBOM: true });
-const poisonedExports = new WeakSet<WasmReactorExports>();
+const poisonedExports = new WeakMap<WasmReactorExports, unknown>();
+const activeTransports = new WeakMap<WasmReactorExports, Set<WasmTransport>>();
+
+function toError(error: unknown): Error {
+    return error instanceof Error ? error : new Error(String(error));
+}
+
+function createPoisonedError(cause: unknown): Error {
+    return new Error("The TypeScript WASM reactor is unusable after an unhandled exception", { cause });
+}
 
 /**
  * API transport backed by an in-process TypeScript WebAssembly reactor.
@@ -111,7 +120,7 @@ export class WasmTransport {
     constructor(options: WasmTransportOptions) {
         this.exports = getReactorExports(options.instance);
         if (poisonedExports.has(this.exports)) {
-            throw new Error("The TypeScript WASM reactor is unusable after an unhandled exception");
+            throw createPoisonedError(poisonedExports.get(this.exports));
         }
         const sessionOptions = encoder.encode(JSON.stringify({
             cwd: options.cwd ?? "/",
@@ -131,6 +140,12 @@ export class WasmTransport {
             }
             throw error;
         }
+        let transports = activeTransports.get(this.exports);
+        if (!transports) {
+            transports = new Set();
+            activeTransports.set(this.exports, transports);
+        }
+        transports.add(this);
     }
 
     /**
@@ -236,6 +251,7 @@ export class WasmTransport {
             }
         }
         finally {
+            activeTransports.get(this.exports)?.delete(this);
             this.callbacks.clear();
             this.fileSystemCallbacks.clear();
             this.fs = undefined;
@@ -332,8 +348,8 @@ export class WasmTransport {
                 try {
                     this.pump();
                 }
-                catch {
-                    // Pending request frames were already settled when the transport was poisoned.
+                catch (error) {
+                    this.abort(toError(error));
                 }
             }
         });
@@ -412,8 +428,8 @@ export class WasmTransport {
 
     private callExport<T>(fn: () => T): T {
         if (this.isPoisoned()) {
-            const error = new Error("The TypeScript WASM reactor is unusable after an unhandled exception");
-            this.poison(error);
+            const error = createPoisonedError(poisonedExports.get(this.exports));
+            this.poisonLocal(error);
             throw error;
         }
         try {
@@ -430,19 +446,35 @@ export class WasmTransport {
     }
 
     private poison(error: unknown): void {
-        poisonedExports.add(this.exports);
+        if (!poisonedExports.has(this.exports)) {
+            poisonedExports.set(this.exports, error);
+        }
+        const transports = activeTransports.get(this.exports);
+        activeTransports.delete(this.exports);
+        this.poisonLocal(error);
+        if (transports) {
+            for (const transport of transports) {
+                if (transport !== this) {
+                    transport.poisonLocal(error);
+                }
+            }
+        }
+    }
+
+    private poisonLocal(error: unknown): void {
+        activeTransports.get(this.exports)?.delete(this);
         this.closed = true;
         this.poisoned = true;
         this.callbacks.clear();
         this.fileSystemCallbacks.clear();
         this.fs = undefined;
-        this.abort(error instanceof Error ? error : new Error(String(error)));
+        this.abort(toError(error));
     }
 
     private ensureOpen(): void {
         if (this.isPoisoned()) {
-            const error = new Error("The TypeScript WASM reactor is unusable after an unhandled exception");
-            this.poison(error);
+            const error = createPoisonedError(poisonedExports.get(this.exports));
+            this.poisonLocal(error);
             throw error;
         }
         if (this.closed) {
