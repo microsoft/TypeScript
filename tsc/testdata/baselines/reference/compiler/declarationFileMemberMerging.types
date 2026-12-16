@@ -1,0 +1,187 @@
+//// [tests/cases/compiler/declarationFileMemberMerging.ts] ////
+
+=== lib.d.ts ===
+export type AllModels<Args, K extends PropertyKey> = Args extends { [P in K]: { $all: infer M; other: string } } ? M : never;
+>AllModels : AllModels<Args, K>
+>$all : M
+>other : string
+
+export interface Merged<T> { a: T; a2: T }
+>a : T
+>a2 : T
+
+export interface Merged<U> { b: U; b2: U }
+>b : U
+>b2 : U
+
+export declare class Widget { static first: number; static second: string; name: string }
+>Widget : Widget
+>first : number
+>second : string
+>name : string
+
+export declare namespace Widget { const third: boolean; }
+>Widget : typeof Widget
+>third : boolean
+
+export interface Config { verbose: boolean; level: number }
+>verbose : boolean
+>level : number
+
+export declare const Config: { create(): Config };
+>Config : { create(): Config; }
+>create : () => Config
+
+export declare namespace Config { const defaults: Config; }
+>Config : typeof import("./lib").Config
+>defaults : Config
+
+export interface Outer { inner: { deep: { leaf: string } }; fn(arg: { x: number; y: number }): void }
+>inner : { deep: { leaf: string; }; }
+>deep : { leaf: string; }
+>leaf : string
+>fn : (arg: { x: number; y: number; }) => void
+>arg : { x: number; y: number; }
+>x : number
+>y : number
+
+export interface Fluent { self(): this; count: number }
+>self : () => this
+>count : number
+
+export interface WithImport { mod: typeof import("./other"); n: number }
+>mod : typeof import("./other")
+>n : number
+
+export interface Computed { [Symbol.iterator](): Iterator<number>; size: number }
+>[Symbol.iterator] : () => Iterator<number>
+>Symbol.iterator : unique symbol
+>Symbol : SymbolConstructor
+>iterator : unique symbol
+>size : number
+
+=== other.d.ts ===
+export declare const value: number;
+>value : number
+
+=== global.d.ts ===
+interface GlobalThing { fromGlobalA: string }
+>fromGlobalA : string
+
+interface GlobalThing { fromGlobalB: number }
+>fromGlobalB : number
+
+=== main.ts ===
+import { AllModels, Merged, Widget, Config, Outer, Fluent, WithImport, Computed } from "./lib";
+>AllModels : any
+>Merged : any
+>Widget : typeof Widget
+>Config : { create(): Config; }
+>Outer : any
+>Fluent : any
+>WithImport : any
+>Computed : any
+
+const f: number = null as any as AllModels<{ a: { $all: string; other: string } }, "a">;
+>f : number
+>null as any as AllModels<{ a: { $all: string; other: string } }, "a"> : string
+>null as any : any
+>a : { $all: string; other: string; }
+>$all : string
+>other : string
+
+const m: Merged<number, string> = {};
+>m : Merged<number, string>
+>{} : {}
+
+const w: typeof Widget = { prototype: null as any };
+>w : typeof Widget
+>Widget : typeof Widget
+>{ prototype: null as any } : { prototype: any; }
+>prototype : any
+>null as any : any
+
+const c: Config = Config.defaults;
+>c : Config
+>Config.defaults : any
+>Config : { create(): Config; }
+>defaults : any
+
+const cs: string = Config.create().level;
+>cs : string
+>Config.create().level : number
+>Config.create() : Config
+>Config.create : () => Config
+>Config : { create(): Config; }
+>create : () => Config
+>level : number
+
+declare const o: Outer;
+>o : Outer
+
+const leaf: number = o.inner.deep.leaf;
+>leaf : number
+>o.inner.deep.leaf : string
+>o.inner.deep : { leaf: string; }
+>o.inner : { deep: { leaf: string; }; }
+>o : Outer
+>inner : { deep: { leaf: string; }; }
+>deep : { leaf: string; }
+>leaf : string
+
+o.fn({ x: 1 });
+>o.fn({ x: 1 }) : void
+>o.fn : (arg: { x: number; y: number; }) => void
+>o : Outer
+>fn : (arg: { x: number; y: number; }) => void
+>{ x: 1 } : { x: number; }
+>x : number
+>1 : 1
+
+declare const fl: Fluent;
+>fl : Fluent
+
+const n: string = fl.self().self().count;
+>n : string
+>fl.self().self().count : number
+>fl.self().self() : Fluent
+>fl.self().self : () => Fluent
+>fl.self() : Fluent
+>fl.self : () => Fluent
+>fl : Fluent
+>self : () => Fluent
+>self : () => Fluent
+>count : number
+
+declare const wi: WithImport;
+>wi : WithImport
+
+const v: string = wi.mod.value;
+>v : string
+>wi.mod.value : number
+>wi.mod : typeof import("./other")
+>wi : WithImport
+>mod : typeof import("./other")
+>value : number
+
+declare const cp: Computed;
+>cp : Computed
+
+const it: string = cp[Symbol.iterator]().next().value;
+>it : string
+>cp[Symbol.iterator]().next().value : any
+>cp[Symbol.iterator]().next() : IteratorResult<number, any>
+>cp[Symbol.iterator]().next : (...[value]: [] | [any]) => IteratorResult<number, any>
+>cp[Symbol.iterator]() : Iterator<number, any, any>
+>cp[Symbol.iterator] : () => Iterator<number>
+>cp : Computed
+>Symbol.iterator : unique symbol
+>Symbol : SymbolConstructor
+>iterator : unique symbol
+>next : (...[value]: [] | [any]) => IteratorResult<number, any>
+>value : any
+
+const g: GlobalThing = {};
+>g : GlobalThing
+>{} : {}
+

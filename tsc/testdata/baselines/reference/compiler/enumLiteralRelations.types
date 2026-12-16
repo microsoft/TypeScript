@@ -1,0 +1,387 @@
+//// [tests/cases/compiler/enumLiteralRelations.ts] ////
+
+=== main.ts ===
+enum N { A = 0, B = 1, AliasA = 0, Negative = -2 }
+>N : N
+>A : N.A
+>0 : 0
+>B : N.B
+>1 : 1
+>AliasA : N.A
+>0 : 0
+>Negative : N.Negative
+>-2 : -2
+>2 : 2
+
+enum M { A = 0, B = 2, Negative = -2 }
+>M : M
+>A : M.A
+>0 : 0
+>B : M.B
+>2 : 2
+>Negative : M.Negative
+>-2 : -2
+>2 : 2
+
+enum S { A = "a", B = "b", AliasA = "a" }
+>S : S
+>A : S.A
+>"a" : "a"
+>B : S.B
+>"b" : "b"
+>AliasA : S.A
+>"a" : "a"
+
+enum T { A = "a", B = "c" }
+>T : T
+>A : T.A
+>"a" : "a"
+>B : T.B
+>"c" : "c"
+
+declare const n: N;
+>n : N
+
+declare const m: M;
+>m : M
+
+declare const s: S;
+>s : S
+
+declare const t: T;
+>t : T
+
+declare const na: N.A;
+>na : N.A
+>N : any
+
+declare const nb: N.B;
+>nb : N.B
+>N : any
+
+declare const sa: S.A;
+>sa : S.A
+>S : any
+
+declare const sb: S.B;
+>sb : S.B
+>S : any
+
+if (na === nb) { const x: never = na; }
+>na === nb : boolean
+>na : N.A
+>nb : N.B
+>x : never
+>na : never
+
+if (sa === sb) { const x: never = sa; }
+>sa === sb : boolean
+>sa : S.A
+>sb : S.B
+>x : never
+>sa : never
+
+if (n === m) { const x = n; }
+>n === m : boolean
+>n : N
+>m : M
+>x : never
+>n : never
+
+if (s === t) { const x = s; }
+>s === t : boolean
+>s : S
+>t : T
+>x : never
+>s : never
+
+if (n === N.A || n === N.AliasA) { const x: N.A = n; }
+>n === N.A || n === N.AliasA : boolean
+>n === N.A : boolean
+>n : N
+>N.A : N.A
+>N : typeof N
+>A : N.A
+>n === N.AliasA : boolean
+>n : N.B | N.Negative
+>N.AliasA : N.A
+>N : typeof N
+>AliasA : N.A
+>x : N.A
+>N : any
+>n : N.A
+
+if (s === S.A || s === S.AliasA) { const x: S.A = s; }
+>s === S.A || s === S.AliasA : boolean
+>s === S.A : boolean
+>s : S
+>S.A : S.A
+>S : typeof S
+>A : S.A
+>s === S.AliasA : boolean
+>s : S.B
+>S.AliasA : S.A
+>S : typeof S
+>AliasA : S.A
+>x : S.A
+>S : any
+>s : S.A
+
+const n1: N.A = N.AliasA;
+>n1 : N.A
+>N : any
+>N.AliasA : N.A
+>N : typeof N
+>AliasA : N.A
+
+const n2: N.A = N.B;
+>n2 : N.A
+>N : any
+>N.B : N.B
+>N : typeof N
+>B : N.B
+
+const s1: S.A = S.AliasA;
+>s1 : S.A
+>S : any
+>S.AliasA : S.A
+>S : typeof S
+>AliasA : S.A
+
+const s2: S.A = S.B;
+>s2 : S.A
+>S : any
+>S.B : S.B
+>S : typeof S
+>B : S.B
+
+const n3: N.A = M.A;
+>n3 : N.A
+>N : any
+>M.A : M.A
+>M : typeof M
+>A : M.A
+
+const s3: S.A = T.A;
+>s3 : S.A
+>S : any
+>T.A : T.A
+>T : typeof T
+>A : T.A
+
+namespace L { export enum E { A = 0, B = 1 } }
+>L : typeof L
+>E : E
+>A : E.A
+>0 : 0
+>B : E.B
+>1 : 1
+
+namespace R { export enum E { A = 0, B = 1, C = 2 } }
+>R : typeof R
+>E : E
+>A : E.A
+>0 : 0
+>B : E.B
+>1 : 1
+>C : E.C
+>2 : 2
+
+namespace W { export enum E { A = 0, B = 3 } }
+>W : typeof W
+>E : E
+>A : E.A
+>0 : 0
+>B : E.B
+>3 : 3
+
+declare const l: L.E.A;
+>l : L.E.A
+>L : any
+>E : any
+
+declare const r: R.E.A;
+>r : R.E.A
+>R : any
+>E : any
+
+declare const w: W.E.A;
+>w : W.E.A
+>W : any
+>E : any
+
+if (l === r) { const x = l; }
+>l === r : boolean
+>l : L.E.A
+>r : R.E.A
+>x : L.E.A
+>l : L.E.A
+
+if (l === w) { const x = l; }
+>l === w : boolean
+>l : L.E.A
+>w : W.E.A
+>x : never
+>l : never
+
+const lr: R.E.A = l;
+>lr : R.E.A
+>R : any
+>E : any
+>l : L.E.A
+
+const rl: L.E.A = r;
+>rl : L.E.A
+>L : any
+>E : any
+>r : R.E.A
+
+const lw: W.E.A = l;
+>lw : W.E.A
+>W : any
+>E : any
+>l : L.E.A
+
+declare enum Ambient { A, B }
+>Ambient : Ambient
+>A : Ambient.A
+>B : Ambient.B
+
+enum Computed { A = Math.random(), B = Math.random() }
+>Computed : Computed
+>A : Computed.A
+>Math.random() : number
+>Math.random : () => number
+>Math : Math
+>random : () => number
+>B : Computed.B
+>Math.random() : number
+>Math.random : () => number
+>Math : Math
+>random : () => number
+
+declare const ambient: Ambient;
+>ambient : Ambient
+
+declare const computed: Computed;
+>computed : Computed
+
+if (ambient === computed) { const x = ambient; }
+>ambient === computed : boolean
+>ambient : Ambient
+>computed : Computed
+>x : never
+>ambient : never
+
+if (computed === Computed.A) { const x: Computed.A = computed; }
+>computed === Computed.A : boolean
+>computed : Computed
+>Computed.A : Computed.A
+>Computed : typeof Computed
+>A : Computed.A
+>x : Computed.A
+>Computed : any
+>computed : Computed.A
+
+type A = N.A extends N.B ? true : false;
+>A : false
+>N : any
+>N : any
+>true : true
+>false : false
+
+type B = N.A extends N.AliasA ? true : false;
+>B : true
+>N : any
+>N : any
+>true : true
+>false : false
+
+type C = S.A extends S.B ? true : false;
+>C : false
+>S : any
+>S : any
+>true : true
+>false : false
+
+const a: A = false;
+>a : false
+>false : false
+
+const b: B = true;
+>b : true
+>true : true
+
+const c: C = false;
+>c : false
+>false : false
+
+enum Edge { NaNValue = 0 / 0, InfinityValue = 1 / 0, Zero = 0, MinusZero = -0 }
+>Edge : Edge
+>NaNValue : Edge.NaNValue
+>0 / 0 : number
+>0 : 0
+>0 : 0
+>InfinityValue : Edge.InfinityValue
+>1 / 0 : number
+>1 : 1
+>0 : 0
+>Zero : Edge.Zero
+>0 : 0
+>MinusZero : Edge.Zero
+>-0 : 0
+>0 : 0
+
+declare const edge: Edge;
+>edge : Edge
+
+declare const nan: Edge.NaNValue;
+>nan : Edge.NaNValue
+>Edge : any
+
+if (nan === Edge.NaNValue) { const x: Edge.NaNValue = nan; }
+>nan === Edge.NaNValue : boolean
+>nan : Edge.NaNValue
+>Edge.NaNValue : Edge.NaNValue
+>Edge : typeof Edge
+>NaNValue : Edge.NaNValue
+>x : Edge.NaNValue
+>Edge : any
+>nan : Edge.NaNValue
+
+if (edge === Edge.NaNValue) { const x: Edge.NaNValue = edge; }
+>edge === Edge.NaNValue : boolean
+>edge : Edge
+>Edge.NaNValue : Edge.NaNValue
+>Edge : typeof Edge
+>NaNValue : Edge.NaNValue
+>x : Edge.NaNValue
+>Edge : any
+>edge : Edge.NaNValue
+
+if (edge === Edge.InfinityValue) { const x: Edge.InfinityValue = edge; }
+>edge === Edge.InfinityValue : boolean
+>edge : Edge
+>Edge.InfinityValue : Edge.InfinityValue
+>Edge : typeof Edge
+>InfinityValue : Edge.InfinityValue
+>x : Edge.InfinityValue
+>Edge : any
+>edge : Edge.InfinityValue
+
+if (edge === Edge.Zero || edge === Edge.MinusZero) { const x: Edge.Zero = edge; }
+>edge === Edge.Zero || edge === Edge.MinusZero : boolean
+>edge === Edge.Zero : boolean
+>edge : Edge
+>Edge.Zero : Edge.Zero
+>Edge : typeof Edge
+>Zero : Edge.Zero
+>edge === Edge.MinusZero : boolean
+>edge : Edge.NaNValue | Edge.InfinityValue
+>Edge.MinusZero : Edge.Zero
+>Edge : typeof Edge
+>MinusZero : Edge.Zero
+>x : Edge.Zero
+>Edge : any
+>edge : Edge.Zero
+

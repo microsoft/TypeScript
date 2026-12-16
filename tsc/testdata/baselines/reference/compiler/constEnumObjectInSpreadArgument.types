@@ -1,0 +1,31 @@
+//// [tests/cases/compiler/constEnumObjectInSpreadArgument.ts] ////
+
+=== constEnumObjectInSpreadArgument.ts ===
+const enum E { A }
+>E : E
+>A : E.A
+
+declare const t: [typeof E];
+>t : [typeof E]
+>E : typeof E
+
+declare function f(x: unknown): void;
+>f : (x: unknown) => void
+>x : unknown
+
+f(...t);
+>f(...t) : void
+>f : (x: unknown) => void
+>...t : typeof E
+>t : [typeof E]
+
+declare function g(...xs: unknown[]): void;
+>g : (...xs: unknown[]) => void
+>xs : unknown[]
+
+g(...t);
+>g(...t) : void
+>g : (...xs: unknown[]) => void
+>...t : typeof E
+>t : [typeof E]
+

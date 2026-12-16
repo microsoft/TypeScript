@@ -359,6 +359,9 @@ export class NodeObject {
     get comment(): any {
         return this._data?.comment;
     }
+    get commonJsModuleIndicator(): any {
+        return this._data?.commonJsModuleIndicator;
+    }
     get condition(): any {
         return this._data?.condition;
     }

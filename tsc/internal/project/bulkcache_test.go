@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"testing"
+	"testing/synctest"
 
 	"github.com/microsoft/TypeScript/tsc/internal/bundled"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
@@ -413,6 +414,79 @@ func TestBulkCacheInvalidation(t *testing.T) {
 		_, err = session.GetLanguageService(context.Background(), "file:///project/app/main.ts")
 		assert.NilError(t, err)
 	})
+}
+
+func TestBulkWatchEventsWithDependencyOpenClose(t *testing.T) {
+	t.Parallel()
+	if !bundled.Embedded {
+		t.Skip("bundled files are not embedded")
+	}
+
+	for _, state := range []string{"unchanged", "unsaved", "disk changed", "deleted"} {
+		t.Run(state, func(t *testing.T) {
+			t.Parallel()
+			synctest.Test(t, func(t *testing.T) {
+				const mainURI = "file:///project/main.ts"
+				const depURI = "file:///project/dep.ts"
+				const diskText = "export const value = 1;"
+				const changedText = "export const value = 2;"
+				files := map[string]any{
+					"/project/tsconfig.json": `{"compilerOptions":{"noLib":true},"files":["main.ts"]}`,
+					"/project/main.ts":       `import { value } from "./dep"; export { value };`,
+					"/project/dep.ts":        diskText,
+				}
+				session, utils := projecttestutil.Setup(files)
+				defer session.Close()
+				ctx := context.Background()
+				session.DidOpenFile(ctx, mainURI, 1, files["/project/main.ts"].(string), lsproto.LanguageKindTypeScript)
+				ls, err := session.GetLanguageService(ctx, mainURI)
+				assert.NilError(t, err)
+				initialProgram := ls.GetProgram()
+				initialConfig := session.Snapshot().ConfigFileRegistry.GetConfig("/project/tsconfig.json")
+
+				watchEvents := generateFileEvents(1001, "file:///project/generated/%d.d.ts", lsproto.FileChangeTypeChanged)
+				session.DidChangeWatchedFiles(ctx, watchEvents)
+				ls, err = session.GetLanguageService(ctx, mainURI)
+				assert.NilError(t, err)
+				assert.Equal(t, ls.GetProgram(), initialProgram, "unrelated watch events should reuse the program")
+
+				overlayText := diskText
+				if state == "unsaved" {
+					overlayText = changedText
+				}
+				session.DidChangeWatchedFiles(ctx, watchEvents)
+				session.DidOpenFile(ctx, depURI, 1, overlayText, lsproto.LanguageKindTypeScript)
+				assert.Equal(t, session.Snapshot().GetFile("/project/dep.ts").Content(), overlayText)
+				ls, err = session.GetLanguageService(ctx, mainURI)
+				assert.NilError(t, err)
+				assert.Equal(t, ls.GetProgram().GetSourceFile("/project/dep.ts").Text(), overlayText)
+				if state != "unsaved" {
+					assert.Equal(t, ls.GetProgram(), initialProgram, "opening unchanged content should reuse the program")
+				}
+
+				expectedText := diskText
+				if state == "disk changed" {
+					assert.NilError(t, utils.FS().WriteFile("/project/dep.ts", changedText))
+					expectedText = changedText
+				} else if state == "deleted" {
+					assert.NilError(t, utils.FS().Remove("/project/dep.ts"))
+				}
+				session.DidChangeWatchedFiles(ctx, watchEvents)
+				session.DidCloseFile(ctx, depURI)
+				ls, err = session.GetLanguageService(ctx, mainURI)
+				assert.NilError(t, err)
+				if state == "deleted" {
+					assert.Assert(t, ls.GetProgram().GetSourceFile("/project/dep.ts") == nil)
+				} else {
+					assert.Equal(t, ls.GetProgram().GetSourceFile("/project/dep.ts").Text(), expectedText)
+				}
+				if state == "unchanged" {
+					assert.Equal(t, ls.GetProgram(), initialProgram, "closing unchanged content should reuse the program")
+				}
+				assert.Equal(t, session.Snapshot().ConfigFileRegistry.GetConfig("/project/tsconfig.json"), initialConfig, "unrelated watch events should not reload configuration")
+			})
+		})
+	}
 }
 
 // Helper function to generate excessive file change events

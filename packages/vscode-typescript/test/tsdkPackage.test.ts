@@ -199,6 +199,83 @@ describe("tsdk package resolution", { concurrency: true }, () => {
             { code: "MODULE_NOT_FOUND" },
         );
     });
+
+    test("skips Windows drive-root and share-root node_modules unless typescript is inside it", { skip: process.platform !== "win32" }, t => {
+        const existing = new Set([
+            "c:\\node_modules\\@typescript\\typescript-win32-x64\\package.json",
+            "\\\\?\\unc\\server\\share\\node_modules\\@typescript\\typescript-win32-x64\\package.json",
+        ]);
+        t.mock.method(fs, "existsSync", (p: fs.PathLike) => existing.has(String(p).toLowerCase()));
+
+        assert.throws(
+            () =>
+                resolvePackageExecutable(
+                    "C:\\Users\\victim\\proj\\node_modules\\typescript\\package.json",
+                    "@typescript/typescript-win32-x64",
+                    "tsc.exe",
+                ),
+            { code: "MODULE_NOT_FOUND" },
+        );
+        // Extended UNC share-root node_modules
+        assert.throws(
+            () =>
+                resolvePackageExecutable(
+                    "\\\\?\\UNC\\server\\share\\victim\\proj\\node_modules\\typescript\\package.json",
+                    "@typescript/typescript-win32-x64",
+                    "tsc.exe",
+                ),
+            { code: "MODULE_NOT_FOUND" },
+        );
+        assert.equal(
+            resolvePackageExecutable(
+                "C:\\node_modules\\typescript\\package.json",
+                "@typescript/typescript-win32-x64",
+                "tsc.exe",
+            ),
+            "C:\\node_modules\\@typescript\\typescript-win32-x64\\lib\\tsc.exe",
+        );
+    });
+
+    test("rejects a platform package owned by another user below the common ancestor on POSIX", { skip: process.platform === "win32" }, t => {
+        const root = createFixture(t);
+        const packageJsonPath = createPackage(root, "shared/victim-proj/node_modules/typescript");
+        const platformPackageJson = createPackage(root, `shared/node_modules/${platformPackage}`);
+        const platformPkgDir = path.dirname(platformPackageJson);
+        const sharedNodeModules = path.join(root, "shared/node_modules");
+        const attackerUid = (process.geteuid?.() ?? 1000) + 1;
+        const victimUid = attackerUid + 1;
+        let attackerDirs = [sharedNodeModules];
+        const realStatSync = fs.statSync;
+        const realLstatSync = fs.lstatSync;
+        const makeFakeStat = (fn: typeof fs.statSync) =>
+            ((p: fs.PathLike, options?: fs.StatSyncOptions) => {
+                const stat = fn(p, options);
+                if (!stat) return stat;
+                const s = String(p);
+                const isAttacker = attackerDirs.some(d => s === d || s.startsWith(d + path.sep));
+                const uid = isAttacker ? attackerUid : victimUid;
+                return Object.assign(Object.create(Object.getPrototypeOf(stat)), stat, { uid });
+            }) as typeof fs.statSync;
+        t.mock.method(fs, "statSync", makeFakeStat(realStatSync));
+        t.mock.method(fs, "lstatSync", makeFakeStat(realLstatSync));
+
+        assert.throws(
+            () => resolvePackageExecutable(packageJsonPath, platformPackage, exeName),
+            /Refusing to load .* owned by a different user/,
+        );
+
+        // Symlinked package under shared/node_modules resolving outside it
+        const externalPlatformJson = createPackage(root, `attacker-home/${platformPackage}`);
+        const externalPkgDir = path.dirname(externalPlatformJson);
+        attackerDirs = [sharedNodeModules, externalPkgDir];
+        fs.rmSync(platformPkgDir, { recursive: true, force: true });
+        fs.symlinkSync(externalPkgDir, platformPkgDir, "dir");
+        const symlinkPackageJsonPath = createPackage(root, "shared/victim-proj-symlink/node_modules/typescript");
+        assert.throws(
+            () => resolvePackageExecutable(symlinkPackageJsonPath, platformPackage, exeName),
+            /Refusing to load .* owned by a different user/,
+        );
+    });
 });
 
 describe("TypeScript API module loading", { concurrency: true }, () => {

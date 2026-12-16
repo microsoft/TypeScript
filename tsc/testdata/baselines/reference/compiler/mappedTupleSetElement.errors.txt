@@ -1,0 +1,82 @@
+a.ts(8,7): error TS2322: Type '[string, boolean]' is not assignable to type '[boolean, number]'.
+  Type at position 0 in source is not compatible with type at position 0 in target.
+    Type 'string' is not assignable to type 'boolean'.
+a.ts(11,7): error TS2322: Type 'readonly [boolean, number]' is not assignable to type 'never'.
+a.ts(14,7): error TS2322: Type '[string, number]' is not assignable to type 'never'.
+a.ts(17,7): error TS2322: Type '[boolean, boolean]' is not assignable to type 'never'.
+a.ts(20,7): error TS2322: Type '[string, number]' is not assignable to type 'never'.
+a.ts(23,7): error TS2322: Type '[boolean, (number | undefined)?]' is not assignable to type 'never'.
+a.ts(26,7): error TS2322: Type '[string, boolean]' is not assignable to type 'never'.
+a.ts(29,7): error TS2322: Type '[string, boolean]' is not assignable to type 'never'.
+a.ts(32,7): error TS2322: Type '[string, number]' is not assignable to type 'never'.
+a.ts(35,7): error TS2322: Type '[boolean, { a: number; }]' is not assignable to type 'never'.
+a.ts(37,36): error TS2314: Generic type 'Array<T>' requires 1 type argument(s).
+a.ts(38,7): error TS2322: Type 'any' is not assignable to type 'never'.
+
+
+==== a.ts (12 errors) ====
+    type SetAt<T, K extends keyof T, V> = { [P in keyof T]: P extends K ? V : T[P] };
+    type SetWide<T, K extends string, V> = { [P in keyof T]: P extends `${K}` ? V : T[P] };
+    type SetSelf<T, V> = { [P in keyof T]: P extends Exclude<P, "0"> ? V : T[P] };
+    type Pair = [string, number];
+    
+    declare const s1: SetAt<Pair, "1", boolean>;
+    const a: [string, boolean] = s1;
+    const b: [boolean, number] = s1;
+          ~
+!!! error TS2322: Type '[string, boolean]' is not assignable to type '[boolean, number]'.
+!!! error TS2322:   Type at position 0 in source is not compatible with type at position 0 in target.
+!!! error TS2322:     Type 'string' is not assignable to type 'boolean'.
+    
+    declare const s0: SetAt<readonly [string, number], "0", boolean>;
+    const c: never = s0;
+          ~
+!!! error TS2322: Type 'readonly [boolean, number]' is not assignable to type 'never'.
+    
+    declare const sLen: SetAt<Pair, "length", boolean>;
+    const d: never = sLen;
+          ~
+!!! error TS2322: Type '[string, number]' is not assignable to type 'never'.
+    
+    declare const sUnion: SetAt<Pair, "0" | "1", boolean>;
+    const e: never = sUnion;
+          ~
+!!! error TS2322: Type '[boolean, boolean]' is not assignable to type 'never'.
+    
+    declare const sNum: SetAt<Pair, 1, boolean>;
+    const f: never = sNum;
+          ~
+!!! error TS2322: Type '[string, number]' is not assignable to type 'never'.
+    
+    declare const sOpt: SetAt<[string, number?], "0", boolean>;
+    const g: never = sOpt;
+          ~
+!!! error TS2322: Type '[boolean, (number | undefined)?]' is not assignable to type 'never'.
+    
+    declare const sWide: SetWide<Pair, "1", boolean>;
+    const h: never = sWide;
+          ~
+!!! error TS2322: Type '[string, boolean]' is not assignable to type 'never'.
+    
+    declare const sSelf: SetSelf<Pair, boolean>;
+    const i: never = sSelf;
+          ~
+!!! error TS2322: Type '[string, boolean]' is not assignable to type 'never'.
+    
+    declare const sOut: SetWide<Pair, "7", boolean>;
+    const j: never = sOut;
+          ~
+!!! error TS2322: Type '[string, number]' is not assignable to type 'never'.
+    
+    declare const sNested: SetAt<[[string], { a: number }], "0", boolean>;
+    const k: never = sNested;
+          ~
+!!! error TS2322: Type '[boolean, { a: number; }]' is not assignable to type 'never'.
+    
+    declare const sErr: SetAt<[string, Array], "0", boolean>;
+                                       ~~~~~
+!!! error TS2314: Generic type 'Array<T>' requires 1 type argument(s).
+    const l: never = sErr;
+          ~
+!!! error TS2322: Type 'any' is not assignable to type 'never'.
+    

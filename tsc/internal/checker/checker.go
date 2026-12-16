@@ -7538,7 +7538,7 @@ func (c *Checker) isUnreferencedTypeParameter(typeParameter *ast.Node) bool {
 
 func (c *Checker) checkUnusedRenamedBindingElements() {
 	for _, node := range c.renamedBindingElementsInTypes {
-		if c.symbolReferenceLinks.Get(c.getSymbolOfDeclaration(node)).referenceKinds == 0 {
+		if c.symbolReferenceLinks.Get(c.getSymbolOfDeclaration(node)).referenceKinds&ast.SymbolFlagsVariable == 0 {
 			wrappingDeclaration := ast.WalkUpBindingElementsAndPatterns(node)
 			debug.Assert(ast.IsPartOfParameterDeclaration(wrappingDeclaration), "Only parameter declaration should be checked here")
 			diagnostic := NewDiagnosticForNode(node.Name(), diagnostics.X_0_is_an_unused_renaming_of_1_Did_you_intend_to_use_it_as_a_type_annotation, scanner.DeclarationNameToString(node.Name()), scanner.DeclarationNameToString(node.PropertyName()))
@@ -26283,6 +26283,19 @@ func (c *Checker) getFreshTypeOfLiteralType(t *Type) *Type {
 	return t
 }
 
+func (c *Checker) getDiscriminantTypeForLiteralType(t *Type) *Type {
+	if t.flags&TypeFlagsEnumLiteral != 0 {
+		// Map number and string enum literal types to their corresponding regular literal types
+		if t.flags&TypeFlagsNumberLiteral != 0 {
+			return c.getNumberLiteralType(getNumberLiteralValue(t))
+		}
+		if t.flags&TypeFlagsStringLiteral != 0 {
+			return c.getStringLiteralType(getStringLiteralValue(t))
+		}
+	}
+	return c.getRegularTypeOfLiteralType(t)
+}
+
 func isFreshLiteralType(t *Type) bool {
 	return t.flags&TypeFlagsFreshable != 0 && t.AsLiteralType().freshType == t
 }
@@ -32421,8 +32434,10 @@ func (c *Checker) getAwaitedTypeNoAliasEx(t *Type, errorNode *ast.Node, diagnost
 	if awaitedType := c.cachedTypes[key]; awaitedType != nil {
 		return awaitedType
 	}
-	// For a union, get a union of the awaited types of each constituent.
-	if t.flags&TypeFlagsUnion != 0 {
+	// For a union, get a union of the awaited types of each constituent. NoInfer<T> may wrap a union or
+	// a promise, so it is unwrapped and its awaited type is wrapped again to keep blocking inferences.
+	// Both are pushed on the stack so that promises referencing themselves through them are detected.
+	if t.flags&TypeFlagsUnion != 0 || c.isNoInferType(t) {
 		if slices.Contains(c.awaitedTypeStack, t) {
 			if errorNode != nil {
 				c.error(errorNode, diagnostics.Type_is_referenced_directly_or_indirectly_in_the_fulfillment_callback_of_its_own_then_method)
@@ -32430,10 +32445,18 @@ func (c *Checker) getAwaitedTypeNoAliasEx(t *Type, errorNode *ast.Node, diagnost
 			return nil
 		}
 		c.awaitedTypeStack = append(c.awaitedTypeStack, t)
-		mapped := c.mapType(t, func(t *Type) *Type { return c.getAwaitedTypeNoAliasEx(t, errorNode, diagnosticMessage, args...) })
+		var awaitedType *Type
+		if t.flags&TypeFlagsUnion != 0 {
+			awaitedType = c.mapType(t, func(t *Type) *Type { return c.getAwaitedTypeNoAliasEx(t, errorNode, diagnosticMessage, args...) })
+		} else if baseAwaitedType := c.getAwaitedTypeNoAliasEx(t.AsSubstitutionType().baseType, errorNode, diagnosticMessage, args...); baseAwaitedType != nil {
+			awaitedType = c.getNoInferType(baseAwaitedType)
+		}
 		c.awaitedTypeStack = c.awaitedTypeStack[:len(c.awaitedTypeStack)-1]
-		c.cachedTypes[key] = mapped
-		return mapped
+		if awaitedType == nil {
+			return nil
+		}
+		c.cachedTypes[key] = awaitedType
+		return awaitedType
 	}
 	// If `type` is generic and should be wrapped in `Awaited<T>`, return it.
 	if c.isAwaitedTypeNeeded(t) {

@@ -1,0 +1,71 @@
+//// [tests/cases/compiler/duplicateDiscriminantValues.ts] ////
+
+=== duplicateDiscriminantValues.ts ===
+// https://github.com/microsoft/TypeScript/issues/65912
+
+enum Code {
+>Code : Symbol(Code, Decl(duplicateDiscriminantValues.ts, 0, 0))
+
+    One = 1,
+>One : Symbol(Code.One, Decl(duplicateDiscriminantValues.ts, 2, 11))
+
+    Two,
+>Two : Symbol(Code.Two, Decl(duplicateDiscriminantValues.ts, 3, 12))
+}
+
+type Other =
+>Other : Symbol(Other, Decl(duplicateDiscriminantValues.ts, 5, 1))
+
+    | { kind: 2; }
+>kind : Symbol(kind, Decl(duplicateDiscriminantValues.ts, 8, 7))
+
+    | { kind: 3; }
+>kind : Symbol(kind, Decl(duplicateDiscriminantValues.ts, 9, 7))
+
+    | { kind: 4; }
+>kind : Symbol(kind, Decl(duplicateDiscriminantValues.ts, 10, 7))
+
+    | { kind: 5; }
+>kind : Symbol(kind, Decl(duplicateDiscriminantValues.ts, 11, 7))
+
+    | { kind: 6; }
+>kind : Symbol(kind, Decl(duplicateDiscriminantValues.ts, 12, 7))
+
+    | { kind: 7; }
+>kind : Symbol(kind, Decl(duplicateDiscriminantValues.ts, 13, 7))
+
+    | { kind: 8; }
+>kind : Symbol(kind, Decl(duplicateDiscriminantValues.ts, 14, 7))
+
+    | { kind: 9; }
+>kind : Symbol(kind, Decl(duplicateDiscriminantValues.ts, 15, 7))
+
+    ;
+
+type EventData = { kind: Code.One; "tag": "enum"; } | { kind: 1; "tag": "number"; } | Other;
+>EventData : Symbol(EventData, Decl(duplicateDiscriminantValues.ts, 16, 5))
+>kind : Symbol(kind, Decl(duplicateDiscriminantValues.ts, 18, 18))
+>Code : Symbol(Code, Decl(duplicateDiscriminantValues.ts, 0, 0))
+>One : Symbol(Code.One, Decl(duplicateDiscriminantValues.ts, 2, 11))
+>"tag" : Symbol("tag", Decl(duplicateDiscriminantValues.ts, 18, 34))
+>kind : Symbol(kind, Decl(duplicateDiscriminantValues.ts, 18, 55))
+>"tag" : Symbol("tag", Decl(duplicateDiscriminantValues.ts, 18, 64))
+>Other : Symbol(Other, Decl(duplicateDiscriminantValues.ts, 5, 1))
+
+function readTag(event: EventData) {
+>readTag : Symbol(readTag, Decl(duplicateDiscriminantValues.ts, 18, 92))
+>event : Symbol(event, Decl(duplicateDiscriminantValues.ts, 20, 17))
+>EventData : Symbol(EventData, Decl(duplicateDiscriminantValues.ts, 16, 5))
+
+    if (event["kind"] === 1) {
+>event : Symbol(event, Decl(duplicateDiscriminantValues.ts, 20, 17))
+>"kind" : Symbol(kind, Decl(duplicateDiscriminantValues.ts, 8, 7), Decl(duplicateDiscriminantValues.ts, 9, 7), Decl(duplicateDiscriminantValues.ts, 10, 7), Decl(duplicateDiscriminantValues.ts, 11, 7), Decl(duplicateDiscriminantValues.ts, 12, 7) ... and 5 more)
+
+        const tag: "number" = event.tag;  // Error
+>tag : Symbol(tag, Decl(duplicateDiscriminantValues.ts, 22, 13))
+>event.tag : Symbol("tag", Decl(duplicateDiscriminantValues.ts, 18, 34), Decl(duplicateDiscriminantValues.ts, 18, 64))
+>event : Symbol(event, Decl(duplicateDiscriminantValues.ts, 20, 17))
+>tag : Symbol("tag", Decl(duplicateDiscriminantValues.ts, 18, 34), Decl(duplicateDiscriminantValues.ts, 18, 64))
+    }
+}
+

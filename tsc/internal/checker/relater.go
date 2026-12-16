@@ -1146,7 +1146,7 @@ func (c *Checker) getKeyPropertyName(t *Type) string {
 // Given a union type for which getKeyPropertyName returned a non-empty string, return the constituent
 // that corresponds to the given key type for that property name.
 func (c *Checker) getConstituentTypeForKeyType(t *Type, keyType *Type) *Type {
-	result := t.AsUnionType().constituentMap[c.getRegularTypeOfLiteralType(keyType)]
+	result := t.AsUnionType().constituentMap[c.getDiscriminantTypeForLiteralType(keyType)]
 	if result != c.unknownType {
 		return result
 	}
@@ -1201,7 +1201,7 @@ func (c *Checker) mapTypesByKeyProperty(types []*Type, keyPropertyName string) m
 			}
 			duplicate := false
 			for _, d := range discriminant.Distributed() {
-				key := c.getRegularTypeOfLiteralType(d)
+				key := c.getDiscriminantTypeForLiteralType(d)
 				if existing := typesByKey[key]; existing == nil {
 					typesByKey[key] = t
 				} else if existing != c.unknownType {

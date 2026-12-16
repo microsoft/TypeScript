@@ -1,0 +1,43 @@
+//// [tests/cases/compiler/exportStarBarrelModuleAugmentation.ts] ////
+
+=== leaf.ts ===
+
+export interface Existing {}
+
+=== barrel.ts ===
+
+export * from "./leaf";
+
+=== outer.ts ===
+
+export * from "./barrel";
+
+=== aug.ts ===
+export {};
+declare module "./outer" {
+>"./outer" : typeof import("./outer")
+
+  interface Existing {
+    first: string;
+>first : string
+  }
+}
+declare module "./leaf" {
+>"./leaf" : typeof import("./leaf")
+
+  interface Added {
+    value: number;
+>value : number
+  }
+}
+
+=== consumer.ts ===
+import type { Added } from "./barrel";
+>Added : Added
+
+export const item: Added = { value: 1 };
+>item : Added
+>{ value: 1 } : { value: number; }
+>value : number
+>1 : 1
+

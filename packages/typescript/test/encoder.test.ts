@@ -113,6 +113,7 @@ describe("Encoder", { concurrency }, () => {
         assert.strictEqual(decoded.fileName, "/test.ts");
         assert.strictEqual(decoded.path, "/test.ts");
         assert.strictEqual(decoded.text, "");
+        assert.strictEqual(decoded.commonJsModuleIndicator, /*expected*/ undefined);
         assert.strictEqual(decoded.contentMapper, /*expected*/ undefined);
         assert.strictEqual(decoded.virtualFileName, /*expected*/ undefined);
         assert.strictEqual(decoded.diagnosticDirectives, /*expected*/ undefined);

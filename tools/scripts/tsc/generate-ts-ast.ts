@@ -601,6 +601,7 @@ function generateFactory(): string {
             "moduleAugmentations",
             "ambientModuleNames",
             "externalModuleIndicator",
+            "commonJsModuleIndicator",
             "tokenCache",
         ]
     ) {

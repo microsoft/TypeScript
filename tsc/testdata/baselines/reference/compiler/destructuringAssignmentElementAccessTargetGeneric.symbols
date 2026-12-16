@@ -1,0 +1,43 @@
+//// [tests/cases/compiler/destructuringAssignmentElementAccessTargetGeneric.ts] ////
+
+=== destructuringAssignmentElementAccessTargetGeneric.ts ===
+function f<T extends number[]>(t: T) {
+>f : Symbol(f, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 0, 0))
+>T : Symbol(T, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 0, 11))
+>t : Symbol(t, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 0, 31))
+>T : Symbol(T, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 0, 11))
+
+    const o: { a: string } = { a: "" };
+>o : Symbol(o, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 1, 9))
+>a : Symbol(a, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 1, 14))
+>a : Symbol(a, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 1, 30))
+
+    let s: string = "";
+>s : Symbol(s, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 2, 7))
+
+    [o["a"]] = t;
+>o : Symbol(o, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 1, 9))
+>"a" : Symbol(a, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 1, 14))
+>t : Symbol(t, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 0, 31))
+
+    [s] = t;
+>s : Symbol(s, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 2, 7))
+>t : Symbol(t, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 0, 31))
+}
+function g<T extends [number, ...string[]]>(t: T) {
+>g : Symbol(g, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 5, 1))
+>T : Symbol(T, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 6, 11))
+>t : Symbol(t, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 6, 44))
+>T : Symbol(T, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 6, 11))
+
+    const o: { a: string } = { a: "" };
+>o : Symbol(o, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 7, 9))
+>a : Symbol(a, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 7, 14))
+>a : Symbol(a, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 7, 30))
+
+    [, o["a"]] = t;
+>o : Symbol(o, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 7, 9))
+>"a" : Symbol(a, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 7, 14))
+>t : Symbol(t, Decl(destructuringAssignmentElementAccessTargetGeneric.ts, 6, 44))
+}
+

@@ -1,0 +1,33 @@
+//// [tests/cases/compiler/lateBoundPropertyImplicitAnyConstructorAssignment.ts] ////
+
+=== lateBoundPropertyImplicitAnyConstructorAssignment.ts ===
+declare const k: "foo";
+>k : Symbol(k, Decl(lateBoundPropertyImplicitAnyConstructorAssignment.ts, 0, 13))
+
+class C {
+>C : Symbol(C, Decl(lateBoundPropertyImplicitAnyConstructorAssignment.ts, 0, 23))
+
+  [k];
+>[k] : Symbol(C[k], Decl(lateBoundPropertyImplicitAnyConstructorAssignment.ts, 1, 9))
+>k : Symbol(k, Decl(lateBoundPropertyImplicitAnyConstructorAssignment.ts, 0, 13))
+
+  constructor() { this.foo = "x"; }
+>this.foo : Symbol(C[k], Decl(lateBoundPropertyImplicitAnyConstructorAssignment.ts, 1, 9))
+>this : Symbol(C, Decl(lateBoundPropertyImplicitAnyConstructorAssignment.ts, 0, 23))
+>foo : Symbol(C[k], Decl(lateBoundPropertyImplicitAnyConstructorAssignment.ts, 1, 9))
+}
+const c = new C();
+>c : Symbol(c, Decl(lateBoundPropertyImplicitAnyConstructorAssignment.ts, 5, 5))
+>C : Symbol(C, Decl(lateBoundPropertyImplicitAnyConstructorAssignment.ts, 0, 23))
+
+const s: number = c.foo;
+>s : Symbol(s, Decl(lateBoundPropertyImplicitAnyConstructorAssignment.ts, 6, 5))
+>c.foo : Symbol(C[k], Decl(lateBoundPropertyImplicitAnyConstructorAssignment.ts, 1, 9))
+>c : Symbol(c, Decl(lateBoundPropertyImplicitAnyConstructorAssignment.ts, 5, 5))
+>foo : Symbol(C[k], Decl(lateBoundPropertyImplicitAnyConstructorAssignment.ts, 1, 9))
+
+const s2: number = c[k];
+>s2 : Symbol(s2, Decl(lateBoundPropertyImplicitAnyConstructorAssignment.ts, 7, 5))
+>c : Symbol(c, Decl(lateBoundPropertyImplicitAnyConstructorAssignment.ts, 5, 5))
+>k : Symbol(k, Decl(lateBoundPropertyImplicitAnyConstructorAssignment.ts, 0, 13))
+

@@ -1,0 +1,45 @@
+//// [tests/cases/compiler/jsdocHeritageMappedTypeErrors.ts] ////
+
+=== a.js ===
+/** @template T */
+class Base {
+>Base : Symbol(Base, Decl(a.js, 0, 0))
+
+    /** @param {T} value */
+    constructor(value) {
+>value : Symbol(value, Decl(a.js, 3, 16))
+
+        this.value = value;
+>this.value : Symbol(Base.value, Decl(a.js, 3, 24))
+>this : Symbol(Base, Decl(a.js, 0, 0))
+>value : Symbol(Base.value, Decl(a.js, 3, 24))
+>value : Symbol(value, Decl(a.js, 3, 16))
+    }
+}
+
+/** @extends {Base<{ [K in "key"]: K }>} */
+class ExtendsMapped extends Base {}
+>ExtendsMapped : Symbol(ExtendsMapped, Decl(a.js, 6, 1))
+>Base : Symbol(Base, Decl(a.js, 0, 0))
+
+/** @augments {Base<{ [K in "key"]: K }>} */
+class AugmentsMapped extends Base {}
+>AugmentsMapped : Symbol(AugmentsMapped, Decl(a.js, 9, 35))
+>Base : Symbol(Base, Decl(a.js, 0, 0))
+
+new ExtendsMapped({ key: "key" });
+>ExtendsMapped : Symbol(ExtendsMapped, Decl(a.js, 6, 1))
+>key : Symbol(key, Decl(a.js, 14, 19))
+
+new AugmentsMapped({ key: "key" });
+>AugmentsMapped : Symbol(AugmentsMapped, Decl(a.js, 9, 35))
+>key : Symbol(key, Decl(a.js, 15, 20))
+
+new ExtendsMapped({ key: 123 });
+>ExtendsMapped : Symbol(ExtendsMapped, Decl(a.js, 6, 1))
+>key : Symbol(key, Decl(a.js, 16, 19))
+
+new AugmentsMapped({ key: 123 });
+>AugmentsMapped : Symbol(AugmentsMapped, Decl(a.js, 9, 35))
+>key : Symbol(key, Decl(a.js, 17, 20))
+
