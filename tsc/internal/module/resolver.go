@@ -805,10 +805,6 @@ func (r *resolutionState) resolveNodeLikeWorker() *ResolvedModule {
 	}
 
 	if !tspath.IsExternalModuleNameRelative(r.name) {
-		if r.resolver.packageMap != nil {
-			return r.loadModuleFromPackageMap()
-		}
-
 		if r.features&NodeResolutionFeaturesImports != 0 && strings.HasPrefix(r.name, "#") {
 			if resolved := r.loadModuleFromImports(); !resolved.shouldContinueSearching() {
 				return r.createResolvedModuleHandlingSymlink(resolved)
@@ -1228,6 +1224,10 @@ func (r *resolutionState) getOutputDirectories() []tspath.RootedDirectoryPath {
 }
 
 func (r *resolutionState) loadModuleFromNearestNodeModulesDirectory(typesScopeOnly bool) *resolved {
+	if r.resolver.packageMap != nil {
+		return r.loadModuleFromPackageMap()
+	}
+
 	mode := core.ResolutionModeCommonJS
 	if r.esmMode || r.conditionMatches("import") {
 		mode = core.ResolutionModeESM
