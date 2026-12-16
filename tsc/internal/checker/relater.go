@@ -3395,19 +3395,16 @@ func (r *Relater) relateVariances(sourceTypeArguments []*Type, targetTypeArgumen
 	if result := r.typeArgumentsRelatedTo(sourceTypeArguments, targetTypeArguments, variances, reportErrors, intersectionState); result != TernaryFalse {
 		return result, true
 	}
+	fallbackFlags := VarianceFlagsAllowsStructuralFallback
 	if len(r.c.varianceStack) != 0 {
-		// While variances are being measured, the variances of the types measured
-		// in a circularity with the measurement are guesses, and relating the types
-		// structurally would expand the circularity again for each of them. The
-		// measurement still learns of unmeasurable variances.
-		for i, v := range variances {
-			if v&VarianceFlagsUnmeasurable != 0 && i < len(sourceTypeArguments) {
-				r.c.instantiateType(sourceTypeArguments[i], r.c.reportUnmeasurableMapper)
-			}
-		}
-		return TernaryFalse, true
+		// While variances are being measured, relating types with unreliable variances
+		// structurally can expand the types measured in a circularity with the measurement
+		// again for each of them, and the result only feeds the measurement. Unmeasurable
+		// variances still fall back, as the structural comparison decides whether the
+		// measurement is unmeasurable as well.
+		fallbackFlags = VarianceFlagsUnmeasurable
 	}
-	if core.Some(variances, func(v VarianceFlags) bool { return v&VarianceFlagsAllowsStructuralFallback != 0 }) {
+	if core.Some(variances, func(v VarianceFlags) bool { return v&fallbackFlags != 0 }) {
 		// If some type parameter was `Unmeasurable` or `Unreliable`, and we couldn't pass by assuming it was identical, then we
 		// have to allow a structural fallback check
 		// We elide the variance-based error elaborations, since those might not be too helpful, since we'll potentially
