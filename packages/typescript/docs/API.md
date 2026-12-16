@@ -6,7 +6,7 @@
     - [x] evolving snapshots
     - [x] object model (identities and lifetimes)
   - [x] AST representation
-  - [ ] virtual file systems
+  - [x] virtual file systems
   - [ ] performance considerations, batching, and generators
   - [ ] LSP integration
 - [ ] Notable feature changes
@@ -456,3 +456,177 @@ file.statements; // Ok
 ```
 
 ### Virtual file systems
+
+In the TypeScript 6 API, many individual functions and constructors took “host” objects that could provide custom implementations for file system access. The TypeScript 7 API provides two customization points for file system access: one set of callbacks used across the entire API instance, and one way to provide file contents for a snapshot.
+
+#### API-wide callback file system
+
+The `API` instance can be constructed with a set of file system callbacks that fully replace the native compiler's file system access for its full lifetime, across all its methods:
+
+```ts
+using api = new API({
+  fs: {
+    readFile: (fileName) => {
+      // ...
+    },
+    fileExists: (fileName) => {
+      // ...
+    },
+    directoryExists: (directoryName) => {
+      // ...
+    },
+    getAccessibleEntries: (directoryName) => {
+      // ...
+    },
+    stat: (path) => {
+      // ...
+    },
+    realpath: (path) => {
+      // ...
+    },
+    writeFile: (path, content) => {
+      // ...
+    },
+  },
+});
+```
+
+When `fs` callbacks are provided, the API server makes an IPC call to the client, invoking the corresponding callback, each time the native compiler would normally access the operating system's file system directly.
+
+Every key of the `fs` object is required, but individual functions can be replaced with markers that enable special server-side behavior instead of making a server-to-client IPC call:
+
+- `useOS` causes the native compiler to use the operating system file system instead of a client callback
+- `error` causes the containing API call to throw or reject
+- `noop` can be provided for `writeFile` to silently do nothing
+- `fakeStat` can be provided for `stat`, which will infer existence and file mode by using the configured `fileExists` and `directoryExists` instead
+- `identity` can be provided for `realpath`
+
+For example, to implement a custom override of `readFile` and ensure a file can never be written to disk, while allowing the default operating system behavior for everything else:
+
+```ts
+import { API } from "typescript/sync";
+import { serverFS } from "typescript/fs";
+
+using api = new API({
+  fs: {
+    // callback that does something special
+    readFile: customReadFileImplementation,
+    // ignore attempted writes
+    writeFile: serverFS.noop,
+
+    // useOS for everything else
+    fileExists: serverFS.useOS,
+    directoryExists: serverFS.useOS,
+    getAccessibleEntries: serverFS.useOS,
+    stat: serverFS.useOS,
+    realpath: serverFS.useOS,
+  }
+});
+```
+
+The same marker symbols can be returned from callbacks to delegate control back to the server:
+
+```ts
+import { API } from "typescript/sync";
+import { serverFS } from "typescript/fs";
+
+using api = new API({
+  fs: {
+    readFile: fileName => {
+      if (shouldOverride(fileName)) {
+        return overrideFileContents[fileName];
+      }
+      return serverFS.useOS;
+    },
+    // ...
+```
+
+Since IPC calls have a slight overhead per call, and building a program often requires many file system operations, using a callback-based virtual file system is incredibly inefficient—if the full contents of what a snapshot build may access are known up front, it's much better to provide that in a single batch using the snapshot file system API.
+
+#### Snapshot file systems
+
+Both `api.createSnapshot()` and `snapshot.update()` accept a `fileSystem` option that sends virtual file contents to the native compiler in a single request. A file system created with `createFileSystem()` or `createFileSystemWithLib()` is called a _full_ file system, because it exhaustively specifies all paths that exist:
+
+```ts
+import { API } from "typescript/sync";
+import { createFileSystemWithLib } from "typescript/fs";
+
+using api = new API();
+
+using snapshot = api.createSnapshot({
+  openProjects: ["/tsconfig.json"],
+  fileSystem: createFileSystemWithLib(Object.entries({
+    "/tsconfig.json": JSON.stringify({
+      compilerOptions: { strict: true },
+      include: ["src/**/*.ts"],
+    }),
+    "/src/main.ts": `export const version = "old";`,
+    "/src/remove.ts": `export const remove = true;`,
+  })),
+});
+```
+
+Any paths outside the ones specified (and the compiler's default library files, in the case of `createFileSystemWithLib`), will appear not to exist to the native compiler as it builds the snapshot and queries the snapshot during any later requests.
+
+Snapshot file systems are retained on the server across `snapshot.update()` calls. Rather than resending the entire project on every change, `createFileSystemLayer()` sends only the added, modified, or removed paths as an overlay on top of the previous snapshot's file system:
+
+```ts
+import { createFileSystemLayer } from "typescript/fs";
+
+using updated = snapshot.update({
+  ensurePrograms: true,
+  fileSystem: createFileSystemLayer(
+    Object.entries({
+      "/src/main.ts": `export const version = "new";`,
+      "/src/added.ts": `export const added = true;`,
+    }),
+    { removedPaths: ["/src/remove.ts"] },
+  ),
+});
+```
+
+`createFileSystemLayer` can also be used to create modifications on top of a snapshot without a previously applied full file system. In that case, the layer applies on top of the API's callback file system or the operating system's file system. For example, a file system layer could be used to override the contents of a tsconfig file before loading its project, leaving everything else as-is on disk:
+
+```ts
+import { API } from "typescript/sync";
+import { createFileSystemLayer } from "typescript/fs";
+
+using api = new API();
+
+using snapshot = api.createSnapshot({
+  openProjects: ["/home/ts/project/tsconfig.json"],
+  fileSystem: createFileSystemLayer(Object.entries({
+    "/home/ts/project/tsconfig.json": JSON.stringify({
+      compilerOptions: { strict: true, noEmit: true },
+      include: ["src"],
+    }),
+  })),
+});
+```
+
+Both full file systems and layers accept a `symlinks` option for modeling symbolic links within the virtual file system. Setting `host: true` on a symlink routes its target through the host file system (the OS or callback file system), allowing a full file system to selectively mount directories from disk, such as `node_modules`, without giving up isolation elsewhere:
+
+```ts
+import { API } from "typescript/sync";
+import { createFileSystemWithLib } from "typescript/fs";
+
+using api = new API();
+
+using snapshot = api.createSnapshot({
+  openProjects: ["/virtual/tsconfig.json"],
+  fileSystem: createFileSystemWithLib(
+    Object.entries({
+      "/virtual/tsconfig.json": JSON.stringify({
+        compilerOptions: { strict: true, moduleResolution: "bundler" },
+        include: ["src"],
+      }),
+      "/virtual/src/main.ts": `import { z } from "zod";\nexport const schema = z.string();`,
+    }),
+    {
+      symlinks: {
+        "/virtual/node_modules": { target: "/home/ts/project/node_modules", host: true },
+      },
+    },
+  ),
+});
+```
