@@ -5,7 +5,7 @@
   - [x] snapshots and resource management
     - [x] evolving snapshots
     - [x] object model (identities and lifetimes)
-  - [ ] AST representation
+  - [x] AST representation
   - [ ] virtual file systems
   - [ ] performance considerations, batching, and generators
   - [ ] LSP integration
@@ -366,3 +366,93 @@ console.log(lease.sourceFile === program.getSourceFile("/home/ts/src/main.ts"));
 ```
 
 Here, the disposable lease owns one reference to the `SourceFile`, keeping it alive in the cache. After `program.getSourceFile("/home/ts/src/main.ts")`, one additional reference is owned by the snapshot. Once both the lease and the snapshot are disposed, the file is dropped from the cache.
+
+### AST representation
+
+#### Remote nodes and synthesized nodes
+
+In `program.getSourceFile` and `api.createSourceFile`, the entire contents of the AST are encoded and sent to the client in a binary blob. That blob is decoded lazily into nodes on first access with getters:
+
+```ts
+const file = program.getSourceFile("main.ts"); // only the top-level `SourceFile` node has been decoded
+file.statements; // on first access, `get statements()` reads the binary data, then creates, caches, and returns a NodeArray
+file.statements[0]; // ...and so on down the tree
+```
+
+Any node decoded from a native compiler response is called a _remote node_. Remote nodes can be passed to checker methods that accept a node from one of the files in its program:
+
+```ts
+file.forEachChild(function visit(child) {
+  if (child.kind === SyntaxKind.Identifier) {
+    console.log(checker.getTypeAtLocation(child));
+  }
+  child.forEachChild(visit);
+})
+```
+
+Any node constructed purely on the client, whether cloned from a remote node or created from scratch, is called a _synthesized node_. Synthesized nodes can't be passed to API methods like `checker.getTypeAtLocation` that identify a location in a file that exists in the native compiler.
+
+Usually, you know whether you have a remote node or a synthesized node by how you got it, but the API exports an `isRemoteNode` function that can be used to check. Like in TypeScript 6, the parser doesn't produce token nodes, leaving them to be lazily constructed on demand. In the TypeScript 7 API, this happens on the client, so we can see a mix of remote nodes and synthesized nodes by iterating over a list of children including parse nodes and token nodes:
+
+```ts
+import { API, isRemoteNode } from "typescript/sync";
+
+using api = new API();
+using lease = api.createSourceFile("const x = 1;");
+for (const child of lease.sourceFile.statements[0].getChildren()) {
+  console.log(child.getText(), " - ", isRemoteNode(child) ? "remote" : "synthesized");
+}
+
+// x = 1 - remote
+// ; - synthesized
+```
+
+#### Binder symbols
+
+In TypeScript 6, every declaration node inside a bound `SourceFile` had its binder symbol accessible on a `.symbol` property. In the TypeScript 7 API, the same symbol can be fetched with `api.getSymbol(declaration)`. For convenience, a standalone `getSymbol(declaration)` function is also exported from `"typescript/sync"` and `"typescript/async"` that looks up the API instance that created the declaration's source file:
+
+```ts
+import { API, getSymbol } from "typescript/sync";
+
+using api = new API();
+using lease = api.createSourceFile("const x = 1;");
+const variableDecl = lease.sourceFile.statements[0].declarationList.declarations[0];
+console.log(api.getSymbol(variableDecl) === getSymbol(variableDecl)); // true
+```
+
+#### Node handles
+
+Symbols (and some types) have properties that reference nodes, which may or may not be in files that already exist in the client's source file cache. In the TypeScript 7 API, these properties hold `NodeHandle`s instead of a direct reference to a `Node`. A `NodeHandle` reveals the `kind` of node it references and the `path` of the file that node is in, and has a `resolve()` method that returns the node, fetching the source file if needed. We'll use the async API for this example so it's clear where a possible IPC call is:
+
+```ts
+const moduleSymbol = await checker.getSymbolOfSourceFile("main.ts");
+console.log(moduleSymbol?.valueDeclaration?.kind === SyntaxKind.SourceFile); // true
+const file = await moduleSymbol?.valueDeclaration?.resolve(); // fetches or pulls from cache if present
+```
+
+The `NodeHandle` type is generic, carrying the type of node the handle will resolve to if known at compile time. Since a symbol's `valueDeclaration` is only known to be of type `Declaration`, we'll need to do additional narrowing to use `file` as a `SourceFile` in the last example:
+
+```ts
+import { isSourceFile } from "typescript/ast";
+// ...
+
+const file = await moduleSymbol.valueDeclaration.resolve();
+file?.statements;
+//    ^^^^^^^^^^ Property 'statements' does not exist on type 'DeclarationBase'
+assert(isSourceFile(file));
+file.statements; // Ok
+```
+
+The same narrowing can be done on the handle itself, prior to resolving, with a `.Handle()` extension available on each node type guard:
+
+```ts
+import { isSourceFile } from "typescript/ast";
+// ...
+
+const moduleSymbol = await checker.getSymbolOfSourceFile("main.ts");
+assert(isSourceFile.Handle(moduleSymbol?.valueDeclaration));
+const file = await moduleSymbol.valueDeclaration.resolve();
+file.statements; // Ok
+```
+
+### Virtual file systems
