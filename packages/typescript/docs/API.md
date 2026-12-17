@@ -14,8 +14,7 @@ All the low-level communication is handled by the API, so many functions look an
 
 ```ts
 const file = program.getSourceFile("main.ts");
-const firstVariableDeclarationName = file.statements
-  .find(isVariableStatement)
+const firstVariableDeclarationName = file.statements.find(isVariableStatement)
   ?.declarationList.declarations[0]
   ?.name;
 
@@ -38,10 +37,10 @@ This is the most frequently seen kind of change across the API, but not all the 
 
 Making IPC requests has a performance cost, as we'll discuss in more depth later. Consequently, some pieces of the API are implemented in JavaScript and don't make requests. These are largely AST-related helpers and components:
 
-- `"typescript/path"`: file path utilities
+- `"typescript/path"`: File path utilities
 - `"typescript/ast"` and all its subpaths:
   - `"typescript/ast/is"`: Node guards like `isIdentifier(node)`
-  - `"typescript/ast/factory"`: Synthesized ASTs can be navigated client-side, and serialized to pass into native compiler requests
+  - `"typescript/ast/factory"`: Create synthesized AST nodes that can be navigated client-side, and serialized to pass into native compiler requests
   - `"typescript/ast/utils"`: Various utilities that read information already present on nodes
   - `"typescript/ast/scanner"`: A faithful JavaScript implementation of the native compiler's scanner
   - `"typescript/ast/visitor"`: Visitor for creating modified copies of ASTs and subtrees
@@ -96,7 +95,7 @@ function getFirstAnyTypedChild(node: Node): Node | undefined {
 }
 ```
 
-This doesn't translate cleanly to the async API, because adding an `await` to `checker.getTypeAtLocation` necessitates making the callback `async`, which makes it always return a `Promise`, unconditionally ending iteration after visiting the first child. To help with this pattern, TypeScript 7.1 adds an iterator-returning method to `Node` providing the same visitor order as `forEachChild`:
+This doesn't translate cleanly to the async API, because adding an `await` to `checker.getTypeAtLocation` necessitates making the callback `async`, meaning it always return a `Promise`. Since `Promise`s are truthy, `forEachChild` with an `async` callback would unconditionally end iteration after visiting the first child. To help with this pattern, TypeScript 7.1 adds an iterator-returning method to `Node` providing the same visitor order as `forEachChild`:
 
 ```ts
 async function getFirstAnyTypedChild(node: Node): Promise<Node | undefined> {
@@ -131,7 +130,7 @@ The biggest conceptual change in the TypeScript 7 API is that native compiler ob
 // up by the garbage collector.
 ```
 
-But in TypeScript 7, the native compiler doesn't automatically know when JavaScript variables fall out of scope. The API server has to retain its copy of this program, type checker, source file, and list of symbols, because as far as it knows, additional requests that call methods on these objects could be coming at any time. But retaining unreachable objects forever would quickly cause long-running programs like editor plugins to run out of memory.
+But in TypeScript 7, the native compiler process doesn't automatically know when JavaScript variables in the client fall out of scope. The API server has to retain its copy of this program, type checker, source file, and list of symbols, because as far as it knows, additional requests that call methods on these objects could be coming at any time. But retaining unreachable objects forever would quickly cause long-running programs like editor plugins to run out of memory.
 
 Rather than making every object individually disposable, the TypeScript 7 API uses disposable _snapshots_ that own programs and control their lifetimes. Snapshots represent immutable compiler state that can be queried across the language boundary, cloned with specific changes, and retained or disposed as a unit:
 
@@ -210,10 +209,10 @@ The `snapWithOneProgram.update()` call creates a new snapshot with the requested
   - `openProjects` and `closeProjects` take a path or URI to a config file. Opening a project creates its program.
   - `openFiles` and `closeFiles` take a path or URI to a source file. The native compiler will search ancestor directories for a `tsconfig.json` or `jsconfig.json` file that includes the file using exactly the same search strategy the TypeScript LSP server uses when a file is opened. The project stays open as long as any `openFiles` or `openProjects` keep it open. If a containing config file isn't found, the file is placed in the “inferred project” as a root file.
 - **File invalidation**: The native compiler caches file reads and doesn't invalidate them until notified (or after the file becomes unreferenced). `fileNotifications` allows the client to ensure individual files get reloaded next time they're read, or to invalidate the entire file cache. Affected projects (both synthetic and config-file-based) will be marked with `.dirty = true` until updated.
-- **Dirty project rebuilding**: `ensurePrograms` rebuilds programs from dirty projects, either with an array of ids or `true` for all of them.
+- **Dirty project reconstruction**: `ensurePrograms` reconstructs programs from dirty projects, either with an array of project ids or `true` to update all of them.
 - **Virtual file system management**: Creates a full virtual file system or adds a layer of virtual files on top of the snapshot's existing file system that the native compiler uses for all its file system operations. [[Virtual file systems]](#virtual-file-systems)
 - **Language service request preparation**:
-  - `prepareAutoImports` specifies a file into which the updated snapshot should be ready to compute auto-imports. Must be used before requesting `languageService.getCompletionsAtPosition()` with auto-imports.
+  - `prepareAutoImports` specifies a file in which auto-imports can be requested in the updated snapshot. Must be used before requesting `languageService.getCompletionsAtPosition()` with auto-imports.
   - `userPreferences` sets the language service preferences to be used in the updated snapshot.
 
 Let's look closer at how to update a program after a file has changed. Suppose you want to implement a function with this signature:
@@ -258,7 +257,8 @@ console.log(oldProject.dirty); // false
 
 const newSnapshot = updateSnapshotOnFileChange(oldSnapshot, changedFilePath, changeKind);
 const newProject = newSnapshot.getProjects()[0];
-console.log(newProject.dirty); // true - native compiler program hasn't changed yet
+console.log(newProject.dirty); // true - native compiler program hasn't changed yet,
+                               // but the snapshot knows it needs an update
 ```
 
 To update the program, you need to pass `ensurePrograms` as well:
