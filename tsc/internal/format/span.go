@@ -1127,7 +1127,7 @@ func (w *formatSpanWorker) consumeTokenAndAdvanceScanner(currentTokenInfo tokenI
 	case ast.KindTemplateHead:
 		w.templateIndentationStack = append(w.templateIndentationStack, templateIndentationState{w.lastIndentedLine, w.indentationOnLastIndentedLine})
 	case ast.KindTemplateMiddle:
-		if len(w.templateIndentationStack) > 0 && scanner.GetECMALineOfPosition(w.sourceFile, currentTokenInfo.token.Loc.End()) != tokenStartLine {
+		if len(w.templateIndentationStack) > 0 && !rangeIsOnOneLine(currentTokenInfo.token.Loc, w.sourceFile) {
 			state := w.templateIndentationStack[len(w.templateIndentationStack)-1]
 			w.lastIndentedLine = state.lastIndentedLine
 			w.indentationOnLastIndentedLine = state.indentationOnLastIndentedLine
