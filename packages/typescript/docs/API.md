@@ -184,7 +184,7 @@ using api = new API();
 using program = api.createProgram(["/home/ts/project/src/main.ts"], { module: ModuleKind.NodeNext });
 ```
 
-But snapshots become useful in applications that react to changes over time, building new programs from old ones.
+But snapshots become useful in applications that react to changes over time, constructing new programs from old ones.
 
 ### Evolving snapshots
 
@@ -249,7 +249,7 @@ function updateSnapshotOnFileChange(
 }
 ```
 
-But this doesn't actually update any programs contained in the snapshot; it only marks them as needing an update if the file notification affected something touched during the program build:
+But this doesn't actually update any programs contained in the snapshot; it only marks them as needing an update if the file notification affected something touched during program construction:
 
 ```ts
 const oldProject = oldSnapshot.getProjects()[0];
@@ -298,7 +298,7 @@ function doSomethingWithProgram(currentSnapshot: Snapshot, projectId: ProjectId)
 }
 ```
 
-This function could be used in combination with our first version of `updateSnapshotOnFileChange` that omitted `ensurePrograms`. It's very cheap to update a snapshot with a file notification compared to rebuilding a program. If `updateSnapshotOnFileChange` is called very often in real time, and snapshots contain multiple programs, updating programs only when needed could result in a dramatically more responsive application.
+This function could be used in combination with our first version of `updateSnapshotOnFileChange` that omitted `ensurePrograms`. It's very cheap to update a snapshot with a file notification compared to reconstructing a program. If `updateSnapshotOnFileChange` is called very often in real time, and snapshots contain multiple programs, updating programs only when needed could result in a dramatically more responsive application.
 
 ### Object equality and cache lifetimes
 
@@ -529,7 +529,7 @@ using api = new API({
     // ...
 ```
 
-Since IPC calls have a slight overhead per call, and building a program often requires many file system operations, using a callback-based virtual file system is incredibly inefficient—if the full contents of what a snapshot build may access are known up front, it's much better to provide that in a single batch using the snapshot file system API.
+Since IPC calls have a slight overhead per call, and creating a program often requires many file system operations, using a callback-based virtual file system is incredibly inefficient—if the full contents of what a snapshot build may access are known up front, it's much better to provide that in a single batch using the snapshot file system API.
 
 ### Snapshot file systems
 
@@ -624,7 +624,7 @@ using snapshot = api.createSnapshot({
 TypeScript 7 is dramatically faster at core compilation work than TypeScript 6, especially for tasks that can be done in parallel—parsing, emitting, and to a degree, type checking. However, every cross-process API call pays an IPC round-trip cost that didn't exist in the TypeScript 6 API. Creating a program may now be an order of magnitude faster, but tiny cheap calls like `getSymbolAtLocation` are an order of magnitude slower. Whether an application is faster or slower overall after migrating to the TypeScript 7 API comes down to its balance between heavy, parallelizable compiler work and small, chatty API calls. Getting the best possible performance out of the API means finding strategies to shift that balance by minimizing the number of small requests. We've already discussed a few tips for this:
 
 - **Use the sync API when possible.** It has lower per-request overhead and faster AST transfer than the async API, and usually achieves better batching.
-- **Build and update programs together, and only when needed.** Multiple program builds requested in the same `createSnapshot()` or `snapshot.update()` call run in parallel on the native server. Defer rebuilding dirty projects with `ensurePrograms` until you actually need them.
+- **Create and update programs together, and only when needed.** Everything passed to `createPrograms`, `reconfigurePrograms`, and `ensurePrograms` in the same `createSnapshot()` or `snapshot.update()` call run in parallel on the native server. Defer reconstructing dirty projects with `ensurePrograms` until you actually need them.
 - **Use snapshot file systems instead of callback file systems.** A callback file system triggers an IPC round trip on every file system access during program construction, whereas a snapshot file system sends file contents in a single batch.
 
 To measure how much time your application spends in the native compiler versus IPC transport overhead, construct `API` with `collectTiming: true` and call `api.getTimingInfo()`:
