@@ -805,3 +805,189 @@ await using previewSnapshot = await lsSnapshot.update({
 
 This lets a tool start from the editor's warm, up-to-date projects and unsaved buffers while running speculative edits or custom configurations without affecting the user's editor experience.
 
+## Notable feature changes
+
+### Unified project system
+
+In TypeScript 6, managing programs over time was split across two separate APIs: building programs directly with `ts.createProgram()`, where you tracked root files and compiler options yourself, and `ts.server.ProjectService`, which discovered `tsconfig.json` files from open files and managed projects with its own host and lifecycle model.
+
+In TypeScript 7, both workflows are unified under snapshots. Every project inside a `Snapshot` is a `Project` exposing the same `.program`, `.checker`, and `.languageService` properties, and all projects share the same file caching, virtual file system, `fileNotifications`, and `ensurePrograms` update pipeline. A snapshot can contain any combination of three project kinds:
+
+- **Configured projects**: Backed by a `tsconfig.json` or `jsconfig.json` file. Open and close them explicitly with `openProjects` / `closeProjects`, or implicitly by opening a file they include with `openFiles`. Look them up with `snapshot.getConfiguredProject(configFileName)` or `snapshot.getDefaultProjectForFile(file)`.
+- **The inferred project**: A single project created automatically when any file opened with `openFiles` isn't included by an ancestor `tsconfig.json` or `jsconfig.json` (for example, a standalone script or a `.d.ts` file outside any project). A snapshot has at most one inferred project, shared by all open files that don't belong to a configured project. Look it up with `snapshot.getDefaultProjectForFile(file)` or `snapshot.operation.openedFiles`.
+- **Synthetic projects**: Created directly from explicit `rootFiles` and `compilerOptions` without a config file, using `createPrograms`, `reconfigurePrograms`, and `removePrograms`. Access newly created programs via `snapshot.operation.createdPrograms`, and retrieve them in later snapshots with `snapshot.getProject(id)` or `snapshot.getProgram(id)`. Note that `getDefaultProjectForFile()` only considers configured and inferred projects, not synthetic projects.
+
+```ts
+import { API } from "typescript/sync";
+
+using api = new API();
+
+// Open files like an editor: the compiler searches ancestor directories for a
+// tsconfig.json or jsconfig.json, falling back to an inferred project if none applies.
+using s0 = api.createSnapshot({
+  openFiles: ["/home/ts/project/src/main.ts", "/tmp/scratch.ts"],
+});
+
+const configuredProject = s0.operation.openedFiles[0].project;
+const inferredProject = s0.operation.openedFiles[1].project;
+
+// Mix explicit tsconfig projects, synthetic programs, and file lifecycle updates in one snapshot:
+using s1 = s0.update({
+  openProjects: ["/home/ts/other-project/tsconfig.json"],
+  createPrograms: [{ rootFiles: ["/home/ts/generated/entry.ts"], compilerOptions }],
+  closeFiles: ["/tmp/scratch.ts"],
+});
+
+const otherProject = s1.getConfiguredProject("/home/ts/other-project/tsconfig.json");
+const syntheticProgram = s1.operation.createdPrograms[0];
+```
+
+Configured projects stay loaded as long as any `openProjects` or `openFiles` entry keeps them open, and are unloaded once the last referencing entry is closed. Because all three project kinds live side by side in the same snapshot, tools can choose explicit program creation, editor-style `openFiles` discovery, or both, while using the exact same `Project`, `Program`, `Checker`, and `LanguageService` APIs.
+
+### Module resolution APIs
+
+In TypeScript 6, standalone module resolution used `ts.resolveModuleName()`, and customizing how a program resolved imports meant implementing `resolveModuleNameLiterals` on a `CompilerHost`. In TypeScript 7, both use a disposable `ModuleResolver` created with `api.createModuleResolver(compilerOptions, options?)`.
+
+#### Resolving module names
+
+A `ModuleResolver` can resolve arbitrary module specifiers against the host file system or against an existing snapshot:
+
+```ts
+import { API, ModuleKind } from "typescript/sync";
+
+using api = new API();
+using resolver = api.createModuleResolver(compilerOptions);
+
+// Resolve against the host file system:
+const r1 = resolver.resolveModuleName("typescript", "/home/ts/project/src", ModuleKind.ESNext);
+
+// Resolve against an existing snapshot (including its virtual file system):
+const r2 = resolver.resolveModuleName("typescript", "/home/ts/project/src", ModuleKind.ESNext, { snapshot });
+```
+
+#### Customizing module resolution
+
+`createModuleResolver()` supports two ways of overriding module resolution, which can be used independently or together:
+
+- **`moduleResolutions`** supplies a static table of resolution overrides sent once to the native compiler, avoiding per-import IPC callbacks. Entries are matched by specificity (`containingDirectory` is more specific than `resolutionMode`), then in listed order. Set `fallback` to `"resolve"` to fall through to the callback or default resolver, or `"unresolved"` to treat any unlisted specifier as unresolved.
+- **`resolveModuleName`** provides a callback invoked when a module isn't matched by `moduleResolutions` (requires `fallback: "resolve"` if both are provided).
+
+```ts
+using resolver = api.createModuleResolver(compilerOptions, {
+  moduleResolutions: {
+    fallback: "resolve",
+    entries: [
+      {
+        // ESM-mode imports of "typescript" from /project
+        moduleName: "typescript",
+        containingDirectory: "/project",
+        resolutionMode: ModuleKind.ESNext,
+        result: { resolvedFileName: "/.cache/typescript-1/lib/typescript.d.ts" },
+      },
+      {
+        // Any other import of "typescript"
+        moduleName: "typescript",
+        result: { resolvedFileName: "/.cache/typescript-2/lib/typescript.d.ts" },
+      },
+    ],
+  },
+  resolveModuleName: (moduleName, containingDirectory, resolutionMode) => {
+    if (shouldCustomize(moduleName)) {
+      return { resolvedFileName: "./custom-module.ts" };
+    }
+    return undefined;
+  },
+});
+```
+
+#### Providing a resolver to a program
+
+A program created with `api.createProgram()` (or the `options` of an entry in `createPrograms` / `reconfigurePrograms`) can use a custom `ModuleResolver` to resolve imports during its construction:
+
+```ts
+using defaultResolver = api.createModuleResolver(compilerOptions);
+using customResolver = api.createModuleResolver(compilerOptions, {
+  moduleResolutions: {
+    fallback: "resolve",
+    entries: [/* ... */],
+  },
+  resolveModuleName: (moduleName, containingDirectory, resolutionMode, { snapshot }) => {
+    if (shouldCustomize(moduleName)) {
+      return { resolvedFileName: "./custom-module.ts" };
+    }
+    // During program construction, `snapshot` represents the in-progress snapshot build.
+    // Forwarding it ensures `defaultResolver` sees the same file system contents and
+    // records every touched file as a dependency for incremental invalidation.
+    return defaultResolver.resolveModuleName(moduleName, containingDirectory, resolutionMode, { snapshot }).resolvedModule;
+  },
+});
+
+using program = api.createProgram(rootNames, compilerOptions, {
+  moduleResolver: customResolver,
+});
+```
+
+### Emit API changes
+
+#### Emitting directly to strings
+
+In TypeScript 6, capturing emitted output in memory required passing a custom `writeFile` callback to `program.emit()`. In TypeScript 7, `Program` provides dedicated methods that return emitted text directly in an `EmitOutput` (`{ emitSkipped, diagnostics, outputFiles }`, where `outputFiles` maps each output path to `{ text, sourceFileName }`) without writing to the file system:
+
+- **`program.emitToString(emitOnly?)`** emits the whole program using its configured compiler options (including source maps and declaration maps when enabled), optionally narrowed with `EmitOnly.OnlyJs` or `EmitOnly.OnlyDts`.
+- **`program.getJavaScriptEmit(files)`** and **`program.getDeclarationEmit(files)`** produce JavaScript or declaration output for specific files regardless of project settings like `noEmit`, `declaration`, `emitDeclarationOnly`, or `noEmitOnError`.
+
+```ts
+import { EmitOnly } from "typescript/sync";
+
+const dts = program.emitToString(EmitOnly.OnlyDts);
+for (const [fileName, output] of dts.outputFiles) {
+  console.log(fileName, output.text);
+}
+
+// Force JS output for a single file even if the project has `noEmit: true`:
+const js = program.getJavaScriptEmit(["/home/ts/project/src/main.ts"]);
+```
+
+#### Emit with snapshot file systems
+
+When a snapshot uses the host file system or a `createFileSystemLayer()` overlay, `program.emit()` writes emitted files through to the host (the OS or callback file system). When a snapshot uses a **full** virtual file system (`createFileSystem()` or `createFileSystemWithLib()`), that file system remains immutable: `program.emit()` never writes to the host, and instead returns the emitted files as a filesystem layer in `result.fileSystem`. You can pass that layer straight into `snapshot.update()` to inspect or consume the emitted outputs in a follow-up snapshot:
+
+```ts
+const result = program.emit();
+if (result.fileSystem) {
+  using nextSnapshot = snapshot.update({
+    fileSystem: result.fileSystem,
+    openFiles: ["/out/main.js"],
+  });
+}
+```
+
+#### Printing ASTs and `EmitContext`
+
+`api.printer.printNode()` and `api.printer.printFile()` print synthesized or modified ASTs back to source text. When generating or transforming code, you often also want control over how specific nodes are printed: adding synthetic comments, suppressing original source comments on a cloned or moved node, or toggling formatting behavior with `EmitFlags`. In TypeScript 6, helpers like `ts.setEmitFlags()` and `ts.addSyntheticLeadingComment()` stored that metadata directly on AST nodes. In TypeScript 7, AST nodes are immutable and shared across snapshots, so that metadata lives in a standalone, client-side `EmitContext` created with `api.printer.createEmitContext()` and passed to `printNode()` or `printFile()` via `{ emitContext }`.
+
+For example, to clone a statement while replacing its outer leading and trailing source comments with a synthetic comment (keeping comments inside the statement and original line breaks intact):
+
+```ts
+import { SyntaxKind } from "typescript/ast";
+import { getSynthesizedDeepClone } from "typescript/ast/clone";
+import { updateSourceFile } from "typescript/ast/factory";
+
+const emitContext = api.printer.createEmitContext();
+const clonedStmt = emitContext.suppressLeadingAndTrailingComments(
+  getSynthesizedDeepClone(sourceFile.statements[0]),
+);
+emitContext.addSyntheticLeadingComment(
+  clonedStmt,
+  SyntaxKind.SingleLineCommentTrivia,
+  " Generated copy",
+  /*hasTrailingNewLine*/ true,
+  /*hasLeadingNewLine*/ false,
+);
+
+const updatedFile = updateSourceFile(sourceFile, [clonedStmt], sourceFile.endOfFileToken);
+const printed = api.printer.printFile(updatedFile, {
+  emitContext,
+  preserveSourceNewlines: true,
+});
+```
