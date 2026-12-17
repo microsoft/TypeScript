@@ -16725,15 +16725,14 @@ func (c *Checker) getExportsOfModuleWorker(moduleSymbol *ast.Symbol) (exports as
 	if exports == nil {
 		exports = ast.NewSymbolTable()
 	}
-	// A CommonJS module defined by an 'export=' might also export typedefs, stored on the original module
+	// A CommonJS module defined by an 'export=' might also have other exports, stored on the original module
 	if originalModule != nil && originalModule.Exports().Len() > 1 {
 		for _, symbol := range originalModule.Exports().All() {
 			if symbol.Name() == ast.InternalSymbolNameExportEquals || symbol.Name() == ast.InternalSymbolNameExportStar {
 				continue
 			}
 			flags := c.getSymbolFlags(symbol)
-			if flags&(ast.SymbolFlagsType|ast.SymbolFlagsNamespace) != 0 &&
-				flags&ast.SymbolFlagsValue == 0 &&
+			if flags&(ast.SymbolFlagsValue|ast.SymbolFlagsType|ast.SymbolFlagsNamespace) != 0 &&
 				exports.Get(symbol.Name()) == nil {
 				exports.Set(symbol.Name(), symbol)
 			}
