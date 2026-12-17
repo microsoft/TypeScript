@@ -731,19 +731,24 @@ export async function activate(context: vscode.ExtensionContext) {
   if (!tsExtension) return;
 
   const extensionAPI = await tsExtension.activate();
-  let api: API<true> | undefined;
+  let api: Promise<API<true>> | undefined;
 
-  const listener = extensionAPI.onLanguageServerInitialized(async sdk => {
-    // Discard any previous connection when the language server restarts
-    await api?.close();
+  const closeCurrent = () => {
+    void api?.then(a => a.close(), () => {});
     api = undefined;
+  };
 
-    const { API } = await sdk.importModule("typescript/async");
-    const pipe = await sdk.initializeAPIConnection();
-    api = await API.fromLSPConnection({ pipe });
+  const listener = extensionAPI.onLanguageServerInitialized(sdk => {
+    // Discard any previous connection when the language server restarts
+    closeCurrent();
+    api = (async () => {
+      const { API } = await sdk.importModule("typescript/async");
+      const pipe = await sdk.initializeAPIConnection();
+      return API.fromLSPConnection({ pipe });
+    })();
   });
 
-  context.subscriptions.push(listener, { dispose: () => void api?.close() });
+  context.subscriptions.push(listener, { dispose: closeCurrent });
 }
 ```
 
