@@ -2872,6 +2872,18 @@ describe("LanguageService - imports", { concurrency }, () => {
 });
 
 describe("LanguageService - getCompletionsAtPosition", { concurrency }, () => {
+    test("returns undefined for a position after EOF", () => {
+        using api = spawnAPI({
+            "/tsconfig.json": "{}",
+            "/src/main.ts": "",
+        });
+
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const completions = project.languageService.getCompletionsAtPosition("/src/main.ts", 1);
+        assert.equal(completions, undefined);
+    });
+
     test("returns member completions after a dot", () => {
         const src = `\nconst obj = { name: "hello", age: 42 };\nobj.\n`;
         using api = spawnAPI({

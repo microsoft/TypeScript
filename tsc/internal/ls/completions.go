@@ -406,6 +406,10 @@ func (l *LanguageService) getCompletionsAtPosition(
 	triggerCharacter *string,
 	includeSymbols bool,
 ) (*CompletionList, error) {
+	if position < 0 || position > len(file.Text()) {
+		return nil, nil
+	}
+
 	_, previousToken := getRelevantTokens(position, file)
 	if triggerCharacter != nil && !IsInString(file, position, previousToken) && !isValidTrigger(file, *triggerCharacter, previousToken, position) {
 		return nil, nil
