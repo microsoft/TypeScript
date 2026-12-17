@@ -991,3 +991,8 @@ const printed = api.printer.printFile(updatedFile, {
   preserveSourceNewlines: true,
 });
 ```
+
+### Everything else
+
+If you're looking for a specific TypeScript 6 function, method, or property that isn't covered here, [apiDecisions.md](../../../tsc/testdata/apiDecisions.md) ([`release-7.1`](https://github.com/microsoft/TypeScript/blob/release-7.1/tsc/testdata/apiDecisions.md), [`main`](https://github.com/microsoft/TypeScript/blob/main/tsc/testdata/apiDecisions.md)) tracks individual APIs from TypeScript 6 that don't have a same-name counterpart in TypeScript 7, showing whether each one was mapped to a new API, intentionally omitted, or deferred.
+
