@@ -1,5 +1,6 @@
 import {
     type APIModules,
+    type CancellationToken,
     createTypeScriptModuleLoader,
     type TypeScriptSDK,
 } from "@typescript/typescript/vscode";
@@ -81,11 +82,17 @@ export function resolvePackageExecutable(packageJsonPath: string, platformPackag
     return path.join(path.dirname(platformPackageJson), "lib", exeName);
 }
 
+const noneCancellationToken: CancellationToken = {
+    isCancellationRequested: false,
+    onCancellationRequested: () => ({ dispose() {} }),
+};
+
 export function createTypeScriptSDK(
     version: string,
     packageJsonPath: string | undefined,
     openAPIPipe: (pipe?: string) => Promise<string>,
     isCurrent: () => boolean,
+    token: CancellationToken = noneCancellationToken,
 ): TypeScriptSDK {
     const loader = packageJsonPath ? createTypeScriptModuleLoader(packageJsonPath) : undefined;
     function importModule<K extends string>(exportPath: K): Promise<APIModules[K]>;
@@ -101,6 +108,7 @@ export function createTypeScriptSDK(
     return {
         version,
         packageJsonPath,
+        token,
         isCurrent,
         importModule,
         async initializeAPIConnection(pipe?: string): Promise<string> {
