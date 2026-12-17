@@ -20,7 +20,7 @@ const firstVariableDeclarationName = file.statements
   ?.name;
 
 if (firstVariableDeclarationName?.kind === SyntaxKind.Identifier) {
-  const type = checker.getTypeOfSymbolAtLocation(firstVariableDeclarationName);
+  const type = checker.getTypeAtLocation(firstVariableDeclarationName);
   console.log(type.flags);
 }
 ```
@@ -60,20 +60,20 @@ The core of the API comes in a synchronous and an asynchronous variant:
 import { API } from "typescript/sync";
 
 const api = new API();
-const file = api.createSourceFile("main.ts", "const x = 1;");
+const { outputText } = api.transpileModule("const x: number = 1;");
 ```
 
 ```ts
 import { API } from "typescript/async";
 
 const api = new API();
-const file = await api.createSourceFile("main.ts", "const x = 1;");
+const { outputText } = await api.transpileModule("const x: number = 1;");
 ```
 
 For the most part, each variant exposes exactly the same functionality, with a few differences:
 
-- **Batching.** Both formats allow batching multiple requests into a single IPC round trip, but the sync API provides more flexible and explicit control and usually achieves a much lower total request count for the same API calls. [[Performance considerations, batching, and generators]](#performance-considerations-batching-and-generators)
-- **Overall performance.** Batching aside, the the asynchronous API has an overhead of about 10 µs per request, and transfers source files about 2.5 times slower. Depending on the application and the ability to batch requests, this overhead might either disappear into noise or add up to a noticeable difference. [[Performance considerations, batching, and generators]](#performance-considerations-batching-and-generators)
+- **Batching.** Both formats allow batching multiple requests into a single IPC round trip, but the sync API provides more flexible and explicit control and usually achieves a much lower total request count for the same API calls. [[Performance, batching, and generators]](#performance-batching-and-generators)
+- **Overall performance.** Batching aside, the asynchronous API has an overhead of about 10 µs per request, and transfers source files about 2.5 times slower. Depending on the application and the ability to batch requests, this overhead might either disappear into noise or add up to a noticeable difference. [[Performance, batching, and generators]](#performance-batching-and-generators)
 - **Only the async API can connect to the LSP server.** [[LSP integration]](#lsp-integration)
 
 In general, it's recommended to use the synchronous API unless the time spent waiting for responses could otherwise be put to good use, like managing other I/O.
@@ -83,11 +83,11 @@ In general, it's recommended to use the synchronous API unless the time spent wa
 One other consequence of using the asynchronous API is worth mentioning. A TypeScript `Node` has a `forEachChild` method that terminates early and returns the first non-`undefined` result from its callback:
 
 ```ts
-function getFirstAnyTypedChild(node: Node): Node {
+function getFirstAnyTypedChild(node: Node): Node | undefined {
   return node.forEachChild(child => {
     // synchronous API:
     const t = checker.getTypeAtLocation(child);
-    if (!t.isErrorType() && t.flags & TypeFlags.Any !== 0) {
+    if (!t.isErrorType() && (t.flags & TypeFlags.Any) !== 0) {
       // stop iteration and return `child`
       return child;
     }
@@ -99,10 +99,10 @@ function getFirstAnyTypedChild(node: Node): Node {
 This doesn't translate cleanly to the async API, because adding an `await` to `checker.getTypeAtLocation` necessitates making the callback `async`, which makes it always return a `Promise`, unconditionally ending iteration after visiting the first child. To help with this pattern, TypeScript 7.1 adds an iterator-returning method to `Node` providing the same visitor order as `forEachChild`:
 
 ```ts
-async function getFirstAnyTypedChild(node: Node): Promise<Node> {
+async function getFirstAnyTypedChild(node: Node): Promise<Node | undefined> {
   for (const child of node.childrenIter()) {
     const t = await checker.getTypeAtLocation(child);
-    if (!t.isErrorType() && t.flags & TypeFlags.Any !== 0) {
+    if (!t.isErrorType() && (t.flags & TypeFlags.Any) !== 0) {
       return child;
     }
   }
@@ -123,7 +123,8 @@ The biggest conceptual change in the TypeScript 7 API is that native compiler ob
   const program = ts.createProgram(rootFilesAndOptions);
   const checker = program.getTypeChecker();
   const file = program.getSourceFile("main.ts");
-  const exports = checker.getExportsOfModule(file.symbol);
+  const symbol = checker.getSymbolAtLocation(file);
+  const exports = checker.getExportsOfModule(symbol);
   console.log(exports);
 }
 // All variables fall out of scope here and will be cleaned
@@ -146,7 +147,8 @@ import { API } from "typescript/sync";
   const program = snapshot.createdPrograms[0];
   const { checker } = program.getProject();
   const file = program.getSourceFile("main.ts");
-  const exports = checker.getExportsOfModule(file.symbol);
+  const symbol = checker.getSymbolAtLocation(file);
+  const exports = checker.getExportsOfModule(symbol);
   console.log(exports);
 }
 // All variables fall out of scope here. `snapshot` and `api`
@@ -156,7 +158,7 @@ import { API } from "typescript/sync";
 Here, we're creating a snapshot with one program in it. Once we have the program, everything following looks almost identical to TypeScript 6. The `using` declarations for `api` and `snapshot` register custom cleanup code for those resources that runs when they go out of scope. When the snapshot gets disposed, it cleans up client-side caches and sends a request to the native compiler to release the snapshot from memory. When the API instance gets disposed, the native compiler process is closed.
 
 > [!NOTE]
-> `using` declarations (and `await using` declarations) are part of the Stage 4 [Explicit Resource Management](https://github.com/tc39/proposal-explicit-resource-management) ECMAScript proposal, which is expected to be published as part of the ECMAScript 2027 language specification. Node.js added support for the proposal in v24.0.0, and TypeScript 5.2 or later will downlevel the syntax when `--target` is set to `es2026` or earlier. In the TypeScript 7 API, any `Disposable` or `AsyncDisposable` objects also have a `.dispose()` method that can be called manually. However, using `using` or `await using` is highly recommended, as it ensures proper cleanup of resources without needing to wrap code in `try`/`finally`.
+> `using` declarations (and `await using` declarations) are part of the Stage 4 [Explicit Resource Management](https://github.com/tc39/proposal-explicit-resource-management) ECMAScript proposal, which is expected to be published as part of the ECMAScript 2027 language specification. Node.js added support for the proposal in v24.0.0, and TypeScript 5.2 or later will downlevel the syntax when `--target` is set to `es2026` or earlier. In the TypeScript 7 API, disposable objects also have a `.dispose()` (or `.close()` on `API`) method that can be called manually. However, using `using` or `await using` is highly recommended, as it ensures proper cleanup of resources without needing to wrap code in `try`/`finally`.
 
 Note that some care is required to avoid use-after-free errors any time you store an object you obtained _inside_ a block _outside_ that block:
 
@@ -206,12 +208,12 @@ The `snapWithOneProgram.update()` call creates a new snapshot with the requested
 - **Synthetic project management**: `createPrograms` adds programs, `removePrograms` removes by id, and `reconfigurePrograms` recreates programs by id with different root files, compiler options, or other program options.
 - **Config-file-based project management**: An alternative way of creating and managing programs based on `tsconfig` files.
   - `openProjects` and `closeProjects` take a path or URI to a config file. Opening a project creates its program.
-  - `openFiles` and `closeFiles` take a path or URI to a source file. The native compiler will search ancestor directories for a `tsconfig.json` or `jsconfig.json` file that includes the file using exactly the same search strategy the TypeScript LSP server uses when a file is opened. The project stays open as long as any `openFiles` or `openProjects` keep it open. If a containing config file isn't found, the file is placed in the “inferred project” as a root file. [[Unified project system]](#unified-project-system)
+  - `openFiles` and `closeFiles` take a path or URI to a source file. The native compiler will search ancestor directories for a `tsconfig.json` or `jsconfig.json` file that includes the file using exactly the same search strategy the TypeScript LSP server uses when a file is opened. The project stays open as long as any `openFiles` or `openProjects` keep it open. If a containing config file isn't found, the file is placed in the “inferred project” as a root file.
 - **File invalidation**: The native compiler caches file reads and doesn't invalidate them until notified (or after the file becomes unreferenced). `fileNotifications` allows the client to ensure individual files get reloaded next time they're read, or to invalidate the entire file cache. Affected projects (both synthetic and config-file-based) will be marked with `.dirty = true` until updated.
 - **Dirty project rebuilding**: `ensurePrograms` rebuilds programs from dirty projects, either with an array of ids or `true` for all of them.
 - **Virtual file system management**: Creates a full virtual file system or adds a layer of virtual files on top of the snapshot's existing file system that the native compiler uses for all its file system operations. [[Virtual file systems]](#virtual-file-systems)
 - **Language service request preparation**:
-  - `prepareAutoImports` specifies a file into which the updated snasphot should be ready to compute auto-imports. Must be used before requesting `languageService.getCompletionsAtPosition()` with auto-imports.
+  - `prepareAutoImports` specifies a file into which the updated snapshot should be ready to compute auto-imports. Must be used before requesting `languageService.getCompletionsAtPosition()` with auto-imports.
   - `userPreferences` sets the language service preferences to be used in the updated snapshot.
 
 Let's look closer at how to update a program after a file has changed. Suppose you want to implement a function with this signature:
@@ -286,8 +288,8 @@ function updateSnapshotOnFileChange(
 
 ```ts
 function doSomethingWithProgram(currentSnapshot: Snapshot, projectId: ProjectId): Snapshot {
-  let program = currentSnapshot.getProgram(projectId);
-  if (program.dirty) {
+  let project = currentSnapshot.getProject(projectId);
+  if (project?.dirty) {
     using oldSnapshot = currentSnapshot;
     currentSnapshot = oldSnapshot.update({ ensurePrograms: [projectId] });
   }
@@ -327,7 +329,7 @@ using snapshot = api.createSnapshot({ createPrograms: [{ rootFiles: ["/home/ts/s
 const program = snapshot.createdPrograms[0];
 
 using unrelatedSnapshot = api.createSnapshot({ createPrograms: [{ rootFiles: ["/home/ts/src/main.ts"], compilerOptions }]});
-const unrelatedProgram = snapshot.createdPrograms[0];
+const unrelatedProgram = unrelatedSnapshot.createdPrograms[0];
 
 const sf1 = program.getSourceFile("/home/ts/src/main.ts");
 const sf2 = unrelatedProgram.getSourceFile("/home/ts/src/main.ts");
@@ -377,12 +379,12 @@ Usually, you know whether you have a remote node or a synthesized node by how yo
 import { API, isRemoteNode } from "typescript/sync";
 
 using api = new API();
-using lease = api.createSourceFile("const x = 1;");
+using lease = api.createSourceFile("main.ts", "const x = 1;");
 for (const child of lease.sourceFile.statements[0].getChildren()) {
-  console.log(child.getText(), " - ", isRemoteNode(child) ? "remote" : "synthesized");
+  console.log(child.getText(), "-", isRemoteNode(child) ? "remote" : "synthesized");
 }
 
-// x = 1 - remote
+// const x = 1 - remote
 // ; - synthesized
 ```
 
@@ -394,7 +396,7 @@ In TypeScript 6, every declaration node inside a bound `SourceFile` had its bind
 import { API, getSymbol } from "typescript/sync";
 
 using api = new API();
-using lease = api.createSourceFile("const x = 1;");
+using lease = api.createSourceFile("main.ts", "const x = 1;");
 const variableDecl = lease.sourceFile.statements[0].declarationList.declarations[0];
 console.log(api.getSymbol(variableDecl) === getSymbol(variableDecl)); // true
 ```
@@ -418,7 +420,7 @@ import { isSourceFile } from "typescript/ast";
 const file = await moduleSymbol.valueDeclaration.resolve();
 file?.statements;
 //    ^^^^^^^^^^ Property 'statements' does not exist on type 'DeclarationBase'
-assert(isSourceFile(file));
+assert(file && isSourceFile(file));
 file.statements; // Ok
 ```
 
@@ -429,7 +431,7 @@ import { isSourceFile } from "typescript/ast";
 // ...
 
 const moduleSymbol = await checker.getSymbolOfSourceFile("main.ts");
-assert(isSourceFile.Handle(moduleSymbol?.valueDeclaration));
+assert(moduleSymbol?.valueDeclaration && isSourceFile.Handle(moduleSymbol.valueDeclaration));
 const file = await moduleSymbol.valueDeclaration.resolve();
 file.statements; // Ok
 ```
@@ -466,6 +468,9 @@ using api = new API({
     writeFile: (path, content) => {
       // ...
     },
+    removeFile: (path) => {
+      // ...
+    },
   },
 });
 ```
@@ -476,7 +481,7 @@ Every key of the `fs` object is required, but individual functions can be replac
 
 - `useOS` causes the native compiler to use the operating system file system instead of a client callback
 - `error` causes the containing API call to throw or reject
-- `noop` can be provided for `writeFile` to silently do nothing
+- `noop` can be provided for `writeFile` and `removeFile` to silently do nothing
 - `fakeStat` can be provided for `stat`, which will infer existence and file mode by using the configured `fileExists` and `directoryExists` instead
 - `identity` can be provided for `realpath`
 
@@ -490,8 +495,9 @@ using api = new API({
   fs: {
     // callback that does something special
     readFile: customReadFileImplementation,
-    // ignore attempted writes
+    // ignore attempted writes and deletions
     writeFile: serverFS.noop,
+    removeFile: serverFS.noop,
 
     // useOS for everything else
     fileExists: serverFS.useOS,
