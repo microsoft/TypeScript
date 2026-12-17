@@ -950,7 +950,7 @@ const js = program.getJavaScriptEmit(["/home/ts/project/src/main.ts"]);
 
 #### Emit with snapshot file systems
 
-When a snapshot uses the host file system or a `createFileSystemLayer()` overlay, `program.emit()` writes emitted files through to the host (the OS or callback file system). When a snapshot uses a **full** virtual file system (`createFileSystem()` or `createFileSystemWithLib()`), that file system remains immutable: `program.emit()` never writes to the host, and instead returns the emitted files as a filesystem layer in `result.fileSystem`. You can pass that layer straight into `snapshot.update()` to inspect or consume the emitted outputs in a follow-up snapshot:
+When a snapshot uses the host file system (including with a `createFileSystemLayer()` overlay on top of it), `program.emit()` writes emitted files through to the host (the OS or callback file system). When a snapshot uses a **full** virtual file system (`createFileSystem()` or `createFileSystemWithLib()`, even with layers applied on top), that file system remains immutable: `program.emit()` never writes to the host, and instead returns the emitted files as a filesystem layer in `result.fileSystem`. You can pass that layer straight into `snapshot.update()` to inspect or consume the emitted outputs in a follow-up snapshot:
 
 ```ts
 const result = program.emit();
