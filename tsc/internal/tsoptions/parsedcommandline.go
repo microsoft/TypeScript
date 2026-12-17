@@ -256,7 +256,7 @@ func (p *ParsedCommandLine) GetOutputFileNames() iter.Seq[tspath.RootedFilePath]
 				if !yield(dtsFileName) {
 					return
 				}
-				if p.GetContentMapperForFileName(fileName) == nil && p.CompilerOptions().GetAreDeclarationMapsEnabled() {
+				if p.CompilerOptions().GetAreDeclarationMapsEnabled() {
 					declarationMap := dtsFileName.AppendSuffix(".map")
 					if !yield(declarationMap) {
 						return
