@@ -204,7 +204,7 @@ snapWithTwoPrograms.getProjects().length; // 2
 
 The `snapWithOneProgram.update()` call creates a new snapshot with the requested new programs, leaving intact everything that was already in `snapWithOneProgram`. This operation doesn't change `snapWithOneProgram`; it remains available to query for as long as it's not disposed, and any two identical queries against it will always return the same answer, regardless of what happens between them. A snapshot can be updated in any combination of the following ways:
 
-- **Synthetic project management**: `createPrograms` adds programs, `removePrograms` removes by id, and `reconfigurePrograms` recreates programs by id with different root files, compiler options, or other program options.
+- **Synthetic project management**: `createPrograms` adds programs, `removePrograms` removes by id, and `reconfigurePrograms` replaces a program in the new snapshot by id with different root files, compiler options, or other program options (leaving the original snapshot's program intact).
 - **Config-file-based project management**: An alternative way of creating and managing programs based on `tsconfig` files.
   - `openProjects` and `closeProjects` take a path or URI to a config file. Opening a project creates its program.
   - `openFiles` and `closeFiles` take a path or URI to a source file. The native compiler will search ancestor directories for a `tsconfig.json` or `jsconfig.json` file that includes the file using exactly the same search strategy the TypeScript LSP server uses when a file is opened. The project stays open as long as any `openFiles` or `openProjects` keep it open. If a containing config file isn't found, the file is placed in the “inferred project” as a root file.
@@ -322,7 +322,7 @@ const helloType = checker.getStringLiteralType("hello");
 console.log(checker.getBaseTypeOfLiteralType(helloType) === stringType); // false
 ```
 
-Types, symbols, and signatures should never be compared or operated on between two different snapshots. The only objects that are shared between snapshots are `SourceFile`s (ASTs) and their binder symbols. ASTs are cached in the `API` instance by their content, file name, and parse options, so any two `SourceFile` objects that are structurally identical and exist in memory simultaneously are automatically shared by reference, both in the native compiler and in the API client.
+Types, symbols, and signatures should **never** be compared or operated on between two different snapshots. The only objects that are shared between snapshots are `SourceFile`s (ASTs) and their binder symbols. ASTs are cached in the `API` instance by their content, file name, and parse options, so any two `SourceFile` objects that are structurally identical and exist in memory simultaneously are automatically shared by reference, both in the native compiler and in the API client.
 
 ```ts
 using snapshot = api.createSnapshot({ createPrograms: [{ rootFiles: ["/home/ts/src/main.ts"], compilerOptions }]});
@@ -869,7 +869,7 @@ const r2 = resolver.resolveModuleName("typescript", "/home/ts/project/src", Modu
 
 `createModuleResolver()` supports two ways of overriding module resolution, which can be used independently or together:
 
-- **`moduleResolutions`** supplies a static table of resolution overrides sent once to the native compiler, avoiding per-import IPC callbacks. Entries are matched by specificity (`containingDirectory` is more specific than `resolutionMode`), then in listed order. Set `fallback` to `"resolve"` to fall through to the callback or default resolver, or `"unresolved"` to treat any unlisted specifier as unresolved.
+- **`moduleResolutions`** supplies a static table of resolution overrides sent once to the native compiler, avoiding per-import IPC callbacks. Entries are matched by specificity (`containingDirectory` is more specific than `resolutionMode`). Set `fallback` to `"resolve"` to fall through to the callback or default resolver, or `"unresolved"` to treat any unlisted specifier as unresolved.
 - **`resolveModuleName`** provides a callback invoked when a module isn't matched by `moduleResolutions` (requires `fallback: "resolve"` if both are provided).
 
 ```ts
