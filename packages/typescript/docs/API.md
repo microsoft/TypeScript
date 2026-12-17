@@ -80,7 +80,7 @@ In general, it's recommended to use the synchronous API unless the time spent wa
 
 ### Async iteration
 
-One other consequence of using the asynchronous API is worth mentioning. A TypeScript `Node` has a `forEachChild` method that terminates early and returns the first non-`undefined` result from its callback:
+One other consequence of using the asynchronous API is worth mentioning. A TypeScript `Node` has a `forEachChild` method that terminates early and returns the first truthy result from its callback:
 
 ```ts
 function getFirstAnyTypedChild(node: Node): Node | undefined {
@@ -144,7 +144,7 @@ import { API } from "typescript/sync";
     createPrograms: [{ rootFiles, compilerOptions }]
   });
 
-  const program = snapshot.createdPrograms[0];
+  const program = snapshot.operation.createdPrograms[0];
   const { checker } = program.getProject();
   const file = program.getSourceFile("main.ts");
   const symbol = checker.getSymbolAtLocation(file);
@@ -169,7 +169,7 @@ let program: Program;
   using snapshot = api.createSnapshot({
     createPrograms: [{ rootFiles, compilerOptions }]
   });
-  program = snapshot.createdPrograms[0];
+  program = snapshot.operation.createdPrograms[0];
 }
 
 // 💥 Error: program is used after the snapshot that owns it is disposed
@@ -322,14 +322,14 @@ const helloType = checker.getStringLiteralType("hello");
 console.log(checker.getBaseTypeOfLiteralType(helloType) === stringType); // false
 ```
 
-Types, symbols, and signatures should never be compared or operated on between two different snapshots. The only objects that are shared between snapshots are `SourceFile`s (ASTs) and their binder symbols. ASTs are cached in the `API` instance by their content (including file name), so any two `SourceFile` objects that are structurally identical and exist in memory simultaneously are automatically shared by reference, both in the native compiler and in the API client.
+Types, symbols, and signatures should never be compared or operated on between two different snapshots. The only objects that are shared between snapshots are `SourceFile`s (ASTs) and their binder symbols. ASTs are cached in the `API` instance by their content, file name, and parse options, so any two `SourceFile` objects that are structurally identical and exist in memory simultaneously are automatically shared by reference, both in the native compiler and in the API client.
 
 ```ts
 using snapshot = api.createSnapshot({ createPrograms: [{ rootFiles: ["/home/ts/src/main.ts"], compilerOptions }]});
-const program = snapshot.createdPrograms[0];
+const program = snapshot.operation.createdPrograms[0];
 
 using unrelatedSnapshot = api.createSnapshot({ createPrograms: [{ rootFiles: ["/home/ts/src/main.ts"], compilerOptions }]});
-const unrelatedProgram = unrelatedSnapshot.createdPrograms[0];
+const unrelatedProgram = unrelatedSnapshot.operation.createdPrograms[0];
 
 const sf1 = program.getSourceFile("/home/ts/src/main.ts");
 const sf2 = unrelatedProgram.getSourceFile("/home/ts/src/main.ts");
@@ -341,8 +341,8 @@ Even files created outside the context of a snapshot can be shared with programs
 
 ```ts
 using lease = api.createSourceFile("/home/ts/src/main.ts", fs.readFileSync("/home/ts/src/main.ts", "utf8"));
-using snapshot = api.createSnapshot({ createPrograms: [{ rootFiles: ["/home/ts/src/main.ts"], compilerOptions }]});
-const program = snapshot.createdPrograms[0];
+using snapshot = api.createSnapshot({ createPrograms: [{ rootFiles: ["/home/ts/src/main.ts"], compilerOptions: {} }]});
+const program = snapshot.operation.createdPrograms[0];
 console.log(lease.sourceFile === program.getSourceFile("/home/ts/src/main.ts")); // true
 ```
 
@@ -394,10 +394,13 @@ In TypeScript 6, every declaration node inside a bound `SourceFile` had its bind
 
 ```ts
 import { API, getSymbol } from "typescript/sync";
+import { isVariableStatement } from "typescript/ast";
 
 using api = new API();
 using lease = api.createSourceFile("main.ts", "const x = 1;");
-const variableDecl = lease.sourceFile.statements[0].declarationList.declarations[0];
+const statement = lease.sourceFile.statements[0];
+assert(isVariableStatement(statement));
+const variableDecl = statement.declarationList.declarations[0];
 console.log(api.getSymbol(variableDecl) === getSymbol(variableDecl)); // true
 ```
 
@@ -433,7 +436,7 @@ import { isSourceFile } from "typescript/ast";
 const moduleSymbol = await checker.getSymbolOfSourceFile("main.ts");
 assert(moduleSymbol?.valueDeclaration && isSourceFile.Handle(moduleSymbol.valueDeclaration));
 const file = await moduleSymbol.valueDeclaration.resolve();
-file.statements; // Ok
+file?.statements; // Ok
 ```
 
 ## Virtual file systems
