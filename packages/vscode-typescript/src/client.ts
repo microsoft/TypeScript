@@ -88,6 +88,7 @@ export class Client implements vscode.Disposable {
     constructor(
         outputChannel: vscode.LogOutputChannel,
         private readonly onLanguageServerInitialized: (exe: ExeInfo) => void,
+        private readonly onLanguageServerStopped: () => void,
         telemetryReporter: tr.TelemetryReporter,
         private readonly lspMiddleware: LspMiddlewareRegistry,
     ) {
@@ -261,6 +262,9 @@ export class Client implements vscode.Disposable {
             this.isInitialized = event.newState === State.Running;
             if (this.isInitialized) {
                 this.onLanguageServerInitialized(exe);
+            }
+            else if (event.oldState === State.Running) {
+                this.onLanguageServerStopped();
             }
         }));
 

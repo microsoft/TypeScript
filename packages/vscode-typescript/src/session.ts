@@ -184,6 +184,11 @@ export class SessionManager implements vscode.Disposable {
             context,
             this.outputChannel,
             exe => this.handleLanguageServerInitialized(exe),
+            () => {
+                if (this.currentSession === session) {
+                    this.invalidateSDK();
+                }
+            },
             this.telemetryReporter,
             this.lspMiddleware,
         );
@@ -304,6 +309,7 @@ class Session implements vscode.Disposable {
         context: vscode.ExtensionContext,
         outputChannel: vscode.LogOutputChannel,
         private readonly onLanguageServerInitialized: (exe: ExeInfo) => void,
+        onLanguageServerStopped: () => void,
         telemetryReporter: TelemetryReporter,
         lspMiddleware: LspMiddlewareRegistry,
     ) {
@@ -313,6 +319,7 @@ class Session implements vscode.Disposable {
                 this.projectStatus?.onLanguageServerInitialized();
                 this.onLanguageServerInitialized(exe);
             },
+            onLanguageServerStopped,
             telemetryReporter,
             lspMiddleware,
         );
