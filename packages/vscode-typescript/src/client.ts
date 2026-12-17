@@ -84,11 +84,11 @@ export class Client implements vscode.Disposable {
 
     private exe: ExeInfo | undefined;
     private errorHandler: ReportingErrorHandler;
+    private initializationCancellation: vscode.CancellationTokenSource | undefined;
 
     constructor(
         outputChannel: vscode.LogOutputChannel,
-        private readonly onLanguageServerInitialized: (exe: ExeInfo) => void,
-        private readonly onLanguageServerStopped: () => void,
+        private readonly onLanguageServerInitialized: (exe: ExeInfo, token: vscode.CancellationToken) => void,
         telemetryReporter: tr.TelemetryReporter,
         private readonly lspMiddleware: LspMiddlewareRegistry,
     ) {
@@ -259,12 +259,12 @@ export class Client implements vscode.Disposable {
             this.clientOptions,
         );
         this.disposables.push(this.client.onDidChangeState(event => {
-            this.isInitialized = event.newState === State.Running;
+            this.isInitialized = !this.isStopping && !this.isDisposed && event.newState === State.Running;
+            this.cancelInitializationToken();
             if (this.isInitialized) {
-                this.onLanguageServerInitialized(exe);
-            }
-            else if (event.oldState === State.Running) {
-                this.onLanguageServerStopped();
+                const cancellation = new vscode.CancellationTokenSource();
+                this.initializationCancellation = cancellation;
+                this.onLanguageServerInitialized(exe, cancellation.token);
             }
         }));
 
@@ -395,12 +395,22 @@ export class Client implements vscode.Disposable {
         );
     }
 
+    private cancelInitializationToken(): void {
+        const cancellation = this.initializationCancellation;
+        this.initializationCancellation = undefined;
+        if (cancellation) {
+            cancellation.cancel();
+            cancellation.dispose();
+        }
+    }
+
     async stop(): Promise<void> {
         if (this.isDisposed) {
             return;
         }
         this.isStopping = true;
         this.isInitialized = false;
+        this.cancelInitializationToken();
         for (const disposable of this.selectorScopedFeatures.splice(0)) {
             disposable.dispose();
         }
@@ -417,6 +427,7 @@ export class Client implements vscode.Disposable {
         this.isDisposed = true;
         this.isStopping = true;
         this.isInitialized = false;
+        this.cancelInitializationToken();
         for (const disposable of this.selectorScopedFeatures.splice(0)) {
             disposable.dispose();
         }

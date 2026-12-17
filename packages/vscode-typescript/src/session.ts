@@ -59,7 +59,6 @@ export class SessionManager implements vscode.Disposable {
     private contentMapperSyncOperation = Promise.resolve();
     private readonly languageServerInitialized = new vscode.EventEmitter<TypeScriptSDK>();
     private sdk: TypeScriptSDK | undefined;
-    private sdkCancellation: vscode.CancellationTokenSource | undefined;
 
     readonly onLanguageServerInitialized: vscode.Event<TypeScriptSDK> = (listener, thisArgs, disposables) => {
         const invoke = (sdk: TypeScriptSDK) => {
@@ -118,10 +117,7 @@ export class SessionManager implements vscode.Disposable {
         }));
     }
 
-    private handleLanguageServerInitialized(exe: ExeInfo): void {
-        this.invalidateSDK();
-        const cancellation = new vscode.CancellationTokenSource();
-        this.sdkCancellation = cancellation;
+    private handleLanguageServerInitialized(exe: ExeInfo, token: vscode.CancellationToken): void {
         this.sdk = createTypeScriptSDK(
             exe.version,
             exe.apiPackageJsonPath,
@@ -130,20 +126,10 @@ export class SessionManager implements vscode.Disposable {
                 const client = this.currentSession?.client;
                 return !!client?.isInitialized && isSameTypeScriptInstallation(client.getCurrentExe(), exe);
             },
-            cancellation.token,
+            token,
         );
         this.languageServerInitialized.fire(this.sdk);
         void this.syncContentMapperContributions();
-    }
-
-    private invalidateSDK(): void {
-        this.sdk = undefined;
-        const cancellation = this.sdkCancellation;
-        this.sdkCancellation = undefined;
-        if (cancellation) {
-            cancellation.cancel();
-            cancellation.dispose();
-        }
     }
 
     start(context: vscode.ExtensionContext): Promise<void> {
@@ -168,14 +154,12 @@ export class SessionManager implements vscode.Disposable {
                 }
                 return;
             }
-            this.invalidateSDK();
             if (this.currentSession && await this.currentSession.client.tryRestart(context)) return;
             await this.restartNow(context);
         });
     }
 
     private async restartNow(context: vscode.ExtensionContext): Promise<void> {
-        this.invalidateSDK();
         if (this.currentSession) {
             this.outputChannel.appendLine("Restarting TypeScript language server...");
             await this.currentSession.stop();
@@ -183,12 +167,7 @@ export class SessionManager implements vscode.Disposable {
         const session = new Session(
             context,
             this.outputChannel,
-            exe => this.handleLanguageServerInitialized(exe),
-            () => {
-                if (this.currentSession === session) {
-                    this.invalidateSDK();
-                }
-            },
+            (exe, token) => this.handleLanguageServerInitialized(exe, token),
             this.telemetryReporter,
             this.lspMiddleware,
         );
@@ -222,7 +201,6 @@ export class SessionManager implements vscode.Disposable {
 
     stop(): Promise<void> {
         return this.enqueueLifecycleOperation(async () => {
-            this.invalidateSDK();
             if (this.currentSession) {
                 await this.currentSession.stop();
                 this.currentSession = undefined;
@@ -280,7 +258,6 @@ export class SessionManager implements vscode.Disposable {
 
     dispose(): Promise<void> {
         return this.enqueueLifecycleOperation(async () => {
-            this.invalidateSDK();
             this.lspMiddleware.dispose();
             await this.currentSession?.dispose();
             this.currentSession = undefined;
@@ -308,18 +285,16 @@ class Session implements vscode.Disposable {
     constructor(
         context: vscode.ExtensionContext,
         outputChannel: vscode.LogOutputChannel,
-        private readonly onLanguageServerInitialized: (exe: ExeInfo) => void,
-        onLanguageServerStopped: () => void,
+        private readonly onLanguageServerInitialized: (exe: ExeInfo, token: vscode.CancellationToken) => void,
         telemetryReporter: TelemetryReporter,
         lspMiddleware: LspMiddlewareRegistry,
     ) {
         this.client = new Client(
             outputChannel,
-            exe => {
+            (exe, token) => {
                 this.projectStatus?.onLanguageServerInitialized();
-                this.onLanguageServerInitialized(exe);
+                this.onLanguageServerInitialized(exe, token);
             },
-            onLanguageServerStopped,
             telemetryReporter,
             lspMiddleware,
         );
