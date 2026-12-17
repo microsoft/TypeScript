@@ -1,31 +1,10 @@
-- [-] Understanding the TypeScript 7 API
-  - [x] intro to dual-process architecture and IPC
-  - [x] what remains client-side
-  - [x] sync and async APIs
-  - [x] snapshots and resource management
-    - [x] evolving snapshots
-    - [x] object model (identities and lifetimes)
-  - [x] AST representation
-  - [x] virtual file systems
-  - [ ] performance considerations, batching, and generators
-  - [ ] LSP integration
-- [ ] Notable feature changes
-  - [ ] unified project system
-  - [ ] stateless language service
-  - [ ] module resolution
-  - [ ] emit to string
-- [ ] Examples/recipes - use Daniel's repo?
-
-details to fit in somewhere:
-- concurrent requests, one checker
-
-## Understanding the TypeScript 7 API
+# Understanding the TypeScript 7 API
 
 The TypeScript compiler, from version 0.8 to 6.0, was written in TypeScript and shipped as JavaScript. While most users interacted directly with the compiler only through the `tsc` CLI and their code editors, other JavaScript tools like linters, bundlers, and documentation generators could easily use TypeScript as a library. TypeScript 7 is a native binary, bringing performance benefits to the CLI and language server, but removing the automatic built-in ability for JavaScript programs to interact with individual components of the compiler. Every cross-language interaction must be designed and purpose-built.
 
 TypeScript 7.1 introduces a JavaScript API that aims to support nearly every scenario supported by the TypeScript 6.0 API in a familiar format while making some adjustments for its cross-language setting. This documentation is written primarily to help a reader with a basic familiarity with the legacy TypeScript API develop an understanding of how the new API is different.
 
-### Dual-process architecture and IPC
+## Dual-process architecture and IPC
 
 Essentially every important change in the TypeScript 7 API stems from the fact that JavaScript and the native `tsc` can't share structured memory—a `Node` in the native compiler can't be passed to a JavaScript program or vice versa, much less a program or type checker with methods that mutate their internal state. All information moving between the JavaScript program and the native compiler must be serialized and deserialized, and operations must be done by passing messages back and forth.
 
@@ -55,7 +34,7 @@ But many properties become methods triggering follow-up requests, since types an
 
 This is the most frequently seen kind of change across the API, but not all the changes are so straightforward. Many of the following sections discuss the more significant design changes motivated by the dual-process model.
 
-### Client-side functionality
+## Client-side functionality
 
 Making IPC requests has a performance cost, as we'll discuss in more depth later. Consequently, some pieces of the API are implemented in JavaScript and don't make requests. These are largely AST-related helpers and components:
 
@@ -73,7 +52,7 @@ Making IPC requests has a performance cost, as we'll discuss in more depth later
 
 Most functions and methods exposed by `"typescript/sync"` and `"typescript/async"` make IPC calls.
 
-### Sync and async APIs
+## Sync and async APIs
 
 The core of the API comes in a synchronous and an asynchronous variant:
 
@@ -99,7 +78,7 @@ For the most part, each variant exposes exactly the same functionality, with a f
 
 In general, it's recommended to use the synchronous API unless the time spent waiting for responses could otherwise be put to good use, like managing other I/O.
 
-#### Async iteration
+### Async iteration
 
 One other consequence of using the asynchronous API is worth mentioning. A TypeScript `Node` has a `forEachChild` method that terminates early and returns the first non-`undefined` result from its callback:
 
@@ -130,11 +109,11 @@ async function getFirstAnyTypedChild(node: Node): Promise<Node> {
 }
 ```
 
-#### Sync and async types
+### Sync and async types
 
 Note that core compiler types like `Program`, `Type`, and `Symbol` are different between `"typescript/sync"` and `"typescript/async"` because they implement methods that make IPC calls, which return Promises in the async API.
 
-### Snapshots and resource management
+## Snapshots and resource management
 
 The biggest conceptual change in the TypeScript 7 API is that native compiler objects—that is, objects fetched over IPC and deserialized into JavaScript wrappers—have to be explicitly disposed in order to free them from memory. In TypeScript 6, you could rely on the garbage collector for everything:
 
@@ -206,7 +185,7 @@ using program = api.createProgram(["/home/ts/project/src/main.ts"], { module: Mo
 
 But snapshots become useful in applications that react to changes over time, building new programs from old ones.
 
-#### Evolving snapshots
+### Evolving snapshots
 
 Snapshots can be cloned with changes:
 
@@ -319,7 +298,7 @@ function doSomethingWithProgram(currentSnapshot: Snapshot, projectId: ProjectId)
 
 This function could be used in combination with our first version of `updateSnapshotOnFileChange` that omitted `ensurePrograms`. It's very cheap to update a snapshot with a file notification compared to rebuilding a program. If `updateSnapshotOnFileChange` is called very often in real time, and snapshots contain multiple programs, updating programs only when needed could result in a dramatically more responsive application.
 
-#### Object equality and cache lifetimes
+### Object equality and cache lifetimes
 
 Reference equality of JavaScript objects representing the same native compiler object is guaranteed **within a single snapshot**. Types, transient symbols, and signatures are cached within each snapshot so different calls that return “the same thing” are truly equal:
 
@@ -367,9 +346,9 @@ console.log(lease.sourceFile === program.getSourceFile("/home/ts/src/main.ts"));
 
 Here, the disposable lease owns one reference to the `SourceFile`, keeping it alive in the cache. After `program.getSourceFile("/home/ts/src/main.ts")`, one additional reference is owned by the snapshot. Once both the lease and the snapshot are disposed, the file is dropped from the cache.
 
-### AST representation
+## AST representation
 
-#### Remote nodes and synthesized nodes
+### Remote nodes and synthesized nodes
 
 In `program.getSourceFile` and `api.createSourceFile`, the entire contents of the AST are encoded and sent to the client in a binary blob. That blob is decoded lazily into nodes on first access with getters:
 
@@ -407,7 +386,7 @@ for (const child of lease.sourceFile.statements[0].getChildren()) {
 // ; - synthesized
 ```
 
-#### Binder symbols
+### Binder symbols
 
 In TypeScript 6, every declaration node inside a bound `SourceFile` had its binder symbol accessible on a `.symbol` property. In the TypeScript 7 API, the same symbol can be fetched with `api.getSymbol(declaration)`. For convenience, a standalone `getSymbol(declaration)` function is also exported from `"typescript/sync"` and `"typescript/async"` that looks up the API instance that created the declaration's source file:
 
@@ -420,7 +399,7 @@ const variableDecl = lease.sourceFile.statements[0].declarationList.declarations
 console.log(api.getSymbol(variableDecl) === getSymbol(variableDecl)); // true
 ```
 
-#### Node handles
+### Node handles
 
 Symbols (and some types) have properties that reference nodes, which may or may not be in files that already exist in the client's source file cache. In the TypeScript 7 API, these properties hold `NodeHandle`s instead of a direct reference to a `Node`. A `NodeHandle` reveals the `kind` of node it references and the `path` of the file that node is in, and has a `resolve()` method that returns the node, fetching the source file if needed. We'll use the async API for this example so it's clear where a possible IPC call is:
 
@@ -455,11 +434,11 @@ const file = await moduleSymbol.valueDeclaration.resolve();
 file.statements; // Ok
 ```
 
-### Virtual file systems
+## Virtual file systems
 
 In the TypeScript 6 API, many individual functions and constructors took “host” objects that could provide custom implementations for file system access. The TypeScript 7 API provides two customization points for file system access: one set of callbacks used across the entire API instance, and one way to provide file contents for a snapshot.
 
-#### API-wide callback file system
+### API-wide callback file system
 
 The `API` instance can be constructed with a set of file system callbacks that fully replace the native compiler's file system access for its full lifetime, across all its methods:
 
@@ -543,7 +522,7 @@ using api = new API({
 
 Since IPC calls have a slight overhead per call, and building a program often requires many file system operations, using a callback-based virtual file system is incredibly inefficient—if the full contents of what a snapshot build may access are known up front, it's much better to provide that in a single batch using the snapshot file system API.
 
-#### Snapshot file systems
+### Snapshot file systems
 
 Both `api.createSnapshot()` and `snapshot.update()` accept a `fileSystem` option that sends virtual file contents to the native compiler in a single request. A file system created with `createFileSystem()` or `createFileSystemWithLib()` is called a _full_ file system, because it exhaustively specifies all paths that exist:
 
@@ -631,7 +610,7 @@ using snapshot = api.createSnapshot({
 });
 ```
 
-### Performance, batching, and generators
+## Performance, batching, and generators
 
 TypeScript 7 is dramatically faster at core compilation work than TypeScript 6, especially for tasks that can be done in parallel—parsing, emitting, and to a degree, type checking. However, every cross-process API call pays an IPC round-trip cost that didn't exist in the TypeScript 6 API. Creating a program may now be an order of magnitude faster, but tiny cheap calls like `getSymbolAtLocation` are an order of magnitude slower. Whether an application is faster or slower overall after migrating to the TypeScript 7 API comes down to its balance between heavy, parallelizable compiler work and small, chatty API calls. Getting the best possible performance out of the API means finding strategies to shift that balance by minimizing the number of small requests. We've already discussed a few tips for this:
 
@@ -639,7 +618,7 @@ TypeScript 7 is dramatically faster at core compilation work than TypeScript 6, 
 - **Build and update programs together, and only when needed.** Multiple program builds requested in the same `createSnapshot()` or `snapshot.update()` call run in parallel on the native server. Defer rebuilding dirty projects with `ensurePrograms` until you actually need them.
 - **Use snapshot file systems instead of callback file systems.** A callback file system triggers an IPC round trip on every file system access during program construction, whereas a snapshot file system sends file contents in a single batch.
 
-To measure where your application is actually spending its time—native compiler work versus IPC transport overhead—construct `API` with `collectTiming: true` and call `api.getTimingInfo()`:
+To measure how much time your application spends in the native compiler versus IPC transport overhead, construct `API` with `collectTiming: true` and call `api.getTimingInfo()`:
 
 ```ts
 using api = new API({ collectTiming: true });
@@ -659,7 +638,7 @@ console.log({
 
 If you see many requests and the `transportOverheadMs` estimation is high, you may be able to cut that time by batching small requests.
 
-#### Batching in the async API
+### Batching in the async API
 
 The async API automatically batches all requests initiated on the same event-loop tick into a single IPC request. In practice, using `Promise.all` (instead of `await`ing inside a loop) is usually all you need:
 
@@ -670,7 +649,7 @@ const [typeA, typeB] = await Promise.all([
 ]);
 ```
 
-#### Batching in the sync API with generators
+### Batching in the sync API with generators
 
 Because synchronous calls block immediately until they return a value, the sync API can't wait until the end of a tick to group calls together. Instead, it uses JavaScript generators.
 
@@ -703,8 +682,8 @@ const [a, b] = api.batch(
 
 `"typescript/sync"` also exports two helpers for coordinating sub-generators inside a custom generator:
 
-- **`all(...generators)`** is the generator equivalent of `Promise.all`—it runs a set of sub-generators in lockstep and yields their tuple of results.
-- **`defer(generator)`** is the generator equivalent of starting an unawaited promise—it schedules a sub-generator to run concurrently within the current `api.batch()` without blocking the caller or returning a value. This is useful for queueing independent work whose results are handled via side effects (such as reporting diagnostics).
+- **`all(...generators)`** is the generator equivalent of `Promise.all`: it runs a set of sub-generators in lockstep and yields their tuple of results.
+- **`defer(generator)`** is the generator equivalent of starting an unawaited promise: it schedules a sub-generator to run concurrently within the current `api.batch()` without blocking the caller or returning a value. This is useful for queueing independent work whose results are handled via side effects (such as reporting diagnostics).
 
 ```ts
 import { all, defer } from "typescript/sync";
@@ -724,3 +703,91 @@ api.batch(checkCalls(callExpressions));
 ```
 
 Here, `defer` queues every `checkCallArguments` generator up front, and `all` fans out the `getTypeAtLocation` requests for every argument, so all argument types across all calls in the file are fetched in a single IPC round trip.
+
+## LSP integration
+
+Normally, `new API()` spawns its own server child process. In an editor environment like VS Code, however, a TypeScript language server is already running, managing configured and inferred projects, caching programs, and tracking unsaved editor buffers. Rather than spawning a second compiler process and duplicating all of that work, the async API can connect directly to the running language server's API pipe with `API.fromLSPConnection({ pipe })`.
+
+### Connecting from a VS Code extension
+
+Because the API client and server must be version-matched, and a VS Code user may be running a workspace version of TypeScript rather than whatever version an extension was built against, third-party VS Code extensions should **not** import `"typescript/async"` directly from their own dependencies. Instead, add `"typescript"` as a `devDependency` for types from `"typescript/vscode"`, listen to the TypeScript extension's `onLanguageServerInitialized` event, and use the provided `TypeScriptSDK` to load the version-matched API client that shipped with the running server:
+
+```ts
+import * as vscode from "vscode";
+import type { API } from "typescript/async";
+import type { ExtensionAPI } from "typescript/vscode";
+
+export async function activate(context: vscode.ExtensionContext) {
+  const tsExtension = vscode.extensions.getExtension<ExtensionAPI>("TypeScriptTeam.native-preview");
+  if (!tsExtension) return;
+
+  const extensionAPI = await tsExtension.activate();
+  let api: API<true> | undefined;
+
+  const listener = extensionAPI.onLanguageServerInitialized(async sdk => {
+    // Discard any previous connection when the language server restarts
+    await api?.close();
+    api = undefined;
+
+    const { API } = await sdk.importModule("typescript/async");
+    const pipe = await sdk.initializeAPIConnection();
+    api = await API.fromLSPConnection({ pipe });
+  });
+
+  context.subscriptions.push(listener, { dispose: () => void api?.close() });
+}
+```
+
+`onLanguageServerInitialized` invokes your listener immediately if the language server is already running, and fires again whenever the server restarts (for example, if the user switches TypeScript versions). Any other subpath, such as `"typescript/ast"`, can also be loaded via `sdk.importModule(...)` so runtime helpers and enums match the running server.
+
+### Connecting from a separate language server process
+
+If your VS Code extension spawns its own language server process that needs to talk to the TypeScript API, that child process can't call `sdk.importModule()` directly. Instead, pass `sdk.packageJsonPath` and the pipe returned by `sdk.initializeAPIConnection()` in your server's `initializationOptions`, and use `createTypeScriptModuleLoader()` from `"typescript/vscode"` inside the server process to load the version-matched client without bundling it:
+
+```ts
+// server.ts
+import { createTypeScriptModuleLoader } from "typescript/vscode";
+
+connection.onInitialize(async params => {
+  const { typescriptPackageJsonPath, typescriptAPIPipe } = params.initializationOptions;
+  const loader = createTypeScriptModuleLoader(typescriptPackageJsonPath);
+  const { API } = await loader.importModule("typescript/async");
+  const api = await API.fromLSPConnection({ pipe: typescriptAPIPipe });
+  // ...
+});
+```
+
+### Reading and updating language server snapshots
+
+An LSP-connected API instance exposes `api.getCurrentLanguageServerSnapshot()`, which returns a disposable snapshot reflecting the language server's current state, including open editor buffers and loaded projects:
+
+```ts
+async function inspectDocument(api: API<true>, uri: string) {
+  await using snapshot = await api.getCurrentLanguageServerSnapshot();
+  const project = await snapshot.getDefaultProjectForFile({ uri });
+  const file = await project?.program.getSourceFile({ uri });
+  // ...query project.program, project.checker, etc.
+}
+```
+
+Connected API clients have intentionally limited ability to mutate the language server's canonical state. `api.getCurrentLanguageServerSnapshot(changes)` accepts project and file lifecycle changes (`openProjects`, `closeProjects`, `openFiles`, `closeFiles`), synthetic program management (`createPrograms`, `reconfigurePrograms`, `removePrograms`), and `ensurePrograms`, which are atomically adopted into the server's shared state. Opened files and projects are reference-counted across clients and the editor, so closing one only unloads it once nothing else is keeping it open.
+
+Other updates, such as virtual `fileSystem` layers, `userPreferences`, `prepareAutoImports`, or `fileNotifications`, cannot be written into the language server's canonical state. Instead, you can call `snapshot.update()` on a snapshot returned by `getCurrentLanguageServerSnapshot()` to create an isolated clone that is never adopted by the server or visible to other connected clients:
+
+```ts
+// Adopted into the language server's canonical state:
+await using lsSnapshot = await api.getCurrentLanguageServerSnapshot({
+  openProjects: ["/home/ts/project/tsconfig.json"],
+});
+
+// Isolated clone: visible only to this client, never adopted by the server:
+await using previewSnapshot = await lsSnapshot.update({
+  ensurePrograms: true,
+  fileSystem: createFileSystemLayer(Object.entries({
+    "/home/ts/project/src/main.ts": modifiedSource,
+  })),
+});
+```
+
+This lets a tool start from the editor's warm, up-to-date projects and unsaved buffers while running speculative edits or custom configurations without affecting the user's editor experience.
+
