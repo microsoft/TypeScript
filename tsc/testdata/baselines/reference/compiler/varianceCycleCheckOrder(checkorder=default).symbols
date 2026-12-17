@@ -1,0 +1,449 @@
+//// [tests/cases/compiler/varianceCycleCheckOrder.ts] ////
+
+=== varianceCycleCheckOrder.ts ===
+// In each namespace the generic types form a variance cycle. The assignment
+// to `check` is an error, which must be reported whichever type in the cycle
+// has its variance measured first: `trigger` measures G0's, `u` measures G1's.
+
+namespace CovariantProperty {
+>CovariantProperty : Symbol(CovariantProperty, Decl(varianceCycleCheckOrder.ts, 0, 0))
+
+    interface G0<T, U> { next(): G1<T>; value: U; }
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 4, 29))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 5, 17))
+>U : Symbol(U, Decl(varianceCycleCheckOrder.ts, 5, 19))
+>next : Symbol(G0.next, Decl(varianceCycleCheckOrder.ts, 5, 24))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 5, 51))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 5, 17))
+>value : Symbol(G0.value, Decl(varianceCycleCheckOrder.ts, 5, 39))
+>U : Symbol(U, Decl(varianceCycleCheckOrder.ts, 5, 19))
+
+    interface G1<T> { next: G0<T, T>; }
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 5, 51))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 6, 17))
+>next : Symbol(G1.next, Decl(varianceCycleCheckOrder.ts, 6, 21))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 4, 29))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 6, 17))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 6, 17))
+
+    declare const x0: G0<number, string>;
+>x0 : Symbol(x0, Decl(varianceCycleCheckOrder.ts, 8, 17))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 4, 29))
+
+    export const trigger: G0<number, string | boolean> = x0;
+>trigger : Symbol(trigger, Decl(varianceCycleCheckOrder.ts, 9, 16))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 4, 29))
+>x0 : Symbol(x0, Decl(varianceCycleCheckOrder.ts, 8, 17))
+
+    declare const cond: boolean;
+>cond : Symbol(cond, Decl(varianceCycleCheckOrder.ts, 11, 17))
+
+    declare const x1: G1<string | number>;
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 12, 17))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 5, 51))
+
+    declare const y1: G1<string>;
+>y1 : Symbol(y1, Decl(varianceCycleCheckOrder.ts, 13, 17))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 5, 51))
+
+    export const check: G1<string> = x1;
+>check : Symbol(check, Decl(varianceCycleCheckOrder.ts, 14, 16))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 5, 51))
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 12, 17))
+
+    export const u = cond ? x1 : y1;
+>u : Symbol(u, Decl(varianceCycleCheckOrder.ts, 15, 16))
+>cond : Symbol(cond, Decl(varianceCycleCheckOrder.ts, 11, 17))
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 12, 17))
+>y1 : Symbol(y1, Decl(varianceCycleCheckOrder.ts, 13, 17))
+}
+
+namespace ContravariantFunction {
+>ContravariantFunction : Symbol(ContravariantFunction, Decl(varianceCycleCheckOrder.ts, 16, 1))
+
+    interface G0<T, U> { next(): G1<T>; accept: (x: U) => void; }
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 18, 33))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 19, 17))
+>U : Symbol(U, Decl(varianceCycleCheckOrder.ts, 19, 19))
+>next : Symbol(G0.next, Decl(varianceCycleCheckOrder.ts, 19, 24))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 19, 65))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 19, 17))
+>accept : Symbol(G0.accept, Decl(varianceCycleCheckOrder.ts, 19, 39))
+>x : Symbol(x, Decl(varianceCycleCheckOrder.ts, 19, 49))
+>U : Symbol(U, Decl(varianceCycleCheckOrder.ts, 19, 19))
+
+    interface G1<T> { next(): G0<T, T>; }
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 19, 65))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 20, 17))
+>next : Symbol(G1.next, Decl(varianceCycleCheckOrder.ts, 20, 21))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 18, 33))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 20, 17))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 20, 17))
+
+    declare const x0: G0<never, string | boolean>;
+>x0 : Symbol(x0, Decl(varianceCycleCheckOrder.ts, 22, 17))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 18, 33))
+
+    export const trigger: G0<never, string> = x0;
+>trigger : Symbol(trigger, Decl(varianceCycleCheckOrder.ts, 23, 16))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 18, 33))
+>x0 : Symbol(x0, Decl(varianceCycleCheckOrder.ts, 22, 17))
+
+    declare const cond: boolean;
+>cond : Symbol(cond, Decl(varianceCycleCheckOrder.ts, 25, 17))
+
+    declare const x1: G1<string>;
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 26, 17))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 19, 65))
+
+    declare const y1: G1<string | number>;
+>y1 : Symbol(y1, Decl(varianceCycleCheckOrder.ts, 27, 17))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 19, 65))
+
+    export const check: G1<string | number> = x1;
+>check : Symbol(check, Decl(varianceCycleCheckOrder.ts, 28, 16))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 19, 65))
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 26, 17))
+
+    export const u = cond ? x1 : y1;
+>u : Symbol(u, Decl(varianceCycleCheckOrder.ts, 29, 16))
+>cond : Symbol(cond, Decl(varianceCycleCheckOrder.ts, 25, 17))
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 26, 17))
+>y1 : Symbol(y1, Decl(varianceCycleCheckOrder.ts, 27, 17))
+}
+
+namespace CallbackMethod {
+>CallbackMethod : Symbol(CallbackMethod, Decl(varianceCycleCheckOrder.ts, 30, 1))
+
+    interface G0<T, U> { next(): G1<T>; on(fn: (x: T) => void): void; }
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 32, 26))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 33, 17))
+>U : Symbol(U, Decl(varianceCycleCheckOrder.ts, 33, 19))
+>next : Symbol(G0.next, Decl(varianceCycleCheckOrder.ts, 33, 24))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 33, 71))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 33, 17))
+>on : Symbol(G0.on, Decl(varianceCycleCheckOrder.ts, 33, 39))
+>fn : Symbol(fn, Decl(varianceCycleCheckOrder.ts, 33, 43))
+>x : Symbol(x, Decl(varianceCycleCheckOrder.ts, 33, 48))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 33, 17))
+
+    interface G1<T> { next: G0<T, T>; }
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 33, 71))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 34, 17))
+>next : Symbol(G1.next, Decl(varianceCycleCheckOrder.ts, 34, 21))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 32, 26))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 34, 17))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 34, 17))
+
+    declare const x0: G0<number, string>;
+>x0 : Symbol(x0, Decl(varianceCycleCheckOrder.ts, 36, 17))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 32, 26))
+
+    export const trigger: G0<number, string | boolean> = x0;
+>trigger : Symbol(trigger, Decl(varianceCycleCheckOrder.ts, 37, 16))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 32, 26))
+>x0 : Symbol(x0, Decl(varianceCycleCheckOrder.ts, 36, 17))
+
+    declare const cond: boolean;
+>cond : Symbol(cond, Decl(varianceCycleCheckOrder.ts, 39, 17))
+
+    declare const x1: G1<number>;
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 40, 17))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 33, 71))
+
+    declare const y1: G1<string>;
+>y1 : Symbol(y1, Decl(varianceCycleCheckOrder.ts, 41, 17))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 33, 71))
+
+    export const check: G1<string> = x1;
+>check : Symbol(check, Decl(varianceCycleCheckOrder.ts, 42, 16))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 33, 71))
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 40, 17))
+
+    export const u = cond ? x1 : y1;
+>u : Symbol(u, Decl(varianceCycleCheckOrder.ts, 43, 16))
+>cond : Symbol(cond, Decl(varianceCycleCheckOrder.ts, 39, 17))
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 40, 17))
+>y1 : Symbol(y1, Decl(varianceCycleCheckOrder.ts, 41, 17))
+}
+
+namespace ExplicitIn {
+>ExplicitIn : Symbol(ExplicitIn, Decl(varianceCycleCheckOrder.ts, 44, 1))
+
+    interface G0<T, in U> { next(): G1<T>; value(x: U): void; }
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 46, 22))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 47, 17))
+>U : Symbol(U, Decl(varianceCycleCheckOrder.ts, 47, 19))
+>next : Symbol(G0.next, Decl(varianceCycleCheckOrder.ts, 47, 27))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 47, 63))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 47, 17))
+>value : Symbol(G0.value, Decl(varianceCycleCheckOrder.ts, 47, 42))
+>x : Symbol(x, Decl(varianceCycleCheckOrder.ts, 47, 49))
+>U : Symbol(U, Decl(varianceCycleCheckOrder.ts, 47, 19))
+
+    interface G1<T> { next(): G0<T, T>; }
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 47, 63))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 48, 17))
+>next : Symbol(G1.next, Decl(varianceCycleCheckOrder.ts, 48, 21))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 46, 22))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 48, 17))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 48, 17))
+
+    declare const x0: G0<string, string | boolean>;
+>x0 : Symbol(x0, Decl(varianceCycleCheckOrder.ts, 50, 17))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 46, 22))
+
+    export const trigger: G0<string, string> = x0;
+>trigger : Symbol(trigger, Decl(varianceCycleCheckOrder.ts, 51, 16))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 46, 22))
+>x0 : Symbol(x0, Decl(varianceCycleCheckOrder.ts, 50, 17))
+
+    declare const cond: boolean;
+>cond : Symbol(cond, Decl(varianceCycleCheckOrder.ts, 53, 17))
+
+    declare const x1: G1<string>;
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 54, 17))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 47, 63))
+
+    declare const y1: G1<string | number>;
+>y1 : Symbol(y1, Decl(varianceCycleCheckOrder.ts, 55, 17))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 47, 63))
+
+    export const check: G1<string | number> = x1;
+>check : Symbol(check, Decl(varianceCycleCheckOrder.ts, 56, 16))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 47, 63))
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 54, 17))
+
+    export const u = cond ? x1 : y1;
+>u : Symbol(u, Decl(varianceCycleCheckOrder.ts, 57, 16))
+>cond : Symbol(cond, Decl(varianceCycleCheckOrder.ts, 53, 17))
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 54, 17))
+>y1 : Symbol(y1, Decl(varianceCycleCheckOrder.ts, 55, 17))
+}
+
+namespace SwappedSelfReference {
+>SwappedSelfReference : Symbol(SwappedSelfReference, Decl(varianceCycleCheckOrder.ts, 58, 1))
+
+    interface G0<T> { next(): G1<T | null, T>; readonly value: T; }
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 60, 32))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 61, 17))
+>next : Symbol(G0.next, Decl(varianceCycleCheckOrder.ts, 61, 21))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 61, 67))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 61, 17))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 61, 17))
+>value : Symbol(G0.value, Decl(varianceCycleCheckOrder.ts, 61, 46))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 61, 17))
+
+    interface G1<T, U> { readonly next: G0<U | null>; extra(x: G1<U, T>): void; }
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 61, 67))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 62, 17))
+>U : Symbol(U, Decl(varianceCycleCheckOrder.ts, 62, 19))
+>next : Symbol(G1.next, Decl(varianceCycleCheckOrder.ts, 62, 24))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 60, 32))
+>U : Symbol(U, Decl(varianceCycleCheckOrder.ts, 62, 19))
+>extra : Symbol(G1.extra, Decl(varianceCycleCheckOrder.ts, 62, 53))
+>x : Symbol(x, Decl(varianceCycleCheckOrder.ts, 62, 60))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 61, 67))
+>U : Symbol(U, Decl(varianceCycleCheckOrder.ts, 62, 19))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 62, 17))
+
+    declare const x0: G0<string>;
+>x0 : Symbol(x0, Decl(varianceCycleCheckOrder.ts, 64, 17))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 60, 32))
+
+    export const trigger: G0<string | boolean> = x0;
+>trigger : Symbol(trigger, Decl(varianceCycleCheckOrder.ts, 65, 16))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 60, 32))
+>x0 : Symbol(x0, Decl(varianceCycleCheckOrder.ts, 64, 17))
+
+    declare const cond: boolean;
+>cond : Symbol(cond, Decl(varianceCycleCheckOrder.ts, 67, 17))
+
+    declare const x1: G1<string | number, string | number>;
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 68, 17))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 61, 67))
+
+    declare const y1: G1<string | number, string>;
+>y1 : Symbol(y1, Decl(varianceCycleCheckOrder.ts, 69, 17))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 61, 67))
+
+    export const check: G1<string | number, string> = x1;
+>check : Symbol(check, Decl(varianceCycleCheckOrder.ts, 70, 16))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 61, 67))
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 68, 17))
+
+    export const u = cond ? x1 : y1;
+>u : Symbol(u, Decl(varianceCycleCheckOrder.ts, 71, 16))
+>cond : Symbol(cond, Decl(varianceCycleCheckOrder.ts, 67, 17))
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 68, 17))
+>y1 : Symbol(y1, Decl(varianceCycleCheckOrder.ts, 69, 17))
+}
+
+namespace UnionProperty {
+>UnionProperty : Symbol(UnionProperty, Decl(varianceCycleCheckOrder.ts, 72, 1))
+
+    type G0<T, U> = { next(): G1<U>; value: T | U; };
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 74, 25))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 75, 12))
+>U : Symbol(U, Decl(varianceCycleCheckOrder.ts, 75, 14))
+>next : Symbol(next, Decl(varianceCycleCheckOrder.ts, 75, 21))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 75, 53))
+>U : Symbol(U, Decl(varianceCycleCheckOrder.ts, 75, 14))
+>value : Symbol(value, Decl(varianceCycleCheckOrder.ts, 75, 36))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 75, 12))
+>U : Symbol(U, Decl(varianceCycleCheckOrder.ts, 75, 14))
+
+    interface G1<T> { next: G0<T, T | null>; }
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 75, 53))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 76, 17))
+>next : Symbol(G1.next, Decl(varianceCycleCheckOrder.ts, 76, 21))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 74, 25))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 76, 17))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 76, 17))
+
+    declare const x0: G0<string, boolean>;
+>x0 : Symbol(x0, Decl(varianceCycleCheckOrder.ts, 78, 17))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 74, 25))
+
+    export const trigger: G0<string | boolean, boolean> = x0;
+>trigger : Symbol(trigger, Decl(varianceCycleCheckOrder.ts, 79, 16))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 74, 25))
+>x0 : Symbol(x0, Decl(varianceCycleCheckOrder.ts, 78, 17))
+
+    declare const cond: boolean;
+>cond : Symbol(cond, Decl(varianceCycleCheckOrder.ts, 81, 17))
+
+    declare const x1: G1<string | number>;
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 82, 17))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 75, 53))
+
+    declare const y1: G1<string>;
+>y1 : Symbol(y1, Decl(varianceCycleCheckOrder.ts, 83, 17))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 75, 53))
+
+    export const check: G1<string> = x1;
+>check : Symbol(check, Decl(varianceCycleCheckOrder.ts, 84, 16))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 75, 53))
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 82, 17))
+
+    export const u = cond ? x1 : y1;
+>u : Symbol(u, Decl(varianceCycleCheckOrder.ts, 85, 16))
+>cond : Symbol(cond, Decl(varianceCycleCheckOrder.ts, 81, 17))
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 82, 17))
+>y1 : Symbol(y1, Decl(varianceCycleCheckOrder.ts, 83, 17))
+}
+
+namespace ThreeTypes {
+>ThreeTypes : Symbol(ThreeTypes, Decl(varianceCycleCheckOrder.ts, 86, 1))
+
+    interface G0<T> { next(): G1<T>; value(): T; }
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 88, 22))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 89, 17))
+>next : Symbol(G0.next, Decl(varianceCycleCheckOrder.ts, 89, 21))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 89, 50))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 89, 17))
+>value : Symbol(G0.value, Decl(varianceCycleCheckOrder.ts, 89, 36))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 89, 17))
+
+    type G1<T> = { next(): G2<T>; };
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 89, 50))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 90, 12))
+>next : Symbol(next, Decl(varianceCycleCheckOrder.ts, 90, 18))
+>G2 : Symbol(G2, Decl(varianceCycleCheckOrder.ts, 90, 36))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 90, 12))
+
+    type G2<T> = { next(fn: (x: G0<T | null>) => void): void; };
+>G2 : Symbol(G2, Decl(varianceCycleCheckOrder.ts, 90, 36))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 91, 12))
+>next : Symbol(next, Decl(varianceCycleCheckOrder.ts, 91, 18))
+>fn : Symbol(fn, Decl(varianceCycleCheckOrder.ts, 91, 24))
+>x : Symbol(x, Decl(varianceCycleCheckOrder.ts, 91, 29))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 88, 22))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 91, 12))
+
+    declare const x0: G0<string>;
+>x0 : Symbol(x0, Decl(varianceCycleCheckOrder.ts, 93, 17))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 88, 22))
+
+    export const trigger: G0<string | boolean> = x0;
+>trigger : Symbol(trigger, Decl(varianceCycleCheckOrder.ts, 94, 16))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 88, 22))
+>x0 : Symbol(x0, Decl(varianceCycleCheckOrder.ts, 93, 17))
+
+    declare const cond: boolean;
+>cond : Symbol(cond, Decl(varianceCycleCheckOrder.ts, 96, 17))
+
+    declare const x1: G1<string>;
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 97, 17))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 89, 50))
+
+    declare const y1: G1<boolean>;
+>y1 : Symbol(y1, Decl(varianceCycleCheckOrder.ts, 98, 17))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 89, 50))
+
+    export const check: G1<boolean> = x1;
+>check : Symbol(check, Decl(varianceCycleCheckOrder.ts, 99, 16))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 89, 50))
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 97, 17))
+
+    export const u = cond ? x1 : y1;
+>u : Symbol(u, Decl(varianceCycleCheckOrder.ts, 100, 16))
+>cond : Symbol(cond, Decl(varianceCycleCheckOrder.ts, 96, 17))
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 97, 17))
+>y1 : Symbol(y1, Decl(varianceCycleCheckOrder.ts, 98, 17))
+}
+
+namespace TypeAliases {
+>TypeAliases : Symbol(TypeAliases, Decl(varianceCycleCheckOrder.ts, 101, 1))
+
+    type G0<T, U> = { next: (x: G1<T>) => void; readonly value: U; };
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 103, 23))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 104, 12))
+>U : Symbol(U, Decl(varianceCycleCheckOrder.ts, 104, 14))
+>next : Symbol(next, Decl(varianceCycleCheckOrder.ts, 104, 21))
+>x : Symbol(x, Decl(varianceCycleCheckOrder.ts, 104, 29))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 104, 69))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 104, 12))
+>value : Symbol(value, Decl(varianceCycleCheckOrder.ts, 104, 47))
+>U : Symbol(U, Decl(varianceCycleCheckOrder.ts, 104, 14))
+
+    type G1<T> = { next(): G0<T | null, T>; };
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 104, 69))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 105, 12))
+>next : Symbol(next, Decl(varianceCycleCheckOrder.ts, 105, 18))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 103, 23))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 105, 12))
+>T : Symbol(T, Decl(varianceCycleCheckOrder.ts, 105, 12))
+
+    declare const x0: G0<string, string>;
+>x0 : Symbol(x0, Decl(varianceCycleCheckOrder.ts, 107, 17))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 103, 23))
+
+    export const trigger: G0<string, string | boolean> = x0;
+>trigger : Symbol(trigger, Decl(varianceCycleCheckOrder.ts, 108, 16))
+>G0 : Symbol(G0, Decl(varianceCycleCheckOrder.ts, 103, 23))
+>x0 : Symbol(x0, Decl(varianceCycleCheckOrder.ts, 107, 17))
+
+    declare const cond: boolean;
+>cond : Symbol(cond, Decl(varianceCycleCheckOrder.ts, 110, 17))
+
+    declare const x1: G1<number>;
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 111, 17))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 104, 69))
+
+    declare const y1: G1<string>;
+>y1 : Symbol(y1, Decl(varianceCycleCheckOrder.ts, 112, 17))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 104, 69))
+
+    export const check: G1<string> = x1;
+>check : Symbol(check, Decl(varianceCycleCheckOrder.ts, 113, 16))
+>G1 : Symbol(G1, Decl(varianceCycleCheckOrder.ts, 104, 69))
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 111, 17))
+
+    export const u = cond ? x1 : y1;
+>u : Symbol(u, Decl(varianceCycleCheckOrder.ts, 114, 16))
+>cond : Symbol(cond, Decl(varianceCycleCheckOrder.ts, 110, 17))
+>x1 : Symbol(x1, Decl(varianceCycleCheckOrder.ts, 111, 17))
+>y1 : Symbol(y1, Decl(varianceCycleCheckOrder.ts, 112, 17))
+}
+

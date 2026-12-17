@@ -794,9 +794,7 @@ type Checker struct {
 	noConstraintType                            *Type
 	circularConstraintType                      *Type
 	resolvingDefaultType                        *Type
-	markerSuperType                             *Type
-	markerSubType                               *Type
-	markerOtherType                             *Type
+	markerTypeSymbols                           []*ast.Symbol
 	markerSuperTypeForCheck                     *Type
 	markerSubTypeForCheck                       *Type
 	noTypePredicate                             *TypePredicate
@@ -1078,10 +1076,6 @@ func NewChecker(program Program, tracer *Tracer) (*Checker, *sync.Mutex) {
 	c.noConstraintType = c.newAnonymousType(nil /*symbol*/, nil, nil, nil, nil)
 	c.circularConstraintType = c.newAnonymousType(nil /*symbol*/, nil, nil, nil, nil)
 	c.resolvingDefaultType = c.newAnonymousType(nil /*symbol*/, nil, nil, nil, nil)
-	c.markerSuperType = c.newTypeParameter(nil)
-	c.markerSubType = c.newTypeParameter(nil)
-	c.markerSubType.AsTypeParameter().constraint = c.markerSuperType
-	c.markerOtherType = c.newTypeParameter(nil)
 	c.markerSuperTypeForCheck = c.newTypeParameter(nil)
 	c.markerSubTypeForCheck = c.newTypeParameter(nil)
 	c.markerSubTypeForCheck.AsTypeParameter().constraint = c.markerSuperTypeForCheck
@@ -1183,14 +1177,14 @@ func countGlobalSymbols(files []*ast.SourceFile) int {
 }
 
 func (c *Checker) reportUnreliableWorker(t *Type) *Type {
-	if t == c.markerSuperType || t == c.markerSubType || t == c.markerOtherType {
+	if t.flags&TypeFlagsTypeParameter != 0 && t.objectFlags&ObjectFlagsMarkerType != 0 {
 		c.reliabilityFlags |= RelationComparisonResultReportsUnreliable
 	}
 	return t
 }
 
 func (c *Checker) reportUnmeasurableWorker(t *Type) *Type {
-	if t == c.markerSuperType || t == c.markerSubType || t == c.markerOtherType {
+	if t.flags&TypeFlagsTypeParameter != 0 && t.objectFlags&ObjectFlagsMarkerType != 0 {
 		c.reliabilityFlags |= RelationComparisonResultReportsUnmeasurable
 	}
 	return t
@@ -26153,6 +26147,13 @@ func (c *Checker) setStructuredTypeSignatures(data *StructuredType, callSignatur
 func (c *Checker) newTypeParameter(symbol *ast.Symbol) *Type {
 	t := c.newType(TypeFlagsTypeParameter, ObjectFlagsNone, c.typeParameterArena.New().AsType(), typeKindTypeParameter)
 	t.symbol = symbol
+	return t
+}
+
+func (c *Checker) newMarkerType(rootSymbol *ast.Symbol) *Type {
+	t := c.newType(TypeFlagsTypeParameter, ObjectFlagsMarkerType, c.typeParameterArena.New().AsType(), typeKindTypeParameter)
+	t.AsTypeParameter().markerTypeIndex = int32(len(c.markerTypeSymbols))
+	c.markerTypeSymbols = append(c.markerTypeSymbols, rootSymbol)
 	return t
 }
 
