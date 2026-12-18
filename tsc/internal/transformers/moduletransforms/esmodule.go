@@ -58,8 +58,10 @@ func (tx *ESModuleTransformer) visit(node *ast.Node) *ast.Node {
 }
 
 func (tx *ESModuleTransformer) visitSourceFile(node *ast.SourceFile) *ast.Node {
+	mayHaveImportOrRequireToRewrite := tx.compilerOptions.RewriteRelativeImportExtensions.IsTrue() &&
+		(node.SubtreeFacts()&ast.SubtreeContainsDynamicImport != 0 || node.CommonJSModuleIndicator != nil)
 	if node.IsDeclarationFile ||
-		!(ast.IsExternalModule(node) || tx.compilerOptions.GetIsolatedModules()) {
+		!(ast.IsExternalModule(node) || tx.compilerOptions.GetIsolatedModules() || mayHaveImportOrRequireToRewrite) {
 		return node.AsNode()
 	}
 
