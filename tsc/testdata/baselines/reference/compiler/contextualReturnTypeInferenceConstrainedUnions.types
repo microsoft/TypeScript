@@ -1,0 +1,72 @@
+//// [tests/cases/compiler/contextualReturnTypeInferenceConstrainedUnions.ts] ////
+
+=== contextualReturnTypeInferenceConstrainedUnions.ts ===
+type Box<T> = { value: T };
+>Box : Box<T>
+>value : T
+
+declare function define<T extends { kind: string }>(value: T): Box<T>;
+>define : <T extends { kind: string; }>(value: T) => Box<T>
+>kind : string
+>value : T
+
+export function getValue(): Box<{ kind: "ready" } | null> {
+>getValue : () => Box<{ kind: "ready"; } | null>
+>kind : "ready"
+
+    return define({ kind: "ready" });
+>define({ kind: "ready" }) : Box<{ kind: "ready"; }>
+>define : <T extends { kind: string; }>(value: T) => Box<T>
+>{ kind: "ready" } : { kind: "ready"; }
+>kind : "ready"
+>"ready" : "ready"
+}
+
+export function getValueUnion(): Box<{ kind: "ready" } | { kind: "done" } | null> {
+>getValueUnion : () => Box<{ kind: "ready"; } | { kind: "done"; } | null>
+>kind : "ready"
+>kind : "done"
+
+    return define({ kind: "ready" });
+>define({ kind: "ready" }) : Box<{ kind: "ready"; }>
+>define : <T extends { kind: string; }>(value: T) => Box<T>
+>{ kind: "ready" } : { kind: "ready"; }
+>kind : "ready"
+>"ready" : "ready"
+}
+
+// Constrained variant of #64690
+type Ok<T> = { ok: true; value: T };
+>Ok : Ok<T>
+>ok : true
+>true : true
+>value : T
+
+type Err<E> = { ok: false; value: E };
+>Err : Err<E>
+>ok : false
+>false : false
+>value : E
+
+declare function ok<const T extends object>(value: T): Ok<T>;
+>ok : <const T extends object>(value: T) => Ok<T>
+>value : T
+
+export function f(): Ok<string[]> | Err<string> {
+>f : () => Ok<string[]> | Err<string>
+
+    return ok([]);
+>ok([]) : Ok<[]>
+>ok : <const T extends object>(value: T) => Ok<T>
+>[] : []
+}
+
+export function g(): Ok<string[]> | Ok<number[]> | Err<string> {
+>g : () => Ok<string[]> | Ok<number[]> | Err<string>
+
+    return ok([]);
+>ok([]) : Ok<[]>
+>ok : <const T extends object>(value: T) => Ok<T>
+>[] : []
+}
+
