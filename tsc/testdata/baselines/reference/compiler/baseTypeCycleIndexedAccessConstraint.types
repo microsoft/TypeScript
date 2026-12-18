@@ -11,7 +11,7 @@ type RequireString<T extends string> = T;
 
 === use.ts ===
 function f<K extends "a" | "b">() {
->f : <K extends "a" | "b">() => any
+>f : <K extends "a" | "b">() => number
 
     interface C extends Box<Dict[B[K]]> {
         check: RequireString<B[K]>;
@@ -21,9 +21,9 @@ function f<K extends "a" | "b">() {
 >x : B[K]
 
     return x.length;
->x.length : any
->x : "fromA" | "fromB" | boolean
->length : any
+>x.length : number
+>x : "fromA" | "fromB"
+>length : number
 }
 
 === cycle.ts ===

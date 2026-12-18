@@ -1,4 +1,4 @@
-varianceCycleDiscardedDiagnostics.ts(14,33): error TS2339: Property 'foo' does not exist on type 'A'.
+varianceCycleDiscardedDiagnostics.ts(24,7): error TS2322: Type 'string' is not assignable to type 'number'.
 
 
 ==== varianceCycleDiscardedDiagnostics.ts (1 errors) ====
@@ -16,8 +16,6 @@ varianceCycleDiscardedDiagnostics.ts(14,33): error TS2339: Property 'foo' does n
     class Bar<T> {
         x!: T;
         Value = pick(new Foo(this)).foo;
-                                    ~~~
-!!! error TS2339: Property 'foo' does not exist on type 'A'.
     }
     
     class Foo<T> {
@@ -28,4 +26,6 @@ varianceCycleDiscardedDiagnostics.ts(14,33): error TS2339: Property 'foo' does n
     }
     
     const v: number = new Bar<string>().Value;
+          ~
+!!! error TS2322: Type 'string' is not assignable to type 'number'.
     

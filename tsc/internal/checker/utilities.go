@@ -430,7 +430,9 @@ func (c *Checker) compareSymbolOrigins(s1, s2 *ast.Symbol) int {
 	if s1.CheckFlags()&s2.CheckFlags()&ast.CheckFlagsUnresolved != 0 {
 		return c.compareSymbols(s1.Parent(), s2.Parent())
 	}
-	if r := c.compareNodes(c.bindingElementOfMember[s1], c.bindingElementOfMember[s2]); r != 0 {
+	e1, _ := c.bindingElementOfMember.get(s1)
+	e2, _ := c.bindingElementOfMember.get(s2)
+	if r := c.compareNodes(e1, e2); r != 0 {
 		return r
 	}
 	spread1 := c.spreadLinks.TryGet(s1)
@@ -471,7 +473,9 @@ func (c *Checker) compareSymbolOrigins(s1, s2 *ast.Symbol) int {
 	}
 	// Synthetic properties of tuple targets (elements and length) are ordered
 	// by their tuple targets, comparing tuple shape and label declarations.
-	if t1, t2 := c.tupleOfElementProperty[s1], c.tupleOfElementProperty[s2]; t1 != t2 {
+	t1, _ := c.tupleOfElementProperty.get(s1)
+	t2, _ := c.tupleOfElementProperty.get(s2)
+	if t1 != t2 {
 		if t1 == nil || t2 == nil {
 			return core.IfElse(t1 != nil, 1, -1)
 		}
@@ -491,10 +495,14 @@ func (c *Checker) compareSymbolOrigins(s1, s2 *ast.Symbol) int {
 	if r := compareTypeMappers(mapper1, mapper2); r != 0 {
 		return r
 	}
-	if r := CompareTypes(c.typeOfSyntheticSymbol[s1], c.typeOfSyntheticSymbol[s2]); r != 0 {
+	synthetic1, _ := c.typeOfSyntheticSymbol.get(s1)
+	synthetic2, _ := c.typeOfSyntheticSymbol.get(s2)
+	if r := CompareTypes(synthetic1, synthetic2); r != 0 {
 		return r
 	}
-	if r := CompareTypes(c.typeOfInstantiatedMember[s1], c.typeOfInstantiatedMember[s2]); r != 0 {
+	owner1, _ := c.typeOfInstantiatedMember.get(s1)
+	owner2, _ := c.typeOfInstantiatedMember.get(s2)
+	if r := CompareTypes(owner1, owner2); r != 0 {
 		return r
 	}
 	// A module symbol cloned to give an import its type is made per import.
@@ -679,7 +687,7 @@ func CompareTypes(t1, t2 *Type) int {
 			// Here we know we have references to instantiations of the same type because we have matching targets.
 			if r1.node == nil && r2.node == nil {
 				// Non-deferred type references with the same target are sorted by their type argument lists.
-				if c := compareTypeLists(t1.AsTypeReference().resolvedTypeArguments, t2.AsTypeReference().resolvedTypeArguments); c != 0 {
+				if c := compareTypeLists(r1.typeArgumentsOfCreation(), r2.typeArgumentsOfCreation()); c != 0 {
 					return c
 				}
 			} else {
@@ -757,7 +765,9 @@ func CompareTypes(t1, t2 *Type) int {
 				}
 				// Types that record the binding pattern implying them are ordered by
 				// their patterns before their member symbols.
-				if c := t1.checker.compareNodes(t1.checker.patternForType[t1], t2.checker.patternForType[t2]); c != 0 {
+				p1, _ := t1.checker.patternForType.get(t1)
+				p2, _ := t2.checker.patternForType.get(t2)
+				if c := t1.checker.compareNodes(p1, p2); c != 0 {
 					return c
 				}
 				if c := compareObjectMemberSymbols(t1, t2); c != 0 {
@@ -842,25 +852,6 @@ func CompareTypes(t1, t2 *Type) int {
 		if c := t1.checker.compareSymbols(t1.symbol, t2.symbol); c != 0 {
 			return c
 		}
-		if t1.objectFlags&ObjectFlagsMarkerType != 0 && t2.objectFlags&ObjectFlagsMarkerType != 0 {
-			x1 := int(t1.AsTypeParameter().markerTypeIndex)
-			x2 := int(t2.AsTypeParameter().markerTypeIndex)
-			if c := t1.checker.compareSymbols(t1.checker.markerTypeSymbols[x1], t2.checker.markerTypeSymbols[x2]); c != 0 {
-				return c
-			}
-			// Each measurement makes its own markers, and markers of separate
-			// measurements of one type are never compared, so markers measuring
-			// the same type differ in their kind.
-			if c := int(t1.AsTypeParameter().markerKind) - int(t2.AsTypeParameter().markerKind); c != 0 {
-				return c
-			}
-		}
-		if t1.objectFlags&ObjectFlagsMarkerType != 0 && t2.objectFlags&ObjectFlagsMarkerType == 0 {
-			return 1
-		}
-		if t1.objectFlags&ObjectFlagsMarkerType == 0 && t2.objectFlags&ObjectFlagsMarkerType != 0 {
-			return -1
-		}
 		if c := compareTypeParameterOrigins(t1, t2); c != 0 {
 			return c
 		}
@@ -912,8 +903,8 @@ func CompareTypes(t1, t2 *Type) int {
 	}
 	// Types implied by binding patterns are ordered by their patterns.
 	if t1.flags&TypeFlagsObject != 0 {
-		p1 := t1.checker.patternForType[t1]
-		p2 := t2.checker.patternForType[t2]
+		p1, _ := t1.checker.patternForType.get(t1)
+		p2, _ := t2.checker.patternForType.get(t2)
 		if c := t1.checker.compareNodes(p1, p2); c != 0 {
 			return c
 		}
@@ -924,10 +915,10 @@ func CompareTypes(t1, t2 *Type) int {
 			return core.IfElse(f1, 1, -1)
 		}
 	}
-	// Types created with the checker, such as the intrinsic types, have IDs up
-	// to builtinTypeCount and a fixed creation order, so a comparison involving
-	// one of them can fall back to IDs. Other types are created in the order
-	// code is checked, so their IDs cannot order them.
+	// Types created with the checker, such as the intrinsic types and the variance markers, have
+	// IDs up to builtinTypeCount and a fixed creation order, so a comparison involving one of them
+	// can fall back to IDs. Other types are created in the order code is checked, so their IDs
+	// cannot order them.
 	debug.Assert(min(t1.id, t2.id) <= t1.checker.builtinTypeCount, "Cannot order distinct types that compare as equal")
 	return int(t1.id) - int(t2.id)
 }
@@ -1106,7 +1097,7 @@ func membersInTableOrder(t *Type) (int, iter.Seq[*ast.Symbol]) {
 	if d.members != nil {
 		return d.members.Len(), d.members.Values()
 	}
-	properties := d.getProperties()
+	properties := d.getProperties(t.checker)
 	return len(properties), slices.Values(properties)
 }
 
@@ -1182,7 +1173,7 @@ func compareTypeParameterOrigins(t1, t2 *Type) int {
 		// Tuple this types have no symbol; their constraint is the tuple target,
 		// initialized at creation.
 		if t1.symbol == nil {
-			return CompareTypes(p1.constraint, p2.constraint)
+			return CompareTypes(p1.constraintOfCreation(), p2.constraintOfCreation())
 		}
 	case typeParameterOriginDistributed:
 		return CompareTypes(p1.distributedType, p2.distributedType)
@@ -2574,10 +2565,18 @@ func quotedAndCommaSeparated(items []string) string {
 }
 
 // The type of a member of an object literal type is set when the member is
-// created.
+// created, except for properties synthesized by a spread, whose types are
+// computed when requested and which are ordered by the properties they are
+// made from instead.
 func (c *Checker) peekTypeOfObjectLiteralMember(s *ast.Symbol) *Type {
+	if c.spreadLinks.Has(s) {
+		return nil
+	}
+	if mapped := c.mappedSymbolLinks.TryGet(s); mapped != nil && mapped.syntheticOrigin != nil {
+		return nil
+	}
 	if links := c.valueSymbolLinks.TryGet(s); links != nil {
-		return links.resolvedType
+		return links.typeOfCreation()
 	}
 	return nil
 }
