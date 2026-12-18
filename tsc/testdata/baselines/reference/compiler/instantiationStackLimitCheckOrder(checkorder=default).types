@@ -27,5 +27,5 @@ const r = ([] as A).flat(Infinity);
 >[] as A : A
 >[] : never[]
 >flat : <A, D extends number = 1>(this: A, depth?: D | undefined) => FlatArray<A, D>[]
->Infinity : number
+>Infinity : Infinity
 

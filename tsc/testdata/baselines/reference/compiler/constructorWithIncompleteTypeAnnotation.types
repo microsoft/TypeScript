@@ -177,9 +177,9 @@ namespace TypeScriptAllInOne {
             var inf = Number.NEGATIVE_INFINITY - 
 >inf : number
 >Number.NEGATIVE_INFINITY - : number
->Number.NEGATIVE_INFINITY : number
+>Number.NEGATIVE_INFINITY : -Infinity
 >Number : NumberConstructor
->NEGATIVE_INFINITY : number
+>NEGATIVE_INFINITY : -Infinity
 
             var nan = Number.NaN;
 > : any
