@@ -247,6 +247,18 @@ func TestRefCountingCaches(t *testing.T) {
 	t.Run("parseCache", func(t *testing.T) {
 		t.Parallel()
 
+		assertNoLeakedParseCacheEntries := func(t *testing.T, session *Session, prefix string) {
+			t.Helper()
+			var leaked []string
+			session.parseCache.entries.Range(func(key ParseCacheKey, _ *refCountCacheEntry[*ast.SourceFile]) bool {
+				if strings.HasPrefix(key.FileName.AsString(), prefix) {
+					leaked = append(leaked, key.FileName.AsString())
+				}
+				return true
+			})
+			assert.Equal(t, len(leaked), 0, "leaked parseCache entries: %v", leaked)
+		}
+
 		files := map[string]any{
 			"/user/username/projects/myproject/src/main.ts":  "const x = 1;",
 			"/user/username/projects/myproject/src/utils.ts": "export function util() {}",
@@ -555,6 +567,159 @@ func TestRefCountingCaches(t *testing.T) {
 				return true
 			})
 			assert.Equal(t, projectEntries, 0)
+		})
+
+		t.Run("deduplicated package transitive sub-files are released on dispose", func(t *testing.T) {
+			t.Parallel()
+
+			const root = "/user/username/projects/myproject/"
+			testFiles := map[string]any{
+				root + "tsconfig.json":                                    `{"compilerOptions":{"module":"esnext","moduleResolution":"bundler"}}`,
+				root + "src/main.ts":                                      "import { helper } from 'pkg';\nimport { otherVal } from 'other';\nexport const x = helper + otherVal;",
+				root + "src/extra.ts":                                     "export const extra = 1;",
+				root + "node_modules/pkg/package.json":                    `{"name":"pkg","version":"1.0.0"}`,
+				root + "node_modules/pkg/index.d.ts":                      "export { helper } from './helper';",
+				root + "node_modules/pkg/helper.d.ts":                     "export { deep } from './deep';\nexport declare const helper: number;",
+				root + "node_modules/pkg/deep.d.ts":                       "export declare const deep: string;",
+				root + "node_modules/other/package.json":                  `{"name":"other","version":"1.0.0"}`,
+				root + "node_modules/other/index.d.ts":                    "import { helper } from 'pkg';\nexport declare const otherVal: typeof helper;",
+				root + "node_modules/other/node_modules/pkg/package.json": `{"name":"pkg","version":"1.0.0"}`,
+				root + "node_modules/other/node_modules/pkg/index.d.ts":   "export { helper } from './helper';",
+				root + "node_modules/other/node_modules/pkg/helper.d.ts":  "export { deep } from './deep';\nexport declare const helper: number;",
+				root + "node_modules/other/node_modules/pkg/deep.d.ts":    "export declare const deep: string;",
+			}
+			session := setup(testFiles)
+			mainURI := lsproto.DocumentUri("file://" + root + "src/main.ts")
+			session.DidOpenFile(context.Background(), mainURI, 1, testFiles[root+"src/main.ts"].(string), lsproto.LanguageKindTypeScript)
+
+			ls, err := session.GetLanguageService(context.Background(), mainURI)
+			assert.NilError(t, err)
+
+			program := ls.GetProgram()
+			assert.Assert(t, program.GetSourceFile(root+"node_modules/pkg/index.d.ts") != nil)
+			assert.Assert(t, program.GetSourceFile(root+"node_modules/other/node_modules/pkg/helper.d.ts") == nil)
+			assert.Assert(t, program.GetSourceFile(root+"node_modules/other/node_modules/pkg/deep.d.ts") == nil)
+
+			// Incremental clone (same imports) must re-ref all duplicate source files cleanly.
+			session.DidChangeFile(context.Background(), mainURI, 2, []lsproto.TextDocumentContentChangePartialOrWholeDocument{
+				{
+					WholeDocument: &lsproto.TextDocumentContentChangeWholeDocument{
+						Text: "import { helper } from 'pkg';\nimport { otherVal } from 'other';\nexport const x = helper + otherVal + 1;",
+					},
+				},
+			})
+			_, err = session.GetLanguageService(context.Background(), mainURI)
+			assert.NilError(t, err)
+			session.WaitForBackgroundTasks()
+
+			// Full rebuild (added import) disposes the previous program and creates a new one.
+			session.DidChangeFile(context.Background(), mainURI, 3, []lsproto.TextDocumentContentChangePartialOrWholeDocument{
+				{
+					WholeDocument: &lsproto.TextDocumentContentChangeWholeDocument{
+						Text: "import { helper } from 'pkg';\nimport { otherVal } from 'other';\nimport { extra } from './extra';\nexport const x = helper + otherVal + extra;",
+					},
+				},
+			})
+			_, err = session.GetLanguageService(context.Background(), mainURI)
+			assert.NilError(t, err)
+			session.WaitForBackgroundTasks()
+
+			session.DidCloseFile(context.Background(), mainURI)
+			session.DidOpenFile(context.Background(), "untitled:Untitled-1", 1, "", lsproto.LanguageKindTypeScript)
+			session.WaitForBackgroundTasks()
+
+			assertNoLeakedParseCacheEntries(t, session, root)
+		})
+
+		t.Run("shared transitive dependency of deduplicated package is not double-released", func(t *testing.T) {
+			t.Parallel()
+
+			const root = "/user/username/projects/myproject/"
+			testFiles := map[string]any{
+				root + "tsconfig.json":                                    `{"compilerOptions":{"module":"esnext","moduleResolution":"bundler"}}`,
+				root + "src/main.ts":                                      "import { helper } from 'pkg';\nimport { otherVal } from 'other';\nimport { shared } from 'shared-pkg';\nexport const x = helper + otherVal + shared;",
+				root + "src/extra.ts":                                     "export const extra = 1;",
+				root + "node_modules/shared-pkg/package.json":             `{"name":"shared-pkg","version":"1.0.0"}`,
+				root + "node_modules/shared-pkg/index.d.ts":               "export declare const shared: number;",
+				root + "node_modules/pkg/package.json":                    `{"name":"pkg","version":"1.0.0"}`,
+				root + "node_modules/pkg/index.d.ts":                      "export { helper } from './helper';",
+				root + "node_modules/pkg/helper.d.ts":                     "import { shared } from 'shared-pkg';\nexport declare const helper: typeof shared;",
+				root + "node_modules/other/package.json":                  `{"name":"other","version":"1.0.0"}`,
+				root + "node_modules/other/index.d.ts":                    "import { helper } from 'pkg';\nexport declare const otherVal: typeof helper;",
+				root + "node_modules/other/node_modules/pkg/package.json": `{"name":"pkg","version":"1.0.0"}`,
+				root + "node_modules/other/node_modules/pkg/index.d.ts":   "export { helper } from './helper';",
+				root + "node_modules/other/node_modules/pkg/helper.d.ts":  "import { shared } from 'shared-pkg';\nexport declare const helper: typeof shared;",
+			}
+			session := setup(testFiles)
+			mainURI := lsproto.DocumentUri("file://" + root + "src/main.ts")
+			session.DidOpenFile(context.Background(), mainURI, 1, testFiles[root+"src/main.ts"].(string), lsproto.LanguageKindTypeScript)
+
+			ls, err := session.GetLanguageService(context.Background(), mainURI)
+			assert.NilError(t, err)
+
+			program := ls.GetProgram()
+			sharedFile := program.GetSourceFile(root + "node_modules/shared-pkg/index.d.ts")
+			assert.Assert(t, sharedFile != nil)
+			for _, dup := range program.DuplicateSourceFiles() {
+				assert.Assert(t, dup.ParseOptions.FileName.AsString() != root+"node_modules/shared-pkg/index.d.ts", "live shared dependency must not be in DuplicateSourceFiles")
+			}
+			sharedKey := NewParseCacheKey(sharedFile.ParseOptions(), sharedFile.Hash, sharedFile.ScriptKind)
+			sharedEntry, ok := session.parseCache.entries.Load(sharedKey)
+			assert.Assert(t, ok)
+			assert.Equal(t, sharedEntry.refCount, 1)
+
+			// Full rebuild followed by incremental clone ensures sharedFile was neither
+			// double-released nor leaked across snapshot transitions.
+			session.DidChangeFile(context.Background(), mainURI, 2, []lsproto.TextDocumentContentChangePartialOrWholeDocument{
+				{
+					WholeDocument: &lsproto.TextDocumentContentChangeWholeDocument{
+						Text: "import { helper } from 'pkg';\nimport { otherVal } from 'other';\nimport { shared } from 'shared-pkg';\nimport { extra } from './extra';\nexport const x = helper + otherVal + shared + extra;",
+					},
+				},
+			})
+			_, err = session.GetLanguageService(context.Background(), mainURI)
+			assert.NilError(t, err)
+			session.WaitForBackgroundTasks()
+
+			session.DidChangeFile(context.Background(), mainURI, 3, []lsproto.TextDocumentContentChangePartialOrWholeDocument{
+				{
+					WholeDocument: &lsproto.TextDocumentContentChangeWholeDocument{
+						Text: "import { helper } from 'pkg';\nimport { otherVal } from 'other';\nimport { shared } from 'shared-pkg';\nimport { extra } from './extra';\nexport const x = helper + otherVal + shared + extra + 1;",
+					},
+				},
+			})
+			_, err = session.GetLanguageService(context.Background(), mainURI)
+			assert.NilError(t, err)
+			session.WaitForBackgroundTasks()
+
+			session.DidCloseFile(context.Background(), mainURI)
+			session.DidOpenFile(context.Background(), "untitled:Untitled-1", 1, "", lsproto.LanguageKindTypeScript)
+			session.WaitForBackgroundTasks()
+
+			assertNoLeakedParseCacheEntries(t, session, root)
+		})
+
+		t.Run("case-only duplicate transitive sub-files are released on dispose", func(t *testing.T) {
+			t.Parallel()
+
+			const root = "/user/username/projects/myproject/src/"
+			testFiles := map[string]any{
+				root + "entry.ts":      "import { dep as a } from './sub/dep';\nimport { dep as b } from './SUB/dep';\nexport const x = a + b;",
+				root + "sub/dep.ts":    "import { nested } from './nested';\nexport const dep = nested;",
+				root + "sub/nested.ts": "export const nested = 1;",
+			}
+			session := setup(testFiles)
+			entryURI := lsproto.DocumentUri("file://" + root + "entry.ts")
+			session.DidOpenFile(context.Background(), entryURI, 1, testFiles[root+"entry.ts"].(string), lsproto.LanguageKindTypeScript)
+
+			_, err := session.GetLanguageService(context.Background(), entryURI)
+			assert.NilError(t, err)
+
+			session.DidCloseFile(context.Background(), entryURI)
+			session.DidOpenFile(context.Background(), "untitled:Untitled-1", 1, "", lsproto.LanguageKindTypeScript)
+			session.WaitForBackgroundTasks()
+
+			assertNoLeakedParseCacheEntries(t, session, root)
 		})
 	})
 

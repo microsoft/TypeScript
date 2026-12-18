@@ -29,6 +29,7 @@ type parseTask struct {
 	isForAutomaticTypeDirective bool
 	isContentMapperSupplemental bool
 	failedLookup                bool
+	included                    bool
 	includeReason               *FileIncludeReason
 	packageId                   *module.PackageId
 	increaseDepth               bool
@@ -415,14 +416,6 @@ func (w *filesParser) getProcessedFiles(ctx context.Context, loader *fileLoader)
 	}
 
 	var collectFiles func(tasks []*parseTask, seen map[*parseTaskData]tspath.RootedFilePath)
-	// recordedDuplicates tracks, per task data, the set of file-name casings that
-	// have already been recorded in duplicateSourceFiles. A file that is reached
-	// from multiple import sites is walked once per site, but each distinct casing
-	// is only parsed and acquired in the parse cache once. Recording the same casing
-	// as a duplicate more than once would cause it to be released more times than it
-	// was acquired when the snapshot is disposed, leaving a dangling cache entry that
-	// panics the next time it is referenced.
-	var recordedDuplicates map[*parseTaskData]*collections.Set[tspath.RootedFilePath]
 	collectFiles = func(tasks []*parseTask, seen map[*parseTaskData]tspath.RootedFilePath) {
 		for _, task := range tasks {
 			if ctx.Err() != nil {
@@ -445,26 +438,6 @@ func (w *filesParser) getProcessedFiles(ctx context.Context, loader *fileLoader)
 
 			// ensure we only walk each task once
 			if checkedName, ok := seen[data]; ok {
-				if task.file != nil && checkedName != task.normalizedFilePath {
-					if recordedDuplicates == nil {
-						recordedDuplicates = make(map[*parseTaskData]*collections.Set[tspath.RootedFilePath])
-					}
-					dups := recordedDuplicates[data]
-					if dups == nil {
-						dups = &collections.Set[tspath.RootedFilePath]{}
-						recordedDuplicates[data] = dups
-					}
-					if dups.AddIfAbsent(task.normalizedFilePath) {
-						duplicateSourceFiles = append(duplicateSourceFiles, &DuplicateSourceFile{
-							ParseOptions:               task.file.ParseOptions(),
-							ContentMapperParseOptions:  task.file.ContentMapperParseOptions(),
-							Hash:                       task.file.Hash,
-							ScriptKind:                 task.file.ScriptKind,
-							ContentMapper:              task.file.ContentMapper(),
-							IsContentMapperFailureStub: task.file.IsContentMapperFailureStub(),
-						})
-					}
-				}
 				if !loader.opts.Config.CompilerOptions().ForceConsistentCasingInFileNames.IsFalse() {
 					// Check if it differs only in drive letters its ok to ignore that error:
 					checkedAbsolutePath := checkedName.WithoutRoot()
@@ -497,19 +470,6 @@ func (w *filesParser) getProcessedFiles(ctx context.Context, loader *fileLoader)
 			file := task.file
 			if packageIdToSourceFile != nil && data.packageId.Name != "" {
 				if packageIdFile, exists := packageIdToSourceFile[data.packageId]; exists {
-					if file != nil {
-						// Package deduplication keeps the first package instance in the
-						// program, but we still parsed this file and acquired it through
-						// the host, so snapshot disposal must release that extra owner.
-						duplicateSourceFiles = append(duplicateSourceFiles, &DuplicateSourceFile{
-							ParseOptions:               file.ParseOptions(),
-							ContentMapperParseOptions:  file.ContentMapperParseOptions(),
-							Hash:                       file.Hash,
-							ScriptKind:                 file.ScriptKind,
-							ContentMapper:              file.ContentMapper(),
-							IsContentMapperFailureStub: file.IsContentMapperFailureStub(),
-						})
-					}
 					redirectTargetsMap[packageIdFile.PathKey()] = append(redirectTargetsMap[packageIdFile.PathKey()], task.normalizedFilePath)
 					if redirectFilesByPath == nil {
 						redirectFilesByPath = make(map[tspath.PathKey]*redirectsFile, totalFileCount)
@@ -569,6 +529,7 @@ func (w *filesParser) getProcessedFiles(ctx context.Context, loader *fileLoader)
 			} else {
 				files = append(files, file)
 			}
+			task.included = true
 			filesByPath[path] = file
 			resolvedModules[path] = task.resolutionsInFile
 			typeResolutionsInFile[path] = task.typeResolutionsInFile
@@ -599,6 +560,30 @@ func (w *filesParser) getProcessedFiles(ctx context.Context, loader *fileLoader)
 	loader.sortLibs(libFiles)
 
 	allFiles := append(libFiles, files...)
+	// Record every parsed, host-acquired file not included in allFiles (such as
+	// deduplicated packages and their transitive sub-files, or losing filename
+	// casing variants and their sub-files) exactly once so snapshot disposal
+	// balances every parse-cache acquire without double-releasing. Every loaded
+	// task that populates task.file increments totalFileCount and each entry in
+	// allFiles comes from a distinct loaded task, so any unincluded parsed file
+	// guarantees len(allFiles) < totalFileCount.
+	if len(allFiles) < totalFileCount {
+		w.taskDataByPath.Range(func(_ tspath.PathKey, data *parseTaskData) bool {
+			for _, task := range data.tasks {
+				if task.file != nil && !task.included && !task.isContentMapperSupplemental {
+					duplicateSourceFiles = append(duplicateSourceFiles, &DuplicateSourceFile{
+						ParseOptions:               task.file.ParseOptions(),
+						ContentMapperParseOptions:  task.file.ContentMapperParseOptions(),
+						Hash:                       task.file.Hash,
+						ScriptKind:                 task.file.ScriptKind,
+						ContentMapper:              task.file.ContentMapper(),
+						IsContentMapperFailureStub: task.file.IsContentMapperFailureStub(),
+					})
+				}
+			}
+			return true
+		})
+	}
 	for _, redirectFile := range redirectFilesByPath {
 		redirectFile.index += len(libFiles)
 	}
