@@ -1,0 +1,173 @@
+name: Serverlog triage
+
+on:
+  issues:
+    types: [opened]
+  repository_dispatch:
+    types: [serverlog-backfill]
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  normalize:
+    if: >-
+      github.event_name == 'repository_dispatch' ||
+      (
+        startsWith(github.event.issue.title, '[ServerErrors]') &&
+        github.event.issue.user.login == 'typescript-automation[bot]' &&
+        github.event.sender.login == 'typescript-automation[bot]'
+      )
+    runs-on: ubuntu-latest
+    outputs:
+      issue_key: ${{ steps.issue.outputs.issue_key }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Normalize tracking issue
+        id: issue
+        env:
+          ISSUE: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.issue || format('{0}#{1}', github.repository, github.event.issue.number) }}
+        run: |
+          set -euo pipefail
+          key="$(python3 tools/serverlog/service.py issue-key "$ISSUE")"
+          printf 'issue_key=%s\n' "$key" >> "$GITHUB_OUTPUT"
+
+  triage:
+    needs: normalize
+    concurrency:
+      group: serverlog-triage-${{ needs.normalize.outputs.issue_key }}
+      cancel-in-progress: false
+      queue: max
+    runs-on: [self-hosted, linux, serverlog-triage, serverlog-ephemeral]
+    timeout-minutes: 720
+    permissions:
+      contents: read
+      issues: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SERVERLOG_COPILOT_AUTH_HELPER: ${{ vars.SERVERLOG_COPILOT_AUTH_HELPER }}
+      ISSUE: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.issue || format('{0}#{1}', github.repository, github.event.issue.number) }}
+      SERVERLOG_SOURCE_WORKFLOW_PATH: .github/workflows/serverlog-triage.yml
+      SERVERLOG_SOURCE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set run directory
+        run: echo "RUN_DIR=$RUNNER_TEMP/serverlog-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+
+      - name: Verify runner prerequisites
+        run: |
+          set -euo pipefail
+          python3 --version
+          git --version
+          gh --version
+          copilot --version
+          bwrap --version
+          gh auth status
+          test -n "$SERVERLOG_COPILOT_AUTH_HELPER"
+          test -x "$SERVERLOG_COPILOT_AUTH_HELPER"
+
+      - name: Wait for report comments to stabilize
+        if: github.event_name == 'issues'
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          last=-1
+          stable=0
+          for attempt in $(seq 1 90); do
+            count="$(
+              gh api --paginate \
+                "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER/comments" \
+                --jq '[.[] | select(.user.login == "typescript-automation[bot]" and ((.body // "") | contains("Affected repos")))] | length' |
+                awk '{ total += $1 } END { print total + 0 }'
+            )"
+            echo "error-group comments: $count (poll $attempt/90)"
+            if test "$count" -gt 0 && test "$count" -eq "$last"; then
+              stable=$((stable + 1))
+            else
+              stable=0
+            fi
+            if test "$stable" -ge 10; then
+              break
+            fi
+            last="$count"
+            sleep 30
+          done
+          if test "$stable" -lt 10; then
+            echo "ServerErrors comments did not stabilize within 45 minutes" >&2
+            exit 1
+          fi
+
+      - name: Run acquisition, triage, reproduction, and verification
+        run: |
+          set -euo pipefail
+          python3 tools/serverlog/service.py run "$ISSUE" \
+            --out "$RUN_DIR" \
+            --config tools/serverlog/config.example.json \
+            --through plan
+
+      - name: Show final status
+        if: always()
+        run: |
+          if test -f "$RUN_DIR/state.json"; then
+            python3 tools/serverlog/service.py status --out "$RUN_DIR"
+          fi
+
+      - name: Emit reviewed publication identities
+        id: publication
+        run: |
+          set -euo pipefail
+          plan="$(cat "$RUN_DIR/publish-plan.sha256")"
+          bundle="$(cat "$RUN_DIR/publication-bundle.sha256")"
+          echo "plan_sha256=$plan" >> "$GITHUB_OUTPUT"
+          echo "bundle_sha256=$bundle" >> "$GITHUB_OUTPUT"
+          {
+            echo "Publish plan SHA-256: \`$plan\`"
+            echo "Complete publication bundle SHA-256: \`$bundle\`"
+            echo "Source: $GITHUB_REPOSITORY run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
+            echo "Event/ref/head: $GITHUB_EVENT_NAME / $GITHUB_REF_NAME / $GITHUB_SHA"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload run evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: serverlog-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.RUN_DIR }}/manifest.json
+            ${{ env.RUN_DIR }}/fetch.log
+            ${{ env.RUN_DIR }}/service.log
+            ${{ env.RUN_DIR }}/state.json
+            ${{ env.RUN_DIR }}/bugs.json
+            ${{ env.RUN_DIR }}/summary.md
+            ${{ env.RUN_DIR }}/triage/**
+            ${{ env.RUN_DIR }}/bugs/**
+            ${{ env.RUN_DIR }}/publish-plan.json
+            ${{ env.RUN_DIR }}/publish-plan.sha256
+            ${{ env.RUN_DIR }}/bundle-manifest.json
+            ${{ env.RUN_DIR }}/publication-bundle.sha256
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload portable publication plan
+        if: ${{ always() && steps.publication.outcome == 'success' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: serverlog-publication-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.RUN_DIR }}/state.json
+            ${{ env.RUN_DIR }}/publish-plan.json
+            ${{ env.RUN_DIR }}/publish-plan.sha256
+            ${{ env.RUN_DIR }}/bundle-manifest.json
+            ${{ env.RUN_DIR }}/publication-bundle.sha256
+            ${{ env.RUN_DIR }}/bugs.json
+            ${{ env.RUN_DIR }}/summary.md
+            ${{ env.RUN_DIR }}/bugs/*/issue.md
+            ${{ env.RUN_DIR }}/bugs/*/occurrence-build-*.md
+            ${{ env.RUN_DIR }}/bugs/*/test.patch
+          if-no-files-found: error
+          retention-days: 30
