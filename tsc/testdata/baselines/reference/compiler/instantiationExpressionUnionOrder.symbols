@@ -1,0 +1,58 @@
+//// [tests/cases/compiler/instantiationExpressionUnionOrder.ts] ////
+
+=== instantiationExpressionUnionOrder.ts ===
+// Instantiating a generic interface over union constituents produces distinct
+// instantiation expression types sharing the source declaration and expression
+// node, distinguished by their source types, with each union in both orders.
+interface F<T> { <U>(): [T, U] }
+>F : Symbol(F, Decl(instantiationExpressionUnionOrder.ts, 0, 0))
+>T : Symbol(T, Decl(instantiationExpressionUnionOrder.ts, 3, 12))
+>U : Symbol(U, Decl(instantiationExpressionUnionOrder.ts, 3, 18))
+>T : Symbol(T, Decl(instantiationExpressionUnionOrder.ts, 3, 12))
+>U : Symbol(U, Decl(instantiationExpressionUnionOrder.ts, 3, 18))
+
+declare const f1: F<string> | F<number>;
+>f1 : Symbol(f1, Decl(instantiationExpressionUnionOrder.ts, 4, 13))
+>F : Symbol(F, Decl(instantiationExpressionUnionOrder.ts, 0, 0))
+>F : Symbol(F, Decl(instantiationExpressionUnionOrder.ts, 0, 0))
+
+declare const f2: F<number> | F<string>;
+>f2 : Symbol(f2, Decl(instantiationExpressionUnionOrder.ts, 5, 13))
+>F : Symbol(F, Decl(instantiationExpressionUnionOrder.ts, 0, 0))
+>F : Symbol(F, Decl(instantiationExpressionUnionOrder.ts, 0, 0))
+
+export const g1 = f1<boolean>;
+>g1 : Symbol(g1, Decl(instantiationExpressionUnionOrder.ts, 6, 12))
+>f1 : Symbol(f1, Decl(instantiationExpressionUnionOrder.ts, 4, 13))
+
+export const g2 = f2<boolean>;
+>g2 : Symbol(g2, Decl(instantiationExpressionUnionOrder.ts, 7, 12))
+>f2 : Symbol(f2, Decl(instantiationExpressionUnionOrder.ts, 5, 13))
+
+// Constituents that resolve to the same source object type share a single
+// instantiation expression type.
+export function sameSource<T extends F<string>>(f: T | F<string>, h: F<string> | (F<string> & { a: number })) {
+>sameSource : Symbol(sameSource, Decl(instantiationExpressionUnionOrder.ts, 7, 30))
+>T : Symbol(T, Decl(instantiationExpressionUnionOrder.ts, 11, 27))
+>F : Symbol(F, Decl(instantiationExpressionUnionOrder.ts, 0, 0))
+>f : Symbol(f, Decl(instantiationExpressionUnionOrder.ts, 11, 48))
+>T : Symbol(T, Decl(instantiationExpressionUnionOrder.ts, 11, 27))
+>F : Symbol(F, Decl(instantiationExpressionUnionOrder.ts, 0, 0))
+>h : Symbol(h, Decl(instantiationExpressionUnionOrder.ts, 11, 65))
+>F : Symbol(F, Decl(instantiationExpressionUnionOrder.ts, 0, 0))
+>F : Symbol(F, Decl(instantiationExpressionUnionOrder.ts, 0, 0))
+>a : Symbol(a, Decl(instantiationExpressionUnionOrder.ts, 11, 95))
+
+    const a = f<boolean>;
+>a : Symbol(a, Decl(instantiationExpressionUnionOrder.ts, 12, 9))
+>f : Symbol(f, Decl(instantiationExpressionUnionOrder.ts, 11, 48))
+
+    const b = h<boolean>;
+>b : Symbol(b, Decl(instantiationExpressionUnionOrder.ts, 13, 9))
+>h : Symbol(h, Decl(instantiationExpressionUnionOrder.ts, 11, 65))
+
+    return { a, b };
+>a : Symbol(a, Decl(instantiationExpressionUnionOrder.ts, 14, 12))
+>b : Symbol(b, Decl(instantiationExpressionUnionOrder.ts, 14, 15))
+}
+

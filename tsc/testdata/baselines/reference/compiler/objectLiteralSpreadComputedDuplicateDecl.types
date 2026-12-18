@@ -1,0 +1,40 @@
+//// [tests/cases/compiler/objectLiteralSpreadComputedDuplicateDecl.ts] ////
+
+=== a.js ===
+const objJs = { [("a")]: 1, ...{}, [("a")]: 2 };
+>objJs : { a: number; }
+>{ [("a")]: 1, ...{}, [("a")]: 2 } : { a: number; }
+>[("a")] : number
+>("a") : "a"
+>"a" : "a"
+>1 : 1
+>{} : {}
+>[("a")] : number
+>("a") : "a"
+>"a" : "a"
+>2 : 2
+
+objJs.a;
+>objJs.a : number
+>objJs : { a: number; }
+>a : number
+
+=== b.ts ===
+const objTs = { [("a")]: 1, ...{}, [("a")]: 2 };
+>objTs : { a: number; }
+>{ [("a")]: 1, ...{}, [("a")]: 2 } : { a: number; }
+>[("a")] : number
+>("a") : "a"
+>"a" : "a"
+>1 : 1
+>{} : {}
+>[("a")] : number
+>("a") : "a"
+>"a" : "a"
+>2 : 2
+
+objTs.a;
+>objTs.a : number
+>objTs : { a: number; }
+>a : number
+

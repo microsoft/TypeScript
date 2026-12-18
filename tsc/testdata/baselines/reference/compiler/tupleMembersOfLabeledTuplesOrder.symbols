@@ -1,0 +1,45 @@
+//// [tests/cases/compiler/tupleMembersOfLabeledTuplesOrder.ts] ////
+
+=== tupleMembersOfLabeledTuplesOrder.ts ===
+// Tuples with the same elements but separately declared labels are distinct
+// types, and so are their element properties.
+
+declare const u: [x: string] | [x: string];
+>u : Symbol(u, Decl(tupleMembersOfLabeledTuplesOrder.ts, 3, 13))
+
+const { ...rest } = u;
+>rest : Symbol(rest, Decl(tupleMembersOfLabeledTuplesOrder.ts, 4, 7))
+>u : Symbol(u, Decl(tupleMembersOfLabeledTuplesOrder.ts, 3, 13))
+
+declare const v: [string, y: number] | [string, y: number];
+>v : Symbol(v, Decl(tupleMembersOfLabeledTuplesOrder.ts, 6, 13))
+
+const { ...rest2 } = v;
+>rest2 : Symbol(rest2, Decl(tupleMembersOfLabeledTuplesOrder.ts, 7, 7))
+>v : Symbol(v, Decl(tupleMembersOfLabeledTuplesOrder.ts, 6, 13))
+
+// Destructuring all element properties from a union of tuples leaves their
+// synthetic length properties, ordered by their tuple targets.
+const { "0": firstSame, ...restSame } = u;
+>firstSame : Symbol(firstSame, Decl(tupleMembersOfLabeledTuplesOrder.ts, 11, 7))
+>restSame : Symbol(restSame, Decl(tupleMembersOfLabeledTuplesOrder.ts, 11, 23))
+>u : Symbol(u, Decl(tupleMembersOfLabeledTuplesOrder.ts, 3, 13))
+
+declare const w: [x: string] | [y: string];
+>w : Symbol(w, Decl(tupleMembersOfLabeledTuplesOrder.ts, 13, 13))
+
+const { "0": firstDiff, ...restDiff } = w;
+>firstDiff : Symbol(firstDiff, Decl(tupleMembersOfLabeledTuplesOrder.ts, 14, 7))
+>restDiff : Symbol(restDiff, Decl(tupleMembersOfLabeledTuplesOrder.ts, 14, 23))
+>w : Symbol(w, Decl(tupleMembersOfLabeledTuplesOrder.ts, 13, 13))
+
+// Destructuring an element from a union of tuples of different arities leaves
+// element and length properties from distinct tuple targets.
+declare const z: [string] | [string, string];
+>z : Symbol(z, Decl(tupleMembersOfLabeledTuplesOrder.ts, 18, 13))
+
+const { "1": second, ...restArity } = z;
+>second : Symbol(second, Decl(tupleMembersOfLabeledTuplesOrder.ts, 19, 7))
+>restArity : Symbol(restArity, Decl(tupleMembersOfLabeledTuplesOrder.ts, 19, 20))
+>z : Symbol(z, Decl(tupleMembersOfLabeledTuplesOrder.ts, 18, 13))
+

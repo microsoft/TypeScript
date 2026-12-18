@@ -739,6 +739,8 @@ const (
 	ObjectFlagsIsConstrainedTypeVariable   = 1 << 27 // T & C, where T's constraint and C are primitives, object, or {}
 	// Flags that require TypeFlags.TypeParameter
 	ObjectFlagsMarkerType = 1 << 25
+	// Flags that require TypeFlags.Conditional
+	ObjectFlagsConditionalForConstraint = 1 << 30 // Deferred conditional type made for a constraint
 )
 
 // TypeAlias
@@ -797,6 +799,7 @@ type Type struct {
 	objectFlags ObjectFlags
 	id          TypeId
 	kind        typeKind `customlint:"protected"`
+	generation  uint16   // see Checker.typeGeneration; zero until computed
 	symbol      *ast.Symbol
 	alias       *TypeAlias
 	checker     *Checker
@@ -1423,7 +1426,8 @@ func (t *TupleType) ElementInfos() []TupleElementInfo { return t.elementInfos }
 
 type InstantiationExpressionType struct {
 	ObjectType
-	node *ast.Node
+	node   *ast.Node
+	source *Type
 }
 
 // MappedType
@@ -1507,16 +1511,27 @@ type IntersectionType struct {
 
 // TypeParameter
 
+// The kind of a marker type made to measure the variance of a type parameter.
+type markerKind uint8
+
+const (
+	markerKindSuper markerKind = iota
+	markerKindSub
+	markerKindOther
+)
+
 type TypeParameter struct {
 	ConstrainedType
 	constraint          *Type
 	target              *Type
 	mapper              *TypeMapper
 	markerTypeIndex     int32
+	markerKind          markerKind
 	isThisType          bool
 	isDistributed       bool
 	resolvedDefaultType *Type
 	distributedType     *Type
+	origin              *Type // The type parameter a restrictive type parameter was made from, or the tuple target of a tuple element type parameter
 }
 
 func (t *TypeParameter) IsThisType() bool { return t.isThisType }
