@@ -833,6 +833,7 @@ type Checker struct {
 	resolutionStart                             int
 	varianceStack                               []VarianceStackEntry
 	callResolutionStack                         []*ast.Node
+	evaluationStack                             []*ast.Node
 	apparentArgumentCount                       *int
 	lastGetCombinedNodeFlagsNode                *ast.Node
 	lastGetCombinedNodeFlagsResult              ast.NodeFlags
@@ -25004,7 +25005,12 @@ func (c *Checker) evaluateEntity(expr *ast.Node, location *ast.Node) evaluator.R
 			declaration := symbol.ValueDeclaration()
 			if declaration != nil && ast.IsVariableDeclaration(declaration) && declaration.Type() == nil && declaration.Initializer() != nil &&
 				(location == nil || declaration != location && c.isBlockScopedNameDeclaredBeforeUse(declaration, location)) {
-				result := c.evaluate(declaration.Initializer(), declaration)
+				var result evaluator.Result
+				if !slices.Contains(c.evaluationStack, declaration) {
+					c.evaluationStack = append(c.evaluationStack, declaration)
+					result = c.evaluate(declaration.Initializer(), declaration)
+					c.evaluationStack = c.evaluationStack[:len(c.evaluationStack)-1]
+				}
 				if location != nil && ast.GetSourceFileOfNode(location) != ast.GetSourceFileOfNode(declaration) {
 					return evaluator.NewResult(result.Value, false, true, true)
 				}

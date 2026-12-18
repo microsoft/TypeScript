@@ -1,0 +1,53 @@
+//// [tests/cases/compiler/circularConstantEvaluation.ts] ////
+
+=== a.ts ===
+import { b } from "./b";
+>b : Symbol(b, Decl(a.ts, 0, 8))
+
+export const a = `${b}`;
+>a : Symbol(a, Decl(a.ts, 1, 12))
+>b : Symbol(b, Decl(a.ts, 0, 8))
+
+=== b.ts ===
+import { a } from "./a";
+>a : Symbol(a, Decl(b.ts, 0, 8))
+
+export const b = `${a}`;
+>b : Symbol(b, Decl(b.ts, 1, 12))
+>a : Symbol(a, Decl(b.ts, 0, 8))
+
+=== c.ts ===
+import { E } from "./d";
+>E : Symbol(E, Decl(c.ts, 0, 8))
+
+export const c = E.X;
+>c : Symbol(c, Decl(c.ts, 1, 12))
+>E.X : Symbol(E.X, Decl(d.ts, 1, 15))
+>E : Symbol(E, Decl(c.ts, 0, 8))
+>X : Symbol(E.X, Decl(d.ts, 1, 15))
+
+=== d.ts ===
+import { c } from "./c";
+>c : Symbol(c, Decl(d.ts, 0, 8))
+
+export enum E {
+>E : Symbol(E, Decl(d.ts, 0, 24))
+
+    X = c,
+>X : Symbol(E.X, Decl(d.ts, 1, 15))
+>c : Symbol(c, Decl(d.ts, 0, 8))
+}
+
+=== base.ts ===
+export const base = "x";
+>base : Symbol(base, Decl(base.ts, 0, 12))
+
+=== use.ts ===
+import { base } from "./base";
+>base : Symbol(base, Decl(use.ts, 0, 8))
+
+export const repeated = `${base}_${base}`;
+>repeated : Symbol(repeated, Decl(use.ts, 1, 12))
+>base : Symbol(base, Decl(use.ts, 0, 8))
+>base : Symbol(base, Decl(use.ts, 0, 8))
+
