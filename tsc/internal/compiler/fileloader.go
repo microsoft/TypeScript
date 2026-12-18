@@ -199,6 +199,7 @@ func processAllProgramFiles(
 	resolverOptions := module.ResolverOptions{
 		Host:            loader.projectReferences.host,
 		CompilerOptions: compilerOptions,
+		PackageMap:      opts.PackageMap,
 		TypingsLocation: opts.TypingsLocation,
 		ProjectName:     opts.ProjectName,
 		ContentMappers: &module.ContentMapperResolution{

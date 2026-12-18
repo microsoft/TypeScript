@@ -369,6 +369,7 @@ type DefaultResolver struct {
 type ResolverOptions struct {
 	Host             ResolutionHost
 	CompilerOptions  *core.CompilerOptions
+	PackageMap       *PackageMap
 	TypingsLocation  tspath.RootedDirectoryPath
 	ProjectName      string
 	ContentMappers   *ContentMapperResolution
@@ -1223,6 +1224,10 @@ func (r *resolutionState) getOutputDirectories() []tspath.RootedDirectoryPath {
 }
 
 func (r *resolutionState) loadModuleFromNearestNodeModulesDirectory(typesScopeOnly bool) *resolved {
+	if r.resolver.packageMap != nil {
+		return r.loadModuleFromPackageMap()
+	}
+
 	mode := core.ResolutionModeCommonJS
 	if r.esmMode || r.conditionMatches("import") {
 		mode = core.ResolutionModeESM

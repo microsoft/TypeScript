@@ -297,6 +297,14 @@
                     },
                     "description": "Specify a set of entries that re-map imports to additional lookup locations."
                 },
+                "packageMap": {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/RootedFilePath"
+                        }
+                    ],
+                    "description": "Path to a [Node.js package map](https://nodejs.org/api/packages.html#package-maps). When set, packages are located through the package map instead of the `node_modules` hierarchy"
+                },
                 "plugins": {
                     "type": "array",
                     "items": {

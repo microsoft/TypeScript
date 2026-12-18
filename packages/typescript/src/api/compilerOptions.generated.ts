@@ -88,6 +88,7 @@ export interface CompilerOptions {
     noUncheckedSideEffectImports?: boolean | undefined;
     outDir?: RootedDirectoryPath | undefined;
     paths?: Record<string, string[]> | undefined;
+    packageMap?: RootedFilePath | undefined;
     /** Plugins are parsed only so tools can report that native TypeScript does not support them. */
     plugins?: PluginImport[] | undefined;
     preserveConstEnums?: boolean | undefined;

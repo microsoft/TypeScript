@@ -1353,6 +1353,18 @@
                     "description": "Specify a set of entries that re-map imports to additional lookup locations.",
                     "markdownDescription": "Specify a set of entries that re-map imports to additional lookup locations.\n\nSee the [TSConfig reference](https://www.typescriptlang.org/tsconfig/#paths)."
                 },
+                "packageMap": {
+                    "anyOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "Path to a [Node.js package map](https://nodejs.org/api/packages.html#package-maps). When set, packages are located through the package map instead of the `node_modules` hierarchy",
+                    "markdownDescription": "Path to a [Node.js package map](https://nodejs.org/api/packages.html#package-maps). When set, packages are located through the package map instead of the `node_modules` hierarchy\n\nSee the [TSConfig reference](https://www.typescriptlang.org/tsconfig/#packageMap)."
+                },
                 "plugins": {
                     "anyOf": [
                         {

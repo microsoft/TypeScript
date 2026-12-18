@@ -13,6 +13,7 @@ export function prepareCompilerOptions(options: RawCompilerOptions, currentDirec
     const {
         declarationDir,
         outDir,
+        packageMap,
         project,
         rootDir,
         rootDirs,
@@ -31,6 +32,7 @@ export function prepareCompilerOptions(options: RawCompilerOptions, currentDirec
         ...rest,
         declarationDir: declarationDir === undefined ? undefined : toRootedDirectoryPath(declarationDir, currentDirectory),
         outDir: outDir === undefined ? undefined : toRootedDirectoryPath(outDir, currentDirectory),
+        packageMap: packageMap === undefined ? undefined : toRootedFilePath(packageMap, currentDirectory),
         project: project === undefined ? undefined : toRootedPath(project, currentDirectory),
         rootDir: rootDir === undefined ? undefined : toRootedDirectoryPath(rootDir, currentDirectory),
         rootDirs: rootDirs?.map(value => toRootedDirectoryPath(value, currentDirectory)),
