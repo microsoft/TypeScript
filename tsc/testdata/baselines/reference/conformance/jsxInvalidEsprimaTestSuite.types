@@ -60,13 +60,14 @@ declare var React: any;
 
 === 9.tsx ===
 <a:b.c></a:b.c>;
+><a:b.c></a:b.c> : boolean
+><a:b.c></a:b.c : any
 ><a:b.c></a:b : any
 >a : any
 >b : any
 >c : true
 >a : any
 >b : any
->c> : boolean
 >c : any
 > : any
 
@@ -119,10 +120,10 @@ declare var React: any;
 
 === 14.tsx ===
 <a[foo]></a[foo]>;
+><a[foo]> : boolean
+><a[foo] : any
 ><a : any
 >a : any
->[foo]> : boolean
->[foo] : any[]
 >foo : any
 > : any
 >a[foo]> : boolean
@@ -133,10 +134,10 @@ declare var React: any;
 
 === 15.tsx ===
 <a['foo']></a['foo']>;
+><a['foo']> : boolean
+><a['foo'] : any
 ><a : any
 >a : any
->['foo']> : boolean
->['foo'] : string[]
 >'foo' : "foo"
 > : any
 >a['foo']> : boolean

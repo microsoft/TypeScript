@@ -1,0 +1,49 @@
+adjacent.tsx(1,18): error TS2657: JSX expressions must have one parent element.
+adjacent.tsx(2,19): error TS2657: JSX expressions must have one parent element.
+
+
+==== globals.d.ts (0 errors) ====
+    declare const React: any;
+    declare namespace JSX {
+        interface IntrinsicElements { item: {}; }
+        interface Element {
+            [key: number]: number[];
+            <T>(arg: T): T;
+            Base: new () => object;
+        }
+    }
+    
+==== multiline.tsx (0 errors) ====
+    let key = 0;
+    const assigned = <item />
+        [key] = [1];
+    const called = <item></item>
+        (1);
+    const tagged = <></>
+        `text`;
+    const typedCall = <item /><number>(1);
+    function precedes(other: JSX.Element) {
+        return <item /> < other;
+    }
+    class Derived extends <item />.Base {}
+    
+    <item />;
+    [key] = [2];
+    
+==== inline.jsx (0 errors) ====
+    <item />[0] = [1];
+    typeof <item></item>(1);
+    <></>`text`;
+    
+==== adjacent.tsx (2 errors) ====
+    const callLike = <item /><item>(text)</item>;
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2657: JSX expressions must have one parent element.
+    const multiline = <item /><item>
+                      ~~~~~~~~~~~~~~
+        text
+    ~~~~~~~~
+    </item>;
+    ~~~~~~~
+!!! error TS2657: JSX expressions must have one parent element.
+    

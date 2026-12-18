@@ -26,13 +26,14 @@ declare namespace JSX {
 >b : any
 
 <b:c.x></b:c.x>;
+><b:c.x></b:c.x> : boolean
+><b:c.x></b:c.x : any
 ><b:c.x></b:c : any
 >b : any
 >c : any
 >x : true
 >b : any
 >c : any
->x> : boolean
 >x : any
 > : any
 
