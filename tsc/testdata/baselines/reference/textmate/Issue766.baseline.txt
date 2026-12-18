@@ -1,0 +1,21 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let a: { prop1, prop2 };
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+      ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+        ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts punctuation.definition.block.ts
+         ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts
+               ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts punctuation.terminator.statement.ts
+                ^^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts
+                       ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts punctuation.definition.block.ts
+                        ^
+ source.ts punctuation.terminator.statement.ts

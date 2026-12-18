@@ -1,0 +1,47 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class c {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>prop1: c // comment for prop1
+ ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+      ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+        ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts entity.name.type.ts
+          ^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+            ^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts comment.line.double-slash.ts
+>prop2: c // comment for prop2
+ ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts entity.name.type.ts
+      ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.ternary.ts
+        ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts entity.name.type.ts
+          ^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+            ^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts comment.line.double-slash.ts
+>private prop3: c // the end
+ ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts entity.name.type.ts
+         ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts entity.name.type.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.ternary.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts entity.name.type.ts
+                  ^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                    ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts comment.line.double-slash.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

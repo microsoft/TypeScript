@@ -1,0 +1,68 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>if (startDragXOffset < cornerDistanceThreshold > (shapeWidth - cornerDistanceThreshold)) {
+ ^^
+ source.ts keyword.control.conditional.ts
+    ^
+ source.ts meta.brace.round.ts
+     ^^^^^^^^^^^^^^^^
+ source.ts entity.name.function.ts
+                      ^
+ source.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                        ^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.type.parameters.ts entity.name.type.ts
+                                                ^
+ source.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                  ^
+ source.ts meta.brace.round.ts
+                                                   ^^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+                                                              ^
+ source.ts keyword.operator.arithmetic.ts
+                                                                ^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+                                                                                       ^
+ source.ts meta.brace.round.ts
+                                                                                        ^
+ source.ts meta.brace.round.ts
+                                                                                          ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>if (startDragXOffset < cornerDistanceThreshold && startDragYOffset > (shapeWidth - cornerDistanceThreshold)) {
+ ^^
+ source.ts keyword.control.conditional.ts
+    ^
+ source.ts meta.brace.round.ts
+     ^^^^^^^^^^^^^^^^
+ source.ts entity.name.function.ts
+                      ^
+ source.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                        ^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.type.parameters.ts entity.name.type.ts
+                                                ^
+ source.ts meta.type.parameters.ts keyword.operator.type.ts
+                                                 ^
+ source.ts meta.type.parameters.ts keyword.operator.type.ts
+                                                   ^^^^^^^^^^^^^^^^
+ source.ts meta.type.parameters.ts entity.name.type.ts
+                                                                    ^
+ source.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                                      ^
+ source.ts meta.brace.round.ts
+                                                                       ^^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+                                                                                  ^
+ source.ts keyword.operator.arithmetic.ts
+                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+                                                                                                           ^
+ source.ts meta.brace.round.ts
+                                                                                                            ^
+ source.ts meta.brace.round.ts
+                                                                                                              ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts

@@ -1,0 +1,33 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>console.log("4" / "2"); // 2
+ ^^^^^^^
+ source.ts variable.other.object.ts
+        ^
+ source.ts punctuation.accessor.ts
+         ^^^
+ source.ts entity.name.function.ts
+            ^
+ source.ts meta.brace.round.ts
+             ^
+ source.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+              ^
+ source.ts string.quoted.double.ts
+               ^
+ source.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                 ^
+ source.ts keyword.operator.arithmetic.ts
+                   ^
+ source.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                    ^
+ source.ts string.quoted.double.ts
+                     ^
+ source.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                      ^
+ source.ts meta.brace.round.ts
+                       ^
+ source.ts punctuation.terminator.statement.ts
+                         ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                           ^^
+ source.ts comment.line.double-slash.ts

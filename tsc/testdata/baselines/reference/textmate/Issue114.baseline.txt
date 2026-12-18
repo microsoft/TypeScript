@@ -1,0 +1,96 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>export type BreakpointType = 'line' | 'call' | 'return' | 'exception' | 'conditional' | 'watch'
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+             ^^^^^^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+                            ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                              ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                               ^^^^
+ source.ts meta.type.declaration.ts string.quoted.single.ts
+                                   ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                     ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                                       ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                        ^^^^
+ source.ts meta.type.declaration.ts string.quoted.single.ts
+                                            ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                              ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                                                ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                                 ^^^^^^
+ source.ts meta.type.declaration.ts string.quoted.single.ts
+                                                       ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                         ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                                                           ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                                            ^^^^^^^^^
+ source.ts meta.type.declaration.ts string.quoted.single.ts
+                                                                     ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                                       ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                                                                         ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                                                          ^^^^^^^^^^^
+ source.ts meta.type.declaration.ts string.quoted.single.ts
+                                                                                     ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                                                       ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                                                                                         ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                                                                          ^^^^^
+ source.ts meta.type.declaration.ts string.quoted.single.ts
+                                                                                               ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>interface Test {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+                ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>  type: 'line' | 'call' | 'return';
+   ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+       ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+          ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts string.quoted.single.ts
+              ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.ts
+                  ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                   ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts string.quoted.single.ts
+                       ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.ts
+                           ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                            ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts string.quoted.single.ts
+                                  ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                   ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts

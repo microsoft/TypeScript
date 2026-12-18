@@ -1,0 +1,44 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const a = b as
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+             ^^
+ source.ts meta.var.expr.ts meta.type.assertion.ts keyword.control.as.ts
+>    MyType | undefined;
+     ^^^^^^
+ source.ts meta.var.expr.ts meta.type.assertion.ts entity.name.type.ts
+            ^
+ source.ts meta.var.expr.ts meta.type.assertion.ts keyword.operator.type.ts
+              ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.type.assertion.ts support.type.builtin.ts
+                       ^
+ source.ts punctuation.terminator.statement.ts
+>
+>const c = b satisfies
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+             ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.type.assertion.ts keyword.control.satisfies.ts
+>    OtherType | undefined;
+     ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.type.assertion.ts entity.name.type.ts
+               ^
+ source.ts meta.var.expr.ts meta.type.assertion.ts keyword.operator.type.ts
+                 ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.type.assertion.ts support.type.builtin.ts
+                          ^
+ source.ts punctuation.terminator.statement.ts
+>

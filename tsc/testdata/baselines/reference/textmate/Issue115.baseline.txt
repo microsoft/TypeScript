@@ -1,0 +1,190 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class Foo {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    bar(a: Foo, b: string) { }
+     ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts variable.parameter.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+            ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.separator.parameter.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts variable.parameter.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                    ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>
+>function foo(a: Foo, b: string) { }
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^^^
+ source.ts meta.function.ts entity.name.function.ts
+             ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+              ^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+               ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                 ^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                    ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.parameter.ts
+                      ^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                       ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                         ^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                               ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                 ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                                   ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>
+>const bar = function (a: Foo, b: string) { }
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^^^^^^^^
+ source.ts meta.var.expr.ts meta.function.ts storage.type.function.ts
+                      ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                       ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                        ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                          ^^^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                             ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts punctuation.separator.parameter.ts
+                               ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                  ^^^^^^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                                        ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                          ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                                            ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>
+>const baz = (a: Foo, b: string) => { };
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+              ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+               ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                 ^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                    ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.separator.parameter.ts
+                      ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                       ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                         ^^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                               ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                 ^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts storage.type.function.arrow.ts
+                                    ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+                                      ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+                                       ^
+ source.ts punctuation.terminator.statement.ts
+>
+>const qux = {
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>    bar(a: Foo, b: string) { },
+     ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts entity.name.function.ts
+        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+            ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts punctuation.separator.parameter.ts
+                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                    ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+                              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+                               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>    set bar2(x: string) { }
+     ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+         ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts entity.name.function.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                 ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                       ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+                           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts

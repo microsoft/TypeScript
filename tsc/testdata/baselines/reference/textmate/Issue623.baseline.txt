@@ -1,0 +1,21 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>var foo = /bar//* test */
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.begin.ts
+            ^^^
+ source.ts meta.var.expr.ts string.regexp.ts
+               ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.end.ts
+                ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+                  ^^^^^^
+ source.ts meta.var.expr.ts comment.block.ts
+                        ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts

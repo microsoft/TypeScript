@@ -1,0 +1,154 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>var g = function() {console.log(1);};
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^^^^^^
+ source.ts meta.var.expr.ts meta.function.ts storage.type.function.ts
+                 ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                  ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                    ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                     ^^^^^^^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts variable.other.object.ts
+                            ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                             ^^^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts entity.name.function.ts
+                                ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                 ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts constant.numeric.decimal.ts
+                                  ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                   ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+                                    ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                                     ^
+ source.ts punctuation.terminator.statement.ts
+>var x = (function(){}/0); // bad highlighting
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+          ^^^^^^^^
+ source.ts meta.var.expr.ts meta.function.ts storage.type.function.ts
+                  ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                   ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                    ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                     ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                      ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^^^^
+ source.ts meta.var.expr.ts string.regexp.ts
+                           ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.end.ts
+                            ^
+ source.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+                              ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                                  ^^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+>var y = (function(){}/0/g);
+ ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+          ^^^^^^^^
+ source.ts meta.var.expr.ts meta.function.ts storage.type.function.ts
+                  ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                   ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                    ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                     ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                      ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.var.expr.ts string.regexp.ts
+                        ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.end.ts
+                         ^
+ source.ts meta.var.expr.ts string.regexp.ts keyword.other.ts
+                          ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                           ^
+ source.ts meta.var.expr.ts punctuation.terminator.statement.ts
+>var z = (function(){}/0/g)/g(function(){}/0/g);
+ ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+          ^^^^^^^^
+ source.ts meta.var.expr.ts meta.function.ts storage.type.function.ts
+                  ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                   ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                    ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                     ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                      ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.begin.ts
+                       ^
+ source.ts meta.var.expr.ts string.regexp.ts
+                        ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.end.ts
+                         ^
+ source.ts meta.var.expr.ts string.regexp.ts keyword.other.ts
+                          ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                           ^
+ source.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+                            ^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                             ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                              ^^^^^^^^
+ source.ts meta.var.expr.ts meta.function.ts storage.type.function.ts
+                                      ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                       ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                        ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                                         ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                                          ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.begin.ts
+                                           ^
+ source.ts meta.var.expr.ts string.regexp.ts
+                                            ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.end.ts
+                                             ^
+ source.ts meta.var.expr.ts string.regexp.ts keyword.other.ts
+                                              ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                               ^
+ source.ts meta.var.expr.ts punctuation.terminator.statement.ts

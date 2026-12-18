@@ -1,0 +1,134 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>export class A extends /*  */B implements/**/ C{
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+              ^
+ source.ts meta.class.ts entity.name.type.class.ts
+                ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                        ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                            ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                              ^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                ^^^^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                                          ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                            ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                               ^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                                ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>		
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>
+>
+>
+>export class D implements/**/  F extends /**/G  {
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+              ^
+ source.ts meta.class.ts entity.name.type.class.ts
+                ^^^^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                          ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                            ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                ^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                  ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                          ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                            ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                              ^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                                 ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>		
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>
+>
+>export class E extends /**/H  implements/**/ One, Two, Three{
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+              ^
+ source.ts meta.class.ts entity.name.type.class.ts
+                ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                        ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                          ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                            ^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                               ^^^^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                                         ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                           ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                              ^^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                                 ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                                                   ^^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                                      ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                                                        ^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                                             ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>		
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>
+>
+>class className extends class1 implements class2 {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+                 ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                         ^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                ^^^^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                                           ^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                                  ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>
+>/*
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+>	Checking comments 
+ ^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.ts
+>*/
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+>

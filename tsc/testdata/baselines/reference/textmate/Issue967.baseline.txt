@@ -1,0 +1,116 @@
+Grammar: TypeScriptReact.tmLanguage.json
+-----------------------------------
+>type GenericType<T> = boolean;
+ ^^^^
+ source.tsx meta.type.declaration.tsx storage.type.type.tsx
+      ^^^^^^^^^^^
+ source.tsx meta.type.declaration.tsx entity.name.type.alias.tsx
+                 ^
+ source.tsx meta.type.declaration.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.begin.tsx
+                  ^
+ source.tsx meta.type.declaration.tsx meta.type.parameters.tsx entity.name.type.tsx
+                   ^
+ source.tsx meta.type.declaration.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.end.tsx
+                     ^
+ source.tsx meta.type.declaration.tsx keyword.operator.assignment.tsx
+                       ^^^^^^^
+ source.tsx meta.type.declaration.tsx support.type.primitive.tsx
+                              ^
+ source.tsx meta.type.declaration.tsx punctuation.terminator.statement.tsx
+>
+>const testGeneric = <T = void,>(): GenericType<T> => {
+ ^^^^^
+ source.tsx meta.var.expr.tsx storage.type.tsx
+       ^^^^^^^^^^^
+ source.tsx meta.var.expr.tsx variable.other.constant.tsx
+                   ^
+ source.tsx meta.var.expr.tsx keyword.operator.assignment.tsx
+                     ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.begin.tsx
+                      ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.type.parameters.tsx entity.name.type.tsx
+                        ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.type.parameters.tsx keyword.operator.assignment.tsx
+                          ^^^^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.type.parameters.tsx support.type.primitive.tsx
+                              ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.type.parameters.tsx punctuation.separator.comma.tsx
+                               ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.end.tsx
+                                ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.parameters.begin.tsx
+                                 ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.parameters.end.tsx
+                                  ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.return.type.arrow.tsx keyword.operator.type.annotation.tsx
+                                    ^^^^^^^^^^^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.return.type.arrow.tsx entity.name.type.tsx
+                                               ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.return.type.arrow.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.begin.tsx
+                                                ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.return.type.arrow.tsx meta.type.parameters.tsx entity.name.type.tsx
+                                                 ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.return.type.arrow.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.end.tsx
+                                                   ^^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.block.tsx storage.type.function.arrow.tsx
+                                                      ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.block.tsx punctuation.definition.block.tsx
+>    return true;
+     ^^^^^^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.block.tsx keyword.control.flow.tsx
+            ^^^^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.block.tsx constant.language.boolean.true.tsx
+                ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.block.tsx punctuation.terminator.statement.tsx
+>};
+ ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.block.tsx punctuation.definition.block.tsx
+  ^
+ source.tsx punctuation.terminator.statement.tsx
+>
+>const Component = <T = undefined>(props: T) => <p>content</p>;
+ ^^^^^
+ source.tsx meta.var.expr.tsx storage.type.tsx
+       ^^^^^^^^^
+ source.tsx meta.var.expr.tsx variable.other.constant.tsx
+                 ^
+ source.tsx meta.var.expr.tsx keyword.operator.assignment.tsx
+                   ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.begin.tsx
+                    ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.type.parameters.tsx entity.name.type.tsx
+                      ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.type.parameters.tsx keyword.operator.assignment.tsx
+                        ^^^^^^^^^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.type.parameters.tsx support.type.builtin.tsx
+                                 ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.end.tsx
+                                  ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.parameters.begin.tsx
+                                   ^^^^^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.parameters.tsx variable.parameter.tsx
+                                        ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.parameters.tsx meta.type.annotation.tsx keyword.operator.type.annotation.tsx
+                                          ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.parameters.tsx meta.type.annotation.tsx entity.name.type.tsx
+                                           ^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.parameters.end.tsx
+                                             ^^
+ source.tsx meta.var.expr.tsx meta.arrow.tsx storage.type.function.arrow.tsx
+                                                ^
+ source.tsx meta.var.expr.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+                                                 ^
+ source.tsx meta.var.expr.tsx meta.tag.tsx entity.name.tag.tsx
+                                                  ^
+ source.tsx meta.var.expr.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+                                                   ^^^^^^^
+ source.tsx meta.var.expr.tsx meta.tag.tsx meta.jsx.children.tsx
+                                                          ^^
+ source.tsx meta.var.expr.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.begin.tsx
+                                                            ^
+ source.tsx meta.var.expr.tsx meta.tag.tsx meta.jsx.children.tsx entity.name.tag.tsx
+                                                             ^
+ source.tsx meta.var.expr.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+                                                              ^
+ source.tsx punctuation.terminator.statement.tsx
+>

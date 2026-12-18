@@ -1,0 +1,175 @@
+Grammar: TypeScriptReact.tmLanguage.json
+-----------------------------------
+>// Before
+ ^^
+ source.tsx comment.line.double-slash.tsx punctuation.definition.comment.tsx
+   ^^^^^^^
+ source.tsx comment.line.double-slash.tsx
+>a = (b: string, c: number) => {
+ ^
+ source.tsx variable.other.readwrite.tsx
+   ^
+ source.tsx keyword.operator.assignment.tsx
+     ^
+ source.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.parameters.begin.tsx
+      ^
+ source.tsx meta.arrow.tsx meta.parameters.tsx variable.parameter.tsx
+       ^
+ source.tsx meta.arrow.tsx meta.parameters.tsx meta.type.annotation.tsx keyword.operator.type.annotation.tsx
+         ^^^^^^
+ source.tsx meta.arrow.tsx meta.parameters.tsx meta.type.annotation.tsx support.type.primitive.tsx
+               ^
+ source.tsx meta.arrow.tsx meta.parameters.tsx punctuation.separator.parameter.tsx
+                 ^
+ source.tsx meta.arrow.tsx meta.parameters.tsx variable.parameter.tsx
+                  ^
+ source.tsx meta.arrow.tsx meta.parameters.tsx meta.type.annotation.tsx keyword.operator.type.annotation.tsx
+                    ^^^^^^
+ source.tsx meta.arrow.tsx meta.parameters.tsx meta.type.annotation.tsx support.type.primitive.tsx
+                          ^
+ source.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.parameters.end.tsx
+                            ^^
+ source.tsx meta.arrow.tsx meta.block.tsx storage.type.function.arrow.tsx
+                               ^
+ source.tsx meta.arrow.tsx meta.block.tsx punctuation.definition.block.tsx
+>  console.log(b, c);
+   ^^^^^^^
+ source.tsx meta.arrow.tsx meta.block.tsx variable.other.object.tsx
+          ^
+ source.tsx meta.arrow.tsx meta.block.tsx punctuation.accessor.tsx
+           ^^^
+ source.tsx meta.arrow.tsx meta.block.tsx entity.name.function.tsx
+              ^
+ source.tsx meta.arrow.tsx meta.block.tsx meta.brace.round.tsx
+               ^
+ source.tsx meta.arrow.tsx meta.block.tsx variable.other.readwrite.tsx
+                ^
+ source.tsx meta.arrow.tsx meta.block.tsx punctuation.separator.comma.tsx
+                  ^
+ source.tsx meta.arrow.tsx meta.block.tsx variable.other.readwrite.tsx
+                   ^
+ source.tsx meta.arrow.tsx meta.block.tsx meta.brace.round.tsx
+                    ^
+ source.tsx meta.arrow.tsx meta.block.tsx punctuation.terminator.statement.tsx
+>}
+ ^
+ source.tsx meta.arrow.tsx meta.block.tsx punctuation.definition.block.tsx
+>
+>d = (e: string) => (
+ ^
+ source.tsx variable.other.readwrite.tsx
+   ^
+ source.tsx keyword.operator.assignment.tsx
+     ^
+ source.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.parameters.begin.tsx
+      ^
+ source.tsx meta.arrow.tsx meta.parameters.tsx variable.parameter.tsx
+       ^
+ source.tsx meta.arrow.tsx meta.parameters.tsx meta.type.annotation.tsx keyword.operator.type.annotation.tsx
+         ^^^^^^
+ source.tsx meta.arrow.tsx meta.parameters.tsx meta.type.annotation.tsx support.type.primitive.tsx
+               ^
+ source.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.parameters.end.tsx
+                 ^^
+ source.tsx meta.arrow.tsx storage.type.function.arrow.tsx
+                    ^
+ source.tsx meta.brace.round.tsx
+>  f: G<H>
+   ^
+ source.tsx variable.parameter.tsx
+    ^
+ source.tsx keyword.operator.type.annotation.tsx
+      ^
+ source.tsx entity.name.type.tsx
+       ^
+ source.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.begin.tsx
+        ^
+ source.tsx meta.type.parameters.tsx entity.name.type.tsx
+         ^
+ source.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.end.tsx
+>) => {
+ ^
+ source.tsx meta.brace.round.tsx
+   ^^
+ source.tsx storage.type.function.arrow.tsx
+      ^
+ source.tsx meta.block.tsx punctuation.definition.block.tsx
+>  console.log(e, f);
+   ^^^^^^^
+ source.tsx meta.block.tsx variable.other.object.tsx
+          ^
+ source.tsx meta.block.tsx punctuation.accessor.tsx
+           ^^^
+ source.tsx meta.block.tsx entity.name.function.tsx
+              ^
+ source.tsx meta.block.tsx meta.brace.round.tsx
+               ^
+ source.tsx meta.block.tsx variable.other.readwrite.tsx
+                ^
+ source.tsx meta.block.tsx punctuation.separator.comma.tsx
+                  ^
+ source.tsx meta.block.tsx variable.other.readwrite.tsx
+                   ^
+ source.tsx meta.block.tsx meta.brace.round.tsx
+                    ^
+ source.tsx meta.block.tsx punctuation.terminator.statement.tsx
+>};
+ ^
+ source.tsx meta.block.tsx punctuation.definition.block.tsx
+  ^
+ source.tsx punctuation.terminator.statement.tsx
+>
+>// After
+ ^^
+ source.tsx comment.line.double-slash.tsx punctuation.definition.comment.tsx
+   ^^^^^^
+ source.tsx comment.line.double-slash.tsx
+>a = (b: string, c: number) => {
+ ^
+ source.tsx variable.other.readwrite.tsx
+   ^
+ source.tsx keyword.operator.assignment.tsx
+     ^
+ source.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.parameters.begin.tsx
+      ^
+ source.tsx meta.arrow.tsx meta.parameters.tsx variable.parameter.tsx
+       ^
+ source.tsx meta.arrow.tsx meta.parameters.tsx meta.type.annotation.tsx keyword.operator.type.annotation.tsx
+         ^^^^^^
+ source.tsx meta.arrow.tsx meta.parameters.tsx meta.type.annotation.tsx support.type.primitive.tsx
+               ^
+ source.tsx meta.arrow.tsx meta.parameters.tsx punctuation.separator.parameter.tsx
+                 ^
+ source.tsx meta.arrow.tsx meta.parameters.tsx variable.parameter.tsx
+                  ^
+ source.tsx meta.arrow.tsx meta.parameters.tsx meta.type.annotation.tsx keyword.operator.type.annotation.tsx
+                    ^^^^^^
+ source.tsx meta.arrow.tsx meta.parameters.tsx meta.type.annotation.tsx support.type.primitive.tsx
+                          ^
+ source.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.parameters.end.tsx
+                            ^^
+ source.tsx meta.arrow.tsx meta.block.tsx storage.type.function.arrow.tsx
+                               ^
+ source.tsx meta.arrow.tsx meta.block.tsx punctuation.definition.block.tsx
+>  console.log(b, c);
+   ^^^^^^^
+ source.tsx meta.arrow.tsx meta.block.tsx variable.other.object.tsx
+          ^
+ source.tsx meta.arrow.tsx meta.block.tsx punctuation.accessor.tsx
+           ^^^
+ source.tsx meta.arrow.tsx meta.block.tsx entity.name.function.tsx
+              ^
+ source.tsx meta.arrow.tsx meta.block.tsx meta.brace.round.tsx
+               ^
+ source.tsx meta.arrow.tsx meta.block.tsx variable.other.readwrite.tsx
+                ^
+ source.tsx meta.arrow.tsx meta.block.tsx punctuation.separator.comma.tsx
+                  ^
+ source.tsx meta.arrow.tsx meta.block.tsx variable.other.readwrite.tsx
+                   ^
+ source.tsx meta.arrow.tsx meta.block.tsx meta.brace.round.tsx
+                    ^
+ source.tsx meta.arrow.tsx meta.block.tsx punctuation.terminator.statement.tsx
+>}
+ ^
+ source.tsx meta.arrow.tsx meta.block.tsx punctuation.definition.block.tsx

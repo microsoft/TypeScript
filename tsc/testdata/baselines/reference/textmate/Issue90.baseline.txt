@@ -1,0 +1,41 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+> var a = 0;
+  ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+      ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+        ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+          ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+           ^
+ source.ts punctuation.terminator.statement.ts
+> var b = 1;
+  ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+      ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+        ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+          ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+           ^
+ source.ts punctuation.terminator.statement.ts
+> var c = a ^ b;
+  ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+      ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+        ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+          ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.var.expr.ts keyword.operator.bitwise.ts
+              ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+               ^
+ source.ts punctuation.terminator.statement.ts
+>
+>

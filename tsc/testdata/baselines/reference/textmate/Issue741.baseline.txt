@@ -1,0 +1,79 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class CategoriesComponent {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    x() {
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>        subscribe(data => { if (data) console.log(1) })
+         ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts entity.name.function.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                   ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.arrow.ts variable.parameter.ts
+                        ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.arrow.ts storage.type.function.arrow.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.arrow.ts punctuation.definition.block.ts
+                             ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.arrow.ts keyword.control.conditional.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.arrow.ts meta.brace.round.ts
+                                 ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.arrow.ts variable.other.readwrite.ts
+                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.arrow.ts meta.brace.round.ts
+                                       ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.arrow.ts variable.other.object.ts
+                                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.arrow.ts punctuation.accessor.ts
+                                               ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.arrow.ts entity.name.function.ts
+                                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.arrow.ts meta.brace.round.ts
+                                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.arrow.ts constant.numeric.decimal.ts
+                                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.arrow.ts meta.brace.round.ts
+                                                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.arrow.ts punctuation.definition.block.ts
+                                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>
+>    private checkCompanyRole() {
+     ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+             ^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>        return this
+         ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.flow.ts
+                ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.language.this.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

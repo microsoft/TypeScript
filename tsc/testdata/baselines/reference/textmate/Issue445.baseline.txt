@@ -1,0 +1,64 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>/**
+ ^^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+> * My awesome function.
+ ^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts
+> * @param {{id: string, name: string}} object An object with an id and name field.
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+           ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.begin.jsdoc
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts entity.name.type.instance.jsdoc
+                                     ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.end.jsdoc
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts
+> */
+  ^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>function myAwesomeFunction(object) {
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^^^^^^^^^^^^^^^^^
+ source.ts meta.function.ts entity.name.function.ts
+                           ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                            ^^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                  ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                    ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>  const { name, id } = object.
+   ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts storage.type.ts
+         ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts punctuation.definition.binding-pattern.object.ts
+           ^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.constant.object.ts
+               ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts punctuation.separator.comma.ts
+                 ^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.constant.object.ts
+                    ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts punctuation.definition.binding-pattern.object.ts
+                      ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                        ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.object.ts
+                              ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts punctuation.accessor.ts
+>  // do stuff with name and id
+   ^^
+ source.ts meta.function.ts meta.block.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts comment.line.double-slash.ts
+>}
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts

@@ -1,0 +1,57 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>console.log(1);
+ ^^^^^^^
+ source.ts variable.other.object.ts
+        ^
+ source.ts punctuation.accessor.ts
+         ^^^
+ source.ts entity.name.function.ts
+            ^
+ source.ts meta.brace.round.ts
+             ^
+ source.ts constant.numeric.decimal.ts
+              ^
+ source.ts meta.brace.round.ts
+               ^
+ source.ts punctuation.terminator.statement.ts
+>foo: {
+ ^^^
+ source.ts variable.other.readwrite.ts
+    ^
+ source.ts keyword.operator.ternary.ts
+      ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>    console.log(1);
+     ^^^^^^^
+ source.ts meta.block.ts variable.other.object.ts
+            ^
+ source.ts meta.block.ts punctuation.accessor.ts
+             ^^^
+ source.ts meta.block.ts entity.name.function.ts
+                ^
+ source.ts meta.block.ts meta.brace.round.ts
+                 ^
+ source.ts meta.block.ts constant.numeric.decimal.ts
+                  ^
+ source.ts meta.block.ts meta.brace.round.ts
+                   ^
+ source.ts meta.block.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>console.log(1);
+ ^^^^^^^
+ source.ts variable.other.object.ts
+        ^
+ source.ts punctuation.accessor.ts
+         ^^^
+ source.ts entity.name.function.ts
+            ^
+ source.ts meta.brace.round.ts
+             ^
+ source.ts constant.numeric.decimal.ts
+              ^
+ source.ts meta.brace.round.ts
+               ^
+ source.ts punctuation.terminator.statement.ts

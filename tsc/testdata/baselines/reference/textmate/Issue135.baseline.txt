@@ -1,0 +1,23 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>import http = require('http');
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+             ^
+ source.ts meta.import.ts keyword.operator.assignment.ts
+               ^^^^^^^
+ source.ts meta.import.ts keyword.control.require.ts
+                      ^
+ source.ts meta.import.ts meta.brace.round.ts
+                       ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                        ^^^^
+ source.ts meta.import.ts string.quoted.single.ts
+                            ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                             ^
+ source.ts meta.import.ts meta.brace.round.ts
+                              ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts

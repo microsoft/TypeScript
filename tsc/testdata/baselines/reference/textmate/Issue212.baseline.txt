@@ -1,0 +1,123 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let from = neki;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+          ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+            ^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                ^
+ source.ts punctuation.terminator.statement.ts
+>from = a; // is a variable and should be in white color like other variables
+ ^^^^
+ source.ts variable.other.readwrite.ts
+      ^
+ source.ts keyword.operator.assignment.ts
+        ^
+ source.ts variable.other.readwrite.ts
+         ^
+ source.ts punctuation.terminator.statement.ts
+           ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>
+>exports.myVar = async (ctx, next) => {} // this is all in white but exports and async should be e.g. in red or blue
+ ^^^^^^^
+ source.ts variable.other.object.ts
+        ^
+ source.ts punctuation.accessor.ts
+         ^^^^^
+ source.ts variable.other.property.ts
+               ^
+ source.ts keyword.operator.assignment.ts
+                 ^^^^^
+ source.ts meta.arrow.ts storage.modifier.async.ts
+                       ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                        ^^^
+ source.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                           ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.separator.parameter.ts
+                             ^^^^
+ source.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                                 ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                   ^^
+ source.ts meta.arrow.ts meta.block.ts storage.type.function.arrow.ts
+                                      ^
+ source.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+                                       ^
+ source.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+                                         ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>
+>t.me = 1;
+ ^
+ source.ts variable.other.object.ts
+  ^
+ source.ts punctuation.accessor.ts
+   ^^
+ source.ts variable.other.property.ts
+      ^
+ source.ts keyword.operator.assignment.ts
+        ^
+ source.ts constant.numeric.decimal.ts
+         ^
+ source.ts punctuation.terminator.statement.ts
+>t.is = 2; // `is` is in blue but should be the same color as the above (1)
+ ^
+ source.ts variable.other.object.ts
+  ^
+ source.ts punctuation.accessor.ts
+   ^^
+ source.ts variable.other.property.ts
+      ^
+ source.ts keyword.operator.assignment.ts
+        ^
+ source.ts constant.numeric.decimal.ts
+         ^
+ source.ts punctuation.terminator.statement.ts
+           ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>t.in = 3; // `in` is in blue but should be the same color as the above (1)
+ ^
+ source.ts variable.other.object.ts
+  ^
+ source.ts punctuation.accessor.ts
+   ^^
+ source.ts variable.other.property.ts
+      ^
+ source.ts keyword.operator.assignment.ts
+        ^
+ source.ts constant.numeric.decimal.ts
+         ^
+ source.ts punctuation.terminator.statement.ts
+           ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>t.of = 4; // `of` is in blue but should be the same color as the above (1)
+ ^
+ source.ts variable.other.object.ts
+  ^
+ source.ts punctuation.accessor.ts
+   ^^
+ source.ts variable.other.property.ts
+      ^
+ source.ts keyword.operator.assignment.ts
+        ^
+ source.ts constant.numeric.decimal.ts
+         ^
+ source.ts punctuation.terminator.statement.ts
+           ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts

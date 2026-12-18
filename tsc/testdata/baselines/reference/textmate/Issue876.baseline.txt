@@ -1,0 +1,91 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>export type PageOptions<
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+             ^^^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+                        ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+>    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     ^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts comment.line.double-slash.ts
+>    Data extends Record<string, any>,
+     ^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+          ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                  ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                        ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                         ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.parameters.ts support.type.primitive.ts
+                               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                                 ^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.parameters.ts support.type.builtin.ts
+                                    ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                     ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.separator.comma.ts
+>    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     ^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts comment.line.double-slash.ts
+>    Custom extends Record<string, any>,
+     ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+            ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                    ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                          ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                           ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.parameters.ts support.type.primitive.ts
+                                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                                   ^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.parameters.ts support.type.builtin.ts
+                                      ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                       ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.separator.comma.ts
+>> = Custom & Partial<Data>;
+ ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+   ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+     ^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+            ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+              ^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                     ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                      ^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                          ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                           ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>
+>const after = 1;
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                ^
+ source.ts punctuation.terminator.statement.ts
+>

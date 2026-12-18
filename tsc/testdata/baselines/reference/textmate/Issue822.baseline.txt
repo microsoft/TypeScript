@@ -1,0 +1,56 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const ComponentContainer = f({})<Pick<null, "a">>`
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+                          ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                            ^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                             ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+                               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                 ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                                  ^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                                      ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                                       ^^^^
+ source.ts meta.var.expr.ts constant.language.null.ts
+                                           ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                                             ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                              ^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                                               ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                ^^
+ source.ts meta.var.expr.ts keyword.operator.bitwise.shift.ts
+                                                  ^
+ source.ts meta.var.expr.ts string.template.ts punctuation.definition.string.template.begin.ts
+>`;
+ ^
+ source.ts meta.var.expr.ts string.template.ts punctuation.definition.string.template.end.ts
+  ^
+ source.ts punctuation.terminator.statement.ts
+>
+>const bla = 1;
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+              ^
+ source.ts punctuation.terminator.statement.ts

@@ -1,0 +1,157 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const brokenSyntaxHighlighting = () => {
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+                                ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                                  ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                   ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                     ^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts storage.type.function.arrow.ts
+                                        ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+>    const array = a ?? b ?? c ?? d ?? g;
+     ^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts storage.type.ts
+           ^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts variable.other.constant.ts
+                 ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                   ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                     ^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts keyword.operator.logical.ts
+                        ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                          ^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts keyword.operator.logical.ts
+                             ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                               ^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts keyword.operator.logical.ts
+                                  ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                                    ^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts keyword.operator.logical.ts
+                                       ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                                        ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts punctuation.terminator.statement.ts
+>  
+>    /**
+     ^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>     * No TypeEror, but syntax highlighting is broken
+ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts comment.block.documentation.ts
+>     */
+      ^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>    const test = a ?? b ?? c ?? d ?? g;
+     ^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts storage.type.ts
+           ^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts variable.other.constant.ts
+                ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                  ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                    ^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts keyword.operator.logical.ts
+                       ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                         ^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts keyword.operator.logical.ts
+                            ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                              ^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts keyword.operator.logical.ts
+                                 ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                                   ^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts keyword.operator.logical.ts
+                                      ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                                       ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts punctuation.terminator.statement.ts
+>  
+>    for (let i = 0; i < array.length; i++) {
+     ^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.for.ts keyword.control.loop.ts
+         ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.for.ts meta.brace.round.ts
+          ^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.for.ts meta.var.expr.ts storage.type.ts
+              ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.for.ts meta.var.expr.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.for.ts meta.var.expr.ts keyword.operator.assignment.ts
+                  ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.for.ts meta.var.expr.ts constant.numeric.decimal.ts
+                   ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.for.ts punctuation.terminator.statement.ts
+                     ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.for.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.for.ts keyword.operator.relational.ts
+                         ^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.for.ts variable.other.object.ts
+                              ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.for.ts punctuation.accessor.ts
+                               ^^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.for.ts variable.other.property.ts
+                                     ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.for.ts punctuation.terminator.statement.ts
+                                       ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.for.ts variable.other.readwrite.ts
+                                        ^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.for.ts keyword.operator.increment.ts
+                                          ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.for.ts meta.brace.round.ts
+                                            ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>      console.log(array[i]);
+       ^^^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.block.ts variable.other.object.ts
+              ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+               ^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.block.ts entity.name.function.ts
+                  ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                   ^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                        ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                         ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                          ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                           ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                            ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>  };
+   ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+    ^
+ source.ts punctuation.terminator.statement.ts
+>  
+>  brokenSyntaxHighlighting();
+   ^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts entity.name.function.ts
+                           ^
+ source.ts meta.brace.round.ts
+                            ^
+ source.ts meta.brace.round.ts
+                             ^
+ source.ts punctuation.terminator.statement.ts
+>  

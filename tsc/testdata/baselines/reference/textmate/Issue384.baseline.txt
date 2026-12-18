@@ -1,0 +1,57 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>declare function foo(): any
+ ^^^^^^^
+ source.ts storage.modifier.ts
+         ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                  ^^^
+ source.ts meta.function.ts entity.name.function.ts
+                     ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                      ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                       ^
+ source.ts meta.function.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                         ^^^
+ source.ts meta.function.ts meta.return.type.ts support.type.builtin.ts
+>declare function foo(): any
+ ^^^^^^^
+ source.ts storage.modifier.ts
+         ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                  ^^^
+ source.ts meta.function.ts entity.name.function.ts
+                     ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                      ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                       ^
+ source.ts meta.function.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                         ^^^
+ source.ts meta.function.ts meta.return.type.ts support.type.builtin.ts
+>
+>export function X(): void
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                 ^
+ source.ts meta.function.ts entity.name.function.ts
+                  ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                   ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                    ^
+ source.ts meta.function.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                      ^^^^
+ source.ts meta.function.ts meta.return.type.ts support.type.primitive.ts
+>export as namespace Y
+ ^^^^^^
+ source.ts meta.export.ts keyword.control.export.ts
+        ^^
+ source.ts meta.export.ts keyword.control.as.ts
+           ^^^^^^^^^
+ source.ts meta.export.ts storage.type.namespace.ts
+                     ^
+ source.ts meta.export.ts variable.other.readwrite.alias.ts

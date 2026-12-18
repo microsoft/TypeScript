@@ -1,0 +1,48 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>export class Blah {
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+              ^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>  get () {}
+   ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>const x = {
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>  get () {}
+   ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts entity.name.function.ts
+       ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts

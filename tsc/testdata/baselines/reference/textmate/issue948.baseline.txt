@@ -1,0 +1,89 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class A {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>  #a =
+   ^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+      ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+>      /** @param {MouseEvent} arg */
+       ^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts punctuation.definition.comment.ts
+           ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts storage.type.class.jsdoc
+                  ^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts punctuation.definition.bracket.curly.begin.jsdoc
+                   ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts entity.name.type.instance.jsdoc
+                             ^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts punctuation.definition.bracket.curly.end.jsdoc
+                               ^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts variable.other.jsdoc
+                                   ^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>      arg => {
+       ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.relational.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts punctuation.definition.block.ts
+>          const someV = 132
+           ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts variable.other.readwrite.ts
+                 ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                         ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts constant.numeric.decimal.ts
+>          if (true) {
+           ^^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts entity.name.function.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts meta.brace.round.ts
+               ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts constant.language.boolean.true.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts meta.brace.round.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>              doSomething()
+               ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts meta.objectliteral.ts entity.name.function.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+>          }
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>          while(false) {
+           ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts entity.name.function.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts meta.brace.round.ts
+                 ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts constant.language.boolean.false.ts
+                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts meta.brace.round.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>              
+>          }
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>      }
+       ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

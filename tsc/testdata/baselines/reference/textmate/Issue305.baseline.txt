@@ -1,0 +1,68 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>abstract class Base {
+ ^^^^^^^^
+ source.ts meta.class.ts storage.modifier.ts
+          ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+                ^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    protected abstract topic: string
+     ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+               ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                        ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                               ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+>    constructor(protected wire: Transport, protected token?: string, readonly bar?: boolean) { }
+     ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts entity.name.type.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.brace.round.ts
+                 ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts entity.name.type.ts
+                           ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts variable.parameter.ts
+                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts keyword.operator.type.annotation.ts
+                                 ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts entity.name.type.ts
+                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts punctuation.separator.comma.ts
+                                            ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts entity.name.type.ts
+                                                      ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts variable.parameter.ts
+                                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts keyword.operator.optional.ts
+                                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts keyword.operator.type.annotation.ts
+                                                              ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts support.type.primitive.ts
+                                                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts punctuation.separator.comma.ts
+                                                                      ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts storage.modifier.ts
+                                                                               ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts variable.parameter.ts
+                                                                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts keyword.operator.optional.ts
+                                                                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts keyword.operator.type.annotation.ts
+                                                                                     ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts support.type.primitive.ts
+                                                                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                                                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.object.type.ts punctuation.definition.block.ts
+                                                                                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.object.type.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

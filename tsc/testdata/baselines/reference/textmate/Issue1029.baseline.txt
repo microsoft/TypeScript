@@ -1,0 +1,90 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>/**
+ ^^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+> * @typeParam T description
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+               ^^
+ source.ts comment.block.documentation.ts variable.other.jsdoc
+                 ^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts
+> * @typeParam {string} U constrained
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+               ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.begin.jsdoc
+                ^^^^^^
+ source.ts comment.block.documentation.ts entity.name.type.instance.jsdoc
+                      ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.end.jsdoc
+                        ^^
+ source.ts comment.block.documentation.ts variable.other.jsdoc
+                          ^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts
+> */
+  ^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>function id<T, U extends string>(x: T, y: U) {
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^^
+ source.ts meta.function.ts entity.name.function.ts
+            ^
+ source.ts meta.function.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+             ^
+ source.ts meta.function.ts meta.type.parameters.ts entity.name.type.ts
+              ^
+ source.ts meta.function.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                ^
+ source.ts meta.function.ts meta.type.parameters.ts entity.name.type.ts
+                  ^^^^^^^
+ source.ts meta.function.ts meta.type.parameters.ts storage.modifier.ts
+                          ^^^^^^
+ source.ts meta.function.ts meta.type.parameters.ts support.type.primitive.ts
+                                ^
+ source.ts meta.function.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                 ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                  ^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                   ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                     ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                                      ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                        ^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                         ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                           ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                                            ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                              ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>    return [x, y];
+     ^^^^^^
+ source.ts meta.function.ts meta.block.ts keyword.control.flow.ts
+            ^
+ source.ts meta.function.ts meta.block.ts meta.brace.square.ts
+             ^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                ^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                 ^
+ source.ts meta.function.ts meta.block.ts meta.brace.square.ts
+                  ^
+ source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>

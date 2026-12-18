@@ -1,0 +1,614 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>declare function isString(value: unknown): value is string;
+ ^^^^^^^
+ source.ts storage.modifier.ts
+         ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                  ^^^^^^^^
+ source.ts meta.function.ts entity.name.function.ts
+                          ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                           ^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                  ^^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts support.type.builtin.ts
+                                         ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                          ^
+ source.ts meta.function.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                            ^^^^^
+ source.ts meta.function.ts meta.return.type.ts variable.parameter.ts
+                                                  ^^
+ source.ts meta.function.ts meta.return.type.ts keyword.operator.expression.is.ts
+                                                     ^^^^^^
+ source.ts meta.function.ts meta.return.type.ts support.type.primitive.ts
+                                                           ^
+ source.ts meta.function.ts punctuation.terminator.statement.ts
+>declare function isArrayOfStrings(value: unknown): value is string[];
+ ^^^^^^^
+ source.ts storage.modifier.ts
+         ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                  ^^^^^^^^^^^^^^^^
+ source.ts meta.function.ts entity.name.function.ts
+                                  ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                   ^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                        ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                          ^^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts support.type.builtin.ts
+                                                 ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                  ^
+ source.ts meta.function.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                    ^^^^^
+ source.ts meta.function.ts meta.return.type.ts variable.parameter.ts
+                                                          ^^
+ source.ts meta.function.ts meta.return.type.ts keyword.operator.expression.is.ts
+                                                             ^^^^^^
+ source.ts meta.function.ts meta.return.type.ts support.type.primitive.ts
+                                                                   ^
+ source.ts meta.function.ts meta.return.type.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                    ^
+ source.ts meta.function.ts meta.return.type.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                     ^
+ source.ts meta.function.ts punctuation.terminator.statement.ts
+>
+>const assert: (value: unknown) => asserts value = value => {}
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+             ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+               ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.brace.round.ts
+                ^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.paren.cover.ts variable.parameter.ts
+                     ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.paren.cover.ts keyword.operator.type.annotation.ts
+                       ^^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.paren.cover.ts support.type.builtin.ts
+                              ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                ^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts storage.type.function.arrow.ts
+                                   ^^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.control.asserts.ts
+                                           ^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts entity.name.type.ts
+                                                 ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                                                   ^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts variable.parameter.ts
+                                                         ^^
+ source.ts meta.var.expr.ts meta.arrow.ts storage.type.function.arrow.ts
+                                                            ^
+ source.ts meta.var.expr.ts meta.arrow.ts punctuation.definition.block.ts
+                                                             ^
+ source.ts meta.var.expr.ts meta.arrow.ts punctuation.definition.block.ts
+>
+>declare function assertIsString(value: unknown): asserts value is string;
+ ^^^^^^^
+ source.ts storage.modifier.ts
+         ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                  ^^^^^^^^^^^^^^
+ source.ts meta.function.ts entity.name.function.ts
+                                ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                 ^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                      ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                        ^^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts support.type.builtin.ts
+                                               ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                ^
+ source.ts meta.function.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                  ^^^^^^^
+ source.ts meta.function.ts meta.return.type.ts keyword.control.asserts.ts
+                                                          ^^^^^
+ source.ts meta.function.ts meta.return.type.ts variable.parameter.ts
+                                                                ^^
+ source.ts meta.function.ts meta.return.type.ts keyword.operator.expression.is.ts
+                                                                   ^^^^^^
+ source.ts meta.function.ts meta.return.type.ts support.type.primitive.ts
+                                                                         ^
+ source.ts meta.function.ts punctuation.terminator.statement.ts
+>declare function assertIsArrayOfStrings(value: unknown): asserts value is string[];
+ ^^^^^^^
+ source.ts storage.modifier.ts
+         ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                  ^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.function.ts entity.name.function.ts
+                                        ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                         ^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                              ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                                ^^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts support.type.builtin.ts
+                                                       ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                        ^
+ source.ts meta.function.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                          ^^^^^^^
+ source.ts meta.function.ts meta.return.type.ts keyword.control.asserts.ts
+                                                                  ^^^^^
+ source.ts meta.function.ts meta.return.type.ts variable.parameter.ts
+                                                                        ^^
+ source.ts meta.function.ts meta.return.type.ts keyword.operator.expression.is.ts
+                                                                           ^^^^^^
+ source.ts meta.function.ts meta.return.type.ts support.type.primitive.ts
+                                                                                 ^
+ source.ts meta.function.ts meta.return.type.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                                  ^
+ source.ts meta.function.ts meta.return.type.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                                   ^
+ source.ts meta.function.ts punctuation.terminator.statement.ts
+>declare function assertDefined<T>(value: T): asserts value is NonNullable<T>;
+ ^^^^^^^
+ source.ts storage.modifier.ts
+         ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                  ^^^^^^^^^^^^^
+ source.ts meta.function.ts entity.name.function.ts
+                               ^
+ source.ts meta.function.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                ^
+ source.ts meta.function.ts meta.type.parameters.ts entity.name.type.ts
+                                 ^
+ source.ts meta.function.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                  ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                   ^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                        ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                          ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                                           ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                            ^
+ source.ts meta.function.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                              ^^^^^^^
+ source.ts meta.function.ts meta.return.type.ts keyword.control.asserts.ts
+                                                      ^^^^^
+ source.ts meta.function.ts meta.return.type.ts variable.parameter.ts
+                                                            ^^
+ source.ts meta.function.ts meta.return.type.ts keyword.operator.expression.is.ts
+                                                               ^^^^^^^^^^^
+ source.ts meta.function.ts meta.return.type.ts entity.name.type.ts
+                                                                          ^
+ source.ts meta.function.ts meta.return.type.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                                           ^
+ source.ts meta.function.ts meta.return.type.ts meta.type.parameters.ts entity.name.type.ts
+                                                                            ^
+ source.ts meta.function.ts meta.return.type.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                                             ^
+ source.ts meta.function.ts punctuation.terminator.statement.ts
+>
+>namespace Debug {
+ ^^^^^^^^^
+ source.ts meta.namespace.declaration.ts storage.type.namespace.ts
+           ^^^^^
+ source.ts meta.namespace.declaration.ts entity.name.type.module.ts
+                 ^
+ source.ts meta.namespace.declaration.ts meta.block.ts punctuation.definition.block.ts
+>    export declare function assert(value: unknown, message?: string): asserts value;
+     ^^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts keyword.control.export.ts
+            ^^^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts storage.modifier.ts
+                    ^^^^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts storage.type.function.ts
+                             ^^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts entity.name.function.ts
+                                   ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                    ^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                         ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                           ^^^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts support.type.builtin.ts
+                                                  ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                    ^^^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                                           ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.parameters.ts keyword.operator.optional.ts
+                                                            ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                                              ^^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                                                                    ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                                     ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                                       ^^^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.return.type.ts keyword.control.asserts.ts
+                                                                               ^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.return.type.ts variable.parameter.ts
+                                                                                    ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts punctuation.terminator.statement.ts
+>    export declare function assertDefined<T>(value: T): asserts value is NonNullable<T>;
+     ^^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts keyword.control.export.ts
+            ^^^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts storage.modifier.ts
+                    ^^^^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts storage.type.function.ts
+                             ^^^^^^^^^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts entity.name.function.ts
+                                          ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                           ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.type.parameters.ts entity.name.type.ts
+                                            ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                             ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                              ^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                                   ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                                     ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                                                      ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                       ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                         ^^^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.return.type.ts keyword.control.asserts.ts
+                                                                 ^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.return.type.ts variable.parameter.ts
+                                                                       ^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.return.type.ts keyword.operator.expression.is.ts
+                                                                          ^^^^^^^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.return.type.ts entity.name.type.ts
+                                                                                     ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.return.type.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                                                      ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.return.type.ts meta.type.parameters.ts entity.name.type.ts
+                                                                                       ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts meta.return.type.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                                                        ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.function.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.namespace.declaration.ts meta.block.ts punctuation.definition.block.ts
+>
+> class Test {
+  ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+        ^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    assert(value: unknown): asserts value {
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+            ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts variable.parameter.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                   ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts support.type.builtin.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                             ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.control.asserts.ts
+                                     ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts variable.parameter.ts
+                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>        if (value) return;
+         ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.conditional.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+             ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                    ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>        throw new Error();
+         ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.trycatch.ts
+               ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.new.ts keyword.operator.new.ts
+                   ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.new.ts entity.name.type.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>    isTest2(): this is Test2 {
+     ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts variable.parameter.ts
+                     ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.expression.is.ts
+                        ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts entity.name.type.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>        return this instanceof Test2;
+         ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.flow.ts
+                ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.language.this.ts
+                     ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.expression.instanceof.ts
+                                ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.readwrite.ts
+                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>    assertIsTest2(): asserts this is Test2 {
+     ^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                      ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.control.asserts.ts
+                              ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts variable.parameter.ts
+                                   ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.expression.is.ts
+                                      ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts entity.name.type.ts
+                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>        if (this instanceof Test2) return;
+         ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.conditional.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+             ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.language.this.ts
+                  ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.expression.instanceof.ts
+                             ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.readwrite.ts
+                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                                    ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.flow.ts
+                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>        throw new Error();
+         ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.trycatch.ts
+               ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.new.ts keyword.operator.new.ts
+                   ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.new.ts entity.name.type.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>    assertThis(): asserts this {
+     ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                   ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.control.asserts.ts
+                           ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts variable.parameter.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>        if (!this) return;
+         ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.conditional.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.logical.ts
+              ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.language.this.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                    ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.flow.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>        throw new Error();
+         ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.trycatch.ts
+               ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.new.ts keyword.operator.new.ts
+                   ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.new.ts entity.name.type.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>    bar() {
+     ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>        this.assertThis();
+         ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.language.this.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.accessor.ts
+              ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts entity.name.function.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>        this;
+         ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.language.this.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>    foo(x: unknown) {
+     ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts variable.parameter.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+            ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts support.type.builtin.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>        this.assert(typeof x === "string");
+         ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.language.this.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.accessor.ts
+              ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts entity.name.function.ts
+                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.expression.typeof.ts
+                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.readwrite.ts
+                              ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.comparison.ts
+                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                   ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts string.quoted.double.ts
+                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>        x.length;
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.object.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.accessor.ts
+           ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.property.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>        if (this.isTest2()) {
+         ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.conditional.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+             ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.language.this.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.accessor.ts
+                  ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts entity.name.function.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>            this.z;
+             ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.language.this.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.property.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>        }
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>        this.assertIsTest2();
+         ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.language.this.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.accessor.ts
+              ^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts entity.name.function.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>        this.z;
+         ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.language.this.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.accessor.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.property.ts
+               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

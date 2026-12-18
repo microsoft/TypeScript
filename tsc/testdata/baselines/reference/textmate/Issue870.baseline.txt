@@ -1,0 +1,84 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const a = [1]
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+            ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+             ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+>type Test<A> = {
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+           ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+            ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+              ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                ^
+ source.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts
+>    2: 2;
+     ^
+ source.ts meta.type.declaration.ts meta.object.type.ts constant.numeric.decimal.ts
+      ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+        ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts constant.numeric.decimal.ts
+         ^
+ source.ts meta.type.declaration.ts meta.object.type.ts punctuation.terminator.statement.ts
+>    3: 3;
+     ^
+ source.ts meta.type.declaration.ts meta.object.type.ts constant.numeric.decimal.ts
+      ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+        ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts constant.numeric.decimal.ts
+         ^
+ source.ts meta.type.declaration.ts meta.object.type.ts punctuation.terminator.statement.ts
+>}[A extends typeof a ? 2 : 3];
+ ^
+ source.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts
+  ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+   ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts entity.name.type.ts
+     ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts storage.modifier.ts
+             ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts keyword.operator.expression.typeof.ts
+                    ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts entity.name.type.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts keyword.operator.ternary.ts
+                        ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts constant.numeric.decimal.ts
+                          ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts keyword.operator.ternary.ts
+                            ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts constant.numeric.decimal.ts
+                             ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                              ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>const foo = 30;
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+               ^
+ source.ts punctuation.terminator.statement.ts

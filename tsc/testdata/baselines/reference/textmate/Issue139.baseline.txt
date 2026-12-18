@@ -1,0 +1,57 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>new new Proxy(function fn() {
+ ^^^
+ source.ts meta.new.ts keyword.operator.new.ts
+     ^^^
+ source.ts meta.new.ts entity.name.type.ts
+         ^^^^^
+ source.ts entity.name.function.ts
+              ^
+ source.ts meta.brace.round.ts
+               ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                        ^^
+ source.ts meta.function.ts entity.name.function.ts
+                          ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                           ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                             ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>    console.log(this.constructor.name);
+     ^^^^^^^
+ source.ts meta.function.ts meta.block.ts variable.other.object.ts
+            ^
+ source.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+             ^^^
+ source.ts meta.function.ts meta.block.ts entity.name.function.ts
+                ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                 ^^^^
+ source.ts meta.function.ts meta.block.ts variable.language.this.ts
+                     ^
+ source.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                      ^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                 ^
+ source.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                  ^^^^
+ source.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                      ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                       ^
+ source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>}, {});
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+  ^
+ source.ts punctuation.separator.comma.ts
+    ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+     ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+      ^
+ source.ts meta.brace.round.ts
+       ^
+ source.ts punctuation.terminator.statement.ts

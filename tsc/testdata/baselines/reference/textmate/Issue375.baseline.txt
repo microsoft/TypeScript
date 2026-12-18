@@ -1,0 +1,377 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>// @onlyOwnGrammar - As this has type assertion
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>class Foo {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    constructor(public x: string) {}
+     ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                 ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts storage.modifier.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts variable.parameter.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                           ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>
+>const foo1 = <Foo> { x: '1' };
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+            ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+              ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+               ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+                      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+                       ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts
+                           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+                              ^
+ source.ts punctuation.terminator.statement.ts
+>const foo2 = <Foo> {
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+            ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+              ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+               ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>    x: '2'
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>};
+ ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+  ^
+ source.ts punctuation.terminator.statement.ts
+>const foo3 =
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+            ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+>    <Foo> {
+     ^
+ source.ts keyword.operator.relational.ts
+      ^^^
+ source.ts variable.other.readwrite.ts
+         ^
+ source.ts keyword.operator.relational.ts
+           ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>        x: '3'
+         ^
+ source.ts meta.block.ts variable.other.readwrite.ts
+          ^
+ source.ts meta.block.ts keyword.operator.ternary.ts
+            ^
+ source.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+             ^
+ source.ts meta.block.ts string.quoted.single.ts
+              ^
+ source.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>    };
+     ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+      ^
+ source.ts punctuation.terminator.statement.ts
+>
+>let foos: Foo[] = <Foo[]> [
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+         ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+           ^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts entity.name.type.ts
+              ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+               ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                 ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                   ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                    ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+                        ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+                         ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                           ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+>    new Foo('4'),
+     ^^^
+ source.ts meta.new.ts keyword.operator.new.ts
+         ^^^
+ source.ts meta.new.ts entity.name.type.ts
+            ^
+ source.ts meta.brace.round.ts
+             ^
+ source.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+              ^
+ source.ts string.quoted.single.ts
+               ^
+ source.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                ^
+ source.ts meta.brace.round.ts
+                 ^
+ source.ts punctuation.separator.comma.ts
+>    <Foo>{ x: '5' },
+     ^
+ source.ts keyword.operator.relational.ts
+      ^^^
+ source.ts variable.other.readwrite.ts
+         ^
+ source.ts keyword.operator.relational.ts
+          ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+            ^
+ source.ts meta.block.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.block.ts keyword.operator.ternary.ts
+               ^
+ source.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                ^
+ source.ts meta.block.ts string.quoted.single.ts
+                 ^
+ source.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                   ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+                    ^
+ source.ts punctuation.separator.comma.ts
+>    <Foo>{
+     ^
+ source.ts keyword.operator.relational.ts
+      ^^^
+ source.ts variable.other.readwrite.ts
+         ^
+ source.ts keyword.operator.relational.ts
+          ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>        x: '6'
+         ^
+ source.ts meta.block.ts variable.other.readwrite.ts
+          ^
+ source.ts meta.block.ts keyword.operator.ternary.ts
+            ^
+ source.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+             ^
+ source.ts meta.block.ts string.quoted.single.ts
+              ^
+ source.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>    },
+     ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+      ^
+ source.ts punctuation.separator.comma.ts
+>];
+ ^
+ source.ts meta.brace.square.ts
+  ^
+ source.ts punctuation.terminator.statement.ts
+>
+>let obj = Object.assign(new Foo('7'), <Foo> { x: '8' },
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^^^^^^
+ source.ts meta.var.expr.ts variable.other.object.ts
+                 ^
+ source.ts meta.var.expr.ts punctuation.accessor.ts
+                  ^^^^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                        ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                         ^^^
+ source.ts meta.var.expr.ts meta.new.ts keyword.operator.new.ts
+                             ^^^
+ source.ts meta.var.expr.ts meta.new.ts entity.name.type.ts
+                                ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                 ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                  ^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+                                   ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                    ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                     ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                                       ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                                        ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                                           ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                                             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+                                                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                                                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts
+                                                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                                       ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+>    <Foo>{ x: '9' }, <Foo> { x: '10' }, <Foo>{
+     ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+      ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts
+                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+                    ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                      ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                       ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                          ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+                              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+                               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                  ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts
+                                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                       ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                                         ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                                          ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                                             ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                                              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>        x: '11'
+         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+             ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>    },
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+      ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+>    <Foo>{
+     ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+      ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>        x: '12'
+         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+             ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>    });
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+      ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+       ^
+ source.ts punctuation.terminator.statement.ts

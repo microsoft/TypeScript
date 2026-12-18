@@ -1,0 +1,57 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>if (targetAttribute) {
+ ^^
+ source.ts keyword.control.conditional.ts
+    ^
+ source.ts meta.brace.round.ts
+     ^^^^^^^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+                    ^
+ source.ts meta.brace.round.ts
+                      ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>    if (!(targetAttribute instanceof Attribute)) {
+     ^^
+ source.ts meta.block.ts keyword.control.conditional.ts
+        ^
+ source.ts meta.block.ts meta.brace.round.ts
+         ^
+ source.ts meta.block.ts keyword.operator.logical.ts
+          ^
+ source.ts meta.block.ts meta.brace.round.ts
+           ^^^^^^^^^^^^^^^
+ source.ts meta.block.ts variable.other.readwrite.ts
+                           ^^^^^^^^^^
+ source.ts meta.block.ts keyword.operator.expression.instanceof.ts
+                                      ^^^^^^^^^
+ source.ts meta.block.ts variable.other.readwrite.ts
+                                               ^
+ source.ts meta.block.ts meta.brace.round.ts
+                                                ^
+ source.ts meta.block.ts meta.brace.round.ts
+                                                  ^
+ source.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>        targetAttribute = new Attribute(targetAttribute);
+         ^^^^^^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                         ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                           ^^^
+ source.ts meta.block.ts meta.block.ts meta.new.ts keyword.operator.new.ts
+                               ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts meta.new.ts entity.name.type.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                         ^^^^^^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                        ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                         ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts

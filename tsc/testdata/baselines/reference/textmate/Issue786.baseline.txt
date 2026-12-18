@@ -1,0 +1,37 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const a = "6" / 2; /*comment*/ const b = 5;
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+            ^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+             ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+               ^
+ source.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+                 ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                  ^
+ source.ts punctuation.terminator.statement.ts
+                    ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                      ^^^^^^^
+ source.ts comment.block.ts
+                             ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+                                      ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+                                        ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                                          ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                                           ^
+ source.ts punctuation.terminator.statement.ts

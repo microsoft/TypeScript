@@ -1,0 +1,187 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>
+>   class ConstrainedBasedObjectcolection<T extends Core.Model.DataEntity>
+    ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+                                         ^
+ source.ts meta.class.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                          ^
+ source.ts meta.class.ts meta.type.parameters.ts entity.name.type.ts
+                                            ^^^^^^^
+ source.ts meta.class.ts meta.type.parameters.ts storage.modifier.ts
+                                                    ^^^^
+ source.ts meta.class.ts meta.type.parameters.ts entity.name.type.module.ts
+                                                        ^
+ source.ts meta.class.ts meta.type.parameters.ts punctuation.accessor.ts
+                                                         ^^^^^
+ source.ts meta.class.ts meta.type.parameters.ts entity.name.type.module.ts
+                                                              ^
+ source.ts meta.class.ts meta.type.parameters.ts punctuation.accessor.ts
+                                                               ^^^^^^^^^^
+ source.ts meta.class.ts meta.type.parameters.ts entity.name.type.ts
+                                                                         ^
+ source.ts meta.class.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+>     {
+      ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>          public GetState(): { [index : string]: string } 
+           ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                  ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts punctuation.definition.block.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.brace.square.ts
+                                 ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts variable.parameter.ts
+                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                         ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.annotation.ts support.type.primitive.ts
+                                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.annotation.ts
+                                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.ternary.ts
+                                                  ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.annotation.ts support.type.primitive.ts
+                                                         ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts
+>          {
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts punctuation.definition.block.ts
+>              if (this.ShouldFilter())
+               ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts entity.name.function.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                   ^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.parameters.ts
+                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                      ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts
+>                  return { fpn: this.CurrentFilter().PropertyOfDefinition.DisplayName, fpv: this.CuttrentFilter().FilterValue }
+ ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts
+                            ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts variable.object.property.ts
+                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                 ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts variable.language.this.ts
+                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts
+                                      ^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts entity.name.type.ts
+                                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts
+                                                      ^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts entity.name.type.module.ts
+                                                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts punctuation.accessor.ts
+                                                                           ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts entity.name.type.ts
+                                                                                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts punctuation.terminator.statement.ts
+                                                                                        ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts variable.object.property.ts
+                                                                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                                                             ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts variable.language.this.ts
+                                                                                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts
+                                                                                                  ^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts entity.name.type.ts
+                                                                                                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                                                                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                                                                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts
+                                                                                                                   ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts entity.name.type.ts
+                                                                                                                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts punctuation.definition.block.ts
+>              return {};
+               ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts entity.name.type.ts
+                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts punctuation.definition.block.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts punctuation.definition.block.ts
+                        ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts
+>          }
+ ^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts
+>
+>          public CurrentFilter: knockoutObservable<CollectionFilter<any>> = ko.observable<CollectionFilter<any>>();
+           ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts entity.name.type.ts
+                  ^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts variable.parameter.ts
+                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                 ^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.annotation.ts entity.name.type.ts
+                                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.annotation.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                    ^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.annotation.ts meta.type.parameters.ts entity.name.type.ts
+                                                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.annotation.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                                     ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.annotation.ts meta.type.parameters.ts meta.type.parameters.ts support.type.builtin.ts
+                                                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.annotation.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.annotation.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                                           ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts
+                                                                             ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts entity.name.type.module.ts
+                                                                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts punctuation.accessor.ts
+                                                                                ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts entity.name.type.ts
+                                                                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                                                           ^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.parameters.ts entity.name.type.ts
+                                                                                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                                                                            ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.parameters.ts meta.type.parameters.ts support.type.builtin.ts
+                                                                                                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                                                                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                                                                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                                                                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                                                                                   ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts
+>
+>     }
+ ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.object.type.ts
+> 
+>
+>
+>

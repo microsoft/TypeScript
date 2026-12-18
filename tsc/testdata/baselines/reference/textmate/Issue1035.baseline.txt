@@ -1,0 +1,62 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let var1;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+         ^
+ source.ts punctuation.terminator.statement.ts
+>
+>interface MyInterface {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^^^^^^^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+                       ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>    func<T = Lowercase<"StringLiteral">>(): T;
+ ^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts
+         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+          ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts entity.name.type.ts
+            ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts keyword.operator.assignment.ts
+              ^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts entity.name.type.ts
+                       ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                        ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts meta.type.parameters.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                         ^^^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts meta.type.parameters.ts string.quoted.double.ts
+                                      ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts meta.type.parameters.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                       ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                        ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                          ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                           ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                             ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts entity.name.type.ts
+                                              ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>
+>let var2;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+         ^
+ source.ts punctuation.terminator.statement.ts
+>

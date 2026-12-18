@@ -1,0 +1,180 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>interface PromiseLike<T> { 
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^^^^^^^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+                      ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                       ^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                        ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                          ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>    /** 
+     ^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>      * Attaches callbacks for the resolution and/or rejection of the Promise. 
+ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts
+>      * @param onfulfilled The callback to execute when the Promise is resolved. 
+ ^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts
+         ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts storage.type.class.jsdoc
+                ^^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts variable.other.jsdoc
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts
+>      * @param onrejected The callback to execute when the Promise is rejected.  
+ ^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts
+         ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts storage.type.class.jsdoc
+                ^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts variable.other.jsdoc
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts
+>      * @returns A Promise for the completion of which ever callback is executed.  
+ ^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts
+         ^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts storage.type.class.jsdoc
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts
+>      */
+       ^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): PromiseLike<TResult1 | TResult2>;  
+     ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts entity.name.function.ts
+         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+          ^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts entity.name.type.ts
+                   ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts keyword.operator.assignment.ts
+                     ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts entity.name.type.ts
+                      ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                        ^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts entity.name.type.ts
+                                 ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts keyword.operator.assignment.ts
+                                   ^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts support.type.builtin.ts
+                                        ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                          ^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts variable.parameter.ts
+                                                     ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts keyword.operator.optional.ts
+                                                      ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                                        ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                          ^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.type.paren.cover.ts variable.parameter.ts
+                                                               ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.type.paren.cover.ts keyword.operator.type.annotation.ts
+                                                                 ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.type.paren.cover.ts entity.name.type.ts
+                                                                  ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                                    ^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts storage.type.function.arrow.ts
+                                                                       ^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts entity.name.type.ts
+                                                                                ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts keyword.operator.type.ts
+                                                                                  ^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts entity.name.type.ts
+                                                                                             ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                                                              ^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.type.parameters.ts entity.name.type.ts
+                                                                                                      ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                                                                       ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                                                                         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.ts
+                                                                                                           ^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts support.type.builtin.ts
+                                                                                                                     ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.ts
+                                                                                                                       ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts constant.language.null.ts
+                                                                                                                           ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                                                                                             ^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts variable.parameter.ts
+                                                                                                                                       ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts keyword.operator.optional.ts
+                                                                                                                                        ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                                                                                                                          ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                                                                                                           ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                                                                                                            ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.type.paren.cover.ts variable.parameter.ts
+                                                                                                                                                  ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.type.paren.cover.ts keyword.operator.type.annotation.ts
+                                                                                                                                                    ^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.type.paren.cover.ts support.type.builtin.ts
+                                                                                                                                                       ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                                                                                                                         ^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts storage.type.function.arrow.ts
+                                                                                                                                                            ^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts entity.name.type.ts
+                                                                                                                                                                     ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts keyword.operator.type.ts
+                                                                                                                                                                       ^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts entity.name.type.ts
+                                                                                                                                                                                  ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                                                                                                                                                   ^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.type.parameters.ts entity.name.type.ts
+                                                                                                                                                                                           ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                                                                                                                                                            ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                                                                                                                                                              ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.ts
+                                                                                                                                                                                                ^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts support.type.builtin.ts
+                                                                                                                                                                                                          ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.ts
+                                                                                                                                                                                                            ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts constant.language.null.ts
+                                                                                                                                                                                                                ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                                                                                                                                                                                 ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                                                                                                                                                                                   ^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts entity.name.type.ts
+                                                                                                                                                                                                                              ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                                                                                                                                                                                               ^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.type.parameters.ts entity.name.type.ts
+                                                                                                                                                                                                                                        ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.type.parameters.ts keyword.operator.type.ts
+                                                                                                                                                                                                                                          ^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.type.parameters.ts entity.name.type.ts
+                                                                                                                                                                                                                                                  ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                                                                                                                                                                                                                   ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>}  
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>

@@ -1,0 +1,124 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>interface X {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+             ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>    readonly a: number;
+     ^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts storage.modifier.ts
+              ^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+               ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                 ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+                       ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>    readonly b?: number;
+     ^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts storage.modifier.ts
+              ^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+               ^
+ source.ts meta.interface.ts meta.interface.body.ts keyword.operator.optional.ts
+                ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                  ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+                        ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>
+>class C {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    readonly a: number;
+     ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+               ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                 ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>    readonly b = 1;
+     ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts constant.numeric.decimal.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>
+>var p: { readonly a: number, b: number }
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+      ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+        ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts punctuation.definition.block.ts
+          ^^^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts storage.modifier.ts
+                   ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts variable.object.property.ts
+                    ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                      ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts meta.return.type.ts support.type.primitive.ts
+                            ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts punctuation.terminator.statement.ts
+                              ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts variable.object.property.ts
+                               ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                 ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts meta.return.type.ts support.type.primitive.ts
+                                        ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts punctuation.definition.block.ts
+>let xx: { readonly [x: string]: string };
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+         ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts punctuation.definition.block.ts
+           ^^^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts storage.modifier.ts
+                    ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts meta.brace.square.ts
+                     ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts variable.parameter.ts
+                      ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                        ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts meta.type.annotation.ts support.type.primitive.ts
+                              ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts meta.type.annotation.ts
+                               ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.ternary.ts
+                                 ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts meta.type.annotation.ts support.type.primitive.ts
+                                        ^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.object.type.ts

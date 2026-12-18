@@ -1,0 +1,92 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>return new vscode.Variable(property.name, displayValue, variablesReference);
+ ^^^^^^
+ source.ts keyword.control.flow.ts
+        ^^^
+ source.ts meta.new.ts keyword.operator.new.ts
+            ^^^^^^
+ source.ts meta.new.ts entity.name.type.ts
+                  ^
+ source.ts punctuation.accessor.ts
+                   ^^^^^^^^
+ source.ts entity.name.function.ts
+                           ^
+ source.ts meta.brace.round.ts
+                            ^^^^^^^^
+ source.ts variable.other.object.ts
+                                    ^
+ source.ts punctuation.accessor.ts
+                                     ^^^^
+ source.ts variable.other.property.ts
+                                         ^
+ source.ts punctuation.separator.comma.ts
+                                           ^^^^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+                                                       ^
+ source.ts punctuation.separator.comma.ts
+                                                         ^^^^^^^^^^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+                                                                           ^
+ source.ts meta.brace.round.ts
+                                                                            ^
+ source.ts punctuation.terminator.statement.ts
+>angular.module('app')
+ ^^^^^^^
+ source.ts variable.other.object.ts
+        ^
+ source.ts punctuation.accessor.ts
+         ^^^^^^
+ source.ts entity.name.function.ts
+               ^
+ source.ts meta.brace.round.ts
+                ^
+ source.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                 ^^^
+ source.ts string.quoted.single.ts
+                    ^
+ source.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                     ^
+ source.ts meta.brace.round.ts
+>this._connections.delete(connection.id);
+ ^^^^
+ source.ts variable.language.this.ts
+     ^
+ source.ts punctuation.accessor.ts
+      ^^^^^^^^^^^^
+ source.ts variable.other.property.ts
+                  ^
+ source.ts punctuation.accessor.ts
+                   ^^^^^^
+ source.ts entity.name.function.ts
+                         ^
+ source.ts meta.brace.round.ts
+                          ^^^^^^^^^^
+ source.ts variable.other.object.ts
+                                    ^
+ source.ts punctuation.accessor.ts
+                                     ^^
+ source.ts variable.other.property.ts
+                                       ^
+ source.ts meta.brace.round.ts
+                                        ^
+ source.ts punctuation.terminator.statement.ts
+>this._waitingConnections.delete(connection);
+ ^^^^
+ source.ts variable.language.this.ts
+     ^
+ source.ts punctuation.accessor.ts
+      ^^^^^^^^^^^^^^^^^^^
+ source.ts variable.other.property.ts
+                         ^
+ source.ts punctuation.accessor.ts
+                          ^^^^^^
+ source.ts entity.name.function.ts
+                                ^
+ source.ts meta.brace.round.ts
+                                 ^^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+                                           ^
+ source.ts meta.brace.round.ts
+                                            ^
+ source.ts punctuation.terminator.statement.ts

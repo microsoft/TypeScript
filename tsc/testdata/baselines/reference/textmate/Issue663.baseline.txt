@@ -1,0 +1,76 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>export default function foo(): void;
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^^^
+ source.ts keyword.control.default.ts
+                ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                         ^^^
+ source.ts meta.function.ts entity.name.function.ts
+                            ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                             ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                              ^
+ source.ts meta.function.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                ^^^^
+ source.ts meta.function.ts meta.return.type.ts support.type.primitive.ts
+                                    ^
+ source.ts meta.function.ts punctuation.terminator.statement.ts
+>export default function foo(bar: string): void;
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^^^
+ source.ts keyword.control.default.ts
+                ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                         ^^^
+ source.ts meta.function.ts entity.name.function.ts
+                            ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                             ^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                  ^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                                        ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                         ^
+ source.ts meta.function.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                           ^^^^
+ source.ts meta.function.ts meta.return.type.ts support.type.primitive.ts
+                                               ^
+ source.ts meta.function.ts punctuation.terminator.statement.ts
+>export default function foo(bar?: string): void
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^^^
+ source.ts keyword.control.default.ts
+                ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                         ^^^
+ source.ts meta.function.ts entity.name.function.ts
+                            ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                             ^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                ^
+ source.ts meta.function.ts meta.parameters.ts keyword.operator.optional.ts
+                                 ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                   ^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                                         ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                          ^
+ source.ts meta.function.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                            ^^^^
+ source.ts meta.function.ts meta.return.type.ts support.type.primitive.ts
+>{ }
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+   ^
+ source.ts meta.block.ts punctuation.definition.block.ts

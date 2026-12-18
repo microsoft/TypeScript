@@ -331,40 +331,6 @@ func GetOperatorPrecedence(nodeKind Kind, operatorKind Kind, flags OperatorPrece
 	}
 }
 
-// Gets the precedence of a binary operator
-func GetBinaryOperatorPrecedence(operatorKind Kind) OperatorPrecedence {
-	switch operatorKind {
-	case KindQuestionQuestionToken:
-		return OperatorPrecedenceCoalesce
-	case KindBarBarToken:
-		return OperatorPrecedenceLogicalOR
-	case KindAmpersandAmpersandToken:
-		return OperatorPrecedenceLogicalAND
-	case KindBarToken:
-		return OperatorPrecedenceBitwiseOR
-	case KindCaretToken:
-		return OperatorPrecedenceBitwiseXOR
-	case KindAmpersandToken:
-		return OperatorPrecedenceBitwiseAND
-	case KindEqualsEqualsToken, KindExclamationEqualsToken, KindEqualsEqualsEqualsToken, KindExclamationEqualsEqualsToken:
-		return OperatorPrecedenceEquality
-	case KindLessThanToken, KindGreaterThanToken, KindLessThanEqualsToken, KindGreaterThanEqualsToken,
-		KindInstanceOfKeyword, KindInKeyword, KindAsKeyword, KindSatisfiesKeyword:
-		return OperatorPrecedenceRelational
-	case KindLessThanLessThanToken, KindGreaterThanGreaterThanToken, KindGreaterThanGreaterThanGreaterThanToken:
-		return OperatorPrecedenceShift
-	case KindPlusToken, KindMinusToken:
-		return OperatorPrecedenceAdditive
-	case KindAsteriskToken, KindSlashToken, KindPercentToken:
-		return OperatorPrecedenceMultiplicative
-	case KindAsteriskAsteriskToken:
-		return OperatorPrecedenceExponentiation
-	}
-	// -1 is lower than all other precedences.  Returning it will cause binary expression
-	// parsing to stop.
-	return OperatorPrecedenceInvalid
-}
-
 // Gets the leftmost expression of an expression, e.g. `a` in `a.b`, `a[b]`, `a++`, `a+b`, `a?b:c`, `a as B`, etc.
 func GetLeftmostExpression(node *Expression, stopAtCallExpressions bool) *Expression {
 	for {

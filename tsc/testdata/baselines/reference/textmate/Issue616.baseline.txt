@@ -1,0 +1,58 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const func = () => (
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+            ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+              ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+               ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                 ^^
+ source.ts meta.var.expr.ts meta.arrow.ts storage.type.function.arrow.ts
+                    ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+>  getValue()
+   ^^^^^^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+           ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+            ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+>)
+ ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+>
+>const Comp = () => (
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+            ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+              ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+               ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                 ^^
+ source.ts meta.var.expr.ts meta.arrow.ts storage.type.function.arrow.ts
+                    ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+>  class extends React.Component {
+   ^^^^^
+ source.ts meta.var.expr.ts meta.class.ts storage.type.class.ts
+         ^^^^^^^
+ source.ts meta.var.expr.ts meta.class.ts entity.name.type.class.ts
+                ^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.class.ts
+                                 ^
+ source.ts meta.var.expr.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>  }
+   ^
+ source.ts meta.var.expr.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>)
+ ^
+ source.ts meta.var.expr.ts meta.brace.round.ts

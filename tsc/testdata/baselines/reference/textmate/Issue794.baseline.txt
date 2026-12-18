@@ -1,0 +1,50 @@
+Grammar: TypeScriptReact.tmLanguage.json
+-----------------------------------
+>// @onlyOwnGrammar - contains jsx
+ ^^
+ source.tsx comment.line.double-slash.tsx punctuation.definition.comment.tsx
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.tsx comment.line.double-slash.tsx
+><Image source={image} style={{ aspectRatio: image.width! / image.height! }} />
+ ^
+ source.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+  ^^^^^
+ source.tsx meta.tag.tsx support.class.component.tsx
+        ^^^^^^
+ source.tsx meta.tag.tsx entity.other.attribute-name.tsx
+              ^
+ source.tsx meta.tag.tsx keyword.operator.assignment.tsx
+               ^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.section.embedded.begin.tsx
+                ^^^^^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx variable.other.readwrite.tsx
+                     ^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.section.embedded.end.tsx
+                       ^^^^^
+ source.tsx meta.tag.tsx entity.other.attribute-name.tsx
+                            ^
+ source.tsx meta.tag.tsx keyword.operator.assignment.tsx
+                             ^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.section.embedded.begin.tsx
+                              ^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx meta.objectliteral.tsx punctuation.definition.block.tsx
+                                ^^^^^^^^^^^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx meta.objectliteral.tsx meta.object-literal.key.tsx
+                                           ^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx meta.objectliteral.tsx punctuation.separator.key-value.tsx
+                                             ^^^^^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx meta.objectliteral.tsx variable.other.object.tsx
+                                                  ^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx meta.objectliteral.tsx punctuation.accessor.tsx
+                                                   ^^^^^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx meta.objectliteral.tsx variable.other.property.tsx
+                                                        ^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx meta.objectliteral.tsx keyword.operator.logical.tsx
+                                                          ^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx meta.objectliteral.tsx string.regexp.tsx punctuation.definition.string.begin.tsx
+                                                           ^^^^^^^^^^^^^^^^^^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx meta.objectliteral.tsx string.regexp.tsx
+                                                                             ^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx meta.objectliteral.tsx string.regexp.tsx punctuation.definition.string.end.tsx
+                                                                              ^
+ source.tsx meta.tag.tsx meta.embedded.expression.tsx meta.objectliteral.tsx keyword.operator.relational.tsx

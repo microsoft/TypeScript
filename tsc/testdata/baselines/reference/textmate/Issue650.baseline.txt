@@ -1,0 +1,20 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>export /* comment */ class MyClass{
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+          ^^^^^^^^^
+ source.ts comment.block.ts
+                   ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                      ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+                            ^^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+                                   ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

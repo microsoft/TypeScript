@@ -1,0 +1,200 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class C {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>
+>  a(){return false}
+   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+       ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.flow.ts
+              ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts constant.language.boolean.false.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>  b(){return false}
+   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+       ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.flow.ts
+              ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts constant.language.boolean.false.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>
+>  Works(){
+   ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>    return this.a()
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.flow.ts
+            ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.language.this.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.accessor.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts entity.name.function.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+>    ? true
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.ternary.ts
+       ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts constant.language.boolean.true.ts
+>    : this.b()
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.ternary.ts
+       ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.language.this.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.accessor.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts entity.name.function.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+>      ? false
+       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.ternary.ts
+         ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts constant.language.boolean.false.ts
+>      : true;
+       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.ternary.ts
+         ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts constant.language.boolean.true.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>  }
+   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>
+>  doesNotWork = () =>
+   ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+               ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                    ^^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts storage.type.function.arrow.ts
+>    this.a()
+ ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>    ? true
+ ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts
+       ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+>    : this.b()
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+       ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts variable.language.this.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts entity.name.type.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.brace.round.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.paren.cover.ts meta.brace.round.ts
+>      ? false
+       ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.ternary.ts
+         ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts constant.language.boolean.false.ts
+>      : true; // fails for apparently any keyword, e.g. "undefined", "null", ...
+       ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.ternary.ts
+         ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts constant.language.boolean.true.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+               ^^
+ source.ts meta.class.ts meta.class.body.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.line.double-slash.ts
+>
+>  alsoWorks = () =>
+   ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+               ^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                  ^^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts storage.type.function.arrow.ts
+>    this.a() ? true : this.b() ? false : true;
+ ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+             ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                       ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts variable.language.this.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts
+                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts entity.name.type.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.type.paren.cover.ts meta.brace.round.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.ternary.ts
+                                  ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts constant.language.boolean.false.ts
+                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.ternary.ts
+                                          ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts constant.language.boolean.true.ts
+                                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts punctuation.terminator.statement.ts
+>
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

@@ -1,0 +1,1578 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>/*
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+>Tests for comments in general.
+ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.ts
+>
+>Pull requests:
+ ^^^^^^^^^^^^^^^
+ source.ts comment.block.ts
+>	- https://github.com/Microsoft/TypeScript-Sublime-Plugin/pull/307
+ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.ts
+>	- https://github.com/Microsoft/TypeScript-Sublime-Plugin/pull/308
+ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.ts
+>*/
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+>
+>var /* comment */ x: string = "yahoo";
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+       ^^^^^^^^^
+ source.ts meta.var.expr.ts comment.block.ts
+                ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+                   ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                    ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                      ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts support.type.primitive.ts
+                             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                               ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                ^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                                     ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                      ^
+ source.ts punctuation.terminator.statement.ts
+>var x /* comment */: string = "yahoo";
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+         ^^^^^^^^^
+ source.ts meta.var.expr.ts comment.block.ts
+                  ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+                    ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                      ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts support.type.primitive.ts
+                             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                               ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                ^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                                     ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                      ^
+ source.ts punctuation.terminator.statement.ts
+>var x: /* comment */ string = "yahoo";
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+      ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+        ^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts comment.block.ts punctuation.definition.comment.ts
+          ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts comment.block.ts
+                   ^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts comment.block.ts punctuation.definition.comment.ts
+                      ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts support.type.primitive.ts
+                             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                               ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                ^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                                     ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                      ^
+ source.ts punctuation.terminator.statement.ts
+>var x: string /* comment */ = "yahoo";
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+      ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+        ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts support.type.primitive.ts
+               ^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts comment.block.ts punctuation.definition.comment.ts
+                 ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts comment.block.ts
+                          ^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts comment.block.ts punctuation.definition.comment.ts
+                             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                               ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                ^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                                     ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                      ^
+ source.ts punctuation.terminator.statement.ts
+>var x: string = /* comment */ "yahoo";
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+      ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+        ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts support.type.primitive.ts
+               ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                 ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+                   ^^^^^^^^^
+ source.ts meta.var.expr.ts comment.block.ts
+                            ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+                               ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                ^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                                     ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                      ^
+ source.ts punctuation.terminator.statement.ts
+>var x: string = "yahoo" /* comment */;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+      ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+        ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts support.type.primitive.ts
+               ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                 ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                  ^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                       ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                         ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+                           ^^^^^^^^^
+ source.ts meta.var.expr.ts comment.block.ts
+                                    ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+                                      ^
+ source.ts punctuation.terminator.statement.ts
+>var x: string = "yahoo"; /* comment */
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+      ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+        ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts support.type.primitive.ts
+               ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                 ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                  ^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                       ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                        ^
+ source.ts punctuation.terminator.statement.ts
+                          ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                            ^^^^^^^^^
+ source.ts comment.block.ts
+                                     ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+>
+>var /* comment */ x: string = "yahoo"
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+       ^^^^^^^^^
+ source.ts meta.var.expr.ts comment.block.ts
+                ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+                   ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                    ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                      ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts support.type.primitive.ts
+                             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                               ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                ^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                                     ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+>var x /* comment */: string = "yahoo"
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+         ^^^^^^^^^
+ source.ts meta.var.expr.ts comment.block.ts
+                  ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+                    ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                      ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts support.type.primitive.ts
+                             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                               ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                ^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                                     ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+>var x: /* comment */ string = "yahoo"
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+      ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+        ^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts comment.block.ts punctuation.definition.comment.ts
+          ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts comment.block.ts
+                   ^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts comment.block.ts punctuation.definition.comment.ts
+                      ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts support.type.primitive.ts
+                             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                               ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                ^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                                     ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+>var x: string /* comment */ = "yahoo"
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+      ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+        ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts support.type.primitive.ts
+               ^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts comment.block.ts punctuation.definition.comment.ts
+                 ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts comment.block.ts
+                          ^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts comment.block.ts punctuation.definition.comment.ts
+                             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                               ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                ^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                                     ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+>var x: string = /* comment */ "yahoo"
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+      ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+        ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts support.type.primitive.ts
+               ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                 ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+                   ^^^^^^^^^
+ source.ts meta.var.expr.ts comment.block.ts
+                            ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+                               ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                ^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                                     ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+>var x: string = "yahoo" /* comment */
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+      ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+        ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts support.type.primitive.ts
+               ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                 ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                  ^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                       ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                         ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+                           ^^^^^^^^^
+ source.ts meta.var.expr.ts comment.block.ts
+                                    ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+>
+>/**/ interface i extends i1, i2, i3 {}
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+   ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+      ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+                ^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+                  ^^^^^^^
+ source.ts meta.interface.ts meta.heritage-clause.ts storage.modifier.ts
+                          ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                            ^
+ source.ts meta.interface.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                              ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                ^
+ source.ts meta.interface.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                                  ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                     ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+                                      ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>interface /**/ i extends i1, i2, i3 {}
+ ^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+           ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+             ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                ^
+ source.ts variable.other.readwrite.ts
+                  ^^^^^^^
+ source.ts variable.other.readwrite.ts
+                          ^^
+ source.ts variable.other.readwrite.ts
+                            ^
+ source.ts punctuation.separator.comma.ts
+                              ^^
+ source.ts variable.other.readwrite.ts
+                                ^
+ source.ts punctuation.separator.comma.ts
+                                  ^^
+ source.ts variable.other.readwrite.ts
+                                     ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+                                      ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>interface i /**/ extends i1, i2, i3 {}
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+             ^^
+ source.ts meta.interface.ts comment.block.ts punctuation.definition.comment.ts
+               ^^
+ source.ts meta.interface.ts comment.block.ts punctuation.definition.comment.ts
+                  ^^^^^^^
+ source.ts meta.interface.ts meta.heritage-clause.ts storage.modifier.ts
+                          ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                            ^
+ source.ts meta.interface.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                              ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                ^
+ source.ts meta.interface.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                                  ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                     ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+                                      ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>interface i extends /**/ i1, i2, i3 {}
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+             ^^^^^^^
+ source.ts meta.interface.ts meta.heritage-clause.ts storage.modifier.ts
+                     ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                       ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                          ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                            ^
+ source.ts meta.interface.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                              ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                ^
+ source.ts meta.interface.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                                  ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                     ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+                                      ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>interface i extends i1 /**/, i2, i3 {}
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+             ^^^^^^^
+ source.ts meta.interface.ts meta.heritage-clause.ts storage.modifier.ts
+                     ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                        ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                          ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                            ^
+ source.ts meta.interface.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                              ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                ^
+ source.ts meta.interface.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                                  ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                     ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+                                      ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>interface i extends i1, /**/ i2, i3 {}
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+             ^^^^^^^
+ source.ts meta.interface.ts meta.heritage-clause.ts storage.modifier.ts
+                     ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                       ^
+ source.ts meta.interface.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                         ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                           ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                              ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                ^
+ source.ts meta.interface.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                                  ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                     ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+                                      ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>interface i extends i1, i2 /**/, i3 {}
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+             ^^^^^^^
+ source.ts meta.interface.ts meta.heritage-clause.ts storage.modifier.ts
+                     ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                       ^
+ source.ts meta.interface.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                         ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                            ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                              ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                ^
+ source.ts meta.interface.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                                  ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                     ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+                                      ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>interface i extends i1, i2, /**/ i3 {}
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+             ^^^^^^^
+ source.ts meta.interface.ts meta.heritage-clause.ts storage.modifier.ts
+                     ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                       ^
+ source.ts meta.interface.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                         ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                           ^
+ source.ts meta.interface.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                             ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                               ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                  ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                     ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+                                      ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>interface i extends i1, i2, i3 /**/ {}
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+             ^^^^^^^
+ source.ts meta.interface.ts meta.heritage-clause.ts storage.modifier.ts
+                     ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                       ^
+ source.ts meta.interface.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                         ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                           ^
+ source.ts meta.interface.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                             ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                  ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                     ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+                                      ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>/**/ interface /**/ i /**/ extends /**/ i1, /**/ i2, /**/ i3 /**/ {}
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+   ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+      ^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+                ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                  ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                     ^
+ source.ts variable.other.readwrite.ts
+                       ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                         ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                            ^^^^^^^
+ source.ts variable.other.readwrite.ts
+                                    ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                      ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                         ^^
+ source.ts variable.other.readwrite.ts
+                                           ^
+ source.ts punctuation.separator.comma.ts
+                                             ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                               ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                                  ^^
+ source.ts variable.other.readwrite.ts
+                                                    ^
+ source.ts punctuation.separator.comma.ts
+                                                      ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                                        ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                                           ^^
+ source.ts variable.other.readwrite.ts
+                                                              ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                                                ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                                                   ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+                                                                    ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>/**/ interface /**/ i /**/ extends /**/ i1 /**/ , /**/ i2 /**/ , /**/ i3 /**/ {}
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+   ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+      ^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+                ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                  ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                     ^
+ source.ts variable.other.readwrite.ts
+                       ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                         ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                            ^^^^^^^
+ source.ts variable.other.readwrite.ts
+                                    ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                      ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                         ^^
+ source.ts variable.other.readwrite.ts
+                                            ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                              ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                                 ^
+ source.ts punctuation.separator.comma.ts
+                                                   ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                                     ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                                        ^^
+ source.ts variable.other.readwrite.ts
+                                                           ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                                             ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                                                ^
+ source.ts punctuation.separator.comma.ts
+                                                                  ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                                                    ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                                                       ^^
+ source.ts variable.other.readwrite.ts
+                                                                          ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                                                            ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                                                                               ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+                                                                                ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>
+>/**/class i extends c1,c2,c3{}
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+   ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+     ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+           ^
+ source.ts meta.class.ts entity.name.type.class.ts
+             ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                     ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                       ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                        ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                          ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                           ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class/**/i extends c1,c2,c3{}
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+      ^^
+ source.ts meta.class.ts comment.block.ts punctuation.definition.comment.ts
+        ^^
+ source.ts meta.class.ts comment.block.ts punctuation.definition.comment.ts
+          ^^
+ source.ts meta.class.ts
+            ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                    ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                      ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                       ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                         ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                          ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                            ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class i/**/extends c1,c2,c3{}
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+        ^^
+ source.ts meta.class.ts comment.block.ts punctuation.definition.comment.ts
+          ^^
+ source.ts meta.class.ts comment.block.ts punctuation.definition.comment.ts
+            ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                    ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                      ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                       ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                         ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                          ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                            ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class i extends/**/c1,c2,c3{}
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                  ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                    ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                      ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                       ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                         ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                          ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                            ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class i extends c1/**/,c2,c3{}
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                 ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                   ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                     ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                       ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                        ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                          ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                           ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class i extends c1,/**/c2,c3{}
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                 ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                   ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                    ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                      ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                        ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                          ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                           ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class i extends c1,c2/**/,c3{}
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                 ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                   ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                    ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                      ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                        ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                          ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                           ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class i extends c1,c2,/**/c3{}
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                 ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                   ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                    ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                      ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                       ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                         ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                           ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class i extends c1,c2,c3/**/{}
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                 ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                   ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                    ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                      ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                       ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                         ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                           ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>/**/class/**/i/**/extends/**/c1,/**/c2,/**/c3/**/{}
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+   ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+     ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+          ^^
+ source.ts meta.class.ts comment.block.ts punctuation.definition.comment.ts
+            ^^
+ source.ts meta.class.ts comment.block.ts punctuation.definition.comment.ts
+              ^
+ source.ts meta.class.ts
+               ^^
+ source.ts meta.class.ts comment.block.ts punctuation.definition.comment.ts
+                 ^^
+ source.ts meta.class.ts comment.block.ts punctuation.definition.comment.ts
+                   ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                          ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                            ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                              ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                                 ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                   ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                     ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                       ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                                        ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                          ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                            ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                              ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                                ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                                  ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+                                                   ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>/**/class/**/i/**/extends/**/c1/**/,/**/c2/**/,/**/c3/**/{}
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+   ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+     ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+          ^^
+ source.ts meta.class.ts comment.block.ts punctuation.definition.comment.ts
+            ^^
+ source.ts meta.class.ts comment.block.ts punctuation.definition.comment.ts
+              ^
+ source.ts meta.class.ts
+               ^^
+ source.ts meta.class.ts comment.block.ts punctuation.definition.comment.ts
+                 ^^
+ source.ts meta.class.ts comment.block.ts punctuation.definition.comment.ts
+                   ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                          ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                            ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                              ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                  ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                    ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                                     ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                       ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                         ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                           ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                             ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                               ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                                                ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                                  ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                                    ^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                                      ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                                        ^^
+ source.ts meta.class.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                                          ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+                                                           ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>
+>interface KeyValuePair/**/<K, V> extends Array<K | V> { 0: K; 1: V; }
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^^^^^^^^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+                       ^^
+ source.ts meta.interface.ts comment.block.ts punctuation.definition.comment.ts
+                         ^^
+ source.ts meta.interface.ts comment.block.ts punctuation.definition.comment.ts
+                           ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                            ^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                             ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                               ^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                                ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                  ^^^^^^^
+ source.ts meta.interface.ts meta.heritage-clause.ts storage.modifier.ts
+                                          ^^^^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                               ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts entity.name.type.ts
+                                                  ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts keyword.operator.type.ts
+                                                    ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts entity.name.type.ts
+                                                     ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                       ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+                                                         ^
+ source.ts meta.interface.ts meta.interface.body.ts constant.numeric.decimal.ts
+                                                          ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                            ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts entity.name.type.ts
+                                                             ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+                                                               ^
+ source.ts meta.interface.ts meta.interface.body.ts constant.numeric.decimal.ts
+                                                                ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                                  ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts entity.name.type.ts
+                                                                   ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+                                                                     ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>interface KeyValuePair<K, V>/**/extends Array<K | V> { 0: K; 1: V; }
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^^^^^^^^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+                       ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                        ^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                         ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                           ^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                            ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                             ^^
+ source.ts meta.interface.ts comment.block.ts punctuation.definition.comment.ts
+                               ^^
+ source.ts meta.interface.ts comment.block.ts punctuation.definition.comment.ts
+                                 ^^^^^^^
+ source.ts meta.interface.ts meta.heritage-clause.ts storage.modifier.ts
+                                         ^^^^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                              ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                               ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts entity.name.type.ts
+                                                 ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts keyword.operator.type.ts
+                                                   ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts entity.name.type.ts
+                                                    ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                      ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+                                                        ^
+ source.ts meta.interface.ts meta.interface.body.ts constant.numeric.decimal.ts
+                                                         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                           ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts entity.name.type.ts
+                                                            ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+                                                              ^
+ source.ts meta.interface.ts meta.interface.body.ts constant.numeric.decimal.ts
+                                                               ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                                 ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts entity.name.type.ts
+                                                                  ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+                                                                    ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>interface KeyValuePair<K, V> extends/**/Array<K | V> { 0: K; 1: V; }
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^^^^^^^^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+                       ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                        ^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                         ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                           ^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                            ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                              ^^^^^^^
+ source.ts meta.interface.ts meta.heritage-clause.ts storage.modifier.ts
+                                     ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                       ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                         ^^^^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                              ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                               ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts entity.name.type.ts
+                                                 ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts keyword.operator.type.ts
+                                                   ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts entity.name.type.ts
+                                                    ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                      ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+                                                        ^
+ source.ts meta.interface.ts meta.interface.body.ts constant.numeric.decimal.ts
+                                                         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                           ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts entity.name.type.ts
+                                                            ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+                                                              ^
+ source.ts meta.interface.ts meta.interface.body.ts constant.numeric.decimal.ts
+                                                               ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                                 ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts entity.name.type.ts
+                                                                  ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+                                                                    ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>interface KeyValuePair<K, V> extends Array/**/<K | V> { 0: K; 1: V; }
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^^^^^^^^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+                       ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                        ^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                         ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                           ^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                            ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                              ^^^^^^^
+ source.ts meta.interface.ts meta.heritage-clause.ts storage.modifier.ts
+                                      ^^^^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                           ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                             ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                               ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts entity.name.type.ts
+                                                  ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts keyword.operator.type.ts
+                                                    ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts entity.name.type.ts
+                                                     ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                       ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+                                                         ^
+ source.ts meta.interface.ts meta.interface.body.ts constant.numeric.decimal.ts
+                                                          ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                            ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts entity.name.type.ts
+                                                             ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+                                                               ^
+ source.ts meta.interface.ts meta.interface.body.ts constant.numeric.decimal.ts
+                                                                ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                                  ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts entity.name.type.ts
+                                                                   ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+                                                                     ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>interface KeyValuePair<K, V> extends Array<K | V>/**/{ 0: K; 1: V; }
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^^^^^^^^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+                       ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                        ^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                         ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                           ^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                            ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                              ^^^^^^^
+ source.ts meta.interface.ts meta.heritage-clause.ts storage.modifier.ts
+                                      ^^^^^
+ source.ts meta.interface.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                           ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                            ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts entity.name.type.ts
+                                              ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts keyword.operator.type.ts
+                                                ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts entity.name.type.ts
+                                                 ^
+ source.ts meta.interface.ts meta.heritage-clause.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                  ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                                    ^^
+ source.ts meta.interface.ts meta.heritage-clause.ts comment.block.ts punctuation.definition.comment.ts
+                                                      ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+                                                        ^
+ source.ts meta.interface.ts meta.interface.body.ts constant.numeric.decimal.ts
+                                                         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                           ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts entity.name.type.ts
+                                                            ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+                                                              ^
+ source.ts meta.interface.ts meta.interface.body.ts constant.numeric.decimal.ts
+                                                               ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                                 ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts entity.name.type.ts
+                                                                  ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+                                                                    ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>
+>interface G/**/<extends_, _extends extends Function> {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+            ^^
+ source.ts meta.interface.ts comment.block.ts punctuation.definition.comment.ts
+              ^^
+ source.ts meta.interface.ts comment.block.ts punctuation.definition.comment.ts
+                ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                 ^^^^^^^^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                         ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                           ^^^^^^^^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                                    ^^^^^^^
+ source.ts meta.interface.ts meta.type.parameters.ts storage.modifier.ts
+                                            ^^^^^^^^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                                                    ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                      ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>    f<V extends U>(x: V): V;
+     ^
+ source.ts meta.interface.ts meta.interface.body.ts entity.name.function.ts
+      ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+       ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts entity.name.type.ts
+         ^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts storage.modifier.ts
+                 ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts entity.name.type.ts
+                  ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                   ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                    ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts variable.parameter.ts
+                     ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                       ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                        ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                           ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts entity.name.type.ts
+                            ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>interface G<extends_, _extends/**/extends Function> {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+            ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+             ^^^^^^^^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                     ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                       ^^^^^^^^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                               ^^
+ source.ts meta.interface.ts meta.type.parameters.ts comment.block.ts punctuation.definition.comment.ts
+                                 ^^
+ source.ts meta.interface.ts meta.type.parameters.ts comment.block.ts punctuation.definition.comment.ts
+                                   ^^^^^^^
+ source.ts meta.interface.ts meta.type.parameters.ts storage.modifier.ts
+                                           ^^^^^^^^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                                                   ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                     ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>    f<V extends U>(x: V): V;
+     ^
+ source.ts meta.interface.ts meta.interface.body.ts entity.name.function.ts
+      ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+       ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts entity.name.type.ts
+         ^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts storage.modifier.ts
+                 ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts entity.name.type.ts
+                  ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                   ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                    ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts variable.parameter.ts
+                     ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                       ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                        ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                           ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts entity.name.type.ts
+                            ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>interface G<extends_, _extends extends/**/Function> {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+            ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+             ^^^^^^^^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                     ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                       ^^^^^^^^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                                ^^^^^^^
+ source.ts meta.interface.ts meta.type.parameters.ts storage.modifier.ts
+                                       ^^
+ source.ts meta.interface.ts meta.type.parameters.ts comment.block.ts punctuation.definition.comment.ts
+                                         ^^
+ source.ts meta.interface.ts meta.type.parameters.ts comment.block.ts punctuation.definition.comment.ts
+                                           ^^^^^^^^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                                                   ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                     ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>    f<V extends U>(x: V): V;
+     ^
+ source.ts meta.interface.ts meta.interface.body.ts entity.name.function.ts
+      ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+       ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts entity.name.type.ts
+         ^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts storage.modifier.ts
+                 ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts entity.name.type.ts
+                  ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                   ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                    ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts variable.parameter.ts
+                     ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                       ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                        ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                           ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts entity.name.type.ts
+                            ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>
+>var x/*comments*/=new String();
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+      ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+        ^^^^^^^^
+ source.ts meta.var.expr.ts comment.block.ts
+                ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+                  ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                   ^^^
+ source.ts meta.var.expr.ts meta.new.ts keyword.operator.new.ts
+                       ^^^^^^
+ source.ts meta.var.expr.ts meta.new.ts entity.name.type.ts
+                             ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                              ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                               ^
+ source.ts punctuation.terminator.statement.ts
+>var x=/*comments*/new String();
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+      ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+       ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+         ^^^^^^^^
+ source.ts meta.var.expr.ts comment.block.ts
+                 ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+                   ^^^
+ source.ts meta.var.expr.ts meta.new.ts keyword.operator.new.ts
+                       ^^^^^^
+ source.ts meta.var.expr.ts meta.new.ts entity.name.type.ts
+                             ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                              ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                               ^
+ source.ts punctuation.terminator.statement.ts
+>var x= new/*comments*/String();
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+      ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+        ^^^
+ source.ts meta.var.expr.ts keyword.operator.new.ts
+           ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+             ^^^^^^^^
+ source.ts meta.var.expr.ts comment.block.ts
+                     ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+                       ^^^^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                             ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                              ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                               ^
+ source.ts punctuation.terminator.statement.ts
+>
+>var x /* comments */ = new String();
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+         ^^^^^^^^^^
+ source.ts meta.var.expr.ts comment.block.ts
+                   ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+                      ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                        ^^^
+ source.ts meta.var.expr.ts meta.new.ts keyword.operator.new.ts
+                            ^^^^^^
+ source.ts meta.var.expr.ts meta.new.ts entity.name.type.ts
+                                  ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                   ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                    ^
+ source.ts punctuation.terminator.statement.ts
+>var x = /* comments */ new String();
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+           ^^^^^^^^^^
+ source.ts meta.var.expr.ts comment.block.ts
+                     ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+                        ^^^
+ source.ts meta.var.expr.ts meta.new.ts keyword.operator.new.ts
+                            ^^^^^^
+ source.ts meta.var.expr.ts meta.new.ts entity.name.type.ts
+                                  ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                   ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                    ^
+ source.ts punctuation.terminator.statement.ts
+>var x = new /* comments */ String();
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^
+ source.ts meta.var.expr.ts keyword.operator.new.ts
+             ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+               ^^^^^^^^^^
+ source.ts meta.var.expr.ts comment.block.ts
+                         ^^
+ source.ts meta.var.expr.ts comment.block.ts punctuation.definition.comment.ts
+                            ^^^^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                                  ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                   ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                    ^
+ source.ts punctuation.terminator.statement.ts

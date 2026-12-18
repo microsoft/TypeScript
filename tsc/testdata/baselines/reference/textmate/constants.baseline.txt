@@ -1,0 +1,83 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>var x = true;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^^
+ source.ts meta.var.expr.ts constant.language.boolean.true.ts
+             ^
+ source.ts punctuation.terminator.statement.ts
+>var y = false;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^^^
+ source.ts meta.var.expr.ts constant.language.boolean.false.ts
+              ^
+ source.ts punctuation.terminator.statement.ts
+>var a = undefined;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^^^^^^^
+ source.ts meta.var.expr.ts constant.language.undefined.ts
+                  ^
+ source.ts punctuation.terminator.statement.ts
+>var b = NaN;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^
+ source.ts meta.var.expr.ts constant.language.nan.ts
+            ^
+ source.ts punctuation.terminator.statement.ts
+>var c = +Infinity;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+          ^^^^^^^^
+ source.ts meta.var.expr.ts constant.language.infinity.ts
+                  ^
+ source.ts punctuation.terminator.statement.ts
+>var d = -Infinity;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+          ^^^^^^^^
+ source.ts meta.var.expr.ts constant.language.infinity.ts
+                  ^
+ source.ts punctuation.terminator.statement.ts
+>var e = Infinity;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^^^^^^
+ source.ts meta.var.expr.ts constant.language.infinity.ts
+                 ^
+ source.ts punctuation.terminator.statement.ts

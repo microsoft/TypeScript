@@ -1,0 +1,64 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>export const fun = (param: ParamType): FunResult => { }
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+              ^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+                  ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                    ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                     ^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                          ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                            ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                                     ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                      ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.return.type.arrow.ts keyword.operator.type.annotation.ts
+                                        ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.return.type.arrow.ts entity.name.type.ts
+                                                  ^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts storage.type.function.arrow.ts
+                                                     ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+                                                       ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+>
+>export const fun = 
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+              ^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+                  ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+>  (param: ParamType): 
+   ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+    ^^^^^
+ source.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+         ^
+ source.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+           ^^^^^^^^^
+ source.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                    ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                     ^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts keyword.operator.type.annotation.ts
+>    FunResult => {
+     ^^^^^^^^^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts entity.name.type.ts
+               ^^
+ source.ts meta.arrow.ts meta.block.ts storage.type.function.arrow.ts
+                  ^
+ source.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts

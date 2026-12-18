@@ -1,0 +1,130 @@
+Grammar: TypeScriptReact.tmLanguage.json
+-----------------------------------
+>// @onlyOwnGrammar - As this has jsx
+ ^^
+ source.tsx comment.line.double-slash.tsx punctuation.definition.comment.tsx
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.tsx comment.line.double-slash.tsx
+><></>;
+ ^
+ source.tsx meta.tag.jsx.tsx punctuation.definition.tag.begin.tsx
+  ^
+ source.tsx meta.tag.jsx.tsx punctuation.definition.tag.end.tsx
+   ^^
+ source.tsx meta.tag.jsx.tsx punctuation.definition.tag.begin.tsx
+     ^
+ source.tsx meta.tag.jsx.tsx punctuation.definition.tag.end.tsx
+      ^
+ source.tsx punctuation.terminator.statement.tsx
+><><span></span><><span></span></><div></div></>;
+ ^
+ source.tsx meta.tag.jsx.tsx punctuation.definition.tag.begin.tsx
+  ^
+ source.tsx meta.tag.jsx.tsx punctuation.definition.tag.end.tsx
+   ^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+    ^^^^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx entity.name.tag.tsx
+        ^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+         ^^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.begin.tsx
+           ^^^^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx entity.name.tag.tsx
+               ^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+                ^
+ source.tsx meta.tag.jsx.tsx meta.tag.jsx.tsx punctuation.definition.tag.begin.tsx
+                 ^
+ source.tsx meta.tag.jsx.tsx meta.tag.jsx.tsx punctuation.definition.tag.end.tsx
+                  ^
+ source.tsx meta.tag.jsx.tsx meta.tag.jsx.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+                   ^^^^
+ source.tsx meta.tag.jsx.tsx meta.tag.jsx.tsx meta.tag.tsx entity.name.tag.tsx
+                       ^
+ source.tsx meta.tag.jsx.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+                        ^^
+ source.tsx meta.tag.jsx.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.begin.tsx
+                          ^^^^
+ source.tsx meta.tag.jsx.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx entity.name.tag.tsx
+                              ^
+ source.tsx meta.tag.jsx.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+                               ^^
+ source.tsx meta.tag.jsx.tsx meta.tag.jsx.tsx punctuation.definition.tag.begin.tsx
+                                 ^
+ source.tsx meta.tag.jsx.tsx meta.tag.jsx.tsx punctuation.definition.tag.end.tsx
+                                  ^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+                                   ^^^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx entity.name.tag.tsx
+                                      ^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+                                       ^^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.begin.tsx
+                                         ^^^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx entity.name.tag.tsx
+                                            ^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+                                             ^^
+ source.tsx meta.tag.jsx.tsx punctuation.definition.tag.begin.tsx
+                                               ^
+ source.tsx meta.tag.jsx.tsx punctuation.definition.tag.end.tsx
+                                                ^
+ source.tsx punctuation.terminator.statement.tsx
+>
+><>
+ ^
+ source.tsx meta.tag.jsx.tsx punctuation.definition.tag.begin.tsx
+  ^
+ source.tsx meta.tag.jsx.tsx punctuation.definition.tag.end.tsx
+>    <span>hi</span>
+     ^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+      ^^^^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx entity.name.tag.tsx
+          ^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+           ^^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx
+             ^^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.begin.tsx
+               ^^^^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx entity.name.tag.tsx
+                   ^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+>    <div>
+     ^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+      ^^^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx entity.name.tag.tsx
+         ^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+>        <span>inside</span>
+         ^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+          ^^^^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.tsx entity.name.tag.tsx
+              ^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+               ^^^^^^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.tsx meta.jsx.children.tsx
+                     ^^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.begin.tsx
+                       ^^^^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.tsx meta.jsx.children.tsx entity.name.tag.tsx
+                           ^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+>    </div>
+     ^^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.begin.tsx
+       ^^^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx entity.name.tag.tsx
+          ^
+ source.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+></>;
+ ^^
+ source.tsx meta.tag.jsx.tsx punctuation.definition.tag.begin.tsx
+   ^
+ source.tsx meta.tag.jsx.tsx punctuation.definition.tag.end.tsx
+    ^
+ source.tsx punctuation.terminator.statement.tsx

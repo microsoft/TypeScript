@@ -1,0 +1,376 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class Shape {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    name: string;
+     ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+           ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>    width: number;
+     ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+            ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>    height: number;
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+             ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>    visible: boolean;
+     ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+              ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>
+>type T01 = keyof Object;
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^^
+ source.ts meta.type.declaration.ts keyword.operator.expression.keyof.ts
+                  ^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                        ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>
+>type T10 = Shape["name"];
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                 ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                  ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                   ^^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts string.quoted.double.ts
+                       ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                        ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                         ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>
+>type T30 = string[]["length"];
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^^^
+ source.ts meta.type.declaration.ts support.type.primitive.ts
+                  ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                   ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                    ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                     ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                      ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts string.quoted.double.ts
+                            ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                             ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                              ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>type T31 = string[][number];
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^^^
+ source.ts meta.type.declaration.ts support.type.primitive.ts
+                  ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                   ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                    ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                     ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts support.type.primitive.ts
+                           ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                            ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>
+>type T50 = any[any];
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^
+ source.ts meta.type.declaration.ts support.type.builtin.ts
+               ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                ^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts support.type.builtin.ts
+                   ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                    ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>type T51 = any[number];
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^
+ source.ts meta.type.declaration.ts support.type.builtin.ts
+               ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts support.type.primitive.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                       ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>type T52 = any[string];
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^
+ source.ts meta.type.declaration.ts support.type.builtin.ts
+               ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts support.type.primitive.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                       ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>
+>type T60 = {}["toString"];
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^
+ source.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts
+             ^
+ source.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts
+              ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+               ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                ^^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts string.quoted.double.ts
+                        ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                         ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                          ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>type T61 = []["toString"];
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+             ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+              ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+               ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                ^^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts string.quoted.double.ts
+                        ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                         ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                          ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>
+>declare let cond: boolean;
+ ^^^^^^^
+ source.ts storage.modifier.ts
+         ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+             ^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                 ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                   ^^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts support.type.primitive.ts
+                          ^
+ source.ts punctuation.terminator.statement.ts
+>
+>function getProperty<T, K extends keyof T>(obj: T, key: K) {
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^^^^^^^^^^^
+ source.ts meta.function.ts entity.name.function.ts
+                     ^
+ source.ts meta.function.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                      ^
+ source.ts meta.function.ts meta.type.parameters.ts entity.name.type.ts
+                       ^
+ source.ts meta.function.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                         ^
+ source.ts meta.function.ts meta.type.parameters.ts entity.name.type.ts
+                           ^^^^^^^
+ source.ts meta.function.ts meta.type.parameters.ts storage.modifier.ts
+                                   ^^^^^
+ source.ts meta.function.ts meta.type.parameters.ts keyword.operator.expression.keyof.ts
+                                         ^
+ source.ts meta.function.ts meta.type.parameters.ts entity.name.type.ts
+                                          ^
+ source.ts meta.function.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                           ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                            ^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                               ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                                 ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                                                  ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                    ^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                                       ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                                         ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                                                          ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                            ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>    return obj[key];
+     ^^^^^^
+ source.ts meta.function.ts meta.block.ts keyword.control.flow.ts
+            ^^^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.function.ts meta.block.ts meta.brace.square.ts
+                ^^^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                   ^
+ source.ts meta.function.ts meta.block.ts meta.brace.square.ts
+                    ^
+ source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>
+>function setProperty<T, K extends keyof T>(obj: T, key: K, value: T[K]) {
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^^^^^^^^^^^
+ source.ts meta.function.ts entity.name.function.ts
+                     ^
+ source.ts meta.function.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                      ^
+ source.ts meta.function.ts meta.type.parameters.ts entity.name.type.ts
+                       ^
+ source.ts meta.function.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                         ^
+ source.ts meta.function.ts meta.type.parameters.ts entity.name.type.ts
+                           ^^^^^^^
+ source.ts meta.function.ts meta.type.parameters.ts storage.modifier.ts
+                                   ^^^^^
+ source.ts meta.function.ts meta.type.parameters.ts keyword.operator.expression.keyof.ts
+                                         ^
+ source.ts meta.function.ts meta.type.parameters.ts entity.name.type.ts
+                                          ^
+ source.ts meta.function.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                           ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                            ^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                               ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                                 ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                                                  ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                    ^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                                       ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                                         ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                                                          ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                            ^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                                                 ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                                                   ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                                                                    ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                     ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts entity.name.type.ts
+                                                                      ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                       ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                                         ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>    obj[key] = value;
+     ^^^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+        ^
+ source.ts meta.function.ts meta.block.ts meta.brace.square.ts
+         ^^^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.function.ts meta.block.ts meta.brace.square.ts
+              ^
+ source.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                ^^^^^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                     ^
+ source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts

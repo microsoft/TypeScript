@@ -1,0 +1,25 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const x =
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+>    1
+     ^
+ source.ts constant.numeric.decimal.ts
+>if (x) return x
+ ^^
+ source.ts keyword.control.conditional.ts
+    ^
+ source.ts meta.brace.round.ts
+     ^
+ source.ts variable.other.readwrite.ts
+      ^
+ source.ts meta.brace.round.ts
+        ^^^^^^
+ source.ts keyword.control.flow.ts
+               ^
+ source.ts variable.other.readwrite.ts

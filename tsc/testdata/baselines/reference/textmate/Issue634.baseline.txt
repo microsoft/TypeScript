@@ -1,0 +1,21 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>eval;
+ ^^^^
+ source.ts variable.other.readwrite.ts
+     ^
+ source.ts punctuation.terminator.statement.ts
+>eval();
+ ^^^^
+ source.ts entity.name.function.ts
+     ^
+ source.ts meta.brace.round.ts
+      ^
+ source.ts meta.brace.round.ts
+       ^
+ source.ts punctuation.terminator.statement.ts
+>package;
+ ^^^^^^^
+ source.ts variable.other.readwrite.ts
+        ^
+ source.ts punctuation.terminator.statement.ts

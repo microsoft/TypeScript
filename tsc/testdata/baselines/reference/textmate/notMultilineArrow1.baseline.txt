@@ -1,0 +1,80 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>// @onlyOwnGrammar - As this has type assertion
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>                                useResult =
+                                 ^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+                                           ^
+ source.ts keyword.operator.assignment.ts
+>                                    lastLocation.kind === SyntaxKind.Parameter ||
+                                     ^^^^^^^^^^^^
+ source.ts variable.other.object.ts
+                                                 ^
+ source.ts punctuation.accessor.ts
+                                                  ^^^^
+ source.ts variable.other.property.ts
+                                                       ^^^
+ source.ts keyword.operator.comparison.ts
+                                                           ^^^^^^^^^^
+ source.ts variable.other.object.ts
+                                                                     ^
+ source.ts punctuation.accessor.ts
+                                                                      ^^^^^^^^^
+ source.ts variable.other.property.ts
+                                                                                ^^
+ source.ts keyword.operator.logical.ts
+>                                    (
+                                     ^
+ source.ts meta.brace.round.ts
+>                                        lastLocation === (<FunctionLikeDeclaration>location).type &&
+                                         ^^^^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+                                                      ^^^
+ source.ts keyword.operator.comparison.ts
+                                                          ^
+ source.ts meta.brace.round.ts
+                                                           ^
+ source.ts keyword.operator.relational.ts
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+                                                                                   ^
+ source.ts keyword.operator.relational.ts
+                                                                                    ^^^^^^^^
+ source.ts variable.other.readwrite.ts
+                                                                                            ^
+ source.ts meta.brace.round.ts
+                                                                                             ^
+ source.ts punctuation.accessor.ts
+                                                                                              ^^^^
+ source.ts variable.other.property.ts
+                                                                                                   ^^
+ source.ts keyword.operator.logical.ts
+>                                        result.valueDeclaration.kind === SyntaxKind.Parameter
+                                         ^^^^^^
+ source.ts variable.other.object.ts
+                                               ^
+ source.ts punctuation.accessor.ts
+                                                ^^^^^^^^^^^^^^^^
+ source.ts variable.other.property.ts
+                                                                ^
+ source.ts punctuation.accessor.ts
+                                                                 ^^^^
+ source.ts variable.other.property.ts
+                                                                      ^^^
+ source.ts keyword.operator.comparison.ts
+                                                                          ^^^^^^^^^^
+ source.ts variable.other.object.ts
+                                                                                    ^
+ source.ts punctuation.accessor.ts
+                                                                                     ^^^^^^^^^
+ source.ts variable.other.property.ts
+>                                    );
+                                     ^
+ source.ts meta.brace.round.ts
+                                      ^
+ source.ts punctuation.terminator.statement.ts
+>

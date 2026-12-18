@@ -1,0 +1,75 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>/* @internal */
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^
+ source.ts comment.block.ts
+              ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+>export interface Pattern {
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+                  ^^^^^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+                          ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>        prefix: string;
+         ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+               ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                 ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+                       ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>        suffix: string;
+         ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+               ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                 ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+                       ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>
+>// @internal
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>export interface Pattern2 {
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+                  ^^^^^^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+                           ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>        prefix: string;
+         ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+               ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                 ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+                       ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>        suffix: string;
+         ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+               ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                 ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+                       ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts

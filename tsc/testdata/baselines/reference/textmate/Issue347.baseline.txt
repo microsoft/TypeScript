@@ -1,0 +1,112 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const a = new Promise (resolve => {
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^^^
+ source.ts meta.var.expr.ts meta.new.ts keyword.operator.new.ts
+               ^^^^^^^
+ source.ts meta.var.expr.ts meta.new.ts entity.name.type.ts
+                       ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                        ^^^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts variable.parameter.ts
+                                ^^
+ source.ts meta.var.expr.ts meta.arrow.ts storage.type.function.arrow.ts
+                                   ^
+ source.ts meta.var.expr.ts meta.arrow.ts punctuation.definition.block.ts
+>    const file = this.props.doc.file;
+     ^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.var.expr.ts storage.type.ts
+           ^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.var.expr.ts variable.other.constant.ts
+                ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.var.expr.ts keyword.operator.assignment.ts
+                  ^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.var.expr.ts variable.language.this.ts
+                      ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.var.expr.ts punctuation.accessor.ts
+                       ^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.var.expr.ts variable.other.property.ts
+                            ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.var.expr.ts punctuation.accessor.ts
+                             ^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.var.expr.ts variable.other.property.ts
+                                ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.var.expr.ts punctuation.accessor.ts
+                                 ^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.var.expr.ts variable.other.property.ts
+                                     ^
+ source.ts meta.var.expr.ts meta.arrow.ts punctuation.terminator.statement.ts
+>    resolve({
+     ^^^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts entity.name.function.ts
+            ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.brace.round.ts
+             ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.objectliteral.ts punctuation.definition.block.ts
+>        abc: Math.random()
+         ^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.objectliteral.ts meta.object-literal.key.ts
+            ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+              ^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.objectliteral.ts variable.other.object.ts
+                  ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.objectliteral.ts punctuation.accessor.ts
+                   ^^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.objectliteral.ts entity.name.function.ts
+                         ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.objectliteral.ts meta.brace.round.ts
+                          ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.objectliteral.ts meta.brace.round.ts
+>    });
+     ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.objectliteral.ts punctuation.definition.block.ts
+      ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.brace.round.ts
+       ^
+ source.ts meta.var.expr.ts meta.arrow.ts punctuation.terminator.statement.ts
+>
+>    class Foo extends React.Component {
+     ^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.class.ts storage.type.class.ts
+           ^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.class.ts entity.name.type.class.ts
+               ^^^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                       ^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                            ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.class.ts meta.heritage-clause.ts punctuation.accessor.ts
+                             ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                       ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>        render() {
+         ^^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+               ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                  ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>        }
+         ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>    }
+     ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    
+>});
+ ^
+ source.ts meta.var.expr.ts meta.arrow.ts punctuation.definition.block.ts
+  ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+   ^
+ source.ts punctuation.terminator.statement.ts

@@ -1,0 +1,30 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const test2 = "x" + 
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                ^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                 ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                   ^
+ source.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+>	"y"; statement;
+  ^
+ source.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+   ^
+ source.ts string.quoted.double.ts
+    ^
+ source.ts string.quoted.double.ts punctuation.definition.string.end.ts
+     ^
+ source.ts punctuation.terminator.statement.ts
+       ^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+                ^
+ source.ts punctuation.terminator.statement.ts

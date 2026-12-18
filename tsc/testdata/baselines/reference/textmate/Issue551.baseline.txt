@@ -1,0 +1,39 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class a extends b, c { 
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                 ^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                  ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                    ^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                      ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>class a2 extends b, c
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^
+ source.ts meta.class.ts entity.name.type.class.ts
+          ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                  ^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                   ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.separator.comma.ts
+                     ^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+>{ 
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

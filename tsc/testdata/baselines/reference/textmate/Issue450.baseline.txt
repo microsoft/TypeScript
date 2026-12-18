@@ -1,0 +1,38 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>// @onlyOwnGrammar - As this has type assertion
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>let a = true ? <number>1 : <number>2;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^^
+ source.ts meta.var.expr.ts constant.language.boolean.true.ts
+              ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+                ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                 ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                        ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                          ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+                            ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                             ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                                   ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                                    ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                                     ^
+ source.ts punctuation.terminator.statement.ts

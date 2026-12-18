@@ -1,0 +1,198 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+> export class sampleClass  {
+  ^^^^^^
+ source.ts keyword.control.export.ts
+         ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+               ^^^^^^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+                            ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>        public equipmentTypeList: string[] = ["FAX", "OFFICE PHONE"];
+         ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                ^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                   ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                                            ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                                               ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                                ^^^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts
+                                                   ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                    ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.separator.comma.ts
+                                                      ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                                       ^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts
+                                                                   ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                                                                     ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>        public pbxEquipmentType = "FAX";
+         ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                ^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                                 ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                                   ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                    ^^^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts
+                                       ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>        public spliceRightStripName = "TE"; 
+         ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                ^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                                     ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                                       ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                        ^^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts
+                                          ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                           ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>        public cablePairStatusValues: any[] =  
+         ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                ^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                       ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.builtin.ts
+                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                                             ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+>            [       
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+>                { statusText: "Assigned" },
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts punctuation.definition.block.ts
+                   ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts meta.object-literal.key.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts string.quoted.double.ts
+                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                           ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.separator.comma.ts
+>                { statusText: "Faulty" }, 
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts punctuation.definition.block.ts
+                   ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts meta.object-literal.key.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts string.quoted.double.ts
+                                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.separator.comma.ts
+>                { statusText: "Not in Use" },
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts punctuation.definition.block.ts
+                   ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts meta.object-literal.key.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts string.quoted.double.ts
+                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                             ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.separator.comma.ts
+>            ];
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>        public cablePairStatusValueForAssigned = "Assigned";
+         ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                                                ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                                                  ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                                   ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts
+                                                           ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                            ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>        public cablePairStatusValueForFaulty = "Faulty";
+         ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                                              ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                                                ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                                 ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts
+                                                       ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>        public phoneCircuitType = "Phone";
+         ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                ^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                                 ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                                   ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                    ^^^^^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts
+                                         ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                          ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+> }
+  ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

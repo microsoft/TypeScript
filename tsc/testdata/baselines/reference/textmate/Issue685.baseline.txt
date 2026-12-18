@@ -1,0 +1,204 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const x = {
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>  success: (state, { payload }): IState =>
+   ^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+             ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts punctuation.separator.parameter.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts punctuation.definition.binding-pattern.object.ts
+                      ^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts variable.other.readwrite.ts
+                              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts punctuation.definition.binding-pattern.object.ts
+                               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.return.type.arrow.ts keyword.operator.type.annotation.ts
+                                  ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.return.type.arrow.ts entity.name.type.ts
+                                         ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts storage.type.function.arrow.ts
+>    R.compose<typeof payload, IState, IState>(
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.object.ts
+      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.accessor.ts
+       ^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts entity.name.function.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+               ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.type.parameters.ts keyword.operator.expression.typeof.ts
+                      ^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.type.parameters.ts entity.name.type.ts
+                             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                               ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.type.parameters.ts entity.name.type.ts
+                                     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                                       ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.type.parameters.ts entity.name.type.ts
+                                             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+>      R.merge<IState>(state),
+       ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.object.ts
+        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.accessor.ts
+         ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts entity.name.function.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+               ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.type.parameters.ts entity.name.type.ts
+                     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+                       ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+                             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>      R.reduce(
+       ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.object.ts
+        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.accessor.ts
+         ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts entity.name.function.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+>        (acc, channel) =>
+         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+          ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts punctuation.separator.parameter.ts
+               ^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                        ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts storage.type.function.arrow.ts
+>          setChannel(channel.id)(
+           ^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts entity.name.function.ts
+                     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+                      ^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.object.ts
+                             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.accessor.ts
+                              ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.property.ts
+                                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+                                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+>            {
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>              data: omitStoreEntities(channel),
+               ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.object-literal.key.ts
+                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                     ^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts entity.name.function.ts
+                                      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                                       ^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                                               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>              status: Status.LOADED,
+               ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.object-literal.key.ts
+                     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                       ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.object.ts
+                             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                              ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.property.ts
+                                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>              error: null,
+               ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.object-literal.key.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                      ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts constant.language.null.ts
+                          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>            },
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>            acc
+             ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+>          ),
+           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        R.clone(initialState)
+         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.object.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.accessor.ts
+           ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts entity.name.function.ts
+                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+                 ^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+>      )
+       ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+>    )(payload),
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+       ^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>};
+ ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+  ^
+ source.ts punctuation.terminator.statement.ts

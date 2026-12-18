@@ -1,0 +1,88 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const children = [].map<Set<Map<number, string>>>(element => {
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+                ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                  ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+                   ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+                    ^
+ source.ts meta.var.expr.ts punctuation.accessor.ts
+                     ^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                        ^
+ source.ts meta.var.expr.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                         ^^^
+ source.ts meta.var.expr.ts meta.type.parameters.ts entity.name.type.ts
+                            ^
+ source.ts meta.var.expr.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                             ^^^
+ source.ts meta.var.expr.ts meta.type.parameters.ts meta.type.parameters.ts entity.name.type.ts
+                                ^
+ source.ts meta.var.expr.ts meta.type.parameters.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                 ^^^^^^
+ source.ts meta.var.expr.ts meta.type.parameters.ts meta.type.parameters.ts meta.type.parameters.ts support.type.primitive.ts
+                                       ^
+ source.ts meta.var.expr.ts meta.type.parameters.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                                         ^^^^^^
+ source.ts meta.var.expr.ts meta.type.parameters.ts meta.type.parameters.ts meta.type.parameters.ts support.type.primitive.ts
+                                               ^
+ source.ts meta.var.expr.ts meta.type.parameters.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                ^
+ source.ts meta.var.expr.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                 ^
+ source.ts meta.var.expr.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                  ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                                   ^^^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts variable.parameter.ts
+                                                           ^^
+ source.ts meta.var.expr.ts meta.arrow.ts storage.type.function.arrow.ts
+                                                              ^
+ source.ts meta.var.expr.ts meta.arrow.ts punctuation.definition.block.ts
+>	if (!this.identityProvider) {
+  ^^
+ source.ts meta.var.expr.ts meta.arrow.ts keyword.control.conditional.ts
+     ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.brace.round.ts
+      ^
+ source.ts meta.var.expr.ts meta.arrow.ts keyword.operator.logical.ts
+       ^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts variable.language.this.ts
+           ^
+ source.ts meta.var.expr.ts meta.arrow.ts punctuation.accessor.ts
+            ^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts variable.other.property.ts
+                            ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.brace.round.ts
+                              ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+>		return element;
+   ^^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts keyword.control.flow.ts
+          ^^^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts variable.other.readwrite.ts
+                 ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts punctuation.terminator.statement.ts
+>	}
+  ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+>	return element;
+  ^^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts keyword.control.flow.ts
+         ^^^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.var.expr.ts meta.arrow.ts punctuation.terminator.statement.ts
+>});
+ ^
+ source.ts meta.var.expr.ts meta.arrow.ts punctuation.definition.block.ts
+  ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+   ^
+ source.ts punctuation.terminator.statement.ts

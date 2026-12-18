@@ -1,0 +1,29 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>/**
+ ^^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+> * @extends Base<T, U>
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+             ^^^^^^^^^^
+ source.ts comment.block.documentation.ts entity.name.type.instance.jsdoc
+> */
+  ^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>class Sub extends Base {}
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+           ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                   ^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>

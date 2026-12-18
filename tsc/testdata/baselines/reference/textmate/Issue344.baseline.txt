@@ -1,0 +1,68 @@
+Grammar: TypeScriptReact.tmLanguage.json
+-----------------------------------
+>let a = Array<number>();   // Highlight ok here
+ ^^^
+ source.tsx meta.var.expr.tsx storage.type.tsx
+     ^
+ source.tsx meta.var.expr.tsx variable.other.readwrite.tsx
+       ^
+ source.tsx meta.var.expr.tsx keyword.operator.assignment.tsx
+         ^^^^^
+ source.tsx meta.var.expr.tsx entity.name.function.tsx
+              ^
+ source.tsx meta.var.expr.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.begin.tsx
+               ^^^^^^
+ source.tsx meta.var.expr.tsx meta.type.parameters.tsx support.type.primitive.tsx
+                     ^
+ source.tsx meta.var.expr.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.end.tsx
+                      ^
+ source.tsx meta.var.expr.tsx meta.brace.round.tsx
+                       ^
+ source.tsx meta.var.expr.tsx meta.brace.round.tsx
+                        ^
+ source.tsx punctuation.terminator.statement.tsx
+                            ^^
+ source.tsx comment.line.double-slash.tsx punctuation.definition.comment.tsx
+                              ^^^^^^^^^^^^^^^^^^
+ source.tsx comment.line.double-slash.tsx
+>
+>interface egGenericsInArray {
+ ^^^^^^^^^
+ source.tsx meta.interface.tsx storage.type.interface.tsx
+           ^^^^^^^^^^^^^^^^^
+ source.tsx meta.interface.tsx entity.name.type.interface.tsx
+                             ^
+ source.tsx meta.interface.tsx meta.interface.body.tsx punctuation.definition.block.tsx
+>   a: Array<number>;
+    ^
+ source.tsx meta.interface.tsx meta.interface.body.tsx variable.object.property.tsx
+     ^
+ source.tsx meta.interface.tsx meta.interface.body.tsx meta.return.type.tsx keyword.operator.type.annotation.tsx
+       ^^^^^
+ source.tsx meta.interface.tsx meta.interface.body.tsx meta.return.type.tsx entity.name.type.tsx
+            ^
+ source.tsx meta.interface.tsx meta.interface.body.tsx meta.return.type.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.begin.tsx
+             ^^^^^^
+ source.tsx meta.interface.tsx meta.interface.body.tsx meta.return.type.tsx meta.type.parameters.tsx support.type.primitive.tsx
+                   ^
+ source.tsx meta.interface.tsx meta.interface.body.tsx meta.return.type.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.end.tsx
+                    ^
+ source.tsx meta.interface.tsx meta.interface.body.tsx punctuation.terminator.statement.tsx
+>}
+ ^
+ source.tsx meta.interface.tsx meta.interface.body.tsx punctuation.definition.block.tsx
+>let s = "nothing should fail here...";
+ ^^^
+ source.tsx meta.var.expr.tsx storage.type.tsx
+     ^
+ source.tsx meta.var.expr.tsx variable.other.readwrite.tsx
+       ^
+ source.tsx meta.var.expr.tsx keyword.operator.assignment.tsx
+         ^
+ source.tsx meta.var.expr.tsx string.quoted.double.tsx punctuation.definition.string.begin.tsx
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.tsx meta.var.expr.tsx string.quoted.double.tsx
+                                     ^
+ source.tsx meta.var.expr.tsx string.quoted.double.tsx punctuation.definition.string.end.tsx
+                                      ^
+ source.tsx punctuation.terminator.statement.tsx

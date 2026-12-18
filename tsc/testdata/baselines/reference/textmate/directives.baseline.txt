@@ -1,0 +1,83 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>///<reference path="somePath.ts"/>
+ ^^^
+ source.ts comment.line.triple-slash.directive.ts punctuation.definition.comment.ts
+    ^
+ source.ts comment.line.triple-slash.directive.ts punctuation.definition.tag.directive.ts
+     ^^^^^^^^^
+ source.ts comment.line.triple-slash.directive.ts entity.name.tag.directive.ts
+               ^^^^
+ source.ts comment.line.triple-slash.directive.ts entity.other.attribute-name.directive.ts
+                   ^
+ source.ts comment.line.triple-slash.directive.ts punctuation.separator.key-value.ts
+                    ^^^^^^^^^^^^^
+ source.ts comment.line.triple-slash.directive.ts string.quoted.double.ts
+                                 ^^
+ source.ts comment.line.triple-slash.directive.ts punctuation.definition.tag.directive.ts
+>///<reference lib="es2015"/>
+ ^^^
+ source.ts comment.line.triple-slash.directive.ts punctuation.definition.comment.ts
+    ^
+ source.ts comment.line.triple-slash.directive.ts punctuation.definition.tag.directive.ts
+     ^^^^^^^^^
+ source.ts comment.line.triple-slash.directive.ts entity.name.tag.directive.ts
+               ^^^
+ source.ts comment.line.triple-slash.directive.ts entity.other.attribute-name.directive.ts
+                  ^
+ source.ts comment.line.triple-slash.directive.ts punctuation.separator.key-value.ts
+                   ^^^^^^^^
+ source.ts comment.line.triple-slash.directive.ts string.quoted.double.ts
+                           ^^
+ source.ts comment.line.triple-slash.directive.ts punctuation.definition.tag.directive.ts
+>///<amd-dependency path="somePath.ts"/>
+ ^^^
+ source.ts comment.line.triple-slash.directive.ts punctuation.definition.comment.ts
+    ^
+ source.ts comment.line.triple-slash.directive.ts punctuation.definition.tag.directive.ts
+     ^^^^^^^^^^^^^^
+ source.ts comment.line.triple-slash.directive.ts entity.name.tag.directive.ts
+                    ^^^^
+ source.ts comment.line.triple-slash.directive.ts entity.other.attribute-name.directive.ts
+                        ^
+ source.ts comment.line.triple-slash.directive.ts punctuation.separator.key-value.ts
+                         ^^^^^^^^^^^^^
+ source.ts comment.line.triple-slash.directive.ts string.quoted.double.ts
+                                      ^^
+ source.ts comment.line.triple-slash.directive.ts punctuation.definition.tag.directive.ts
+>///<amd-module name="modulename"/>
+ ^^^
+ source.ts comment.line.triple-slash.directive.ts punctuation.definition.comment.ts
+    ^
+ source.ts comment.line.triple-slash.directive.ts punctuation.definition.tag.directive.ts
+     ^^^^^^^^^^
+ source.ts comment.line.triple-slash.directive.ts entity.name.tag.directive.ts
+                ^^^^
+ source.ts comment.line.triple-slash.directive.ts entity.other.attribute-name.directive.ts
+                    ^
+ source.ts comment.line.triple-slash.directive.ts punctuation.separator.key-value.ts
+                     ^^^^^^^^^^^^
+ source.ts comment.line.triple-slash.directive.ts string.quoted.double.ts
+                                 ^^
+ source.ts comment.line.triple-slash.directive.ts punctuation.definition.tag.directive.ts
+>///<amd-dependency path="someOtherPath.ts" name="someOtherModule"/>
+ ^^^
+ source.ts comment.line.triple-slash.directive.ts punctuation.definition.comment.ts
+    ^
+ source.ts comment.line.triple-slash.directive.ts punctuation.definition.tag.directive.ts
+     ^^^^^^^^^^^^^^
+ source.ts comment.line.triple-slash.directive.ts entity.name.tag.directive.ts
+                    ^^^^
+ source.ts comment.line.triple-slash.directive.ts entity.other.attribute-name.directive.ts
+                        ^
+ source.ts comment.line.triple-slash.directive.ts punctuation.separator.key-value.ts
+                         ^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.triple-slash.directive.ts string.quoted.double.ts
+                                            ^^^^
+ source.ts comment.line.triple-slash.directive.ts entity.other.attribute-name.directive.ts
+                                                ^
+ source.ts comment.line.triple-slash.directive.ts punctuation.separator.key-value.ts
+                                                 ^^^^^^^^^^^^^^^^^
+ source.ts comment.line.triple-slash.directive.ts string.quoted.double.ts
+                                                                  ^^
+ source.ts comment.line.triple-slash.directive.ts punctuation.definition.tag.directive.ts

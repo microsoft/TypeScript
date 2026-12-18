@@ -1,0 +1,36 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let foo = a ? b ? c : d : e;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+               ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                 ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+                   ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                     ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+                       ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                         ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+                           ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                            ^
+ source.ts punctuation.terminator.statement.ts
+>let bar;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+        ^
+ source.ts punctuation.terminator.statement.ts

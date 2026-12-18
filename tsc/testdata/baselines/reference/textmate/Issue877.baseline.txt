@@ -1,0 +1,61 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>export interface TreeDataProvider<T> {
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+                  ^^^^^^^^^^^^^^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+                                  ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                   ^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                                    ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                      ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>    /**
+     ^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>     * @return {@link TreeItem} representation of the element
+ ^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts
+        ^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts storage.type.class.jsdoc
+                ^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts punctuation.definition.bracket.curly.begin.jsdoc
+                 ^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts storage.type.class.jsdoc
+                       ^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts variable.other.description.jsdoc
+                               ^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts punctuation.definition.bracket.curly.end.jsdoc
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts
+>     */
+      ^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>    getTreeItem(element: T): T;
+     ^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts entity.name.function.ts
+                ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                 ^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts variable.parameter.ts
+                        ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                          ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                           ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                            ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                              ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts entity.name.type.ts
+                               ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>

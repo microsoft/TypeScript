@@ -1,0 +1,219 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>    // Factory functions
+     ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+       ^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>
+>    const createZombie = ({
+     ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+           ^^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+                        ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                          ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>        status = 1,
+         ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        width = 10,
+         ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                 ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        height = 10,
+         ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                  ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        xPosition,
+         ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        yPosition,
+         ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        color = "green"
+         ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                  ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.double.ts
+                       ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.end.ts
+>    }) => ({
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+      ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+        ^^
+ source.ts meta.var.expr.ts storage.type.function.arrow.ts
+           ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>        status,
+         ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        width,
+         ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        height,
+         ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        xPosition,
+         ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        yPosition,
+         ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        color
+         ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+>    });
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+      ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+       ^
+ source.ts punctuation.terminator.statement.ts
+>
+>    const createHero = ({
+     ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+           ^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+                      ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                        ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>        status = 1,
+         ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        width = 25,
+         ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                 ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        height = 50,
+         ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                  ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        xPosition,
+         ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        yPosition,
+         ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        color = "red"
+         ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                  ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.double.ts
+                     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.end.ts
+>    }) => ({
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+      ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+        ^^
+ source.ts meta.var.expr.ts storage.type.function.arrow.ts
+           ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>        status,
+         ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        width,
+         ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        height,
+         ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        xPosition,
+         ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        yPosition,
+         ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        color
+         ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+>    });
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+      ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+       ^
+ source.ts punctuation.terminator.statement.ts

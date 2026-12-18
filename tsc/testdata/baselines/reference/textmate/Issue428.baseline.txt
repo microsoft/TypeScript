@@ -1,0 +1,81 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>export function funct
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^^^^
+ source.ts variable.other.readwrite.ts
+                 ^^^^^
+ source.ts variable.other.readwrite.ts
+>  (a: number): string 
+   ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+    ^
+ source.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+     ^
+ source.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+       ^^^^^^
+ source.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+             ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+              ^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts keyword.operator.type.annotation.ts
+                ^^^^^^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts support.type.primitive.ts
+>
+>export function funct
+ ^^^^^^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts entity.name.type.ts
+        ^^^^^^^^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts entity.name.type.ts
+                 ^^^^^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts entity.name.type.ts
+>  (a: number): number
+   ^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts meta.type.paren.cover.ts meta.brace.round.ts
+    ^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts meta.type.paren.cover.ts variable.parameter.ts
+     ^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts meta.type.paren.cover.ts keyword.operator.type.annotation.ts
+       ^^^^^^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts meta.type.paren.cover.ts support.type.primitive.ts
+             ^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts meta.type.paren.cover.ts meta.brace.round.ts
+              ^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts keyword.operator.ternary.ts
+                ^^^^^^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts support.type.primitive.ts
+>
+>// this is implementation
+ ^^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts comment.line.double-slash.ts
+>export function funct
+ ^^^^^^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts entity.name.type.ts
+        ^^^^^^^^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts entity.name.type.ts
+                 ^^^^^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts entity.name.type.ts
+>  (a: number): any {
+   ^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts meta.type.paren.cover.ts meta.brace.round.ts
+    ^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts meta.type.paren.cover.ts variable.parameter.ts
+     ^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts meta.type.paren.cover.ts keyword.operator.type.annotation.ts
+       ^^^^^^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts meta.type.paren.cover.ts support.type.primitive.ts
+             ^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts meta.type.paren.cover.ts meta.brace.round.ts
+              ^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts keyword.operator.ternary.ts
+                ^^^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts support.type.builtin.ts
+                    ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>  
+>  }
+   ^
+ source.ts meta.block.ts punctuation.definition.block.ts

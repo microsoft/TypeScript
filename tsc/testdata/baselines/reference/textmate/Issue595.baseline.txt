@@ -1,0 +1,45 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>function f() {
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^
+ source.ts meta.function.ts entity.name.function.ts
+           ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+            ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+              ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>    return foo ? { a: true } : { b: false }
+     ^^^^^^
+ source.ts meta.function.ts meta.block.ts keyword.control.flow.ts
+            ^^^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.function.ts meta.block.ts keyword.operator.ternary.ts
+                  ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+                    ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                     ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+                       ^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts constant.language.boolean.true.ts
+                            ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+                              ^
+ source.ts meta.function.ts meta.block.ts keyword.operator.ternary.ts
+                                ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+                                  ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                   ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+                                     ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.block.ts constant.language.boolean.false.ts
+                                           ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts

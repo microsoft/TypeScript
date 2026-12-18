@@ -1,0 +1,101 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const trim = module.exports = str => trim.trailing(trim.leading(str));
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+            ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+              ^^^^^^
+ source.ts meta.var.expr.ts variable.other.object.ts
+                    ^
+ source.ts meta.var.expr.ts punctuation.accessor.ts
+                     ^^^^^^^
+ source.ts meta.var.expr.ts variable.other.property.ts
+                             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                               ^^^
+ source.ts meta.var.expr.ts meta.arrow.ts variable.parameter.ts
+                                   ^^
+ source.ts meta.var.expr.ts meta.arrow.ts storage.type.function.arrow.ts
+                                      ^^^^
+ source.ts meta.var.expr.ts variable.other.object.ts
+                                          ^
+ source.ts meta.var.expr.ts punctuation.accessor.ts
+                                           ^^^^^^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                                                   ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                                    ^^^^
+ source.ts meta.var.expr.ts variable.other.object.ts
+                                                        ^
+ source.ts meta.var.expr.ts punctuation.accessor.ts
+                                                         ^^^^^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                                                                ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                                                 ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                                                                    ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                                                     ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                                                      ^
+ source.ts punctuation.terminator.statement.ts
+>
+>const trim = module.exports = function(str) {
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+            ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+              ^^^^^^
+ source.ts meta.var.expr.ts variable.other.object.ts
+                    ^
+ source.ts meta.var.expr.ts punctuation.accessor.ts
+                     ^^^^^^^
+ source.ts meta.var.expr.ts variable.other.property.ts
+                             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                               ^^^^^^^^
+ source.ts meta.var.expr.ts meta.function.ts storage.type.function.ts
+                                       ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                        ^^^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                           ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                             ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>    return  trim.trailing(trim.leading(str));
+     ^^^^^^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts keyword.control.flow.ts
+             ^^^^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts variable.other.object.ts
+                 ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                  ^^^^^^^^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts entity.name.function.ts
+                          ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                           ^^^^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts variable.other.object.ts
+                               ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                ^^^^^^^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts entity.name.function.ts
+                                       ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                        ^^^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                           ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                            ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                             ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.var.expr.ts meta.function.ts meta.block.ts punctuation.definition.block.ts

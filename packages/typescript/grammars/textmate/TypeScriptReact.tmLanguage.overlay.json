@@ -1,0 +1,450 @@
+{
+    "name": "TypeScriptReact",
+    "scopeName": "source.tsx",
+    "fileTypes": [
+        "tsx"
+    ],
+    "comment": "TypeScript React (TSX) overlay applied on top of TypeScript.tmLanguage.base.json",
+    "repository": {
+        "arrow-function": {
+            "patterns": [
+                {
+                    "name": "meta.arrow.tsx",
+                    "begin": "(?<![.$])(?:\\b(async)\\s+(?=<(?:[^<>;{}]|<(?:[^<>;{}]|<[^<>;{}]*>)*>)*>\\s*\\()|(?=<(?:const\\s+)?[_$a-zA-Z][_$a-zA-Z0-9]*(?:\\s*,|\\s+extends\\b|\\s*=(?!>))(?:[^<>;{}]|<(?:[^<>;{}]|<[^<>;{}]*>)*>)*>\\s*\\())",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.modifier.async.tsx"
+                        }
+                    },
+                    "end": "(?<=\\})|=>(?!\\s*\\{)|(?=[;{}])",
+                    "endCaptures": {
+                        "0": {
+                            "name": "storage.type.function.arrow.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#type-parameters"
+                        },
+                        {
+                            "include": "#parameters"
+                        },
+                        {
+                            "include": "#arrow-return-type"
+                        },
+                        {
+                            "name": "meta.block.tsx",
+                            "begin": "(=>)\\s*(\\{)",
+                            "beginCaptures": {
+                                "1": {
+                                    "name": "storage.type.function.arrow.tsx"
+                                },
+                                "2": {
+                                    "name": "punctuation.definition.block.tsx"
+                                }
+                            },
+                            "end": "\\}",
+                            "endCaptures": {
+                                "0": {
+                                    "name": "punctuation.definition.block.tsx"
+                                }
+                            },
+                            "patterns": [
+                                {
+                                    "include": "#statements"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.arrow.tsx",
+                    "begin": "(?<![.$])(?:\\b(async)\\s+)?(?=\\([^()]*\\)\\s*(?::\\s*[^=>{;]+)?\\s*=>|\\(\\s*(?:\\.\\.\\.[_$a-zA-Z][_$a-zA-Z0-9]*|[_$a-zA-Z][_$a-zA-Z0-9]*\\??\\s*:))",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.modifier.async.tsx"
+                        }
+                    },
+                    "end": "(?<=\\})|=>(?!\\s*\\{)|(?=[;{}])",
+                    "endCaptures": {
+                        "0": {
+                            "name": "storage.type.function.arrow.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#parameters"
+                        },
+                        {
+                            "include": "#arrow-return-type"
+                        },
+                        {
+                            "name": "meta.block.tsx",
+                            "begin": "(=>)\\s*(\\{)",
+                            "beginCaptures": {
+                                "1": {
+                                    "name": "storage.type.function.arrow.tsx"
+                                },
+                                "2": {
+                                    "name": "punctuation.definition.block.tsx"
+                                }
+                            },
+                            "end": "\\}",
+                            "endCaptures": {
+                                "0": {
+                                    "name": "punctuation.definition.block.tsx"
+                                }
+                            },
+                            "patterns": [
+                                {
+                                    "include": "#statements"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.arrow.tsx",
+                    "begin": "(?<![.$])\\b(?:(async)\\s+)?([_$a-zA-Z][_$a-zA-Z0-9]*)\\s*(=>)\\s*(\\{)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.modifier.async.tsx"
+                        },
+                        "2": {
+                            "name": "variable.parameter.tsx"
+                        },
+                        "3": {
+                            "name": "storage.type.function.arrow.tsx"
+                        },
+                        "4": {
+                            "name": "punctuation.definition.block.tsx"
+                        }
+                    },
+                    "end": "\\}",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.block.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#statements"
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.arrow.tsx",
+                    "match": "(?<![.$])\\b(?:(async)\\s+)?([_$a-zA-Z][_$a-zA-Z0-9]*)\\s*(=>)",
+                    "captures": {
+                        "1": {
+                            "name": "storage.modifier.async.tsx"
+                        },
+                        "2": {
+                            "name": "variable.parameter.tsx"
+                        },
+                        "3": {
+                            "name": "storage.type.function.arrow.tsx"
+                        }
+                    }
+                }
+            ]
+        },
+        "expression": {
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#strings"
+                },
+                {
+                    "include": "#regex"
+                },
+                {
+                    "include": "#numbers"
+                },
+                {
+                    "include": "#decorators"
+                },
+                {
+                    "include": "#jsx"
+                },
+                {
+                    "include": "#function-declaration"
+                },
+                {
+                    "include": "#class-declaration"
+                },
+                {
+                    "include": "#arrow-function"
+                },
+                {
+                    "include": "#type-assertion"
+                },
+                {
+                    "include": "#new-expression"
+                },
+                {
+                    "include": "#property-access"
+                },
+                {
+                    "include": "#expression-keywords"
+                },
+                {
+                    "include": "#function-calls"
+                },
+                {
+                    "include": "#object-literal"
+                },
+                {
+                    "include": "#paren-expression"
+                },
+                {
+                    "include": "#private-identifiers"
+                },
+                {
+                    "include": "#operators"
+                },
+                {
+                    "include": "#identifiers"
+                },
+                {
+                    "include": "#punctuation"
+                }
+            ]
+        },
+        "jsx": {
+            "patterns": [
+                {
+                    "name": "meta.tag.jsx.tsx",
+                    "begin": "(<)(>)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "punctuation.definition.tag.begin.tsx"
+                        },
+                        "2": {
+                            "name": "punctuation.definition.tag.end.tsx"
+                        }
+                    },
+                    "end": "(</)(>)",
+                    "endCaptures": {
+                        "1": {
+                            "name": "punctuation.definition.tag.begin.tsx"
+                        },
+                        "2": {
+                            "name": "punctuation.definition.tag.end.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#jsx-children"
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.tag.tsx",
+                    "begin": "(<)([A-Z][_$a-zA-Z0-9]*(?:\\.[_$a-zA-Z][_$a-zA-Z0-9]*)*)(?!\\s*(?:extends\\b|=|,))",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "punctuation.definition.tag.begin.tsx"
+                        },
+                        "2": {
+                            "name": "support.class.component.tsx"
+                        }
+                    },
+                    "end": "(/>)|(?<=</[^>]+>)",
+                    "endCaptures": {
+                        "1": {
+                            "name": "punctuation.definition.tag.end.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#type-arguments"
+                        },
+                        {
+                            "include": "#jsx-attributes"
+                        },
+                        {
+                            "name": "meta.jsx.children.tsx",
+                            "begin": ">",
+                            "beginCaptures": {
+                                "0": {
+                                    "name": "punctuation.definition.tag.end.tsx"
+                                }
+                            },
+                            "end": "(</)([A-Z][_$a-zA-Z0-9]*(?:\\.[_$a-zA-Z][_$a-zA-Z0-9]*)*)(>)",
+                            "endCaptures": {
+                                "1": {
+                                    "name": "punctuation.definition.tag.begin.tsx"
+                                },
+                                "2": {
+                                    "name": "support.class.component.tsx"
+                                },
+                                "3": {
+                                    "name": "punctuation.definition.tag.end.tsx"
+                                }
+                            },
+                            "patterns": [
+                                {
+                                    "include": "#jsx-children"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.tag.tsx",
+                    "begin": "(?!<const\\s+[_$a-zA-Z][_$a-zA-Z0-9]*\\s*(?:extends\\b|=|,))(<)([a-z][_$a-zA-Z0-9:-]*)(?!\\s*(?:extends\\b|=|,))",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "punctuation.definition.tag.begin.tsx"
+                        },
+                        "2": {
+                            "name": "entity.name.tag.tsx"
+                        }
+                    },
+                    "end": "(/>)|(?<=</[^>]+>)",
+                    "endCaptures": {
+                        "1": {
+                            "name": "punctuation.definition.tag.end.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#jsx-attributes"
+                        },
+                        {
+                            "name": "meta.jsx.children.tsx",
+                            "begin": ">",
+                            "beginCaptures": {
+                                "0": {
+                                    "name": "punctuation.definition.tag.end.tsx"
+                                }
+                            },
+                            "end": "(</)([a-z][_$a-zA-Z0-9:-]*)(>)",
+                            "endCaptures": {
+                                "1": {
+                                    "name": "punctuation.definition.tag.begin.tsx"
+                                },
+                                "2": {
+                                    "name": "entity.name.tag.tsx"
+                                },
+                                "3": {
+                                    "name": "punctuation.definition.tag.end.tsx"
+                                }
+                            },
+                            "patterns": [
+                                {
+                                    "include": "#jsx-children"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.tag.tsx",
+                    "match": "(</)([A-Z][_$a-zA-Z0-9]*(?:\\.[_$a-zA-Z][_$a-zA-Z0-9]*)*)(>)",
+                    "captures": {
+                        "1": {
+                            "name": "punctuation.definition.tag.begin.tsx"
+                        },
+                        "2": {
+                            "name": "support.class.component.tsx"
+                        },
+                        "3": {
+                            "name": "punctuation.definition.tag.end.tsx"
+                        }
+                    }
+                },
+                {
+                    "name": "meta.tag.tsx",
+                    "match": "(</)([a-z][_$a-zA-Z0-9:-]*)(>)",
+                    "captures": {
+                        "1": {
+                            "name": "punctuation.definition.tag.begin.tsx"
+                        },
+                        "2": {
+                            "name": "entity.name.tag.tsx"
+                        },
+                        "3": {
+                            "name": "punctuation.definition.tag.end.tsx"
+                        }
+                    }
+                }
+            ]
+        },
+        "jsx-attributes": {
+            "patterns": [
+                {
+                    "name": "meta.embedded.expression.tsx",
+                    "begin": "\\{",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.section.embedded.begin.tsx"
+                        }
+                    },
+                    "end": "\\}",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.embedded.end.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                },
+                {
+                    "name": "entity.other.attribute-name.tsx",
+                    "match": "[_$a-zA-Z][_$a-zA-Z0-9]*(?:[:-][_$a-zA-Z][_$a-zA-Z0-9]*)*"
+                },
+                {
+                    "name": "keyword.operator.assignment.tsx",
+                    "match": "="
+                },
+                {
+                    "include": "#strings"
+                }
+            ]
+        },
+        "jsx-children": {
+            "patterns": [
+                {
+                    "include": "#jsx"
+                },
+                {
+                    "name": "meta.embedded.expression.tsx",
+                    "begin": "\\{",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.section.embedded.begin.tsx"
+                        }
+                    },
+                    "end": "\\}",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.embedded.end.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                },
+                {
+                    "name": "invalid.illegal.tsx",
+                    "match": "[>\\}]"
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,232 @@
+Grammar: TypeScriptReact.tmLanguage.json
+-----------------------------------
+>// @onlyOwnGrammar - As this has jsx
+ ^^
+ source.tsx comment.line.double-slash.tsx punctuation.definition.comment.tsx
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.tsx comment.line.double-slash.tsx
+><Bar>
+ ^
+ source.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+  ^^^
+ source.tsx meta.tag.tsx support.class.component.tsx
+     ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+>  {({ name }) => (
+   ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx punctuation.section.embedded.begin.tsx
+    ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.parameters.begin.tsx
+     ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.binding-pattern.object.tsx
+       ^^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.arrow.tsx meta.parameters.tsx variable.other.readwrite.tsx
+            ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.binding-pattern.object.tsx
+             ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.parameters.end.tsx
+               ^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.arrow.tsx storage.type.function.arrow.tsx
+                  ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.brace.round.tsx
+>   <HelloWorld<Foo>
+    ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+     ^^^^^^^^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx support.class.component.tsx
+               ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.begin.tsx
+                ^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.type.parameters.tsx entity.name.type.tsx
+                   ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.end.tsx
+>      name={name}
+       ^^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx entity.other.attribute-name.tsx
+           ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx keyword.operator.assignment.tsx
+            ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.section.embedded.begin.tsx
+             ^^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx variable.other.readwrite.tsx
+                 ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.section.embedded.end.tsx
+>      variants={['TEST']}
+       ^^^^^^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx entity.other.attribute-name.tsx
+               ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx keyword.operator.assignment.tsx
+                ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.section.embedded.begin.tsx
+                 ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx meta.brace.square.tsx
+                  ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx string.quoted.single.tsx punctuation.definition.string.begin.tsx
+                   ^^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx string.quoted.single.tsx
+                       ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx string.quoted.single.tsx punctuation.definition.string.end.tsx
+                        ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx meta.brace.square.tsx
+                         ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.section.embedded.end.tsx
+>    />
+     ^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx punctuation.definition.tag.end.tsx
+>  )}
+   ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.brace.round.tsx
+    ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx punctuation.section.embedded.end.tsx
+></Bar>
+ ^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.begin.tsx
+   ^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx support.class.component.tsx
+      ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+>
+><Bar>
+ ^
+ source.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+  ^^^
+ source.tsx meta.tag.tsx support.class.component.tsx
+     ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+>  {({ name }) => (
+   ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx punctuation.section.embedded.begin.tsx
+    ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.parameters.begin.tsx
+     ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.binding-pattern.object.tsx
+       ^^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.arrow.tsx meta.parameters.tsx variable.other.readwrite.tsx
+            ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.binding-pattern.object.tsx
+             ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.parameters.end.tsx
+               ^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.arrow.tsx storage.type.function.arrow.tsx
+                  ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.brace.round.tsx
+>    <HelloWorld<
+     ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+      ^^^^^^^^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx support.class.component.tsx
+                ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.begin.tsx
+>      Foo>
+       ^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.type.parameters.tsx entity.name.type.tsx
+          ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.end.tsx
+>      name={name}
+       ^^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx entity.other.attribute-name.tsx
+           ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx keyword.operator.assignment.tsx
+            ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.section.embedded.begin.tsx
+             ^^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx variable.other.readwrite.tsx
+                 ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.section.embedded.end.tsx
+>    />
+     ^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx punctuation.definition.tag.end.tsx
+>  )}
+   ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.brace.round.tsx
+    ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx punctuation.section.embedded.end.tsx
+></Bar>
+ ^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.begin.tsx
+   ^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx support.class.component.tsx
+      ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+>
+><Bar>
+ ^
+ source.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+  ^^^
+ source.tsx meta.tag.tsx support.class.component.tsx
+     ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+>  {({ name }) => (
+   ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx punctuation.section.embedded.begin.tsx
+    ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.parameters.begin.tsx
+     ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.binding-pattern.object.tsx
+       ^^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.arrow.tsx meta.parameters.tsx variable.other.readwrite.tsx
+            ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.binding-pattern.object.tsx
+             ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.parameters.end.tsx
+               ^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.arrow.tsx storage.type.function.arrow.tsx
+                  ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.brace.round.tsx
+>    <HelloWorld<
+     ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+      ^^^^^^^^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx support.class.component.tsx
+                ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.begin.tsx
+>      Foo>
+       ^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.type.parameters.tsx entity.name.type.tsx
+          ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.end.tsx
+>      name={name}
+       ^^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx entity.other.attribute-name.tsx
+           ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx keyword.operator.assignment.tsx
+            ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.section.embedded.begin.tsx
+             ^^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx variable.other.readwrite.tsx
+                 ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.section.embedded.end.tsx
+>      variants={['TEST']}
+       ^^^^^^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx entity.other.attribute-name.tsx
+               ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx keyword.operator.assignment.tsx
+                ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.section.embedded.begin.tsx
+                 ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx meta.brace.square.tsx
+                  ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx string.quoted.single.tsx punctuation.definition.string.begin.tsx
+                   ^^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx string.quoted.single.tsx
+                       ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx string.quoted.single.tsx punctuation.definition.string.end.tsx
+                        ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx meta.brace.square.tsx
+                         ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.section.embedded.end.tsx
+>    />
+     ^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.tag.tsx punctuation.definition.tag.end.tsx
+>  )}
+   ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.brace.round.tsx
+    ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx punctuation.section.embedded.end.tsx
+></Bar>
+ ^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.begin.tsx
+   ^^^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx support.class.component.tsx
+      ^
+ source.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx

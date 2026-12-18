@@ -1,0 +1,473 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>function f()
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^
+ source.ts meta.function.ts entity.name.function.ts
+           ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+            ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>{
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>	let t = 0
+  ^^^
+ source.ts meta.block.ts meta.var.expr.ts storage.type.ts
+      ^
+ source.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+        ^
+ source.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+          ^
+ source.ts meta.block.ts meta.var.expr.ts constant.numeric.decimal.ts
+>	let TAU440 = Math.PI*2 * 440
+  ^^^
+ source.ts meta.block.ts meta.var.expr.ts storage.type.ts
+      ^^^^^^
+ source.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^^^^
+ source.ts meta.block.ts meta.var.expr.ts variable.other.object.ts
+                   ^
+ source.ts meta.block.ts meta.var.expr.ts punctuation.accessor.ts
+                    ^^
+ source.ts meta.block.ts meta.var.expr.ts variable.other.property.ts
+                      ^
+ source.ts meta.block.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+                       ^
+ source.ts meta.block.ts meta.var.expr.ts constant.numeric.decimal.ts
+                         ^
+ source.ts meta.block.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+                           ^^^
+ source.ts meta.block.ts meta.var.expr.ts constant.numeric.decimal.ts
+>
+>	onmessage = function(e)
+  ^^^^^^^^^
+ source.ts meta.block.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.block.ts keyword.operator.assignment.ts
+              ^^^^^^^^
+ source.ts meta.block.ts meta.function.ts storage.type.function.ts
+                      ^
+ source.ts meta.block.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                       ^
+ source.ts meta.block.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                        ^
+ source.ts meta.block.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>	{
+  ^
+ source.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>		let b = new Float64Array(e.data.bufferSize)
+   ^^^
+ source.ts meta.block.ts meta.block.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.block.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+         ^
+ source.ts meta.block.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^^^
+ source.ts meta.block.ts meta.block.ts meta.var.expr.ts meta.new.ts keyword.operator.new.ts
+               ^^^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts meta.var.expr.ts meta.new.ts entity.name.type.ts
+                           ^
+ source.ts meta.block.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts
+                            ^
+ source.ts meta.block.ts meta.block.ts meta.var.expr.ts variable.other.object.ts
+                             ^
+ source.ts meta.block.ts meta.block.ts meta.var.expr.ts punctuation.accessor.ts
+                              ^^^^
+ source.ts meta.block.ts meta.block.ts meta.var.expr.ts variable.other.property.ts
+                                  ^
+ source.ts meta.block.ts meta.block.ts meta.var.expr.ts punctuation.accessor.ts
+                                   ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts meta.var.expr.ts variable.other.property.ts
+                                             ^
+ source.ts meta.block.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts
+>		let s = e.data.sampleRate
+   ^^^
+ source.ts meta.block.ts meta.block.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.block.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+         ^
+ source.ts meta.block.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.block.ts meta.block.ts meta.var.expr.ts variable.other.object.ts
+            ^
+ source.ts meta.block.ts meta.block.ts meta.var.expr.ts punctuation.accessor.ts
+             ^^^^
+ source.ts meta.block.ts meta.block.ts meta.var.expr.ts variable.other.property.ts
+                 ^
+ source.ts meta.block.ts meta.block.ts meta.var.expr.ts punctuation.accessor.ts
+                  ^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts meta.var.expr.ts variable.other.property.ts
+>
+>		for (let i = 0; i < b.length; i++) b[i] = Math.sin(TAU440 * t++/s * Math.sin(t++/s*.5))
+   ^^^
+ source.ts meta.block.ts meta.block.ts meta.for.ts keyword.control.loop.ts
+       ^
+ source.ts meta.block.ts meta.block.ts meta.for.ts meta.brace.round.ts
+        ^^^
+ source.ts meta.block.ts meta.block.ts meta.for.ts meta.var.expr.ts storage.type.ts
+            ^
+ source.ts meta.block.ts meta.block.ts meta.for.ts meta.var.expr.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.block.ts meta.block.ts meta.for.ts meta.var.expr.ts keyword.operator.assignment.ts
+                ^
+ source.ts meta.block.ts meta.block.ts meta.for.ts meta.var.expr.ts constant.numeric.decimal.ts
+                 ^
+ source.ts meta.block.ts meta.block.ts meta.for.ts punctuation.terminator.statement.ts
+                   ^
+ source.ts meta.block.ts meta.block.ts meta.for.ts variable.other.readwrite.ts
+                     ^
+ source.ts meta.block.ts meta.block.ts meta.for.ts keyword.operator.relational.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts meta.for.ts variable.other.object.ts
+                        ^
+ source.ts meta.block.ts meta.block.ts meta.for.ts punctuation.accessor.ts
+                         ^^^^^^
+ source.ts meta.block.ts meta.block.ts meta.for.ts variable.other.property.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts meta.for.ts punctuation.terminator.statement.ts
+                                 ^
+ source.ts meta.block.ts meta.block.ts meta.for.ts variable.other.readwrite.ts
+                                  ^^
+ source.ts meta.block.ts meta.block.ts meta.for.ts keyword.operator.increment.ts
+                                    ^
+ source.ts meta.block.ts meta.block.ts meta.for.ts meta.brace.round.ts
+                                      ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                        ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                         ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                           ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                             ^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.object.ts
+                                                 ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                                  ^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                                     ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                      ^^^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.constant.ts
+                                                             ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                               ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                                ^^
+ source.ts meta.block.ts meta.block.ts keyword.operator.increment.ts
+                                                                  ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                                   ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                                     ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                                       ^^^^
+ source.ts meta.block.ts meta.block.ts variable.other.object.ts
+                                                                           ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                                                            ^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                                                               ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                                                ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                                                 ^^
+ source.ts meta.block.ts meta.block.ts keyword.operator.increment.ts
+                                                                                   ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                                                    ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                                                                                     ^
+ source.ts meta.block.ts meta.block.ts keyword.operator.arithmetic.ts
+                                                                                      ^^
+ source.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                                                                        ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                                                         ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+>
+>		postMessage(b)
+   ^^^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+              ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+               ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+>	}
+  ^
+ source.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>
+>let a = new AudioContext()
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^
+ source.ts meta.var.expr.ts meta.new.ts keyword.operator.new.ts
+             ^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.new.ts entity.name.type.ts
+                         ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                          ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+>let s = a.createScriptProcessor(0,1,1)
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts variable.other.object.ts
+          ^
+ source.ts meta.var.expr.ts punctuation.accessor.ts
+           ^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                                ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                 ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                                  ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                                   ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                                    ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                                     ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                                      ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+>let b = new Float64Array(s.bufferSize)
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^
+ source.ts meta.var.expr.ts meta.new.ts keyword.operator.new.ts
+             ^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.new.ts entity.name.type.ts
+                         ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                          ^
+ source.ts meta.var.expr.ts variable.other.object.ts
+                           ^
+ source.ts meta.var.expr.ts punctuation.accessor.ts
+                            ^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.property.ts
+                                      ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+>let w = new Worker(URL.createObjectURL(new Blob(["("+f+"())"],{type:"application/javascript"})))
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^
+ source.ts meta.var.expr.ts meta.new.ts keyword.operator.new.ts
+             ^^^^^^
+ source.ts meta.var.expr.ts meta.new.ts entity.name.type.ts
+                   ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                    ^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+                       ^
+ source.ts meta.var.expr.ts punctuation.accessor.ts
+                        ^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                                       ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                        ^^^
+ source.ts meta.var.expr.ts meta.new.ts keyword.operator.new.ts
+                                            ^^^^
+ source.ts meta.var.expr.ts meta.new.ts entity.name.type.ts
+                                                ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                                 ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+                                                  ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                                   ^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                                                    ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                     ^
+ source.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+                                                      ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                                                       ^
+ source.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+                                                        ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                                         ^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                                                            ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                             ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+                                                              ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                                                               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                                                ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+                                                                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                                                                     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.double.ts
+                                                                                            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                                                             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                                                                              ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                                                                               ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                                                                                ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+>
+>w.onmessage = e => b = e.data
+ ^
+ source.ts variable.other.object.ts
+  ^
+ source.ts punctuation.accessor.ts
+   ^^^^^^^^^
+ source.ts variable.other.property.ts
+             ^
+ source.ts keyword.operator.assignment.ts
+               ^
+ source.ts meta.arrow.ts variable.parameter.ts
+                 ^^
+ source.ts meta.arrow.ts storage.type.function.arrow.ts
+                    ^
+ source.ts variable.other.readwrite.ts
+                      ^
+ source.ts keyword.operator.assignment.ts
+                        ^
+ source.ts variable.other.object.ts
+                         ^
+ source.ts punctuation.accessor.ts
+                          ^^^^
+ source.ts variable.other.property.ts
+>s.connect(a.destination)
+ ^
+ source.ts variable.other.object.ts
+  ^
+ source.ts punctuation.accessor.ts
+   ^^^^^^^
+ source.ts entity.name.function.ts
+          ^
+ source.ts meta.brace.round.ts
+           ^
+ source.ts variable.other.object.ts
+            ^
+ source.ts punctuation.accessor.ts
+             ^^^^^^^^^^^
+ source.ts variable.other.property.ts
+                        ^
+ source.ts meta.brace.round.ts
+>
+>s.onaudioprocess = function(e)
+ ^
+ source.ts variable.other.object.ts
+  ^
+ source.ts punctuation.accessor.ts
+   ^^^^^^^^^^^^^^
+ source.ts variable.other.property.ts
+                  ^
+ source.ts keyword.operator.assignment.ts
+                    ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                            ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                             ^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                              ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>{
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>	w.postMessage({ bufferSize: s.bufferSize, sampleRate: a.sampleRate })
+  ^
+ source.ts meta.block.ts variable.other.object.ts
+   ^
+ source.ts meta.block.ts punctuation.accessor.ts
+    ^^^^^^^^^^^
+ source.ts meta.block.ts entity.name.function.ts
+               ^
+ source.ts meta.block.ts meta.brace.round.ts
+                ^
+ source.ts meta.block.ts meta.objectliteral.ts punctuation.definition.block.ts
+                  ^^^^^^^^^^
+ source.ts meta.block.ts meta.objectliteral.ts meta.object-literal.key.ts
+                            ^
+ source.ts meta.block.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                              ^
+ source.ts meta.block.ts meta.objectliteral.ts variable.other.object.ts
+                               ^
+ source.ts meta.block.ts meta.objectliteral.ts punctuation.accessor.ts
+                                ^^^^^^^^^^
+ source.ts meta.block.ts meta.objectliteral.ts variable.other.property.ts
+                                          ^
+ source.ts meta.block.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                                            ^^^^^^^^^^
+ source.ts meta.block.ts meta.objectliteral.ts meta.object-literal.key.ts
+                                                      ^
+ source.ts meta.block.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                                                        ^
+ source.ts meta.block.ts meta.objectliteral.ts variable.other.object.ts
+                                                         ^
+ source.ts meta.block.ts meta.objectliteral.ts punctuation.accessor.ts
+                                                          ^^^^^^^^^^
+ source.ts meta.block.ts meta.objectliteral.ts variable.other.property.ts
+                                                                     ^
+ source.ts meta.block.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                                                      ^
+ source.ts meta.block.ts meta.brace.round.ts
+>	e.outputBuffer.getChannelData(0).set(b)
+  ^
+ source.ts meta.block.ts variable.other.object.ts
+   ^
+ source.ts meta.block.ts punctuation.accessor.ts
+    ^^^^^^^^^^^^
+ source.ts meta.block.ts variable.other.property.ts
+                ^
+ source.ts meta.block.ts punctuation.accessor.ts
+                 ^^^^^^^^^^^^^^
+ source.ts meta.block.ts entity.name.function.ts
+                               ^
+ source.ts meta.block.ts meta.brace.round.ts
+                                ^
+ source.ts meta.block.ts constant.numeric.decimal.ts
+                                 ^
+ source.ts meta.block.ts meta.brace.round.ts
+                                  ^
+ source.ts meta.block.ts punctuation.accessor.ts
+                                   ^^^
+ source.ts meta.block.ts entity.name.function.ts
+                                      ^
+ source.ts meta.block.ts meta.brace.round.ts
+                                       ^
+ source.ts meta.block.ts variable.other.readwrite.ts
+                                        ^
+ source.ts meta.block.ts meta.brace.round.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts

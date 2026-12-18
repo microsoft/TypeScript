@@ -1,0 +1,56 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let a: 1 | 3 | 5 | 7 | 9;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+      ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+        ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts constant.numeric.decimal.ts
+          ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.ts
+            ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts constant.numeric.decimal.ts
+              ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.ts
+                ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts constant.numeric.decimal.ts
+                  ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.ts
+                    ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts constant.numeric.decimal.ts
+                      ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.ts
+                        ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts constant.numeric.decimal.ts
+                         ^
+ source.ts punctuation.terminator.statement.ts
+>type a = 1 | 3 | 5 | 7 | 9;
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+        ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+          ^
+ source.ts meta.type.declaration.ts constant.numeric.decimal.ts
+            ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+              ^
+ source.ts meta.type.declaration.ts constant.numeric.decimal.ts
+                ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                  ^
+ source.ts meta.type.declaration.ts constant.numeric.decimal.ts
+                    ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                      ^
+ source.ts meta.type.declaration.ts constant.numeric.decimal.ts
+                        ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                          ^
+ source.ts meta.type.declaration.ts constant.numeric.decimal.ts
+                           ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts

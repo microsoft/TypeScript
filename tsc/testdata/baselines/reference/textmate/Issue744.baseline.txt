@@ -1,0 +1,127 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>interface Foo {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+               ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>	foo<T = Array<Array<void>>>(): void; // breaks all following lines
+ ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts
+     ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+      ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts entity.name.type.ts
+        ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts keyword.operator.assignment.ts
+          ^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts entity.name.type.ts
+               ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                ^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts meta.type.parameters.ts entity.name.type.ts
+                     ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                      ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts meta.type.parameters.ts meta.type.parameters.ts support.type.primitive.ts
+                          ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                           ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                            ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                             ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                              ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                               ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                 ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+                                     ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+                                       ^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.line.double-slash.ts
+>	foo(): void;
+  ^^^
+ source.ts meta.interface.ts meta.interface.body.ts entity.name.function.ts
+     ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+      ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+       ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+         ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+             ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>
+>interface Foo2 {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+                ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>	foo<T extends Array<Array<void>>>(): void; // breaks all following lines
+ ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts
+     ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+      ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts entity.name.type.ts
+        ^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts storage.modifier.ts
+                ^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts entity.name.type.ts
+                     ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                      ^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts meta.type.parameters.ts entity.name.type.ts
+                           ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                            ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts meta.type.parameters.ts meta.type.parameters.ts support.type.primitive.ts
+                                ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                 ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                  ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                   ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                    ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                     ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                       ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+                                           ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+                                             ^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.line.double-slash.ts
+>	foo(): void;
+  ^^^
+ source.ts meta.interface.ts meta.interface.body.ts entity.name.function.ts
+     ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+      ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+       ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+         ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+             ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts

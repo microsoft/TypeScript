@@ -1,0 +1,28 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>hello = type in _typeIs ? type : "any";
+ ^^^^^
+ source.ts variable.other.readwrite.ts
+       ^
+ source.ts keyword.operator.assignment.ts
+         ^^^^
+ source.ts variable.other.readwrite.ts
+              ^^
+ source.ts keyword.operator.expression.in.ts
+                 ^^^^^^^
+ source.ts variable.other.readwrite.ts
+                         ^
+ source.ts keyword.operator.ternary.ts
+                           ^^^^
+ source.ts variable.other.readwrite.ts
+                                ^
+ source.ts keyword.operator.ternary.ts
+                                  ^
+ source.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                   ^^^
+ source.ts string.quoted.double.ts
+                                      ^
+ source.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                       ^
+ source.ts punctuation.terminator.statement.ts
+>

@@ -1,0 +1,32 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>;(false ? '' : ') =>') + ''
+ ^
+ source.ts punctuation.terminator.statement.ts
+  ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+   ^^^^^^^^^^^
+ source.ts meta.arrow.ts meta.parameters.ts
+              ^
+ source.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                ^
+ source.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                 ^^^^
+ source.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts string.quoted.single.ts
+                     ^
+ source.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                      ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                       ^^^^^^
+ source.ts meta.arrow.ts
+>console.log("hello");
+ ^^^^^^^^^^^
+ source.ts meta.arrow.ts
+            ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+             ^^^^^^^
+ source.ts meta.arrow.ts meta.parameters.ts
+                    ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                     ^
+ source.ts punctuation.terminator.statement.ts

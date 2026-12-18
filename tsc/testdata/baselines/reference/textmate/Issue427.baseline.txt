@@ -1,0 +1,117 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>function a(): { [key: string]: number } | { [key: string]: number } { throw 1 }
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^
+ source.ts meta.function.ts entity.name.function.ts
+           ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+            ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+             ^
+ source.ts meta.function.ts meta.return.type.ts keyword.operator.type.annotation.ts
+               ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts punctuation.definition.block.ts
+                 ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.brace.square.ts
+                  ^^^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts variable.parameter.ts
+                     ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                       ^^^^^^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.type.annotation.ts support.type.primitive.ts
+                             ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.type.annotation.ts
+                              ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.ternary.ts
+                                ^^^^^^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.type.annotation.ts support.type.primitive.ts
+                                       ^^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts
+                                         ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts keyword.operator.type.ts
+                                           ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts punctuation.definition.block.ts
+                                             ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.brace.square.ts
+                                              ^^^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts variable.parameter.ts
+                                                 ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                                   ^^^^^^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.annotation.ts support.type.primitive.ts
+                                                         ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.annotation.ts
+                                                          ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.ternary.ts
+                                                            ^^^^^^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.annotation.ts support.type.primitive.ts
+                                                                   ^^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts
+                                                                     ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.object.type.ts punctuation.definition.block.ts
+                                                                      ^^^^^^^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.object.type.ts
+                                                                             ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.object.type.ts constant.numeric.decimal.ts
+                                                                               ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.object.type.ts punctuation.definition.block.ts
+>
+>function b(a: { [key: string]: number } | { [key: string]: number }): void { }
+ ^^^^^^^^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts entity.name.type.ts
+          ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts entity.name.type.ts
+           ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.brace.round.ts
+            ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts variable.parameter.ts
+             ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts keyword.operator.type.annotation.ts
+               ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts punctuation.definition.block.ts
+                 ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts meta.brace.square.ts
+                  ^^^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts variable.parameter.ts
+                     ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                       ^^^^^^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts meta.type.annotation.ts support.type.primitive.ts
+                             ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts meta.type.annotation.ts
+                              ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.ternary.ts
+                                ^^^^^^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts meta.type.annotation.ts support.type.primitive.ts
+                                       ^^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts
+                                         ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts keyword.operator.type.ts
+                                           ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts meta.object.type.ts punctuation.definition.block.ts
+                                             ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts meta.object.type.ts meta.brace.square.ts
+                                              ^^^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts meta.object.type.ts variable.parameter.ts
+                                                 ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                                   ^^^^^^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts meta.object.type.ts meta.type.annotation.ts support.type.primitive.ts
+                                                         ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts meta.object.type.ts meta.type.annotation.ts
+                                                          ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.ternary.ts
+                                                            ^^^^^^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts meta.object.type.ts meta.type.annotation.ts support.type.primitive.ts
+                                                                   ^^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts meta.object.type.ts
+                                                                     ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                                                       ^^^^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts meta.object.type.ts meta.type.annotation.ts support.type.primitive.ts
+                                                                            ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts meta.object.type.ts meta.type.annotation.ts meta.object.type.ts punctuation.definition.block.ts
+                                                                              ^
+ source.ts meta.function.ts meta.return.type.ts meta.object.type.ts meta.object.type.ts meta.type.paren.cover.ts meta.object.type.ts meta.object.type.ts meta.type.annotation.ts meta.object.type.ts punctuation.definition.block.ts

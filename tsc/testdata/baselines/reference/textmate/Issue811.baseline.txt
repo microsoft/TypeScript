@@ -1,0 +1,37 @@
+Grammar: TypeScriptReact.tmLanguage.json
+-----------------------------------
+>const a = styled<{
+ ^^^^^
+ source.tsx meta.var.expr.tsx storage.type.tsx
+       ^
+ source.tsx meta.var.expr.tsx variable.other.constant.tsx
+         ^
+ source.tsx meta.var.expr.tsx keyword.operator.assignment.tsx
+           ^^^^^^
+ source.tsx meta.var.expr.tsx variable.other.readwrite.tsx
+                 ^
+ source.tsx meta.var.expr.tsx keyword.operator.relational.tsx
+                  ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx punctuation.definition.block.tsx
+>    padding: string
+     ^^^^^^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.object-literal.key.tsx
+            ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx punctuation.separator.key-value.tsx
+              ^^^^^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx variable.other.readwrite.tsx
+>}>`
+ ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx punctuation.definition.block.tsx
+  ^
+ source.tsx meta.var.expr.tsx keyword.operator.relational.tsx
+   ^
+ source.tsx meta.var.expr.tsx string.template.tsx punctuation.definition.string.template.begin.tsx
+>	123
+ ^^^^^
+ source.tsx meta.var.expr.tsx string.template.tsx
+>`;
+ ^
+ source.tsx meta.var.expr.tsx string.template.tsx punctuation.definition.string.template.end.tsx
+  ^
+ source.tsx punctuation.terminator.statement.tsx

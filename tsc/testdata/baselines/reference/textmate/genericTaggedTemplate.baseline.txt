@@ -1,0 +1,43 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let a = tag<string | number> `${100} ${"hello"}`;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+             ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                    ^
+ source.ts meta.var.expr.ts keyword.operator.bitwise.ts
+                      ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                            ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+                              ^
+ source.ts meta.var.expr.ts string.template.ts punctuation.definition.string.template.begin.ts
+                               ^^
+ source.ts meta.var.expr.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                 ^^^
+ source.ts meta.var.expr.ts string.template.ts meta.template.expression.ts constant.numeric.decimal.ts
+                                    ^
+ source.ts meta.var.expr.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                      ^^
+ source.ts meta.var.expr.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                        ^
+ source.ts meta.var.expr.ts string.template.ts meta.template.expression.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                         ^^^^^
+ source.ts meta.var.expr.ts string.template.ts meta.template.expression.ts string.quoted.double.ts
+                                              ^
+ source.ts meta.var.expr.ts string.template.ts meta.template.expression.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                               ^
+ source.ts meta.var.expr.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                ^
+ source.ts meta.var.expr.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                 ^
+ source.ts punctuation.terminator.statement.ts

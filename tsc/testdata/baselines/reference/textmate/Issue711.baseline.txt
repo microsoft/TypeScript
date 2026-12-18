@@ -1,0 +1,42 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>a => (
+ ^
+ source.ts meta.arrow.ts variable.parameter.ts
+   ^^
+ source.ts meta.arrow.ts storage.type.function.arrow.ts
+      ^
+ source.ts meta.brace.round.ts
+>	{
+  ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+>		a: /^mods\//, b: 2
+   ^
+ source.ts meta.objectliteral.ts meta.object-literal.key.ts
+    ^
+ source.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+      ^
+ source.ts meta.objectliteral.ts string.regexp.ts punctuation.definition.string.begin.ts
+       ^
+ source.ts meta.objectliteral.ts string.regexp.ts keyword.control.anchor.regexp
+        ^^^^
+ source.ts meta.objectliteral.ts string.regexp.ts
+            ^^
+ source.ts meta.objectliteral.ts string.regexp.ts constant.character.escape.ts
+              ^
+ source.ts meta.objectliteral.ts string.regexp.ts punctuation.definition.string.end.ts
+               ^
+ source.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                 ^
+ source.ts meta.objectliteral.ts meta.object-literal.key.ts
+                  ^
+ source.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                    ^
+ source.ts meta.objectliteral.ts constant.numeric.decimal.ts
+>	});
+  ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+   ^
+ source.ts meta.brace.round.ts
+    ^
+ source.ts punctuation.terminator.statement.ts
