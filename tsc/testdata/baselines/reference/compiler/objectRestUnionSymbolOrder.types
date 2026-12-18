@@ -1,0 +1,194 @@
+//// [tests/cases/compiler/objectRestUnionSymbolOrder.ts] ////
+
+=== objectRestUnionSymbolOrder.ts ===
+// Object rest and spread of unions whose members are synthetic or
+// instantiated symbols sharing their declarations and origins, with each
+// union written in both orders.
+
+// Padded binding pattern properties share name and flags and differ only in
+// the type assigned when each padded property is created.
+function padNum({ a = 1 } = {}) {}
+>padNum : ({ a }?: { a?: number | undefined; }) => void
+>a : number
+>1 : 1
+>{} : {}
+
+function padStr({ a = "" } = {}) {}
+>padStr : ({ a }?: { a?: string | undefined; }) => void
+>a : string
+>"" : ""
+>{} : {}
+
+declare const padded1: NonNullable<Parameters<typeof padNum>[0] | Parameters<typeof padStr>[0]>;
+>padded1 : NonNullable<{ a?: number | undefined; } | { a?: string | undefined; } | undefined>
+>padNum : ({ a }?: { a?: number | undefined; }) => void
+>padStr : ({ a }?: { a?: string | undefined; }) => void
+
+declare const padded2: NonNullable<Parameters<typeof padStr>[0] | Parameters<typeof padNum>[0]>;
+>padded2 : NonNullable<{ a?: number | undefined; } | { a?: string | undefined; } | undefined>
+>padStr : ({ a }?: { a?: string | undefined; }) => void
+>padNum : ({ a }?: { a?: number | undefined; }) => void
+
+export const { ...restPadded1 } = padded1;
+>restPadded1 : { a?: string | undefined; } | { a?: number | undefined; }
+>padded1 : NonNullable<{ a?: number | undefined; } | { a?: string | undefined; } | undefined>
+
+export const { ...restPadded2 } = padded2;
+>restPadded2 : { a?: string | undefined; } | { a?: number | undefined; }
+>padded2 : NonNullable<{ a?: number | undefined; } | { a?: string | undefined; } | undefined>
+
+// Widened copies of the same nested object literal property created via
+// getSymbolWithType share the source property symbol and differ only in their
+// eagerly assigned property type.
+declare const cond: boolean;
+>cond : boolean
+
+let nested;
+>nested : any
+
+nested = { a: { b: 1 } };
+>nested = { a: { b: 1 } } : { a: { b: number; }; }
+>nested : any
+>{ a: { b: 1 } } : { a: { b: number; }; }
+>a : { b: number; }
+>{ b: 1 } : { b: number; }
+>b : number
+>1 : 1
+
+const widened1 = cond ? nested : { a: { c: 2 } };
+>widened1 : { a: { b: number; c?: undefined; }; } | { a: { b?: undefined; c: number; }; }
+>cond ? nested : { a: { c: 2 } } : { a: { b: number; }; } | { a: { c: number; }; }
+>cond : boolean
+>nested : { a: { b: number; }; }
+>{ a: { c: 2 } } : { a: { c: number; }; }
+>a : { c: number; }
+>{ c: 2 } : { c: number; }
+>c : number
+>2 : 2
+
+const widened2 = cond ? nested : { a: { d: 3 } };
+>widened2 : { a: { b: number; d?: undefined; }; } | { a: { b?: undefined; d: number; }; }
+>cond ? nested : { a: { d: 3 } } : { a: { b: number; }; } | { a: { d: number; }; }
+>cond : boolean
+>nested : { a: { b: number; }; }
+>{ a: { d: 3 } } : { a: { d: number; }; }
+>a : { d: number; }
+>{ d: 3 } : { d: number; }
+>d : number
+>3 : 3
+
+declare const widenedUnion1: typeof widened1 | typeof widened2;
+>widenedUnion1 : { a: { b: number; c?: undefined; }; } | { a: { b: number; d?: undefined; }; } | { a: { b?: undefined; c: number; }; } | { a: { b?: undefined; d: number; }; }
+>widened1 : { a: { b: number; c?: undefined; }; } | { a: { b?: undefined; c: number; }; }
+>widened2 : { a: { b: number; d?: undefined; }; } | { a: { b?: undefined; d: number; }; }
+
+declare const widenedUnion2: typeof widened2 | typeof widened1;
+>widenedUnion2 : { a: { b: number; c?: undefined; }; } | { a: { b: number; d?: undefined; }; } | { a: { b?: undefined; c: number; }; } | { a: { b?: undefined; d: number; }; }
+>widened2 : { a: { b: number; d?: undefined; }; } | { a: { b?: undefined; d: number; }; }
+>widened1 : { a: { b: number; c?: undefined; }; } | { a: { b?: undefined; c: number; }; }
+
+export const { ...restWidened1 } = widenedUnion1;
+>restWidened1 : { a: { b: number; c?: undefined; }; } | { a: { b: number; d?: undefined; }; } | { a: { b?: undefined; c: number; }; } | { a: { b?: undefined; d: number; }; }
+>widenedUnion1 : { a: { b: number; c?: undefined; }; } | { a: { b: number; d?: undefined; }; } | { a: { b?: undefined; c: number; }; } | { a: { b?: undefined; d: number; }; }
+
+export const { ...restWidened2 } = widenedUnion2;
+>restWidened2 : { a: { b: number; c?: undefined; }; } | { a: { b: number; d?: undefined; }; } | { a: { b?: undefined; c: number; }; } | { a: { b?: undefined; d: number; }; }
+>widenedUnion2 : { a: { b: number; c?: undefined; }; } | { a: { b: number; d?: undefined; }; } | { a: { b?: undefined; c: number; }; } | { a: { b?: undefined; d: number; }; }
+
+// Alias-specific instantiations of a generic anonymous type allocate distinct
+// member symbols with equal target symbols and mappers, distinguished by the
+// instantiated anonymous types that own them.
+type Box<T> = { p: T };
+>Box : Box<T>
+>p : T
+
+type A = Box<string>;
+>A : A
+
+type B = Box<string>;
+>B : B
+
+declare const aliased1: A | B;
+>aliased1 : A | B
+
+declare const aliased2: B | A;
+>aliased2 : A | B
+
+export const { ...restAliased1 } = aliased1;
+>restAliased1 : { p: string; } | { p: string; }
+>aliased1 : A | B
+
+export const { ...restAliased2 } = aliased2;
+>restAliased2 : { p: string; } | { p: string; }
+>aliased2 : A | B
+
+export const spreadAliased1 = { ...aliased1 };
+>spreadAliased1 : { p: string; } | { p: string; }
+>{ ...aliased1 } : { p: string; } | { p: string; }
+>aliased1 : A | B
+
+export const spreadAliased2 = { ...aliased2 };
+>spreadAliased2 : { p: string; } | { p: string; }
+>{ ...aliased2 } : { p: string; } | { p: string; }
+>aliased2 : A | B
+
+// Assigning an object rest to a union that contains the source type compares
+// the rest type against its source, which shares its symbol and members.
+let restSrcLit = { a: [] };
+>restSrcLit : { a: never[]; }
+>{ a: [] } : { a: never[]; }
+>a : never[]
+>[] : never[]
+
+declare let restTargetLit: typeof restSrcLit | number;
+>restTargetLit : number | { a: never[]; }
+>restSrcLit : { a: never[]; }
+
+({ ...restTargetLit } = restSrcLit);
+>({ ...restTargetLit } = restSrcLit) : { a: never[]; }
+>{ ...restTargetLit } = restSrcLit : { a: never[]; }
+>{ ...restTargetLit } : error
+>restTargetLit : number | { a: never[]; }
+>restSrcLit : { a: never[]; }
+
+declare const restSrcTypeLit: { a: number };
+>restSrcTypeLit : { a: number; }
+>a : number
+
+declare let restTargetTypeLit: typeof restSrcTypeLit | number;
+>restTargetTypeLit : number | { a: number; }
+>restSrcTypeLit : { a: number; }
+
+({ ...restTargetTypeLit } = restSrcTypeLit);
+>({ ...restTargetTypeLit } = restSrcTypeLit) : { a: number; }
+>{ ...restTargetTypeLit } = restSrcTypeLit : { a: number; }
+>{ ...restTargetTypeLit } : error
+>restTargetTypeLit : number | { a: number; }
+>restSrcTypeLit : { a: number; }
+
+// Class prototype symbols have no declarations and share the name "prototype",
+// distinguished by their declaring classes.
+class ProtoA {}
+>ProtoA : ProtoA
+
+class ProtoB {}
+>ProtoB : ProtoB
+
+declare const protoUnion1: typeof ProtoA | typeof ProtoB;
+>protoUnion1 : typeof ProtoA | typeof ProtoB
+>ProtoA : typeof ProtoA
+>ProtoB : typeof ProtoB
+
+declare const protoUnion2: typeof ProtoB | typeof ProtoA;
+>protoUnion2 : typeof ProtoA | typeof ProtoB
+>ProtoB : typeof ProtoB
+>ProtoA : typeof ProtoA
+
+export const { ...restProto1 } = protoUnion1;
+>restProto1 : { prototype: ProtoA; } | { prototype: ProtoB; }
+>protoUnion1 : typeof ProtoA | typeof ProtoB
+
+export const { ...restProto2 } = protoUnion2;
+>restProto2 : { prototype: ProtoA; } | { prototype: ProtoB; }
+>protoUnion2 : typeof ProtoA | typeof ProtoB
+

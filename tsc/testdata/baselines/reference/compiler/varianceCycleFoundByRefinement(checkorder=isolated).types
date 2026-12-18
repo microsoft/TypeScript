@@ -1,0 +1,96 @@
+//// [tests/cases/compiler/varianceCycleFoundByRefinement.ts] ////
+
+=== types.ts ===
+export interface G1<T> { a: G0<G2<T>> }
+>a : G0<G2<T>>
+
+export interface G0<T> { b: G1<T>; v: T }
+>b : G1<T>
+>v : T
+
+export interface G3<T> { x: G2<T>; a: G0<T>; w: (x: T) => void }
+>x : G2<T>
+>a : G0<T>
+>w : (x: T) => void
+>x : T
+
+export interface G2<T> { y: G3<T> }
+>y : G3<T>
+
+export namespace G2First {
+    export interface G2<T> { y: G3<T> }
+>y : G3<T>
+
+    export interface G1<T> { a: G0<G2<T>> }
+>a : G0<G2<T>>
+
+    export interface G0<T> { b: G1<T>; v: T }
+>b : G1<T>
+>v : T
+
+    export interface G3<T> { x: G2<T>; a: G0<T>; w: (x: T) => void }
+>x : G2<T>
+>a : G0<T>
+>w : (x: T) => void
+>x : T
+}
+
+=== g2.ts ===
+import { G2, G2First } from "./types";
+>G2 : any
+>G2First : any
+
+declare const g2: G2<string>;
+>g2 : G2<string>
+
+export const w: G2<string | boolean> = g2; // Error
+>w : G2<string | boolean>
+>g2 : G2<string>
+
+declare const h2: G2First.G2<string>;
+>h2 : G2First.G2<string>
+>G2First : any
+
+export const x: G2First.G2<string | boolean> = h2; // Error
+>x : G2First.G2<string | boolean>
+>G2First : any
+>h2 : G2First.G2<string>
+
+=== g0.ts ===
+import { G0, G1, G2First } from "./types";
+>G0 : any
+>G1 : any
+>G2First : any
+
+declare const g0: G0<string>;
+>g0 : G0<string>
+
+export const a: G0<string | number> = g0; // Error
+>a : G0<string | number>
+>g0 : G0<string>
+
+declare const g1: G1<string>;
+>g1 : G1<string>
+
+export const b: G1<boolean> = g1; // Error
+>b : G1<boolean>
+>g1 : G1<string>
+
+declare const h0: G2First.G0<string>;
+>h0 : G2First.G0<string>
+>G2First : any
+
+export const c: G2First.G0<string | number> = h0; // Error
+>c : G2First.G0<string | number>
+>G2First : any
+>h0 : G2First.G0<string>
+
+declare const h1: G2First.G1<string>;
+>h1 : G2First.G1<string>
+>G2First : any
+
+export const d: G2First.G1<boolean> = h1; // Error
+>d : G2First.G1<boolean>
+>G2First : any
+>h1 : G2First.G1<string>
+

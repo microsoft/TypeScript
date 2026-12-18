@@ -1,0 +1,310 @@
+//// [tests/cases/compiler/deeplyNestedExpansionLimits.ts] ////
+
+=== deeplyNestedExpansionLimits.ts ===
+// Contravariant parameter positions and invariant variance checks alternate
+// source and target types while expanding nested type references.
+namespace ContravariantInvariant {
+>ContravariantInvariant : Symbol(ContravariantInvariant, Decl(deeplyNestedExpansionLimits.ts, 0, 0))
+
+    interface G1<in out T, in out U> {
+>G1 : Symbol(G1, Decl(deeplyNestedExpansionLimits.ts, 2, 34))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 3, 17))
+>U : Symbol(U, Decl(deeplyNestedExpansionLimits.ts, 3, 26))
+
+        extra: G0<G1<T, T>, U>;
+>extra : Symbol(G1.extra, Decl(deeplyNestedExpansionLimits.ts, 3, 38))
+>G0 : Symbol(G0, Decl(deeplyNestedExpansionLimits.ts, 5, 5))
+>G1 : Symbol(G1, Decl(deeplyNestedExpansionLimits.ts, 2, 34))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 3, 17))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 3, 17))
+>U : Symbol(U, Decl(deeplyNestedExpansionLimits.ts, 3, 26))
+    }
+    interface G0<in out T, in out U> {
+>G0 : Symbol(G0, Decl(deeplyNestedExpansionLimits.ts, 5, 5))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 6, 17))
+>U : Symbol(U, Decl(deeplyNestedExpansionLimits.ts, 6, 26))
+
+        next: (x: G1<G1<G1<U, T>, U>, U>) => void;
+>next : Symbol(G0.next, Decl(deeplyNestedExpansionLimits.ts, 6, 38))
+>x : Symbol(x, Decl(deeplyNestedExpansionLimits.ts, 7, 15))
+>G1 : Symbol(G1, Decl(deeplyNestedExpansionLimits.ts, 2, 34))
+>G1 : Symbol(G1, Decl(deeplyNestedExpansionLimits.ts, 2, 34))
+>G1 : Symbol(G1, Decl(deeplyNestedExpansionLimits.ts, 2, 34))
+>U : Symbol(U, Decl(deeplyNestedExpansionLimits.ts, 6, 26))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 6, 17))
+>U : Symbol(U, Decl(deeplyNestedExpansionLimits.ts, 6, 26))
+>U : Symbol(U, Decl(deeplyNestedExpansionLimits.ts, 6, 26))
+    }
+    declare const x1: G1<number, string>;
+>x1 : Symbol(x1, Decl(deeplyNestedExpansionLimits.ts, 9, 17))
+>G1 : Symbol(G1, Decl(deeplyNestedExpansionLimits.ts, 2, 34))
+
+    export const y1: G1<number, boolean> = x1;
+>y1 : Symbol(y1, Decl(deeplyNestedExpansionLimits.ts, 10, 16))
+>G1 : Symbol(G1, Decl(deeplyNestedExpansionLimits.ts, 2, 34))
+>x1 : Symbol(x1, Decl(deeplyNestedExpansionLimits.ts, 9, 17))
+
+    declare const x2: G1<number, string>;
+>x2 : Symbol(x2, Decl(deeplyNestedExpansionLimits.ts, 11, 17))
+>G1 : Symbol(G1, Decl(deeplyNestedExpansionLimits.ts, 2, 34))
+
+    export const y2: G1<symbol, boolean> = x2;
+>y2 : Symbol(y2, Decl(deeplyNestedExpansionLimits.ts, 12, 16))
+>G1 : Symbol(G1, Decl(deeplyNestedExpansionLimits.ts, 2, 34))
+>x2 : Symbol(x2, Decl(deeplyNestedExpansionLimits.ts, 11, 17))
+}
+
+// Evaluating concrete template literal type arguments produces fresh string
+// literal types at each step of a branching structural comparison.
+namespace TemplateLiteralRelation {
+>TemplateLiteralRelation : Symbol(TemplateLiteralRelation, Decl(deeplyNestedExpansionLimits.ts, 13, 1))
+
+    interface A<T extends string> {
+>A : Symbol(A, Decl(deeplyNestedExpansionLimits.ts, 17, 35))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 18, 16))
+
+        x: A<`a${T}`>;
+>x : Symbol(A.x, Decl(deeplyNestedExpansionLimits.ts, 18, 35))
+>A : Symbol(A, Decl(deeplyNestedExpansionLimits.ts, 17, 35))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 18, 16))
+
+        y: A<`b${T}`>;
+>y : Symbol(A.y, Decl(deeplyNestedExpansionLimits.ts, 19, 22))
+>A : Symbol(A, Decl(deeplyNestedExpansionLimits.ts, 17, 35))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 18, 16))
+    }
+    interface B<T extends string> {
+>B : Symbol(B, Decl(deeplyNestedExpansionLimits.ts, 21, 5))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 22, 16))
+
+        x: B<`a${T}`>;
+>x : Symbol(B.x, Decl(deeplyNestedExpansionLimits.ts, 22, 35))
+>B : Symbol(B, Decl(deeplyNestedExpansionLimits.ts, 21, 5))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 22, 16))
+
+        y: B<`b${T}`>;
+>y : Symbol(B.y, Decl(deeplyNestedExpansionLimits.ts, 23, 22))
+>B : Symbol(B, Decl(deeplyNestedExpansionLimits.ts, 21, 5))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 22, 16))
+    }
+    declare const a: A<"x">;
+>a : Symbol(a, Decl(deeplyNestedExpansionLimits.ts, 26, 17))
+>A : Symbol(A, Decl(deeplyNestedExpansionLimits.ts, 17, 35))
+
+    export const b: B<"y"> = a;
+>b : Symbol(b, Decl(deeplyNestedExpansionLimits.ts, 27, 16))
+>B : Symbol(B, Decl(deeplyNestedExpansionLimits.ts, 21, 5))
+>a : Symbol(a, Decl(deeplyNestedExpansionLimits.ts, 26, 17))
+
+    interface Inv<in out T extends string> {
+>Inv : Symbol(Inv, Decl(deeplyNestedExpansionLimits.ts, 27, 31))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 29, 18))
+
+        x: Inv<`a${T}`>;
+>x : Symbol(Inv.x, Decl(deeplyNestedExpansionLimits.ts, 29, 44))
+>Inv : Symbol(Inv, Decl(deeplyNestedExpansionLimits.ts, 27, 31))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 29, 18))
+
+        y: Inv<`b${T}`>;
+>y : Symbol(Inv.y, Decl(deeplyNestedExpansionLimits.ts, 30, 24))
+>Inv : Symbol(Inv, Decl(deeplyNestedExpansionLimits.ts, 27, 31))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 29, 18))
+    }
+    declare const i1: Inv<"x">;
+>i1 : Symbol(i1, Decl(deeplyNestedExpansionLimits.ts, 33, 17))
+>Inv : Symbol(Inv, Decl(deeplyNestedExpansionLimits.ts, 27, 31))
+
+    export const i2: Inv<"y"> = i1;
+>i2 : Symbol(i2, Decl(deeplyNestedExpansionLimits.ts, 34, 16))
+>Inv : Symbol(Inv, Decl(deeplyNestedExpansionLimits.ts, 27, 31))
+>i1 : Symbol(i1, Decl(deeplyNestedExpansionLimits.ts, 33, 17))
+}
+
+// Inferring through a type reference whose argument grows via concrete
+// template literal evaluation expands into fresh string literals.
+namespace TemplateLiteralInference {
+>TemplateLiteralInference : Symbol(TemplateLiteralInference, Decl(deeplyNestedExpansionLimits.ts, 35, 1))
+
+    interface A<T extends string> {
+>A : Symbol(A, Decl(deeplyNestedExpansionLimits.ts, 39, 36))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 40, 16))
+
+        x: A<`a${T}`>;
+>x : Symbol(A.x, Decl(deeplyNestedExpansionLimits.ts, 40, 35))
+>A : Symbol(A, Decl(deeplyNestedExpansionLimits.ts, 39, 36))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 40, 16))
+    }
+    interface B<T extends string> {
+>B : Symbol(B, Decl(deeplyNestedExpansionLimits.ts, 42, 5))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 43, 16))
+
+        x: B<`a${T}`>;
+>x : Symbol(B.x, Decl(deeplyNestedExpansionLimits.ts, 43, 35))
+>B : Symbol(B, Decl(deeplyNestedExpansionLimits.ts, 42, 5))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 43, 16))
+    }
+    declare function f<T extends string>(b: B<T>): T;
+>f : Symbol(f, Decl(deeplyNestedExpansionLimits.ts, 45, 5))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 46, 23))
+>b : Symbol(b, Decl(deeplyNestedExpansionLimits.ts, 46, 41))
+>B : Symbol(B, Decl(deeplyNestedExpansionLimits.ts, 42, 5))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 46, 23))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 46, 23))
+
+    declare const a: A<"x">;
+>a : Symbol(a, Decl(deeplyNestedExpansionLimits.ts, 47, 17))
+>A : Symbol(A, Decl(deeplyNestedExpansionLimits.ts, 39, 36))
+
+    export const r = f(a);
+>r : Symbol(r, Decl(deeplyNestedExpansionLimits.ts, 48, 16))
+>f : Symbol(f, Decl(deeplyNestedExpansionLimits.ts, 45, 5))
+>a : Symbol(a, Decl(deeplyNestedExpansionLimits.ts, 47, 17))
+}
+
+// Conditional type aliases extract an inner property via infer and rewrap
+// it, expanding type arguments built from parts of the previous argument.
+namespace InferExtractedRelation {
+>InferExtractedRelation : Symbol(InferExtractedRelation, Decl(deeplyNestedExpansionLimits.ts, 49, 1))
+
+    type Step1<T> = T extends { a: infer U } ? { a: [U] } : never;
+>Step1 : Symbol(Step1, Decl(deeplyNestedExpansionLimits.ts, 53, 34))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 54, 15))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 54, 15))
+>a : Symbol(a, Decl(deeplyNestedExpansionLimits.ts, 54, 31))
+>U : Symbol(U, Decl(deeplyNestedExpansionLimits.ts, 54, 40))
+>a : Symbol(a, Decl(deeplyNestedExpansionLimits.ts, 54, 48))
+>U : Symbol(U, Decl(deeplyNestedExpansionLimits.ts, 54, 40))
+
+    type Step2<T> = T extends { a: infer U } ? { a: U[] } : never;
+>Step2 : Symbol(Step2, Decl(deeplyNestedExpansionLimits.ts, 54, 66))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 55, 15))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 55, 15))
+>a : Symbol(a, Decl(deeplyNestedExpansionLimits.ts, 55, 31))
+>U : Symbol(U, Decl(deeplyNestedExpansionLimits.ts, 55, 40))
+>a : Symbol(a, Decl(deeplyNestedExpansionLimits.ts, 55, 48))
+>U : Symbol(U, Decl(deeplyNestedExpansionLimits.ts, 55, 40))
+
+    interface A<T> {
+>A : Symbol(A, Decl(deeplyNestedExpansionLimits.ts, 55, 66))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 56, 16))
+
+        x: A<Step1<T>>;
+>x : Symbol(A.x, Decl(deeplyNestedExpansionLimits.ts, 56, 20))
+>A : Symbol(A, Decl(deeplyNestedExpansionLimits.ts, 55, 66))
+>Step1 : Symbol(Step1, Decl(deeplyNestedExpansionLimits.ts, 53, 34))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 56, 16))
+
+        y: A<Step2<T>>;
+>y : Symbol(A.y, Decl(deeplyNestedExpansionLimits.ts, 57, 23))
+>A : Symbol(A, Decl(deeplyNestedExpansionLimits.ts, 55, 66))
+>Step2 : Symbol(Step2, Decl(deeplyNestedExpansionLimits.ts, 54, 66))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 56, 16))
+    }
+    interface B<T> {
+>B : Symbol(B, Decl(deeplyNestedExpansionLimits.ts, 59, 5))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 60, 16))
+
+        x: B<Step1<T>>;
+>x : Symbol(B.x, Decl(deeplyNestedExpansionLimits.ts, 60, 20))
+>B : Symbol(B, Decl(deeplyNestedExpansionLimits.ts, 59, 5))
+>Step1 : Symbol(Step1, Decl(deeplyNestedExpansionLimits.ts, 53, 34))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 60, 16))
+
+        y: B<Step2<T>>;
+>y : Symbol(B.y, Decl(deeplyNestedExpansionLimits.ts, 61, 23))
+>B : Symbol(B, Decl(deeplyNestedExpansionLimits.ts, 59, 5))
+>Step2 : Symbol(Step2, Decl(deeplyNestedExpansionLimits.ts, 54, 66))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 60, 16))
+    }
+    declare const a: A<{ a: string }>;
+>a : Symbol(a, Decl(deeplyNestedExpansionLimits.ts, 64, 17))
+>A : Symbol(A, Decl(deeplyNestedExpansionLimits.ts, 55, 66))
+>a : Symbol(a, Decl(deeplyNestedExpansionLimits.ts, 64, 24))
+
+    export const b: B<{ a: number }> = a;
+>b : Symbol(b, Decl(deeplyNestedExpansionLimits.ts, 65, 16))
+>B : Symbol(B, Decl(deeplyNestedExpansionLimits.ts, 59, 5))
+>a : Symbol(a, Decl(deeplyNestedExpansionLimits.ts, 65, 23))
+>a : Symbol(a, Decl(deeplyNestedExpansionLimits.ts, 64, 17))
+
+    interface Inv<in out T> {
+>Inv : Symbol(Inv, Decl(deeplyNestedExpansionLimits.ts, 65, 41))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 67, 18))
+
+        x: Inv<Step1<T>>;
+>x : Symbol(Inv.x, Decl(deeplyNestedExpansionLimits.ts, 67, 29))
+>Inv : Symbol(Inv, Decl(deeplyNestedExpansionLimits.ts, 65, 41))
+>Step1 : Symbol(Step1, Decl(deeplyNestedExpansionLimits.ts, 53, 34))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 67, 18))
+
+        y: Inv<Step2<T>>;
+>y : Symbol(Inv.y, Decl(deeplyNestedExpansionLimits.ts, 68, 25))
+>Inv : Symbol(Inv, Decl(deeplyNestedExpansionLimits.ts, 65, 41))
+>Step2 : Symbol(Step2, Decl(deeplyNestedExpansionLimits.ts, 54, 66))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 67, 18))
+    }
+    declare const i1: Inv<{ a: string }>;
+>i1 : Symbol(i1, Decl(deeplyNestedExpansionLimits.ts, 71, 17))
+>Inv : Symbol(Inv, Decl(deeplyNestedExpansionLimits.ts, 65, 41))
+>a : Symbol(a, Decl(deeplyNestedExpansionLimits.ts, 71, 27))
+
+    export const i2: Inv<{ a: number }> = i1;
+>i2 : Symbol(i2, Decl(deeplyNestedExpansionLimits.ts, 72, 16))
+>Inv : Symbol(Inv, Decl(deeplyNestedExpansionLimits.ts, 65, 41))
+>a : Symbol(a, Decl(deeplyNestedExpansionLimits.ts, 72, 26))
+>i1 : Symbol(i1, Decl(deeplyNestedExpansionLimits.ts, 71, 17))
+}
+
+// Inferring through a type reference whose argument rewraps an
+// infer-extracted property expands without reusing the outer argument.
+namespace InferExtractedInference {
+>InferExtractedInference : Symbol(InferExtractedInference, Decl(deeplyNestedExpansionLimits.ts, 73, 1))
+
+    type Step<T> = T extends { a: infer U } ? { a: [U] } : never;
+>Step : Symbol(Step, Decl(deeplyNestedExpansionLimits.ts, 77, 35))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 78, 14))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 78, 14))
+>a : Symbol(a, Decl(deeplyNestedExpansionLimits.ts, 78, 30))
+>U : Symbol(U, Decl(deeplyNestedExpansionLimits.ts, 78, 39))
+>a : Symbol(a, Decl(deeplyNestedExpansionLimits.ts, 78, 47))
+>U : Symbol(U, Decl(deeplyNestedExpansionLimits.ts, 78, 39))
+
+    interface A<T> {
+>A : Symbol(A, Decl(deeplyNestedExpansionLimits.ts, 78, 65))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 79, 16))
+
+        x: A<Step<T>>;
+>x : Symbol(A.x, Decl(deeplyNestedExpansionLimits.ts, 79, 20))
+>A : Symbol(A, Decl(deeplyNestedExpansionLimits.ts, 78, 65))
+>Step : Symbol(Step, Decl(deeplyNestedExpansionLimits.ts, 77, 35))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 79, 16))
+    }
+    interface B<T> {
+>B : Symbol(B, Decl(deeplyNestedExpansionLimits.ts, 81, 5))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 82, 16))
+
+        x: B<Step<T>>;
+>x : Symbol(B.x, Decl(deeplyNestedExpansionLimits.ts, 82, 20))
+>B : Symbol(B, Decl(deeplyNestedExpansionLimits.ts, 81, 5))
+>Step : Symbol(Step, Decl(deeplyNestedExpansionLimits.ts, 77, 35))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 82, 16))
+    }
+    declare function f<T>(b: B<T>): T;
+>f : Symbol(f, Decl(deeplyNestedExpansionLimits.ts, 84, 5))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 85, 23))
+>b : Symbol(b, Decl(deeplyNestedExpansionLimits.ts, 85, 26))
+>B : Symbol(B, Decl(deeplyNestedExpansionLimits.ts, 81, 5))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 85, 23))
+>T : Symbol(T, Decl(deeplyNestedExpansionLimits.ts, 85, 23))
+
+    declare const a: A<{ a: string }>;
+>a : Symbol(a, Decl(deeplyNestedExpansionLimits.ts, 86, 17))
+>A : Symbol(A, Decl(deeplyNestedExpansionLimits.ts, 78, 65))
+>a : Symbol(a, Decl(deeplyNestedExpansionLimits.ts, 86, 24))
+
+    export const r = f(a);
+>r : Symbol(r, Decl(deeplyNestedExpansionLimits.ts, 87, 16))
+>f : Symbol(f, Decl(deeplyNestedExpansionLimits.ts, 84, 5))
+>a : Symbol(a, Decl(deeplyNestedExpansionLimits.ts, 86, 17))
+}
+

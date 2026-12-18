@@ -1,0 +1,163 @@
+//// [tests/cases/compiler/spreadUnionOfObjectAndEmptyObjectOrder.ts] ////
+
+=== spreadUnionOfObjectAndEmptyObjectOrder.ts ===
+// Spreading a union of an object type and `undefined` synthesizes an anonymous
+// object type with optional properties and interns it by the object type and
+// readonly flag, so checking the same spread expression in context-free and
+// normal modes yields the same type in every check order.
+
+interface Pair<A, B> { a: A; b: B }
+>a : A
+>b : B
+
+declare const u: { a: number } | undefined;
+>u : { a: number; } | undefined
+>a : number
+
+declare const cond: boolean;
+>cond : boolean
+
+let x;
+>x : any
+
+const arr = [];
+>arr : any[]
+>[] : never[]
+
+arr.push(x = { ...u });
+>arr.push(x = { ...u }) : number
+>arr.push : (...items: any[]) => number
+>arr : any[]
+>push : (...items: any[]) => number
+>x = { ...u } : { a?: number | undefined; }
+>x : any
+>{ ...u } : { a?: number | undefined; }
+>u : { a: number; } | undefined
+
+declare const a: Pair<(typeof arr)[number], 1>;
+>a : Pair<{ a?: number | undefined; }, 1>
+>arr : { a?: number | undefined; }[]
+
+declare const b: Pair<typeof x, 2>;
+>b : Pair<{ a?: number | undefined; }, 2>
+>x : { a?: number | undefined; }
+
+const z = cond ? a : b;
+>z : Pair<{ a?: number | undefined; }, 1> | Pair<{ a?: number | undefined; }, 2>
+>cond ? a : b : Pair<{ a?: number | undefined; }, 1> | Pair<{ a?: number | undefined; }, 2>
+>cond : boolean
+>a : Pair<{ a?: number | undefined; }, 1>
+>b : Pair<{ a?: number | undefined; }, 2>
+
+// Optional properties synthesized from the same inherited member across
+// spreads of different possibly-undefined interfaces share one symbol.
+interface Base { p: number }
+>p : number
+
+interface Derived extends Base {}
+declare const baseOrUndef: Base | undefined;
+>baseOrUndef : Base | undefined
+
+declare const derivedOrUndef: Derived | undefined;
+>derivedOrUndef : Derived | undefined
+
+const spreadBase = { ...baseOrUndef };
+>spreadBase : { p?: number | undefined; }
+>{ ...baseOrUndef } : { p?: number | undefined; }
+>baseOrUndef : Base | undefined
+
+const spreadDerived = { ...derivedOrUndef };
+>spreadDerived : { p?: number | undefined; }
+>{ ...derivedOrUndef } : { p?: number | undefined; }
+>derivedOrUndef : Derived | undefined
+
+declare const spreadUnion: typeof spreadBase | typeof spreadDerived;
+>spreadUnion : { p?: number | undefined; } | { p?: number | undefined; }
+>spreadBase : { p?: number | undefined; }
+>spreadDerived : { p?: number | undefined; }
+
+const mergedSpread = { ...spreadUnion };
+>mergedSpread : { p?: number | undefined; }
+>{ ...spreadUnion } : { p?: number | undefined; }
+>spreadUnion : { p?: number | undefined; } | { p?: number | undefined; }
+
+// A readonly optional property spread directly and through a union with
+// `undefined` shares one non-readonly optional symbol.
+interface ReadonlyOpt { readonly p?: number }
+>p : number | undefined
+
+declare const roOpt: ReadonlyOpt;
+>roOpt : ReadonlyOpt
+
+declare const roOptOrUndef: ReadonlyOpt | undefined;
+>roOptOrUndef : ReadonlyOpt | undefined
+
+const spreadRoOpt = { ...roOpt };
+>spreadRoOpt : { p?: number; }
+>{ ...roOpt } : { p?: number; }
+>roOpt : ReadonlyOpt
+
+const spreadRoOptOrUndef = { ...roOptOrUndef };
+>spreadRoOptOrUndef : { p?: number; }
+>{ ...roOptOrUndef } : { p?: number; }
+>roOptOrUndef : ReadonlyOpt | undefined
+
+declare const roOptUnion: typeof spreadRoOpt | typeof spreadRoOptOrUndef;
+>roOptUnion : { p?: number; } | { p?: number; }
+>spreadRoOpt : { p?: number; }
+>spreadRoOptOrUndef : { p?: number; }
+
+const mergedRoOpt = { ...roOptUnion };
+>mergedRoOpt : { p?: number; }
+>{ ...roOptUnion } : { p?: number; }
+>roOptUnion : { p?: number; } | { p?: number; }
+
+// Required and optional non-readonly spread copies of the same readonly
+// property stay ordered when wrapped in further optional spreads.
+interface ReadonlyReq { readonly p: number }
+>p : number
+
+declare const roReq: ReadonlyReq;
+>roReq : ReadonlyReq
+
+declare const roReqOrUndef: ReadonlyReq | undefined;
+>roReqOrUndef : ReadonlyReq | undefined
+
+const spreadRoReq = { ...roReq };
+>spreadRoReq : { p: number; }
+>{ ...roReq } : { p: number; }
+>roReq : ReadonlyReq
+
+const spreadRoReqOrUndef = { ...roReqOrUndef };
+>spreadRoReqOrUndef : { p?: number | undefined; }
+>{ ...roReqOrUndef } : { p?: number | undefined; }
+>roReqOrUndef : ReadonlyReq | undefined
+
+declare const roReqNested1: typeof spreadRoReq | undefined;
+>roReqNested1 : { p: number; } | undefined
+>spreadRoReq : { p: number; }
+
+declare const roReqNested2: typeof spreadRoReqOrUndef | undefined;
+>roReqNested2 : { p?: number | undefined; } | undefined
+>spreadRoReqOrUndef : { p?: number | undefined; }
+
+const spreadRoReqNested1 = { ...roReqNested1 };
+>spreadRoReqNested1 : { p?: number | undefined; }
+>{ ...roReqNested1 } : { p?: number | undefined; }
+>roReqNested1 : { p: number; } | undefined
+
+const spreadRoReqNested2 = { ...roReqNested2 };
+>spreadRoReqNested2 : { p?: number | undefined; }
+>{ ...roReqNested2 } : { p?: number | undefined; }
+>roReqNested2 : { p?: number | undefined; } | undefined
+
+declare const roReqNestedUnion: typeof spreadRoReqNested1 | typeof spreadRoReqNested2;
+>roReqNestedUnion : { p?: number | undefined; } | { p?: number | undefined; }
+>spreadRoReqNested1 : { p?: number | undefined; }
+>spreadRoReqNested2 : { p?: number | undefined; }
+
+const mergedRoReqNested = { ...roReqNestedUnion };
+>mergedRoReqNested : { p?: number | undefined; } | { p?: number | undefined; }
+>{ ...roReqNestedUnion } : { p?: number | undefined; } | { p?: number | undefined; }
+>roReqNestedUnion : { p?: number | undefined; } | { p?: number | undefined; }
+

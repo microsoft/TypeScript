@@ -1,0 +1,152 @@
+//// [tests/cases/compiler/varianceCycleFoundByRefinement.ts] ////
+
+=== types.ts ===
+export interface G1<T> { a: G0<G2<T>> }
+>G1 : Symbol(G1, Decl(types.ts, 0, 0))
+>T : Symbol(T, Decl(types.ts, 0, 20))
+>a : Symbol(G1.a, Decl(types.ts, 0, 24))
+>G0 : Symbol(G0, Decl(types.ts, 0, 39))
+>G2 : Symbol(G2, Decl(types.ts, 2, 64))
+>T : Symbol(T, Decl(types.ts, 0, 20))
+
+export interface G0<T> { b: G1<T>; v: T }
+>G0 : Symbol(G0, Decl(types.ts, 0, 39))
+>T : Symbol(T, Decl(types.ts, 1, 20))
+>b : Symbol(G0.b, Decl(types.ts, 1, 24))
+>G1 : Symbol(G1, Decl(types.ts, 0, 0))
+>T : Symbol(T, Decl(types.ts, 1, 20))
+>v : Symbol(G0.v, Decl(types.ts, 1, 34))
+>T : Symbol(T, Decl(types.ts, 1, 20))
+
+export interface G3<T> { x: G2<T>; a: G0<T>; w: (x: T) => void }
+>G3 : Symbol(G3, Decl(types.ts, 1, 41))
+>T : Symbol(T, Decl(types.ts, 2, 20))
+>x : Symbol(G3.x, Decl(types.ts, 2, 24))
+>G2 : Symbol(G2, Decl(types.ts, 2, 64))
+>T : Symbol(T, Decl(types.ts, 2, 20))
+>a : Symbol(G3.a, Decl(types.ts, 2, 34))
+>G0 : Symbol(G0, Decl(types.ts, 0, 39))
+>T : Symbol(T, Decl(types.ts, 2, 20))
+>w : Symbol(G3.w, Decl(types.ts, 2, 44))
+>x : Symbol(x, Decl(types.ts, 2, 49))
+>T : Symbol(T, Decl(types.ts, 2, 20))
+
+export interface G2<T> { y: G3<T> }
+>G2 : Symbol(G2, Decl(types.ts, 2, 64))
+>T : Symbol(T, Decl(types.ts, 3, 20))
+>y : Symbol(G2.y, Decl(types.ts, 3, 24))
+>G3 : Symbol(G3, Decl(types.ts, 1, 41))
+>T : Symbol(T, Decl(types.ts, 3, 20))
+
+export namespace G2First {
+>G2First : Symbol(G2First, Decl(types.ts, 3, 35))
+
+    export interface G2<T> { y: G3<T> }
+>G2 : Symbol(G2, Decl(types.ts, 5, 26))
+>T : Symbol(T, Decl(types.ts, 6, 24))
+>y : Symbol(G2.y, Decl(types.ts, 6, 28))
+>G3 : Symbol(G3, Decl(types.ts, 8, 45))
+>T : Symbol(T, Decl(types.ts, 6, 24))
+
+    export interface G1<T> { a: G0<G2<T>> }
+>G1 : Symbol(G1, Decl(types.ts, 6, 39))
+>T : Symbol(T, Decl(types.ts, 7, 24))
+>a : Symbol(G1.a, Decl(types.ts, 7, 28))
+>G0 : Symbol(G0, Decl(types.ts, 7, 43))
+>G2 : Symbol(G2, Decl(types.ts, 5, 26))
+>T : Symbol(T, Decl(types.ts, 7, 24))
+
+    export interface G0<T> { b: G1<T>; v: T }
+>G0 : Symbol(G0, Decl(types.ts, 7, 43))
+>T : Symbol(T, Decl(types.ts, 8, 24))
+>b : Symbol(G0.b, Decl(types.ts, 8, 28))
+>G1 : Symbol(G1, Decl(types.ts, 6, 39))
+>T : Symbol(T, Decl(types.ts, 8, 24))
+>v : Symbol(G0.v, Decl(types.ts, 8, 38))
+>T : Symbol(T, Decl(types.ts, 8, 24))
+
+    export interface G3<T> { x: G2<T>; a: G0<T>; w: (x: T) => void }
+>G3 : Symbol(G3, Decl(types.ts, 8, 45))
+>T : Symbol(T, Decl(types.ts, 9, 24))
+>x : Symbol(G3.x, Decl(types.ts, 9, 28))
+>G2 : Symbol(G2, Decl(types.ts, 5, 26))
+>T : Symbol(T, Decl(types.ts, 9, 24))
+>a : Symbol(G3.a, Decl(types.ts, 9, 38))
+>G0 : Symbol(G0, Decl(types.ts, 7, 43))
+>T : Symbol(T, Decl(types.ts, 9, 24))
+>w : Symbol(G3.w, Decl(types.ts, 9, 48))
+>x : Symbol(x, Decl(types.ts, 9, 53))
+>T : Symbol(T, Decl(types.ts, 9, 24))
+}
+
+=== g2.ts ===
+import { G2, G2First } from "./types";
+>G2 : Symbol(G2, Decl(g2.ts, 0, 8))
+>G2First : Symbol(G2First, Decl(g2.ts, 0, 12))
+
+declare const g2: G2<string>;
+>g2 : Symbol(g2, Decl(g2.ts, 2, 13))
+>G2 : Symbol(G2, Decl(g2.ts, 0, 8))
+
+export const w: G2<string | boolean> = g2; // Error
+>w : Symbol(w, Decl(g2.ts, 3, 12))
+>G2 : Symbol(G2, Decl(g2.ts, 0, 8))
+>g2 : Symbol(g2, Decl(g2.ts, 2, 13))
+
+declare const h2: G2First.G2<string>;
+>h2 : Symbol(h2, Decl(g2.ts, 4, 13))
+>G2First : Symbol(G2First, Decl(g2.ts, 0, 12))
+>G2 : Symbol(G2First.G2, Decl(types.ts, 5, 26))
+
+export const x: G2First.G2<string | boolean> = h2; // Error
+>x : Symbol(x, Decl(g2.ts, 5, 12))
+>G2First : Symbol(G2First, Decl(g2.ts, 0, 12))
+>G2 : Symbol(G2First.G2, Decl(types.ts, 5, 26))
+>h2 : Symbol(h2, Decl(g2.ts, 4, 13))
+
+=== g0.ts ===
+import { G0, G1, G2First } from "./types";
+>G0 : Symbol(G0, Decl(g0.ts, 0, 8))
+>G1 : Symbol(G1, Decl(g0.ts, 0, 12))
+>G2First : Symbol(G2First, Decl(g0.ts, 0, 16))
+
+declare const g0: G0<string>;
+>g0 : Symbol(g0, Decl(g0.ts, 2, 13))
+>G0 : Symbol(G0, Decl(g0.ts, 0, 8))
+
+export const a: G0<string | number> = g0; // Error
+>a : Symbol(a, Decl(g0.ts, 3, 12))
+>G0 : Symbol(G0, Decl(g0.ts, 0, 8))
+>g0 : Symbol(g0, Decl(g0.ts, 2, 13))
+
+declare const g1: G1<string>;
+>g1 : Symbol(g1, Decl(g0.ts, 4, 13))
+>G1 : Symbol(G1, Decl(g0.ts, 0, 12))
+
+export const b: G1<boolean> = g1; // Error
+>b : Symbol(b, Decl(g0.ts, 5, 12))
+>G1 : Symbol(G1, Decl(g0.ts, 0, 12))
+>g1 : Symbol(g1, Decl(g0.ts, 4, 13))
+
+declare const h0: G2First.G0<string>;
+>h0 : Symbol(h0, Decl(g0.ts, 6, 13))
+>G2First : Symbol(G2First, Decl(g0.ts, 0, 16))
+>G0 : Symbol(G2First.G0, Decl(types.ts, 7, 43))
+
+export const c: G2First.G0<string | number> = h0; // Error
+>c : Symbol(c, Decl(g0.ts, 7, 12))
+>G2First : Symbol(G2First, Decl(g0.ts, 0, 16))
+>G0 : Symbol(G2First.G0, Decl(types.ts, 7, 43))
+>h0 : Symbol(h0, Decl(g0.ts, 6, 13))
+
+declare const h1: G2First.G1<string>;
+>h1 : Symbol(h1, Decl(g0.ts, 8, 13))
+>G2First : Symbol(G2First, Decl(g0.ts, 0, 16))
+>G1 : Symbol(G2First.G1, Decl(types.ts, 6, 39))
+
+export const d: G2First.G1<boolean> = h1; // Error
+>d : Symbol(d, Decl(g0.ts, 9, 12))
+>G2First : Symbol(G2First, Decl(g0.ts, 0, 16))
+>G1 : Symbol(G2First.G1, Decl(types.ts, 6, 39))
+>h1 : Symbol(h1, Decl(g0.ts, 8, 13))
+

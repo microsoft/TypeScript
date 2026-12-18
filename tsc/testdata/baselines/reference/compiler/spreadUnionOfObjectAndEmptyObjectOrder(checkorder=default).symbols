@@ -1,0 +1,166 @@
+//// [tests/cases/compiler/spreadUnionOfObjectAndEmptyObjectOrder.ts] ////
+
+=== spreadUnionOfObjectAndEmptyObjectOrder.ts ===
+// Spreading a union of an object type and `undefined` synthesizes an anonymous
+// object type with optional properties and interns it by the object type and
+// readonly flag, so checking the same spread expression in context-free and
+// normal modes yields the same type in every check order.
+
+interface Pair<A, B> { a: A; b: B }
+>Pair : Symbol(Pair, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 0, 0))
+>A : Symbol(A, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 5, 15))
+>B : Symbol(B, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 5, 17))
+>a : Symbol(Pair.a, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 5, 22))
+>A : Symbol(A, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 5, 15))
+>b : Symbol(Pair.b, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 5, 28))
+>B : Symbol(B, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 5, 17))
+
+declare const u: { a: number } | undefined;
+>u : Symbol(u, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 6, 13))
+>a : Symbol(a, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 6, 18))
+
+declare const cond: boolean;
+>cond : Symbol(cond, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 7, 13))
+
+let x;
+>x : Symbol(x, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 9, 3))
+
+const arr = [];
+>arr : Symbol(arr, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 10, 5))
+
+arr.push(x = { ...u });
+>arr.push : Symbol(Array.push, Decl(lib.es5.d.ts, --, --))
+>arr : Symbol(arr, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 10, 5))
+>push : Symbol(Array.push, Decl(lib.es5.d.ts, --, --))
+>x : Symbol(x, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 9, 3))
+>u : Symbol(u, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 6, 13))
+
+declare const a: Pair<(typeof arr)[number], 1>;
+>a : Symbol(a, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 13, 13))
+>Pair : Symbol(Pair, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 0, 0))
+>arr : Symbol(arr, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 10, 5))
+
+declare const b: Pair<typeof x, 2>;
+>b : Symbol(b, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 14, 13))
+>Pair : Symbol(Pair, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 0, 0))
+>x : Symbol(x, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 9, 3))
+
+const z = cond ? a : b;
+>z : Symbol(z, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 15, 5))
+>cond : Symbol(cond, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 7, 13))
+>a : Symbol(a, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 13, 13))
+>b : Symbol(b, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 14, 13))
+
+// Optional properties synthesized from the same inherited member across
+// spreads of different possibly-undefined interfaces share one symbol.
+interface Base { p: number }
+>Base : Symbol(Base, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 15, 23))
+>p : Symbol(Base.p, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 19, 16))
+
+interface Derived extends Base {}
+>Derived : Symbol(Derived, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 19, 28))
+>Base : Symbol(Base, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 15, 23))
+
+declare const baseOrUndef: Base | undefined;
+>baseOrUndef : Symbol(baseOrUndef, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 21, 13))
+>Base : Symbol(Base, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 15, 23))
+
+declare const derivedOrUndef: Derived | undefined;
+>derivedOrUndef : Symbol(derivedOrUndef, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 22, 13))
+>Derived : Symbol(Derived, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 19, 28))
+
+const spreadBase = { ...baseOrUndef };
+>spreadBase : Symbol(spreadBase, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 23, 5))
+>baseOrUndef : Symbol(baseOrUndef, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 21, 13))
+
+const spreadDerived = { ...derivedOrUndef };
+>spreadDerived : Symbol(spreadDerived, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 24, 5))
+>derivedOrUndef : Symbol(derivedOrUndef, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 22, 13))
+
+declare const spreadUnion: typeof spreadBase | typeof spreadDerived;
+>spreadUnion : Symbol(spreadUnion, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 25, 13))
+>spreadBase : Symbol(spreadBase, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 23, 5))
+>spreadDerived : Symbol(spreadDerived, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 24, 5))
+
+const mergedSpread = { ...spreadUnion };
+>mergedSpread : Symbol(mergedSpread, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 26, 5))
+>spreadUnion : Symbol(spreadUnion, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 25, 13))
+
+// A readonly optional property spread directly and through a union with
+// `undefined` shares one non-readonly optional symbol.
+interface ReadonlyOpt { readonly p?: number }
+>ReadonlyOpt : Symbol(ReadonlyOpt, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 26, 40))
+>p : Symbol(ReadonlyOpt.p, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 30, 23))
+
+declare const roOpt: ReadonlyOpt;
+>roOpt : Symbol(roOpt, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 31, 13))
+>ReadonlyOpt : Symbol(ReadonlyOpt, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 26, 40))
+
+declare const roOptOrUndef: ReadonlyOpt | undefined;
+>roOptOrUndef : Symbol(roOptOrUndef, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 32, 13))
+>ReadonlyOpt : Symbol(ReadonlyOpt, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 26, 40))
+
+const spreadRoOpt = { ...roOpt };
+>spreadRoOpt : Symbol(spreadRoOpt, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 33, 5))
+>roOpt : Symbol(roOpt, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 31, 13))
+
+const spreadRoOptOrUndef = { ...roOptOrUndef };
+>spreadRoOptOrUndef : Symbol(spreadRoOptOrUndef, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 34, 5))
+>roOptOrUndef : Symbol(roOptOrUndef, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 32, 13))
+
+declare const roOptUnion: typeof spreadRoOpt | typeof spreadRoOptOrUndef;
+>roOptUnion : Symbol(roOptUnion, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 35, 13))
+>spreadRoOpt : Symbol(spreadRoOpt, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 33, 5))
+>spreadRoOptOrUndef : Symbol(spreadRoOptOrUndef, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 34, 5))
+
+const mergedRoOpt = { ...roOptUnion };
+>mergedRoOpt : Symbol(mergedRoOpt, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 36, 5))
+>roOptUnion : Symbol(roOptUnion, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 35, 13))
+
+// Required and optional non-readonly spread copies of the same readonly
+// property stay ordered when wrapped in further optional spreads.
+interface ReadonlyReq { readonly p: number }
+>ReadonlyReq : Symbol(ReadonlyReq, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 36, 38))
+>p : Symbol(ReadonlyReq.p, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 40, 23))
+
+declare const roReq: ReadonlyReq;
+>roReq : Symbol(roReq, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 41, 13))
+>ReadonlyReq : Symbol(ReadonlyReq, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 36, 38))
+
+declare const roReqOrUndef: ReadonlyReq | undefined;
+>roReqOrUndef : Symbol(roReqOrUndef, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 42, 13))
+>ReadonlyReq : Symbol(ReadonlyReq, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 36, 38))
+
+const spreadRoReq = { ...roReq };
+>spreadRoReq : Symbol(spreadRoReq, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 43, 5))
+>roReq : Symbol(roReq, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 41, 13))
+
+const spreadRoReqOrUndef = { ...roReqOrUndef };
+>spreadRoReqOrUndef : Symbol(spreadRoReqOrUndef, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 44, 5))
+>roReqOrUndef : Symbol(roReqOrUndef, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 42, 13))
+
+declare const roReqNested1: typeof spreadRoReq | undefined;
+>roReqNested1 : Symbol(roReqNested1, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 45, 13))
+>spreadRoReq : Symbol(spreadRoReq, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 43, 5))
+
+declare const roReqNested2: typeof spreadRoReqOrUndef | undefined;
+>roReqNested2 : Symbol(roReqNested2, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 46, 13))
+>spreadRoReqOrUndef : Symbol(spreadRoReqOrUndef, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 44, 5))
+
+const spreadRoReqNested1 = { ...roReqNested1 };
+>spreadRoReqNested1 : Symbol(spreadRoReqNested1, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 47, 5))
+>roReqNested1 : Symbol(roReqNested1, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 45, 13))
+
+const spreadRoReqNested2 = { ...roReqNested2 };
+>spreadRoReqNested2 : Symbol(spreadRoReqNested2, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 48, 5))
+>roReqNested2 : Symbol(roReqNested2, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 46, 13))
+
+declare const roReqNestedUnion: typeof spreadRoReqNested1 | typeof spreadRoReqNested2;
+>roReqNestedUnion : Symbol(roReqNestedUnion, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 49, 13))
+>spreadRoReqNested1 : Symbol(spreadRoReqNested1, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 47, 5))
+>spreadRoReqNested2 : Symbol(spreadRoReqNested2, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 48, 5))
+
+const mergedRoReqNested = { ...roReqNestedUnion };
+>mergedRoReqNested : Symbol(mergedRoReqNested, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 50, 5))
+>roReqNestedUnion : Symbol(roReqNestedUnion, Decl(spreadUnionOfObjectAndEmptyObjectOrder.ts, 49, 13))
+

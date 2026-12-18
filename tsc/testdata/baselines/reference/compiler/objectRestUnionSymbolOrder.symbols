@@ -1,0 +1,182 @@
+//// [tests/cases/compiler/objectRestUnionSymbolOrder.ts] ////
+
+=== objectRestUnionSymbolOrder.ts ===
+// Object rest and spread of unions whose members are synthetic or
+// instantiated symbols sharing their declarations and origins, with each
+// union written in both orders.
+
+// Padded binding pattern properties share name and flags and differ only in
+// the type assigned when each padded property is created.
+function padNum({ a = 1 } = {}) {}
+>padNum : Symbol(padNum, Decl(objectRestUnionSymbolOrder.ts, 0, 0))
+>a : Symbol(a, Decl(objectRestUnionSymbolOrder.ts, 6, 17))
+
+function padStr({ a = "" } = {}) {}
+>padStr : Symbol(padStr, Decl(objectRestUnionSymbolOrder.ts, 6, 34))
+>a : Symbol(a, Decl(objectRestUnionSymbolOrder.ts, 7, 17))
+
+declare const padded1: NonNullable<Parameters<typeof padNum>[0] | Parameters<typeof padStr>[0]>;
+>padded1 : Symbol(padded1, Decl(objectRestUnionSymbolOrder.ts, 8, 13))
+>NonNullable : Symbol(NonNullable, Decl(lib.es5.d.ts, --, --))
+>Parameters : Symbol(Parameters, Decl(lib.es5.d.ts, --, --))
+>padNum : Symbol(padNum, Decl(objectRestUnionSymbolOrder.ts, 0, 0))
+>Parameters : Symbol(Parameters, Decl(lib.es5.d.ts, --, --))
+>padStr : Symbol(padStr, Decl(objectRestUnionSymbolOrder.ts, 6, 34))
+
+declare const padded2: NonNullable<Parameters<typeof padStr>[0] | Parameters<typeof padNum>[0]>;
+>padded2 : Symbol(padded2, Decl(objectRestUnionSymbolOrder.ts, 9, 13))
+>NonNullable : Symbol(NonNullable, Decl(lib.es5.d.ts, --, --))
+>Parameters : Symbol(Parameters, Decl(lib.es5.d.ts, --, --))
+>padStr : Symbol(padStr, Decl(objectRestUnionSymbolOrder.ts, 6, 34))
+>Parameters : Symbol(Parameters, Decl(lib.es5.d.ts, --, --))
+>padNum : Symbol(padNum, Decl(objectRestUnionSymbolOrder.ts, 0, 0))
+
+export const { ...restPadded1 } = padded1;
+>restPadded1 : Symbol(restPadded1, Decl(objectRestUnionSymbolOrder.ts, 10, 14))
+>padded1 : Symbol(padded1, Decl(objectRestUnionSymbolOrder.ts, 8, 13))
+
+export const { ...restPadded2 } = padded2;
+>restPadded2 : Symbol(restPadded2, Decl(objectRestUnionSymbolOrder.ts, 11, 14))
+>padded2 : Symbol(padded2, Decl(objectRestUnionSymbolOrder.ts, 9, 13))
+
+// Widened copies of the same nested object literal property created via
+// getSymbolWithType share the source property symbol and differ only in their
+// eagerly assigned property type.
+declare const cond: boolean;
+>cond : Symbol(cond, Decl(objectRestUnionSymbolOrder.ts, 16, 13))
+
+let nested;
+>nested : Symbol(nested, Decl(objectRestUnionSymbolOrder.ts, 17, 3))
+
+nested = { a: { b: 1 } };
+>nested : Symbol(nested, Decl(objectRestUnionSymbolOrder.ts, 17, 3))
+>a : Symbol(a, Decl(objectRestUnionSymbolOrder.ts, 18, 10))
+>b : Symbol(b, Decl(objectRestUnionSymbolOrder.ts, 18, 15))
+
+const widened1 = cond ? nested : { a: { c: 2 } };
+>widened1 : Symbol(widened1, Decl(objectRestUnionSymbolOrder.ts, 19, 5))
+>cond : Symbol(cond, Decl(objectRestUnionSymbolOrder.ts, 16, 13))
+>nested : Symbol(nested, Decl(objectRestUnionSymbolOrder.ts, 17, 3))
+>a : Symbol(a, Decl(objectRestUnionSymbolOrder.ts, 19, 34))
+>c : Symbol(c, Decl(objectRestUnionSymbolOrder.ts, 19, 39))
+
+const widened2 = cond ? nested : { a: { d: 3 } };
+>widened2 : Symbol(widened2, Decl(objectRestUnionSymbolOrder.ts, 20, 5))
+>cond : Symbol(cond, Decl(objectRestUnionSymbolOrder.ts, 16, 13))
+>nested : Symbol(nested, Decl(objectRestUnionSymbolOrder.ts, 17, 3))
+>a : Symbol(a, Decl(objectRestUnionSymbolOrder.ts, 20, 34))
+>d : Symbol(d, Decl(objectRestUnionSymbolOrder.ts, 20, 39))
+
+declare const widenedUnion1: typeof widened1 | typeof widened2;
+>widenedUnion1 : Symbol(widenedUnion1, Decl(objectRestUnionSymbolOrder.ts, 21, 13))
+>widened1 : Symbol(widened1, Decl(objectRestUnionSymbolOrder.ts, 19, 5))
+>widened2 : Symbol(widened2, Decl(objectRestUnionSymbolOrder.ts, 20, 5))
+
+declare const widenedUnion2: typeof widened2 | typeof widened1;
+>widenedUnion2 : Symbol(widenedUnion2, Decl(objectRestUnionSymbolOrder.ts, 22, 13))
+>widened2 : Symbol(widened2, Decl(objectRestUnionSymbolOrder.ts, 20, 5))
+>widened1 : Symbol(widened1, Decl(objectRestUnionSymbolOrder.ts, 19, 5))
+
+export const { ...restWidened1 } = widenedUnion1;
+>restWidened1 : Symbol(restWidened1, Decl(objectRestUnionSymbolOrder.ts, 23, 14))
+>widenedUnion1 : Symbol(widenedUnion1, Decl(objectRestUnionSymbolOrder.ts, 21, 13))
+
+export const { ...restWidened2 } = widenedUnion2;
+>restWidened2 : Symbol(restWidened2, Decl(objectRestUnionSymbolOrder.ts, 24, 14))
+>widenedUnion2 : Symbol(widenedUnion2, Decl(objectRestUnionSymbolOrder.ts, 22, 13))
+
+// Alias-specific instantiations of a generic anonymous type allocate distinct
+// member symbols with equal target symbols and mappers, distinguished by the
+// instantiated anonymous types that own them.
+type Box<T> = { p: T };
+>Box : Symbol(Box, Decl(objectRestUnionSymbolOrder.ts, 24, 49))
+>T : Symbol(T, Decl(objectRestUnionSymbolOrder.ts, 29, 9))
+>p : Symbol(p, Decl(objectRestUnionSymbolOrder.ts, 29, 15))
+>T : Symbol(T, Decl(objectRestUnionSymbolOrder.ts, 29, 9))
+
+type A = Box<string>;
+>A : Symbol(A, Decl(objectRestUnionSymbolOrder.ts, 29, 23))
+>Box : Symbol(Box, Decl(objectRestUnionSymbolOrder.ts, 24, 49))
+
+type B = Box<string>;
+>B : Symbol(B, Decl(objectRestUnionSymbolOrder.ts, 30, 21))
+>Box : Symbol(Box, Decl(objectRestUnionSymbolOrder.ts, 24, 49))
+
+declare const aliased1: A | B;
+>aliased1 : Symbol(aliased1, Decl(objectRestUnionSymbolOrder.ts, 32, 13))
+>A : Symbol(A, Decl(objectRestUnionSymbolOrder.ts, 29, 23))
+>B : Symbol(B, Decl(objectRestUnionSymbolOrder.ts, 30, 21))
+
+declare const aliased2: B | A;
+>aliased2 : Symbol(aliased2, Decl(objectRestUnionSymbolOrder.ts, 33, 13))
+>B : Symbol(B, Decl(objectRestUnionSymbolOrder.ts, 30, 21))
+>A : Symbol(A, Decl(objectRestUnionSymbolOrder.ts, 29, 23))
+
+export const { ...restAliased1 } = aliased1;
+>restAliased1 : Symbol(restAliased1, Decl(objectRestUnionSymbolOrder.ts, 34, 14))
+>aliased1 : Symbol(aliased1, Decl(objectRestUnionSymbolOrder.ts, 32, 13))
+
+export const { ...restAliased2 } = aliased2;
+>restAliased2 : Symbol(restAliased2, Decl(objectRestUnionSymbolOrder.ts, 35, 14))
+>aliased2 : Symbol(aliased2, Decl(objectRestUnionSymbolOrder.ts, 33, 13))
+
+export const spreadAliased1 = { ...aliased1 };
+>spreadAliased1 : Symbol(spreadAliased1, Decl(objectRestUnionSymbolOrder.ts, 36, 12))
+>aliased1 : Symbol(aliased1, Decl(objectRestUnionSymbolOrder.ts, 32, 13))
+
+export const spreadAliased2 = { ...aliased2 };
+>spreadAliased2 : Symbol(spreadAliased2, Decl(objectRestUnionSymbolOrder.ts, 37, 12))
+>aliased2 : Symbol(aliased2, Decl(objectRestUnionSymbolOrder.ts, 33, 13))
+
+// Assigning an object rest to a union that contains the source type compares
+// the rest type against its source, which shares its symbol and members.
+let restSrcLit = { a: [] };
+>restSrcLit : Symbol(restSrcLit, Decl(objectRestUnionSymbolOrder.ts, 41, 3))
+>a : Symbol(a, Decl(objectRestUnionSymbolOrder.ts, 41, 18))
+
+declare let restTargetLit: typeof restSrcLit | number;
+>restTargetLit : Symbol(restTargetLit, Decl(objectRestUnionSymbolOrder.ts, 42, 11))
+>restSrcLit : Symbol(restSrcLit, Decl(objectRestUnionSymbolOrder.ts, 41, 3))
+
+({ ...restTargetLit } = restSrcLit);
+>restTargetLit : Symbol(restTargetLit, Decl(objectRestUnionSymbolOrder.ts, 42, 11))
+>restSrcLit : Symbol(restSrcLit, Decl(objectRestUnionSymbolOrder.ts, 41, 3))
+
+declare const restSrcTypeLit: { a: number };
+>restSrcTypeLit : Symbol(restSrcTypeLit, Decl(objectRestUnionSymbolOrder.ts, 45, 13))
+>a : Symbol(a, Decl(objectRestUnionSymbolOrder.ts, 45, 31))
+
+declare let restTargetTypeLit: typeof restSrcTypeLit | number;
+>restTargetTypeLit : Symbol(restTargetTypeLit, Decl(objectRestUnionSymbolOrder.ts, 46, 11))
+>restSrcTypeLit : Symbol(restSrcTypeLit, Decl(objectRestUnionSymbolOrder.ts, 45, 13))
+
+({ ...restTargetTypeLit } = restSrcTypeLit);
+>restTargetTypeLit : Symbol(restTargetTypeLit, Decl(objectRestUnionSymbolOrder.ts, 46, 11))
+>restSrcTypeLit : Symbol(restSrcTypeLit, Decl(objectRestUnionSymbolOrder.ts, 45, 13))
+
+// Class prototype symbols have no declarations and share the name "prototype",
+// distinguished by their declaring classes.
+class ProtoA {}
+>ProtoA : Symbol(ProtoA, Decl(objectRestUnionSymbolOrder.ts, 47, 44))
+
+class ProtoB {}
+>ProtoB : Symbol(ProtoB, Decl(objectRestUnionSymbolOrder.ts, 51, 15))
+
+declare const protoUnion1: typeof ProtoA | typeof ProtoB;
+>protoUnion1 : Symbol(protoUnion1, Decl(objectRestUnionSymbolOrder.ts, 53, 13))
+>ProtoA : Symbol(ProtoA, Decl(objectRestUnionSymbolOrder.ts, 47, 44))
+>ProtoB : Symbol(ProtoB, Decl(objectRestUnionSymbolOrder.ts, 51, 15))
+
+declare const protoUnion2: typeof ProtoB | typeof ProtoA;
+>protoUnion2 : Symbol(protoUnion2, Decl(objectRestUnionSymbolOrder.ts, 54, 13))
+>ProtoB : Symbol(ProtoB, Decl(objectRestUnionSymbolOrder.ts, 51, 15))
+>ProtoA : Symbol(ProtoA, Decl(objectRestUnionSymbolOrder.ts, 47, 44))
+
+export const { ...restProto1 } = protoUnion1;
+>restProto1 : Symbol(restProto1, Decl(objectRestUnionSymbolOrder.ts, 55, 14))
+>protoUnion1 : Symbol(protoUnion1, Decl(objectRestUnionSymbolOrder.ts, 53, 13))
+
+export const { ...restProto2 } = protoUnion2;
+>restProto2 : Symbol(restProto2, Decl(objectRestUnionSymbolOrder.ts, 56, 14))
+>protoUnion2 : Symbol(protoUnion2, Decl(objectRestUnionSymbolOrder.ts, 54, 13))
+
