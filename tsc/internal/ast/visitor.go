@@ -211,7 +211,11 @@ func (v *NodeVisitor) visitEmbeddedStatement(node *Node) *Node {
 		return v.Hooks.VisitEmbeddedStatement(node, v)
 	}
 	if v.Hooks.VisitNode != nil {
-		return v.liftToBlock(v.Hooks.VisitNode(node, v))
+		visited := v.Hooks.VisitNode(node, v)
+		if visited == nil {
+			return nil
+		}
+		return v.liftToBlock(visited)
 	}
 	return v.VisitEmbeddedStatement(node)
 }

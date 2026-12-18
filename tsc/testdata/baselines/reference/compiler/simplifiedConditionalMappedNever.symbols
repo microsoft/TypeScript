@@ -1,0 +1,51 @@
+//// [tests/cases/compiler/simplifiedConditionalMappedNever.ts] ////
+
+=== a.ts ===
+type Pass<T, U> = any extends U ? { [K in keyof T]: T[K] } : any;
+>Pass : Symbol(Pass, Decl(a.ts, 0, 0))
+>T : Symbol(T, Decl(a.ts, 0, 10))
+>U : Symbol(U, Decl(a.ts, 0, 12))
+>U : Symbol(U, Decl(a.ts, 0, 12))
+>K : Symbol(K, Decl(a.ts, 0, 37))
+>T : Symbol(T, Decl(a.ts, 0, 10))
+>T : Symbol(T, Decl(a.ts, 0, 10))
+>K : Symbol(K, Decl(a.ts, 0, 37))
+
+function f<U>() {
+>f : Symbol(f, Decl(a.ts, 0, 65))
+>U : Symbol(U, Decl(a.ts, 2, 11))
+
+  const x: Pass<never, U> = "str";
+>x : Symbol(x, Decl(a.ts, 3, 7))
+>Pass : Symbol(Pass, Decl(a.ts, 0, 0))
+>U : Symbol(U, Decl(a.ts, 2, 11))
+
+  return x;
+>x : Symbol(x, Decl(a.ts, 3, 7))
+}
+
+type Wrap<T, U> = U[] extends U ? { [K in keyof T]: T[K] } : U[];
+>Wrap : Symbol(Wrap, Decl(a.ts, 5, 1))
+>T : Symbol(T, Decl(a.ts, 7, 10))
+>U : Symbol(U, Decl(a.ts, 7, 12))
+>U : Symbol(U, Decl(a.ts, 7, 12))
+>U : Symbol(U, Decl(a.ts, 7, 12))
+>K : Symbol(K, Decl(a.ts, 7, 37))
+>T : Symbol(T, Decl(a.ts, 7, 10))
+>T : Symbol(T, Decl(a.ts, 7, 10))
+>K : Symbol(K, Decl(a.ts, 7, 37))
+>U : Symbol(U, Decl(a.ts, 7, 12))
+
+function g<U>() {
+>g : Symbol(g, Decl(a.ts, 7, 65))
+>U : Symbol(U, Decl(a.ts, 9, 11))
+
+  const y: Wrap<never, U> = "str";
+>y : Symbol(y, Decl(a.ts, 10, 7))
+>Wrap : Symbol(Wrap, Decl(a.ts, 5, 1))
+>U : Symbol(U, Decl(a.ts, 9, 11))
+
+  return y;
+>y : Symbol(y, Decl(a.ts, 10, 7))
+}
+

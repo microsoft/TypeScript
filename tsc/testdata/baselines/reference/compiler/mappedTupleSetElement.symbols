@@ -1,0 +1,147 @@
+//// [tests/cases/compiler/mappedTupleSetElement.ts] ////
+
+=== a.ts ===
+type SetAt<T, K extends keyof T, V> = { [P in keyof T]: P extends K ? V : T[P] };
+>SetAt : Symbol(SetAt, Decl(a.ts, 0, 0))
+>T : Symbol(T, Decl(a.ts, 0, 11))
+>K : Symbol(K, Decl(a.ts, 0, 13))
+>T : Symbol(T, Decl(a.ts, 0, 11))
+>V : Symbol(V, Decl(a.ts, 0, 32))
+>P : Symbol(P, Decl(a.ts, 0, 41))
+>T : Symbol(T, Decl(a.ts, 0, 11))
+>P : Symbol(P, Decl(a.ts, 0, 41))
+>K : Symbol(K, Decl(a.ts, 0, 13))
+>V : Symbol(V, Decl(a.ts, 0, 32))
+>T : Symbol(T, Decl(a.ts, 0, 11))
+>P : Symbol(P, Decl(a.ts, 0, 41))
+
+type SetWide<T, K extends string, V> = { [P in keyof T]: P extends `${K}` ? V : T[P] };
+>SetWide : Symbol(SetWide, Decl(a.ts, 0, 81))
+>T : Symbol(T, Decl(a.ts, 1, 13))
+>K : Symbol(K, Decl(a.ts, 1, 15))
+>V : Symbol(V, Decl(a.ts, 1, 33))
+>P : Symbol(P, Decl(a.ts, 1, 42))
+>T : Symbol(T, Decl(a.ts, 1, 13))
+>P : Symbol(P, Decl(a.ts, 1, 42))
+>K : Symbol(K, Decl(a.ts, 1, 15))
+>V : Symbol(V, Decl(a.ts, 1, 33))
+>T : Symbol(T, Decl(a.ts, 1, 13))
+>P : Symbol(P, Decl(a.ts, 1, 42))
+
+type SetSelf<T, V> = { [P in keyof T]: P extends Exclude<P, "0"> ? V : T[P] };
+>SetSelf : Symbol(SetSelf, Decl(a.ts, 1, 87))
+>T : Symbol(T, Decl(a.ts, 2, 13))
+>V : Symbol(V, Decl(a.ts, 2, 15))
+>P : Symbol(P, Decl(a.ts, 2, 24))
+>T : Symbol(T, Decl(a.ts, 2, 13))
+>P : Symbol(P, Decl(a.ts, 2, 24))
+>Exclude : Symbol(Exclude, Decl(lib.es5.d.ts, --, --))
+>P : Symbol(P, Decl(a.ts, 2, 24))
+>V : Symbol(V, Decl(a.ts, 2, 15))
+>T : Symbol(T, Decl(a.ts, 2, 13))
+>P : Symbol(P, Decl(a.ts, 2, 24))
+
+type Pair = [string, number];
+>Pair : Symbol(Pair, Decl(a.ts, 2, 78))
+
+declare const s1: SetAt<Pair, "1", boolean>;
+>s1 : Symbol(s1, Decl(a.ts, 5, 13))
+>SetAt : Symbol(SetAt, Decl(a.ts, 0, 0))
+>Pair : Symbol(Pair, Decl(a.ts, 2, 78))
+
+const a: [string, boolean] = s1;
+>a : Symbol(a, Decl(a.ts, 6, 5))
+>s1 : Symbol(s1, Decl(a.ts, 5, 13))
+
+const b: [boolean, number] = s1;
+>b : Symbol(b, Decl(a.ts, 7, 5))
+>s1 : Symbol(s1, Decl(a.ts, 5, 13))
+
+declare const s0: SetAt<readonly [string, number], "0", boolean>;
+>s0 : Symbol(s0, Decl(a.ts, 9, 13))
+>SetAt : Symbol(SetAt, Decl(a.ts, 0, 0))
+
+const c: never = s0;
+>c : Symbol(c, Decl(a.ts, 10, 5))
+>s0 : Symbol(s0, Decl(a.ts, 9, 13))
+
+declare const sLen: SetAt<Pair, "length", boolean>;
+>sLen : Symbol(sLen, Decl(a.ts, 12, 13))
+>SetAt : Symbol(SetAt, Decl(a.ts, 0, 0))
+>Pair : Symbol(Pair, Decl(a.ts, 2, 78))
+
+const d: never = sLen;
+>d : Symbol(d, Decl(a.ts, 13, 5))
+>sLen : Symbol(sLen, Decl(a.ts, 12, 13))
+
+declare const sUnion: SetAt<Pair, "0" | "1", boolean>;
+>sUnion : Symbol(sUnion, Decl(a.ts, 15, 13))
+>SetAt : Symbol(SetAt, Decl(a.ts, 0, 0))
+>Pair : Symbol(Pair, Decl(a.ts, 2, 78))
+
+const e: never = sUnion;
+>e : Symbol(e, Decl(a.ts, 16, 5))
+>sUnion : Symbol(sUnion, Decl(a.ts, 15, 13))
+
+declare const sNum: SetAt<Pair, 1, boolean>;
+>sNum : Symbol(sNum, Decl(a.ts, 18, 13))
+>SetAt : Symbol(SetAt, Decl(a.ts, 0, 0))
+>Pair : Symbol(Pair, Decl(a.ts, 2, 78))
+
+const f: never = sNum;
+>f : Symbol(f, Decl(a.ts, 19, 5))
+>sNum : Symbol(sNum, Decl(a.ts, 18, 13))
+
+declare const sOpt: SetAt<[string, number?], "0", boolean>;
+>sOpt : Symbol(sOpt, Decl(a.ts, 21, 13))
+>SetAt : Symbol(SetAt, Decl(a.ts, 0, 0))
+
+const g: never = sOpt;
+>g : Symbol(g, Decl(a.ts, 22, 5))
+>sOpt : Symbol(sOpt, Decl(a.ts, 21, 13))
+
+declare const sWide: SetWide<Pair, "1", boolean>;
+>sWide : Symbol(sWide, Decl(a.ts, 24, 13))
+>SetWide : Symbol(SetWide, Decl(a.ts, 0, 81))
+>Pair : Symbol(Pair, Decl(a.ts, 2, 78))
+
+const h: never = sWide;
+>h : Symbol(h, Decl(a.ts, 25, 5))
+>sWide : Symbol(sWide, Decl(a.ts, 24, 13))
+
+declare const sSelf: SetSelf<Pair, boolean>;
+>sSelf : Symbol(sSelf, Decl(a.ts, 27, 13))
+>SetSelf : Symbol(SetSelf, Decl(a.ts, 1, 87))
+>Pair : Symbol(Pair, Decl(a.ts, 2, 78))
+
+const i: never = sSelf;
+>i : Symbol(i, Decl(a.ts, 28, 5))
+>sSelf : Symbol(sSelf, Decl(a.ts, 27, 13))
+
+declare const sOut: SetWide<Pair, "7", boolean>;
+>sOut : Symbol(sOut, Decl(a.ts, 30, 13))
+>SetWide : Symbol(SetWide, Decl(a.ts, 0, 81))
+>Pair : Symbol(Pair, Decl(a.ts, 2, 78))
+
+const j: never = sOut;
+>j : Symbol(j, Decl(a.ts, 31, 5))
+>sOut : Symbol(sOut, Decl(a.ts, 30, 13))
+
+declare const sNested: SetAt<[[string], { a: number }], "0", boolean>;
+>sNested : Symbol(sNested, Decl(a.ts, 33, 13))
+>SetAt : Symbol(SetAt, Decl(a.ts, 0, 0))
+>a : Symbol(a, Decl(a.ts, 33, 41))
+
+const k: never = sNested;
+>k : Symbol(k, Decl(a.ts, 34, 5))
+>sNested : Symbol(sNested, Decl(a.ts, 33, 13))
+
+declare const sErr: SetAt<[string, Array], "0", boolean>;
+>sErr : Symbol(sErr, Decl(a.ts, 36, 13))
+>SetAt : Symbol(SetAt, Decl(a.ts, 0, 0))
+>Array : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 3 more)
+
+const l: never = sErr;
+>l : Symbol(l, Decl(a.ts, 37, 5))
+>sErr : Symbol(sErr, Decl(a.ts, 36, 13))
+

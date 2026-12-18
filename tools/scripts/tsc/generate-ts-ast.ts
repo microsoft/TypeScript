@@ -601,6 +601,7 @@ function generateFactory(): string {
             "moduleAugmentations",
             "ambientModuleNames",
             "externalModuleIndicator",
+            "commonJsModuleIndicator",
             "tokenCache",
         ]
     ) {
@@ -1060,7 +1061,7 @@ function generateFactory(): string {
             const isBool = !m.isChild() && memberType.kind === "primitive" && memberType.name === "bool";
 
             if (node.name === "ArrowFunction" && m.name === "EqualsGreaterThanToken") {
-                paramParts.push(`${paramName}: ${paramType} = createToken(SyntaxKind.EqualsGreaterThanToken)`);
+                paramParts.push(`${paramName}: ${paramType} | undefined = createToken(SyntaxKind.EqualsGreaterThanToken)`);
             }
             else if (isBool) {
                 paramParts.push(`${paramName}: ${paramType} = false`);

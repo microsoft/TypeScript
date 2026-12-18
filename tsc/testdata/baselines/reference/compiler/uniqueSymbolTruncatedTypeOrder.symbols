@@ -1,0 +1,72 @@
+//// [tests/cases/compiler/uniqueSymbolTruncatedTypeOrder.ts] ////
+
+=== a.ts ===
+const o = {
+>o : Symbol(o, Decl(a.ts, 0, 5))
+
+  apppppppppppppppppppppppppppppppppppp: 1,
+>apppppppppppppppppppppppppppppppppppp : Symbol(apppppppppppppppppppppppppppppppppppp, Decl(a.ts, 0, 11))
+
+  [Symbol.iterator]: 1, [Symbol.asyncIterator]: 1, [Symbol.hasInstance]: 1, [Symbol.isConcatSpreadable]: 1,
+>[Symbol.iterator] : Symbol([Symbol.iterator], Decl(a.ts, 1, 43))
+>Symbol.iterator : Symbol(SymbolConstructor.iterator, Decl(lib.es2015.iterable.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+>iterator : Symbol(SymbolConstructor.iterator, Decl(lib.es2015.iterable.d.ts, --, --))
+>[Symbol.asyncIterator] : Symbol([Symbol.asyncIterator], Decl(a.ts, 2, 23))
+>Symbol.asyncIterator : Symbol(SymbolConstructor.asyncIterator, Decl(lib.es2018.asynciterable.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+>asyncIterator : Symbol(SymbolConstructor.asyncIterator, Decl(lib.es2018.asynciterable.d.ts, --, --))
+>[Symbol.hasInstance] : Symbol([Symbol.hasInstance], Decl(a.ts, 2, 50))
+>Symbol.hasInstance : Symbol(SymbolConstructor.hasInstance, Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+>hasInstance : Symbol(SymbolConstructor.hasInstance, Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+>[Symbol.isConcatSpreadable] : Symbol([Symbol.isConcatSpreadable], Decl(a.ts, 2, 75))
+>Symbol.isConcatSpreadable : Symbol(SymbolConstructor.isConcatSpreadable, Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+>isConcatSpreadable : Symbol(SymbolConstructor.isConcatSpreadable, Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+
+  [Symbol.match]: 1, [Symbol.replace]: 1, [Symbol.search]: 1, [Symbol.species]: 1, [Symbol.split]: 1,
+>[Symbol.match] : Symbol([Symbol.match], Decl(a.ts, 2, 107))
+>Symbol.match : Symbol(SymbolConstructor.match, Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+>match : Symbol(SymbolConstructor.match, Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+>[Symbol.replace] : Symbol([Symbol.replace], Decl(a.ts, 3, 20))
+>Symbol.replace : Symbol(SymbolConstructor.replace, Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+>replace : Symbol(SymbolConstructor.replace, Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+>[Symbol.search] : Symbol([Symbol.search], Decl(a.ts, 3, 41))
+>Symbol.search : Symbol(SymbolConstructor.search, Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+>search : Symbol(SymbolConstructor.search, Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+>[Symbol.species] : Symbol([Symbol.species], Decl(a.ts, 3, 61))
+>Symbol.species : Symbol(SymbolConstructor.species, Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+>species : Symbol(SymbolConstructor.species, Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+>[Symbol.split] : Symbol([Symbol.split], Decl(a.ts, 3, 82))
+>Symbol.split : Symbol(SymbolConstructor.split, Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+>split : Symbol(SymbolConstructor.split, Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+
+  [Symbol.toPrimitive]: 1, [Symbol.toStringTag]: 1, [Symbol.unscopables]: 1, b: 1, c: 1, d: 1, e: 1,
+>[Symbol.toPrimitive] : Symbol([Symbol.toPrimitive], Decl(a.ts, 3, 101))
+>Symbol.toPrimitive : Symbol(SymbolConstructor.toPrimitive, Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+>toPrimitive : Symbol(SymbolConstructor.toPrimitive, Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+>[Symbol.toStringTag] : Symbol([Symbol.toStringTag], Decl(a.ts, 4, 26))
+>Symbol.toStringTag : Symbol(SymbolConstructor.toStringTag, Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+>toStringTag : Symbol(SymbolConstructor.toStringTag, Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+>[Symbol.unscopables] : Symbol([Symbol.unscopables], Decl(a.ts, 4, 51))
+>Symbol.unscopables : Symbol(SymbolConstructor.unscopables, Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+>unscopables : Symbol(SymbolConstructor.unscopables, Decl(lib.es2015.symbol.wellknown.d.ts, --, --))
+>b : Symbol(b, Decl(a.ts, 4, 76))
+>c : Symbol(c, Decl(a.ts, 4, 82))
+>d : Symbol(d, Decl(a.ts, 4, 88))
+>e : Symbol(e, Decl(a.ts, 4, 94))
+
+};
+const n: number = o;
+>n : Symbol(n, Decl(a.ts, 6, 5))
+>o : Symbol(o, Decl(a.ts, 0, 5))
+

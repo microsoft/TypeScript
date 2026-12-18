@@ -3,8 +3,11 @@ export var ModuleKind;
 (function (ModuleKind) {
     ModuleKind[ModuleKind["None"] = 0] = "None";
     ModuleKind[ModuleKind["CommonJS"] = 1] = "CommonJS";
+    /** @deprecated */
     ModuleKind[ModuleKind["AMD"] = 2] = "AMD";
+    /** @deprecated */
     ModuleKind[ModuleKind["UMD"] = 3] = "UMD";
+    /** @deprecated */
     ModuleKind[ModuleKind["System"] = 4] = "System";
     ModuleKind[ModuleKind["ES2015"] = 5] = "ES2015";
     ModuleKind[ModuleKind["ES2020"] = 6] = "ES2020";
