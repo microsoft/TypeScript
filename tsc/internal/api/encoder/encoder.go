@@ -376,6 +376,18 @@ func visitChildrenInEncodingOrder(v *ast.NodeVisitor, node *ast.Node) {
 		v.VisitNode(tag.TypeExpression)
 		v.Hooks.VisitNodes(tag.Comment, v)
 	default:
+		// FullSignature (from a JSDoc @type on a function) is not part of the
+		// encoding, so skip it to keep the following children in their mask slots.
+		if fn := node.FunctionLikeData(); fn != nil && fn.FullSignature != nil {
+			visit := v.Visit
+			v.Visit = func(child *ast.Node) *ast.Node {
+				if child == fn.FullSignature {
+					return child
+				}
+				return visit(child)
+			}
+			defer func() { v.Visit = visit }()
+		}
 		v.VisitEachChild(node)
 	}
 }
