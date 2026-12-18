@@ -34,48 +34,57 @@ func (s *LinkStore[K, V]) TryGet(key K) *V {
 }
 
 const (
-	LinkPageShift = 8
+	LinkPageShift = 6
 	LinkPageSize  = 1 << LinkPageShift
 	LinkPageMask  = LinkPageSize - 1
 )
 
 // PagedLinkStore implements a sparse-array-like structure for storing elements keyed by dense uint64 keys.
-// Elements are allocated in an area, element references are stored in fixed-size pages of 256 entries, and
-// an index of pages is maintained in a growable list.
+// Elements are stored directly inline in fixed-size value pages of 64 entries, avoiding per-entry
+// pointer indirection and separate arena allocations.
+
+type pagedLinkPage[V any] struct {
+	present uint64 // bitmask of initialized slots
+	values  [LinkPageSize]V
+}
 
 type PagedLinkStore[V any] struct {
-	pages []*[LinkPageSize]*V
-	arena Arena[V]
+	pages []*pagedLinkPage[V]
 }
 
 func (s *PagedLinkStore[V]) Get(key uint64) *V {
 	pageIndex := key >> LinkPageShift
 	if int(pageIndex) >= len(s.pages) {
-		// Grow the length of the list to pageIndex+1
 		s.pages = slices.Grow(s.pages, int(pageIndex)-len(s.pages)+1)[:pageIndex+1]
 	}
 	page := s.pages[pageIndex]
 	if page == nil {
-		page = new([LinkPageSize]*V)
+		page = new(pagedLinkPage[V])
 		s.pages[pageIndex] = page
 	}
-	link := page[key&LinkPageMask]
-	if link == nil {
-		link = s.arena.New()
-		page[key&LinkPageMask] = link
-	}
-	return link
+	slot := key & LinkPageMask
+	page.present |= uint64(1) << slot
+	return &page.values[slot]
 }
 
 func (s *PagedLinkStore[V]) Has(key uint64) bool {
-	return s.TryGet(key) != nil
+	pageIndex := key >> LinkPageShift
+	if int(pageIndex) < len(s.pages) {
+		if page := s.pages[pageIndex]; page != nil {
+			return page.present&(uint64(1)<<(key&LinkPageMask)) != 0
+		}
+	}
+	return false
 }
 
 func (s *PagedLinkStore[V]) TryGet(key uint64) *V {
 	pageIndex := key >> LinkPageShift
 	if int(pageIndex) < len(s.pages) {
 		if page := s.pages[pageIndex]; page != nil {
-			return page[key&LinkPageMask]
+			slot := key & LinkPageMask
+			if page.present&(uint64(1)<<slot) != 0 {
+				return &page.values[slot]
+			}
 		}
 	}
 	return nil
