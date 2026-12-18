@@ -1,0 +1,28 @@
+//// [tests/cases/compiler/exportEqualsWithNamedReexportPropertyCollision.ts] ////
+
+=== /node_modules/lib-a/index.d.cts ===
+declare const api: { x: number };
+>api : Symbol(api, Decl(index.d.cts, 0, 13))
+>x : Symbol(x, Decl(index.d.cts, 0, 20))
+
+// @ts-ignore
+export = api;
+>api : Symbol(api, Decl(index.d.cts, 0, 13))
+
+export const x: string;
+>x : Symbol(x, Decl(index.d.cts, 3, 12))
+
+=== /node_modules/lib-b/index.d.cts ===
+export { x } from 'lib-a';
+>x : Symbol(x, Decl(index.d.cts, 0, 8))
+
+=== /src/index.ts ===
+import * as b from 'lib-b';
+>b : Symbol(b, Decl(index.ts, 0, 6))
+
+export const value: string = b.x;
+>value : Symbol(value, Decl(index.ts, 1, 12))
+>b.x : Symbol(b.x, Decl(index.d.cts, 0, 8))
+>b : Symbol(b, Decl(index.ts, 0, 6))
+>x : Symbol(b.x, Decl(index.d.cts, 0, 8))
+
