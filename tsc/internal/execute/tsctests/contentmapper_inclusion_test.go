@@ -92,6 +92,52 @@ func TestTscContentMapperProjectReferences(t *testing.T) {
 	}
 }
 
+func TestBuildContentMapperDeclarationMap(t *testing.T) {
+	t.Parallel()
+	for _, test := range []struct {
+		name        string
+		manifest    string
+		declaration string
+	}{
+		{"unmapped", "", "a.d.foo.ts"},
+		{"rewritten", `, "outputExtensions": {".foo": ".js"}`, "a.d.ts"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			const root = "/home/src/workspaces/project/"
+			sys := newTestSys(&tscInput{files: FileMap{
+				root + "tsconfig.json": `{
+					"compilerOptions": { "declaration": true, "declarationMap": true, "rootDir": "src", "outDir": "out", "rewriteRelativeImportExtensions": true },
+					"contentMappers": [{ "package": "mapper", "extensions": [".foo"] }],
+					"include": ["src"]
+				}`,
+				root + "node_modules/mapper/package.json": `{
+					"name": "mapper", "version": "1.0.0",
+					"typescript": { "contentMapper": { "exec": ["verbatim-mapper"]` + test.manifest + ` } }
+				}`,
+				root + "src/a.foo": `export const a: number = 1;`,
+				root + "src/b.ts":  `export const b = 2;`,
+			}}, false)
+			build := func(args ...string) {
+				t.Helper()
+				sys.clearOutput()
+				result := execute.CommandLine(t.Context(), sys, args, sys)
+				assert.Equal(t, result.Status, tsc.ExitStatusSuccess, sys.currentWrite.String())
+			}
+			declarationMap := tspath.RootedFilePath(root + "out/" + test.declaration + ".map")
+			build("-b", "--runExternalCode")
+			assert.Assert(t, sys.FS().FileExists(declarationMap))
+			assert.NilError(t, sys.fsFromFileMap().Remove(tspath.RootedPath(declarationMap)))
+			build("-b", "--runExternalCode", "--verbose")
+			assert.Assert(t, strings.Contains(sys.currentWrite.String(), "output file 'out/"+test.declaration+".map' does not exist"), sys.currentWrite.String())
+			assert.Assert(t, sys.FS().FileExists(declarationMap))
+			build("-b", "--runExternalCode", "--clean")
+			assert.Assert(t, !sys.FS().FileExists(declarationMap))
+			assert.Assert(t, !sys.FS().FileExists(root+"out/b.d.ts.map"))
+		})
+	}
+}
+
 type contentMapperProgramCapture struct {
 	*TestSys
 	program *compiler.Program
