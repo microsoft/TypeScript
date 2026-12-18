@@ -4008,6 +4008,9 @@ func (p *Parser) parseModifiers() *ast.ModifierList {
 }
 
 func (p *Parser) parseModifiersEx(allowDecorators bool, permitConstAsModifier bool, stopOnStartOfClassStaticBlock bool) *ast.ModifierList {
+	if !ast.IsModifierKind(p.token) && (!allowDecorators || p.token != ast.KindAtToken) && (!permitConstAsModifier || p.token != ast.KindConstKeyword) {
+		return nil
+	}
 	var hasLeadingModifier bool
 	var hasTrailingDecorator bool
 	var hasTrailingModifier bool
@@ -4091,8 +4094,11 @@ func (p *Parser) tryParseModifier(hasSeenStaticModifier bool, permitConstAsModif
 }
 
 func (p *Parser) parseContextualModifier(t ast.Kind) bool {
+	if p.token != t {
+		return false
+	}
 	state := p.mark()
-	if p.token == t && p.nextTokenCanFollowModifier() {
+	if p.nextTokenCanFollowModifier() {
 		return true
 	}
 	p.rewind(state)
@@ -4100,8 +4106,11 @@ func (p *Parser) parseContextualModifier(t ast.Kind) bool {
 }
 
 func (p *Parser) parseAnyContextualModifier() bool {
+	if !ast.IsModifierKind(p.token) {
+		return false
+	}
 	state := p.mark()
-	if ast.IsModifierKind(p.token) && p.nextTokenCanFollowModifier() {
+	if p.nextTokenCanFollowModifier() {
 		return true
 	}
 	p.rewind(state)
@@ -4722,9 +4731,55 @@ func (p *Parser) parseConditionalExpressionRest(leftOperand *ast.Expression, pos
 	return p.finishNode(p.factory.NewConditionalExpression(leftOperand, questionToken, trueExpression, colonToken, falseExpression), pos)
 }
 
+const (
+	exprFlagFastExit uint8 = 1 << iota
+	exprFlagPrimaryContinue
+)
+
+var exprTokenFlags = [ast.KindCount]uint8{
+	ast.KindCommaToken:                    exprFlagFastExit,
+	ast.KindCloseParenToken:               exprFlagFastExit,
+	ast.KindSemicolonToken:                exprFlagFastExit,
+	ast.KindCloseBraceToken:               exprFlagFastExit,
+	ast.KindCloseBracketToken:             exprFlagFastExit,
+	ast.KindColonToken:                    exprFlagFastExit,
+	ast.KindDotToken:                      exprFlagPrimaryContinue,
+	ast.KindQuestionDotToken:              exprFlagPrimaryContinue,
+	ast.KindOpenBracketToken:              exprFlagPrimaryContinue,
+	ast.KindOpenParenToken:                exprFlagPrimaryContinue,
+	ast.KindNoSubstitutionTemplateLiteral: exprFlagPrimaryContinue,
+	ast.KindTemplateHead:                  exprFlagPrimaryContinue,
+	ast.KindLessThanToken:                 exprFlagPrimaryContinue,
+	ast.KindLessThanLessThanToken:         exprFlagPrimaryContinue,
+	ast.KindExclamationToken:              exprFlagPrimaryContinue,
+	ast.KindPlusPlusToken:                 exprFlagPrimaryContinue,
+	ast.KindMinusMinusToken:               exprFlagPrimaryContinue,
+	ast.KindAsteriskAsteriskToken:         exprFlagPrimaryContinue,
+}
+
 func (p *Parser) parseBinaryExpressionOrHigher(precedence ast.OperatorPrecedence) *ast.Expression {
 	pos := p.nodePos()
-	leftOperand := p.parseUnaryExpressionOrHigher()
+	var leftOperand *ast.Expression
+	if p.token == ast.KindIdentifier {
+		leftOperand = p.parseIdentifier()
+		flags := exprTokenFlags[p.token]
+		if flags&exprFlagFastExit != 0 {
+			return leftOperand
+		}
+		if flags&exprFlagPrimaryContinue != 0 {
+			leftOperand = p.parseCallExpressionRest(pos, leftOperand)
+			if (p.token == ast.KindPlusPlusToken || p.token == ast.KindMinusMinusToken) && !p.hasPrecedingLineBreak() {
+				operator := p.token
+				p.nextToken()
+				leftOperand = p.finishNode(p.factory.NewPostfixUnaryExpression(leftOperand, operator), pos)
+			}
+			if p.token == ast.KindAsteriskAsteriskToken {
+				leftOperand = p.parseBinaryExpressionRest(ast.GetBinaryOperatorPrecedence(p.token), leftOperand, pos)
+			}
+		}
+	} else {
+		leftOperand = p.parseUnaryExpressionOrHigher()
+	}
 	return p.parseBinaryExpressionRest(precedence, leftOperand, pos)
 }
 
@@ -5390,12 +5445,12 @@ func (p *Parser) parseLeftHandSideExpressionOrHigher() *ast.Expression {
 				p.sourceFlags |= ast.NodeFlagsPossiblyContainsImportMeta
 			}
 		} else {
-			expression = p.parseMemberExpressionOrHigher()
+			expression = p.parsePrimaryExpression()
 		}
 	} else if p.token == ast.KindSuperKeyword {
 		expression = p.parseSuperExpression()
 	} else {
-		expression = p.parseMemberExpressionOrHigher()
+		expression = p.parsePrimaryExpression()
 	}
 	// Now, we *may* be complete.  However, we might have consumed the start of a
 	// CallExpression or OptionalExpression.  As such, we need to consume the rest
