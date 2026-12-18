@@ -3,10 +3,20 @@ import {
     type ParsedCommandLine,
 } from "@typescript/typescript/async";
 import assert from "node:assert";
+import { once } from "node:events";
+import {
+    mkdtempSync,
+    rmSync,
+} from "node:fs";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { PassThrough } from "node:stream";
 import {
     describe,
     test,
 } from "node:test";
+import { createStreamConnection } from "../../src/api/async/jsonrpc.ts";
 import type { AsyncTransport } from "../../src/api/async/transport.ts";
 import { TransportClient } from "../../src/api/async/transportClient.ts";
 import { isSpawnOptions } from "../../src/api/options.ts";
@@ -16,6 +26,61 @@ import type {
 } from "../../src/api/proto.ts";
 
 describe("async transport", () => {
+    test("rejects API requests when the server disconnects", { timeout: 10_000 }, async t => {
+        const directory = mkdtempSync(join(tmpdir(), "ts-api-disconnect-"));
+        const pipe = process.platform === "win32" ? `\\\\.\\pipe\\ts-api-disconnect-${process.pid}` : join(directory, "api.sock");
+        let disconnect = () => {};
+        const server = createServer(socket => {
+            const connection = createStreamConnection(socket, socket);
+            disconnect = () => {
+                connection.dispose();
+                socket.destroy();
+            };
+            connection.onRequest("initialize", () => ({ currentDirectory: "/", caseSensitivity: 1 }));
+            connection.onRequest("batchRequests", () => {
+                disconnect();
+                return new Promise<never>(() => {});
+            });
+            connection.listen();
+        });
+        t.after(async () => {
+            disconnect();
+            await new Promise<void>(resolve => server.close(() => resolve()));
+            rmSync(directory, { recursive: true, force: true });
+        });
+        server.listen(pipe);
+        await once(server, "listening");
+        await using api = await API.fromLSPConnection({ pipe });
+        await Promise.all([
+            assert.rejects(api.parseCommandLine([]), /connection got disposed/),
+            assert.rejects(api.parseCommandLine([]), /connection got disposed/),
+        ]);
+        await assert.rejects(api.parseCommandLine([]), /disposed|closed/i);
+    });
+
+    test("rejects pending requests when the connection closes", { timeout: 10_000 }, async () => {
+        const input = new PassThrough();
+        const output = new PassThrough();
+        const connection = createStreamConnection(input, output);
+        try {
+            connection.listen();
+            const sent = once(output, "data");
+            const requests = [
+                assert.rejects(connection.sendRequest("first"), /connection got disposed/),
+                assert.rejects(connection.sendRequest("second"), /connection got disposed/),
+            ];
+            await sent;
+            input.destroy();
+            await Promise.all(requests);
+            assert.throws(() => connection.sendRequest("later"), /disposed|closed/i);
+        }
+        finally {
+            connection.dispose();
+            input.destroy();
+            output.destroy();
+        }
+    });
+
     test("recognizes connection options inherited from the prototype", async () => {
         class SocketOptions {
             get pipe() {

@@ -114,7 +114,6 @@ export class SyncRpcChannel {
     private writeFd: number;
     private pipeFd: number | undefined;
     private callbacks = new Map<string, (name: string, payload: string) => string>();
-    private callbackFailure: { error: unknown; } | undefined;
 
     private methodBufCache = new Map<string, Buffer>();
 
@@ -291,9 +290,6 @@ export class SyncRpcChannel {
         if (this.readFd < 0) {
             throw new Error("SyncRpcChannel is closed");
         }
-        if (this.callbackFailure) {
-            throw this.callbackFailure.error;
-        }
     }
 
     private getMethodBuf(method: string): Buffer {
@@ -344,14 +340,7 @@ export class SyncRpcChannel {
                     );
                 }
                 case MSG_CALL: {
-                    try {
-                        this.handleCall(this._msgName.toString("utf-8"), this._msgPayload);
-                    }
-                    catch (error) {
-                        // The pending response is unread, so further I/O cannot be synchronized.
-                        this.callbackFailure = { error };
-                        throw error;
-                    }
+                    this.handleCall(this._msgName.toString("utf-8"), this._msgPayload);
                     break;
                 }
                 default:
@@ -365,10 +354,8 @@ export class SyncRpcChannel {
     /**
      * Handle an incoming MSG_CALL from the child process.
      *
-     * After sending the error response back to the child, this method
-     * intentionally re-throws to abort the caller's request loop.
-     * A failed callback is treated as unrecoverable to match the
-     * behavior of the native libsyncrpc addon.
+     * Callback errors are sent to the server so that the request loop can
+     * consume the pending response before throwing.
      */
     private handleCall(name: string, payload: Buffer): void {
         const cb = this.callbacks.get(name);
@@ -379,7 +366,7 @@ export class SyncRpcChannel {
                 Buffer.from(name, "utf-8"),
                 Buffer.from(errMsg, "utf-8"),
             );
-            throw new Error(`no callback named \`${name}\` found`);
+            return;
         }
 
         try {
@@ -397,7 +384,6 @@ export class SyncRpcChannel {
                 Buffer.from(name, "utf-8"),
                 Buffer.from(errMsg, "utf-8"),
             );
-            throw new Error(`Error calling callback \`${name}\`: ${errMsg}`);
         }
     }
 

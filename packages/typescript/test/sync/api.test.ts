@@ -612,6 +612,79 @@ describe("API", { concurrency }, () => {
         assert.equal(commandLine.errors[0].code, 5023);
     });
 
+    test("filesystem callback failures reject requests without terminating the server", () => {
+        const failures: { readFile: FileSystemCallbacks["readFile"]; error: RegExp; }[] = [
+            {
+                readFile() {
+                    throw new Error("readFile failed");
+                },
+                error: /readFile failed/,
+            },
+            {
+                // @ts-expect-error Filesystem callbacks must be synchronous.
+                readFile: () => Promise.resolve(""),
+                error: /Invalid result from filesystem callback 'readFile'/,
+            },
+            {
+                readFile: () => serverFS.error,
+                error: /serverFS.error: readFile/,
+            },
+            {
+                readFile: serverFS.error,
+                error: /serverFS.error: readFile/,
+            },
+        ];
+        for (const { readFile, error } of failures) {
+            let failing = true;
+            const fs: FileSystemCallbacks = createVirtualFileSystem({ "/index.ts": "export const x = 1;" });
+            const originalReadFile = fs.readFile;
+            assert.ok(typeof originalReadFile === "function");
+            if (typeof readFile === "function") {
+                fs.readFile = path => failing ? readFile(path) : originalReadFile(path);
+            }
+            else {
+                fs.readFile = readFile;
+            }
+            using api = new API({ cwd: "/", fs });
+            assert.throws(
+                () => api.createSnapshot({
+                    createPrograms: [{ rootFiles: ["/index.ts"], compilerOptions: { noLib: true, types: [] } }],
+                }),
+                error,
+            );
+            assert.deepEqual((api.parseCommandLine([])).errors, []);
+            if (typeof readFile === "function") {
+                failing = false;
+                const snapshot = api.createSnapshot({
+                    createPrograms: [{ rootFiles: ["/index.ts"], compilerOptions: { noLib: true, types: [] } }],
+                });
+                assert.deepEqual(snapshot.getProgram(snapshot.operation.createdPrograms[0].id)!.getSourceFileNames(), ["/index.ts"]);
+            }
+        }
+    });
+
+    test("fileExists callback failures reject requests without terminating the server", () => {
+        let failing = true;
+        const fs = createVirtualFileSystem({
+            "/index.ts": 'import "./dep";',
+            "/dep.ts": "export {};",
+        });
+        const originalFileExists = fs.fileExists;
+        assert.ok(typeof originalFileExists === "function");
+        fs.fileExists = path => {
+            if (failing) throw new Error("fileExists failed");
+            return originalFileExists(path);
+        };
+        using api = new API({ cwd: "/", fs });
+        const createSnapshot = () => api.createSnapshot({
+            createPrograms: [{ rootFiles: ["/index.ts"], compilerOptions: { noLib: true, types: [] } }],
+        });
+        assert.throws(createSnapshot, /fileExists failed/);
+        failing = false;
+        const snapshot = createSnapshot();
+        assert.deepEqual([...snapshot.getProgram(snapshot.operation.createdPrograms[0].id)!.getSourceFileNames()].sort(), ["/dep.ts", "/index.ts"]);
+    });
+
     test("readConfigFile", () => {
         using api = spawnAPI({
             "/tsconfig.json": `{

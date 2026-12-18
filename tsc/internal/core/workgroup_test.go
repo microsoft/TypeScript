@@ -2,13 +2,44 @@ package core_test
 
 import (
 	"runtime"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"gotest.tools/v3/assert"
 )
+
+func TestWorkGroupPanic(t *testing.T) {
+	t.Parallel()
+	for _, concurrency := range []int{0, 1, 2} {
+		t.Run(strconv.Itoa(concurrency), func(t *testing.T) {
+			t.Parallel()
+			synctest.Test(t, func(t *testing.T) {
+				wg := core.NewWorkGroup(concurrency)
+				completed := make(chan struct{})
+				release := make(chan struct{})
+				wg.Queue(func() {
+					wg.Queue(func() { panic("worker failed") })
+					<-release
+					close(completed)
+				})
+				result := make(chan any, 1)
+				go func() {
+					defer func() { result <- recover() }()
+					wg.RunAndWait()
+				}()
+				synctest.Wait()
+				assert.Equal(t, len(result), 0, "RunAndWait returned before all workers finished")
+				close(release)
+				assert.Equal(t, <-result, any("worker failed"))
+				<-completed
+			})
+		})
+	}
+}
 
 func TestWorkGroupConcurrencyLimit(t *testing.T) {
 	t.Parallel()

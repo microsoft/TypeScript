@@ -110,7 +110,8 @@ function createPoisonedError(cause: unknown): Error {
  * API transport backed by an in-process TypeScript WebAssembly reactor.
  *
  * The reactor runs the same server as a separate process would, so callbacks
- * may return promises and may make nested requests through this transport.
+ * registered with `registerCallback` may return promises and may make nested
+ * requests through this transport. File system callbacks must be synchronous.
  * Requests made while callbacks are outstanding are nested within the
  * innermost one, which must complete before outer callbacks can reply.
  */
