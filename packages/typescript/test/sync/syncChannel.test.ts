@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { SyncRpcChannel } from "../../src/api/syncChannel.ts";
 
 test("failed channel construction cleans up its child", { skip: process.platform === "win32" }, async t => {
-    for (const failure of ["stdout handle", "stdin handle", "invalid fd", "pause"] as const) {
+    for (const failure of ["stdout handle", "stdin handle", "invalid fd", "pause", "child unref"] as const) {
         await t.test(failure, async t => {
             const childProcess = process.getBuiltinModule("node:child_process");
             const spawn = childProcess.spawn;
@@ -15,10 +15,18 @@ test("failed channel construction cleans up its child", { skip: process.platform
                 child.kill();
             });
 
-            if (failure === "pause") {
-                t.mock.method(child.stdout, "pause", () => {
-                    throw new Error("pause failed");
-                });
+            const error = new Error("initialization failed");
+            if (failure === "pause" || failure === "child unref") {
+                if (failure === "pause") {
+                    t.mock.method(child.stdout, "pause", () => {
+                        throw error;
+                    });
+                }
+                else {
+                    t.mock.method(child, "unref", () => {
+                        throw error;
+                    });
+                }
             }
             else {
                 const stream = failure === "stdin handle" ? child.stdin : child.stdout;
@@ -32,7 +40,10 @@ test("failed channel construction cleans up its child", { skip: process.platform
             }
 
             t.mock.method(childProcess, "spawn", () => child);
-            assert.throws(() => new SyncRpcChannel("unused", []));
+            assert.throws(
+                () => new SyncRpcChannel("unused", []),
+                failure === "invalid fd" ? /could not obtain pipe file descriptors/ : failure.endsWith("handle") ? TypeError : error,
+            );
             assert.equal(child.killed, true);
             assert.equal(child.stdout.destroyed, true);
             assert.equal(child.stdin.destroyed, true);
