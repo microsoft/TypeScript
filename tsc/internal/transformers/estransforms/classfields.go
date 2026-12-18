@@ -326,7 +326,9 @@ func (tx *classFieldsTransformer) visit(node *ast.Node) *ast.Node {
 		return tx.visitTaggedTemplateExpression(node.AsTaggedTemplateExpression())
 	case ast.KindForStatement:
 		return tx.visitForStatement(node.AsForStatement())
-	case ast.KindForInStatement, ast.KindForOfStatement, ast.KindDoStatement, ast.KindWhileStatement:
+	case ast.KindForInStatement, ast.KindForOfStatement:
+		return tx.setInIterationStatementAnd(true, (*classFieldsTransformer).visitForInOrOfStatement, node)
+	case ast.KindDoStatement, ast.KindWhileStatement:
 		return tx.setInIterationStatementAnd(true, (*classFieldsTransformer).visitEachChildOfNode, node)
 	case ast.KindThisKeyword:
 		return tx.visitThisExpression(node)
@@ -376,6 +378,10 @@ func (tx *classFieldsTransformer) visitAssignmentTarget(node *ast.Node) *ast.Nod
 }
 
 func (tx *classFieldsTransformer) visitDestructuringAssignmentTarget(node *ast.Node) *ast.Node {
+	if ast.IsParenthesizedExpression(node) {
+		paren := node.AsParenthesizedExpression()
+		return tx.Factory().UpdateParenthesizedExpression(paren, tx.visitDestructuringAssignmentTarget(paren.Expression))
+	}
 	if ast.IsObjectLiteralExpression(node) || ast.IsArrayLiteralExpression(node) {
 		return tx.visitAssignmentPattern(node)
 	}
@@ -1250,6 +1256,23 @@ func (tx *classFieldsTransformer) visitForStatement(node *ast.ForStatement) *ast
 	body := tx.EmitContext().VisitIterationBody(node.Statement, tx.Visitor())
 	tx.inIterationStatement = saved
 	return tx.Factory().UpdateForStatement(node, initializer, condition, incrementor, body)
+}
+
+func (tx *classFieldsTransformer) visitForInOrOfStatement(node *ast.Node) *ast.Node {
+	statement := node.AsForInOrOfStatement()
+	initializer := statement.Initializer
+	if initializer != nil && !ast.IsVariableDeclarationList(initializer) {
+		initializer = tx.visitDestructuringAssignmentTarget(initializer)
+	} else {
+		initializer = tx.Visitor().VisitNode(initializer)
+	}
+	return tx.Factory().UpdateForInOrOfStatement(
+		statement,
+		statement.AwaitModifier,
+		initializer,
+		tx.Visitor().VisitNode(statement.Expression),
+		tx.EmitContext().VisitIterationBody(statement.Statement, tx.Visitor()),
+	)
 }
 
 func (tx *classFieldsTransformer) visitExpressionStatement(node *ast.ExpressionStatement) *ast.Node {
@@ -3221,6 +3244,7 @@ func (tx *classFieldsTransformer) wrapPrivateIdentifierForDestructuringTarget(no
 		return tx.Visitor().VisitEachChild(node)
 	}
 	receiver := prop.Expression
+	var receiverAssignment *ast.Expression
 	// We cannot copy `this` or `super` into the function because they will be bound
 	// differently inside the function.
 	isThisOrSuperProperty := prop.Expression.Kind == ast.KindThisKeyword || prop.Expression.Kind == ast.KindSuperKeyword
@@ -3229,13 +3253,20 @@ func (tx *classFieldsTransformer) wrapPrivateIdentifierForDestructuringTarget(no
 			Flags: printer.GeneratedIdentifierFlagsReservedInNestedScopes,
 		})
 		tx.EmitContext().AddVariableDeclaration(receiver)
-		tx.pendingExpressions = append(
-			tx.pendingExpressions,
-			tx.Factory().NewAssignmentExpression(receiver, tx.Visitor().VisitNode(prop.Expression)),
-		)
+		receiverAssignment = tx.Factory().NewAssignmentExpression(receiver, tx.Visitor().VisitNode(prop.Expression))
 	}
 	assignExpr := tx.createPrivateIdentifierAssignment(info, receiver, parameter, ast.KindEqualsToken, false)
-	return tx.Factory().NewAssignmentTargetWrapper(parameter, assignExpr)
+	wrapper := tx.Factory().NewAssignmentTargetWrapper(parameter, assignExpr).AsPropertyAccessExpression()
+	if receiverAssignment != nil {
+		return tx.Factory().UpdatePropertyAccessExpression(
+			wrapper,
+			tx.Factory().NewParenthesizedExpression(tx.Factory().NewCommaExpression(receiverAssignment, wrapper.Expression)),
+			wrapper.QuestionDotToken,
+			wrapper.Name(),
+			wrapper.Flags,
+		)
+	}
+	return wrapper.AsNode()
 }
 
 func (tx *classFieldsTransformer) visitAssignmentElement(node *ast.Node) *ast.Node {
