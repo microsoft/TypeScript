@@ -756,6 +756,7 @@ func (p *Parser) parseJSDocLinkName() *ast.Node {
 			p.scanner.ReScanHashToken()
 			p.nextTokenJSDoc()
 			name = p.finishNode(p.factory.NewQualifiedName(name, p.parseIdentifier()), pos)
+			name.Flags |= ast.NodeFlagsQualifiedNameIsJSDocMemberName
 		}
 		return name
 	}

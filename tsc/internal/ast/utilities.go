@@ -3798,6 +3798,11 @@ func isCalleeWorker(
 	return target != nil && target.Parent != nil && pred(target.Parent) && calleeSelector(target.Parent) == target
 }
 
+// IsJSDocMemberName reports whether node is a JSDoc link name written as `A#b`, which refers to an instance member of `A`.
+func IsJSDocMemberName(node *Node) bool {
+	return node.Kind == KindQualifiedName && node.Flags&NodeFlagsQualifiedNameIsJSDocMemberName != 0
+}
+
 func IsRightSideOfQualifiedNameOrPropertyAccess(node *Node) bool {
 	parent := node.Parent
 	switch parent.Kind {
