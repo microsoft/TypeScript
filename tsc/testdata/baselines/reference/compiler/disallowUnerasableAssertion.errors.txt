@@ -10,9 +10,16 @@ disallowUnerasableAssertion.ts(71,44): error TS1005: ',' expected.
 disallowUnerasableAssertion.ts(72,58): error TS1005: ',' expected.
 disallowUnerasableAssertion.ts(79,44): error TS1005: ',' expected.
 disallowUnerasableAssertion.ts(80,58): error TS1005: ',' expected.
+disallowUnerasableAssertion.ts(87,41): error TS1012: Unexpected token.
+disallowUnerasableAssertion.ts(92,5): error TS1012: Unexpected token.
+disallowUnerasableAssertion.ts(97,5): error TS1012: Unexpected token.
+disallowUnerasableAssertion.ts(100,48): error TS1012: Unexpected token.
+disallowUnerasableAssertion.ts(103,53): error TS1012: Unexpected token.
+disallowUnerasableAssertion.ts(108,5): error TS1012: Unexpected token.
+disallowUnerasableAssertion.ts(113,5): error TS1012: Unexpected token.
 
 
-==== disallowUnerasableAssertion.ts (12 errors) ====
+==== disallowUnerasableAssertion.ts (19 errors) ====
     // https://github.com/microsoft/TypeScript/issues/63527
     
     // Expressions of the form 'a ## b as T $$ c' are errors when $$ would bind before ## after
@@ -117,4 +124,51 @@ disallowUnerasableAssertion.ts(80,58): error TS1005: ',' expected.
     export const y28 = 2 ** 3 satisfies any satisfies number ** 2;  // Error
                                                              ~~
 !!! error TS1005: ',' expected.
+    
+    declare const a: number;
+    declare const b: number;
+    declare const g: number;
+    
+    export const x29 = a ?? (1 + 1 as number) * 2;
+    export const x30 = a ?? 1 + 1 as number * 2;
+                                            ~
+!!! error TS1012: Unexpected token.
+    
+    export const x31 = 1 >> 0 as number;
+    +1;
+    export const x32 = 1 >> 0 as number
+        + 1;
+        ~
+!!! error TS1012: Unexpected token.
+    
+    export const x33 = (a || 1 >> 0 as number)
+        + 1;
+    export const x34 = a || 1 >> 0 as number
+        + 1;
+        ~
+!!! error TS1012: Unexpected token.
+    
+    export const y29 = (a || 1 + 1 satisfies number) / 2;
+    export const y30 = a || 1 + 1 satisfies number / 2;
+                                                   ~
+!!! error TS1012: Unexpected token.
+    
+    export const y31 = a || b && (1 + 1 satisfies number) * 2;
+    export const y32 = a || b && 1 + 1 satisfies number * 2;
+                                                        ~
+!!! error TS1012: Unexpected token.
+    
+    export const y33 = 1 + 1 satisfies number;
+    / 2 /g;
+    export const y34 = 1 + 1 satisfies number
+        / 2 /g;
+        ~
+!!! error TS1012: Unexpected token.
+    
+    export const y35 = (a || 1 + 1 satisfies number)
+        / 2 /g;
+    export const y36 = a || 1 + 1 satisfies number
+        / 2 /g;
+        ~
+!!! error TS1012: Unexpected token.
     
