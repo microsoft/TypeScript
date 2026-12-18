@@ -352,7 +352,7 @@ Signatures::
 Edit [0]:: no change
 
 tsc --b project2/src --verbose --emitDeclarationOnly
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * project1/src/tsconfig.json
@@ -1120,7 +1120,7 @@ Signatures::
 Edit [4]:: no change
 
 tsc --b project2/src --verbose --emitDeclarationOnly
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * project1/src/tsconfig.json

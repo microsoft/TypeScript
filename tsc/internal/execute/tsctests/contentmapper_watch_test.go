@@ -10,6 +10,7 @@ import (
 	"testing/synctest"
 
 	"github.com/microsoft/TypeScript/tsc/internal/contentmapper"
+	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/execute"
 	"github.com/microsoft/TypeScript/tsc/internal/execute/tsc"
 	"github.com/microsoft/TypeScript/tsc/internal/fswatch"
@@ -190,7 +191,7 @@ func TestContentMapperIncludeIncrementalEmit(t *testing.T) {
 					result := execute.CommandLine(t.Context(), sys, args, testSys)
 					expected := tsc.ExitStatusSuccess
 					if !runtimeMapping {
-						expected = tsc.ExitStatusDiagnosticsPresent_OutputsGenerated
+						expected = core.IfElse(build, tsc.ExitStatusDiagnosticsPresent_OutputsSkipped, tsc.ExitStatusDiagnosticsPresent_OutputsGenerated)
 						assert.Assert(t, strings.Contains(testSys.currentWrite.String(), "TS18133"), testSys.currentWrite.String())
 					}
 					assert.Equal(t, result.Status, expected, testSys.currentWrite.String())
@@ -258,7 +259,7 @@ func TestContentMapperBuildDetectsNewPhysicalSupplementalFile(t *testing.T) {
 	testSys.clearOutput()
 	testSys.writeFileNoError(supplementalFileName, "export {};\n")
 	result = execute.CommandLine(t.Context(), sys, args, testSys)
-	assert.Equal(t, result.Status, tsc.ExitStatusDiagnosticsPresent_OutputsGenerated)
+	assert.Equal(t, result.Status, tsc.ExitStatusDiagnosticsPresent_OutputsSkipped)
 	assert.Assert(t, strings.Contains(testSys.currentWrite.String(), "TS18069"), testSys.currentWrite.String())
 	assert.Assert(t, strings.Contains(testSys.currentWrite.String(), "conflicts with an existing file"), testSys.currentWrite.String())
 }

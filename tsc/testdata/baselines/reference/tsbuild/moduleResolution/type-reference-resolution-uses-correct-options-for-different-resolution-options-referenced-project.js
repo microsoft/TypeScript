@@ -27,7 +27,7 @@ declare type TheNum = "type1";
 declare type TheNum2 = "type2";
 
 tsc -b packages/pkg1.tsconfig.json packages/pkg2.tsconfig.json --verbose --traceResolution
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * packages/pkg1.tsconfig.json
