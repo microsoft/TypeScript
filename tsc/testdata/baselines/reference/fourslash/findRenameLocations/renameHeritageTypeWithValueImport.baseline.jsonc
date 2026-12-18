@@ -1,0 +1,27 @@
+// === findRenameLocations ===
+// === /main.ts ===
+// import { value as Key, Base as Parent } from "./api";
+// export interface /*RENAME*/[|KeyRENAME|] extends Parent {}
+// export interface Derived extends [|KeyRENAME|] {}
+// export class C implements [|KeyRENAME|] { n = Key; }
+// export type T = [|KeyRENAME|];
+
+
+
+// === findRenameLocations ===
+// === /main.ts ===
+// import { value as /*RENAME*/[|KeyRENAME|], Base as Parent } from "./api";
+// export interface Key extends Parent {}
+// export interface Derived extends Key {}
+// export class C implements Key { n = [|KeyRENAME|]; }
+// export type T = Key;
+
+
+
+// === findRenameLocations ===
+// === /main.ts ===
+// import { value as Key, Base as /*RENAME*/[|ParentRENAME|] } from "./api";
+// export interface Key extends [|ParentRENAME|] {}
+// export interface Derived extends Key {}
+// export class C implements Key { n = Key; }
+// export type T = Key;

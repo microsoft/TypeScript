@@ -32982,11 +32982,11 @@ func (c *Checker) getSymbolOfNameOrPropertyAccessExpression(name *ast.Node) *ast
 		name = name.Parent
 	}
 
-	if isInNameOfExpressionWithTypeArgumentsOrHeritageTypeReference(name) {
+	// Let heritage type references fall through to the ordinary type reference lookup below.
+	// Including SymbolFlagsAlias for those names would let a value-only import hide a type.
+	if isInNameOfExpressionWithTypeArguments(name) {
 		var meaning ast.SymbolFlags
-		if name.Parent.Kind == ast.KindExpressionWithTypeArguments || name.Parent.Kind == ast.KindTypeReference {
-			// A heritage element name may appear in type space, value space, or both;
-			// ensure the meaning matches its context.
+		if name.Parent.Kind == ast.KindExpressionWithTypeArguments {
 			meaning = core.IfElse(ast.IsPartOfTypeNode(name), ast.SymbolFlagsType, ast.SymbolFlagsValue)
 
 			// In a class 'extends' clause we are also looking for a value.
