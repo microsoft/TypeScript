@@ -15049,10 +15049,16 @@ func (c *Checker) getExternalModuleMember(node *ast.Node, specifier *ast.Node, d
 			symbolFromVariable = c.resolveSymbolEx(symbolFromVariable, dontResolveAlias)
 			exportContainer := targetSymbol
 			if moduleSymbol != nil && moduleSymbol.Exports().Get(ast.InternalSymbolNameExportEquals) != nil {
-				// For `export =` modules, supplemental type/namespace exports live on the original module symbol.
+				// For `export =` modules, supplemental exports live on the original module symbol.
 				exportContainer = moduleSymbol
 			}
 			symbolFromModule := c.getExportOfModule(exportContainer, nameText, specifier, dontResolveAlias)
+			if symbolFromVariable != nil && symbolFromModule != nil && exportContainer != targetSymbol &&
+				c.getExportsOfSymbol(moduleSymbol).Get(nameText) == moduleSymbol.Exports().Get(nameText) &&
+				c.getSymbolFlags(symbolFromModule)&(ast.SymbolFlagsType|ast.SymbolFlagsNamespace) == 0 {
+				// A property of the `export =` target takes precedence over a supplemental value-only export.
+				symbolFromModule = nil
+			}
 			if symbolFromModule == nil && nameText == ast.InternalSymbolNameDefault {
 				file := core.Find(moduleSymbol.Declarations(), ast.IsSourceFile)
 				if c.isOnlyImportableAsDefault(moduleSpecifier, moduleSymbol, importAttributesType) || c.canHaveSyntheticDefault(file, moduleSymbol, dontResolveAlias, moduleSpecifier) {
