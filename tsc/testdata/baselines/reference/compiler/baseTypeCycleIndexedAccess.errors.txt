@@ -1,0 +1,26 @@
+use.ts(1,24): error TS2339: Property 'b' does not exist on type 'A'.
+
+
+==== types.ts (0 errors) ====
+    interface FromA { fromA: number; }
+    interface FromB { fromB: string; }
+    interface FromIdx { fromIdx: boolean; }
+    interface Box<T> { v: T; }
+    type ForceEval<T, K extends keyof T> = T[K] extends never ? Box<1> : Box<2>;
+    type ReadB<T, K extends keyof T> = T[K] & {};
+    
+==== use.ts (1 errors) ====
+    declare const fromA: A["b"];
+                           ~~~
+!!! error TS2339: Property 'b' does not exist on type 'A'.
+    declare const fromB: ReadB<B, "a" | "b">;
+    const check: FromA | FromB = fromB;
+    
+==== cycle.ts (0 errors) ====
+    // @ts-expect-error
+    interface C extends B, ForceEval<B, "a" | "b"> {}
+    // @ts-expect-error
+    interface A extends B { a: FromA; }
+    // @ts-expect-error
+    interface B extends A { b: FromB; [k: string]: FromIdx | FromA | FromB; }
+    

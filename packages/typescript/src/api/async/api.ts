@@ -3482,6 +3482,19 @@ export class Checker {
     }
 
     /**
+     * Returns the combined flags of the symbol and its alias targets.
+     * If `excludeTypeOnlyMeanings` is true, stops at a type-only alias.
+     */
+    async getSymbolFlags(symbol: Symbol, excludeTypeOnlyMeanings?: boolean): Promise<SymbolFlags> {
+        return this.client.apiRequest("getSymbolFlags", {
+            snapshot: this.snapshotId,
+            project: this.project.handle,
+            symbol: symbol.reference,
+            excludeTypeOnlyMeanings,
+        });
+    }
+
+    /**
      * Get the fully qualified name of a symbol, walking up its parent chain
      * (e.g. `"/path/to/module".Namespace.Name`).
      */

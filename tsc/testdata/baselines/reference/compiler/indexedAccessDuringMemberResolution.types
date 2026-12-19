@@ -1,0 +1,22 @@
+//// [tests/cases/compiler/indexedAccessDuringMemberResolution.ts] ////
+
+=== index.ts ===
+type Force<T, K extends keyof T> = T[K] extends never ? 1 : 2;
+>Force : Force<T, K>
+
+type Read<T, K extends keyof T> = T[K] & {};
+>Read : Read<T, K>
+
+type B = { a: 1; b: 2; [k: string]: Force<B, "a" | "b"> | 1 | 2 };
+>B : B
+>a : 1
+>b : 2
+>k : string
+
+declare const value: Read<B, "a" | "b">;
+>value : Read<B, "a" | "b">
+
+export const check: 1 | 2 = value;
+>check : 1 | 2
+>value : Read<B, "a" | "b">
+

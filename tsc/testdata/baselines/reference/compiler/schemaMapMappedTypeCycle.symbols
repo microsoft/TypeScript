@@ -1,0 +1,59 @@
+//// [tests/cases/compiler/schemaMapMappedTypeCycle.ts] ////
+
+=== a.ts ===
+export type SchemaLikeWithoutArray<T = any> = Exclude<string | Schema<T> | SchemaMap<T>, any[]>;
+>SchemaLikeWithoutArray : Symbol(SchemaLikeWithoutArray, Decl(a.ts, 0, 0))
+>T : Symbol(T, Decl(a.ts, 0, 35))
+>Exclude : Symbol(Exclude, Decl(lib.es5.d.ts, --, --))
+>Schema : Symbol(Schema, Decl(a.ts, 2, 80))
+>T : Symbol(T, Decl(a.ts, 0, 35))
+>SchemaMap : Symbol(SchemaMap, Decl(a.ts, 1, 69))
+>T : Symbol(T, Decl(a.ts, 0, 35))
+
+export type SchemaLike<T = any> = SchemaLikeWithoutArray<T> | object;
+>SchemaLike : Symbol(SchemaLike, Decl(a.ts, 0, 96))
+>T : Symbol(T, Decl(a.ts, 1, 23))
+>SchemaLikeWithoutArray : Symbol(SchemaLikeWithoutArray, Decl(a.ts, 0, 0))
+>T : Symbol(T, Decl(a.ts, 1, 23))
+
+export type SchemaMap<T = any> = { [K in keyof T]?: SchemaLike | SchemaLike[] };
+>SchemaMap : Symbol(SchemaMap, Decl(a.ts, 1, 69))
+>T : Symbol(T, Decl(a.ts, 2, 22))
+>K : Symbol(K, Decl(a.ts, 2, 36))
+>T : Symbol(T, Decl(a.ts, 2, 22))
+>SchemaLike : Symbol(SchemaLike, Decl(a.ts, 0, 96))
+>SchemaLike : Symbol(SchemaLike, Decl(a.ts, 0, 96))
+
+export interface Schema<T = any> {
+>Schema : Symbol(Schema, Decl(a.ts, 2, 80))
+>T : Symbol(T, Decl(a.ts, 4, 24))
+
+  items<I, U extends SchemaLikeWithoutArray<I>[] = SchemaLikeWithoutArray<I>[]>(...items: U): Schema<I[]>;
+>items : Symbol(Schema.items, Decl(a.ts, 4, 34))
+>I : Symbol(I, Decl(a.ts, 5, 8))
+>U : Symbol(U, Decl(a.ts, 5, 10))
+>SchemaLikeWithoutArray : Symbol(SchemaLikeWithoutArray, Decl(a.ts, 0, 0))
+>I : Symbol(I, Decl(a.ts, 5, 8))
+>SchemaLikeWithoutArray : Symbol(SchemaLikeWithoutArray, Decl(a.ts, 0, 0))
+>I : Symbol(I, Decl(a.ts, 5, 8))
+>items : Symbol(items, Decl(a.ts, 5, 80))
+>U : Symbol(U, Decl(a.ts, 5, 10))
+>Schema : Symbol(Schema, Decl(a.ts, 2, 80))
+>I : Symbol(I, Decl(a.ts, 5, 8))
+}
+
+=== b.ts ===
+export type Like = Exclude<string | LikeMap<{ a: string }>, any[]> | object;
+>Like : Symbol(Like, Decl(b.ts, 0, 0))
+>Exclude : Symbol(Exclude, Decl(lib.es5.d.ts, --, --))
+>LikeMap : Symbol(LikeMap, Decl(b.ts, 0, 76))
+>a : Symbol(a, Decl(b.ts, 0, 45))
+
+export type LikeMap<T> = { [K in keyof T]?: Like | Like[] };
+>LikeMap : Symbol(LikeMap, Decl(b.ts, 0, 76))
+>T : Symbol(T, Decl(b.ts, 1, 20))
+>K : Symbol(K, Decl(b.ts, 1, 28))
+>T : Symbol(T, Decl(b.ts, 1, 20))
+>Like : Symbol(Like, Decl(b.ts, 0, 0))
+>Like : Symbol(Like, Decl(b.ts, 0, 0))
+

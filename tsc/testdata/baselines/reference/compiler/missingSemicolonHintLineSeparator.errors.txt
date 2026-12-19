@@ -1,0 +1,20 @@
+missingSemicolonHintLineSeparator.ts(2,1): error TS2349: This expression is not callable.
+  Type 'Number' has no call signatures.
+missingSemicolonHintLineSeparator.ts(5,1): error TS2349: This expression is not callable.
+  Type 'Number' has no call signatures.
+
+
+==== missingSemicolonHintLineSeparator.ts (2 errors) ====
+    declare const f: number;
+    f (1);
+    ~
+!!! error TS2349: This expression is not callable.
+!!! error TS2349:   Type 'Number' has no call signatures.
+    declare const g: number;
+    g
+    (1);
+    ~
+!!! error TS2349: This expression is not callable.
+!!! error TS2349:   Type 'Number' has no call signatures.
+!!! related TS2734 missingSemicolonHintLineSeparator.ts:5:1: Are you missing a semicolon?
+    

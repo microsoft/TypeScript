@@ -1,0 +1,44 @@
+//// [tests/cases/compiler/unionTooComplexConstituentOrder.ts] ////
+
+=== lib.d.ts ===
+declare class B { kind: string }
+>B : B
+>kind : string
+
+declare class S<K> { s: K }
+>S : S<K>
+>s : K
+
+declare class R<K> extends B { r: K }
+>R : R<K>
+>B : B
+>r : K
+
+type D = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+>D : D
+
+type Ss = { [K in `${D}${D}`]: S<K> }[`${D}${D}`];
+>Ss : Ss
+
+type Rs = { [K in `${D}${D}${D}`]: R<K> }[`${D}${D}${D}`];
+>Rs : Rs
+
+=== b.ts ===
+export {};
+declare const all: B | Ss | Rs;
+>all : B | Rs | Ss
+
+export const arr = [all, all];
+>arr : any[]
+>[all, all] : any[]
+>all : B | Rs | Ss
+>all : B | Rs | Ss
+
+=== a.ts ===
+export {};
+declare let w: B | Rs | Ss;
+>w : B | Rs | Ss
+
+w;
+>w : B | Rs | Ss
+

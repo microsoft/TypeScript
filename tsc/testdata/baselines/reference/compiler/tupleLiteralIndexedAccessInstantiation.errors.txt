@@ -1,0 +1,93 @@
+a.ts(7,11): error TS2536: Type '"01"' cannot be used to index type 'T'.
+a.ts(13,7): error TS2322: Type 'string' is not assignable to type 'number'.
+a.ts(14,7): error TS2322: Type 'number' is not assignable to type 'string'.
+a.ts(15,7): error TS2322: Type '2' is not assignable to type '3'.
+a.ts(16,7): error TS2322: Type 'undefined' is not assignable to type 'never'.
+a.ts(17,7): error TS2322: Type 'number' is not assignable to type 'string'.
+a.ts(18,7): error TS2322: Type 'unknown' is not assignable to type 'never'.
+a.ts(23,7): error TS2322: Type 'string' is not assignable to type 'number'.
+a.ts(24,7): error TS2322: Type 'number' is not assignable to type 'string'.
+a.ts(25,7): error TS2322: Type '2' is not assignable to type '3'.
+a.ts(28,7): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+a.ts(29,7): error TS2322: Type '1 | 2' is not assignable to type '3'.
+  Type '1' is not assignable to type '3'.
+a.ts(32,7): error TS2322: Type 'number' is not assignable to type 'string'.
+a.ts(33,7): error TS2322: Type 'number' is not assignable to type '3'.
+a.ts(36,7): error TS2322: Type 'bigint' is not assignable to type 'string'.
+a.ts(37,7): error TS2322: Type '2' is not assignable to type '1'.
+
+
+==== a.ts (16 errors) ====
+    type Nested<T extends readonly unknown[]> = {
+      first: T[0];
+      second: T[1];
+      len: T["length"];
+      third: T[2];
+      str1: T["1"];
+      padded: T["01"];
+              ~~~~~~~
+!!! error TS2536: Type '"01"' cannot be used to index type 'T'.
+    };
+    
+    type Get<T extends readonly unknown[], K extends keyof T> = { v: T[keyof T & K] };
+    
+    declare const fixed: Nested<[string, number]>;
+    const a: number = fixed.first;
+          ~
+!!! error TS2322: Type 'string' is not assignable to type 'number'.
+    const b: string = fixed.second;
+          ~
+!!! error TS2322: Type 'number' is not assignable to type 'string'.
+    const c: 3 = fixed.len;
+          ~
+!!! error TS2322: Type '2' is not assignable to type '3'.
+    const d: never = fixed.third;
+          ~
+!!! error TS2322: Type 'undefined' is not assignable to type 'never'.
+    const e: string = fixed.str1;
+          ~
+!!! error TS2322: Type 'number' is not assignable to type 'string'.
+    const f: never = fixed.padded;
+          ~
+!!! error TS2322: Type 'unknown' is not assignable to type 'never'.
+    
+    declare const g0: Get<[string, number], "0">;
+    declare const g1: Get<[string, number], 1>;
+    declare const gl: Get<[string, number], "length">;
+    const g: number = g0.v;
+          ~
+!!! error TS2322: Type 'string' is not assignable to type 'number'.
+    const h: string = g1.v;
+          ~
+!!! error TS2322: Type 'number' is not assignable to type 'string'.
+    const i: 3 = gl.v;
+          ~
+!!! error TS2322: Type '2' is not assignable to type '3'.
+    
+    declare const opt: Nested<[string, number?]>;
+    const j: number = opt.second;
+          ~
+!!! error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'number'.
+    const k: 3 = opt.len;
+          ~
+!!! error TS2322: Type '1 | 2' is not assignable to type '3'.
+!!! error TS2322:   Type '1' is not assignable to type '3'.
+    
+    declare const rest: Nested<[string, ...number[]]>;
+    const l: string = rest.second;
+          ~
+!!! error TS2322: Type 'number' is not assignable to type 'string'.
+    const m: 3 = rest.len;
+          ~
+!!! error TS2322: Type 'number' is not assignable to type '3'.
+    
+    declare const ro: Nested<readonly [boolean, bigint]>;
+    const n: string = ro.second;
+          ~
+!!! error TS2322: Type 'bigint' is not assignable to type 'string'.
+    const o: 1 = ro.len;
+          ~
+!!! error TS2322: Type '2' is not assignable to type '1'.
+    

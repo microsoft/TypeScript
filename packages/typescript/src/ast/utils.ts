@@ -418,6 +418,7 @@ export function cloneSourceFileData(sourceFile: SourceFile): Record<string, unkn
         moduleAugmentations: sourceFile.moduleAugmentations,
         ambientModuleNames: sourceFile.ambientModuleNames,
         externalModuleIndicator: sourceFile.externalModuleIndicator,
+        commonJsModuleIndicator: sourceFile.commonJsModuleIndicator,
         tokenCache: undefined,
     };
 }

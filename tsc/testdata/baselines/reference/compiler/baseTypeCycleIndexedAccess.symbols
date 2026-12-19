@@ -1,0 +1,81 @@
+//// [tests/cases/compiler/baseTypeCycleIndexedAccess.ts] ////
+
+=== types.ts ===
+interface FromA { fromA: number; }
+>FromA : Symbol(FromA, Decl(types.ts, 0, 0))
+>fromA : Symbol(FromA.fromA, Decl(types.ts, 0, 17))
+
+interface FromB { fromB: string; }
+>FromB : Symbol(FromB, Decl(types.ts, 0, 34))
+>fromB : Symbol(FromB.fromB, Decl(types.ts, 1, 17))
+
+interface FromIdx { fromIdx: boolean; }
+>FromIdx : Symbol(FromIdx, Decl(types.ts, 1, 34))
+>fromIdx : Symbol(FromIdx.fromIdx, Decl(types.ts, 2, 19))
+
+interface Box<T> { v: T; }
+>Box : Symbol(Box, Decl(types.ts, 2, 39))
+>T : Symbol(T, Decl(types.ts, 3, 14))
+>v : Symbol(Box.v, Decl(types.ts, 3, 18))
+>T : Symbol(T, Decl(types.ts, 3, 14))
+
+type ForceEval<T, K extends keyof T> = T[K] extends never ? Box<1> : Box<2>;
+>ForceEval : Symbol(ForceEval, Decl(types.ts, 3, 26))
+>T : Symbol(T, Decl(types.ts, 4, 15))
+>K : Symbol(K, Decl(types.ts, 4, 17))
+>T : Symbol(T, Decl(types.ts, 4, 15))
+>T : Symbol(T, Decl(types.ts, 4, 15))
+>K : Symbol(K, Decl(types.ts, 4, 17))
+>Box : Symbol(Box, Decl(types.ts, 2, 39))
+>Box : Symbol(Box, Decl(types.ts, 2, 39))
+
+type ReadB<T, K extends keyof T> = T[K] & {};
+>ReadB : Symbol(ReadB, Decl(types.ts, 4, 76))
+>T : Symbol(T, Decl(types.ts, 5, 11))
+>K : Symbol(K, Decl(types.ts, 5, 13))
+>T : Symbol(T, Decl(types.ts, 5, 11))
+>T : Symbol(T, Decl(types.ts, 5, 11))
+>K : Symbol(K, Decl(types.ts, 5, 13))
+
+=== use.ts ===
+declare const fromA: A["b"];
+>fromA : Symbol(fromA, Decl(use.ts, 0, 13))
+>A : Symbol(A, Decl(cycle.ts, 1, 49))
+
+declare const fromB: ReadB<B, "a" | "b">;
+>fromB : Symbol(fromB, Decl(use.ts, 1, 13))
+>ReadB : Symbol(ReadB, Decl(types.ts, 4, 76))
+>B : Symbol(B, Decl(cycle.ts, 3, 35))
+
+const check: FromA | FromB = fromB;
+>check : Symbol(check, Decl(use.ts, 2, 5))
+>FromA : Symbol(FromA, Decl(types.ts, 0, 0))
+>FromB : Symbol(FromB, Decl(types.ts, 0, 34))
+>fromB : Symbol(fromB, Decl(use.ts, 1, 13))
+
+=== cycle.ts ===
+// @ts-expect-error
+interface C extends B, ForceEval<B, "a" | "b"> {}
+>C : Symbol(C, Decl(cycle.ts, 0, 0))
+>B : Symbol(B, Decl(cycle.ts, 3, 35))
+>ForceEval : Symbol(ForceEval, Decl(types.ts, 3, 26))
+>B : Symbol(B, Decl(cycle.ts, 3, 35))
+
+// @ts-expect-error
+interface A extends B { a: FromA; }
+>A : Symbol(A, Decl(cycle.ts, 1, 49))
+>B : Symbol(B, Decl(cycle.ts, 3, 35))
+>a : Symbol(A.a, Decl(cycle.ts, 3, 23))
+>FromA : Symbol(FromA, Decl(types.ts, 0, 0))
+
+// @ts-expect-error
+interface B extends A { b: FromB; [k: string]: FromIdx | FromA | FromB; }
+>B : Symbol(B, Decl(cycle.ts, 3, 35))
+>A : Symbol(A, Decl(cycle.ts, 1, 49))
+>b : Symbol(B.b, Decl(cycle.ts, 5, 23))
+>FromB : Symbol(FromB, Decl(types.ts, 0, 34))
+>k : Symbol(k, Decl(cycle.ts, 5, 35))
+>FromIdx : Symbol(FromIdx, Decl(types.ts, 1, 34))
+>FromA : Symbol(FromA, Decl(types.ts, 0, 0))
+>FromB : Symbol(FromB, Decl(types.ts, 0, 34))
+

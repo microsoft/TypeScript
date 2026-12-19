@@ -1,0 +1,72 @@
+//// [tests/cases/compiler/duplicateDiscriminantValues.ts] ////
+
+=== duplicateDiscriminantValues.ts ===
+// https://github.com/microsoft/TypeScript/issues/65912
+
+enum Code {
+>Code : Code
+
+    One = 1,
+>One : Code.One
+>1 : 1
+
+    Two,
+>Two : Code.Two
+}
+
+type Other =
+>Other : Other
+
+    | { kind: 2; }
+>kind : 2
+
+    | { kind: 3; }
+>kind : 3
+
+    | { kind: 4; }
+>kind : 4
+
+    | { kind: 5; }
+>kind : 5
+
+    | { kind: 6; }
+>kind : 6
+
+    | { kind: 7; }
+>kind : 7
+
+    | { kind: 8; }
+>kind : 8
+
+    | { kind: 9; }
+>kind : 9
+
+    ;
+
+type EventData = { kind: Code.One; "tag": "enum"; } | { kind: 1; "tag": "number"; } | Other;
+>EventData : EventData
+>kind : Code.One
+>Code : any
+>"tag" : "enum"
+>kind : 1
+>"tag" : "number"
+
+function readTag(event: EventData) {
+>readTag : (event: EventData) => void
+>event : EventData
+
+    if (event["kind"] === 1) {
+>event["kind"] === 1 : boolean
+>event["kind"] : 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | Code.One
+>event : EventData
+>"kind" : "kind"
+>1 : 1
+
+        const tag: "number" = event.tag;  // Error
+>tag : "number"
+>event.tag : "enum" | "number"
+>event : { kind: Code.One; tag: "enum"; } | { kind: 1; tag: "number"; }
+>tag : "enum" | "number"
+    }
+}
+

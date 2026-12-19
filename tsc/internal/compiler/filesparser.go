@@ -84,7 +84,8 @@ func (t *parseTask) load(ctx context.Context, loader *fileLoader) {
 	}
 
 	if !t.isContentMapperSupplemental && t.normalizedFilePath.HasExtension() {
-		if loader.opts.Config.ContentMapperFileMatcher().IsUnclaimed(t.normalizedFilePath) {
+		config := loader.projectReferences.getContentMapperConfigForSource(t.path)
+		if config.ContentMapperFileMatcher().IsUnclaimed(t.normalizedFilePath) {
 			t.processingDiagnostics = append(t.processingDiagnostics, &processingDiagnostic{
 				kind: processingDiagnosticKindExplainingFileInclude,
 				explanation: &includeExplainingDiagnostic{

@@ -199,6 +199,7 @@ export interface APIMethodInfo {
     getSignatureFromDeclaration: APIMethod<CheckerNodeParams, SignatureResponse>;
     getExportSpecifierLocalTargetSymbol: APIMethod<CheckerNodeParams, SymbolResponse | null>;
     getAliasedSymbol: APIMethod<CheckerSymbolParams, SymbolResponse>;
+    getSymbolFlags: APIMethod<GetSymbolFlagsParams, number>;
     getImmediateAliasedSymbol: APIMethod<CheckerSymbolParams, SymbolResponse | null>;
     getTargetSymbol: APIMethod<CheckerSymbolParams, SymbolResponse>;
     getMergedSymbol: APIMethod<CheckerSymbolParams, SymbolResponse>;
@@ -1126,6 +1127,13 @@ export interface CheckerSymbolParams {
     symbol: SymbolReference;
 }
 
+export interface GetSymbolFlagsParams {
+    snapshot: number;
+    project: number;
+    symbol: SymbolReference;
+    excludeTypeOnlyMeanings?: boolean | undefined;
+}
+
 /** GetMemberInModuleExportsParams are parameters for getMemberInModuleExports. */
 export interface GetMemberInModuleExportsParams {
     snapshot: number;
@@ -1469,6 +1477,7 @@ export interface BatchRequest {
         | "getSuggestionDiagnostics"
         | "getSymbolAtLocation"
         | "getSymbolAtPosition"
+        | "getSymbolFlags"
         | "getSymbolOfDeclaration"
         | "getSymbolOfDeclarationForChecker"
         | "getSymbolOfNode"
@@ -1685,6 +1694,7 @@ export interface BatchResponse {
         | "getSuggestionDiagnostics"
         | "getSymbolAtLocation"
         | "getSymbolAtPosition"
+        | "getSymbolFlags"
         | "getSymbolOfDeclaration"
         | "getSymbolOfDeclarationForChecker"
         | "getSymbolOfNode"
@@ -2211,28 +2221,52 @@ export interface RawCompilerOptions {
     /** @deprecated Do not use outside of options parsing and validation. */
     outFile?: string | undefined;
     configFilePath?: string | undefined;
+    /** @internal */
     noDtsResolution?: boolean | undefined;
+    /** @internal */
     pathsBasePath?: string | undefined;
+    /** @internal */
     diagnostics?: boolean | undefined;
+    /** @internal */
     extendedDiagnostics?: boolean | undefined;
+    /** @internal */
     generateCpuProfile?: string | undefined;
+    /** @internal */
     generateTrace?: string | undefined;
+    /** @internal */
     listEmittedFiles?: boolean | undefined;
+    /** @internal */
     listFiles?: boolean | undefined;
+    /** @internal */
     explainFiles?: boolean | undefined;
+    /** @internal */
     listFilesOnly?: boolean | undefined;
+    /** @internal */
     noEmitForJsFiles?: boolean | undefined;
+    /** @internal */
     preserveWatchOutput?: boolean | undefined;
+    /** @internal */
     pretty?: boolean | undefined;
+    /** @internal */
     version?: boolean | undefined;
+    /** @internal */
     watch?: boolean | undefined;
+    /** @internal */
     showConfig?: boolean | undefined;
+    /** @internal */
     build?: boolean | undefined;
+    /** @internal */
     help?: boolean | undefined;
+    /** @internal */
     all?: boolean | undefined;
+    /** @internal */
     runExternalCode?: boolean | undefined;
+    /** @internal */
     pprofDir?: string | undefined;
+    /** @internal */
     singleThreaded?: boolean | undefined;
+    /** @internal */
     quiet?: boolean | undefined;
+    /** @internal */
     checkers?: number | undefined;
 }
