@@ -32,6 +32,7 @@ type asyncTransformer struct {
 
 	asyncBodyVisitor    *ast.NodeVisitor
 	fallbackNodeVisitor *ast.NodeVisitor
+	superIndexVisitor   *ast.NodeVisitor
 }
 
 func newAsyncTransformer(opts *transformers.TransformOptions) *transformers.Transformer {
@@ -40,6 +41,7 @@ func newAsyncTransformer(opts *transformers.TransformOptions) *transformers.Tran
 	tx.initSuperAccessVisitor(tx.EmitContext(), tx.Factory())
 	tx.asyncBodyVisitor = tx.EmitContext().NewNodeVisitor(tx.visitAsyncBodyNode)
 	tx.fallbackNodeVisitor = tx.EmitContext().NewNodeVisitor(tx.visitFallback)
+	tx.superIndexVisitor = tx.EmitContext().NewNodeVisitor(tx.visitReadOnlySuperIndexCall)
 	return result
 }
 
@@ -611,9 +613,11 @@ func (tx *asyncTransformer) transformMethodBody(node *ast.Node) *ast.Node {
 	savedHasSuperPropertyAssignment := tx.hasSuperPropertyAssignment
 	savedSuperBinding := tx.superBinding
 	savedSuperIndexBinding := tx.superIndexBinding
+	savedReadOnlySuperIndexCalls := tx.readOnlySuperIndexCalls
 	tx.capturedSuperProperties = &collections.OrderedSet[string]{}
 	tx.hasSuperElementAccess = false
 	tx.hasSuperPropertyAssignment = false
+	tx.readOnlySuperIndexCalls = nil
 	tx.superBinding = tx.Factory().NewUniqueNameEx("_super", printer.AutoGenerateOptions{Flags: printer.GeneratedIdentifierFlagsOptimistic | printer.GeneratedIdentifierFlagsFileLevel})
 	tx.superIndexBinding = tx.Factory().NewUniqueNameEx("_superIndex", printer.AutoGenerateOptions{Flags: printer.GeneratedIdentifierFlagsOptimistic | printer.GeneratedIdentifierFlagsFileLevel})
 
@@ -625,6 +629,9 @@ func (tx *asyncTransformer) transformMethodBody(node *ast.Node) *ast.Node {
 		(ast.GetFunctionFlags(tx.getOriginalIfFunctionLike(node))&ast.FunctionFlagsAsyncGenerator) != ast.FunctionFlagsAsyncGenerator
 
 	if emitSuperHelpers {
+		if tx.hasSuperPropertyAssignment && len(tx.readOnlySuperIndexCalls) != 0 {
+			updated = tx.superIndexVisitor.VisitNode(updated)
+		}
 		if tx.capturedSuperProperties.Size() > 0 {
 			tx.EmitContext().AddInitializationStatement(tx.createSuperAccessVariableStatement())
 		}
@@ -652,7 +659,16 @@ func (tx *asyncTransformer) transformMethodBody(node *ast.Node) *ast.Node {
 	tx.hasSuperPropertyAssignment = savedHasSuperPropertyAssignment
 	tx.superBinding = savedSuperBinding
 	tx.superIndexBinding = savedSuperIndexBinding
+	tx.readOnlySuperIndexCalls = savedReadOnlySuperIndexCalls
 	return updated
+}
+
+func (tx *asyncTransformer) visitReadOnlySuperIndexCall(node *ast.Node) *ast.Node {
+	visited := tx.superIndexVisitor.VisitEachChild(node)
+	if _, ok := tx.readOnlySuperIndexCalls[node]; ok {
+		return tx.createSuperIndexValueAccess(visited)
+	}
+	return visited
 }
 
 func (tx *asyncTransformer) createCaptureArgumentsStatement() *ast.Node {
@@ -716,10 +732,12 @@ func (tx *asyncTransformer) transformAsyncFunctionBody(node *ast.Node, outerPara
 	savedHasSuperPropertyAssignment := tx.hasSuperPropertyAssignment
 	savedSuperBinding := tx.superBinding
 	savedSuperIndexBinding := tx.superIndexBinding
+	savedReadOnlySuperIndexCalls := tx.readOnlySuperIndexCalls
 	if !isArrow {
 		tx.capturedSuperProperties = &collections.OrderedSet[string]{}
 		tx.hasSuperElementAccess = false
 		tx.hasSuperPropertyAssignment = false
+		tx.readOnlySuperIndexCalls = nil
 		tx.superBinding = tx.Factory().NewUniqueNameEx("_super", printer.AutoGenerateOptions{Flags: printer.GeneratedIdentifierFlagsOptimistic | printer.GeneratedIdentifierFlagsFileLevel})
 		tx.superIndexBinding = tx.Factory().NewUniqueNameEx("_superIndex", printer.AutoGenerateOptions{Flags: printer.GeneratedIdentifierFlagsOptimistic | printer.GeneratedIdentifierFlagsFileLevel})
 	}
@@ -787,6 +805,13 @@ func (tx *asyncTransformer) transformAsyncFunctionBody(node *ast.Node, outerPara
 	emitSuperHelpers := tx.capturedSuperProperties != nil &&
 		(tx.capturedSuperProperties.Size() > 0 || tx.hasSuperElementAccess)
 	if emitSuperHelpers {
+		if isArrow && !tx.hasSuperPropertyAssignment && tx.hasSuperElementAccess && tx.readOnlySuperIndexCalls == nil {
+			// The enclosing method can still encounter a write and choose the writable helper.
+			tx.readOnlySuperIndexCalls = make(map[*ast.Node]struct{})
+		} else if !isArrow && tx.hasSuperPropertyAssignment && len(tx.readOnlySuperIndexCalls) != 0 {
+			innerParameters = tx.superIndexVisitor.VisitNodes(innerParameters)
+			asyncBody = tx.superIndexVisitor.VisitNode(asyncBody)
+		}
 		innerParameters = tx.superAccessVisitor.VisitNodes(innerParameters)
 		asyncBody = tx.substituteSuperAccessesInBody(asyncBody)
 	}
@@ -860,6 +885,7 @@ func (tx *asyncTransformer) transformAsyncFunctionBody(node *ast.Node, outerPara
 		tx.hasSuperPropertyAssignment = savedHasSuperPropertyAssignment
 		tx.superBinding = savedSuperBinding
 		tx.superIndexBinding = savedSuperIndexBinding
+		tx.readOnlySuperIndexCalls = savedReadOnlySuperIndexCalls
 		tx.lexicalArguments = savedLexicalArguments
 	} else if captureLexicalArguments && !tx.lexicalArguments.used {
 		// If we created a new binding but it wasn't used, restore the previous state.
