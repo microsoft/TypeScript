@@ -1,0 +1,186 @@
+//// [tests/cases/compiler/neverReturningFunctionsInLoops.ts] ////
+
+=== neverReturningFunctionsInLoops.ts ===
+declare function failIf(condition: true): never;
+>failIf : Symbol(failIf, Decl(neverReturningFunctionsInLoops.ts, 0, 0), Decl(neverReturningFunctionsInLoops.ts, 0, 48))
+>condition : Symbol(condition, Decl(neverReturningFunctionsInLoops.ts, 0, 24))
+
+declare function failIf(condition: boolean): void;
+>failIf : Symbol(failIf, Decl(neverReturningFunctionsInLoops.ts, 0, 0), Decl(neverReturningFunctionsInLoops.ts, 0, 48))
+>condition : Symbol(condition, Decl(neverReturningFunctionsInLoops.ts, 1, 24))
+
+declare function failIfAsync(condition: true): Promise<never>;
+>failIfAsync : Symbol(failIfAsync, Decl(neverReturningFunctionsInLoops.ts, 1, 50), Decl(neverReturningFunctionsInLoops.ts, 2, 62))
+>condition : Symbol(condition, Decl(neverReturningFunctionsInLoops.ts, 2, 29))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+
+declare function failIfAsync(condition: boolean): Promise<void>;
+>failIfAsync : Symbol(failIfAsync, Decl(neverReturningFunctionsInLoops.ts, 1, 50), Decl(neverReturningFunctionsInLoops.ts, 2, 62))
+>condition : Symbol(condition, Decl(neverReturningFunctionsInLoops.ts, 3, 29))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+
+declare function ensure(value: undefined): never;
+>ensure : Symbol(ensure, Decl(neverReturningFunctionsInLoops.ts, 3, 64), Decl(neverReturningFunctionsInLoops.ts, 4, 49))
+>value : Symbol(value, Decl(neverReturningFunctionsInLoops.ts, 4, 24))
+
+declare function ensure(value: string | undefined): void;
+>ensure : Symbol(ensure, Decl(neverReturningFunctionsInLoops.ts, 3, 64), Decl(neverReturningFunctionsInLoops.ts, 4, 49))
+>value : Symbol(value, Decl(neverReturningFunctionsInLoops.ts, 5, 24))
+
+declare function ensureAsync(value: undefined): Promise<never>;
+>ensureAsync : Symbol(ensureAsync, Decl(neverReturningFunctionsInLoops.ts, 5, 57), Decl(neverReturningFunctionsInLoops.ts, 6, 63))
+>value : Symbol(value, Decl(neverReturningFunctionsInLoops.ts, 6, 29))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+
+declare function ensureAsync(value: string | undefined): Promise<void>;
+>ensureAsync : Symbol(ensureAsync, Decl(neverReturningFunctionsInLoops.ts, 5, 57), Decl(neverReturningFunctionsInLoops.ts, 6, 63))
+>value : Symbol(value, Decl(neverReturningFunctionsInLoops.ts, 7, 29))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+
+declare function cond(): boolean;
+>cond : Symbol(cond, Decl(neverReturningFunctionsInLoops.ts, 7, 71))
+
+function f1() {
+>f1 : Symbol(f1, Decl(neverReturningFunctionsInLoops.ts, 8, 33))
+
+    let shouldFail: boolean = true;
+>shouldFail : Symbol(shouldFail, Decl(neverReturningFunctionsInLoops.ts, 11, 7))
+
+    let result: string | undefined;
+>result : Symbol(result, Decl(neverReturningFunctionsInLoops.ts, 12, 7))
+
+    while (cond()) {
+>cond : Symbol(cond, Decl(neverReturningFunctionsInLoops.ts, 7, 71))
+
+        if (cond()) {
+>cond : Symbol(cond, Decl(neverReturningFunctionsInLoops.ts, 7, 71))
+
+            failIf(shouldFail);
+>failIf : Symbol(failIf, Decl(neverReturningFunctionsInLoops.ts, 0, 0), Decl(neverReturningFunctionsInLoops.ts, 0, 48))
+>shouldFail : Symbol(shouldFail, Decl(neverReturningFunctionsInLoops.ts, 11, 7))
+
+            result = "ok";
+>result : Symbol(result, Decl(neverReturningFunctionsInLoops.ts, 12, 7))
+        }
+        else {
+            shouldFail = false;
+>shouldFail : Symbol(shouldFail, Decl(neverReturningFunctionsInLoops.ts, 11, 7))
+        }
+    }
+    if (result !== undefined) {
+>result : Symbol(result, Decl(neverReturningFunctionsInLoops.ts, 12, 7))
+>undefined : Symbol(undefined)
+
+        result.length;
+>result.length : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
+>result : Symbol(result, Decl(neverReturningFunctionsInLoops.ts, 12, 7))
+>length : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
+    }
+}
+
+async function f2() {
+>f2 : Symbol(f2, Decl(neverReturningFunctionsInLoops.ts, 25, 1))
+
+    let shouldFail: boolean = true;
+>shouldFail : Symbol(shouldFail, Decl(neverReturningFunctionsInLoops.ts, 28, 7))
+
+    let result: string | undefined;
+>result : Symbol(result, Decl(neverReturningFunctionsInLoops.ts, 29, 7))
+
+    while (cond()) {
+>cond : Symbol(cond, Decl(neverReturningFunctionsInLoops.ts, 7, 71))
+
+        if (cond()) {
+>cond : Symbol(cond, Decl(neverReturningFunctionsInLoops.ts, 7, 71))
+
+            await failIfAsync(shouldFail);
+>failIfAsync : Symbol(failIfAsync, Decl(neverReturningFunctionsInLoops.ts, 1, 50), Decl(neverReturningFunctionsInLoops.ts, 2, 62))
+>shouldFail : Symbol(shouldFail, Decl(neverReturningFunctionsInLoops.ts, 28, 7))
+
+            result = "ok";
+>result : Symbol(result, Decl(neverReturningFunctionsInLoops.ts, 29, 7))
+        }
+        else {
+            shouldFail = false;
+>shouldFail : Symbol(shouldFail, Decl(neverReturningFunctionsInLoops.ts, 28, 7))
+        }
+    }
+    if (result !== undefined) {
+>result : Symbol(result, Decl(neverReturningFunctionsInLoops.ts, 29, 7))
+>undefined : Symbol(undefined)
+
+        result.length;
+>result.length : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
+>result : Symbol(result, Decl(neverReturningFunctionsInLoops.ts, 29, 7))
+>length : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
+    }
+}
+
+function f3() {
+>f3 : Symbol(f3, Decl(neverReturningFunctionsInLoops.ts, 42, 1))
+
+    let value;
+>value : Symbol(value, Decl(neverReturningFunctionsInLoops.ts, 45, 7))
+
+    value = undefined;
+>value : Symbol(value, Decl(neverReturningFunctionsInLoops.ts, 45, 7))
+>undefined : Symbol(undefined)
+
+    while (cond()) {
+>cond : Symbol(cond, Decl(neverReturningFunctionsInLoops.ts, 7, 71))
+
+        let x: string | number = 0;
+>x : Symbol(x, Decl(neverReturningFunctionsInLoops.ts, 48, 11))
+
+        if (cond()) {
+>cond : Symbol(cond, Decl(neverReturningFunctionsInLoops.ts, 7, 71))
+
+            x = "text";
+>x : Symbol(x, Decl(neverReturningFunctionsInLoops.ts, 48, 11))
+
+            ensure(value);
+>ensure : Symbol(ensure, Decl(neverReturningFunctionsInLoops.ts, 3, 64), Decl(neverReturningFunctionsInLoops.ts, 4, 49))
+>value : Symbol(value, Decl(neverReturningFunctionsInLoops.ts, 45, 7))
+        }
+        x.toFixed();  // Error
+>x : Symbol(x, Decl(neverReturningFunctionsInLoops.ts, 48, 11))
+
+        value = "text";
+>value : Symbol(value, Decl(neverReturningFunctionsInLoops.ts, 45, 7))
+    }
+}
+
+async function f4() {
+>f4 : Symbol(f4, Decl(neverReturningFunctionsInLoops.ts, 56, 1))
+
+    let value;
+>value : Symbol(value, Decl(neverReturningFunctionsInLoops.ts, 59, 7))
+
+    value = undefined;
+>value : Symbol(value, Decl(neverReturningFunctionsInLoops.ts, 59, 7))
+>undefined : Symbol(undefined)
+
+    while (cond()) {
+>cond : Symbol(cond, Decl(neverReturningFunctionsInLoops.ts, 7, 71))
+
+        let x: string | number = 0;
+>x : Symbol(x, Decl(neverReturningFunctionsInLoops.ts, 62, 11))
+
+        if (cond()) {
+>cond : Symbol(cond, Decl(neverReturningFunctionsInLoops.ts, 7, 71))
+
+            x = "text";
+>x : Symbol(x, Decl(neverReturningFunctionsInLoops.ts, 62, 11))
+
+            await ensureAsync(value);
+>ensureAsync : Symbol(ensureAsync, Decl(neverReturningFunctionsInLoops.ts, 5, 57), Decl(neverReturningFunctionsInLoops.ts, 6, 63))
+>value : Symbol(value, Decl(neverReturningFunctionsInLoops.ts, 59, 7))
+        }
+        x.toFixed();  // Error
+>x : Symbol(x, Decl(neverReturningFunctionsInLoops.ts, 62, 11))
+
+        value = "text";
+>value : Symbol(value, Decl(neverReturningFunctionsInLoops.ts, 59, 7))
+    }
+}
+

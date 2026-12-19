@@ -1,0 +1,142 @@
+awaitNeverReturningFunctions2.ts(49,9): error TS1320: Type of 'await' operand must either be a valid promise or must not contain a callable 'then' member.
+awaitNeverReturningFunctions2.ts(107,9): error TS18037: 'await' expression cannot be used inside a class static block.
+awaitNeverReturningFunctions2.ts(109,25): error TS18037: 'await' expression cannot be used inside a class static block.
+awaitNeverReturningFunctions2.ts(114,18): error TS2355: A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value.
+awaitNeverReturningFunctions2.ts(115,5): error TS1308: 'await' expressions are only allowed within async functions and at the top levels of modules.
+awaitNeverReturningFunctions2.ts(119,1): error TS7027: Unreachable code detected.
+
+
+==== awaitNeverReturningFunctions2.ts (6 errors) ====
+    // Awaited calls to functions that aren't declared to return a promise of never resolve no types during
+    // control flow analysis, so none of these are circular.
+    
+    export type Profile = Awaited<ReturnType<typeof loadProfile>>;
+    
+    declare const db: {
+        get(id: string): Promise<{ id: string; name: string }>;
+    };
+    
+    async function cacheProfile(profile: Profile): Promise<Profile> {
+        return profile;
+    }
+    
+    export async function loadProfile(id: string) {
+        const profile = await db.get(id);
+        await cacheProfile(profile);
+        return profile;
+    }
+    
+    type Constructor<T = {}> = new (...args: any[]) => T;
+    
+    function Timestamped<TBase extends Constructor>(base: TBase) {
+        return class extends base {
+            at = Date.now();
+        };
+    }
+    
+    class Entity {
+        id = 0;
+    }
+    
+    declare function loadUser(): Promise<User>;
+    
+    const TimestampedEntity = Timestamped(Entity);
+    await loadUser();
+    
+    export class User extends TimestampedEntity {}
+    
+    interface Query {
+        then(column: string): void;
+    }
+    
+    declare function run(): Promise<number> | Query;
+    
+    export async function poll() {
+        let x: string | number = "start";
+        while (true) {
+            x;
+            await run();  // Error, as Query isn't a valid promise
+            ~~~~~~~~~~~
+!!! error TS1320: Type of 'await' operand must either be a valid promise or must not contain a callable 'then' member.
+            x = 1;
+        }
+    }
+    
+    type Repeat<N extends number, A extends unknown[] = []> = A["length"] extends N ? A : Repeat<N, [...A, 0]>;
+    
+    interface Deep<N extends number> {
+        then(onfulfilled: (value: Repeat<N>) => void): void;
+    }
+    
+    declare function load(key: string): Deep<2000>;
+    declare function load(key: number): Promise<void>;
+    
+    export async function loadAll(x: string | undefined) {
+        await load(1);
+        if (x) {
+            x.length;
+        }
+    }
+    
+    declare function makeCache<T>(): (value: T) => Promise<void>;
+    
+    export type Settings = Awaited<ReturnType<typeof loadSettings>>;
+    
+    const cacheSettings = makeCache<Settings>();
+    
+    export async function loadSettings(id: string) {
+        const settings = await db.get(id);
+        (await cacheSettings(settings), 0);
+        return settings;
+    }
+    
+    export type Order = Awaited<ReturnType<typeof loadOrder>>;
+    
+    declare const saveOrder: ((order: Order) => Promise<void>) | ((order: Order) => Promise<boolean>);
+    declare const logOrder: ((order: Order) => Promise<void>) & ((order: Order) => Promise<boolean>);
+    
+    export async function loadOrder(id: string) {
+        const order = await db.get(id);
+        await saveOrder(order);
+        await logOrder(order);
+        return order;
+    }
+    
+    declare const failOrRetry: (() => Promise<never>) | typeof retry;
+    
+    export async function retry() {
+        let attempts: string | number = 0;
+        await failOrRetry();
+        return attempts;
+    }
+    
+    declare function failAsync(): Promise<never>;
+    declare function after(): void;
+    
+    class C {
+        static {
+            await failAsync();  // Error
+            ~~~~~~~~~~~~~~~~~
+!!! error TS18037: 'await' expression cannot be used inside a class static block.
+            after();
+            const o = { p: (await failAsync(), 0) };  // Error
+                            ~~~~~~~~~~~~~~~~~
+!!! error TS18037: 'await' expression cannot be used inside a class static block.
+            after();
+        }
+    }
+    
+    function sync(): number {  // Error
+                     ~~~~~~
+!!! error TS2355: A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value.
+        await failAsync();  // Error
+        ~~~~~
+!!! error TS1308: 'await' expressions are only allowed within async functions and at the top levels of modules.
+!!! related TS1356 awaitNeverReturningFunctions2.ts:114:10: Did you mean to mark this function as 'async'?
+    }
+    
+    await failAsync();
+    after();  // Unreachable
+    ~~~~~~~~
+!!! error TS7027: Unreachable code detected.
+    
