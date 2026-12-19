@@ -498,6 +498,11 @@ ${
         const declaration = option.declaration!;
         let value = field;
         let condition = `${field} != ${zeroValue(option)}`;
+        if (option.name === "paths") {
+            return `if ${condition} {
+    result.Set(${name}, serializeCompilerOptionPaths(${field}, options.PathsBasePath, configFilePath, caseSensitivity))
+}`;
+        }
         switch (optionKind(option)) {
             case "Enum":
                 return `if ${condition} {
