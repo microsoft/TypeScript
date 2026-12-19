@@ -465,6 +465,14 @@ func (p *Parser) parseSourceFileWorker() *ast.SourceFile {
 				p.commonJSModuleIndicator = findCommonJSModuleIndicator(reparse)
 			}
 			result = reparse.AsSourceFile()
+			// Keep metadata only for nodes in the replacement file. Reparsing can
+			// also create detached clones of synthetic JSDoc declarations.
+			p.jsdocInfos = slices.DeleteFunc(p.jsdocInfos, func(info JSDocInfo) bool {
+				return ast.GetSourceFileOfNode(info.parent) != result
+			})
+			p.reparsedClones = slices.DeleteFunc(p.reparsedClones, func(clone *ast.Node) bool {
+				return ast.GetSourceFileOfNode(clone) != result
+			})
 			p.finishSourceFile(result, isDeclarationFile)
 		}
 	}
@@ -643,8 +651,10 @@ func (p *Parser) reparseTopLevelAwait(sourceFile *ast.SourceFile) *ast.Node {
 			}
 		}
 
-		// Keep diagnostics from the reparse
+		// Keep diagnostics and JSDoc metadata for the replacement statements.
 		state.diagnosticsLen = len(p.diagnostics)
+		state.jsdocInfosLen = len(p.jsdocInfos)
+		state.reparsedClonesLen = len(p.reparsedClones)
 		p.rewind(state)
 	}
 
