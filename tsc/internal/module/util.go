@@ -47,6 +47,14 @@ func parseNodeModulePackageRoot(path string, isDirectory bool) tspath.RootedDire
 	return tspath.RootedDirectoryPathFromAbsolute(path[:indexAfterPackageName])
 }
 
+// moduleNameLooksLikeAbsoluteURI reports whether moduleName looks like an
+// absolute URI by virtue of containing a colon (e.g. "node:fs", "http://…").
+// Such names are never resolved from node_modules on disk; see
+// resolveNodeLikeWorker and microsoft/TypeScript#48431.
+func moduleNameLooksLikeAbsoluteURI(moduleName string) bool {
+	return strings.Contains(moduleName, ":")
+}
+
 func ParsePackageName(moduleName string) (packageName, rest string) {
 	idx := strings.Index(moduleName, "/")
 	if len(moduleName) > 0 && moduleName[0] == '@' {
