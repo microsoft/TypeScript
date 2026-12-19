@@ -1798,7 +1798,9 @@ function emitRemoteNodeClassOpen(w: CodeWriter) {
     w.write(`    }`);
     w.write(``);
     w.write(`    getSourceFile(): SourceFile {`);
-    w.write(`        return this.sourceFile as unknown as SourceFile;`);
+    w.write(`        // The root of a synthesized tree holds the node data, but is not a source file.`);
+    w.write(`        const file = this.sourceFile as unknown as SourceFile;`);
+    w.write(`        return file.kind === SyntaxKind.SourceFile ? file : undefined!;`);
     w.write(`    }`);
     w.write(``);
     w.write(`    getStart(sourceFile?: SourceFile, includeJsDocComment?: boolean): number {`);
