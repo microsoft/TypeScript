@@ -7,14 +7,33 @@ let x;
 x = @dec 1;
 >x = @dec : any
 >x : any
-> : any
+>dec : any
 >1 : 1
 
 x = @@a 1;
 >x = @@a : any
 >x : any
-> : any
+>a : any
 >1 : 1
+
+x = @a @b 1;
+>x = @a @b : any
+>x : any
+>@a @b : any
+>a @b : any
+>a : any
+>b : any
+>1 : 1
+
+x = @a @b[0];
+>x = @a @b[0] : any
+>x : any
+>@a @b[0] : any
+>@a @b : any
+>a @b : any
+>a : any
+>b : any
+>0 : 0
 
 === forAwait.ts ===
 async function f(y: any) {
@@ -22,7 +41,7 @@ async function f(y: any) {
 >y : any
 
     for await (@d of y) {}
-> : any
+>d : any
 >y : any
 }
 
@@ -31,6 +50,6 @@ async function f(y: any) {
 >({...@d} = {}) : {}
 >{...@d} = {} : {}
 >{...@d} : any
-> : any
+>d : any
 >{} : {}
 
