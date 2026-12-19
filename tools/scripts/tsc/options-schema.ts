@@ -98,12 +98,28 @@ function valueSchema(declaration: Declaration): JSONSchema {
                 return { type: "object", additionalProperties: { type: "array", items: { type: "string" } } };
             }
             if (declaration.name === "plugin") {
-                return { type: "object", properties: { name: { type: "string" } } };
+                return {
+                    type: "object",
+                    properties: {
+                        name: {
+                            type: "string",
+                            description: "Plugin name.",
+                        },
+                    },
+                };
             }
             if (declaration.name === "references") {
                 return {
                     type: "object",
-                    properties: { path: { type: "string", minLength: 1 }, circular: { type: "boolean" } },
+                    description: "Project reference.",
+                    properties: {
+                        path: {
+                            type: "string",
+                            minLength: 1,
+                            description: "Path to referenced tsconfig or to folder containing tsconfig.",
+                        },
+                        circular: { type: "boolean" },
+                    },
                     required: ["path"],
                 };
             }
