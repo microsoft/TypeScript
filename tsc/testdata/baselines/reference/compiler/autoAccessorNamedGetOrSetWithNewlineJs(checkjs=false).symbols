@@ -1,0 +1,37 @@
+//// [tests/cases/compiler/autoAccessorNamedGetOrSetWithNewlineJs.ts] ////
+
+=== a.js ===
+class C {
+>C : Symbol(C, Decl(a.js, 0, 0))
+
+    accessor get
+>get : Symbol(C.get, Decl(a.js, 0, 9))
+
+    m() { return 42; }
+>m : Symbol(C.m, Decl(a.js, 1, 16))
+
+    accessor set
+>set : Symbol(C.set, Decl(a.js, 2, 22))
+
+    n() { return 42; }
+>n : Symbol(C.n, Decl(a.js, 4, 16))
+}
+
+const c = new C();
+>c : Symbol(c, Decl(a.js, 8, 5))
+>C : Symbol(C, Decl(a.js, 0, 0))
+
+/** @type {() => number} */
+const m = c.m;
+>m : Symbol(m, Decl(a.js, 10, 5))
+>c.m : Symbol(C.m, Decl(a.js, 1, 16))
+>c : Symbol(c, Decl(a.js, 8, 5))
+>m : Symbol(C.m, Decl(a.js, 1, 16))
+
+/** @type {() => number} */
+const n = c.n;
+>n : Symbol(n, Decl(a.js, 12, 5))
+>c.n : Symbol(C.n, Decl(a.js, 4, 16))
+>c : Symbol(c, Decl(a.js, 8, 5))
+>n : Symbol(C.n, Decl(a.js, 4, 16))
+
