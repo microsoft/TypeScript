@@ -34,6 +34,7 @@ func (v *View) GetModuleSpecifier(
 		return specifier, modulespecifiers.ResultKindAmbient
 	}
 
+	targetPath, _ := export.ModuleID.AsPathKey()
 	if export.PackageName != "" {
 		if entrypoints, ok := v.registry.entrypoints[export.Path]; ok {
 			for _, entrypoint := range entrypoints {
@@ -47,7 +48,7 @@ func (v *View) GetModuleSpecifier(
 						v.getAllowedEndings(),
 					)
 
-					if !modulespecifiers.IsExcludedByRegex(specifier.AsString(), userPreferences.AutoImportSpecifierExcludeRegexes) {
+					if !v.isShadowedByAmbientModule(specifier.AsString()) && !modulespecifiers.IsExcludedByRegex(specifier.AsString(), userPreferences.AutoImportSpecifierExcludeRegexes) {
 						return specifier, modulespecifiers.ResultKindNodeModules
 					}
 				}
@@ -58,7 +59,7 @@ func (v *View) GetModuleSpecifier(
 
 	cache := v.registry.specifierCache[v.importingFilePath]
 	if export.PackageName == "" {
-		if specifier, ok := cache.Load(export.Path); ok {
+		if specifier, ok := cache.Load(targetPath); ok && !v.isShadowedByAmbientModule(specifier.AsString()) {
 			if specifier == "" {
 				return "", modulespecifiers.ResultKindNone
 			}
@@ -66,13 +67,20 @@ func (v *View) GetModuleSpecifier(
 		}
 	}
 
+	// The cache is shared across program updates. A fallback chosen because of an
+	// ambient declaration must be recomputed if that declaration is removed.
+	hadShadowedSpecifier := false
 	specifiers, kind := modulespecifiers.GetModuleSpecifiersForFileWithInfo(
 		v.importingFile,
 		export.ModuleFileName,
 		v.program.Options(),
 		v.program,
 		userPreferences,
-		modulespecifiers.ModuleSpecifierOptions{},
+		modulespecifiers.ModuleSpecifierOptions{ExcludeSpecifier: func(specifier string) bool {
+			shadowed := v.isShadowedByAmbientModule(specifier)
+			hadShadowedSpecifier = hadShadowedSpecifier || shadowed
+			return shadowed
+		}},
 		true,
 	)
 	// !!! unsure when this could return multiple specifiers combined with the
@@ -82,9 +90,17 @@ func (v *View) GetModuleSpecifier(
 		if specifier.Contains("/node_modules/") {
 			continue
 		}
-		cache.Store(export.Path, specifier)
+		if !hadShadowedSpecifier {
+			cache.Store(targetPath, specifier)
+		}
 		return specifier, kind
 	}
-	cache.Store(export.Path, "")
+	if !hadShadowedSpecifier {
+		cache.Store(targetPath, "")
+	}
 	return "", modulespecifiers.ResultKindNone
+}
+
+func (v *View) isShadowedByAmbientModule(specifier string) bool {
+	return specifier != "" && v.checker.TryFindAmbientModule(specifier) != nil
 }
