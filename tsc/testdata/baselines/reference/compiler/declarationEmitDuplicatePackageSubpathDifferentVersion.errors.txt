@@ -1,0 +1,21 @@
+/lib/index.ts(2,14): error TS2883: The inferred type of 'result' cannot be named without a reference to 'Value' from '../app/node_modules/pkg/value'. This is likely not portable. A type annotation is necessary.
+
+
+==== /lib/index.ts (1 errors) ====
+    import { getValue } from "../app";
+    export const result = getValue();
+                 ~~~~~~
+!!! error TS2883: The inferred type of 'result' cannot be named without a reference to 'Value' from '../app/node_modules/pkg/value'. This is likely not portable. A type annotation is necessary.
+    
+==== /app/node_modules/pkg/package.json (0 errors) ====
+    { "name": "pkg", "version": "1.0.0", "exports": { "./value": "./value.d.ts" } }
+==== /app/node_modules/pkg/value.d.ts (0 errors) ====
+    export declare class Value { private brand: void; }
+    export declare function getValue(): Value;
+==== /app/index.ts (0 errors) ====
+    export { getValue } from "pkg/value";
+    
+==== /lib/node_modules/pkg/package.json (0 errors) ====
+    { "name": "pkg", "version": "2.0.0", "exports": { "./value": "./value.d.ts" } }
+==== /lib/node_modules/pkg/value.d.ts (0 errors) ====
+    export declare class Value { private brand: void; }

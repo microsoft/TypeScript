@@ -473,6 +473,22 @@ func computeModuleSpecifiers(
 	if len(nodeModulesSpecifiers) > 0 {
 		return nodeModulesSpecifiers, ResultKindNodeModules
 	}
+	// Declaration emit cannot use a relative path into another project's node_modules.
+	// Look for an equivalent package export only after exhausting portable specifiers.
+	if !forAutoImport && len(relativeSpecifiers) > 0 && moduleSpecifierContainsNodeModules(relativeSpecifiers[0]) &&
+		compilerOptions.GetResolvePackageJsonExports() && !compilerOptions.DeduplicatePackages.IsFalse() {
+		mode := options.OverrideImportMode
+		if mode == core.ResolutionModeNone {
+			mode = host.GetDefaultResolutionModeForFile(importingSourceFile)
+		}
+		for _, path := range modulePaths {
+			if path.IsInNodeModules {
+				if specifier := tryGetDuplicatePackageExport(path.FileName, info, importingSourceFile, host, mode); specifier != "" {
+					return []tspath.ModuleSpecifier{specifier}, ResultKindNodeModules
+				}
+			}
+		}
+	}
 	return relativeSpecifiers, ResultKindRelative
 }
 
@@ -845,6 +861,29 @@ type pkgJsonDirAttemptResult struct {
 	verbatimFromExports  tspath.ModuleSpecifier
 }
 
+type duplicatePackageExportHost interface {
+	GetDuplicatePackageExport(from ast.HasFileName, mode core.ResolutionMode, target tspath.RootedFilePath, packageName string, pkg *packagejson.InfoCacheEntry) tspath.ModuleSpecifier
+}
+
+func tryGetDuplicatePackageExport(fileName tspath.RootedFilePath, info Info, from SourceFileForSpecifierGeneration, host ModuleSpecifierGenerationHost, mode core.ResolutionMode) tspath.ModuleSpecifier {
+	duplicateHost, ok := host.(duplicatePackageExportHost)
+	if !ok {
+		return ""
+	}
+	parts := GetNodeModulePathParts(fileName)
+	if parts == nil || parts.IsDirectNodeModulesFile || info.CaseSensitivity.ContainsPath(parts.TopLevelNodeModulesSearchRoot, info.SourceDirectory.AsPath()) {
+		return ""
+	}
+	if cache := host.GetGlobalTypingsCacheLocation(); cache != "" && info.CaseSensitivity.ContainsPath(parts.TopLevelNodeModulesSearchRoot, cache.AsPath()) {
+		return ""
+	}
+	pkg := host.GetPackageJsonInfo(parts.PackageRootDirectory.ResolveFile("package.json"))
+	if pkg.Exists() && pkg.Contents.Exports.IsPresent() {
+		return duplicateHost.GetDuplicatePackageExport(from, mode, fileName, parts.PackageName, pkg)
+	}
+	return ""
+}
+
 func tryDirectoryWithPackageJson(
 	packageRootDirectory tspath.RootedDirectoryPath,
 	packageBaseDirectory tspath.RootedDirectoryPath,
@@ -881,35 +920,16 @@ func tryDirectoryWithPackageJson(
 
 	packageJsonContent := packageJson.GetContents()
 	if options.GetResolvePackageJsonExports() {
-		// The package name that we found in node_modules could be different from the package
-		// name in the package.json content via url/filepath dependency specifiers. We need to
-		// use the actual directory name, so don't look at `packageJsonContent.name` here.
-		packageName := module.GetPackageNameFromTypesPackageName(packageName)
-
-		// Determine resolution mode for package.json exports condition matching.
-		// TypeScript's tryDirectoryWithPackageJson uses the importing file's mode (moduleSpecifiers.ts:1257),
-		// but this causes incorrect exports resolution. We fix this by checking the target file's extension
-		// using the logic from getImpliedNodeFormatForEmitWorker (program.ts:4827-4838).
-		// .cjs/.cts/.d.cts → CommonJS → "require" condition
-		// .mjs/.mts/.d.mts → ESM → "import" condition
-		if pathObj.FileName.ExtensionIsOneOf([]string{tspath.ExtensionCjs, tspath.ExtensionCts, tspath.ExtensionDcts}) {
-			importMode = core.ResolutionModeCommonJS
-		} else if pathObj.FileName.ExtensionIsOneOf([]string{tspath.ExtensionMjs, tspath.ExtensionMts, tspath.ExtensionDmts}) {
-			importMode = core.ResolutionModeESM
-		}
-
-		conditions := module.GetConditions(options, importMode)
-
 		var fromExports tspath.ModuleSpecifier
 		if packageJsonContent != nil && packageJsonContent.Fields.Exports.Type != packagejson.JSONValueTypeNotPresent {
-			fromExports = tryGetModuleNameFromExports(
+			fromExports = TryGetModuleNameFromExports(
 				options,
 				host,
 				pathObj.FileName,
 				packageRootDirectory,
 				packageName,
 				packageJsonContent.Fields.Exports,
-				conditions,
+				importMode,
 			)
 		}
 		if len(fromExports) > 0 {
@@ -1002,15 +1022,24 @@ func isPackageMainFile(
 		tspath.RemoveFileExtension(moduleFileName.BaseName()) == "index"
 }
 
-func tryGetModuleNameFromExports(
+func TryGetModuleNameFromExports(
 	options *core.CompilerOptions,
 	host ModuleSpecifierGenerationHost,
 	targetFileName tspath.RootedFilePath,
 	packageDirectory tspath.RootedDirectoryPath,
 	packageName string,
 	exports packagejson.ExportsOrImports,
-	conditions []string,
+	importMode core.ResolutionMode,
 ) tspath.ModuleSpecifier {
+	// Use the installation name, which can differ from the package.json name.
+	packageName = module.GetPackageNameFromTypesPackageName(packageName)
+	// An explicit module-format extension selects the matching exports condition.
+	if targetFileName.ExtensionIsOneOf([]string{tspath.ExtensionCjs, tspath.ExtensionCts, tspath.ExtensionDcts}) {
+		importMode = core.ResolutionModeCommonJS
+	} else if targetFileName.ExtensionIsOneOf([]string{tspath.ExtensionMjs, tspath.ExtensionMts, tspath.ExtensionDmts}) {
+		importMode = core.ResolutionModeESM
+	}
+	conditions := module.GetConditions(options, importMode)
 	if exports.IsSubpaths() {
 		// sub-mappings
 		// 3 cases:
