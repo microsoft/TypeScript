@@ -1,0 +1,90 @@
+privateNameOptionalChainErrors.ts(7,9): error TS2779: The left-hand side of an assignment expression may not be an optional property access.
+privateNameOptionalChainErrors.ts(8,9): error TS2532: Object is possibly 'undefined'.
+privateNameOptionalChainErrors.ts(8,9): error TS2779: The left-hand side of an assignment expression may not be an optional property access.
+privateNameOptionalChainErrors.ts(9,9): error TS2532: Object is possibly 'undefined'.
+privateNameOptionalChainErrors.ts(9,9): error TS2777: The operand of an increment or decrement operator may not be an optional property access.
+privateNameOptionalChainErrors.ts(10,16): error TS2790: The operand of a 'delete' operator must be optional.
+privateNameOptionalChainErrors.ts(10,16): error TS18011: The operand of a 'delete' operator cannot be a private identifier.
+privateNameOptionalChainErrors.ts(11,16): error TS2790: The operand of a 'delete' operator must be optional.
+privateNameOptionalChainErrors.ts(11,16): error TS18011: The operand of a 'delete' operator cannot be a private identifier.
+privateNameOptionalChainErrors.ts(12,9): error TS2779: The left-hand side of an assignment expression may not be an optional property access.
+privateNameOptionalChainErrors.ts(13,9): error TS2779: The left-hand side of an assignment expression may not be an optional property access.
+privateNameOptionalChainErrors.ts(14,15): error TS2779: The left-hand side of an assignment expression may not be an optional property access.
+privateNameOptionalChainErrors.ts(15,10): error TS2779: The left-hand side of an assignment expression may not be an optional property access.
+privateNameOptionalChainErrors.ts(16,14): error TS2781: The left-hand side of a 'for...of' statement may not be an optional property access.
+privateNameOptionalChainErrors.ts(17,9): error TS2349: This expression is not callable.
+  Not all constituents of type '(() => A) | undefined' are callable.
+    Type 'undefined' has no call signatures.
+privateNameOptionalChainErrors.ts(17,14): error TS1358: Tagged template expressions are not permitted in an optional chain.
+privateNameOptionalChainErrors.ts(18,12): error TS2339: Property '#unknown' does not exist on type 'A'.
+privateNameOptionalChainErrors.ts(19,15): error TS2339: Property '#unknown' does not exist on type 'number'.
+privateNameOptionalChainErrors.ts(20,9): error TS7009: 'new' expression, whose target lacks a construct signature, implicitly has an 'any' type.
+privateNameOptionalChainErrors.ts(20,13): error TS2532: Object is possibly 'undefined'.
+
+
+==== privateNameOptionalChainErrors.ts (20 errors) ====
+    class A {
+        #p = 1;
+        #m() { return this; }
+        #arr = [1];
+    
+        test(a?: A, obj?: any) {
+            a?.#p = 1;
+            ~~~~~
+!!! error TS2779: The left-hand side of an assignment expression may not be an optional property access.
+            a?.#p += 1;
+            ~~~~~
+!!! error TS2532: Object is possibly 'undefined'.
+            ~~~~~
+!!! error TS2779: The left-hand side of an assignment expression may not be an optional property access.
+            a?.#p++;
+            ~~~~~
+!!! error TS2532: Object is possibly 'undefined'.
+            ~~~~~
+!!! error TS2777: The operand of an increment or decrement operator may not be an optional property access.
+            delete a?.#p;
+                   ~~~~~
+!!! error TS2790: The operand of a 'delete' operator must be optional.
+                   ~~~~~
+!!! error TS18011: The operand of a 'delete' operator cannot be a private identifier.
+            delete a?.#m;
+                   ~~~~~
+!!! error TS2790: The operand of a 'delete' operator must be optional.
+                   ~~~~~
+!!! error TS18011: The operand of a 'delete' operator cannot be a private identifier.
+            a?.#arr[0] = 1;
+            ~~~~~~~~~~
+!!! error TS2779: The left-hand side of an assignment expression may not be an optional property access.
+            a?.#m().#p = 2;
+            ~~~~~~~~~~
+!!! error TS2779: The left-hand side of an assignment expression may not be an optional property access.
+            ({ x: a?.#p } = obj);
+                  ~~~~~
+!!! error TS2779: The left-hand side of an assignment expression may not be an optional property access.
+            [a?.#p] = obj;
+             ~~~~~
+!!! error TS2779: The left-hand side of an assignment expression may not be an optional property access.
+            for (a?.#p of []) {}
+                 ~~~~~
+!!! error TS2781: The left-hand side of a 'for...of' statement may not be an optional property access.
+            a?.#m`x`;
+            ~~~~~
+!!! error TS2349: This expression is not callable.
+!!! error TS2349:   Not all constituents of type '(() => A) | undefined' are callable.
+!!! error TS2349:     Type 'undefined' has no call signatures.
+                 ~~~
+!!! error TS1358: Tagged template expressions are not permitted in an optional chain.
+            a?.#unknown;
+               ~~~~~~~~
+!!! error TS2339: Property '#unknown' does not exist on type 'A'.
+            a?.#p.#unknown;
+                  ~~~~~~~~
+!!! error TS2339: Property '#unknown' does not exist on type 'number'.
+            new (a?.#m)();
+            ~~~~~~~~~~~~~
+!!! error TS7009: 'new' expression, whose target lacks a construct signature, implicitly has an 'any' type.
+                ~~~~~~~
+!!! error TS2532: Object is possibly 'undefined'.
+        }
+    }
+    

@@ -1,0 +1,68 @@
+//// [tests/cases/compiler/privateNameOptionalChainDelete.ts] ////
+
+=== privateNameOptionalChainDelete.ts ===
+declare function f<T>(x: T): T;
+>f : Symbol(f, Decl(privateNameOptionalChainDelete.ts, 0, 0))
+>T : Symbol(T, Decl(privateNameOptionalChainDelete.ts, 0, 19))
+>x : Symbol(x, Decl(privateNameOptionalChainDelete.ts, 0, 22))
+>T : Symbol(T, Decl(privateNameOptionalChainDelete.ts, 0, 19))
+>T : Symbol(T, Decl(privateNameOptionalChainDelete.ts, 0, 19))
+
+class A {
+>A : Symbol(A, Decl(privateNameOptionalChainDelete.ts, 0, 31))
+
+    #o?: { x?: number };
+>#o : Symbol(A.#o, Decl(privateNameOptionalChainDelete.ts, 2, 9))
+>x : Symbol(x, Decl(privateNameOptionalChainDelete.ts, 3, 10))
+
+    #arr = [1];
+>#arr : Symbol(A.#arr, Decl(privateNameOptionalChainDelete.ts, 3, 24))
+
+    #a?: A;
+>#a : Symbol(A.#a, Decl(privateNameOptionalChainDelete.ts, 4, 15))
+>A : Symbol(A, Decl(privateNameOptionalChainDelete.ts, 0, 31))
+
+    test(a?: A) {
+>test : Symbol(A.test, Decl(privateNameOptionalChainDelete.ts, 5, 11))
+>a : Symbol(a, Decl(privateNameOptionalChainDelete.ts, 7, 9))
+>A : Symbol(A, Decl(privateNameOptionalChainDelete.ts, 0, 31))
+
+        delete a?.#o!.x;
+>a?.#o!.x : Symbol(x, Decl(privateNameOptionalChainDelete.ts, 3, 10))
+>a?.#o : Symbol(A.#o, Decl(privateNameOptionalChainDelete.ts, 2, 9))
+>a : Symbol(a, Decl(privateNameOptionalChainDelete.ts, 7, 9))
+>x : Symbol(x, Decl(privateNameOptionalChainDelete.ts, 3, 10))
+
+        delete (a?.#o!.x);
+>a?.#o!.x : Symbol(x, Decl(privateNameOptionalChainDelete.ts, 3, 10))
+>a?.#o : Symbol(A.#o, Decl(privateNameOptionalChainDelete.ts, 2, 9))
+>a : Symbol(a, Decl(privateNameOptionalChainDelete.ts, 7, 9))
+>x : Symbol(x, Decl(privateNameOptionalChainDelete.ts, 3, 10))
+
+        delete a?.#o?.x;
+>a?.#o?.x : Symbol(x, Decl(privateNameOptionalChainDelete.ts, 3, 10))
+>a?.#o : Symbol(A.#o, Decl(privateNameOptionalChainDelete.ts, 2, 9))
+>a : Symbol(a, Decl(privateNameOptionalChainDelete.ts, 7, 9))
+>x : Symbol(x, Decl(privateNameOptionalChainDelete.ts, 3, 10))
+
+        delete a?.#arr[0];
+>a?.#arr : Symbol(A.#arr, Decl(privateNameOptionalChainDelete.ts, 3, 24))
+>a : Symbol(a, Decl(privateNameOptionalChainDelete.ts, 7, 9))
+
+        delete f(a)?.#a?.#o!.x;
+>f(a)?.#a?.#o!.x : Symbol(x, Decl(privateNameOptionalChainDelete.ts, 3, 10))
+>f(a)?.#a?.#o : Symbol(A.#o, Decl(privateNameOptionalChainDelete.ts, 2, 9))
+>f(a)?.#a : Symbol(A.#a, Decl(privateNameOptionalChainDelete.ts, 4, 15))
+>f : Symbol(f, Decl(privateNameOptionalChainDelete.ts, 0, 0))
+>a : Symbol(a, Decl(privateNameOptionalChainDelete.ts, 7, 9))
+>x : Symbol(x, Decl(privateNameOptionalChainDelete.ts, 3, 10))
+
+        const r: boolean = delete a?.#o!.x;
+>r : Symbol(r, Decl(privateNameOptionalChainDelete.ts, 13, 13))
+>a?.#o!.x : Symbol(x, Decl(privateNameOptionalChainDelete.ts, 3, 10))
+>a?.#o : Symbol(A.#o, Decl(privateNameOptionalChainDelete.ts, 2, 9))
+>a : Symbol(a, Decl(privateNameOptionalChainDelete.ts, 7, 9))
+>x : Symbol(x, Decl(privateNameOptionalChainDelete.ts, 3, 10))
+    }
+}
+

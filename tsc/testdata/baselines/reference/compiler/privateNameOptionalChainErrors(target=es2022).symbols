@@ -1,0 +1,83 @@
+//// [tests/cases/compiler/privateNameOptionalChainErrors.ts] ////
+
+=== privateNameOptionalChainErrors.ts ===
+class A {
+>A : Symbol(A, Decl(privateNameOptionalChainErrors.ts, 0, 0))
+
+    #p = 1;
+>#p : Symbol(A.#p, Decl(privateNameOptionalChainErrors.ts, 0, 9))
+
+    #m() { return this; }
+>#m : Symbol(A.#m, Decl(privateNameOptionalChainErrors.ts, 1, 11))
+>this : Symbol(A, Decl(privateNameOptionalChainErrors.ts, 0, 0))
+
+    #arr = [1];
+>#arr : Symbol(A.#arr, Decl(privateNameOptionalChainErrors.ts, 2, 25))
+
+    test(a?: A, obj?: any) {
+>test : Symbol(A.test, Decl(privateNameOptionalChainErrors.ts, 3, 15))
+>a : Symbol(a, Decl(privateNameOptionalChainErrors.ts, 5, 9))
+>A : Symbol(A, Decl(privateNameOptionalChainErrors.ts, 0, 0))
+>obj : Symbol(obj, Decl(privateNameOptionalChainErrors.ts, 5, 15))
+
+        a?.#p = 1;
+>a?.#p : Symbol(A.#p, Decl(privateNameOptionalChainErrors.ts, 0, 9))
+>a : Symbol(a, Decl(privateNameOptionalChainErrors.ts, 5, 9))
+
+        a?.#p += 1;
+>a?.#p : Symbol(A.#p, Decl(privateNameOptionalChainErrors.ts, 0, 9))
+>a : Symbol(a, Decl(privateNameOptionalChainErrors.ts, 5, 9))
+
+        a?.#p++;
+>a?.#p : Symbol(A.#p, Decl(privateNameOptionalChainErrors.ts, 0, 9))
+>a : Symbol(a, Decl(privateNameOptionalChainErrors.ts, 5, 9))
+
+        delete a?.#p;
+>a?.#p : Symbol(A.#p, Decl(privateNameOptionalChainErrors.ts, 0, 9))
+>a : Symbol(a, Decl(privateNameOptionalChainErrors.ts, 5, 9))
+
+        delete a?.#m;
+>a?.#m : Symbol(A.#m, Decl(privateNameOptionalChainErrors.ts, 1, 11))
+>a : Symbol(a, Decl(privateNameOptionalChainErrors.ts, 5, 9))
+
+        a?.#arr[0] = 1;
+>a?.#arr : Symbol(A.#arr, Decl(privateNameOptionalChainErrors.ts, 2, 25))
+>a : Symbol(a, Decl(privateNameOptionalChainErrors.ts, 5, 9))
+
+        a?.#m().#p = 2;
+>a?.#m().#p : Symbol(A.#p, Decl(privateNameOptionalChainErrors.ts, 0, 9))
+>a?.#m : Symbol(A.#m, Decl(privateNameOptionalChainErrors.ts, 1, 11))
+>a : Symbol(a, Decl(privateNameOptionalChainErrors.ts, 5, 9))
+
+        ({ x: a?.#p } = obj);
+>x : Symbol(x, Decl(privateNameOptionalChainErrors.ts, 13, 10))
+>a?.#p : Symbol(A.#p, Decl(privateNameOptionalChainErrors.ts, 0, 9))
+>a : Symbol(a, Decl(privateNameOptionalChainErrors.ts, 5, 9))
+>obj : Symbol(obj, Decl(privateNameOptionalChainErrors.ts, 5, 15))
+
+        [a?.#p] = obj;
+>a?.#p : Symbol(A.#p, Decl(privateNameOptionalChainErrors.ts, 0, 9))
+>a : Symbol(a, Decl(privateNameOptionalChainErrors.ts, 5, 9))
+>obj : Symbol(obj, Decl(privateNameOptionalChainErrors.ts, 5, 15))
+
+        for (a?.#p of []) {}
+>a?.#p : Symbol(A.#p, Decl(privateNameOptionalChainErrors.ts, 0, 9))
+>a : Symbol(a, Decl(privateNameOptionalChainErrors.ts, 5, 9))
+
+        a?.#m`x`;
+>a?.#m : Symbol(A.#m, Decl(privateNameOptionalChainErrors.ts, 1, 11))
+>a : Symbol(a, Decl(privateNameOptionalChainErrors.ts, 5, 9))
+
+        a?.#unknown;
+>a : Symbol(a, Decl(privateNameOptionalChainErrors.ts, 5, 9))
+
+        a?.#p.#unknown;
+>a?.#p : Symbol(A.#p, Decl(privateNameOptionalChainErrors.ts, 0, 9))
+>a : Symbol(a, Decl(privateNameOptionalChainErrors.ts, 5, 9))
+
+        new (a?.#m)();
+>a?.#m : Symbol(A.#m, Decl(privateNameOptionalChainErrors.ts, 1, 11))
+>a : Symbol(a, Decl(privateNameOptionalChainErrors.ts, 5, 9))
+    }
+}
+

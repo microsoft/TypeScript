@@ -1,0 +1,149 @@
+//// [tests/cases/compiler/privateNameOptionalChainStatic.ts] ////
+
+=== privateNameOptionalChainStatic.ts ===
+declare function f<T>(x: T): T;
+>f : <T>(x: T) => T
+>x : T
+
+class A {
+>A : A
+
+    #p = 1;
+>#p : number
+>1 : 1
+
+    #m() { return this; }
+>#m : () => this
+>this : this
+
+    static #s = 1;
+>#s : number
+>1 : 1
+
+    static #sm() { return this; }
+>#sm : () => typeof A
+>this : typeof A
+
+    p1 = f(this as A | undefined)?.#p;
+>p1 : number | undefined
+>f(this as A | undefined)?.#p : number | undefined
+>f(this as A | undefined) : A | undefined
+>f : <T>(x: T) => T
+>this as A | undefined : A | undefined
+>this : this
+
+    p2 = f(this as A | undefined)?.#m();
+>p2 : A | undefined
+>f(this as A | undefined)?.#m() : A | undefined
+>f(this as A | undefined)?.#m : (() => A) | undefined
+>f(this as A | undefined) : A | undefined
+>f : <T>(x: T) => T
+>this as A | undefined : A | undefined
+>this : this
+
+    p3 = (f(this as A | undefined)?.#m)?.();
+>p3 : A | undefined
+>(f(this as A | undefined)?.#m)?.() : A | undefined
+>(f(this as A | undefined)?.#m) : (() => A) | undefined
+>f(this as A | undefined)?.#m : (() => A) | undefined
+>f(this as A | undefined) : A | undefined
+>f : <T>(x: T) => T
+>this as A | undefined : A | undefined
+>this : this
+
+    static s1 = this?.#s;
+>s1 : number
+>this?.#s : number
+>this : typeof A
+
+    static s2 = f(this as typeof A | undefined)?.#sm();
+>s2 : typeof A | undefined
+>f(this as typeof A | undefined)?.#sm() : typeof A | undefined
+>f(this as typeof A | undefined)?.#sm : (() => typeof A) | undefined
+>f(this as typeof A | undefined) : typeof A | undefined
+>f : <T>(x: T) => T
+>this as typeof A | undefined : typeof A | undefined
+>this : typeof A
+>A : typeof A
+
+    static s3 = (this as typeof A | undefined)?.#sm?.();
+>s3 : typeof A | undefined
+>(this as typeof A | undefined)?.#sm?.() : typeof A | undefined
+>(this as typeof A | undefined)?.#sm : (() => typeof A) | undefined
+>(this as typeof A | undefined) : typeof A | undefined
+>this as typeof A | undefined : typeof A | undefined
+>this : typeof A
+>A : typeof A
+
+    static s4 = A?.#s;
+>s4 : number
+>A?.#s : number
+>A : typeof A
+
+    static {
+        A?.#s;
+>A?.#s : number
+>A : typeof A
+
+        this?.#sm();
+>this?.#sm() : typeof A
+>this?.#sm : () => typeof A
+>this : typeof A
+
+        (this?.#sm)?.();
+>(this?.#sm)?.() : typeof A
+>(this?.#sm) : () => typeof A
+>this?.#sm : () => typeof A
+>this : typeof A
+
+        f(this)?.#s;
+>f(this)?.#s : number
+>f(this) : typeof A
+>f : <T>(x: T) => T
+>this : typeof A
+    }
+    m() {
+>m : () => () => typeof A
+
+        return () => A?.#sm();
+>() => A?.#sm() : () => typeof A
+>A?.#sm() : typeof A
+>A?.#sm : () => typeof A
+>A : typeof A
+    }
+}
+
+const C = class {
+>C : typeof C
+>class {    #p = 1;    static #s = 1;    static s1 = this?.#s;    static s2 = f(this as any)?.#s;    static get(c?: InstanceType<typeof C>) { return c?.#p; }} : typeof C
+
+    #p = 1;
+>#p : number
+>1 : 1
+
+    static #s = 1;
+>#s : number
+>1 : 1
+
+    static s1 = this?.#s;
+>s1 : number
+>this?.#s : number
+>this : typeof C
+
+    static s2 = f(this as any)?.#s;
+>s2 : any
+>f(this as any)?.#s : any
+>f(this as any) : any
+>f : <T>(x: T) => T
+>this as any : any
+>this : typeof C
+
+    static get(c?: InstanceType<typeof C>) { return c?.#p; }
+>get : (c?: InstanceType<typeof C>) => number | undefined
+>c : C | undefined
+>C : typeof C
+>c?.#p : number | undefined
+>c : C | undefined
+
+};
+

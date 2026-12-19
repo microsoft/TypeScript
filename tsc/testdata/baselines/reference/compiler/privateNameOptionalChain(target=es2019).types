@@ -1,0 +1,214 @@
+//// [tests/cases/compiler/privateNameOptionalChain.ts] ////
+
+=== privateNameOptionalChain.ts ===
+// https://github.com/microsoft/TypeScript/issues/42734
+
+class A {
+>A : A
+
+    #p = 1;
+>#p : number
+>1 : 1
+
+    m(a?: A) {
+>m : (a?: A) => number | undefined
+>a : A | undefined
+
+        return a?.#p;
+>a?.#p : number | undefined
+>a : A | undefined
+    }
+}
+
+declare function f<T>(x: T): T;
+>f : <T>(x: T) => T
+>x : T
+
+class B {
+>B : B
+
+    #p = 1;
+>#p : number
+>1 : 1
+
+    #o?: B;
+>#o : B | undefined
+
+    #arr = [1, 2];
+>#arr : number[]
+>[1, 2] : number[]
+>1 : 1
+>2 : 2
+
+    get #g() { return this.#p; }
+>#g : number
+>this.#p : number
+>this : this
+
+    static #s = 2;
+>#s : number
+>2 : 2
+
+    test(b?: B, c?: { x?: B }, d?: { [key: string]: B | undefined }) {
+>test : (b?: B, c?: { x?: B; }, d?: { [key: string]: B | undefined; }) => void
+>b : B | undefined
+>c : { x?: B; } | undefined
+>x : B | undefined
+>d : { [key: string]: B | undefined; } | undefined
+>key : string
+
+        const r1: number | undefined = b?.#p;
+>r1 : number | undefined
+>b?.#p : number | undefined
+>b : B | undefined
+
+        const r2 = b?.#g;
+>r2 : number | undefined
+>b?.#g : number | undefined
+>b : B | undefined
+
+        const r3 = b?.#o?.#p;
+>r3 : number | undefined
+>b?.#o?.#p : number | undefined
+>b?.#o : B | undefined
+>b : B | undefined
+
+        const r4 = b?.#o!.#p;
+>r4 : number | undefined
+>b?.#o!.#p : number | undefined
+>b?.#o! : B | undefined
+>b?.#o : B | undefined
+>b : B | undefined
+
+        const r5 = b?.#arr[0];
+>r5 : number | undefined
+>b?.#arr[0] : number | undefined
+>b?.#arr : number[] | undefined
+>b : B | undefined
+>0 : 0
+
+        const r6 = b?.#arr.length;
+>r6 : number | undefined
+>b?.#arr.length : number | undefined
+>b?.#arr : number[] | undefined
+>b : B | undefined
+>length : number | undefined
+
+        const r7 = c?.x?.#p;
+>r7 : number | undefined
+>c?.x?.#p : number | undefined
+>c?.x : B | undefined
+>c : { x?: B; } | undefined
+>x : B | undefined
+
+        const r8 = c?.x!.#p;
+>r8 : number | undefined
+>c?.x!.#p : number | undefined
+>c?.x! : B | undefined
+>c?.x : B | undefined
+>c : { x?: B; } | undefined
+>x : B | undefined
+
+        const r9 = d?.["x"]?.#p;
+>r9 : number | undefined
+>d?.["x"]?.#p : number | undefined
+>d?.["x"] : B | undefined
+>d : { [key: string]: B | undefined; } | undefined
+>"x" : "x"
+
+        const r10 = f(b)?.#p;
+>r10 : number | undefined
+>f(b)?.#p : number | undefined
+>f(b) : B | undefined
+>f : <T>(x: T) => T
+>b : B | undefined
+
+        const r11 = f(b)?.#o?.#p;
+>r11 : number | undefined
+>f(b)?.#o?.#p : number | undefined
+>f(b)?.#o : B | undefined
+>f(b) : B | undefined
+>f : <T>(x: T) => T
+>b : B | undefined
+
+        const r12 = b?.#p.toFixed();
+>r12 : string | undefined
+>b?.#p.toFixed() : string | undefined
+>b?.#p.toFixed : ((fractionDigits?: number) => string) | undefined
+>b?.#p : number | undefined
+>b : B | undefined
+>toFixed : ((fractionDigits?: number) => string) | undefined
+
+        const r13 = B?.#s;
+>r13 : number
+>B?.#s : number
+>B : typeof B
+
+        const r14 = this?.#p;
+>r14 : number
+>this?.#p : number
+>this : this
+
+        const r15 = b?.#p ?? 0;
+>r15 : number
+>b?.#p ?? 0 : number
+>b?.#p : number | undefined
+>b : B | undefined
+>0 : 0
+
+        const r16 = typeof b?.#p;
+>r16 : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>typeof b?.#p : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>b?.#p : number | undefined
+>b : B | undefined
+
+        const r17 = (b?.#o)?.#p;
+>r17 : number | undefined
+>(b?.#o)?.#p : number | undefined
+>(b?.#o) : B | undefined
+>b?.#o : B | undefined
+>b : B | undefined
+
+        const r18 = b?.#o?.#arr[f(0)];
+>r18 : number | undefined
+>b?.#o?.#arr[f(0)] : number | undefined
+>b?.#o?.#arr : number[] | undefined
+>b?.#o : B | undefined
+>b : B | undefined
+>f(0) : 0
+>f : <T>(x: T) => T
+>0 : 0
+
+        const r19 = b?.#o?.#o?.#o?.#p;
+>r19 : number | undefined
+>b?.#o?.#o?.#o?.#p : number | undefined
+>b?.#o?.#o?.#o : B | undefined
+>b?.#o?.#o : B | undefined
+>b?.#o : B | undefined
+>b : B | undefined
+
+        if (b?.#p) {
+>b?.#p : number | undefined
+>b : B | undefined
+
+            const n: number = b.#p;
+>n : number
+>b.#p : number
+>b : B
+        }
+        if (c?.x?.#o) {
+>c?.x?.#o : B | undefined
+>c?.x : B | undefined
+>c : { x?: B; } | undefined
+>x : B | undefined
+
+            const o: B = c.x.#o;
+>o : B
+>c.x.#o : B
+>c.x : B
+>c : { x?: B; }
+>x : B
+        }
+    }
+}
+

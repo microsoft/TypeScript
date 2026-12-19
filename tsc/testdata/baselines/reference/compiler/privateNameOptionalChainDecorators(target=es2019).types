@@ -1,0 +1,110 @@
+//// [tests/cases/compiler/privateNameOptionalChainDecorators.ts] ////
+
+=== privateNameOptionalChainDecorators.ts ===
+declare function dec(target: any, ctx: any): void;
+>dec : (target: any, ctx: any) => void
+>target : any
+>ctx : any
+
+declare function f<T>(x: T): T;
+>f : <T>(x: T) => T
+>x : T
+
+@dec
+>dec : (target: any, ctx: any) => void
+
+class E {
+>E : E
+
+    static #s = 1;
+>#s : number
+>1 : 1
+
+    static #inst?: E;
+>#inst : E | undefined
+
+    static #sm() { return this; }
+>#sm : () => typeof E
+>this : typeof E
+
+    #p = 2;
+>#p : number
+>2 : 2
+
+    #m() { return this; }
+>#m : () => this
+>this : this
+
+    static test(o?: typeof E, e?: E) {
+>test : (o?: typeof E, e?: E) => void
+>o : typeof E | undefined
+>E : typeof E
+>e : E | undefined
+
+        o?.#s;
+>o?.#s : number | undefined
+>o : typeof E | undefined
+
+        o?.#sm();
+>o?.#sm() : typeof E | undefined
+>o?.#sm : (() => typeof E) | undefined
+>o : typeof E | undefined
+
+        (o?.#sm)?.();
+>(o?.#sm)?.() : typeof E | undefined
+>(o?.#sm) : (() => typeof E) | undefined
+>o?.#sm : (() => typeof E) | undefined
+>o : typeof E | undefined
+
+        e?.#p;
+>e?.#p : number | undefined
+>e : E | undefined
+
+        e?.#m();
+>e?.#m() : E | undefined
+>e?.#m : (() => E) | undefined
+>e : E | undefined
+
+        o?.#inst?.#p;
+>o?.#inst?.#p : number | undefined
+>o?.#inst : E | undefined
+>o : typeof E | undefined
+
+        o?.#inst!.#p;
+>o?.#inst!.#p : number | undefined
+>o?.#inst! : E | undefined
+>o?.#inst : E | undefined
+>o : typeof E | undefined
+
+        o?.#inst!.#m();
+>o?.#inst!.#m() : E | undefined
+>o?.#inst!.#m : (() => E) | undefined
+>o?.#inst! : E | undefined
+>o?.#inst : E | undefined
+>o : typeof E | undefined
+
+        f(o)?.#inst!.#m();
+>f(o)?.#inst!.#m() : E | undefined
+>f(o)?.#inst!.#m : (() => E) | undefined
+>f(o)?.#inst! : E | undefined
+>f(o)?.#inst : E | undefined
+>f(o) : typeof E | undefined
+>f : <T>(x: T) => T
+>o : typeof E | undefined
+
+        (o?.#inst!.#m)?.();
+>(o?.#inst!.#m)?.() : E | undefined
+>(o?.#inst!.#m) : (() => E) | undefined
+>o?.#inst!.#m : (() => E) | undefined
+>o?.#inst! : E | undefined
+>o?.#inst : E | undefined
+>o : typeof E | undefined
+
+        o?.#inst?.#m?.();
+>o?.#inst?.#m?.() : E | undefined
+>o?.#inst?.#m : (() => E) | undefined
+>o?.#inst : E | undefined
+>o : typeof E | undefined
+    }
+}
+
