@@ -1,0 +1,63 @@
+//// [tests/cases/compiler/noUnusedLocals_selfReference_inStaticBlock.ts] ////
+
+=== noUnusedLocals_selfReference_inStaticBlock.ts ===
+export {};
+
+class UsedInStaticBlock {
+>UsedInStaticBlock : Symbol(UsedInStaticBlock, Decl(noUnusedLocals_selfReference_inStaticBlock.ts, 0, 10))
+
+    static {
+        new UsedInStaticBlock();
+>UsedInStaticBlock : Symbol(UsedInStaticBlock, Decl(noUnusedLocals_selfReference_inStaticBlock.ts, 0, 10))
+    }
+}
+
+class UsedInNestedBlock {
+>UsedInNestedBlock : Symbol(UsedInNestedBlock, Decl(noUnusedLocals_selfReference_inStaticBlock.ts, 6, 1))
+
+    static {
+        if (true) {
+            new UsedInNestedBlock();
+>UsedInNestedBlock : Symbol(UsedInNestedBlock, Decl(noUnusedLocals_selfReference_inStaticBlock.ts, 6, 1))
+        }
+    }
+}
+
+class StillUnusedInMethod {
+>StillUnusedInMethod : Symbol(StillUnusedInMethod, Decl(noUnusedLocals_selfReference_inStaticBlock.ts, 14, 1))
+
+    m() {
+>m : Symbol(StillUnusedInMethod.m, Decl(noUnusedLocals_selfReference_inStaticBlock.ts, 16, 27))
+
+        StillUnusedInMethod;
+>StillUnusedInMethod : Symbol(StillUnusedInMethod, Decl(noUnusedLocals_selfReference_inStaticBlock.ts, 14, 1))
+    }
+}
+
+class StillUnusedInDeferredFunction {
+>StillUnusedInDeferredFunction : Symbol(StillUnusedInDeferredFunction, Decl(noUnusedLocals_selfReference_inStaticBlock.ts, 20, 1))
+
+    static {
+        const later = () => {
+>later : Symbol(later, Decl(noUnusedLocals_selfReference_inStaticBlock.ts, 24, 13))
+
+            StillUnusedInDeferredFunction;
+>StillUnusedInDeferredFunction : Symbol(StillUnusedInDeferredFunction, Decl(noUnusedLocals_selfReference_inStaticBlock.ts, 20, 1))
+
+        };
+        void later;
+>later : Symbol(later, Decl(noUnusedLocals_selfReference_inStaticBlock.ts, 24, 13))
+    }
+}
+
+class UsedInIifeInStaticBlock {
+>UsedInIifeInStaticBlock : Symbol(UsedInIifeInStaticBlock, Decl(noUnusedLocals_selfReference_inStaticBlock.ts, 29, 1))
+
+    static {
+        (() => {
+            UsedInIifeInStaticBlock;
+>UsedInIifeInStaticBlock : Symbol(UsedInIifeInStaticBlock, Decl(noUnusedLocals_selfReference_inStaticBlock.ts, 29, 1))
+
+        })();
+    }
+}

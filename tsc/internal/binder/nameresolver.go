@@ -26,6 +26,7 @@ func (r *NameResolver) Resolve(location *ast.Node, name string, meaning ast.Symb
 	var result *ast.Symbol
 	var lastLocation *ast.Node
 	var lastSelfReferenceLocation *ast.Node
+	var insideDeferredFunctionBoundary bool
 	var propertyWithInvalidInitializer *ast.Node
 	var associatedDeclarationForContainingInitializerOrBindingName *ast.Node
 	var withinDeferredContext bool
@@ -306,7 +307,10 @@ loop:
 				location = location.Parent.Parent.Parent
 			}
 		}
-		if isSelfReferenceLocation(location, lastLocation) {
+		if isDeferredFunctionBoundary(location) {
+			insideDeferredFunctionBoundary = true
+		}
+		if isSelfReferenceLocation(location, lastLocation, insideDeferredFunctionBoundary) {
 			lastSelfReferenceLocation = location
 		}
 		lastLocation = location
@@ -496,11 +500,30 @@ func isTypeParameterSymbolDeclaredInContainer(symbol *ast.Symbol, container *ast
 	return false
 }
 
-func isSelfReferenceLocation(node *ast.Node, lastLocation *ast.Node) bool {
+// isDeferredFunctionBoundary reports whether node is a function-like construct whose
+// body does not run as part of evaluating the enclosing construct. Immediately invoked
+// function expressions and arrows are excluded because they do run.
+func isDeferredFunctionBoundary(node *ast.Node) bool {
+	switch node.Kind {
+	case ast.KindFunctionExpression, ast.KindArrowFunction:
+		return ast.GetImmediatelyInvokedFunctionExpression(node) == nil
+	case ast.KindFunctionDeclaration, ast.KindMethodDeclaration, ast.KindConstructor,
+		ast.KindGetAccessor, ast.KindSetAccessor:
+		return true
+	}
+	return false
+}
+
+func isSelfReferenceLocation(node *ast.Node, lastLocation *ast.Node, insideDeferredFunctionBoundary bool) bool {
 	switch node.Kind {
 	case ast.KindParameter:
 		return lastLocation != nil && lastLocation == node.Name()
-	case ast.KindFunctionDeclaration, ast.KindClassDeclaration, ast.KindInterfaceDeclaration, ast.KindEnumDeclaration,
+	case ast.KindClassDeclaration:
+		// A static block runs when the class is defined, so a reference to the
+		// class from its own static block is a real use, not a self reference.
+		// Function bodies nested in the static block are still deferred, though.
+		return lastLocation == nil || !ast.IsClassStaticBlockDeclaration(lastLocation) || insideDeferredFunctionBoundary
+	case ast.KindFunctionDeclaration, ast.KindInterfaceDeclaration, ast.KindEnumDeclaration,
 		ast.KindTypeAliasDeclaration, ast.KindJSTypeAliasDeclaration, ast.KindModuleDeclaration: // For `namespace N { N; }`
 		return true
 	}
