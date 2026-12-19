@@ -1,0 +1,41 @@
+//// [tests/cases/compiler/declarationEmitComputedUniqueSymbolStaticAccess2.ts] ////
+
+=== statics.ts ===
+export declare const key: unique symbol;
+>key : unique symbol
+
+export declare class K {
+>K : K
+
+    static readonly [key]: unique symbol;
+>[key] : unique symbol
+>key : unique symbol
+}
+
+=== helper.ts ===
+import { K, key } from "./statics";
+>K : typeof K
+>key : unique symbol
+
+export const v = { k: K[key] } as const;
+>v : { readonly k: unique symbol; }
+>{ k: K[key] } as const : { readonly k: unique symbol; }
+>{ k: K[key] } : { readonly k: unique symbol; }
+>k : unique symbol
+>K[key] : unique symbol
+>K : typeof K
+>key : unique symbol
+
+=== main.ts ===
+import { v } from "./helper";
+>v : { readonly k: unique symbol; }
+
+export const obj = { k: v.k } as const;
+>obj : { readonly k: unique symbol; }
+>{ k: v.k } as const : { readonly k: unique symbol; }
+>{ k: v.k } : { readonly k: unique symbol; }
+>k : unique symbol
+>v.k : unique symbol
+>v : { readonly k: unique symbol; }
+>k : unique symbol
+

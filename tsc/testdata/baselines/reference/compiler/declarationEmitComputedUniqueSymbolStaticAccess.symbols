@@ -1,0 +1,26 @@
+//// [tests/cases/compiler/declarationEmitComputedUniqueSymbolStaticAccess.ts] ////
+
+=== statics.ts ===
+export declare const key: unique symbol;
+>key : Symbol(key, Decl(statics.ts, 0, 20))
+
+export declare class K {
+>K : Symbol(K, Decl(statics.ts, 0, 40))
+
+    static readonly [key]: unique symbol;
+>[key] : Symbol(K[key], Decl(statics.ts, 1, 24))
+>key : Symbol(key, Decl(statics.ts, 0, 20))
+}
+
+=== main.ts ===
+import { K, key } from "./statics";
+>K : Symbol(K, Decl(main.ts, 0, 8))
+>key : Symbol(key, Decl(main.ts, 0, 11))
+
+export const obj = { k: K[key] } as const;
+>obj : Symbol(obj, Decl(main.ts, 1, 12))
+>k : Symbol(k, Decl(main.ts, 1, 20))
+>K : Symbol(K, Decl(main.ts, 0, 8))
+>key : Symbol(key, Decl(main.ts, 0, 11))
+>const : Symbol(const)
+
