@@ -116,13 +116,17 @@ func (f *flattener) createArrayAssignmentElement(expr *ast.Node) *ast.Node {
 
 func (f *flattener) emitAssignment(target *ast.Node, value *ast.Node, location core.TextRange, original *ast.Node) {
 	var expression *ast.Expression
-	if f.createAssignmentCallback != nil && ast.IsIdentifier(target) {
-		expression = f.createAssignmentCallback(target, value, &location)
+	var outerExpression *ast.Expression
+	name := ast.SkipOuterExpressions(target, ast.OEKAll)
+	if f.createAssignmentCallback != nil && ast.IsIdentifier(name) {
+		expression = f.createAssignmentCallback(name, value, &location)
+		outerExpression = target
 	} else {
 		expression = f.tx.Factory().NewAssignmentExpression(f.tx.Visitor().VisitNode(target), value)
 		expression.Loc = location
 	}
 	f.tx.EmitContext().SetOriginal(expression, original)
+	expression = f.tx.Factory().RestoreOuterExpressions(outerExpression, expression, ast.OEKAll)
 	f.emitExpression(expression)
 }
 
