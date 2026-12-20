@@ -117,7 +117,7 @@ func (c *Checker) checkJSDocAugmentsTagMatchesExtends(node *ast.Node, baseTypeNo
 			sourceType := c.getTypeFromTypeNode(sourceTypeNode)
 			sourceName := getLastIdentifierOfEntityName(sourceTypeNode.AsTypeReferenceNode().TypeName)
 			if ast.IsEntityNameExpression(baseTypeNode.Expression()) {
-				if c.isTypeIdenticalTo(sourceType, baseType) {
+				if c.isJSDocAugmentsTypeMatch(sourceType, baseType) {
 					continue
 				}
 				targetName := getIdentifierFromEntityNameExpression(baseTypeNode.Expression())
@@ -129,4 +129,17 @@ func (c *Checker) checkJSDocAugmentsTagMatchesExtends(node *ast.Node, baseTypeNo
 			}
 		}
 	}
+}
+
+func (c *Checker) isJSDocAugmentsTypeMatch(tagType *Type, baseType *Type) bool {
+	tagTarget := getTargetType(tagType)
+	baseTarget := getTargetType(baseType)
+	if tagTarget == baseTarget {
+		return true
+	}
+	if tagTarget.objectFlags&ObjectFlagsClassOrInterface != 0 &&
+		baseTarget.objectFlags&ObjectFlagsClassOrInterface != 0 {
+		return false
+	}
+	return c.isTypeIdenticalTo(tagType, baseType)
 }

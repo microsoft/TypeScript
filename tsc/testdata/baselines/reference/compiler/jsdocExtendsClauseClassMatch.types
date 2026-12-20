@@ -1,0 +1,88 @@
+//// [tests/cases/compiler/jsdocExtendsClauseClassMatch.ts] ////
+
+=== a.js ===
+class EmptyA {}
+>EmptyA : EmptyA
+
+class EmptyB {}
+>EmptyB : EmptyB
+
+/** @extends {EmptyA} */
+class SubEmpty extends EmptyB {}
+>SubEmpty : SubEmpty
+>EmptyB : EmptyB
+
+class SameA {
+>SameA : SameA
+
+    x = 1;
+>x : number
+>1 : 1
+}
+class SameB {
+>SameB : SameB
+
+    x = 1;
+>x : number
+>1 : 1
+}
+
+/** @extends {SameA} */
+class SubSame extends SameB {}
+>SubSame : SubSame
+>SameB : SameB
+
+/** @extends {Array<{ n: number }>} */
+class Items extends Array {}
+>Items : Items
+>Array : { n: number; }[]
+
+/** @template T */
+class GenA {
+>GenA : GenA<T>
+
+    /** @param {T} v */
+    constructor(v) {
+>v : T
+
+        this.v = v;
+>this.v = v : T
+>this.v : any
+>this : this
+>v : any
+>v : T
+    }
+}
+
+/** @template T */
+class GenB {
+>GenB : GenB<T>
+
+    /** @param {T} v */
+    constructor(v) {
+>v : T
+
+        this.v = v;
+>this.v = v : T
+>this.v : any
+>this : this
+>v : any
+>v : T
+    }
+}
+
+/** @extends {GenA<{ n: number }>} */
+class OkGen extends GenA {}
+>OkGen : OkGen
+>GenA : GenA<{ n: number; }>
+
+/** @extends {GenA<string>} */
+class BadGen extends GenB {}
+>BadGen : BadGen
+>GenB : GenB<any>
+
+/** @extends {Missing} */
+class SubMissing extends EmptyA {}
+>SubMissing : SubMissing
+>EmptyA : EmptyA
+

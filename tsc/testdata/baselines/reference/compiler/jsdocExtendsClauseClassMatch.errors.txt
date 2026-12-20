@@ -1,0 +1,65 @@
+a.js(4,15): error TS8023: JSDoc '@extends EmptyA' does not match the 'extends EmptyB' clause.
+a.js(14,15): error TS8023: JSDoc '@extends SameA' does not match the 'extends SameB' clause.
+a.js(39,15): error TS8023: JSDoc '@extends GenA' does not match the 'extends GenB' clause.
+a.js(40,22): error TS8026: Expected GenB<T> type arguments; provide these with an '@extends' tag.
+a.js(42,15): error TS2304: Cannot find name 'Missing'.
+a.js(42,15): error TS8023: JSDoc '@extends Missing' does not match the 'extends EmptyA' clause.
+
+
+==== a.js (6 errors) ====
+    class EmptyA {}
+    class EmptyB {}
+    
+    /** @extends {EmptyA} */
+                  ~~~~~~
+!!! error TS8023: JSDoc '@extends EmptyA' does not match the 'extends EmptyB' clause.
+    class SubEmpty extends EmptyB {}
+    
+    class SameA {
+        x = 1;
+    }
+    class SameB {
+        x = 1;
+    }
+    
+    /** @extends {SameA} */
+                  ~~~~~
+!!! error TS8023: JSDoc '@extends SameA' does not match the 'extends SameB' clause.
+    class SubSame extends SameB {}
+    
+    /** @extends {Array<{ n: number }>} */
+    class Items extends Array {}
+    
+    /** @template T */
+    class GenA {
+        /** @param {T} v */
+        constructor(v) {
+            this.v = v;
+        }
+    }
+    
+    /** @template T */
+    class GenB {
+        /** @param {T} v */
+        constructor(v) {
+            this.v = v;
+        }
+    }
+    
+    /** @extends {GenA<{ n: number }>} */
+    class OkGen extends GenA {}
+    
+    /** @extends {GenA<string>} */
+                  ~~~~
+!!! error TS8023: JSDoc '@extends GenA' does not match the 'extends GenB' clause.
+    class BadGen extends GenB {}
+                         ~~~~
+!!! error TS8026: Expected GenB<T> type arguments; provide these with an '@extends' tag.
+    
+    /** @extends {Missing} */
+                  ~~~~~~~
+!!! error TS2304: Cannot find name 'Missing'.
+                  ~~~~~~~
+!!! error TS8023: JSDoc '@extends Missing' does not match the 'extends EmptyA' clause.
+    class SubMissing extends EmptyA {}
+    
