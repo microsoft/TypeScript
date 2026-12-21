@@ -2,13 +2,20 @@ package api
 
 import (
 	"context"
+	"fmt"
+	"sync"
 	"testing"
 
+	"github.com/microsoft/TypeScript/tsc/internal/bundled"
+	"github.com/microsoft/TypeScript/tsc/internal/compiler"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/lsp/lsproto"
 	"github.com/microsoft/TypeScript/tsc/internal/project"
 	"github.com/microsoft/TypeScript/tsc/internal/testutil/contentmappertest"
 	"github.com/microsoft/TypeScript/tsc/internal/testutil/projecttestutil"
+	"github.com/microsoft/TypeScript/tsc/internal/tsoptions"
+	"github.com/microsoft/TypeScript/tsc/internal/tspath"
+	"github.com/microsoft/TypeScript/tsc/internal/vfs/vfstest"
 	"gotest.tools/v3/assert"
 )
 
@@ -137,4 +144,104 @@ func TestProgramStatisticsUseAPIChecker(t *testing.T) {
 		Snapshot: response.Snapshot, Project: project.Handle(999999),
 	})
 	assert.ErrorContains(t, err, "not found")
+}
+
+// Producing trigger.ts's deferred TS2339 infers a's return type, which checks
+// b.nope while deferred diagnostics are being produced, so whether a.ts's TS2339
+// is reported depends on what its checker has already checked. Whole-program
+// diagnostics through the API must match tsc's no matter what other requests
+// have used the project's checkers.
+func TestWholeProgramDiagnosticsMatchCLI(t *testing.T) {
+	t.Parallel()
+	if !bundled.Embedded {
+		t.Skip("bundled files are not embedded")
+	}
+
+	for _, rootFiles := range []string{`"trigger.ts", "a.ts", "b.ts"`, `"b.ts", "a.ts", "trigger.ts"`} {
+		t.Run(rootFiles, func(t *testing.T) {
+			t.Parallel()
+			testWholeProgramDiagnosticsMatchCLI(t, map[string]string{
+				"/src/tsconfig.json": `{ "compilerOptions": { "strict": true, "noEmit": true, "declaration": true, "types": [] }, "files": [` + rootFiles + `] }`,
+				"/src/b.ts":          "function b() {}\nvar c = class { private x = 1; };",
+				"/src/a.ts":          "function a() {\n    return b.nope;\n}",
+				"/src/trigger.ts":    "a.x;",
+			})
+		})
+	}
+}
+
+func testWholeProgramDiagnosticsMatchCLI(t *testing.T, files map[string]string) {
+	fs := bundled.WrapFS(vfstest.FromMap(files, tspath.CaseSensitive))
+	config, _ := tsoptions.GetParsedCommandLineOfConfigFile("/src/tsconfig.json", &core.CompilerOptions{}, nil, tsoptions.NewDefaultParseConfigHost(fs), nil)
+	cliProgram, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
+		Config: config,
+		Host:   compiler.NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil),
+	})
+	assert.NilError(t, err)
+	var expected, expectedDeclaration []string
+	for _, d := range cliProgram.GetSemanticDiagnostics(t.Context(), nil) {
+		expected = append(expected, fmt.Sprintf("%s(%d): TS%d", d.File().FileName(), d.Pos(), d.Code()))
+	}
+	for _, d := range cliProgram.GetDeclarationDiagnostics(t.Context(), nil) {
+		expectedDeclaration = append(expectedDeclaration, fmt.Sprintf("%s(%d): TS%d", d.File().FileName(), d.Pos(), d.Code()))
+	}
+	assert.Assert(t, len(expectedDeclaration) > 0)
+
+	check := func(t *testing.T, checkTriggerFirst bool, checkTriggerConcurrently bool) {
+		projectFiles := map[string]any{}
+		for name, content := range files {
+			projectFiles[name] = content
+		}
+		projectSession, _ := projecttestutil.Setup(projectFiles)
+		defer projectSession.Close()
+		projectSession.DidOpenFile(t.Context(), "file:///src/a.ts", 1, files["/src/a.ts"], lsproto.LanguageKindTypeScript)
+		session := NewLSPSession(projectSession, nil)
+		defer session.Close()
+		response, snapshotErr := session.handleGetCurrentLanguageServerSnapshot(t.Context(), &GetCurrentLanguageServerSnapshotParams{})
+		assert.NilError(t, snapshotErr)
+		params := &GetDiagnosticsParams{Snapshot: response.Snapshot, Project: response.Projects[0].Handle}
+		checkTrigger := func() {
+			triggerParams := &GetDiagnosticsParams{
+				Snapshot: params.Snapshot,
+				Project:  params.Project,
+				Files:    []DocumentIdentifier{{FileName: "/src/trigger.ts"}, {FileName: "/src/b.ts"}},
+			}
+			_, triggerErr := session.handleGetSemanticDiagnostics(t.Context(), triggerParams)
+			assert.NilError(t, triggerErr)
+			_, triggerErr = session.handleGetDeclarationDiagnostics(t.Context(), triggerParams)
+			assert.NilError(t, triggerErr)
+		}
+
+		if checkTriggerFirst {
+			checkTrigger()
+		}
+		format := func(diagnostics []*DiagnosticResponse, diagnosticsErr error) []string {
+			assert.NilError(t, diagnosticsErr)
+			var actual []string
+			for _, d := range diagnostics {
+				actual = append(actual, fmt.Sprintf("%s(%d): TS%d", d.FileName.AsString(), d.Pos, d.Code))
+			}
+			return actual
+		}
+		var wg sync.WaitGroup
+		if checkTriggerConcurrently {
+			wg.Go(checkTrigger)
+		}
+		wholeProgram := func() []string { return format(session.handleGetSemanticDiagnostics(t.Context(), params)) }
+		actual := wholeProgram()
+		wg.Wait()
+		assert.DeepEqual(t, actual, expected)
+		// A repeated call reuses the whole-program checkers.
+		checkTrigger()
+		assert.DeepEqual(t, wholeProgram(), expected)
+		assert.DeepEqual(t, format(session.handleGetDeclarationDiagnostics(t.Context(), params)), expectedDeclaration)
+	}
+
+	t.Run("alone", func(t *testing.T) { check(t, false, false) })
+	t.Run("after a single-file request", func(t *testing.T) { check(t, true, false) })
+	t.Run("concurrent with a single-file request", func(t *testing.T) {
+		for range 10 {
+			check(t, false, true)
+		}
+	})
 }
