@@ -3882,7 +3882,7 @@ func (f *FourslashTest) lookupMarkersOrGetRanges(t *testing.T, markers []string)
 // This function is intended for spots where a complex
 // value needs to be reinterpreted following some prior JSON deserialization.
 // The default deserializer for `any` properties will give us a map at runtime,
-// but we want to validate against, and use, the types as returned from the the language service.
+// but we want to validate against, and use, the types as returned from the language service.
 //
 // Use this function sparingly. You can treat it as a "map-to-struct" converter,
 // but updating the original types is probably better in most cases.
