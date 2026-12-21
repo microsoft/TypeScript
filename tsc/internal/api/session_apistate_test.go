@@ -213,6 +213,48 @@ func TestGetCurrentLanguageServerSnapshotFlushesPendingLSPChanges(t *testing.T) 
 	assert.Equal(t, snapshot.snapshot.GetFile(fileName).Content(), `export const value: string = "ok";`)
 }
 
+func TestGetCurrentLanguageServerSnapshotReusesUnchangedSnapshot(t *testing.T) {
+	t.Parallel()
+
+	const fileName = "/home/projects/p/index.ts"
+	projectSession, _ := projecttestutil.Setup(map[string]any{
+		"/home/projects/p/tsconfig.json": `{}`,
+		fileName:                         `export const value = 1;`,
+	})
+	defer projectSession.Close()
+	ctx := context.Background()
+	uri := DocumentIdentifier{FileName: fileName}.ToURI(projectSession.GetCurrentDirectory())
+	projectSession.DidOpenFile(ctx, uri, 1, `export const value = 1;`, lsproto.LanguageKindTypeScript)
+	_, err := projectSession.GetLanguageService(ctx, uri)
+	assert.NilError(t, err)
+	current := projectSession.Snapshot()
+
+	session := NewLSPSession(projectSession, nil)
+	defer session.Close()
+	response, err := session.handleGetCurrentLanguageServerSnapshot(ctx, &GetCurrentLanguageServerSnapshotParams{})
+	assert.NilError(t, err)
+	// Cloning an unchanged snapshot would supersede in-flight background work
+	// (e.g. auto-import warming) based on the current snapshot.
+	assert.Equal(t, response.Snapshot, snapshotHandle(current))
+	assert.Equal(t, projectSession.Snapshot(), current)
+
+	// Calling again while the client still holds the current snapshot returns the
+	// same handle (bumping the API session's ref count) without advancing the session.
+	second, err := session.handleGetCurrentLanguageServerSnapshot(ctx, &GetCurrentLanguageServerSnapshotParams{})
+	assert.NilError(t, err)
+	assert.Equal(t, second.Snapshot, response.Snapshot)
+	assert.Equal(t, projectSession.Snapshot(), current)
+	assert.NilError(t, session.releaseSnapshot(second.Snapshot))
+	_, err = session.getSnapshotData(response.Snapshot)
+	assert.NilError(t, err)
+	assert.NilError(t, session.releaseSnapshot(response.Snapshot))
+
+	third, err := session.handleGetCurrentLanguageServerSnapshot(ctx, &GetCurrentLanguageServerSnapshotParams{})
+	assert.NilError(t, err)
+	assert.Equal(t, third.Snapshot, snapshotHandle(current))
+	assert.Equal(t, projectSession.Snapshot(), current)
+}
+
 func TestGetCurrentLanguageServerSnapshotReportsOpenedFilesInRequestOrder(t *testing.T) {
 	t.Parallel()
 

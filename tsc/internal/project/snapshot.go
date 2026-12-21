@@ -359,6 +359,23 @@ type APISnapshotRequest struct {
 	ReplaceFileSystem bool
 }
 
+func (r *APISnapshotRequest) IsEmpty() bool {
+	return r == nil || r.UserPreferences == nil &&
+		r.PrepareAutoImports == "" &&
+		r.OpenProjects.Len() == 0 &&
+		r.CloseProjects.Len() == 0 &&
+		len(r.OpenFiles) == 0 &&
+		r.CloseFiles.Len() == 0 &&
+		len(r.CreatePrograms) == 0 &&
+		len(r.ReconfigurePrograms) == 0 &&
+		r.RemovePrograms.Len() == 0 &&
+		r.EnsurePrograms.Len() == 0 &&
+		!r.EnsureAllPrograms &&
+		len(r.EnsureFiles) == 0 &&
+		r.FileSystem == nil &&
+		!r.ReplaceFileSystem
+}
+
 type ProjectTreeRequest struct {
 	// If null, all project trees need to be loaded, otherwise only those that are referenced
 	referencedProjects *collections.Set[tspath.PathKey]
