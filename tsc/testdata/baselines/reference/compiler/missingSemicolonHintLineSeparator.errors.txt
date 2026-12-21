@@ -10,6 +10,7 @@ missingSemicolonHintLineSeparator.ts(5,1): error TS2349: This expression is not 
     ~
 !!! error TS2349: This expression is not callable.
 !!! error TS2349:   Type 'Number' has no call signatures.
+!!! related TS2734 missingSemicolonHintLineSeparator.ts:2:1: Are you missing a semicolon?
     declare const g: number;
     g
     (1);
