@@ -5120,7 +5120,18 @@ func (l *LanguageService) createLSPCompletionItem(
 	// Adjustements based on kind modifiers.
 	var tags *[]lsproto.CompletionItemTag
 	// Copied from vscode ts extension: `MyCompletionItem.constructor`.
-	if isMemberCompletion && kindModifiers&lsutil.ScriptElementKindModifierOptional != 0 {
+	isOptionalMember := isMemberCompletion && kindModifiers&lsutil.ScriptElementKindModifierOptional != 0
+	if isOptionalMember && clientSupportsItemLabelDetails(ctx) {
+		// Keep `?` out of the label so clients that insert the label don't insert it.
+		optionalLabelDetails := &lsproto.CompletionItemLabelDetails{Detail: new("?")}
+		if labelDetails != nil {
+			optionalLabelDetails.Description = labelDetails.Description
+			if labelDetails.Detail != nil {
+				optionalLabelDetails.Detail = new("?" + *labelDetails.Detail)
+			}
+		}
+		labelDetails = optionalLabelDetails
+	} else if isOptionalMember {
 		if insertText == "" {
 			insertText = name
 		}

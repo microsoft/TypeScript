@@ -129,20 +129,21 @@ const op: Op = {
 		Items: &fourslash.CompletionsExpectedItems{
 			Includes: []fourslash.CompletionsExpectedItem{
 				&lsproto.CompletionItem{
-					Label:      "M?",
-					InsertText: new("M"),
-					FilterText: new("M"),
-					SortText:   new(string(ls.ObjectLiteralPropertySortText(ls.SortTextOptionalMember, "M"))),
+					Label:    "M",
+					SortText: new(string(ls.ObjectLiteralPropertySortText(ls.SortTextOptionalMember, "M"))),
+					LabelDetails: &lsproto.CompletionItemLabelDetails{
+						Detail: new("?"),
+					},
 				},
 				&lsproto.CompletionItem{
-					Label:      "M?",
+					Label:      "M",
 					InsertText: new("M(x) {\n},"),
 					SortText:   new(string(ls.SortBelow(ls.ObjectLiteralPropertySortText(ls.SortTextOptionalMember, "M")))),
 					Data: &lsproto.CompletionItemData{
 						Source: "ObjectLiteralMethodSnippet/",
 					},
 					LabelDetails: &lsproto.CompletionItemLabelDetails{
-						Detail: new("(x)"),
+						Detail: new("?(x)"),
 					},
 				},
 				&lsproto.CompletionItem{
@@ -161,20 +162,21 @@ const op: Op = {
 					},
 				},
 				&lsproto.CompletionItem{
-					Label:      "O?",
-					InsertText: new("O"),
-					FilterText: new("O"),
-					SortText:   new(string(ls.ObjectLiteralPropertySortText(ls.SortTextOptionalMember, "O"))),
+					Label:    "O",
+					SortText: new(string(ls.ObjectLiteralPropertySortText(ls.SortTextOptionalMember, "O"))),
+					LabelDetails: &lsproto.CompletionItemLabelDetails{
+						Detail: new("?"),
+					},
 				},
 				&lsproto.CompletionItem{
-					Label:      "O?",
+					Label:      "O",
 					InsertText: new("O() {\n},"),
 					SortText:   new(string(ls.SortBelow(ls.ObjectLiteralPropertySortText(ls.SortTextOptionalMember, "O")))),
 					Data: &lsproto.CompletionItemData{
 						Source: "ObjectLiteralMethodSnippet/",
 					},
 					LabelDetails: &lsproto.CompletionItemLabelDetails{
-						Detail: new("()"),
+						Detail: new("?()"),
 					},
 				},
 			},

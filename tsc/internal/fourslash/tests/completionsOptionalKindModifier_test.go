@@ -15,6 +15,7 @@ func TestCompletionsOptionalKindModifier(t *testing.T) {
 	const content = `interface A { a?: number; method?(): number; };
 function f(x: A) {
 x./*a*/;
+x.me/*b*/;
 }`
 	f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
 	defer done()
@@ -41,4 +42,34 @@ x./*a*/;
 			},
 		},
 	})
+
+	for _, marker := range []string{"a", "b"} {
+		f, done := fourslash.NewFourslash(t, fourslash.GetDefaultCapabilitiesWithOptions(&fourslash.ClientCapabilitiesOptions{
+			CompletionItem: &lsproto.ClientCompletionItemOptions{
+				LabelDetailsSupport: new(true),
+			},
+		}), content)
+		defer done()
+		f.VerifyCompletions(t, marker, &fourslash.CompletionsExpectedList{
+			IsIncomplete: false,
+			ItemDefaults: &fourslash.CompletionsExpectedItemDefaults{
+				CommitCharacters: &DefaultCommitCharacters,
+				EditRange:        Ignored,
+			},
+			Items: &fourslash.CompletionsExpectedItems{
+				Exact: []fourslash.CompletionsExpectedItem{
+					&lsproto.CompletionItem{
+						Label:        "a",
+						LabelDetails: &lsproto.CompletionItemLabelDetails{Detail: new("?")},
+						Kind:         new(lsproto.CompletionItemKindField),
+					},
+					&lsproto.CompletionItem{
+						Label:        "method",
+						LabelDetails: &lsproto.CompletionItemLabelDetails{Detail: new("?")},
+						Kind:         new(lsproto.CompletionItemKindMethod),
+					},
+				},
+			},
+		})
+	}
 }
