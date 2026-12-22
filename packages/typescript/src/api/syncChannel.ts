@@ -278,6 +278,8 @@ export class SyncRpcChannel {
             // and no longer prevent the event loop from draining.
             this.child.stdout?.destroy();
             this.child.stdin?.destroy();
+            // Keep the event loop alive until Node reaps the child, even in a worker.
+            this.child.ref();
             this.child.kill();
             this.readFd = -1;
             this.writeFd = -1;

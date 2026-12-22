@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { test } from "node:test";
+import { Worker } from "node:worker_threads";
 import { SyncRpcChannel } from "../../src/api/syncChannel.ts";
 
 test("failed channel construction cleans up its child", { skip: process.platform === "win32" }, async t => {
@@ -50,4 +51,33 @@ test("failed channel construction cleans up its child", { skip: process.platform
             await once(child, "close");
         });
     }
+});
+
+test("closing a channel reaps its child before the worker exits", { skip: process.platform === "win32" }, async () => {
+    const workerScript = `
+        const { once } = require("node:events");
+        const { parentPort, workerData } = require("node:worker_threads");
+        const childProcess = process.getBuiltinModule("node:child_process");
+        import(workerData).then(async ({ SyncRpcChannel }) => {
+            const child = childProcess.spawn(process.execPath, ["-e", \`
+                // Let the worker exit first if it isn't waiting for the child.
+                process.on("SIGTERM", () => setTimeout(() => process.exit(0), 100));
+                setTimeout(() => process.exit(1), 5000);
+                process.stdout.write("ready");
+            \`]);
+            await once(child.stdout, "data");
+            childProcess.spawn = () => child;
+            child.once("exit", code => parentPort.postMessage(code));
+            new SyncRpcChannel("unused", []).close();
+        });
+    `;
+    const worker = new Worker(workerScript, {
+        eval: true,
+        workerData: new URL("../../src/api/syncChannel.ts", import.meta.url).href,
+    });
+
+    const childExitCodes: number[] = [];
+    worker.on("message", code => childExitCodes.push(code));
+    assert.deepEqual(await once(worker, "exit"), [0]);
+    assert.deepEqual(childExitCodes, [0]);
 });
