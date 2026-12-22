@@ -235,6 +235,8 @@ func testWholeProgramDiagnosticsMatchCLI(t *testing.T, files map[string]string) 
 		checkTrigger()
 		assert.DeepEqual(t, wholeProgram(), expected)
 		assert.DeepEqual(t, format(session.handleGetDeclarationDiagnostics(t.Context(), params)), expectedDeclaration)
+		checkTrigger()
+		assert.DeepEqual(t, format(session.handleGetDeclarationDiagnostics(t.Context(), params)), expectedDeclaration)
 	}
 
 	t.Run("alone", func(t *testing.T) { check(t, false, false) })

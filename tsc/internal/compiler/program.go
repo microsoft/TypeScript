@@ -113,6 +113,9 @@ type Program struct {
 
 	wholeProgramCheckerPoolMu sync.Mutex
 	wholeProgramCheckerPool   *checkerPool // see withWholeProgramCheckerPool
+	// wholeProgramDeclarationDiagnostics caches getWholeProgramDeclarationDiagnostics
+	// for the life of wholeProgramCheckerPool; nil if not computed.
+	wholeProgramDeclarationDiagnostics []*ast.Diagnostic
 
 	caseSensitivity tspath.CaseSensitivity
 
@@ -862,6 +865,7 @@ func (p *Program) withWholeProgramCheckerPool(ctx context.Context, fn func(pool 
 	fn(p.wholeProgramCheckerPool)
 	if slices.ContainsFunc(p.wholeProgramCheckerPool.checkers, (*checker.Checker).WasCanceled) {
 		p.wholeProgramCheckerPool = nil
+		p.wholeProgramDeclarationDiagnostics = nil
 	}
 }
 
@@ -1693,18 +1697,29 @@ func (p *Program) GetDeclarationDiagnostics(ctx context.Context, sourceFile *ast
 // whole-program pool. It bypasses declarationDiagnosticCache, which single-file
 // requests on the external pool also fill.
 func (p *Program) getWholeProgramDeclarationDiagnostics(ctx context.Context) []*ast.Diagnostic {
-	var diagnostics [][]*ast.Diagnostic
+	var result []*ast.Diagnostic
 	p.withWholeProgramCheckerPool(ctx, func(pool *checkerPool) {
-		p.checkAllFiles(ctx, pool)
-		diagnostics = p.collectDiagnosticsFromFiles(ctx, p.files, true /*concurrent*/, func(_ context.Context, file *ast.SourceFile) []*ast.Diagnostic {
-			if file.IsDeclarationFile {
-				return nil
+		if p.wholeProgramDeclarationDiagnostics == nil {
+			p.checkAllFiles(ctx, pool)
+			diagnostics := p.collectDiagnosticsFromFiles(ctx, p.files, true /*concurrent*/, func(_ context.Context, file *ast.SourceFile) []*ast.Diagnostic {
+				if file.IsDeclarationFile {
+					return nil
+				}
+				c, _ := pool.getCheckerForFileNonExclusive(file)
+				return getDeclarationDiagnostics(&emitHost{program: p, newEmitResolver: c.NewEmitResolver}, file)
+			})
+			if ctx.Err() != nil {
+				return
 			}
-			c, _ := pool.getCheckerForFileNonExclusive(file)
-			return getDeclarationDiagnostics(&emitHost{program: p, newEmitResolver: c.NewEmitResolver}, file)
-		})
+			sorted := filterAndSortDiagnostics(slices.Concat(diagnostics...))
+			if sorted == nil {
+				sorted = []*ast.Diagnostic{}
+			}
+			p.wholeProgramDeclarationDiagnostics = sorted
+		}
+		result = slices.Clip(p.wholeProgramDeclarationDiagnostics)
 	})
-	return filterAndSortDiagnostics(slices.Concat(diagnostics...))
+	return result
 }
 
 // checkAllFiles runs tsc's semantic pass on pool, if it has not run already.
