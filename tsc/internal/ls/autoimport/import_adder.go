@@ -100,8 +100,7 @@ func (adder *importAdder) HasFixes() bool {
 
 // !!! referenceImport
 func (adder *importAdder) AddImportFromExportedSymbol(exportedSymbol *ast.Symbol, isValidTypeOnlyUseSite bool) {
-	symbol := adder.checker.GetMergedSymbol(adder.checker.SkipAlias(exportedSymbol))
-	exportInfos := adder.getAllExportsForSymbol(symbol, isValidTypeOnlyUseSite)
+	exportInfos := adder.getAllExportsForSymbol(exportedSymbol, isValidTypeOnlyUseSite)
 	if len(exportInfos) == 0 {
 		// If no exportInfo is found, this means export could not be resolved when we have filtered for autoImportFileExcludePatterns,
 		//     so we should not generate an import.

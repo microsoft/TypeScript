@@ -21,7 +21,7 @@ func TestExhaustiveCaseCompletionsTypeOnlyReexport(t *testing.T) {
 // @Filename: /e.ts
 export enum E { A = "A", B = "B" }
 // @Filename: /barrel.ts
-export type { E } from "./e";
+export type * from "./e";
 export declare const u: import("./e").E;
 // @Filename: /main.ts
 import { u } from "./barrel";
