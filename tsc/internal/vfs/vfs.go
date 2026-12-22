@@ -85,3 +85,18 @@ var (
 	// SkipDir is [fs.SkipDir].
 	SkipDir = fs.SkipDir //nolint:errname
 )
+
+// CallbackError reports a failure from a filesystem backed by external
+// callbacks. FS methods cannot return errors, so such a filesystem panics with
+// a *CallbackError; snapshot builds recover it and fail the request instead.
+type CallbackError struct {
+	Err error
+}
+
+func (e *CallbackError) Error() string {
+	return e.Err.Error()
+}
+
+func (e *CallbackError) Unwrap() error {
+	return e.Err
+}

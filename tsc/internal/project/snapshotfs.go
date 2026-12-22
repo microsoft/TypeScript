@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/microsoft/TypeScript/tsc/internal/collections"
@@ -30,24 +31,85 @@ type FileSource interface {
 	GetAccessibleEntries(path tspath.RootedDirectoryPath) vfs.Entries
 }
 
+// cachedLayeredFileSystem is the filesystem a single snapshot build reads
+// through. Until the build finishes, it converts *vfs.CallbackError panics from
+// the underlying filesystem into missing results and records the first error,
+// so the build completes and can report the failure instead of panicking.
 type cachedLayeredFileSystem struct {
 	*cachedvfs.FS
-	layered LayeredFileSystem
+	layered       LayeredFileSystem
+	buildFinished atomic.Bool
+	callbackError atomic.Pointer[vfs.CallbackError]
 }
 
-func newCachedLayeredFileSystem(fileSystem LayeredFileSystem) LayeredFileSystem {
+func newCachedLayeredFileSystem(fileSystem LayeredFileSystem) *cachedLayeredFileSystem {
 	return &cachedLayeredFileSystem{
 		FS:      cachedvfs.From(fileSystem),
 		layered: fileSystem,
 	}
 }
 
-func (fs *cachedLayeredFileSystem) GetFile(fileName tspath.RootedFilePath) FileHandle {
+// finishBuild stops recovering callback errors and returns the first one recorded.
+func (fs *cachedLayeredFileSystem) finishBuild() error {
+	fs.buildFinished.Store(true)
+	if err := fs.callbackError.Load(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (fs *cachedLayeredFileSystem) recoverCallbackError() {
+	if fs.buildFinished.Load() {
+		return
+	}
+	if r := recover(); r != nil {
+		err, ok := r.(*vfs.CallbackError)
+		if !ok {
+			panic(r)
+		}
+		fs.callbackError.CompareAndSwap(nil, err)
+	}
+}
+
+func (fs *cachedLayeredFileSystem) GetFile(fileName tspath.RootedFilePath) (handle FileHandle) {
+	defer fs.recoverCallbackError()
 	return fs.layered.GetFile(fileName)
 }
 
-func (fs *cachedLayeredFileSystem) GetFileByPath(fileName tspath.RootedFilePath, path tspath.PathKey) FileHandle {
+func (fs *cachedLayeredFileSystem) GetFileByPath(fileName tspath.RootedFilePath, path tspath.PathKey) (handle FileHandle) {
+	defer fs.recoverCallbackError()
 	return fs.layered.GetFileByPath(fileName, path)
+}
+
+func (fs *cachedLayeredFileSystem) ReadFile(path tspath.RootedFilePath) (contents string, ok bool) {
+	defer fs.recoverCallbackError()
+	return fs.FS.ReadFile(path)
+}
+
+func (fs *cachedLayeredFileSystem) FileExists(path tspath.RootedFilePath) (exists bool) {
+	defer fs.recoverCallbackError()
+	return fs.FS.FileExists(path)
+}
+
+func (fs *cachedLayeredFileSystem) DirectoryExists(path tspath.RootedDirectoryPath) (exists bool) {
+	defer fs.recoverCallbackError()
+	return fs.FS.DirectoryExists(path)
+}
+
+func (fs *cachedLayeredFileSystem) GetAccessibleEntries(path tspath.RootedDirectoryPath) (entries vfs.Entries) {
+	defer fs.recoverCallbackError()
+	return fs.FS.GetAccessibleEntries(path)
+}
+
+func (fs *cachedLayeredFileSystem) Realpath(path tspath.RootedPath) (realpath tspath.RootedPath) {
+	realpath = path
+	defer fs.recoverCallbackError()
+	return fs.FS.Realpath(path)
+}
+
+func (fs *cachedLayeredFileSystem) Stat(path tspath.RootedPath) (info vfs.FileInfo) {
+	defer fs.recoverCallbackError()
+	return fs.FS.Stat(path)
 }
 
 func (fs *cachedLayeredFileSystem) Overlays() map[tspath.PathKey]*Overlay {
@@ -187,7 +249,7 @@ func mergeCachedDirectoryEntries(directoryEntries vfs.Entries, cachedEntries dir
 }
 
 type snapshotFSBuilder struct {
-	fs                         LayeredFileSystem
+	fs                         *cachedLayeredFileSystem
 	cacheFiles                 *dirty.SyncMap[tspath.PathKey, *cachedFile]
 	cacheDirectories           *dirty.Map[tspath.PathKey, dirty.CloneableMap[tspath.PathKey, string]]
 	sourceBackedReplacements   collections.Set[tspath.PathKey]
@@ -201,14 +263,14 @@ func newSnapshotFSBuilderFromSource(
 	cacheDirectories map[tspath.PathKey]dirty.CloneableMap[tspath.PathKey, string],
 	nodeModulesRealpathAliases map[tspath.PathKey]*realpathAliasSet,
 ) *snapshotFSBuilder {
-	fs = newCachedLayeredFileSystem(fs)
+	cachedFS := newCachedLayeredFileSystem(fs)
 
 	return &snapshotFSBuilder{
-		fs:                         fs,
+		fs:                         cachedFS,
 		cacheFiles:                 dirty.NewSyncMap(cacheFiles),
 		cacheDirectories:           dirty.NewMap(cacheDirectories),
 		nodeModulesRealpathAliases: dirty.NewSyncMap(nodeModulesRealpathAliases),
-		caseSensitivity:            fs.CaseSensitivity(),
+		caseSensitivity:            cachedFS.CaseSensitivity(),
 	}
 }
 

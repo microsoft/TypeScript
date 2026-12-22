@@ -2,6 +2,8 @@ package core
 
 import (
 	"context"
+	"fmt"
+	"runtime/debug"
 	"sync"
 	"sync/atomic"
 
@@ -14,8 +16,24 @@ type WorkGroup interface {
 	Queue(fn func())
 
 	// RunAndWait runs all queued functions, blocking until they have all completed.
-	// A panic in a queued function is re-raised on the calling goroutine.
+	// A panic in a queued function is re-raised on the calling goroutine, wrapped in a
+	// *WorkerPanicError if it occurred on another goroutine.
 	RunAndWait()
+}
+
+// WorkerPanicError carries a panic from a WorkGroup goroutine along with that goroutine's stack.
+type WorkerPanicError struct {
+	Value any
+	Stack []byte
+}
+
+func (p *WorkerPanicError) Error() string {
+	return fmt.Sprintf("%v\n%s", p.Value, p.Stack)
+}
+
+func (p *WorkerPanicError) Unwrap() error {
+	err, _ := p.Value.(error)
+	return err
 }
 
 // A concurrency of 1 runs the functions on the goroutine that calls RunAndWait; 0 means no limit.
@@ -41,7 +59,7 @@ type parallelWorkGroup struct {
 	wg         sync.WaitGroup
 	semaphore  Semaphore
 	panicOnce  sync.Once
-	panicValue any
+	panicValue *WorkerPanicError
 }
 
 var _ WorkGroup = (*parallelWorkGroup)(nil)
@@ -54,7 +72,13 @@ func (w *parallelWorkGroup) Queue(fn func()) {
 	w.wg.Go(func() {
 		defer func() {
 			if r := recover(); r != nil {
-				w.panicOnce.Do(func() { w.panicValue = r })
+				w.panicOnce.Do(func() {
+					if p, ok := r.(*WorkerPanicError); ok {
+						w.panicValue = p
+					} else {
+						w.panicValue = &WorkerPanicError{Value: r, Stack: debug.Stack()}
+					}
+				})
 			}
 		}()
 		// Running functions call Queue, so waiting for a slot there would deadlock at the limit.

@@ -3,6 +3,7 @@ package core_test
 import (
 	"runtime"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -34,7 +35,16 @@ func TestWorkGroupPanic(t *testing.T) {
 				synctest.Wait()
 				assert.Equal(t, len(result), 0, "RunAndWait returned before all workers finished")
 				close(release)
-				assert.Equal(t, <-result, any("worker failed"))
+				recovered := <-result
+				if concurrency == 1 {
+					assert.Equal(t, recovered, any("worker failed"))
+				} else {
+					workerPanic, ok := recovered.(*core.WorkerPanicError)
+					assert.Assert(t, ok, "expected *core.WorkerPanicError, got %T", recovered)
+					assert.Equal(t, workerPanic.Value, any("worker failed"))
+					// The stack is the panicking worker's, not RunAndWait's caller's.
+					assert.Assert(t, strings.Contains(string(workerPanic.Stack), "TestWorkGroupPanic.func1.1.1.1()"), string(workerPanic.Stack))
+				}
 				<-completed
 			})
 		})

@@ -138,7 +138,8 @@ func TestAutoImportCloneRetainsRequestFileSystem(t *testing.T) {
 	assert.NilError(t, err)
 	baseSnapshot := session.snapshots[base.Snapshot].snapshot
 
-	clone := session.snapshotHost.CloneSnapshotWithAutoImports(ctx, baseSnapshot, "file:///index.ts", nil)
+	clone, err := session.snapshotHost.CloneSnapshotWithAutoImports(ctx, baseSnapshot, "file:///index.ts", nil)
+	assert.NilError(t, err)
 	defer clone.Deref()
 	content, ok := clone.ReadFile("/index.ts")
 	assert.Assert(t, ok)
