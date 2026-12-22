@@ -30,3 +30,20 @@ func TestModuleIDVariants(t *testing.T) {
 	assert.Equal(t, ambient.AsString(), "node:fs")
 	assert.Assert(t, ambient.IsAmbient())
 }
+
+func TestMatchesExportRequiresMatchingNameForDirectAndRenamedExports(t *testing.T) {
+	t.Parallel()
+
+	target := ExportID{ModuleID: fileModuleID(tspath.PathKey("/project/internal.ts")), ExportName: "Internal"}
+	assert.Assert(t, !matchesExport(&Export{
+		ExportID: target,
+	}, target, "Person", true))
+	assert.Assert(t, matchesExport(&Export{
+		ModuleID:   fileModuleID(tspath.PathKey("/project/person.ts")),
+		ExportName: "Person",
+		Target:     target,
+	}, target, "Person", true))
+	assert.Assert(t, matchesExport(&Export{
+		ExportID: target,
+	}, target, "Internal", true))
+}

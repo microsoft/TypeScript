@@ -384,12 +384,16 @@ func (adder *importAdder) getAllExportsForSymbol(symbol *ast.Symbol, isValidType
 	name := export.Name()
 	return adder.view.search(func(bucket *RegistryBucket) []*Export {
 		return core.Filter(bucket.Index.entries, func(e *Export) bool {
-			if e.IsTypeOnly && !isValidTypeOnlyUseSite {
-				return false
-			}
-			return e.ExportID == target || e.Target == target && e.Name() == name
+			return matchesExport(e, target, name, isValidTypeOnlyUseSite)
 		})
 	})
+}
+
+func matchesExport(export *Export, target ExportID, name string, isValidTypeOnlyUseSite bool) bool {
+	if export.IsTypeOnly && !isValidTypeOnlyUseSite {
+		return false
+	}
+	return export.Name() == name && (export.ExportID == target || export.Target == target)
 }
 
 func TypeToAutoImportableTypeNode(
