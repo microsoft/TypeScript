@@ -373,10 +373,21 @@ func (adder *importAdder) getNewImportEntry(moduleSpecifier string, importKind l
 }
 
 func (adder *importAdder) getAllExportsForSymbol(symbol *ast.Symbol) []*Export {
-	if export := SymbolToExport(symbol, adder.checker); export != nil {
-		return adder.view.SearchByExportID(export.ExportID)
+	export := SymbolToExport(symbol, adder.checker)
+	if export == nil {
+		return nil
 	}
-	return nil
+	target := export.ExportID
+	if export.Target != (ExportID{}) {
+		target = export.Target
+	}
+	// Include same-named re-exports of the symbol so existing imports of re-exporting modules can be reused.
+	name := export.Name()
+	return adder.view.search(func(bucket *RegistryBucket) []*Export {
+		return core.Filter(bucket.Index.entries, func(e *Export) bool {
+			return e.ExportID == target || e.Target == target && e.Name() == name
+		})
+	})
 }
 
 func TypeToAutoImportableTypeNode(
