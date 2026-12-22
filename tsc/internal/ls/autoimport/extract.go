@@ -204,7 +204,7 @@ func (e *symbolExtractor) extractFromSymbol(name string, symbol *ast.Symbol, mod
 		for _, reexportedSymbol := range allExports {
 			export, _ := e.createExport(reexportedSymbol, moduleID, moduleFileName, ExportSyntaxStar, file, checkerLease)
 			if export != nil {
-				export.IsTypeOnly = export.IsTypeOnly || core.Some(symbol.Declarations(), ast.IsPartOfTypeOnlyImportOrExportDeclaration)
+				export.IsTypeOnly = export.IsTypeOnly || checkerLease.GetChecker().GetTypeOnlyExportStarDeclaration(symbol.Parent(), reexportedSymbol.Name()) != nil
 				parent := checkerLease.GetChecker().GetMergedSymbol(reexportedSymbol.Parent())
 				if parent != nil && parent.IsExternalModule() {
 					if targetModuleID, ok := e.getModuleIDForSymbol(parent); ok {

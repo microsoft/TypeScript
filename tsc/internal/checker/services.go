@@ -129,6 +129,11 @@ func (c *Checker) GetExportsOfModule(symbol *ast.Symbol) []*ast.Symbol {
 	return symbolsToArray(c.getExportsOfModule(symbol))
 }
 
+func (c *Checker) GetTypeOnlyExportStarDeclaration(moduleSymbol *ast.Symbol, name string) *ast.Node {
+	c.getExportsOfModule(moduleSymbol)
+	return c.moduleSymbolLinks.Get(moduleSymbol).typeOnlyExportStarMap[name]
+}
+
 func (c *Checker) ForEachExportAndPropertyOfModule(moduleSymbol *ast.Symbol, cb func(*ast.Symbol, string)) {
 	for key, exportedSymbol := range c.getExportsOfModule(moduleSymbol).All() {
 		if !isReservedMemberName(key) {

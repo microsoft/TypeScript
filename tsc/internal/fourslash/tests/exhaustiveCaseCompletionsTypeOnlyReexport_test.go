@@ -20,8 +20,10 @@ func TestExhaustiveCaseCompletionsTypeOnlyReexport(t *testing.T) {
 // @moduleResolution: bundler
 // @Filename: /e.ts
 export enum E { A = "A", B = "B" }
-// @Filename: /barrel.ts
+// @Filename: /middle.ts
 export type * from "./e";
+// @Filename: /barrel.ts
+export * from "./middle";
 export declare const u: import("./e").E;
 // @Filename: /main.ts
 import { u } from "./barrel";
@@ -56,5 +58,42 @@ switch (u) {
 				},
 			},
 		},
+	})
+}
+
+func TestExhaustiveCaseCompletionsMixedTypeOnlyAndValueStarExports(t *testing.T) {
+	t.Parallel()
+	defer testutil.RecoverAndFail(t, "Panic on fourslash test")
+	const content = `// @newline: LF
+// @verbatimModuleSyntax: true
+// @module: esnext
+// @moduleResolution: bundler
+// @Filename: /types.ts
+export enum T { A = "A", B = "B" }
+// @Filename: /values.ts
+export enum V { A = "A", B = "B" }
+// @Filename: /barrel.ts
+export type * from "./types";
+export * from "./values";
+export declare const u: import("./types").T;
+export declare const v: import("./values").V;
+// @Filename: /main.ts
+import { u, v } from "./barrel";
+switch (v) {
+    case/*1*/
+}`
+	f, done := fourslash.NewFourslash(t, fourslash.GetDefaultCapabilitiesWithOptions(&fourslash.ClientCapabilitiesOptions{
+		CompletionItem: &lsproto.ClientCompletionItemOptions{
+			SnippetSupport: new(true),
+		},
+	}), content)
+	defer done()
+	f.VerifyApplyCodeActionFromCompletion(t, new("1"), &fourslash.ApplyCodeActionFromCompletionOptions{
+		Name:   "case V.A: ...",
+		Source: "SwitchCases/",
+		NewFileContent: new(`import { u, V, v } from "./barrel";
+switch (v) {
+    case
+}`),
 	})
 }
