@@ -62,6 +62,16 @@ const (
 	jsdocScannerInfoHasSeeOrLink
 )
 
+// A missing delimiter invalidates the entire trial. Its diagnostics would
+// be discarded on rewind, but a nested lookahead can still roll back the failure.
+type typeArgumentState uint8
+
+const (
+	typeArgumentNone typeArgumentState = iota
+	typeArgumentSpeculating
+	typeArgumentFailed
+)
+
 type Parser struct {
 	scanner *scanner.Scanner
 	factory ast.NodeFactory
@@ -82,6 +92,7 @@ type Parser struct {
 	statementHasAwaitIdentifier bool
 	hasDeprecatedTag            bool
 	hasParseError               bool
+	typeArgumentState           typeArgumentState
 
 	identifierCount            int
 	notParenthesizedArrow      collections.Set[int]
@@ -349,6 +360,7 @@ type ParserState struct {
 	reparsedClonesLen           int
 	statementHasAwaitIdentifier bool
 	hasParseError               bool
+	typeArgumentState           typeArgumentState
 	commonJSModuleIndicator     *ast.Node
 	jsdocHasCommonJSConstruct   bool
 }
@@ -363,6 +375,7 @@ func (p *Parser) mark() ParserState {
 		reparsedClonesLen:           len(p.reparsedClones),
 		statementHasAwaitIdentifier: p.statementHasAwaitIdentifier,
 		hasParseError:               p.hasParseError,
+		typeArgumentState:           p.typeArgumentState,
 		commonJSModuleIndicator:     p.commonJSModuleIndicator,
 		jsdocHasCommonJSConstruct:   p.jsdocHasCommonJSConstruct,
 	}
@@ -378,6 +391,7 @@ func (p *Parser) rewind(state ParserState) {
 	p.reparsedClones = p.reparsedClones[0:state.reparsedClonesLen]
 	p.statementHasAwaitIdentifier = state.statementHasAwaitIdentifier
 	p.hasParseError = state.hasParseError
+	p.typeArgumentState = state.typeArgumentState
 	p.commonJSModuleIndicator = state.commonJSModuleIndicator
 	p.jsdocHasCommonJSConstruct = state.jsdocHasCommonJSConstruct
 }
@@ -678,6 +692,7 @@ func (p *Parser) parseListIndex(kind ParsingContext, parseElement func(p *Parser
 	for i := 0; !p.isListTerminator(kind); i++ {
 		if p.isListElement(kind, false /*inErrorRecovery*/) {
 			elt := parseElement(p, len(list))
+			debug.Assert(elt != nil, "Recovering list elements must produce a node")
 			if len(p.reparseList) != 0 {
 				for _, e := range p.reparseList {
 					// Propagate @typedef type alias declarations outwards to a context that permits them.
@@ -707,19 +722,18 @@ func (p *Parser) parseList(kind ParsingContext, parseElement func(p *Parser) *as
 	return p.newNodeList(core.NewTextRange(pos, p.nodePos()), nodes)
 }
 
-// Return a non-nil (but possibly empty) slice if parsing was successful, or nil if parseElement returned nil
+// A nil list signals that an element or the enclosing type argument trial failed.
 func (p *Parser) parseDelimitedList(kind ParsingContext, parseElement func(p *Parser) *ast.Node) *ast.NodeList {
 	pos := p.nodePos()
 	saveParsingContexts := p.parsingContexts
 	p.parsingContexts |= 1 << kind
 	list := make([]*ast.Node, 0, 16)
-	for {
+	for p.typeArgumentState != typeArgumentFailed {
 		if p.isListElement(kind, false /*inErrorRecovery*/) {
 			startPos := p.nodePos()
 			element := parseElement(p)
-			if element == nil {
+			if element == nil || kind == PCTypeArguments && p.typeArgumentState == typeArgumentFailed {
 				p.parsingContexts = saveParsingContexts
-				// Return nil to indicate parseElement failed
 				return nil
 			}
 			list = append(list, element)
@@ -766,11 +780,13 @@ func (p *Parser) parseDelimitedList(kind ParsingContext, parseElement func(p *Pa
 }
 
 // Return a non-nil (but possibly empty) NodeList if parsing was successful, a missing NodeList if the opening
-// token wasn't found, or nil if parseElement returned nil.
+// token wasn't found, or nil if the list failed to parse.
 func (p *Parser) parseBracketedList(kind ParsingContext, parseElement func(p *Parser) *ast.Node, opening ast.Kind, closing ast.Kind) *ast.NodeList {
 	if p.parseExpected(opening) {
 		result := p.parseDelimitedList(kind, parseElement)
-		p.parseExpected(closing)
+		if result != nil {
+			p.parseExpected(closing)
+		}
 		return result
 	}
 	return p.createMissingList()
@@ -1067,6 +1083,17 @@ func (p *Parser) parseExpectedWithDiagnostic(kind ast.Kind, message *diagnostics
 			p.nextToken()
 		}
 		return true
+	}
+	switch kind {
+	case ast.KindOpenParenToken, ast.KindCloseParenToken,
+		ast.KindOpenBracketToken, ast.KindCloseBracketToken,
+		ast.KindOpenBraceToken, ast.KindCloseBraceToken,
+		ast.KindGreaterThanToken, ast.KindEqualsGreaterThanToken,
+		ast.KindCommaToken, ast.KindSemicolonToken:
+		if p.typeArgumentState != typeArgumentNone && p.contextFlags&ast.NodeFlagsJSDoc == 0 {
+			p.typeArgumentState = typeArgumentFailed
+			return false
+		}
 	}
 	// Report specific message if provided with one.  Otherwise, report generic fallback message.
 	if message != nil {
@@ -3197,7 +3224,7 @@ func (p *Parser) parseImportType() *ast.Node {
 		p.parseExpected(ast.KindColonToken)
 		attributes = p.parseImportAttributes(currentToken, true /*skipKeyword*/)
 		p.parseOptional(ast.KindCommaToken)
-		if !p.parseExpected(ast.KindCloseBraceToken) {
+		if !p.parseExpected(ast.KindCloseBraceToken) && p.typeArgumentState != typeArgumentFailed {
 			if len(p.diagnostics) != 0 {
 				lastDiagnostic := p.diagnostics[len(p.diagnostics)-1]
 				if lastDiagnostic.Code() == diagnostics.X_0_expected.Code() {
@@ -3244,7 +3271,7 @@ func (p *Parser) parseImportAttributes(token ast.Kind, skipKeyword bool) *ast.No
 	if p.parseExpected(ast.KindOpenBraceToken) {
 		multiLine = p.hasPrecedingLineBreak()
 		elements = p.parseDelimitedList(PCImportAttributes, (*Parser).parseImportAttribute)
-		if !p.parseExpected(ast.KindCloseBraceToken) {
+		if !p.parseExpected(ast.KindCloseBraceToken) && p.typeArgumentState != typeArgumentFailed {
 			if len(p.diagnostics) != 0 {
 				lastDiagnostic := p.diagnostics[len(p.diagnostics)-1]
 				if lastDiagnostic.Code() == diagnostics.X_0_expected.Code() {
@@ -3875,11 +3902,10 @@ func (p *Parser) parseTemplateTypeSpan() *ast.Node {
 }
 
 func (p *Parser) parseLiteralOfTemplateSpan(isTaggedTemplate bool) *ast.Node {
-	if p.token == ast.KindCloseBraceToken {
+	if p.parseExpectedWithoutAdvancing(ast.KindCloseBraceToken) {
 		p.reScanTemplateToken(isTaggedTemplate)
 		return p.parseTemplateMiddleOrTail()
 	}
-	p.parseErrorAtCurrentToken(diagnostics.X_0_expected, scanner.TokenToString(ast.KindCloseBraceToken))
 	return p.finishNode(p.factory.NewTemplateTail("", "", ast.TokenFlagsNone), p.nodePos())
 }
 
@@ -3996,9 +4022,10 @@ func (p *Parser) skipParameterStart() bool {
 	}
 	if p.token == ast.KindOpenBracketToken || p.token == ast.KindOpenBraceToken {
 		// Return true if we can parse an array or object binding pattern with no errors
+		previousState := p.typeArgumentState
 		previousErrorCount := len(p.diagnostics)
 		p.parseIdentifierOrPattern()
-		return previousErrorCount == len(p.diagnostics)
+		return previousErrorCount == len(p.diagnostics) && previousState == p.typeArgumentState
 	}
 	return false
 }
@@ -4226,7 +4253,12 @@ func (p *Parser) parseExpressionAllowIn() *ast.Expression {
 }
 
 func (p *Parser) parseAssignmentExpressionOrHigher() *ast.Expression {
-	return p.parseAssignmentExpressionOrHigherWorker(true /*allowReturnTypeInArrowFunction*/)
+	// Recovery inside a computed name or initializer cannot invalidate an enclosing type.
+	savedState := p.typeArgumentState
+	p.typeArgumentState = typeArgumentNone
+	result := p.parseAssignmentExpressionOrHigherWorker(true /*allowReturnTypeInArrowFunction*/)
+	p.typeArgumentState = savedState
+	return result
 }
 
 func (p *Parser) parseAssignmentExpressionOrHigherWorker(allowReturnTypeInArrowFunction bool) *ast.Expression {
@@ -5464,15 +5496,20 @@ func (p *Parser) tryParseTypeArgumentsInExpression() *ast.NodeList {
 	state := p.mark()
 	if p.reScanLessThanToken() == ast.KindLessThanToken {
 		p.nextToken()
+		p.typeArgumentState = typeArgumentSpeculating
 		typeArguments := p.parseDelimitedList(PCTypeArguments, (*Parser).parseType)
-		// If it doesn't have the closing `>` then it's definitely not an type argument list.
-		if p.reScanGreaterThanToken() == ast.KindGreaterThanToken {
+		// In `f(a < b, (c > (d)))`, inserting a missing ')' would let the
+		// comparison's '>' close the type arguments. Other diagnostics, such
+		// as a missing type in `f<A,,B>()`, still allow a generic call.
+		if p.typeArgumentState == typeArgumentSpeculating &&
+			p.reScanGreaterThanToken() == ast.KindGreaterThanToken {
 			p.nextToken()
 			// We successfully parsed a type argument list. The next token determines whether we want to
 			// treat it as such. If the type argument list is followed by `(` or a template literal, as in
 			// `f<number>(42)`, we favor the type argument interpretation even though JavaScript would view
 			// it as a relational expression.
 			if p.canFollowTypeArgumentsInExpression() {
+				p.typeArgumentState = state.typeArgumentState
 				return typeArguments
 			}
 		}
