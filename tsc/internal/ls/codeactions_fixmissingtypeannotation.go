@@ -1195,16 +1195,7 @@ func (f *isolatedDeclarationsFixer) typeToMinimizedReferenceType(t *checker.Type
 			}
 		}
 	}
-	// Convert import type references (e.g. import("./path").Name) to simple type references
-	// and import the referenced symbols
-	referenceTypeNode, importableSymbols := autoimport.TryGetAutoImportableReferenceFromTypeNode(typeNode, idToSymbol)
-	if referenceTypeNode != nil {
-		typeNode = referenceTypeNode
-		for _, sym := range importableSymbols {
-			f.importAdder.AddImportFromExportedSymbol(sym, true /*isValidTypeOnlyUseSite*/)
-		}
-	}
-	return typeNode
+	return autoimport.TypeNodeToAutoImportableTypeNode(typeNode, f.importAdder, idToSymbol, true /*isValidTypeOnlyUseSite*/)
 }
 
 // endOfRequiredTypeParameters finds the number of type arguments that are
