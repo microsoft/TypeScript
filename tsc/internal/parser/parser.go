@@ -72,6 +72,11 @@ const (
 	typeArgumentFailed
 )
 
+type typeLookaheadKey struct {
+	pos          core.TextPos
+	contextFlags ast.NodeFlags
+}
+
 type Parser struct {
 	scanner *scanner.Scanner
 	factory ast.NodeFactory
@@ -96,6 +101,8 @@ type Parser struct {
 
 	identifierCount            int
 	notParenthesizedArrow      collections.Set[int]
+	failedTypeArguments        collections.Set[typeLookaheadKey]
+	functionTypeStarts         map[typeLookaheadKey]bool
 	nodeSliceArena             core.Arena[*ast.Node]
 	stringSliceArena           core.Arena[string]
 	jsdocInfos                 []JSDocInfo
@@ -3183,17 +3190,31 @@ func (p *Parser) reScanTemplateToken(isTaggedTemplate bool) ast.Kind {
 }
 
 func (p *Parser) parseTypeArgumentsOfTypeReference() *ast.NodeList {
-	if !p.hasPrecedingLineBreak() && p.reScanLessThanToken() == ast.KindLessThanToken {
-		return p.parseTypeArguments()
+	if p.hasPrecedingLineBreak() {
+		return nil
 	}
-	return nil
+	return p.parseTypeArgumentsWorker(true /*reScanLessThan*/)
 }
 
 func (p *Parser) parseTypeArguments() *ast.NodeList {
-	if p.token == ast.KindLessThanToken {
-		return p.parseBracketedList(PCTypeArguments, (*Parser).parseType, ast.KindLessThanToken, ast.KindGreaterThanToken)
+	return p.parseTypeArgumentsWorker(false /*reScanLessThan*/)
+}
+
+func (p *Parser) parseTypeArgumentsWorker(reScanLessThan bool) *ast.NodeList {
+	if reScanLessThan {
+		p.reScanLessThanToken()
 	}
-	return nil
+	if p.token != ast.KindLessThanToken {
+		return nil
+	}
+	key, cacheable := p.typeLookaheadKey()
+	speculating := p.typeArgumentState == typeArgumentSpeculating
+	arguments := p.parseBracketedList(PCTypeArguments, (*Parser).parseType, ast.KindLessThanToken, ast.KindGreaterThanToken)
+	// In a < b < c < d, each inner '<' will be tried again as an expression suffix.
+	if speculating && cacheable && p.typeArgumentState == typeArgumentFailed {
+		p.failedTypeArguments.Add(key)
+	}
+	return arguments
 }
 
 func (p *Parser) nextIsStartOfTypeOfImportType() bool {
@@ -3992,6 +4013,30 @@ func (p *Parser) nextIsUnambiguouslyStartOfFunctionType() bool {
 		// ( ...
 		return true
 	}
+	if (p.token != ast.KindOpenBracketToken && p.token != ast.KindOpenBraceToken) || p.parsingContexts&(1<<PCTypeArguments) == 0 {
+		return p.isFunctionTypeParameter()
+	}
+	// A computed name can be parsed first in a binding pattern and again in a
+	// type literal. Repeating nested lookahead doubles the work at each level.
+	key, cacheable := p.typeLookaheadKey()
+	if !cacheable {
+		return p.isFunctionTypeParameter()
+	}
+	if result, ok := p.functionTypeStarts[key]; ok {
+		return result
+	}
+	result := p.isFunctionTypeParameter()
+	if p.parsingContexts&(1<<PCObjectBindingElements|1<<PCArrayBindingElements) == 0 {
+		return result
+	}
+	if p.functionTypeStarts == nil {
+		p.functionTypeStarts = make(map[typeLookaheadKey]bool)
+	}
+	p.functionTypeStarts[key] = result
+	return result
+}
+
+func (p *Parser) isFunctionTypeParameter() bool {
 	if p.skipParameterStart() {
 		// We successfully skipped modifiers (if any) and an identifier or binding pattern,
 		// now see if we have something that indicates a parameter declaration
@@ -4088,8 +4133,7 @@ func (p *Parser) parseDecoratorExpression() *ast.Expression {
 		pos := p.nodePos()
 		awaitExpression := p.parseIdentifierWithDiagnostic(diagnostics.Expression_expected, nil)
 		p.nextToken()
-		memberExpression := p.parseMemberExpressionRest(pos, awaitExpression /*allowOptionalChain*/, true)
-		return p.parseCallExpressionRest(pos, memberExpression)
+		return p.parseCallExpressionRest(pos, awaitExpression)
 	}
 	return p.parseLeftHandSideExpressionOrHigher()
 }
@@ -5378,7 +5422,7 @@ func (p *Parser) parseLeftHandSideExpressionOrHigher() *ast.Expression {
 	//      MemberExpression
 	//      CallExpression
 	//
-	// See comment in parseMemberExpressionOrHigher on how we replaced NewExpression with
+	// See comment in parseMemberExpressionRest on how we replaced NewExpression with
 	// MemberExpression to make our lives easier.
 	//
 	// to best understand the below code, it's important to see how CallExpression expands
@@ -5396,8 +5440,7 @@ func (p *Parser) parseLeftHandSideExpressionOrHigher() *ast.Expression {
 	// Because of the recursion in these calls, we need to bottom out first. There are three
 	// bottom out states we can run into: 1) We see 'super' which must start either of
 	// the last two CallExpression productions. 2) We see 'import' which must start import call.
-	// 3)we have a MemberExpression which either completes the LeftHandSideExpression,
-	// or starts the beginning of the first four CallExpression productions.
+	// 3) A primary expression starts a member expression or a call.
 	pos := p.nodePos()
 	var expression *ast.Expression
 	if p.token == ast.KindImportKeyword {
@@ -5422,12 +5465,12 @@ func (p *Parser) parseLeftHandSideExpressionOrHigher() *ast.Expression {
 				p.sourceFlags |= ast.NodeFlagsPossiblyContainsImportMeta
 			}
 		} else {
-			expression = p.parseMemberExpressionOrHigher()
+			expression = p.parsePrimaryExpression()
 		}
 	} else if p.token == ast.KindSuperKeyword {
 		expression = p.parseSuperExpression()
 	} else {
-		expression = p.parseMemberExpressionOrHigher()
+		expression = p.parsePrimaryExpression()
 	}
 	// Now, we *may* be complete.  However, we might have consumed the start of a
 	// CallExpression or OptionalExpression.  As such, we need to consume the rest
@@ -5485,12 +5528,25 @@ func (p *Parser) isTemplateStartOfTaggedTemplate() bool {
 	return p.token == ast.KindNoSubstitutionTemplateLiteral || p.token == ast.KindTemplateHead
 }
 
+func (p *Parser) typeLookaheadKey() (typeLookaheadKey, bool) {
+	// An existing diagnostic at this position can suppress an error during lookahead.
+	if p.typeArgumentState == typeArgumentFailed || p.contextFlags&ast.NodeFlagsJSDoc != 0 || p.hasParseError ||
+		len(p.diagnostics) != 0 && p.diagnostics[len(p.diagnostics)-1].Pos() >= p.nodePos() {
+		return typeLookaheadKey{}, false
+	}
+	return typeLookaheadKey{pos: core.TextPos(p.scanner.TokenStart()), contextFlags: p.contextFlags}, true
+}
+
 func (p *Parser) tryParseTypeArgumentsInExpression() *ast.NodeList {
 	// TypeArguments must not be parsed in JavaScript files to avoid ambiguity with binary operators.
 	// Check the cheap preconditions before saving the parser state: unless the current token is `<`
 	// (or `<<`, which reScanLessThanToken would split), there is nothing to speculatively parse and
 	// the mark/rewind would be a no-op.
 	if p.contextFlags&ast.NodeFlagsJavaScriptFile != 0 || (p.token != ast.KindLessThanToken && p.token != ast.KindLessThanLessThanToken) {
+		return nil
+	}
+	key, cacheable := p.typeLookaheadKey()
+	if cacheable && p.failedTypeArguments.Has(key) {
 		return nil
 	}
 	state := p.mark()
@@ -5515,6 +5571,9 @@ func (p *Parser) tryParseTypeArgumentsInExpression() *ast.NodeList {
 		}
 	}
 	p.rewind(state)
+	if cacheable && p.parsingContexts&(1<<PCTypeArguments) != 0 {
+		p.failedTypeArguments.Add(key)
+	}
 	return nil
 }
 
@@ -5537,7 +5596,7 @@ func (p *Parser) canFollowTypeArgumentsInExpression() bool {
 	return p.hasPrecedingLineBreak() || p.isBinaryOperator() || !p.isStartOfExpression()
 }
 
-func (p *Parser) parseMemberExpressionOrHigher() *ast.Node {
+func (p *Parser) parseMemberExpressionRest(pos int, expression *ast.Expression, allowOptionalChain bool) *ast.Expression {
 	// Note: to make our lives simpler, we decompose the NewExpression productions and
 	// place ObjectCreationExpression and FunctionExpression into PrimaryExpression.
 	// like so:
@@ -5585,12 +5644,6 @@ func (p *Parser) parseMemberExpressionOrHigher() *ast.Node {
 	//
 	// Because CallExpression and MemberExpression are left recursive, we need to bottom out
 	// of the recursion immediately.  So we parse out a primary expression to start with.
-	pos := p.nodePos()
-	expression := p.parsePrimaryExpression()
-	return p.parseMemberExpressionRest(pos, expression, true /*allowOptionalChain*/)
-}
-
-func (p *Parser) parseMemberExpressionRest(pos int, expression *ast.Expression, allowOptionalChain bool) *ast.Expression {
 	for {
 		var questionDotToken *ast.Node
 		isPropertyAccess := false
