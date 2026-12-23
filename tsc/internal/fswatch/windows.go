@@ -5,6 +5,7 @@ package fswatch
 import (
 	"errors"
 	"fmt"
+	"runtime"
 	"sync"
 	"syscall"
 	"unsafe"
@@ -56,11 +57,12 @@ import (
 //	└──────────────────────────────────────────────────────────────┘
 //
 // Goroutines and threading:
-//   - One goroutine per watch (run). It blocks in WaitForSingleObject
-//     waiting for ReadDirectoryChangesW completions. processCompletion and
-//     processOne execute on this goroutine. There is no shared event loop.
+//   - One goroutine per watch (run), locked to its OS thread. It blocks in
+//     WaitForSingleObject waiting for ReadDirectoryChangesW completions.
+//     processCompletion and processOne execute on this goroutine. There is
+//     no shared event loop.
 //   - subscribe runs on the caller's goroutine. It opens the directory handle,
-//     arms the first ReadDirectoryChangesW, and spawns run().
+//     spawns run(), and waits for it to arm the first ReadDirectoryChangesW.
 //   - closeWatch runs on the caller's goroutine. It closes stopCh, which
 //     triggers CancelIoEx (from a helper goroutine inside run's wait), waking
 //     the run goroutine so it can exit cleanly.
@@ -77,10 +79,9 @@ import (
 // WatchDirectory flow:
 //  1. Open the directory with CreateFile (FILE_FLAG_BACKUP_SEMANTICS |
 //     FILE_FLAG_OVERLAPPED) on the caller's goroutine.
-//  2. Arm the first ReadDirectoryChangesW synchronously so that any
-//     filesystem operation after WatchDirectory returns is guaranteed to be
-//     observed.
-//  3. Spawn the run() goroutine.
+//  2. Spawn the run() goroutine and wait for it to arm the first
+//     ReadDirectoryChangesW so that any filesystem operation after
+//     WatchDirectory returns is guaranteed to be observed.
 //
 // Event dispatch (processCompletion / processOne, on run goroutine):
 //  1. Wait for the overlapped read to complete (WaitForSingleObject).
@@ -151,7 +152,6 @@ type windowsSubscription struct {
 	stopCh      chan struct{}
 	doneCh      chan struct{}
 	bufBytes    int
-	first       *windowsRead
 }
 
 type windowsRead struct {
@@ -234,7 +234,9 @@ func (s *windowsSubscription) beginRead() (*windowsRead, error) {
 
 func (r *windowsRead) wait(s *windowsSubscription) (uint32, error, error) {
 	stopWait := make(chan struct{})
+	cancelDone := make(chan struct{})
 	go func() {
+		defer close(cancelDone)
 		select {
 		case <-s.stopCh:
 			_ = windows.CancelIoEx(s.handle, &r.overlapped)
@@ -244,6 +246,8 @@ func (r *windowsRead) wait(s *windowsSubscription) (uint32, error, error) {
 	}()
 	_, waitErr := windows.WaitForSingleObject(r.event, windows.INFINITE)
 	close(stopWait)
+	// run closes s.handle after we return; don't let the cancel outlive it.
+	<-cancelDone
 	var bytes uint32
 	completionErr := windows.GetOverlappedResult(s.handle, &r.overlapped, &bytes, false)
 	_ = windows.CloseHandle(r.event)
@@ -253,23 +257,31 @@ func (r *windowsRead) wait(s *windowsSubscription) (uint32, error, error) {
 // run is the per-watch goroutine. It loops on ReadDirectoryChangesW
 // until the watch is stopped or an unrecoverable error occurs.
 //
+// All reads are issued from run's locked OS thread: CancelIoEx needs an APC
+// on the issuing thread, which won't run while that thread is blocked in
+// synchronous I/O (such as another goroutine reading stdin).
+//
 // We close the directory handle here in a defer (not in stop()) to
 // guarantee that any in-flight ReadDirectoryChangesW has completed and
 // GetOverlappedResult has returned before the handle becomes invalid.
 // Closing the handle from another goroutine while we're mid-syscall on
 // it is undefined behavior on Windows.
-func (s *windowsSubscription) run() {
+func (s *windowsSubscription) run(armed chan<- error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
 	defer close(s.doneCh)
 	defer func() { _ = windows.CloseHandle(s.handle) }()
-	if s.first == nil {
-		// subscribe always arms the initial read before spawning run.
+	current, err := s.beginRead()
+	if err == nil && current == nil {
+		// Nothing can stop the subscription before subscribe returns.
 		// Guard the invariant rather than silently producing a watch
 		// that delivers neither events nor errors if it ever breaks.
-		s.fatal(&dirWatchError{err: errors.New("fswatch: windows: missing initial read"), dirWatch: s.dirWatch})
+		err = &dirWatchError{err: errors.New("fswatch: windows: missing initial read"), dirWatch: s.dirWatch}
+	}
+	armed <- err
+	if err != nil {
 		return
 	}
-	current := s.first
-	s.first = nil
 	for {
 		bytes, waitErr, gErr := current.wait(s)
 		if waitErr != nil && gErr != nil {
@@ -445,19 +457,16 @@ func (b *windowsBackend) subscribe(w *dirWatch) error {
 	if err != nil {
 		return err
 	}
-	// Arm the first ReadDirectoryChangesW synchronously so that any file
+	// Wait for run to arm the first ReadDirectoryChangesW so that any file
 	// operation a caller performs after subscribe returns is guaranteed
-	// to be observed. Doing this in run() would race the spawning
-	// goroutine with the caller's first filesystem op, occasionally
-	// missing the initial create event or seeing it as a stray modify.
-	first, err := sub.beginRead()
-	if err != nil {
-		_ = windows.CloseHandle(sub.handle)
+	// to be observed.
+	armed := make(chan error, 1)
+	go sub.run(armed)
+	if err := <-armed; err != nil {
+		<-sub.doneCh
 		return err
 	}
-	sub.first = first
 	w.state = sub
-	go sub.run()
 	return nil
 }
 
