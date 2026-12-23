@@ -103,6 +103,12 @@ func (p UserPreferences) Equal(other UserPreferences) bool {
 
 type ModuleSpecifierOptions struct {
 	OverrideImportMode core.ResolutionMode
+	// ExcludeSpecifier rejects candidates before choosing a preferred specifier.
+	ExcludeSpecifier func(string) bool
+}
+
+func (o ModuleSpecifierOptions) excludes(specifier string) bool {
+	return specifier != "" && o.ExcludeSpecifier != nil && o.ExcludeSpecifier(specifier)
 }
 
 type RelativePreferenceKind uint8
