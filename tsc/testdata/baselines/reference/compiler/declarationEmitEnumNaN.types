@@ -15,11 +15,11 @@ export declare enum E {
 
     C = Infinity,
 >C : E.C
->Infinity : number
+>Infinity : Infinity
 
     D = -Infinity,
 >D : E.D
->-Infinity : number
->Infinity : number
+>-Infinity : -Infinity
+>Infinity : Infinity
 }
 

@@ -3483,6 +3483,16 @@ func (b *NodeBuilderImpl) typeToTypeNode(t *Type) *ast.TypeNode {
 	}
 	if t.flags&TypeFlagsNumberLiteral != 0 {
 		value := t.AsLiteralType().value.(jsnum.Number)
+		if value.IsInf() && b.ctx.internalFlags&nodebuilder.InternalFlagsNoInfinityLiteralType == 0 {
+			if value < 0 {
+				b.ctx.approximateLength += len("-Infinity")
+				return b.f.NewLiteralTypeNode(b.f.NewPrefixUnaryExpression(ast.KindMinusToken, b.f.NewIdentifier("Infinity")))
+			}
+			if b.ch.resolveName(b.ctx.enclosingDeclaration, "Infinity", ast.SymbolFlagsType, nil /*nameNotFoundMessage*/, false /*isUse*/, false /*excludeGlobals*/) == nil {
+				b.ctx.approximateLength += len("Infinity")
+				return b.f.NewTypeReferenceNode(b.f.NewIdentifier("Infinity"), nil)
+			}
+		}
 		b.ctx.approximateLength += len(value.String())
 		if value < 0 {
 			return b.f.NewLiteralTypeNode(b.f.NewPrefixUnaryExpression(ast.KindMinusToken, b.f.NewNumericLiteral(value.String()[1:], ast.TokenFlagsNone)))

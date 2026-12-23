@@ -49,9 +49,9 @@ globalThis.Float64Array // ok
 >Float64Array : Float64ArrayConstructor
 
 globalThis.Infinity // ok
->globalThis.Infinity : number
+>globalThis.Infinity : Infinity
 >globalThis : typeof globalThis
->Infinity : number
+>Infinity : Infinity
 
 declare let test1: (typeof globalThis)['x'] // ok
 >test1 : number

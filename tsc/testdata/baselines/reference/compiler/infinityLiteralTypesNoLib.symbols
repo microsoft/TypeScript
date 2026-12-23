@@ -1,0 +1,21 @@
+//// [tests/cases/compiler/infinityLiteralTypesNoLib.ts] ////
+
+=== infinityLiteralTypesNoLib.ts ===
+export type Pos = Infinity;
+>Pos : Symbol(Pos, Decl(infinityLiteralTypesNoLib.ts, 0, 0))
+>Infinity : Symbol(Infinity)
+
+export type Neg = -Infinity;
+>Neg : Symbol(Neg, Decl(infinityLiteralTypesNoLib.ts, 0, 27))
+
+export const p: Infinity = 1e999;
+>p : Symbol(p, Decl(infinityLiteralTypesNoLib.ts, 2, 12))
+>Infinity : Symbol(Infinity)
+
+export const n: -Infinity = -1e999;
+>n : Symbol(n, Decl(infinityLiteralTypesNoLib.ts, 3, 12))
+
+export const bad: Infinity = -1e999;
+>bad : Symbol(bad, Decl(infinityLiteralTypesNoLib.ts, 4, 12))
+>Infinity : Symbol(Infinity)
+

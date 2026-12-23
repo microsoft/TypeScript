@@ -9,6 +9,7 @@ import (
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
+	"github.com/microsoft/TypeScript/tsc/internal/jsnum"
 	"github.com/microsoft/TypeScript/tsc/internal/scanner"
 	"github.com/microsoft/TypeScript/tsc/internal/sourcemap"
 	"github.com/microsoft/TypeScript/tsc/internal/stringutil"
@@ -313,7 +314,13 @@ func getLiteralText(node *ast.LiteralLikeNode, sourceFile *ast.SourceFile, flags
 		}
 		return b.String()
 
-	case ast.KindNumericLiteral, ast.KindBigIntLiteral:
+	case ast.KindNumericLiteral:
+		if node.Text() == "Infinity" {
+			return jsnum.InfinityLiteralText
+		}
+		return node.Text()
+
+	case ast.KindBigIntLiteral:
 		return node.Text()
 
 	case ast.KindRegularExpressionLiteral:
