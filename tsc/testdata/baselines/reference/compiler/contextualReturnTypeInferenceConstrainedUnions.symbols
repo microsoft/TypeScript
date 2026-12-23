@@ -1,0 +1,81 @@
+//// [tests/cases/compiler/contextualReturnTypeInferenceConstrainedUnions.ts] ////
+
+=== contextualReturnTypeInferenceConstrainedUnions.ts ===
+type Box<T> = { value: T };
+>Box : Symbol(Box, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 0, 0))
+>T : Symbol(T, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 0, 9))
+>value : Symbol(value, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 0, 15))
+>T : Symbol(T, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 0, 9))
+
+declare function define<T extends { kind: string }>(value: T): Box<T>;
+>define : Symbol(define, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 0, 27))
+>T : Symbol(T, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 1, 24))
+>kind : Symbol(kind, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 1, 35))
+>value : Symbol(value, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 1, 52))
+>T : Symbol(T, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 1, 24))
+>Box : Symbol(Box, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 0, 0))
+>T : Symbol(T, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 1, 24))
+
+export function getValue(): Box<{ kind: "ready" } | null> {
+>getValue : Symbol(getValue, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 1, 70))
+>Box : Symbol(Box, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 0, 0))
+>kind : Symbol(kind, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 3, 33))
+
+    return define({ kind: "ready" });
+>define : Symbol(define, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 0, 27))
+>kind : Symbol(kind, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 4, 19))
+}
+
+export function getValueUnion(): Box<{ kind: "ready" } | { kind: "done" } | null> {
+>getValueUnion : Symbol(getValueUnion, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 5, 1))
+>Box : Symbol(Box, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 0, 0))
+>kind : Symbol(kind, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 7, 38))
+>kind : Symbol(kind, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 7, 58))
+
+    return define({ kind: "ready" });
+>define : Symbol(define, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 0, 27))
+>kind : Symbol(kind, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 8, 19))
+}
+
+// Constrained variant of #64690
+type Ok<T> = { ok: true; value: T };
+>Ok : Symbol(Ok, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 9, 1))
+>T : Symbol(T, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 12, 8))
+>ok : Symbol(ok, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 12, 14))
+>value : Symbol(value, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 12, 24))
+>T : Symbol(T, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 12, 8))
+
+type Err<E> = { ok: false; value: E };
+>Err : Symbol(Err, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 12, 36))
+>E : Symbol(E, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 13, 9))
+>ok : Symbol(ok, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 13, 15))
+>value : Symbol(value, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 13, 26))
+>E : Symbol(E, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 13, 9))
+
+declare function ok<const T extends object>(value: T): Ok<T>;
+>ok : Symbol(ok, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 13, 38))
+>T : Symbol(T, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 14, 20))
+>value : Symbol(value, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 14, 44))
+>T : Symbol(T, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 14, 20))
+>Ok : Symbol(Ok, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 9, 1))
+>T : Symbol(T, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 14, 20))
+
+export function f(): Ok<string[]> | Err<string> {
+>f : Symbol(f, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 14, 61))
+>Ok : Symbol(Ok, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 9, 1))
+>Err : Symbol(Err, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 12, 36))
+
+    return ok([]);
+>ok : Symbol(ok, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 13, 38))
+}
+
+export function g(): Ok<string[]> | Ok<number[]> | Err<string> {
+>g : Symbol(g, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 18, 1))
+>Ok : Symbol(Ok, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 9, 1))
+>Ok : Symbol(Ok, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 9, 1))
+>Err : Symbol(Err, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 12, 36))
+
+    return ok([]);
+>ok : Symbol(ok, Decl(contextualReturnTypeInferenceConstrainedUnions.ts, 13, 38))
+}
+
