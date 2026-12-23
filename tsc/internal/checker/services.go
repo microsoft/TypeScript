@@ -862,6 +862,11 @@ func (c *Checker) getResolvedSignatureWorker(node *ast.Node, checkMode CheckMode
 }
 
 func (c *Checker) GetCandidateSignaturesForStringLiteralCompletions(call *ast.CallLikeExpression, editingArgument *ast.Node) []*Signature {
+	// Resolve the call with normal inference before collecting speculative candidates.
+	// Otherwise the speculative pass can cache contextual types for callbacks using
+	// constraints instead of types inferred from the argument being edited.
+	c.getResolvedSignature(call, nil, CheckModeNormal)
+
 	// first, get candidates when inference is blocked from the source node.
 	candidates := c.runWithInferenceBlockedFromSourceNode(editingArgument, func() []*Signature {
 		_, blockedInferenceCandidates := c.getResolvedSignatureWorker(call, CheckModeNormal, 0)
