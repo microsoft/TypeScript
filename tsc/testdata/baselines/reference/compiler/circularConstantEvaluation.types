@@ -1,0 +1,57 @@
+//// [tests/cases/compiler/circularConstantEvaluation.ts] ////
+
+=== a.ts ===
+import { b } from "./b";
+>b : any
+
+export const a = `${b}`;
+>a : any
+>`${b}` : string
+>b : any
+
+=== b.ts ===
+import { a } from "./a";
+>a : any
+
+export const b = `${a}`;
+>b : any
+>`${a}` : string
+>a : any
+
+=== c.ts ===
+import { E } from "./d";
+>E : typeof E
+
+export const c = E.X;
+>c : any
+>E.X : E
+>E : typeof E
+>X : E
+
+=== d.ts ===
+import { c } from "./c";
+>c : any
+
+export enum E {
+>E : E
+
+    X = c,
+>X : E.X
+>c : any
+}
+
+=== base.ts ===
+export const base = "x";
+>base : "x"
+>"x" : "x"
+
+=== use.ts ===
+import { base } from "./base";
+>base : "x"
+
+export const repeated = `${base}_${base}`;
+>repeated : "x_x"
+>`${base}_${base}` : "x_x"
+>base : "x"
+>base : "x"
+

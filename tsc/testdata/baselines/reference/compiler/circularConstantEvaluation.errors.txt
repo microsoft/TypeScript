@@ -1,0 +1,36 @@
+a.ts(2,14): error TS7022: 'a' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.
+b.ts(2,14): error TS7022: 'b' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.
+c.ts(2,14): error TS7022: 'c' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.
+
+
+==== a.ts (1 errors) ====
+    import { b } from "./b";
+    export const a = `${b}`;
+                 ~
+!!! error TS7022: 'a' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.
+    
+==== b.ts (1 errors) ====
+    import { a } from "./a";
+    export const b = `${a}`;
+                 ~
+!!! error TS7022: 'b' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.
+    
+==== c.ts (1 errors) ====
+    import { E } from "./d";
+    export const c = E.X;
+                 ~
+!!! error TS7022: 'c' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.
+    
+==== d.ts (0 errors) ====
+    import { c } from "./c";
+    export enum E {
+        X = c,
+    }
+    
+==== base.ts (0 errors) ====
+    export const base = "x";
+    
+==== use.ts (0 errors) ====
+    import { base } from "./base";
+    export const repeated = `${base}_${base}`;
+    
