@@ -1,0 +1,84 @@
+//// [tests/cases/compiler/jsdocExtendsClauseClassMatch.ts] ////
+
+=== a.js ===
+class EmptyA {}
+>EmptyA : Symbol(EmptyA, Decl(a.js, 0, 0))
+
+class EmptyB {}
+>EmptyB : Symbol(EmptyB, Decl(a.js, 0, 15))
+
+/** @extends {EmptyA} */
+class SubEmpty extends EmptyB {}
+>SubEmpty : Symbol(SubEmpty, Decl(a.js, 1, 15))
+>EmptyB : Symbol(EmptyB, Decl(a.js, 0, 15))
+
+class SameA {
+>SameA : Symbol(SameA, Decl(a.js, 4, 32))
+
+    x = 1;
+>x : Symbol(SameA.x, Decl(a.js, 6, 13))
+}
+class SameB {
+>SameB : Symbol(SameB, Decl(a.js, 8, 1))
+
+    x = 1;
+>x : Symbol(SameB.x, Decl(a.js, 9, 13))
+}
+
+/** @extends {SameA} */
+class SubSame extends SameB {}
+>SubSame : Symbol(SubSame, Decl(a.js, 11, 1))
+>SameB : Symbol(SameB, Decl(a.js, 8, 1))
+
+/** @extends {Array<{ n: number }>} */
+class Items extends Array {}
+>Items : Symbol(Items, Decl(a.js, 14, 30))
+>Array : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 4 more)
+
+/** @template T */
+class GenA {
+>GenA : Symbol(GenA, Decl(a.js, 17, 28))
+
+    /** @param {T} v */
+    constructor(v) {
+>v : Symbol(v, Decl(a.js, 22, 16))
+
+        this.v = v;
+>this.v : Symbol(GenA.v, Decl(a.js, 22, 20))
+>this : Symbol(GenA, Decl(a.js, 17, 28))
+>v : Symbol(GenA.v, Decl(a.js, 22, 20))
+>v : Symbol(v, Decl(a.js, 22, 16))
+    }
+}
+
+/** @template T */
+class GenB {
+>GenB : Symbol(GenB, Decl(a.js, 25, 1))
+
+    /** @param {T} v */
+    constructor(v) {
+>v : Symbol(v, Decl(a.js, 30, 16))
+
+        this.v = v;
+>this.v : Symbol(GenB.v, Decl(a.js, 30, 20))
+>this : Symbol(GenB, Decl(a.js, 25, 1))
+>v : Symbol(GenB.v, Decl(a.js, 30, 20))
+>v : Symbol(v, Decl(a.js, 30, 16))
+    }
+}
+
+/** @extends {GenA<{ n: number }>} */
+class OkGen extends GenA {}
+>OkGen : Symbol(OkGen, Decl(a.js, 33, 1))
+>GenA : Symbol(GenA, Decl(a.js, 17, 28))
+
+/** @extends {GenA<string>} */
+class BadGen extends GenB {}
+>BadGen : Symbol(BadGen, Decl(a.js, 36, 27))
+>GenB : Symbol(GenB, Decl(a.js, 25, 1))
+
+/** @extends {Missing} */
+class SubMissing extends EmptyA {}
+>SubMissing : Symbol(SubMissing, Decl(a.js, 39, 28))
+>EmptyA : Symbol(EmptyA, Decl(a.js, 0, 0))
+
