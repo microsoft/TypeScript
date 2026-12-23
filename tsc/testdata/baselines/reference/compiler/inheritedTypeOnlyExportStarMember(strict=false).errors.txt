@@ -1,0 +1,103 @@
+main.ts(12,25): error TS2339: Property 'x' does not exist on type 'Derived'.
+main.ts(20,20): error TS2339: Property 'x' does not exist on type 'typeof import("reexports")'.
+main.ts(24,28): error TS2339: Property 'x' does not exist on type 'typeof import("reexportsChained")'.
+main.ts(31,41): error TS2339: Property 'x' does not exist on type 'DerivedIntersection'.
+main.ts(37,27): error TS2339: Property 'x' does not exist on type 'DerivedNamed'.
+main.ts(45,27): error TS2339: Property 'x' does not exist on type 'DerivedMixed'.
+main.ts(54,28): error TS2339: Property 'x' does not exist on type 'typeof import("reexportsDefault")'.
+
+
+==== values.ts (0 errors) ====
+    export const x = 1;
+    export const s = "a";
+    export class C {}
+    
+==== reexports.ts (0 errors) ====
+    export type * from "./values";
+    
+==== reexportsChained.ts (0 errors) ====
+    export * from "./reexports";
+    
+==== reexportsMixed.ts (0 errors) ====
+    export type * from "./values";
+    export const y = 2;
+    
+==== reexportsDefault.ts (0 errors) ====
+    export default 42;
+    export type * from "./values";
+    
+==== reexportsNamed.ts (0 errors) ====
+    export type { x, s, C } from "./values";
+    
+==== main.ts (7 errors) ====
+    import * as ns from "./reexports";
+    import * as nsChained from "./reexportsChained";
+    import * as nsMixed from "./reexportsMixed";
+    import * as nsDefault from "./reexportsDefault";
+    import * as nsNamed from "./reexportsNamed";
+    
+    declare const Base: new () => typeof ns;
+    class Derived extends Base {}
+    
+    declare const value: Derived;
+    const copy = { ...value };
+    const n: number = value.x;
+                            ~
+!!! error TS2339: Property 'x' does not exist on type 'Derived'.
+    const d: Derived = ns;
+    
+    const spreadNs = { ...ns };
+    type Keys = keyof typeof ns;
+    type Values = (typeof ns)[keyof typeof ns];
+    type TypePosX = typeof ns.x;
+    type TypePosC = ns.C;
+    const directX = ns.x;
+                       ~
+!!! error TS2339: Property 'x' does not exist on type 'typeof import("reexports")'.
+    
+    const spreadChained = { ...nsChained };
+    type ChainedKeys = keyof typeof nsChained;
+    const chainedX = nsChained.x;
+                               ~
+!!! error TS2339: Property 'x' does not exist on type 'typeof import("reexportsChained")'.
+    type ChainedTypePosX = typeof nsChained.x;
+    
+    declare const BaseIntersection: new () => (typeof ns) & {};
+    class DerivedIntersection extends BaseIntersection {}
+    declare const valueIntersection: DerivedIntersection;
+    const copyIntersection = { ...valueIntersection };
+    const nIntersection = valueIntersection.x;
+                                            ~
+!!! error TS2339: Property 'x' does not exist on type 'DerivedIntersection'.
+    
+    declare const BaseNamed: new () => typeof nsNamed;
+    class DerivedNamed extends BaseNamed {}
+    declare const valueNamed: DerivedNamed;
+    const copyNamed = { ...valueNamed };
+    const nNamed = valueNamed.x;
+                              ~
+!!! error TS2339: Property 'x' does not exist on type 'DerivedNamed'.
+    const dNamed: DerivedNamed = nsNamed;
+    
+    declare const BaseMixed: new () => typeof nsMixed;
+    class DerivedMixed extends BaseMixed {}
+    declare const valueMixed: DerivedMixed;
+    const copyMixed = { ...valueMixed };
+    const mixedY: number = valueMixed.y;
+    const mixedX = valueMixed.x;
+                              ~
+!!! error TS2339: Property 'x' does not exist on type 'DerivedMixed'.
+    const dMixed: DerivedMixed = nsMixed;
+    const recMixed: Record<string, number> = nsMixed;
+    type MixedKeys = keyof typeof nsMixed;
+    type MixedValues = (typeof nsMixed)[keyof typeof nsMixed];
+    
+    const spreadDefault = { ...nsDefault };
+    type DefaultKeys = keyof typeof nsDefault;
+    const defaultVal: number = nsDefault.default;
+    const defaultX = nsDefault.x;
+                               ~
+!!! error TS2339: Property 'x' does not exist on type 'typeof import("reexportsDefault")'.
+    type DefaultTypePosX = typeof nsDefault.x;
+    type DefaultTypePosC = nsDefault.C;
+    
