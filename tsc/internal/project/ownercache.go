@@ -82,9 +82,11 @@ func (c *OwnerCache[K, V, LoadArgs]) Release(identity K, owner uint64) {
 	}
 	entry.mu.Lock()
 	defer entry.mu.Unlock()
-	delete(entry.owners, owner)
-	if len(entry.owners) == 0 {
-		c.entries.Delete(identity)
+	if _, ok := entry.owners[owner]; ok {
+		delete(entry.owners, owner)
+		if len(entry.owners) == 0 {
+			c.entries.Delete(identity)
+		}
 	}
 }
 
