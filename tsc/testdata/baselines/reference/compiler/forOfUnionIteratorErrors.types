@@ -1,0 +1,177 @@
+//// [tests/cases/compiler/forOfUnionIteratorErrors.ts] ////
+
+=== forOfUnionIteratorErrors.ts ===
+class ValidIter {
+>ValidIter : ValidIter
+
+  next(): IteratorResult<number, undefined> {
+>next : () => IteratorResult<number, undefined>
+
+    return { done: true, value: undefined };
+>{ done: true, value: undefined } : { done: true; value: undefined; }
+>done : true
+>true : true
+>value : undefined
+>undefined : undefined
+  }
+  [Symbol.iterator](): ValidIter {
+>[Symbol.iterator] : () => ValidIter
+>Symbol.iterator : unique symbol
+>Symbol : SymbolConstructor
+>iterator : unique symbol
+
+    return this;
+>this : this
+  }
+}
+
+class NeedsArgIter {
+>NeedsArgIter : NeedsArgIter
+
+  next(start: number): IteratorResult<number, undefined> {
+>next : (start: number) => IteratorResult<number, undefined>
+>start : number
+
+    return { done: false, value: start };
+>{ done: false, value: start } : { done: false; value: number; }
+>done : false
+>false : false
+>value : number
+>start : number
+  }
+  [Symbol.iterator](): NeedsArgIter {
+>[Symbol.iterator] : () => NeedsArgIter
+>Symbol.iterator : unique symbol
+>Symbol : SymbolConstructor
+>iterator : unique symbol
+
+    return this;
+>this : this
+  }
+}
+
+class OptionalNextIter {
+>OptionalNextIter : OptionalNextIter
+
+  next?(): IteratorResult<number, undefined>;
+>next : (() => IteratorResult<number, undefined>) | undefined
+
+  return(): IteratorResult<number, undefined> {
+>return : () => IteratorResult<number, undefined>
+
+    return { done: true, value: undefined };
+>{ done: true, value: undefined } : { done: true; value: undefined; }
+>done : true
+>true : true
+>value : undefined
+>undefined : undefined
+  }
+  [Symbol.iterator](): OptionalNextIter {
+>[Symbol.iterator] : () => OptionalNextIter
+>Symbol.iterator : unique symbol
+>Symbol : SymbolConstructor
+>iterator : unique symbol
+
+    return this;
+>this : this
+  }
+}
+
+class NonObjectResultIter {
+>NonObjectResultIter : NonObjectResultIter
+
+  next(): number {
+>next : () => number
+
+    return 1;
+>1 : 1
+  }
+  [Symbol.iterator](): NonObjectResultIter {
+>[Symbol.iterator] : () => NonObjectResultIter
+>Symbol.iterator : unique symbol
+>Symbol : SymbolConstructor
+>iterator : unique symbol
+
+    return this;
+>this : this
+  }
+}
+
+function caseArity(it: ValidIter | NeedsArgIter): number {
+>caseArity : (it: ValidIter | NeedsArgIter) => number
+>it : NeedsArgIter | ValidIter
+
+  for (const v of it) return v;
+>v : number
+>it : NeedsArgIter | ValidIter
+>v : number
+
+  return 0;
+>0 : 0
+}
+
+function caseOptionalNext(it: ValidIter | OptionalNextIter): number {
+>caseOptionalNext : (it: ValidIter | OptionalNextIter) => number
+>it : OptionalNextIter | ValidIter
+
+  for (const v of it) return v;
+>v : number
+>it : OptionalNextIter | ValidIter
+>v : number
+
+  return 0;
+>0 : 0
+}
+
+function caseNonObjectResult(it: ValidIter | NonObjectResultIter): number {
+>caseNonObjectResult : (it: ValidIter | NonObjectResultIter) => number
+>it : NonObjectResultIter | ValidIter
+
+  for (const v of it) return v;
+>v : any
+>it : NonObjectResultIter | ValidIter
+>v : any
+
+  return 0;
+>0 : 0
+}
+
+function caseArityAlone(it: NeedsArgIter): number {
+>caseArityAlone : (it: NeedsArgIter) => number
+>it : NeedsArgIter
+
+  for (const v of it) return v;
+>v : number
+>it : NeedsArgIter
+>v : number
+
+  return 0;
+>0 : 0
+}
+
+function caseOptionalNextAlone(it: OptionalNextIter): number {
+>caseOptionalNextAlone : (it: OptionalNextIter) => number
+>it : OptionalNextIter
+
+  for (const v of it) return v;
+>v : number
+>it : OptionalNextIter
+>v : number
+
+  return 0;
+>0 : 0
+}
+
+function caseNonObjectResultAlone(it: NonObjectResultIter): number {
+>caseNonObjectResultAlone : (it: NonObjectResultIter) => number
+>it : NonObjectResultIter
+
+  for (const v of it) return v;
+>v : any
+>it : NonObjectResultIter
+>v : any
+
+  return 0;
+>0 : 0
+}
+
