@@ -1,0 +1,57 @@
+/statements.ts(2,1): error TS1101: 'with' statements are not allowed in strict mode.
+/statements.ts(2,1): error TS2410: The 'with' statement is not supported. All symbols in a 'with' block will have type 'any'.
+/statements.ts(5,1): error TS1101: 'with' statements are not allowed in strict mode.
+/statements.ts(5,1): error TS2410: The 'with' statement is not supported. All symbols in a 'with' block will have type 'any'.
+/statements.ts(8,1): error TS1101: 'with' statements are not allowed in strict mode.
+/statements.ts(8,1): error TS2410: The 'with' statement is not supported. All symbols in a 'with' block will have type 'any'.
+/statements.ts(11,5): error TS2322: Type 'string' is not assignable to type 'number'.
+
+
+==== /statements.ts (7 errors) ====
+    declare module "*.css"
+    with (obj) {}
+    ~~~~
+!!! error TS1101: 'with' statements are not allowed in strict mode.
+    ~~~~~~~~~~
+!!! error TS2410: The 'with' statement is not supported. All symbols in a 'with' block will have type 'any'.
+    
+    declare module "*.less";
+    with (obj) {}
+    ~~~~
+!!! error TS1101: 'with' statements are not allowed in strict mode.
+    ~~~~~~~~~~
+!!! error TS2410: The 'with' statement is not supported. All symbols in a 'with' block will have type 'any'.
+    
+    declare module "*.scss"
+    with /* comment */ (obj) {}
+    ~~~~
+!!! error TS1101: 'with' statements are not allowed in strict mode.
+    ~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2410: The 'with' statement is not supported. All symbols in a 'with' block will have type 'any'.
+    
+    declare var obj: any;
+    let after: number = "s";
+        ~~~~~
+!!! error TS2322: Type 'string' is not assignable to type 'number'.
+    
+==== /attributes.d.ts (0 errors) ====
+    declare module "*.md"
+        with { type: "md" } {
+            export const value: number;
+        }
+    
+    declare module "*.txt" with
+        { type: "text" } {
+            export const value: string;
+        }
+    
+    declare module "*.empty"
+        with { type: "empty" };
+    
+==== /imports.ts (0 errors) ====
+    import { value as markdown } from "file.md" with { type: "md" };
+    import { value as text } from "file.txt" with { type: "text" };
+    
+    markdown.toFixed();
+    text.toUpperCase();
+    
