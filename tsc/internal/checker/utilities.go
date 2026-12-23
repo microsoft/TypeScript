@@ -358,8 +358,76 @@ func createSymbolTable(symbols []*ast.Symbol) ast.SymbolTable {
 	return result
 }
 
+type symSortEntry struct {
+	key uint64
+	sym *ast.Symbol
+}
+
+const (
+	symSortKeyNilDecl = ^uint64(0) - 2
+	symSortKeyNoDecl  = ^uint64(0) - 1
+	symSortKeyNilSym  = ^uint64(0)
+)
+
+func (c *Checker) symSortKey(s *ast.Symbol, lastSF **ast.SourceFile, lastIdx *uint64) uint64 {
+	if s == nil {
+		return symSortKeyNilSym
+	}
+	decls := s.Declarations()
+	if len(decls) == 0 {
+		return symSortKeyNoDecl
+	}
+	n := decls[0]
+	if n == nil {
+		return symSortKeyNilDecl
+	}
+	sf := ast.GetSourceFileOfNode(n)
+	var fileIdx uint64
+	if sf == *lastSF {
+		fileIdx = *lastIdx
+	} else {
+		fileIdx = uint64(uint32(c.fileIndexMap[sf]))
+		*lastSF = sf
+		*lastIdx = fileIdx
+	}
+	return (fileIdx << 32) | uint64(uint32(n.Pos())^(1<<31))
+}
+
 func (c *Checker) sortSymbols(symbols []*ast.Symbol) {
-	slices.SortFunc(symbols, c.compareSymbols)
+	n := len(symbols)
+	if n <= 1 {
+		return
+	}
+	if n == 2 {
+		if c.compareSymbolsWorker(symbols[0], symbols[1]) > 0 {
+			symbols[0], symbols[1] = symbols[1], symbols[0]
+		}
+		return
+	}
+	var stackBuf [32]symSortEntry
+	var entries []symSortEntry
+	if n <= len(stackBuf) {
+		entries = stackBuf[:n]
+	} else {
+		entries = make([]symSortEntry, n)
+	}
+	var lastSF *ast.SourceFile
+	var lastIdx uint64
+	for i, s := range symbols {
+		entries[i] = symSortEntry{key: c.symSortKey(s, &lastSF, &lastIdx), sym: s}
+	}
+	slices.SortFunc(entries, func(a, b symSortEntry) int {
+		if a.key != b.key {
+			if a.key < b.key {
+				return -1
+			}
+			return 1
+		}
+		return c.compareSymbolsWorker(a.sym, b.sym)
+	})
+	for i := range entries {
+		symbols[i] = entries[i].sym
+	}
 }
 
 func (c *Checker) compareSymbolsWorker(s1, s2 *ast.Symbol) int {
