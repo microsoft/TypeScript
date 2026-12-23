@@ -1,0 +1,95 @@
+//// [tests/cases/compiler/varianceRefineCycleIsolationCheckOrder.ts] ////
+
+=== varianceRefineCycleIsolationCheckOrder.ts ===
+// 'Box' and 'Other' contain each other, so their variances are measured
+// together. The return type of 'm' is a union reduced by relating
+// instantiations of 'Box', and 'Other' picks an overload by that return
+// type. Either type may be measured first, and their variances are tested
+// in each order.
+
+declare const cond: boolean;
+>cond : Symbol(cond, Decl(varianceRefineCycleIsolationCheckOrder.ts, 6, 13))
+
+declare let a1: Box<string>;
+>a1 : Symbol(a1, Decl(varianceRefineCycleIsolationCheckOrder.ts, 7, 11))
+>Box : Symbol(Box, Decl(varianceRefineCycleIsolationCheckOrder.ts, 8, 28))
+
+declare let a2: Box<number>;
+>a2 : Symbol(a2, Decl(varianceRefineCycleIsolationCheckOrder.ts, 8, 11))
+>Box : Symbol(Box, Decl(varianceRefineCycleIsolationCheckOrder.ts, 8, 28))
+
+class Box<T> {
+>Box : Symbol(Box, Decl(varianceRefineCycleIsolationCheckOrder.ts, 8, 28))
+>T : Symbol(T, Decl(varianceRefineCycleIsolationCheckOrder.ts, 10, 10))
+
+    value!: T;
+>value : Symbol(Box.value, Decl(varianceRefineCycleIsolationCheckOrder.ts, 10, 14))
+>T : Symbol(T, Decl(varianceRefineCycleIsolationCheckOrder.ts, 10, 10))
+
+    m() {
+>m : Symbol(Box.m, Decl(varianceRefineCycleIsolationCheckOrder.ts, 11, 14))
+
+        if (cond) return a1;
+>cond : Symbol(cond, Decl(varianceRefineCycleIsolationCheckOrder.ts, 6, 13))
+>a1 : Symbol(a1, Decl(varianceRefineCycleIsolationCheckOrder.ts, 7, 11))
+
+        return a2;
+>a2 : Symbol(a2, Decl(varianceRefineCycleIsolationCheckOrder.ts, 8, 11))
+    }
+    other!: Other<T>;
+>other : Symbol(Box.other, Decl(varianceRefineCycleIsolationCheckOrder.ts, 15, 5))
+>Other : Symbol(Other, Decl(varianceRefineCycleIsolationCheckOrder.ts, 20, 71))
+>T : Symbol(T, Decl(varianceRefineCycleIsolationCheckOrder.ts, 10, 10))
+}
+
+declare function pick<U>(x: Box<string>): { nope: true };
+>pick : Symbol(pick, Decl(varianceRefineCycleIsolationCheckOrder.ts, 17, 1), Decl(varianceRefineCycleIsolationCheckOrder.ts, 19, 57))
+>U : Symbol(U, Decl(varianceRefineCycleIsolationCheckOrder.ts, 19, 22))
+>x : Symbol(x, Decl(varianceRefineCycleIsolationCheckOrder.ts, 19, 25))
+>Box : Symbol(Box, Decl(varianceRefineCycleIsolationCheckOrder.ts, 8, 28))
+>nope : Symbol(nope, Decl(varianceRefineCycleIsolationCheckOrder.ts, 19, 43))
+
+declare function pick<U>(x: Box<string> | Box<number>): (x: U) => void;
+>pick : Symbol(pick, Decl(varianceRefineCycleIsolationCheckOrder.ts, 17, 1), Decl(varianceRefineCycleIsolationCheckOrder.ts, 19, 57))
+>U : Symbol(U, Decl(varianceRefineCycleIsolationCheckOrder.ts, 20, 22))
+>x : Symbol(x, Decl(varianceRefineCycleIsolationCheckOrder.ts, 20, 25))
+>Box : Symbol(Box, Decl(varianceRefineCycleIsolationCheckOrder.ts, 8, 28))
+>Box : Symbol(Box, Decl(varianceRefineCycleIsolationCheckOrder.ts, 8, 28))
+>x : Symbol(x, Decl(varianceRefineCycleIsolationCheckOrder.ts, 20, 57))
+>U : Symbol(U, Decl(varianceRefineCycleIsolationCheckOrder.ts, 20, 22))
+
+class Other<U> {
+>Other : Symbol(Other, Decl(varianceRefineCycleIsolationCheckOrder.ts, 20, 71))
+>U : Symbol(U, Decl(varianceRefineCycleIsolationCheckOrder.ts, 22, 12))
+
+    box!: Box<U>;
+>box : Symbol(Other.box, Decl(varianceRefineCycleIsolationCheckOrder.ts, 22, 16))
+>Box : Symbol(Box, Decl(varianceRefineCycleIsolationCheckOrder.ts, 8, 28))
+>U : Symbol(U, Decl(varianceRefineCycleIsolationCheckOrder.ts, 22, 12))
+
+    f = pick<U>(new Box<boolean>().m());
+>f : Symbol(Other.f, Decl(varianceRefineCycleIsolationCheckOrder.ts, 23, 17))
+>pick : Symbol(pick, Decl(varianceRefineCycleIsolationCheckOrder.ts, 17, 1), Decl(varianceRefineCycleIsolationCheckOrder.ts, 19, 57))
+>U : Symbol(U, Decl(varianceRefineCycleIsolationCheckOrder.ts, 22, 12))
+>new Box<boolean>().m : Symbol(Box.m, Decl(varianceRefineCycleIsolationCheckOrder.ts, 11, 14))
+>Box : Symbol(Box, Decl(varianceRefineCycleIsolationCheckOrder.ts, 8, 28))
+>m : Symbol(Box.m, Decl(varianceRefineCycleIsolationCheckOrder.ts, 11, 14))
+}
+
+declare let b1: Box<string>;
+>b1 : Symbol(b1, Decl(varianceRefineCycleIsolationCheckOrder.ts, 27, 11))
+>Box : Symbol(Box, Decl(varianceRefineCycleIsolationCheckOrder.ts, 8, 28))
+
+declare let b2: Box<string | number>;
+>b2 : Symbol(b2, Decl(varianceRefineCycleIsolationCheckOrder.ts, 28, 11))
+>Box : Symbol(Box, Decl(varianceRefineCycleIsolationCheckOrder.ts, 8, 28))
+
+b2 = b1;
+>b2 : Symbol(b2, Decl(varianceRefineCycleIsolationCheckOrder.ts, 28, 11))
+>b1 : Symbol(b1, Decl(varianceRefineCycleIsolationCheckOrder.ts, 27, 11))
+
+declare const checkOther: Other<string> extends Other<number> ? 1 : 0;
+>checkOther : Symbol(checkOther, Decl(varianceRefineCycleIsolationCheckOrder.ts, 31, 13))
+>Other : Symbol(Other, Decl(varianceRefineCycleIsolationCheckOrder.ts, 20, 71))
+>Other : Symbol(Other, Decl(varianceRefineCycleIsolationCheckOrder.ts, 20, 71))
+

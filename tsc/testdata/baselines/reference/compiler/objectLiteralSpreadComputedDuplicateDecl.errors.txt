@@ -1,0 +1,16 @@
+a.js(1,36): error TS1117: An object literal cannot have multiple properties with the same name.
+b.ts(1,36): error TS1117: An object literal cannot have multiple properties with the same name.
+
+
+==== a.js (1 errors) ====
+    const objJs = { [("a")]: 1, ...{}, [("a")]: 2 };
+                                       ~~~~~~~
+!!! error TS1117: An object literal cannot have multiple properties with the same name.
+    objJs.a;
+    
+==== b.ts (1 errors) ====
+    const objTs = { [("a")]: 1, ...{}, [("a")]: 2 };
+                                       ~~~~~~~
+!!! error TS1117: An object literal cannot have multiple properties with the same name.
+    objTs.a;
+    

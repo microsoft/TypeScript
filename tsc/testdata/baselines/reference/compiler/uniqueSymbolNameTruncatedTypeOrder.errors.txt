@@ -1,4 +1,4 @@
-a.ts(7,7): error TS2322: Type '{ appppppppppppppppppppppppppppppppppppppppppppppppppp: number; [Symbol.iterator]: number; [Symbol.asyncIterator]: number; [Symbol.hasInstance]: number; ... 12 more ...; e: number; }' is not assignable to type 'number'.
+a.ts(7,7): error TS2322: Type '{ appppppppppppppppppppppppppppppppppppppppppppppppppp: number; [Symbol.iterator]: number; [Symbol.asyncIterator]: number; [Symbol.hasInstance]: number; [Symbol.isConcatSpreadable]: number; ... 11 more ...; e: number; }' is not assignable to type 'number'.
 
 
 ==== a.ts (1 errors) ====
@@ -10,5 +10,5 @@ a.ts(7,7): error TS2322: Type '{ apppppppppppppppppppppppppppppppppppppppppppppp
     };
     const n: number = o;
           ~
-!!! error TS2322: Type '{ appppppppppppppppppppppppppppppppppppppppppppppppppp: number; [Symbol.iterator]: number; [Symbol.asyncIterator]: number; [Symbol.hasInstance]: number; ... 12 more ...; e: number; }' is not assignable to type 'number'.
+!!! error TS2322: Type '{ appppppppppppppppppppppppppppppppppppppppppppppppppp: number; [Symbol.iterator]: number; [Symbol.asyncIterator]: number; [Symbol.hasInstance]: number; [Symbol.isConcatSpreadable]: number; ... 11 more ...; e: number; }' is not assignable to type 'number'.
     

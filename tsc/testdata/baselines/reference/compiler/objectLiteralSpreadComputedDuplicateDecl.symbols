@@ -1,0 +1,24 @@
+//// [tests/cases/compiler/objectLiteralSpreadComputedDuplicateDecl.ts] ////
+
+=== a.js ===
+const objJs = { [("a")]: 1, ...{}, [("a")]: 2 };
+>objJs : Symbol(objJs, Decl(a.js, 0, 5))
+>[("a")] : Symbol([("a")], Decl(a.js, 0, 15))
+>[("a")] : Symbol([("a")], Decl(a.js, 0, 34))
+
+objJs.a;
+>objJs.a : Symbol([("a")], Decl(a.js, 0, 34))
+>objJs : Symbol(objJs, Decl(a.js, 0, 5))
+>a : Symbol([("a")], Decl(a.js, 0, 34))
+
+=== b.ts ===
+const objTs = { [("a")]: 1, ...{}, [("a")]: 2 };
+>objTs : Symbol(objTs, Decl(b.ts, 0, 5))
+>[("a")] : Symbol([("a")], Decl(b.ts, 0, 15))
+>[("a")] : Symbol([("a")], Decl(b.ts, 0, 34))
+
+objTs.a;
+>objTs.a : Symbol([("a")], Decl(b.ts, 0, 34))
+>objTs : Symbol(objTs, Decl(b.ts, 0, 5))
+>a : Symbol([("a")], Decl(b.ts, 0, 34))
+

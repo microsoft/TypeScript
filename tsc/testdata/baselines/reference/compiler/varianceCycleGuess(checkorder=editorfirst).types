@@ -1,0 +1,184 @@
+//// [tests/cases/compiler/varianceCycleGuess.ts] ////
+
+=== probe.ts ===
+interface Err<T, E> { f(): Ok<T, E>; g(fn: (e: E) => void): void }
+>f : () => Ok<T, E>
+>g : (fn: (e: E) => void) => void
+>fn : (e: E) => void
+>e : E
+
+interface Ok<T, E> { f(): Err<T, E> }
+>f : () => Err<T, E>
+
+declare const o: Ok<number, string>;
+>o : Ok<number, string>
+
+declare const e: Err<number, string>;
+>e : Err<number, string>
+
+export const r1: Ok<number, boolean> = o; // Error
+>r1 : Ok<number, boolean>
+>o : Ok<number, string>
+
+export const r2: Err<number, boolean> = e; // Error
+>r2 : Err<number, boolean>
+>e : Err<number, string>
+
+type A = { tag: "a" };
+>A : A
+>tag : "a"
+
+type B = { tag: "b" };
+>B : B
+>tag : "b"
+
+type C = { tag: "c" };
+>C : C
+>tag : "c"
+
+declare const issue: Ok<number, A | B>;
+>issue : Ok<number, A | B>
+
+export const result: Ok<number, A | C> = issue; // Error
+>result : Ok<number, A | C>
+>issue : Ok<number, A | B>
+
+=== probeSwapped.ts ===
+interface Ok<T, E> { f(): Err<T, E> }
+>f : () => Err<T, E>
+
+interface Err<T, E> { f(): Ok<T, E>; g(fn: (e: E) => void): void }
+>f : () => Ok<T, E>
+>g : (fn: (e: E) => void) => void
+>fn : (e: E) => void
+>e : E
+
+declare const o: Ok<number, string>;
+>o : Ok<number, string>
+
+declare const e: Err<number, string>;
+>e : Err<number, string>
+
+export const r1: Ok<number, boolean> = o; // Error
+>r1 : Ok<number, boolean>
+>o : Ok<number, string>
+
+export const r2: Err<number, boolean> = e; // Error
+>r2 : Err<number, boolean>
+>e : Err<number, string>
+
+type A = { tag: "a" };
+>A : A
+>tag : "a"
+
+type B = { tag: "b" };
+>B : B
+>tag : "b"
+
+type C = { tag: "c" };
+>C : C
+>tag : "c"
+
+declare const issue: Ok<number, A | B>;
+>issue : Ok<number, A | B>
+
+export const result: Ok<number, A | C> = issue; // Error
+>result : Ok<number, A | C>
+>issue : Ok<number, A | B>
+
+=== wider.ts ===
+export namespace OkFirst {
+>OkFirst : typeof OkFirst
+
+    interface Ok<T, E> { value: T; err(): Err<T, E> }
+>value : T
+>err : () => Err<T, E>
+
+    interface Err<T, E> { orNull(): Err<T | null, E>; ok(): Ok<T, E>; error: E }
+>orNull : () => Err<T | null, E>
+>ok : () => Ok<T, E>
+>error : E
+
+    declare const ok: Ok<number, string | number>;
+>ok : Ok<number, string | number>
+
+    declare const err: Err<number, string>;
+>err : Err<number, string>
+
+    export const wider: Err<number, string | boolean> = err;
+>wider : Err<number, string | boolean>
+>err : Err<number, string>
+
+    export const bad: Ok<number, string | boolean> = ok; // Error
+>bad : Ok<number, string | boolean>
+>ok : Ok<number, string | number>
+}
+
+export namespace ErrFirst {
+>ErrFirst : typeof ErrFirst
+
+    interface Err<T, E> { orNull(): Err<T | null, E>; ok(): Ok<T, E>; error: E }
+>orNull : () => Err<T | null, E>
+>ok : () => Ok<T, E>
+>error : E
+
+    interface Ok<T, E> { value: T; err(): Err<T, E> }
+>value : T
+>err : () => Err<T, E>
+
+    declare const ok: Ok<number, string | number>;
+>ok : Ok<number, string | number>
+
+    declare const err: Err<number, string>;
+>err : Err<number, string>
+
+    export const wider: Err<number, string | boolean> = err;
+>wider : Err<number, string | boolean>
+>err : Err<number, string>
+
+    export const bad: Ok<number, string | boolean> = ok; // Error
+>bad : Ok<number, string | boolean>
+>ok : Ok<number, string | number>
+}
+
+=== withoutWider.ts ===
+export namespace OkFirst {
+>OkFirst : typeof OkFirst
+
+    interface Ok<T, E> { value: T; err(): Err<T, E> }
+>value : T
+>err : () => Err<T, E>
+
+    interface Err<T, E> { orNull(): Err<T | null, E>; ok(): Ok<T, E>; error: E }
+>orNull : () => Err<T | null, E>
+>ok : () => Ok<T, E>
+>error : E
+
+    declare const ok: Ok<number, string | number>;
+>ok : Ok<number, string | number>
+
+    export const bad: Ok<number, string | boolean> = ok; // Error
+>bad : Ok<number, string | boolean>
+>ok : Ok<number, string | number>
+}
+
+export namespace ErrFirst {
+>ErrFirst : typeof ErrFirst
+
+    interface Err<T, E> { orNull(): Err<T | null, E>; ok(): Ok<T, E>; error: E }
+>orNull : () => Err<T | null, E>
+>ok : () => Ok<T, E>
+>error : E
+
+    interface Ok<T, E> { value: T; err(): Err<T, E> }
+>value : T
+>err : () => Err<T, E>
+
+    declare const ok: Ok<number, string | number>;
+>ok : Ok<number, string | number>
+
+    export const bad: Ok<number, string | boolean> = ok; // Error
+>bad : Ok<number, string | boolean>
+>ok : Ok<number, string | number>
+}
+

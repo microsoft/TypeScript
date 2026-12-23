@@ -1,0 +1,310 @@
+//// [tests/cases/compiler/varianceCycleGuess.ts] ////
+
+=== probe.ts ===
+interface Err<T, E> { f(): Ok<T, E>; g(fn: (e: E) => void): void }
+>Err : Symbol(Err, Decl(probe.ts, 0, 0))
+>T : Symbol(T, Decl(probe.ts, 0, 14))
+>E : Symbol(E, Decl(probe.ts, 0, 16))
+>f : Symbol(Err.f, Decl(probe.ts, 0, 21))
+>Ok : Symbol(Ok, Decl(probe.ts, 0, 66))
+>T : Symbol(T, Decl(probe.ts, 0, 14))
+>E : Symbol(E, Decl(probe.ts, 0, 16))
+>g : Symbol(Err.g, Decl(probe.ts, 0, 36))
+>fn : Symbol(fn, Decl(probe.ts, 0, 39))
+>e : Symbol(e, Decl(probe.ts, 0, 44))
+>E : Symbol(E, Decl(probe.ts, 0, 16))
+
+interface Ok<T, E> { f(): Err<T, E> }
+>Ok : Symbol(Ok, Decl(probe.ts, 0, 66))
+>T : Symbol(T, Decl(probe.ts, 1, 13))
+>E : Symbol(E, Decl(probe.ts, 1, 15))
+>f : Symbol(Ok.f, Decl(probe.ts, 1, 20))
+>Err : Symbol(Err, Decl(probe.ts, 0, 0))
+>T : Symbol(T, Decl(probe.ts, 1, 13))
+>E : Symbol(E, Decl(probe.ts, 1, 15))
+
+declare const o: Ok<number, string>;
+>o : Symbol(o, Decl(probe.ts, 3, 13))
+>Ok : Symbol(Ok, Decl(probe.ts, 0, 66))
+
+declare const e: Err<number, string>;
+>e : Symbol(e, Decl(probe.ts, 4, 13))
+>Err : Symbol(Err, Decl(probe.ts, 0, 0))
+
+export const r1: Ok<number, boolean> = o; // Error
+>r1 : Symbol(r1, Decl(probe.ts, 5, 12))
+>Ok : Symbol(Ok, Decl(probe.ts, 0, 66))
+>o : Symbol(o, Decl(probe.ts, 3, 13))
+
+export const r2: Err<number, boolean> = e; // Error
+>r2 : Symbol(r2, Decl(probe.ts, 6, 12))
+>Err : Symbol(Err, Decl(probe.ts, 0, 0))
+>e : Symbol(e, Decl(probe.ts, 4, 13))
+
+type A = { tag: "a" };
+>A : Symbol(A, Decl(probe.ts, 6, 42))
+>tag : Symbol(tag, Decl(probe.ts, 8, 10))
+
+type B = { tag: "b" };
+>B : Symbol(B, Decl(probe.ts, 8, 22))
+>tag : Symbol(tag, Decl(probe.ts, 9, 10))
+
+type C = { tag: "c" };
+>C : Symbol(C, Decl(probe.ts, 9, 22))
+>tag : Symbol(tag, Decl(probe.ts, 10, 10))
+
+declare const issue: Ok<number, A | B>;
+>issue : Symbol(issue, Decl(probe.ts, 11, 13))
+>Ok : Symbol(Ok, Decl(probe.ts, 0, 66))
+>A : Symbol(A, Decl(probe.ts, 6, 42))
+>B : Symbol(B, Decl(probe.ts, 8, 22))
+
+export const result: Ok<number, A | C> = issue; // Error
+>result : Symbol(result, Decl(probe.ts, 12, 12))
+>Ok : Symbol(Ok, Decl(probe.ts, 0, 66))
+>A : Symbol(A, Decl(probe.ts, 6, 42))
+>C : Symbol(C, Decl(probe.ts, 9, 22))
+>issue : Symbol(issue, Decl(probe.ts, 11, 13))
+
+=== probeSwapped.ts ===
+interface Ok<T, E> { f(): Err<T, E> }
+>Ok : Symbol(Ok, Decl(probeSwapped.ts, 0, 0))
+>T : Symbol(T, Decl(probeSwapped.ts, 0, 13))
+>E : Symbol(E, Decl(probeSwapped.ts, 0, 15))
+>f : Symbol(Ok.f, Decl(probeSwapped.ts, 0, 20))
+>Err : Symbol(Err, Decl(probeSwapped.ts, 0, 37))
+>T : Symbol(T, Decl(probeSwapped.ts, 0, 13))
+>E : Symbol(E, Decl(probeSwapped.ts, 0, 15))
+
+interface Err<T, E> { f(): Ok<T, E>; g(fn: (e: E) => void): void }
+>Err : Symbol(Err, Decl(probeSwapped.ts, 0, 37))
+>T : Symbol(T, Decl(probeSwapped.ts, 1, 14))
+>E : Symbol(E, Decl(probeSwapped.ts, 1, 16))
+>f : Symbol(Err.f, Decl(probeSwapped.ts, 1, 21))
+>Ok : Symbol(Ok, Decl(probeSwapped.ts, 0, 0))
+>T : Symbol(T, Decl(probeSwapped.ts, 1, 14))
+>E : Symbol(E, Decl(probeSwapped.ts, 1, 16))
+>g : Symbol(Err.g, Decl(probeSwapped.ts, 1, 36))
+>fn : Symbol(fn, Decl(probeSwapped.ts, 1, 39))
+>e : Symbol(e, Decl(probeSwapped.ts, 1, 44))
+>E : Symbol(E, Decl(probeSwapped.ts, 1, 16))
+
+declare const o: Ok<number, string>;
+>o : Symbol(o, Decl(probeSwapped.ts, 3, 13))
+>Ok : Symbol(Ok, Decl(probeSwapped.ts, 0, 0))
+
+declare const e: Err<number, string>;
+>e : Symbol(e, Decl(probeSwapped.ts, 4, 13))
+>Err : Symbol(Err, Decl(probeSwapped.ts, 0, 37))
+
+export const r1: Ok<number, boolean> = o; // Error
+>r1 : Symbol(r1, Decl(probeSwapped.ts, 5, 12))
+>Ok : Symbol(Ok, Decl(probeSwapped.ts, 0, 0))
+>o : Symbol(o, Decl(probeSwapped.ts, 3, 13))
+
+export const r2: Err<number, boolean> = e; // Error
+>r2 : Symbol(r2, Decl(probeSwapped.ts, 6, 12))
+>Err : Symbol(Err, Decl(probeSwapped.ts, 0, 37))
+>e : Symbol(e, Decl(probeSwapped.ts, 4, 13))
+
+type A = { tag: "a" };
+>A : Symbol(A, Decl(probeSwapped.ts, 6, 42))
+>tag : Symbol(tag, Decl(probeSwapped.ts, 8, 10))
+
+type B = { tag: "b" };
+>B : Symbol(B, Decl(probeSwapped.ts, 8, 22))
+>tag : Symbol(tag, Decl(probeSwapped.ts, 9, 10))
+
+type C = { tag: "c" };
+>C : Symbol(C, Decl(probeSwapped.ts, 9, 22))
+>tag : Symbol(tag, Decl(probeSwapped.ts, 10, 10))
+
+declare const issue: Ok<number, A | B>;
+>issue : Symbol(issue, Decl(probeSwapped.ts, 11, 13))
+>Ok : Symbol(Ok, Decl(probeSwapped.ts, 0, 0))
+>A : Symbol(A, Decl(probeSwapped.ts, 6, 42))
+>B : Symbol(B, Decl(probeSwapped.ts, 8, 22))
+
+export const result: Ok<number, A | C> = issue; // Error
+>result : Symbol(result, Decl(probeSwapped.ts, 12, 12))
+>Ok : Symbol(Ok, Decl(probeSwapped.ts, 0, 0))
+>A : Symbol(A, Decl(probeSwapped.ts, 6, 42))
+>C : Symbol(C, Decl(probeSwapped.ts, 9, 22))
+>issue : Symbol(issue, Decl(probeSwapped.ts, 11, 13))
+
+=== wider.ts ===
+export namespace OkFirst {
+>OkFirst : Symbol(OkFirst, Decl(wider.ts, 0, 0))
+
+    interface Ok<T, E> { value: T; err(): Err<T, E> }
+>Ok : Symbol(Ok, Decl(wider.ts, 0, 26))
+>T : Symbol(T, Decl(wider.ts, 1, 17))
+>E : Symbol(E, Decl(wider.ts, 1, 19))
+>value : Symbol(Ok.value, Decl(wider.ts, 1, 24))
+>T : Symbol(T, Decl(wider.ts, 1, 17))
+>err : Symbol(Ok.err, Decl(wider.ts, 1, 34))
+>Err : Symbol(Err, Decl(wider.ts, 1, 53))
+>T : Symbol(T, Decl(wider.ts, 1, 17))
+>E : Symbol(E, Decl(wider.ts, 1, 19))
+
+    interface Err<T, E> { orNull(): Err<T | null, E>; ok(): Ok<T, E>; error: E }
+>Err : Symbol(Err, Decl(wider.ts, 1, 53))
+>T : Symbol(T, Decl(wider.ts, 2, 18))
+>E : Symbol(E, Decl(wider.ts, 2, 20))
+>orNull : Symbol(Err.orNull, Decl(wider.ts, 2, 25))
+>Err : Symbol(Err, Decl(wider.ts, 1, 53))
+>T : Symbol(T, Decl(wider.ts, 2, 18))
+>E : Symbol(E, Decl(wider.ts, 2, 20))
+>ok : Symbol(Err.ok, Decl(wider.ts, 2, 53))
+>Ok : Symbol(Ok, Decl(wider.ts, 0, 26))
+>T : Symbol(T, Decl(wider.ts, 2, 18))
+>E : Symbol(E, Decl(wider.ts, 2, 20))
+>error : Symbol(Err.error, Decl(wider.ts, 2, 69))
+>E : Symbol(E, Decl(wider.ts, 2, 20))
+
+    declare const ok: Ok<number, string | number>;
+>ok : Symbol(ok, Decl(wider.ts, 4, 17))
+>Ok : Symbol(Ok, Decl(wider.ts, 0, 26))
+
+    declare const err: Err<number, string>;
+>err : Symbol(err, Decl(wider.ts, 5, 17))
+>Err : Symbol(Err, Decl(wider.ts, 1, 53))
+
+    export const wider: Err<number, string | boolean> = err;
+>wider : Symbol(wider, Decl(wider.ts, 6, 16))
+>Err : Symbol(Err, Decl(wider.ts, 1, 53))
+>err : Symbol(err, Decl(wider.ts, 5, 17))
+
+    export const bad: Ok<number, string | boolean> = ok; // Error
+>bad : Symbol(bad, Decl(wider.ts, 7, 16))
+>Ok : Symbol(Ok, Decl(wider.ts, 0, 26))
+>ok : Symbol(ok, Decl(wider.ts, 4, 17))
+}
+
+export namespace ErrFirst {
+>ErrFirst : Symbol(ErrFirst, Decl(wider.ts, 8, 1))
+
+    interface Err<T, E> { orNull(): Err<T | null, E>; ok(): Ok<T, E>; error: E }
+>Err : Symbol(Err, Decl(wider.ts, 10, 27))
+>T : Symbol(T, Decl(wider.ts, 11, 18))
+>E : Symbol(E, Decl(wider.ts, 11, 20))
+>orNull : Symbol(Err.orNull, Decl(wider.ts, 11, 25))
+>Err : Symbol(Err, Decl(wider.ts, 10, 27))
+>T : Symbol(T, Decl(wider.ts, 11, 18))
+>E : Symbol(E, Decl(wider.ts, 11, 20))
+>ok : Symbol(Err.ok, Decl(wider.ts, 11, 53))
+>Ok : Symbol(Ok, Decl(wider.ts, 11, 80))
+>T : Symbol(T, Decl(wider.ts, 11, 18))
+>E : Symbol(E, Decl(wider.ts, 11, 20))
+>error : Symbol(Err.error, Decl(wider.ts, 11, 69))
+>E : Symbol(E, Decl(wider.ts, 11, 20))
+
+    interface Ok<T, E> { value: T; err(): Err<T, E> }
+>Ok : Symbol(Ok, Decl(wider.ts, 11, 80))
+>T : Symbol(T, Decl(wider.ts, 12, 17))
+>E : Symbol(E, Decl(wider.ts, 12, 19))
+>value : Symbol(Ok.value, Decl(wider.ts, 12, 24))
+>T : Symbol(T, Decl(wider.ts, 12, 17))
+>err : Symbol(Ok.err, Decl(wider.ts, 12, 34))
+>Err : Symbol(Err, Decl(wider.ts, 10, 27))
+>T : Symbol(T, Decl(wider.ts, 12, 17))
+>E : Symbol(E, Decl(wider.ts, 12, 19))
+
+    declare const ok: Ok<number, string | number>;
+>ok : Symbol(ok, Decl(wider.ts, 14, 17))
+>Ok : Symbol(Ok, Decl(wider.ts, 11, 80))
+
+    declare const err: Err<number, string>;
+>err : Symbol(err, Decl(wider.ts, 15, 17))
+>Err : Symbol(Err, Decl(wider.ts, 10, 27))
+
+    export const wider: Err<number, string | boolean> = err;
+>wider : Symbol(wider, Decl(wider.ts, 16, 16))
+>Err : Symbol(Err, Decl(wider.ts, 10, 27))
+>err : Symbol(err, Decl(wider.ts, 15, 17))
+
+    export const bad: Ok<number, string | boolean> = ok; // Error
+>bad : Symbol(bad, Decl(wider.ts, 17, 16))
+>Ok : Symbol(Ok, Decl(wider.ts, 11, 80))
+>ok : Symbol(ok, Decl(wider.ts, 14, 17))
+}
+
+=== withoutWider.ts ===
+export namespace OkFirst {
+>OkFirst : Symbol(OkFirst, Decl(withoutWider.ts, 0, 0))
+
+    interface Ok<T, E> { value: T; err(): Err<T, E> }
+>Ok : Symbol(Ok, Decl(withoutWider.ts, 0, 26))
+>T : Symbol(T, Decl(withoutWider.ts, 1, 17))
+>E : Symbol(E, Decl(withoutWider.ts, 1, 19))
+>value : Symbol(Ok.value, Decl(withoutWider.ts, 1, 24))
+>T : Symbol(T, Decl(withoutWider.ts, 1, 17))
+>err : Symbol(Ok.err, Decl(withoutWider.ts, 1, 34))
+>Err : Symbol(Err, Decl(withoutWider.ts, 1, 53))
+>T : Symbol(T, Decl(withoutWider.ts, 1, 17))
+>E : Symbol(E, Decl(withoutWider.ts, 1, 19))
+
+    interface Err<T, E> { orNull(): Err<T | null, E>; ok(): Ok<T, E>; error: E }
+>Err : Symbol(Err, Decl(withoutWider.ts, 1, 53))
+>T : Symbol(T, Decl(withoutWider.ts, 2, 18))
+>E : Symbol(E, Decl(withoutWider.ts, 2, 20))
+>orNull : Symbol(Err.orNull, Decl(withoutWider.ts, 2, 25))
+>Err : Symbol(Err, Decl(withoutWider.ts, 1, 53))
+>T : Symbol(T, Decl(withoutWider.ts, 2, 18))
+>E : Symbol(E, Decl(withoutWider.ts, 2, 20))
+>ok : Symbol(Err.ok, Decl(withoutWider.ts, 2, 53))
+>Ok : Symbol(Ok, Decl(withoutWider.ts, 0, 26))
+>T : Symbol(T, Decl(withoutWider.ts, 2, 18))
+>E : Symbol(E, Decl(withoutWider.ts, 2, 20))
+>error : Symbol(Err.error, Decl(withoutWider.ts, 2, 69))
+>E : Symbol(E, Decl(withoutWider.ts, 2, 20))
+
+    declare const ok: Ok<number, string | number>;
+>ok : Symbol(ok, Decl(withoutWider.ts, 4, 17))
+>Ok : Symbol(Ok, Decl(withoutWider.ts, 0, 26))
+
+    export const bad: Ok<number, string | boolean> = ok; // Error
+>bad : Symbol(bad, Decl(withoutWider.ts, 5, 16))
+>Ok : Symbol(Ok, Decl(withoutWider.ts, 0, 26))
+>ok : Symbol(ok, Decl(withoutWider.ts, 4, 17))
+}
+
+export namespace ErrFirst {
+>ErrFirst : Symbol(ErrFirst, Decl(withoutWider.ts, 6, 1))
+
+    interface Err<T, E> { orNull(): Err<T | null, E>; ok(): Ok<T, E>; error: E }
+>Err : Symbol(Err, Decl(withoutWider.ts, 8, 27))
+>T : Symbol(T, Decl(withoutWider.ts, 9, 18))
+>E : Symbol(E, Decl(withoutWider.ts, 9, 20))
+>orNull : Symbol(Err.orNull, Decl(withoutWider.ts, 9, 25))
+>Err : Symbol(Err, Decl(withoutWider.ts, 8, 27))
+>T : Symbol(T, Decl(withoutWider.ts, 9, 18))
+>E : Symbol(E, Decl(withoutWider.ts, 9, 20))
+>ok : Symbol(Err.ok, Decl(withoutWider.ts, 9, 53))
+>Ok : Symbol(Ok, Decl(withoutWider.ts, 9, 80))
+>T : Symbol(T, Decl(withoutWider.ts, 9, 18))
+>E : Symbol(E, Decl(withoutWider.ts, 9, 20))
+>error : Symbol(Err.error, Decl(withoutWider.ts, 9, 69))
+>E : Symbol(E, Decl(withoutWider.ts, 9, 20))
+
+    interface Ok<T, E> { value: T; err(): Err<T, E> }
+>Ok : Symbol(Ok, Decl(withoutWider.ts, 9, 80))
+>T : Symbol(T, Decl(withoutWider.ts, 10, 17))
+>E : Symbol(E, Decl(withoutWider.ts, 10, 19))
+>value : Symbol(Ok.value, Decl(withoutWider.ts, 10, 24))
+>T : Symbol(T, Decl(withoutWider.ts, 10, 17))
+>err : Symbol(Ok.err, Decl(withoutWider.ts, 10, 34))
+>Err : Symbol(Err, Decl(withoutWider.ts, 8, 27))
+>T : Symbol(T, Decl(withoutWider.ts, 10, 17))
+>E : Symbol(E, Decl(withoutWider.ts, 10, 19))
+
+    declare const ok: Ok<number, string | number>;
+>ok : Symbol(ok, Decl(withoutWider.ts, 12, 17))
+>Ok : Symbol(Ok, Decl(withoutWider.ts, 9, 80))
+
+    export const bad: Ok<number, string | boolean> = ok; // Error
+>bad : Symbol(bad, Decl(withoutWider.ts, 13, 16))
+>Ok : Symbol(Ok, Decl(withoutWider.ts, 9, 80))
+>ok : Symbol(ok, Decl(withoutWider.ts, 12, 17))
+}
+

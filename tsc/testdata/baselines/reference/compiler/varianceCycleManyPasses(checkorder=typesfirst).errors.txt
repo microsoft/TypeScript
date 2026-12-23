@@ -1,0 +1,234 @@
+varianceCycleManyPasses.ts(11,14): error TS2322: Type 'G1<string | number, string | number>' is not assignable to type 'G1<string | number, string | boolean>'.
+  Types of property 'next' are incompatible.
+    Type '(fn: (x: G2<string | number | null, string | number>) => void) => void' is not assignable to type '(fn: (x: G2<string | number | null, string | boolean>) => void) => void'.
+      Types of parameters 'fn' and 'fn' are incompatible.
+        Types of parameters 'x' and 'x' are incompatible.
+          Type 'G2<string | number | null, string | number>' is not assignable to type 'G2<string | number | null, string | boolean>'.
+            The types returned by 'next().next.next' are incompatible between these types.
+              Type '(x: G1<string | number | null, string | number>) => void' is not assignable to type '(x: G1<string | number | null, string | boolean>) => void'.
+                Types of parameters 'x' and 'x' are incompatible.
+                  Type 'G1<string | number | null, string | boolean>' is not assignable to type 'G1<string | number | null, string | number>'.
+                    Types of property 'next' are incompatible.
+                      Type '(fn: (x: G2<string | number | null, string | boolean>) => void) => void' is not assignable to type '(fn: (x: G2<string | number | null, string | number>) => void) => void'.
+                        Types of parameters 'fn' and 'fn' are incompatible.
+                          Types of parameters 'x' and 'x' are incompatible.
+                            Type 'G2<string | number | null, string | boolean>' is not assignable to type 'G2<string | number | null, string | number>'.
+                              The types returned by 'next().next.value0' are incompatible between these types.
+                                Type '(x: string | boolean) => void' is not assignable to type '(x: string | number) => void'.
+                                  Types of parameters 'x' and 'x' are incompatible.
+                                    Type 'string | number' is not assignable to type 'string | boolean'.
+                                      Type 'number' is not assignable to type 'string | boolean'.
+varianceCycleManyPasses.ts(13,14): error TS2322: Type 'G2<string, boolean>' is not assignable to type 'G2<boolean, boolean>'.
+  The types returned by 'next().next.next' are incompatible between these types.
+    Type '(x: G1<string, boolean>) => void' is not assignable to type '(x: G1<boolean, boolean>) => void'.
+      Types of parameters 'x' and 'x' are incompatible.
+        Type 'G1<boolean, boolean>' is not assignable to type 'G1<string, boolean>'.
+          Types of property 'next' are incompatible.
+            Type '(fn: (x: G2<boolean | null, boolean>) => void) => void' is not assignable to type '(fn: (x: G2<string | null, boolean>) => void) => void'.
+              Types of parameters 'fn' and 'fn' are incompatible.
+                Types of parameters 'x' and 'x' are incompatible.
+                  Type 'G2<boolean | null, boolean>' is not assignable to type 'G2<string | null, boolean>'.
+                    The types returned by 'next().next.next' are incompatible between these types.
+                      Type '(x: G1<boolean | null, boolean>) => void' is not assignable to type '(x: G1<string | null, boolean>) => void'.
+                        Types of parameters 'x' and 'x' are incompatible.
+                          Type 'G1<string | null, boolean>' is not assignable to type 'G1<boolean | null, boolean>'.
+                            Type 'string | null' is not assignable to type 'boolean | null'.
+                              Type 'string' is not assignable to type 'boolean | null'.
+varianceCycleManyPasses.ts(15,14): error TS2322: Type 'G3<string, never>' is not assignable to type 'G3<boolean, never>'.
+  The types of 'next.next' are incompatible between these types.
+    Type '(x: G1<string, never>) => void' is not assignable to type '(x: G1<boolean, never>) => void'.
+      Types of parameters 'x' and 'x' are incompatible.
+        Type 'G1<boolean, never>' is not assignable to type 'G1<string, never>'.
+          Types of property 'next' are incompatible.
+            Type '(fn: (x: G2<boolean | null, never>) => void) => void' is not assignable to type '(fn: (x: G2<string | null, never>) => void) => void'.
+              Types of parameters 'fn' and 'fn' are incompatible.
+                Types of parameters 'x' and 'x' are incompatible.
+                  Type 'G2<boolean | null, never>' is not assignable to type 'G2<string | null, never>'.
+                    The types returned by 'next().next.next' are incompatible between these types.
+                      Type '(x: G1<boolean | null, never>) => void' is not assignable to type '(x: G1<string | null, never>) => void'.
+                        Types of parameters 'x' and 'x' are incompatible.
+                          Type 'G1<string | null, never>' is not assignable to type 'G1<boolean | null, never>'.
+                            Types of property 'next' are incompatible.
+                              Type '(fn: (x: G2<string | null, never>) => void) => void' is not assignable to type '(fn: (x: G2<boolean | null, never>) => void) => void'.
+                                Types of parameters 'fn' and 'fn' are incompatible.
+                                  Types of parameters 'x' and 'x' are incompatible.
+                                    Type 'G2<string | null, never>' is not assignable to type 'G2<boolean | null, never>'.
+                                      Type 'string | null' is not assignable to type 'boolean | null'.
+                                        Type 'string' is not assignable to type 'boolean | null'.
+varianceCycleManyPasses.ts(17,14): error TS2322: Type 'G0<string, boolean>' is not assignable to type 'G0<boolean, boolean>'.
+  Types of property 'next' are incompatible.
+    Type '(x: G1<string, boolean>) => void' is not assignable to type '(x: G1<boolean, boolean>) => void'.
+      Types of parameters 'x' and 'x' are incompatible.
+        Type 'G1<boolean, boolean>' is not assignable to type 'G1<string, boolean>'.
+          Types of property 'next' are incompatible.
+            Type '(fn: (x: G2<boolean | null, boolean>) => void) => void' is not assignable to type '(fn: (x: G2<string | null, boolean>) => void) => void'.
+              Types of parameters 'fn' and 'fn' are incompatible.
+                Types of parameters 'x' and 'x' are incompatible.
+                  Type 'G2<boolean | null, boolean>' is not assignable to type 'G2<string | null, boolean>'.
+                    The types returned by 'next().next.next' are incompatible between these types.
+                      Type '(x: G1<boolean | null, boolean>) => void' is not assignable to type '(x: G1<string | null, boolean>) => void'.
+                        Types of parameters 'x' and 'x' are incompatible.
+                          Type 'G1<string | null, boolean>' is not assignable to type 'G1<boolean | null, boolean>'.
+                            Types of property 'next' are incompatible.
+                              Type '(fn: (x: G2<string | null, boolean>) => void) => void' is not assignable to type '(fn: (x: G2<boolean | null, boolean>) => void) => void'.
+                                Types of parameters 'fn' and 'fn' are incompatible.
+                                  Types of parameters 'x' and 'x' are incompatible.
+                                    Type 'G2<string | null, boolean>' is not assignable to type 'G2<boolean | null, boolean>'.
+                                      The types returned by 'next()' are incompatible between these types.
+                                        Type 'G3<string | null, boolean>' is not assignable to type 'G3<boolean | null, boolean>'.
+                                          Type 'string | null' is not assignable to type 'boolean | null'.
+                                            Type 'string' is not assignable to type 'boolean | null'.
+varianceCycleManyPasses.ts(19,14): error TS2322: Type 'G0<string, string>' is not assignable to type 'G0<boolean, string>'.
+  Types of property 'next' are incompatible.
+    Type '(x: G1<string, string>) => void' is not assignable to type '(x: G1<boolean, string>) => void'.
+      Types of parameters 'x' and 'x' are incompatible.
+        Type 'G1<boolean, string>' is not assignable to type 'G1<string, string>'.
+          Types of property 'next' are incompatible.
+            Type '(fn: (x: G2<boolean | null, string>) => void) => void' is not assignable to type '(fn: (x: G2<string | null, string>) => void) => void'.
+              Types of parameters 'fn' and 'fn' are incompatible.
+                Types of parameters 'x' and 'x' are incompatible.
+                  Type 'G2<boolean | null, string>' is not assignable to type 'G2<string | null, string>'.
+                    The types returned by 'next().next.next' are incompatible between these types.
+                      Type '(x: G1<boolean | null, string>) => void' is not assignable to type '(x: G1<string | null, string>) => void'.
+                        Types of parameters 'x' and 'x' are incompatible.
+                          Type 'G1<string | null, string>' is not assignable to type 'G1<boolean | null, string>'.
+                            Types of property 'next' are incompatible.
+                              Type '(fn: (x: G2<string | null, string>) => void) => void' is not assignable to type '(fn: (x: G2<boolean | null, string>) => void) => void'.
+                                Types of parameters 'fn' and 'fn' are incompatible.
+                                  Types of parameters 'x' and 'x' are incompatible.
+                                    Type 'G2<string | null, string>' is not assignable to type 'G2<boolean | null, string>'.
+                                      The types returned by 'next()' are incompatible between these types.
+                                        Type 'G3<string | null, string>' is not assignable to type 'G3<boolean | null, string>'.
+                                          Type 'string | null' is not assignable to type 'boolean | null'.
+                                            Type 'string' is not assignable to type 'boolean | null'.
+
+
+==== varianceCycleManyPasses.ts (5 errors) ====
+    // The variances of G0 to G3 depend on each other, and each position moves up
+    // the variance lattice only after the positions it depends on did, so
+    // measuring them takes more passes than there are types. Every assignment
+    // below is an error: the type argument that changes is witnessed in each type.
+    
+    interface G0<T, U> { next: (x: G1<T, U>) => void; value0(x: U): void; readonly value1: U; extra: G3<T, T>; }
+    interface G1<T, U> { next(fn: (x: G2<(T | null), U>) => void): void; }
+    interface G2<T, U> { next(): G3<T, U>; }
+    interface G3<T, U> { readonly next: G0<T, U>; }
+    declare const x_a0: G1<string | number, string | number>;
+    export const a0: G1<string | number, string | boolean> = x_a0; // Error
+                 ~~
+!!! error TS2322: Type 'G1<string | number, string | number>' is not assignable to type 'G1<string | number, string | boolean>'.
+!!! error TS2322:   Types of property 'next' are incompatible.
+!!! error TS2322:     Type '(fn: (x: G2<string | number | null, string | number>) => void) => void' is not assignable to type '(fn: (x: G2<string | number | null, string | boolean>) => void) => void'.
+!!! error TS2322:       Types of parameters 'fn' and 'fn' are incompatible.
+!!! error TS2322:         Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:           Type 'G2<string | number | null, string | number>' is not assignable to type 'G2<string | number | null, string | boolean>'.
+!!! error TS2322:             The types returned by 'next().next.next' are incompatible between these types.
+!!! error TS2322:               Type '(x: G1<string | number | null, string | number>) => void' is not assignable to type '(x: G1<string | number | null, string | boolean>) => void'.
+!!! error TS2322:                 Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:                   Type 'G1<string | number | null, string | boolean>' is not assignable to type 'G1<string | number | null, string | number>'.
+!!! error TS2322:                     Types of property 'next' are incompatible.
+!!! error TS2322:                       Type '(fn: (x: G2<string | number | null, string | boolean>) => void) => void' is not assignable to type '(fn: (x: G2<string | number | null, string | number>) => void) => void'.
+!!! error TS2322:                         Types of parameters 'fn' and 'fn' are incompatible.
+!!! error TS2322:                           Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:                             Type 'G2<string | number | null, string | boolean>' is not assignable to type 'G2<string | number | null, string | number>'.
+!!! error TS2322:                               The types returned by 'next().next.value0' are incompatible between these types.
+!!! error TS2322:                                 Type '(x: string | boolean) => void' is not assignable to type '(x: string | number) => void'.
+!!! error TS2322:                                   Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:                                     Type 'string | number' is not assignable to type 'string | boolean'.
+!!! error TS2322:                                       Type 'number' is not assignable to type 'string | boolean'.
+    declare const x_a1: G2<string, boolean>;
+    export const a1: G2<boolean, boolean> = x_a1; // Error
+                 ~~
+!!! error TS2322: Type 'G2<string, boolean>' is not assignable to type 'G2<boolean, boolean>'.
+!!! error TS2322:   The types returned by 'next().next.next' are incompatible between these types.
+!!! error TS2322:     Type '(x: G1<string, boolean>) => void' is not assignable to type '(x: G1<boolean, boolean>) => void'.
+!!! error TS2322:       Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:         Type 'G1<boolean, boolean>' is not assignable to type 'G1<string, boolean>'.
+!!! error TS2322:           Types of property 'next' are incompatible.
+!!! error TS2322:             Type '(fn: (x: G2<boolean | null, boolean>) => void) => void' is not assignable to type '(fn: (x: G2<string | null, boolean>) => void) => void'.
+!!! error TS2322:               Types of parameters 'fn' and 'fn' are incompatible.
+!!! error TS2322:                 Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:                   Type 'G2<boolean | null, boolean>' is not assignable to type 'G2<string | null, boolean>'.
+!!! error TS2322:                     The types returned by 'next().next.next' are incompatible between these types.
+!!! error TS2322:                       Type '(x: G1<boolean | null, boolean>) => void' is not assignable to type '(x: G1<string | null, boolean>) => void'.
+!!! error TS2322:                         Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:                           Type 'G1<string | null, boolean>' is not assignable to type 'G1<boolean | null, boolean>'.
+!!! error TS2322:                             Type 'string | null' is not assignable to type 'boolean | null'.
+!!! error TS2322:                               Type 'string' is not assignable to type 'boolean | null'.
+    declare const x_a2: G3<string, never>;
+    export const a2: G3<boolean, never> = x_a2; // Error
+                 ~~
+!!! error TS2322: Type 'G3<string, never>' is not assignable to type 'G3<boolean, never>'.
+!!! error TS2322:   The types of 'next.next' are incompatible between these types.
+!!! error TS2322:     Type '(x: G1<string, never>) => void' is not assignable to type '(x: G1<boolean, never>) => void'.
+!!! error TS2322:       Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:         Type 'G1<boolean, never>' is not assignable to type 'G1<string, never>'.
+!!! error TS2322:           Types of property 'next' are incompatible.
+!!! error TS2322:             Type '(fn: (x: G2<boolean | null, never>) => void) => void' is not assignable to type '(fn: (x: G2<string | null, never>) => void) => void'.
+!!! error TS2322:               Types of parameters 'fn' and 'fn' are incompatible.
+!!! error TS2322:                 Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:                   Type 'G2<boolean | null, never>' is not assignable to type 'G2<string | null, never>'.
+!!! error TS2322:                     The types returned by 'next().next.next' are incompatible between these types.
+!!! error TS2322:                       Type '(x: G1<boolean | null, never>) => void' is not assignable to type '(x: G1<string | null, never>) => void'.
+!!! error TS2322:                         Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:                           Type 'G1<string | null, never>' is not assignable to type 'G1<boolean | null, never>'.
+!!! error TS2322:                             Types of property 'next' are incompatible.
+!!! error TS2322:                               Type '(fn: (x: G2<string | null, never>) => void) => void' is not assignable to type '(fn: (x: G2<boolean | null, never>) => void) => void'.
+!!! error TS2322:                                 Types of parameters 'fn' and 'fn' are incompatible.
+!!! error TS2322:                                   Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:                                     Type 'G2<string | null, never>' is not assignable to type 'G2<boolean | null, never>'.
+!!! error TS2322:                                       Type 'string | null' is not assignable to type 'boolean | null'.
+!!! error TS2322:                                         Type 'string' is not assignable to type 'boolean | null'.
+    declare const x_a3: G0<string, boolean>;
+    export const a3: G0<boolean, boolean> = x_a3; // Error
+                 ~~
+!!! error TS2322: Type 'G0<string, boolean>' is not assignable to type 'G0<boolean, boolean>'.
+!!! error TS2322:   Types of property 'next' are incompatible.
+!!! error TS2322:     Type '(x: G1<string, boolean>) => void' is not assignable to type '(x: G1<boolean, boolean>) => void'.
+!!! error TS2322:       Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:         Type 'G1<boolean, boolean>' is not assignable to type 'G1<string, boolean>'.
+!!! error TS2322:           Types of property 'next' are incompatible.
+!!! error TS2322:             Type '(fn: (x: G2<boolean | null, boolean>) => void) => void' is not assignable to type '(fn: (x: G2<string | null, boolean>) => void) => void'.
+!!! error TS2322:               Types of parameters 'fn' and 'fn' are incompatible.
+!!! error TS2322:                 Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:                   Type 'G2<boolean | null, boolean>' is not assignable to type 'G2<string | null, boolean>'.
+!!! error TS2322:                     The types returned by 'next().next.next' are incompatible between these types.
+!!! error TS2322:                       Type '(x: G1<boolean | null, boolean>) => void' is not assignable to type '(x: G1<string | null, boolean>) => void'.
+!!! error TS2322:                         Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:                           Type 'G1<string | null, boolean>' is not assignable to type 'G1<boolean | null, boolean>'.
+!!! error TS2322:                             Types of property 'next' are incompatible.
+!!! error TS2322:                               Type '(fn: (x: G2<string | null, boolean>) => void) => void' is not assignable to type '(fn: (x: G2<boolean | null, boolean>) => void) => void'.
+!!! error TS2322:                                 Types of parameters 'fn' and 'fn' are incompatible.
+!!! error TS2322:                                   Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:                                     Type 'G2<string | null, boolean>' is not assignable to type 'G2<boolean | null, boolean>'.
+!!! error TS2322:                                       The types returned by 'next()' are incompatible between these types.
+!!! error TS2322:                                         Type 'G3<string | null, boolean>' is not assignable to type 'G3<boolean | null, boolean>'.
+!!! error TS2322:                                           Type 'string | null' is not assignable to type 'boolean | null'.
+!!! error TS2322:                                             Type 'string' is not assignable to type 'boolean | null'.
+    declare const x_a4: G0<string, string>;
+    export const a4: G0<boolean, string> = x_a4; // Error
+                 ~~
+!!! error TS2322: Type 'G0<string, string>' is not assignable to type 'G0<boolean, string>'.
+!!! error TS2322:   Types of property 'next' are incompatible.
+!!! error TS2322:     Type '(x: G1<string, string>) => void' is not assignable to type '(x: G1<boolean, string>) => void'.
+!!! error TS2322:       Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:         Type 'G1<boolean, string>' is not assignable to type 'G1<string, string>'.
+!!! error TS2322:           Types of property 'next' are incompatible.
+!!! error TS2322:             Type '(fn: (x: G2<boolean | null, string>) => void) => void' is not assignable to type '(fn: (x: G2<string | null, string>) => void) => void'.
+!!! error TS2322:               Types of parameters 'fn' and 'fn' are incompatible.
+!!! error TS2322:                 Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:                   Type 'G2<boolean | null, string>' is not assignable to type 'G2<string | null, string>'.
+!!! error TS2322:                     The types returned by 'next().next.next' are incompatible between these types.
+!!! error TS2322:                       Type '(x: G1<boolean | null, string>) => void' is not assignable to type '(x: G1<string | null, string>) => void'.
+!!! error TS2322:                         Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:                           Type 'G1<string | null, string>' is not assignable to type 'G1<boolean | null, string>'.
+!!! error TS2322:                             Types of property 'next' are incompatible.
+!!! error TS2322:                               Type '(fn: (x: G2<string | null, string>) => void) => void' is not assignable to type '(fn: (x: G2<boolean | null, string>) => void) => void'.
+!!! error TS2322:                                 Types of parameters 'fn' and 'fn' are incompatible.
+!!! error TS2322:                                   Types of parameters 'x' and 'x' are incompatible.
+!!! error TS2322:                                     Type 'G2<string | null, string>' is not assignable to type 'G2<boolean | null, string>'.
+!!! error TS2322:                                       The types returned by 'next()' are incompatible between these types.
+!!! error TS2322:                                         Type 'G3<string | null, string>' is not assignable to type 'G3<boolean | null, string>'.
+!!! error TS2322:                                           Type 'string | null' is not assignable to type 'boolean | null'.
+!!! error TS2322:                                             Type 'string' is not assignable to type 'boolean | null'.
+    
