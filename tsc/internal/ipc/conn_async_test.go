@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"net"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -298,5 +299,30 @@ func TestAsyncConnRunWaitsForRequestAfterPeerCloses(t *testing.T) {
 		assert.ErrorContains(t, err, "ipc: failed to write response")
 		err = conn.Notify(t.Context(), "changed", nil)
 		assert.ErrorContains(t, err, "ipc: failed to write response")
+	})
+}
+
+func TestAsyncConnHandlesConcurrentRequestsBeyondIdlePool(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		count := max(runtime.GOMAXPROCS(0), 1) + 4
+		messages := make([]*ipc.Message, count)
+		for i := range count {
+			messages[i] = &ipc.Message{ID: jsonrpc.NewIDInt(int32(i + 1)), Method: "request"}
+		}
+		handler := &blockingHandler{
+			started: make(chan struct{}, count),
+			release: make(chan struct{}),
+		}
+		conn := ipc.NewAsyncConnWithProtocol(nil, &queuedProtocol{messages: messages}, handler)
+
+		runDone := make(chan error, 1)
+		go func() { runDone <- conn.Run(t.Context()) }()
+
+		for range count {
+			<-handler.started
+		}
+		close(handler.release)
+		assert.NilError(t, <-runDone)
 	})
 }
