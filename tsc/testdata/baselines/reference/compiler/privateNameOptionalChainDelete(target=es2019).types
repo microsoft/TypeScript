@@ -1,0 +1,79 @@
+//// [tests/cases/compiler/privateNameOptionalChainDelete.ts] ////
+
+=== privateNameOptionalChainDelete.ts ===
+declare function f<T>(x: T): T;
+>f : <T>(x: T) => T
+>x : T
+
+class A {
+>A : A
+
+    #o?: { x?: number };
+>#o : { x?: number; } | undefined
+>x : number | undefined
+
+    #arr = [1];
+>#arr : number[]
+>[1] : number[]
+>1 : 1
+
+    #a?: A;
+>#a : A | undefined
+
+    test(a?: A) {
+>test : (a?: A) => void
+>a : A | undefined
+
+        delete a?.#o!.x;
+>delete a?.#o!.x : boolean
+>a?.#o!.x : number | undefined
+>a?.#o! : { x?: number; } | undefined
+>a?.#o : { x?: number; } | undefined
+>a : A | undefined
+>x : number | undefined
+
+        delete (a?.#o!.x);
+>delete (a?.#o!.x) : boolean
+>(a?.#o!.x) : undefined
+>a?.#o!.x : undefined
+>a?.#o! : { x?: number; } | undefined
+>a?.#o : { x?: number; } | undefined
+>a : A | undefined
+>x : undefined
+
+        delete a?.#o?.x;
+>delete a?.#o?.x : boolean
+>a?.#o?.x : undefined
+>a?.#o : { x?: number; } | undefined
+>a : A | undefined
+>x : undefined
+
+        delete a?.#arr[0];
+>delete a?.#arr[0] : boolean
+>a?.#arr[0] : number | undefined
+>a?.#arr : number[] | undefined
+>a : A | undefined
+>0 : 0
+
+        delete f(a)?.#a?.#o!.x;
+>delete f(a)?.#a?.#o!.x : boolean
+>f(a)?.#a?.#o!.x : number | undefined
+>f(a)?.#a?.#o! : { x?: number; } | undefined
+>f(a)?.#a?.#o : { x?: number; } | undefined
+>f(a)?.#a : A | undefined
+>f(a) : A | undefined
+>f : <T>(x: T) => T
+>a : A | undefined
+>x : number | undefined
+
+        const r: boolean = delete a?.#o!.x;
+>r : boolean
+>delete a?.#o!.x : boolean
+>a?.#o!.x : undefined
+>a?.#o! : { x?: number; } | undefined
+>a?.#o : { x?: number; } | undefined
+>a : A | undefined
+>x : undefined
+    }
+}
+

@@ -1,0 +1,528 @@
+//// [tests/cases/compiler/privateNameOptionalChainEvaluationOrder.ts] ////
+
+=== privateNameOptionalChainEvaluationOrder.ts ===
+// The assertions document the expected runtime behavior of the emitted JavaScript.
+export {};
+
+function assert(value: boolean) {
+>assert : (value: boolean) => void
+>value : boolean
+
+    if (!value) throw new Error("assertion failed");
+>!value : boolean
+>value : boolean
+>new Error("assertion failed") : Error
+>Error : ErrorConstructor
+>"assertion failed" : "assertion failed"
+}
+
+function assertTypeError(action: () => void) {
+>assertTypeError : (action: () => void) => void
+>action : () => void
+
+    try { action(); } catch (e) {
+>action() : void
+>action : () => void
+>e : unknown
+
+        assert(e instanceof TypeError);
+>assert(e instanceof TypeError) : void
+>assert : (value: boolean) => void
+>e instanceof TypeError : boolean
+>e : unknown
+>TypeError : TypeErrorConstructor
+
+        return;
+    }
+    throw new Error("expected TypeError");
+>new Error("expected TypeError") : Error
+>Error : ErrorConstructor
+>"expected TypeError" : "expected TypeError"
+}
+
+const object = { method() { return this; } };
+>object : { method(): any; }
+>{ method() { return this; } } : { method(): { method(): any; }; }
+>method : () => { method(): any; }
+>this : { method(): any; }
+
+assert((object.method!)?.() === object);
+>assert((object.method!)?.() === object) : void
+>assert : (value: boolean) => void
+>(object.method!)?.() === object : boolean
+>(object.method!)?.() : { method(): any; }
+>(object.method!) : () => { method(): any; }
+>object.method! : () => { method(): any; }
+>object.method : () => { method(): any; }
+>object : { method(): any; }
+>method : () => { method(): any; }
+>object : { method(): any; }
+
+class C {
+>C : C
+
+    #value = 1;
+>#value : number
+>1 : 1
+
+    #fn: any;
+>#fn : any
+
+    changeReceiver() {}
+>changeReceiver : () => void
+
+    get #getter() {
+>#getter : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; }
+
+        this.changeReceiver();
+>this.changeReceiver() : void
+>this.changeReceiver : () => void
+>this : this
+>changeReceiver : () => void
+
+        const fn = function<T>(this: C, ...args: (T | TemplateStringsArray)[]) { return this; };
+>fn : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; }
+>function<T>(this: C, ...args: (T | TemplateStringsArray)[]) { return this; } : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; }
+>this : C
+>args : (T | TemplateStringsArray)[]
+>this : C
+
+        fn.call = fn.bind = undefined!;
+>fn.call = fn.bind = undefined! : never
+>fn.call : never
+>fn : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; }
+>call : never
+>fn.bind = undefined! : never
+>fn.bind : never
+>fn : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; }
+>bind : never
+>undefined! : never
+>undefined : undefined
+
+        return fn;
+>fn : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; }
+    }
+
+    #run(o: C, value = o?.#getter()) {
+>#run : (o: C, value?: C) => C
+>o : C
+>value : C
+>o?.#getter() : C
+>o?.#getter : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; }
+>o : C
+
+        return value;
+>value : C
+    }
+
+    static test() {
+>test : () => void
+
+        let receiver: C | undefined = new C();
+>receiver : C | undefined
+>new C() : C
+>C : typeof C
+
+        const original = receiver;
+>original : C
+>receiver : C
+
+        const other = new C();
+>other : C
+>new C() : C
+>C : typeof C
+
+        other.#value = 2;
+>other.#value = 2 : 2
+>other.#value : number
+>other : C
+>2 : 2
+
+        let publicReceiver = {
+>publicReceiver : { value: C; readonly method: (this: { value: C; }) => C; }
+>{            value: original,            get method() {                publicReceiver = otherReceiver;                return function(this: { value: C }) { return this.value; };            },        } : { value: C; readonly method: (this: { value: C; }) => C; }
+
+            value: original,
+>value : C
+>original : C
+
+            get method() {
+>method : (this: { value: C; }) => C
+
+                publicReceiver = otherReceiver;
+>publicReceiver = otherReceiver : { value: C; readonly method: (this: { value: C; }) => C; }
+>publicReceiver : { value: C; readonly method: (this: { value: C; }) => C; }
+>otherReceiver : { value: C; readonly method: (this: { value: C; }) => C; }
+
+                return function(this: { value: C }) { return this.value; };
+>function(this: { value: C }) { return this.value; } : (this: { value: C; }) => C
+>this : { value: C; }
+>value : C
+>this.value : C
+>this : { value: C; }
+>value : C
+
+            },
+        };
+        const originalReceiver = publicReceiver;
+>originalReceiver : { value: C; readonly method: (this: { value: C; }) => C; }
+>publicReceiver : { value: C; readonly method: (this: { value: C; }) => C; }
+
+        const otherReceiver: typeof publicReceiver = { value: other, method() { return this.value; } };
+>otherReceiver : { value: C; readonly method: (this: { value: C; }) => C; }
+>publicReceiver : { value: C; readonly method: (this: { value: C; }) => C; }
+>{ value: other, method() { return this.value; } } : { value: C; method(this: { value: C; }): C; }
+>value : C
+>other : C
+>method : (this: { value: C; }) => C
+>this.value : C
+>this : { value: C; }
+>value : C
+
+        assert(publicReceiver.method?.().#value === 1);
+>assert(publicReceiver.method?.().#value === 1) : void
+>assert : (value: boolean) => void
+>publicReceiver.method?.().#value === 1 : boolean
+>publicReceiver.method?.().#value : number
+>publicReceiver.method?.() : C
+>publicReceiver.method : (this: { value: C; }) => C
+>publicReceiver : { value: C; readonly method: (this: { value: C; }) => C; }
+>method : (this: { value: C; }) => C
+>1 : 1
+
+        publicReceiver = originalReceiver;
+>publicReceiver = originalReceiver : { value: C; readonly method: (this: { value: C; }) => C; }
+>publicReceiver : { value: C; readonly method: (this: { value: C; }) => C; }
+>originalReceiver : { value: C; readonly method: (this: { value: C; }) => C; }
+
+        assert(publicReceiver[(publicReceiver = otherReceiver, "method")]?.().#value === 1);
+>assert(publicReceiver[(publicReceiver = otherReceiver, "method")]?.().#value === 1) : void
+>assert : (value: boolean) => void
+>publicReceiver[(publicReceiver = otherReceiver, "method")]?.().#value === 1 : boolean
+>publicReceiver[(publicReceiver = otherReceiver, "method")]?.().#value : number
+>publicReceiver[(publicReceiver = otherReceiver, "method")]?.() : C
+>publicReceiver[(publicReceiver = otherReceiver, "method")] : (this: { value: C; }) => C
+>publicReceiver : { value: C; readonly method: (this: { value: C; }) => C; }
+>(publicReceiver = otherReceiver, "method") : "method"
+>publicReceiver = otherReceiver, "method" : "method"
+>publicReceiver = otherReceiver : { value: C; readonly method: (this: { value: C; }) => C; }
+>publicReceiver : { value: C; readonly method: (this: { value: C; }) => C; }
+>otherReceiver : { value: C; readonly method: (this: { value: C; }) => C; }
+>"method" : "method"
+>1 : 1
+
+        receiver.changeReceiver = () => { receiver = other; };
+>receiver.changeReceiver = () => { receiver = other; } : () => void
+>receiver.changeReceiver : () => void
+>receiver : C
+>changeReceiver : () => void
+>() => { receiver = other; } : () => void
+>receiver = other : C
+>receiver : C | undefined
+>other : C
+
+        assert(receiver?.#getter() === original);
+>assert(receiver?.#getter() === original) : void
+>assert : (value: boolean) => void
+>receiver?.#getter() === original : boolean
+>receiver?.#getter() : C
+>receiver?.#getter : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; }
+>receiver : C
+>original : C
+
+        receiver = original;
+>receiver = original : C
+>receiver : C | undefined
+>original : C
+
+        assert(receiver?.#getter?.() === original);
+>assert(receiver?.#getter?.() === original) : void
+>assert : (value: boolean) => void
+>receiver?.#getter?.() === original : boolean
+>receiver?.#getter?.() : C
+>receiver?.#getter : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; }
+>receiver : C
+>original : C
+
+        receiver = original;
+>receiver = original : C
+>receiver : C | undefined
+>original : C
+
+        assert((receiver?.#getter)?.() === original);
+>assert((receiver?.#getter)?.() === original) : void
+>assert : (value: boolean) => void
+>(receiver?.#getter)?.() === original : boolean
+>(receiver?.#getter)?.() : C
+>(receiver?.#getter) : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; }
+>receiver?.#getter : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; }
+>receiver : C
+>original : C
+
+        receiver = original;
+>receiver = original : C
+>receiver : C | undefined
+>original : C
+
+        assert((receiver?.#getter)!(1) === original);
+>assert((receiver?.#getter)!(1) === original) : void
+>assert : (value: boolean) => void
+>(receiver?.#getter)!(1) === original : boolean
+>(receiver?.#getter)!(1) : C
+>(receiver?.#getter)! : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; }
+>(receiver?.#getter) : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; }
+>receiver?.#getter : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; }
+>receiver : C
+>1 : 1
+>original : C
+
+        receiver = original;
+>receiver = original : C
+>receiver : C | undefined
+>original : C
+
+        assert((receiver?.#getter<number>)!(1) === original);
+>assert((receiver?.#getter<number>)!(1) === original) : void
+>assert : (value: boolean) => void
+>(receiver?.#getter<number>)!(1) === original : boolean
+>(receiver?.#getter<number>)!(1) : C
+>(receiver?.#getter<number>)! : { (this: C, ...args: (number | TemplateStringsArray)[]): C; call: never; bind: never; }
+>(receiver?.#getter<number>) : { (this: C, ...args: (number | TemplateStringsArray)[]): C; call: never; bind: never; }
+>receiver?.#getter<number> : { (this: C, ...args: (number | TemplateStringsArray)[]): C; call: never; bind: never; }
+>receiver?.#getter : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; }
+>receiver : C
+>1 : 1
+>original : C
+
+        receiver = original;
+>receiver = original : C
+>receiver : C | undefined
+>original : C
+
+        assert((receiver?.#getter<number>)!`x${1}` === original);
+>assert((receiver?.#getter<number>)!`x${1}` === original) : void
+>assert : (value: boolean) => void
+>(receiver?.#getter<number>)!`x${1}` === original : boolean
+>(receiver?.#getter<number>)!`x${1}` : C
+>(receiver?.#getter<number>)! : { (this: C, ...args: (number | TemplateStringsArray)[]): C; call: never; bind: never; }
+>(receiver?.#getter<number>) : { (this: C, ...args: (number | TemplateStringsArray)[]): C; call: never; bind: never; }
+>receiver?.#getter<number> : { (this: C, ...args: (number | TemplateStringsArray)[]): C; call: never; bind: never; }
+>receiver?.#getter : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; }
+>receiver : C
+>`x${1}` : string
+>1 : 1
+>original : C
+
+        original.changeReceiver = () => { other.#run(other); };
+>original.changeReceiver = () => { other.#run(other); } : () => void
+>original.changeReceiver : () => void
+>original : C
+>changeReceiver : () => void
+>() => { other.#run(other); } : () => void
+>other.#run(other) : C
+>other.#run : (o: C, value?: C) => C
+>other : C
+>other : C
+
+        assert(original.#run(original) === original);
+>assert(original.#run(original) === original) : void
+>assert : (value: boolean) => void
+>original.#run(original) === original : boolean
+>original.#run(original) : C
+>original.#run : (o: C, value?: C) => C
+>original : C
+>original : C
+>original : C
+
+        let effects = 0;
+>effects : number
+>0 : 0
+
+        function effect() { effects++; return 1; }
+>effect : () => number
+>effects++ : number
+>effects : number
+>1 : 1
+
+        const missing = [undefined as C | undefined][0];
+>missing : C | undefined
+>[undefined as C | undefined][0] : C | undefined
+>[undefined as C | undefined] : (C | undefined)[]
+>undefined as C | undefined : C | undefined
+>undefined : undefined
+>0 : 0
+
+        assertTypeError(() => (missing?.#getter)!(effect()));
+>assertTypeError(() => (missing?.#getter)!(effect())) : void
+>assertTypeError : (action: () => void) => void
+>() => (missing?.#getter)!(effect()) : () => C
+>(missing?.#getter)!(effect()) : C
+>(missing?.#getter)! : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; }
+>(missing?.#getter) : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; } | undefined
+>missing?.#getter : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; } | undefined
+>missing : C | undefined
+>effect() : number
+>effect : () => number
+
+        assertTypeError(() => (missing?.#getter<number>)!(effect()));
+>assertTypeError(() => (missing?.#getter<number>)!(effect())) : void
+>assertTypeError : (action: () => void) => void
+>() => (missing?.#getter<number>)!(effect()) : () => C
+>(missing?.#getter<number>)!(effect()) : C
+>(missing?.#getter<number>)! : { (this: C, ...args: (number | TemplateStringsArray)[]): C; call: never; bind: never; }
+>(missing?.#getter<number>) : { (this: C, ...args: (number | TemplateStringsArray)[]): C; call: never; bind: never; } | undefined
+>missing?.#getter<number> : { (this: C, ...args: (number | TemplateStringsArray)[]): C; call: never; bind: never; } | undefined
+>missing?.#getter : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; } | undefined
+>missing : C | undefined
+>effect() : number
+>effect : () => number
+
+        assertTypeError(() => (missing?.#getter<number>)!`x${effect()}`);
+>assertTypeError(() => (missing?.#getter<number>)!`x${effect()}`) : void
+>assertTypeError : (action: () => void) => void
+>() => (missing?.#getter<number>)!`x${effect()}` : () => C
+>(missing?.#getter<number>)!`x${effect()}` : C
+>(missing?.#getter<number>)! : { (this: C, ...args: (number | TemplateStringsArray)[]): C; call: never; bind: never; }
+>(missing?.#getter<number>) : { (this: C, ...args: (number | TemplateStringsArray)[]): C; call: never; bind: never; } | undefined
+>missing?.#getter<number> : { (this: C, ...args: (number | TemplateStringsArray)[]): C; call: never; bind: never; } | undefined
+>missing?.#getter : { <T>(this: C, ...args: (T | TemplateStringsArray)[]): C; call: never; bind: never; } | undefined
+>missing : C | undefined
+>`x${effect()}` : string
+>effect() : number
+>effect : () => number
+
+        assert(effects === 3);
+>assert(effects === 3) : void
+>assert : (value: boolean) => void
+>effects === 3 : boolean
+>effects : number
+>3 : 3
+
+        assertTypeError(() => original?.#fn(effect()));
+>assertTypeError(() => original?.#fn(effect())) : void
+>assertTypeError : (action: () => void) => void
+>() => original?.#fn(effect()) : () => any
+>original?.#fn(effect()) : any
+>original?.#fn : any
+>original : C
+>effect() : number
+>effect : () => number
+
+        assert(effects === 4);
+>assert(effects === 4) : void
+>assert : (value: boolean) => void
+>effects === 4 : boolean
+>effects : number
+>4 : 4
+
+        assert(original?.#fn?.(effect()).missing === undefined);
+>assert(original?.#fn?.(effect()).missing === undefined) : void
+>assert : (value: boolean) => void
+>original?.#fn?.(effect()).missing === undefined : boolean
+>original?.#fn?.(effect()).missing : any
+>original?.#fn?.(effect()) : any
+>original?.#fn : any
+>original : C
+>effect() : number
+>effect : () => number
+>missing : any
+>undefined : undefined
+
+        assert(effects === 4);
+>assert(effects === 4) : void
+>assert : (value: boolean) => void
+>effects === 4 : boolean
+>effects : number
+>4 : 4
+
+        original.#fn = { call() { return 1; }, bind() { return () => 1; } };
+>original.#fn = { call() { return 1; }, bind() { return () => 1; } } : { call(): number; bind(): () => number; }
+>original.#fn : any
+>original : C
+>{ call() { return 1; }, bind() { return () => 1; } } : { call(): number; bind(): () => number; }
+>call : () => number
+>1 : 1
+>bind : () => () => number
+>() => 1 : () => number
+>1 : 1
+
+        assertTypeError(() => original?.#fn(effect()));
+>assertTypeError(() => original?.#fn(effect())) : void
+>assertTypeError : (action: () => void) => void
+>() => original?.#fn(effect()) : () => any
+>original?.#fn(effect()) : any
+>original?.#fn : any
+>original : C
+>effect() : number
+>effect : () => number
+
+        assertTypeError(() => original?.#fn?.(effect()));
+>assertTypeError(() => original?.#fn?.(effect())) : void
+>assertTypeError : (action: () => void) => void
+>() => original?.#fn?.(effect()) : () => any
+>original?.#fn?.(effect()) : any
+>original?.#fn : any
+>original : C
+>effect() : number
+>effect : () => number
+
+        assertTypeError(() => (original?.#fn)(effect()));
+>assertTypeError(() => (original?.#fn)(effect())) : void
+>assertTypeError : (action: () => void) => void
+>() => (original?.#fn)(effect()) : () => any
+>(original?.#fn)(effect()) : any
+>(original?.#fn) : any
+>original?.#fn : any
+>original : C
+>effect() : number
+>effect : () => number
+
+        assertTypeError(() => (original?.#fn)`x${effect()}`);
+>assertTypeError(() => (original?.#fn)`x${effect()}`) : void
+>assertTypeError : (action: () => void) => void
+>() => (original?.#fn)`x${effect()}` : () => any
+>(original?.#fn)`x${effect()}` : any
+>(original?.#fn) : any
+>original?.#fn : any
+>original : C
+>`x${effect()}` : string
+>effect() : number
+>effect : () => number
+
+        assert(effects === 8);
+>assert(effects === 8) : void
+>assert : (value: boolean) => void
+>effects === 8 : boolean
+>effects : number
+>8 : 8
+
+        try {
+            eval?.("new C()").#value;
+>eval?.("new C()").#value : any
+>eval?.("new C()") : any
+>eval : (x: string) => any
+>"new C()" : "new C()"
+
+            throw new Error("eval was direct");
+>new Error("eval was direct") : Error
+>Error : ErrorConstructor
+>"eval was direct" : "eval was direct"
+
+        } catch (e) {
+>e : unknown
+
+            assert(e instanceof ReferenceError);
+>assert(e instanceof ReferenceError) : void
+>assert : (value: boolean) => void
+>e instanceof ReferenceError : boolean
+>e : unknown
+>ReferenceError : ReferenceErrorConstructor
+        }
+    }
+}
+C.test();
+>C.test() : void
+>C.test : () => void
+>C : typeof C
+>test : () => void
+

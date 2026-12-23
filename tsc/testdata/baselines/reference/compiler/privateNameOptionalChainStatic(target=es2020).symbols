@@ -1,0 +1,127 @@
+//// [tests/cases/compiler/privateNameOptionalChainStatic.ts] ////
+
+=== privateNameOptionalChainStatic.ts ===
+declare function f<T>(x: T): T;
+>f : Symbol(f, Decl(privateNameOptionalChainStatic.ts, 0, 0))
+>T : Symbol(T, Decl(privateNameOptionalChainStatic.ts, 0, 19))
+>x : Symbol(x, Decl(privateNameOptionalChainStatic.ts, 0, 22))
+>T : Symbol(T, Decl(privateNameOptionalChainStatic.ts, 0, 19))
+>T : Symbol(T, Decl(privateNameOptionalChainStatic.ts, 0, 19))
+
+class A {
+>A : Symbol(A, Decl(privateNameOptionalChainStatic.ts, 0, 31))
+
+    #p = 1;
+>#p : Symbol(A.#p, Decl(privateNameOptionalChainStatic.ts, 2, 9))
+
+    #m() { return this; }
+>#m : Symbol(A.#m, Decl(privateNameOptionalChainStatic.ts, 3, 11))
+>this : Symbol(A, Decl(privateNameOptionalChainStatic.ts, 0, 31))
+
+    static #s = 1;
+>#s : Symbol(A.#s, Decl(privateNameOptionalChainStatic.ts, 4, 25))
+
+    static #sm() { return this; }
+>#sm : Symbol(A.#sm, Decl(privateNameOptionalChainStatic.ts, 5, 18))
+>this : Symbol(A, Decl(privateNameOptionalChainStatic.ts, 0, 31))
+
+    p1 = f(this as A | undefined)?.#p;
+>p1 : Symbol(A.p1, Decl(privateNameOptionalChainStatic.ts, 6, 33))
+>f(this as A | undefined)?.#p : Symbol(A.#p, Decl(privateNameOptionalChainStatic.ts, 2, 9))
+>f : Symbol(f, Decl(privateNameOptionalChainStatic.ts, 0, 0))
+>this : Symbol(A, Decl(privateNameOptionalChainStatic.ts, 0, 31))
+>A : Symbol(A, Decl(privateNameOptionalChainStatic.ts, 0, 31))
+
+    p2 = f(this as A | undefined)?.#m();
+>p2 : Symbol(A.p2, Decl(privateNameOptionalChainStatic.ts, 8, 38))
+>f(this as A | undefined)?.#m : Symbol(A.#m, Decl(privateNameOptionalChainStatic.ts, 3, 11))
+>f : Symbol(f, Decl(privateNameOptionalChainStatic.ts, 0, 0))
+>this : Symbol(A, Decl(privateNameOptionalChainStatic.ts, 0, 31))
+>A : Symbol(A, Decl(privateNameOptionalChainStatic.ts, 0, 31))
+
+    p3 = (f(this as A | undefined)?.#m)?.();
+>p3 : Symbol(A.p3, Decl(privateNameOptionalChainStatic.ts, 9, 40))
+>f(this as A | undefined)?.#m : Symbol(A.#m, Decl(privateNameOptionalChainStatic.ts, 3, 11))
+>f : Symbol(f, Decl(privateNameOptionalChainStatic.ts, 0, 0))
+>this : Symbol(A, Decl(privateNameOptionalChainStatic.ts, 0, 31))
+>A : Symbol(A, Decl(privateNameOptionalChainStatic.ts, 0, 31))
+
+    static s1 = this?.#s;
+>s1 : Symbol(A.s1, Decl(privateNameOptionalChainStatic.ts, 10, 44))
+>this?.#s : Symbol(A.#s, Decl(privateNameOptionalChainStatic.ts, 4, 25))
+>this : Symbol(A, Decl(privateNameOptionalChainStatic.ts, 0, 31))
+
+    static s2 = f(this as typeof A | undefined)?.#sm();
+>s2 : Symbol(A.s2, Decl(privateNameOptionalChainStatic.ts, 11, 25))
+>f(this as typeof A | undefined)?.#sm : Symbol(A.#sm, Decl(privateNameOptionalChainStatic.ts, 5, 18))
+>f : Symbol(f, Decl(privateNameOptionalChainStatic.ts, 0, 0))
+>this : Symbol(A, Decl(privateNameOptionalChainStatic.ts, 0, 31))
+>A : Symbol(A, Decl(privateNameOptionalChainStatic.ts, 0, 31))
+
+    static s3 = (this as typeof A | undefined)?.#sm?.();
+>s3 : Symbol(A.s3, Decl(privateNameOptionalChainStatic.ts, 12, 55))
+>(this as typeof A | undefined)?.#sm : Symbol(A.#sm, Decl(privateNameOptionalChainStatic.ts, 5, 18))
+>this : Symbol(A, Decl(privateNameOptionalChainStatic.ts, 0, 31))
+>A : Symbol(A, Decl(privateNameOptionalChainStatic.ts, 0, 31))
+
+    static s4 = A?.#s;
+>s4 : Symbol(A.s4, Decl(privateNameOptionalChainStatic.ts, 13, 56))
+>A?.#s : Symbol(A.#s, Decl(privateNameOptionalChainStatic.ts, 4, 25))
+>A : Symbol(A, Decl(privateNameOptionalChainStatic.ts, 0, 31))
+
+    static {
+        A?.#s;
+>A?.#s : Symbol(A.#s, Decl(privateNameOptionalChainStatic.ts, 4, 25))
+>A : Symbol(A, Decl(privateNameOptionalChainStatic.ts, 0, 31))
+
+        this?.#sm();
+>this?.#sm : Symbol(A.#sm, Decl(privateNameOptionalChainStatic.ts, 5, 18))
+>this : Symbol(A, Decl(privateNameOptionalChainStatic.ts, 0, 31))
+
+        (this?.#sm)?.();
+>this?.#sm : Symbol(A.#sm, Decl(privateNameOptionalChainStatic.ts, 5, 18))
+>this : Symbol(A, Decl(privateNameOptionalChainStatic.ts, 0, 31))
+
+        f(this)?.#s;
+>f(this)?.#s : Symbol(A.#s, Decl(privateNameOptionalChainStatic.ts, 4, 25))
+>f : Symbol(f, Decl(privateNameOptionalChainStatic.ts, 0, 0))
+>this : Symbol(A, Decl(privateNameOptionalChainStatic.ts, 0, 31))
+    }
+    m() {
+>m : Symbol(A.m, Decl(privateNameOptionalChainStatic.ts, 20, 5))
+
+        return () => A?.#sm();
+>A?.#sm : Symbol(A.#sm, Decl(privateNameOptionalChainStatic.ts, 5, 18))
+>A : Symbol(A, Decl(privateNameOptionalChainStatic.ts, 0, 31))
+    }
+}
+
+const C = class {
+>C : Symbol(C, Decl(privateNameOptionalChainStatic.ts, 26, 5))
+
+    #p = 1;
+>#p : Symbol(C.#p, Decl(privateNameOptionalChainStatic.ts, 26, 17))
+
+    static #s = 1;
+>#s : Symbol(C.#s, Decl(privateNameOptionalChainStatic.ts, 27, 11))
+
+    static s1 = this?.#s;
+>s1 : Symbol(C.s1, Decl(privateNameOptionalChainStatic.ts, 28, 18))
+>this?.#s : Symbol(C.#s, Decl(privateNameOptionalChainStatic.ts, 27, 11))
+>this : Symbol(C, Decl(privateNameOptionalChainStatic.ts, 26, 9))
+
+    static s2 = f(this as any)?.#s;
+>s2 : Symbol(C.s2, Decl(privateNameOptionalChainStatic.ts, 29, 25))
+>f : Symbol(f, Decl(privateNameOptionalChainStatic.ts, 0, 0))
+>this : Symbol(C, Decl(privateNameOptionalChainStatic.ts, 26, 9))
+
+    static get(c?: InstanceType<typeof C>) { return c?.#p; }
+>get : Symbol(C.get, Decl(privateNameOptionalChainStatic.ts, 30, 35))
+>c : Symbol(c, Decl(privateNameOptionalChainStatic.ts, 31, 15))
+>InstanceType : Symbol(InstanceType, Decl(lib.es5.d.ts, --, --))
+>C : Symbol(C, Decl(privateNameOptionalChainStatic.ts, 26, 5))
+>c?.#p : Symbol(C.#p, Decl(privateNameOptionalChainStatic.ts, 26, 17))
+>c : Symbol(c, Decl(privateNameOptionalChainStatic.ts, 31, 15))
+
+};
+

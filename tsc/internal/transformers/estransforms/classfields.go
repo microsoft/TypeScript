@@ -80,9 +80,10 @@ type classLexicalEnvironment struct {
 
 // classLexicalEnv is a linked list of class lexical environments.
 type classLexicalEnv struct {
-	previous   *classLexicalEnv
-	data       *classLexicalEnvironment
-	privateEnv *privateEnvironment
+	previous                   *classLexicalEnv
+	data                       *classLexicalEnvironment
+	privateEnv                 *privateEnvironment
+	optionalChainNeedsLowering map[*ast.Node]bool
 }
 
 type classFieldsTransformer struct {
@@ -135,6 +136,9 @@ type classFieldsTransformer struct {
 
 	// Pre-bound callbacks to avoid repeated closure allocation.
 	isAnonymousClassNeedingAssignedName func(*anonymousFunctionDefinition) bool
+
+	// Lowers optional chains containing transformed private names.
+	optionalChains optionalChainLowering
 }
 
 func newClassFieldsTransformer(opts *transformers.TransformOptions) *transformers.Transformer {
@@ -188,6 +192,7 @@ func newClassFieldsTransformer(opts *transformers.TransformOptions) *transformer
 	tx.objectAssignmentElementVisitor = tx.EmitContext().NewNodeVisitor(tx.visitObjectAssignmentElement)
 	tx.substitutionVisitor = tx.EmitContext().NewNodeVisitor(tx.visitForSubstitution)
 	tx.isAnonymousClassNeedingAssignedName = tx.isAnonymousClassNeedingAssignedNameWorker
+	tx.optionalChains = optionalChainLowering{tx: &tx.Transformer, privateNames: tx}
 
 	return result
 }
@@ -324,6 +329,8 @@ func (tx *classFieldsTransformer) visit(node *ast.Node) *ast.Node {
 		return tx.visitExpressionStatement(node.AsExpressionStatement())
 	case ast.KindTaggedTemplateExpression:
 		return tx.visitTaggedTemplateExpression(node.AsTaggedTemplateExpression())
+	case ast.KindDeleteExpression:
+		return tx.visitDeleteExpression(node.AsDeleteExpression())
 	case ast.KindForStatement:
 		return tx.visitForStatement(node.AsForStatement())
 	case ast.KindForInStatement, ast.KindForOfStatement, ast.KindDoStatement, ast.KindWhileStatement:
@@ -695,11 +702,10 @@ func (tx *classFieldsTransformer) visitMethodOrAccessorDeclaration(node *ast.Nod
 	functionName := tx.getHoistedFunctionName(node)
 	if functionName != nil {
 		modifiers := tx.extractNonStaticNonAccessorModifiers(node)
-		tx.EmitContext().StartVariableEnvironment()
 		saved := tx.inIterationStatement
 		tx.inIterationStatement = false
+		params := tx.EmitContext().VisitParameters(node.ParameterList(), tx.Visitor())
 		body := tx.EmitContext().VisitFunctionBody(node.Body(), tx.Visitor())
-		params := tx.Visitor().VisitNodes(node.ParameterList())
 		tx.inIterationStatement = saved
 
 		funcExpr := tx.Factory().NewFunctionExpression(modifiers, node.BodyData().AsteriskToken, functionName, nil, params, nil, nil, body)
@@ -1062,6 +1068,10 @@ func (tx *classFieldsTransformer) createPrivateIdentifierAccessHelper(info *priv
 }
 
 func (tx *classFieldsTransformer) visitPropertyAccessExpression(node *ast.PropertyAccessExpression) *ast.Node {
+	if tx.isOptionalChainWithTransformedPrivateName(node.AsNode()) {
+		// a?.#x, a?.#x.y, a?.b.#x
+		return tx.optionalChains.visitOptionalExpression(node.AsNode(), false /*captureThisArg*/, false /*isDelete*/)
+	}
 	if ast.IsPrivateIdentifier(node.Name()) {
 		info := tx.accessPrivateIdentifier(node.Name())
 		if info != nil {
@@ -1114,6 +1124,10 @@ func (tx *classFieldsTransformer) visitPropertyAccessExpressionForSubstitution(n
 }
 
 func (tx *classFieldsTransformer) visitElementAccessExpression(node *ast.ElementAccessExpression) *ast.Node {
+	if tx.isOptionalChainWithTransformedPrivateName(node.AsNode()) {
+		// a?.#x[y]
+		return tx.optionalChains.visitOptionalExpression(node.AsNode(), false /*captureThisArg*/, false /*isDelete*/)
+	}
 	if tx.shouldTransformSuperInStaticInitializers && tx.currentClassElement != nil &&
 		ast.IsSuperProperty(node.AsNode()) &&
 		isStaticPropertyDeclarationOrClassStaticBlock(tx.currentClassElement) &&
@@ -1281,6 +1295,14 @@ func (tx *classFieldsTransformer) createCopiableReceiverExpr(receiver *ast.Expre
 }
 
 func (tx *classFieldsTransformer) visitCallExpression(node *ast.CallExpression) *ast.Node {
+	if tx.isOptionalChainWithTransformedPrivateName(node.AsNode()) {
+		// a?.#m(), a?.#x.m(), a?.b.#m()
+		return tx.optionalChains.visitOptionalExpression(node.AsNode(), false /*captureThisArg*/, false /*isDelete*/)
+	}
+	if tx.isParenthesizedOptionalChainWithTransformedPrivateName(node.Expression) {
+		// a?.#m?.(), (a?.#m)(), (a?.#x.m)()
+		return tx.optionalChains.visitCallOfOptionalChain(node)
+	}
 	expression := ast.SkipOuterExpressions(node.Expression, ast.OEKAll)
 	if ast.IsPropertyAccessExpression(expression) && ast.IsPrivateIdentifier(expression.AsPropertyAccessExpression().Name()) &&
 		tx.accessPrivateIdentifier(expression.AsPropertyAccessExpression().Name()) != nil {
@@ -1337,6 +1359,18 @@ func (tx *classFieldsTransformer) visitCallExpression(node *ast.CallExpression) 
 }
 
 func (tx *classFieldsTransformer) visitTaggedTemplateExpression(node *ast.TaggedTemplateExpression) *ast.Node {
+	if tx.isParenthesizedOptionalChainWithTransformedPrivateName(node.Tag) {
+		// Bind the `this` correctly for tagged template literals when the tag is an optional chain, e.g. (a?.#m)``
+		target := tx.optionalChains.visitNonOptionalExpression(node.Tag, true /*captureThisArg*/, false /*isDelete*/).AsSyntheticReferenceExpression()
+		return tx.Factory().UpdateTaggedTemplateExpression(
+			node,
+			tx.optionalChains.bindCallTarget(target.Expression, target.ThisArg),
+			nil, /*questionDotToken*/
+			nil, /*typeArguments*/
+			tx.Visitor().VisitNode(node.Template),
+			node.Flags,
+		)
+	}
 	tag := ast.SkipOuterExpressions(node.Tag, ast.OEKAll)
 	if ast.IsPropertyAccessExpression(tag) && ast.IsPrivateIdentifier(tag.AsPropertyAccessExpression().Name()) &&
 		tx.accessPrivateIdentifier(tag.AsPropertyAccessExpression().Name()) != nil {
@@ -1383,6 +1417,60 @@ func (tx *classFieldsTransformer) visitTaggedTemplateExpression(node *ast.Tagged
 		)
 	}
 
+	return tx.Visitor().VisitEachChild(node.AsNode())
+}
+
+// isOptionalChainWithTransformedPrivateName reports whether `node` ends an optional chain whose links
+// (up to and including the link with the `?.` token) contain an access to a private name that will be
+// transformed. Such a chain cannot keep its `?.` token, as the transformed private name access is not a
+// property access that can be short-circuited, so the chain must be lowered to a conditional expression.
+func (tx *classFieldsTransformer) isOptionalChainWithTransformedPrivateName(node *ast.Node) bool {
+	env := tx.lexicalEnvironment
+	if env == nil {
+		return false
+	}
+
+	var links []*ast.Node
+	found := false
+	for {
+		if !isFlattenableOptionalChainLink(node) {
+			return false
+		}
+		if cached, ok := env.optionalChainNeedsLowering[node]; ok {
+			found = cached
+			break
+		}
+		links = append(links, node)
+		if node.QuestionDotToken() != nil {
+			break
+		}
+		node = ast.SkipPartiallyEmittedExpressions(node.Expression())
+	}
+
+	if env.optionalChainNeedsLowering == nil {
+		env.optionalChainNeedsLowering = make(map[*ast.Node]bool)
+	}
+	// Remember each prefix of the run so visiting its inner expressions doesn't rescan it.
+	for _, link := range slices.Backward(links) {
+		found = found || tx.optionalChains.getTransformedPrivateName(link) != nil
+		env.optionalChainNeedsLowering[link] = found
+	}
+	return found
+}
+
+// isParenthesizedOptionalChainWithTransformedPrivateName reports whether `node`, skipping outer wrappers,
+// is a property or element access ending an optional chain that contains a transformed private name,
+// e.g. the callee of `a?.#m?.()` or `(a?.#m)()`, or the operand of `delete a?.#p.x`.
+func (tx *classFieldsTransformer) isParenthesizedOptionalChainWithTransformedPrivateName(node *ast.Node) bool {
+	node = ast.SkipOuterExpressions(node, ast.OEKParentheses|ast.OEKPartiallyEmittedExpressions|ast.OEKExpressionsWithTypeArguments)
+	return (ast.IsPropertyAccessExpression(node) || ast.IsElementAccessExpression(node)) && tx.isOptionalChainWithTransformedPrivateName(node)
+}
+
+func (tx *classFieldsTransformer) visitDeleteExpression(node *ast.DeleteExpression) *ast.Node {
+	if tx.isParenthesizedOptionalChainWithTransformedPrivateName(node.Expression) {
+		// `delete a?.#p.x` must not delete anything when `a` is nullish.
+		return tx.optionalChains.visitNonOptionalExpression(node.Expression, false /*captureThisArg*/, true /*isDelete*/)
+	}
 	return tx.Visitor().VisitEachChild(node.AsNode())
 }
 
