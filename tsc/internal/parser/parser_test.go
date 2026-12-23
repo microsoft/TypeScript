@@ -299,3 +299,14 @@ func TestCommonJSModuleIndicator(t *testing.T) {
 		})
 	}
 }
+
+func TestTypeArgumentSpeculationPreservesCommentDirectives(t *testing.T) {
+	t.Parallel()
+	file := parser.ParseSourceFile(ast.SourceFileParseOptions{
+		FileName: "/index.ts",
+		PathKey:  "/index.ts",
+	}, "f(a < // @ts-ignore\nb, (c > (d)));", core.ScriptKindTS)
+
+	assert.Equal(t, len(file.Diagnostics()), 0)
+	assert.Equal(t, len(file.CommentDirectives), 1)
+}
