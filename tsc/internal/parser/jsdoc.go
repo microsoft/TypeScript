@@ -801,13 +801,18 @@ func (p *Parser) parseBracketNameInPropertyAndParamTag(target propertyLikeParse)
 	isBackquoted := p.parseOptionalJsdoc(ast.KindBacktickToken)
 	name = p.parseJSDocEntityName(core.IfElse(target == propertyLikeParseParameter, nil, diagnostics.Identifier_expected))
 	if isBackquoted {
-		p.parseExpectedTokenJSDoc(ast.KindBacktickToken)
+		p.parseExpectedJSDoc(ast.KindBacktickToken)
 	}
 	if isBracketed {
 		p.skipWhitespace()
 		// May have an optional default, e.g. '[foo = 42]'
-		if p.parseOptionalToken(ast.KindEqualsToken) != nil {
+		if p.parseOptional(ast.KindEqualsToken) {
+			savedNodeCount := p.factory.NodeCount()
+			savedTextCount := p.factory.TextCount()
+			savedIdentifierCount := p.identifierCount
 			p.parseExpression()
+			p.factory.RestoreCounts(savedNodeCount, savedTextCount)
+			p.identifierCount = savedIdentifierCount
 		}
 
 		p.parseExpected(ast.KindCloseBracketToken)
@@ -847,6 +852,9 @@ func (p *Parser) parseParameterOrPropertyTag(start int, tagName *ast.IdentifierN
 
 	nestedTypeLiteral := p.parseNestedTypeLiteral(typeExpression, name, target, indent)
 	if nestedTypeLiteral != nil {
+		replacedNodes, replacedIds := countSubtreeNodes([]*ast.Node{typeExpression})
+		p.factory.RestoreCounts(max(p.factory.NodeCount()-replacedNodes, 0), p.factory.TextCount())
+		p.identifierCount = max(p.identifierCount-replacedIds, 0)
 		typeExpression = nestedTypeLiteral
 		isNameFirst = true
 	}
