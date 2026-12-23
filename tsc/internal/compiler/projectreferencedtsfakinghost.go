@@ -200,10 +200,10 @@ func (fs *projectReferenceDtsFakingVfs) fileOrDirectoryExistsUsingSource(
 	if packageRoot != "" {
 		fs.handleDirectoryCouldBeSymlink(packageRoot)
 	}
-	knownDirectoryLinks := fs.knownSymlinks.Directories()
-	if knownDirectoryLinks.Size() == 0 {
+	if !fs.knownSymlinks.HasAnyDirectory() {
 		return false
 	}
+	knownDirectoryLinks := fs.knownSymlinks.Directories()
 	if onFileExists != nil {
 		_, ok := fs.knownSymlinks.Files().Load(fileOrDirectoryPath)
 		if ok {
@@ -211,25 +211,49 @@ func (fs *projectReferenceDtsFakingVfs) fileOrDirectoryExistsUsingSource(
 		}
 	}
 
-	// If it contains node_modules check if its one of the symlinked path we know of
-	var exists bool
-	knownDirectoryLinks.Range(func(directoryPath tspath.PathKey, knownDirectoryLink *symlinks.KnownDirectoryLink) bool {
-		if directoryPath == fileOrDirectoryPath || !directoryPath.ContainsPath(fileOrDirectoryPath) {
-			return true
-		}
-		realFileOrDirectory, ok := knownDirectoryLink.ResolveFilePath(tspath.RootedFilePathFromPath(fileOrDirectory), fs.CaseSensitivity())
-		if !ok {
-			panic("canonical symlink path did not match its presentation path")
-		}
-		if exists = existsUsingSource(tspath.RootedPath(realFileOrDirectory)).IsTrue(); exists {
-			if onFileExists != nil {
-				onFileExists(realFileOrDirectory)
+	// If a directory link was stored with an uppercase non-dynamic root on a case-sensitive host,
+	// fall back to ContainsPath which compares path roots case-insensitively.
+	if fs.knownSymlinks.HasUppercaseRoot() {
+		var exists bool
+		knownDirectoryLinks.Range(func(directoryPath tspath.PathKey, knownDirectoryLink *symlinks.KnownDirectoryLink) bool {
+			if knownDirectoryLink == nil || directoryPath == fileOrDirectoryPath || !directoryPath.ContainsPath(fileOrDirectoryPath) {
+				return true
 			}
-			return false
+			realFileOrDirectory, ok := knownDirectoryLink.ResolveFilePath(tspath.RootedFilePathFromPath(fileOrDirectory), fs.CaseSensitivity())
+			if !ok {
+				panic("canonical symlink path did not match its presentation path")
+			}
+			if exists = existsUsingSource(tspath.RootedPath(realFileOrDirectory)).IsTrue(); exists {
+				if onFileExists != nil {
+					onFileExists(realFileOrDirectory)
+				}
+				return false
+			}
+			return true
+		})
+		return exists
+	}
+	// If it contains node_modules check if any ancestor directory is a known symlink
+	for dir := fileOrDirectoryPath.Parent(); ; {
+		if knownDirectoryLink, ok := knownDirectoryLinks.Load(dir); ok && knownDirectoryLink != nil {
+			realFileOrDirectory, ok := knownDirectoryLink.ResolveFilePath(tspath.RootedFilePathFromPath(fileOrDirectory), fs.CaseSensitivity())
+			if !ok {
+				panic("canonical symlink path did not match its presentation path")
+			}
+			if existsUsingSource(tspath.RootedPath(realFileOrDirectory)).IsTrue() {
+				if onFileExists != nil {
+					onFileExists(realFileOrDirectory)
+				}
+				return true
+			}
 		}
-		return true
-	})
-	return exists
+		parent := dir.Parent()
+		if parent == dir {
+			break
+		}
+		dir = parent
+	}
+	return false
 }
 
 func (fs *projectReferenceDtsFakingVfs) fileExistsIfProjectReferenceDts(file tspath.RootedFilePath) core.Tristate {
