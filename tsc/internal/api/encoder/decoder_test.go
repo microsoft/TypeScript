@@ -267,6 +267,25 @@ func TestDecodeSourceFile_FunctionDeclaration(t *testing.T) {
 	assert.Assert(t, param0.Type != nil)
 }
 
+func TestDecodeSourceFile_JSDocTypeOnMethod(t *testing.T) {
+	t.Parallel()
+	sf := parser.ParseSourceFile(ast.SourceFileParseOptions{
+		FileName: "/test.js",
+		PathKey:  "/test.js",
+	}, "class Example {\n/** @type {mixed} value */\nmethod(value) {}\n}\n", core.ScriptKindJS)
+	method := sf.Statements.Nodes[0].AsClassDeclaration().Members.Nodes[0].AsMethodDeclaration()
+	assert.Assert(t, method.FullSignature != nil)
+
+	buf, _, err := encoder.EncodeSourceFile(sf)
+	assert.NilError(t, err)
+	decoded, err := encoder.DecodeSourceFile(buf)
+	assert.NilError(t, err)
+
+	decodedMethod := decoded.Statements.Nodes[0].AsClassDeclaration().Members.Nodes[0].AsMethodDeclaration()
+	assert.Assert(t, decodedMethod.Body != nil)
+	assert.Equal(t, decodedMethod.Body.Kind, ast.KindBlock)
+}
+
 func TestDecodeSourceFile_ImportDeclaration(t *testing.T) {
 	t.Parallel()
 	sf := parseSourceFile(`import { bar } from "bar";`)
