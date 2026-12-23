@@ -424,6 +424,7 @@ export const options: OptionsModel = {
             declaration: {
                 group: "optionsForCompiler",
                 defaultValueDescription: { go: "core.TSUnknown" },
+                schemaDescription: "Silence deprecation errors for features deprecated in the specified TypeScript version.",
             },
         },
         {

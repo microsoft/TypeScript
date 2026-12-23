@@ -49,10 +49,12 @@
                     "type": "array",
                     "items": {
                         "type": "object",
+                        "description": "Project reference.",
                         "properties": {
                             "path": {
                                 "type": "string",
-                                "minLength": 1
+                                "minLength": 1,
+                                "description": "Path to referenced tsconfig or to folder containing tsconfig."
                             },
                             "circular": {
                                 "type": "boolean"
@@ -550,7 +552,9 @@
                         {
                             "type": "null"
                         }
-                    ]
+                    ],
+                    "description": "Silence deprecation errors for features deprecated in the specified TypeScript version.",
+                    "markdownDescription": "Silence deprecation errors for features deprecated in the specified TypeScript version.\n\nSee the [TSConfig reference](https://www.typescriptlang.org/tsconfig/#ignoreDeprecations)."
                 },
                 "importHelpers": {
                     "anyOf": [
@@ -1361,7 +1365,8 @@
                                 "type": "object",
                                 "properties": {
                                     "name": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "description": "Plugin name."
                                     }
                                 }
                             }

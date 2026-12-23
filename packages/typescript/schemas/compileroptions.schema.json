@@ -136,7 +136,8 @@
                     "description": "Ignore the tsconfig found and build with commandline options and files."
                 },
                 "ignoreDeprecations": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Silence deprecation errors for features deprecated in the specified TypeScript version."
                 },
                 "importHelpers": {
                     "type": "boolean",

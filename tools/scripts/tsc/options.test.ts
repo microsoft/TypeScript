@@ -506,10 +506,6 @@ test("schema hover documentation includes reference links and conditional defaul
             const declaration = options.compilerOptions.find(option => option.name === name)?.declaration
                 ?? options.schemaOnlyOptions.find(option => option.name === name);
             assert(declaration, `${kind}: ${name}`);
-            if (!declaration.description) {
-                assert.equal(property.markdownDescription, undefined, `${kind}: ${name}`);
-                continue;
-            }
             assert(property.description, `${kind}: ${name}`);
             const markdown = property.markdownDescription;
             assert(markdown, `${kind}: ${name}`);
@@ -521,6 +517,13 @@ test("schema hover documentation includes reference links and conditional defaul
                 assert(markdown.includes(`https://www.typescriptlang.org/tsconfig/#${name}`), `${kind}: ${name}`);
             }
         }
+        assert.match(compiler.ignoreDeprecations.markdownDescription!, /tsconfig\/#ignoreDeprecations/);
+        assert.equal(compiler.plugins.anyOf![0].items!.properties!.name.description, "Plugin name.");
+        assert.equal(schema.properties.references.anyOf![0].items!.description, "Project reference.");
+        assert.equal(
+            schema.properties.references.anyOf![0].items!.properties!.path.description,
+            "Path to referenced tsconfig or to folder containing tsconfig.",
+        );
         assert.match(compiler.moduleResolution.markdownDescription!, /Default:/);
         for (const property of Object.values(schema.definitions.typeAcquisition.properties)) {
             assert.match(property.markdownDescription!, /tsconfig\/#typeAcquisition/);
@@ -598,6 +601,7 @@ test("resolved compiler options schema matches API compiler options", () => {
     assert.deepEqual(compilerOptions.properties.configFilePath, { $ref: "#/definitions/RootedFilePath" });
     assert.deepEqual(compilerOptions.properties.outDir.allOf, [{ $ref: "#/definitions/RootedDirectoryPath" }]);
     assert(compilerOptions.properties.outDir.description);
+    assert(compilerOptions.properties.ignoreDeprecations.description);
     assert.deepEqual(compilerOptions.properties.rootDirs.items, { $ref: "#/definitions/RootedDirectoryPath" });
     assert.deepEqual(compilerOptions.properties.project.allOf, [{ $ref: "#/definitions/RootedPath" }]);
     assert.deepEqual(compilerOptions.properties.target, { $ref: "#/definitions/ScriptTarget" });
