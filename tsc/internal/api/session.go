@@ -1820,12 +1820,14 @@ func (u *languageServerSnapshotUpdate) commit(s *Session, snapshot *project.Snap
 	for programID := range u.request.RemovePrograms.Keys() {
 		s.createdPrograms.Delete(programID)
 	}
-	for _, program := range snapshot.CreatedPrograms() {
-		programID, ok := program.ID().Synthetic()
-		if !ok {
-			panic(fmt.Sprintf("created program has non-synthetic project ID: %s", program.ID()))
+	if len(u.request.CreatePrograms) > 0 {
+		for _, program := range snapshot.CreatedPrograms() {
+			programID, ok := program.ID().Synthetic()
+			if !ok {
+				panic(fmt.Sprintf("created program has non-synthetic project ID: %s", program.ID()))
+			}
+			s.createdPrograms.Add(programID)
 		}
-		s.createdPrograms.Add(programID)
 	}
 }
 
@@ -1925,9 +1927,18 @@ func (s *Session) handleGetCurrentLanguageServerSnapshot(ctx context.Context, pa
 		return nil, err
 	}
 
-	snapshot, err := s.projectSession.APIUpdate(ctx, project.FileChangeSummary{}, update.request)
-	if err != nil {
-		return nil, fmt.Errorf("%w: failed to update language server snapshot: %w", ErrClientError, err)
+	var snapshot *project.Snapshot
+	if update.request.IsEmpty() {
+		snapshot = s.projectSession.CurrentSnapshot(ctx)
+		if err := moduleResolutionError(snapshot); err != nil {
+			snapshot.Deref()
+			return nil, fmt.Errorf("%w: failed to update language server snapshot: %w", ErrClientError, err)
+		}
+	} else {
+		snapshot, err = s.projectSession.APIUpdate(ctx, project.FileChangeSummary{}, update.request)
+		if err != nil {
+			return nil, fmt.Errorf("%w: failed to update language server snapshot: %w", ErrClientError, err)
+		}
 	}
 
 	update.commit(s, snapshot)
@@ -5830,17 +5841,19 @@ func (s *Session) createSnapshotOperationResponse(snapshot *project.Snapshot, re
 	}
 
 	if request.CreatePrograms != nil {
-		createdPrograms := snapshot.CreatedPrograms()
-		if len(createdPrograms) != len(request.CreatePrograms) {
-			panic("created program result count does not match request")
-		}
-		results := make([]project.SyntheticProjectID, len(createdPrograms))
-		for i, createdProgram := range createdPrograms {
-			programID, ok := createdProgram.ID().Synthetic()
-			if !ok {
-				panic("created program has non-synthetic project ID")
+		results := make([]project.SyntheticProjectID, len(request.CreatePrograms))
+		if len(request.CreatePrograms) > 0 {
+			createdPrograms := snapshot.CreatedPrograms()
+			if len(createdPrograms) != len(request.CreatePrograms) {
+				panic("created program result count does not match request")
 			}
-			results[i] = programID
+			for i, createdProgram := range createdPrograms {
+				programID, ok := createdProgram.ID().Synthetic()
+				if !ok {
+					panic("created program has non-synthetic project ID")
+				}
+				results[i] = programID
+			}
 		}
 		operation.CreatedPrograms = &results
 	}

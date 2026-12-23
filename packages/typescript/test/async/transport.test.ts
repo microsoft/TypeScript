@@ -342,4 +342,51 @@ describe("async transport", () => {
         await assert.rejects(reset, /Client is closed/);
         assert.deepStrictEqual(methods, []);
     });
+
+    test("getCurrentLanguageServerSnapshot tracks independent handles sharing a snapshot ID", async () => {
+        const released: number[] = [];
+        const api = new API({
+            transport: {
+                request(method, payload) {
+                    if (method === "initialize") {
+                        return { value: JSON.stringify({ currentDirectory: "/", caseSensitivity: 1 }), bytesSent: 0, bytesReceived: 0 };
+                    }
+                    if (method === "getCurrentLanguageServerSnapshot") {
+                        return { value: JSON.stringify({ snapshot: 7, projects: [], operation: {} }), bytesSent: 0, bytesReceived: 0 };
+                    }
+                    if (method === "release") {
+                        released.push((JSON.parse(payload) as { snapshot: number; }).snapshot);
+                        return { value: "null", bytesSent: 0, bytesReceived: 0 };
+                    }
+                    throw new Error(`Unexpected method: ${method}`);
+                },
+                requestBinary() {
+                    throw new Error("Unexpected binary request");
+                },
+                close() {},
+            },
+        }) as unknown as API<true>;
+
+        const first = await api.getCurrentLanguageServerSnapshot();
+        const second = await api.getCurrentLanguageServerSnapshot();
+        assert.notStrictEqual(second, first);
+        assert.strictEqual(second.id, first.id);
+        assert.deepStrictEqual(released, []);
+
+        // Disposing the earlier handle leaves the newer handle for the same ID active.
+        await first.dispose();
+        assert.strictEqual(first.isDisposed(), /*expected*/ true);
+        assert.strictEqual(second.isDisposed(), /*expected*/ false);
+        assert.deepStrictEqual(second.getProjects(), []);
+        assert.deepStrictEqual(released, [7]);
+
+        // Passing the still-active handle as baseSnapshot still works.
+        const third = await api.getCurrentLanguageServerSnapshot(/*args*/ undefined, second);
+        assert.strictEqual(third.id, 7);
+
+        await second.dispose();
+        await third.dispose();
+        assert.deepStrictEqual(released, [7, 7, 7]);
+        await api.close();
+    });
 });

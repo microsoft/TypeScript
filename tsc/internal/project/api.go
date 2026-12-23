@@ -54,6 +54,13 @@ func (s *Session) APIUpdate(ctx context.Context, apiFileChanges FileChangeSummar
 	return newSnapshot, nil
 }
 
+// CurrentSnapshot flushes any pending session changes and returns a ref'd
+// copy of the current canonical snapshot, reusing it without cloning when
+// nothing is pending. The caller must call Deref when done.
+func (s *Session) CurrentSnapshot(ctx context.Context) *Snapshot {
+	return s.getSnapshot(ctx, ResourceRequest{}, true /*callerRef*/)
+}
+
 // TryAdoptSnapshotInBackground retains a derived snapshot and attempts to adopt it
 // as the session's current snapshot without blocking the caller.
 func (s *Session) TryAdoptSnapshotInBackground(baseSnapshot, newSnapshot *Snapshot) {

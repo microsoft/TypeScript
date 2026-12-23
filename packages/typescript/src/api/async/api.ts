@@ -391,7 +391,7 @@ export class API<FromLSP extends boolean = false> implements FormatDiagnosticsHo
     private caseSensitivity: CaseSensitivity | undefined;
     private initialized: boolean = false;
     private initializing: Promise<void> | undefined;
-    private activeSnapshots: Map<number, Snapshot> = new Map();
+    private activeSnapshots: Map<number, Set<Snapshot>> = new Map();
     private activeBuildOrchestrators: Set<BuildOrchestrator> = new Set();
     private activeSourceFileLeases: Map<number, RetainedSourceFile> = new Map();
     readonly printer: Printer;
@@ -687,6 +687,39 @@ export class API<FromLSP extends boolean = false> implements FormatDiagnosticsHo
         return this.client.apiRequest("transpileDeclarationFromFile", { fileName: resolveFileName(file), options });
     }
 
+    private registerActiveSnapshot(snapshot: Snapshot): void {
+        let group = this.activeSnapshots.get(snapshot.id);
+        if (!group) {
+            group = new Set();
+            this.activeSnapshots.set(snapshot.id, group);
+        }
+        group.add(snapshot);
+    }
+
+    private unregisterActiveSnapshot(snapshot: Snapshot): void {
+        const group = this.activeSnapshots.get(snapshot.id);
+        if (!group) return;
+        group.delete(snapshot);
+        if (group.size === 0) {
+            this.activeSnapshots.delete(snapshot.id);
+            this.sourceFileCache.releaseSnapshot(snapshot.id);
+        }
+    }
+
+    private isActiveSnapshot(snapshot: Snapshot): boolean {
+        return this.activeSnapshots.get(snapshot.id)?.has(snapshot) === true && !snapshot.isDisposed();
+    }
+
+    private getActiveSnapshot(id: number): Snapshot | undefined {
+        const group = this.activeSnapshots.get(id);
+        if (group) {
+            for (const snapshot of group) {
+                if (!snapshot.isDisposed()) return snapshot;
+            }
+        }
+        return undefined;
+    }
+
     createSnapshot<
         const CreatePrograms extends CreateSnapshotParams["createPrograms"] = undefined,
         const OpenFiles extends CreateSnapshotParams["openFiles"] = undefined,
@@ -702,21 +735,18 @@ export class API<FromLSP extends boolean = false> implements FormatDiagnosticsHo
             data,
             this.toPath!,
             this,
-            () => {
-                this.activeSnapshots.delete(snapshot.id);
-                this.sourceFileCache.releaseSnapshot(snapshot.id);
-            },
+            () => this.unregisterActiveSnapshot(snapshot),
             this.createSnapshotUpdater(() => snapshot),
             /*baseSnapshot*/ undefined,
         );
-        this.activeSnapshots.set(snapshot.id, snapshot);
+        this.registerActiveSnapshot(snapshot);
 
         return snapshot;
     }
 
     private async updateSnapshot(baseSnapshot: Snapshot, params: CreateSnapshotParams): Promise<Snapshot> {
         await this.ensureInitialized();
-        if (this.activeSnapshots.get(baseSnapshot.id) !== baseSnapshot || baseSnapshot.isDisposed()) {
+        if (!this.isActiveSnapshot(baseSnapshot)) {
             throw new Error("Cannot update an inactive snapshot");
         }
 
@@ -733,14 +763,11 @@ export class API<FromLSP extends boolean = false> implements FormatDiagnosticsHo
             data,
             this.toPath!,
             this,
-            () => {
-                this.activeSnapshots.delete(snapshot.id);
-                this.sourceFileCache.releaseSnapshot(snapshot.id);
-            },
+            () => this.unregisterActiveSnapshot(snapshot),
             this.createSnapshotUpdater(() => snapshot),
             baseSnapshot,
         );
-        this.activeSnapshots.set(snapshot.id, snapshot);
+        this.registerActiveSnapshot(snapshot);
         return snapshot;
     }
 
@@ -748,8 +775,8 @@ export class API<FromLSP extends boolean = false> implements FormatDiagnosticsHo
         params ??= {};
         if (params.fileSystem?.kind === "snapshot") {
             const sourceId = params.fileSystem.snapshot;
-            const source = sourceId === undefined ? undefined : this.activeSnapshots.get(sourceId);
-            if (!source || source.isDisposed()) {
+            const source = sourceId === undefined ? undefined : this.getActiveSnapshot(sourceId);
+            if (!source) {
                 throw new Error("Cannot use an inactive snapshot filesystem");
             }
         }
@@ -809,28 +836,25 @@ export class API<FromLSP extends boolean = false> implements FormatDiagnosticsHo
 
         const changes = args[0];
         const baseSnapshot = args[1];
-        if (baseSnapshot && (this.activeSnapshots.get(baseSnapshot.id) !== baseSnapshot || baseSnapshot.isDisposed())) {
+        if (baseSnapshot && !this.isActiveSnapshot(baseSnapshot)) {
             throw new Error("Cannot use an inactive snapshot as a response base");
         }
         const data = await this.client.apiRequest("getCurrentLanguageServerSnapshot", {
             baseSnapshot: baseSnapshot?.id,
             changes: this.prepareLanguageServerSnapshotChanges(changes),
         });
-        if (baseSnapshot) {
+        if (baseSnapshot && data.snapshot !== baseSnapshot.id) {
             this.sourceFileCache.retainForSnapshot(data.snapshot, baseSnapshot.id, data.changes);
         }
         const snapshot = Snapshot.create(
             data,
             this.toPath!,
             this,
-            () => {
-                this.activeSnapshots.delete(snapshot.id);
-                this.sourceFileCache.releaseSnapshot(snapshot.id);
-            },
+            () => this.unregisterActiveSnapshot(snapshot),
             this.createSnapshotUpdater(() => snapshot),
             baseSnapshot,
         );
-        this.activeSnapshots.set(snapshot.id, snapshot);
+        this.registerActiveSnapshot(snapshot);
         return snapshot;
     }
 
@@ -859,8 +883,10 @@ export class API<FromLSP extends boolean = false> implements FormatDiagnosticsHo
                 for (const orchestrator of [...this.activeBuildOrchestrators]) {
                     await orchestrator.dispose();
                 }
-                for (const snapshot of [...this.activeSnapshots.values()]) {
-                    await snapshot.dispose();
+                for (const group of [...this.activeSnapshots.values()]) {
+                    for (const snapshot of [...group]) {
+                        await snapshot.dispose();
+                    }
                 }
                 this.sourceFileCache.clear();
             }
@@ -873,7 +899,7 @@ export class API<FromLSP extends boolean = false> implements FormatDiagnosticsHo
     async createModuleResolver(compilerOptions: RawCompilerOptions, options?: ModuleResolverOptions): Promise<ModuleResolver> {
         await this.ensureInitialized();
         const callback = options?.resolveModuleName
-            ? registerModuleResolutionCallback(this.client, options.resolveModuleName, id => this.activeSnapshots.get(id))
+            ? registerModuleResolutionCallback(this.client, options.resolveModuleName, id => this.getActiveSnapshot(id))
             : undefined;
         try {
             const id = await this.client.apiRequest("createModuleResolver", {
@@ -896,7 +922,7 @@ export class API<FromLSP extends boolean = false> implements FormatDiagnosticsHo
     async runWithTemporaryFileUpdate(baseSnapshot: Snapshot, file: DocumentIdentifier, newText: string, cb: (newSnapshot: Snapshot) => void | Promise<void>): Promise<void> {
         await this.ensureInitialized();
 
-        if (this.activeSnapshots.get(baseSnapshot.id) !== baseSnapshot || baseSnapshot.isDisposed()) {
+        if (!this.isActiveSnapshot(baseSnapshot)) {
             throw new Error("Cannot run a temporary file update on an inactive snapshot");
         }
         const snapshot = await baseSnapshot.update({
