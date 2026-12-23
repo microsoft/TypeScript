@@ -1,0 +1,13 @@
+--- FAIL: TestCheckerPanic (0.00s)
+panic: checker invariant [recovered, repanicked]
+
+goroutine 18 [running]:
+github.com/microsoft/TypeScript/tsc/internal/checker.(*Checker).method(0xc000123000, 0xc000456000)
+	/home/runner/work/TypeScript/TypeScript/tsc/internal/checker/checker.go:123 +0x45
+github.com/microsoft/TypeScript/tsc/internal/checker.(*Checker).checkSourceFile(0xc000123000, 0xc000456000)
+	/home/runner/work/TypeScript/TypeScript/tsc/internal/checker/checker.go:456 +0x67
+testing.tRunner(0xc000100000, 0x123456)
+	/usr/local/go/src/testing/testing.go:1792 +0xf4
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1851 +0x413
+FAIL	github.com/microsoft/TypeScript/tsc/internal/checker	0.005s

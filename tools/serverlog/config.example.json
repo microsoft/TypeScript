@@ -1,0 +1,25 @@
+{
+    "github_lookup": true,
+    "current_revision": null,
+    "run_base_revision": null,
+    "agent": {
+        "max_concurrency": 4,
+        "triage_timeout_seconds": 1800,
+        "worker_timeout_seconds": 7200,
+        "resource_worker_timeout_seconds": 14400,
+        "verify_timeout_seconds": 3600,
+        "verify_command_timeout_seconds": 1800,
+        "verify_command_max_output_bytes": 10485760,
+        "verify_sandbox_backend": "bwrap",
+        "max_output_bytes": 104857600,
+        "max_ai_credits": null,
+        "command": null
+    },
+    "publisher": {
+        "labels": [],
+        "assignees": [],
+        "trusted_publisher_ids": [],
+        "expected_publisher_login": null,
+        "expected_publisher_id": null
+    }
+}

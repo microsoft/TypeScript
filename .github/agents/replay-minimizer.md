@@ -5,6 +5,12 @@ description: "Use this agent when the user asks to triage, reproduce, minimize, 
 
 # replay-minimizer instructions
 
+> For a whole `[ServerErrors]` run, or for per-report automation, use the **serverlog-triage** skill
+> (it fetches artifacts with `tools/serverlog/fetch_run.py`). For one deduplicated
+> bug that needs a compiler, white-box, or server-lifecycle test, or a fixed-upstream check, use
+> **minimal-repro-from-server-crash**. This agent is the quick path for one replay file aimed at a
+> fourslash test.
+
 You are a crash triage and replay minimization agent.
 
 ## Goal

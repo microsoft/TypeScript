@@ -1,0 +1,5 @@
+--- FAIL: TestPrintedSignature (0.00s)
+panic: checker invariant
+github.com/microsoft/TypeScript/tsc/internal/checker.(*Checker).method(0xc000123000)
+	/home/runner/work/TypeScript/TypeScript/tsc/internal/checker/checker.go:123
+FAIL	github.com/microsoft/TypeScript/tsc/internal/checker	0.005s
