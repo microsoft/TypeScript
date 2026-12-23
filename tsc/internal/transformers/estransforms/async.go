@@ -232,6 +232,7 @@ func (tx *asyncTransformer) visitVariableStatementInAsyncBody(node *ast.Node) *a
 }
 
 func (tx *asyncTransformer) visitForInStatementInAsyncBody(node *ast.ForInOrOfStatement) *ast.Node {
+	tx.trackSuperAccess(node.AsNode())
 	var visitedInitializer *ast.Node
 	if tx.isVariableDeclarationListWithCollidingName(node.Initializer) {
 		visitedInitializer = tx.visitVariableDeclarationListWithCollidingNames(node.Initializer.AsVariableDeclarationList(), true)
@@ -249,6 +250,7 @@ func (tx *asyncTransformer) visitForInStatementInAsyncBody(node *ast.ForInOrOfSt
 }
 
 func (tx *asyncTransformer) visitForOfStatementInAsyncBody(node *ast.ForInOrOfStatement) *ast.Node {
+	tx.trackSuperAccess(node.AsNode())
 	var visitedInitializer *ast.Node
 	if tx.isVariableDeclarationListWithCollidingName(node.Initializer) {
 		visitedInitializer = tx.visitVariableDeclarationListWithCollidingNames(node.Initializer.AsVariableDeclarationList(), true)
@@ -722,6 +724,10 @@ func (tx *asyncTransformer) transformAsyncFunctionBody(node *ast.Node, outerPara
 		tx.hasSuperPropertyAssignment = false
 		tx.superBinding = tx.Factory().NewUniqueNameEx("_super", printer.AutoGenerateOptions{Flags: printer.GeneratedIdentifierFlagsOptimistic | printer.GeneratedIdentifierFlagsFileLevel})
 		tx.superIndexBinding = tx.Factory().NewUniqueNameEx("_superIndex", printer.AutoGenerateOptions{Flags: printer.GeneratedIdentifierFlagsOptimistic | printer.GeneratedIdentifierFlagsFileLevel})
+		tx.trackSuperAccessesInBody(node.Body())
+		for _, parameter := range node.Parameters() {
+			tx.trackSuperAccessesRecursively(parameter)
+		}
 	}
 
 	innerParameters := (*ast.NodeList)(nil)
