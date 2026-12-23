@@ -15,11 +15,11 @@ export { Bar }; // Causes error
 
 === b.ts ===
 import { Bar } from "./a";
->Bar : any
+>Bar : typeof Bar
 
 const b = new Bar();
->b : any
->new Bar() : any
->Bar : any
+>b : Bar
+>new Bar() : Bar
+>Bar : typeof Bar
 
 

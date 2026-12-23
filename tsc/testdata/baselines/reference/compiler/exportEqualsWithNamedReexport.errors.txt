@@ -1,0 +1,24 @@
+/src/index.ts(2,14): error TS2322: Type 'number' is not assignable to type 'string'.
+
+
+==== /node_modules/lib-a/package.json (0 errors) ====
+    { "name": "lib-a", "exports": { ".": { "require": { "types": "./index.d.cts" } } } }
+    
+==== /node_modules/lib-a/index.d.cts (0 errors) ====
+    declare function centerOfMass(): number;
+    // @ts-ignore
+    export = centerOfMass;
+    export { centerOfMass };
+    
+==== /node_modules/lib-b/package.json (0 errors) ====
+    { "name": "lib-b", "exports": { ".": { "require": { "types": "./index.d.cts" } } } }
+    
+==== /node_modules/lib-b/index.d.cts (0 errors) ====
+    export { centerOfMass } from 'lib-a';
+    
+==== /src/index.ts (1 errors) ====
+    import * as b from 'lib-b';
+    export const value: string = b.centerOfMass();
+                 ~~~~~
+!!! error TS2322: Type 'number' is not assignable to type 'string'.
+    

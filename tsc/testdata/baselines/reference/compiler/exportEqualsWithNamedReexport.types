@@ -1,0 +1,28 @@
+//// [tests/cases/compiler/exportEqualsWithNamedReexport.ts] ////
+
+=== /node_modules/lib-a/index.d.cts ===
+declare function centerOfMass(): number;
+>centerOfMass : () => number
+
+// @ts-ignore
+export = centerOfMass;
+>centerOfMass : () => number
+
+export { centerOfMass };
+>centerOfMass : () => number
+
+=== /node_modules/lib-b/index.d.cts ===
+export { centerOfMass } from 'lib-a';
+>centerOfMass : () => number
+
+=== /src/index.ts ===
+import * as b from 'lib-b';
+>b : typeof b
+
+export const value: string = b.centerOfMass();
+>value : string
+>b.centerOfMass() : number
+>b.centerOfMass : () => number
+>b : typeof b
+>centerOfMass : () => number
+

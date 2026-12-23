@@ -15043,10 +15043,16 @@ func (c *Checker) getExternalModuleMember(node *ast.Node, specifier *ast.Node, d
 			symbolFromVariable = c.resolveSymbolEx(symbolFromVariable, dontResolveAlias)
 			exportContainer := targetSymbol
 			if moduleSymbol != nil && moduleSymbol.Exports().Get(ast.InternalSymbolNameExportEquals) != nil {
-				// For `export =` modules, supplemental type/namespace exports live on the original module symbol.
+				// For `export =` modules, supplemental exports live on the original module symbol.
 				exportContainer = moduleSymbol
 			}
 			symbolFromModule := c.getExportOfModule(exportContainer, nameText, specifier, dontResolveAlias)
+			if symbolFromVariable != nil && symbolFromModule != nil && exportContainer != targetSymbol &&
+				c.getExportsOfSymbol(moduleSymbol).Get(nameText) == moduleSymbol.Exports().Get(nameText) &&
+				c.getSymbolFlags(symbolFromModule)&(ast.SymbolFlagsType|ast.SymbolFlagsNamespace) == 0 {
+				// A property of the `export =` target takes precedence over a supplemental value-only export.
+				symbolFromModule = nil
+			}
 			if symbolFromModule == nil && nameText == ast.InternalSymbolNameDefault {
 				file := core.Find(moduleSymbol.Declarations(), ast.IsSourceFile)
 				if c.isOnlyImportableAsDefault(moduleSpecifier, moduleSymbol, importAttributesType) || c.canHaveSyntheticDefault(file, moduleSymbol, dontResolveAlias, moduleSpecifier) {
@@ -16719,15 +16725,14 @@ func (c *Checker) getExportsOfModuleWorker(moduleSymbol *ast.Symbol) (exports as
 	if exports == nil {
 		exports = ast.NewSymbolTable()
 	}
-	// A CommonJS module defined by an 'export=' might also export typedefs, stored on the original module
+	// A CommonJS module defined by an 'export=' might also have other exports, stored on the original module
 	if originalModule != nil && originalModule.Exports().Len() > 1 {
 		for _, symbol := range originalModule.Exports().All() {
 			if symbol.Name() == ast.InternalSymbolNameExportEquals || symbol.Name() == ast.InternalSymbolNameExportStar {
 				continue
 			}
 			flags := c.getSymbolFlags(symbol)
-			if flags&(ast.SymbolFlagsType|ast.SymbolFlagsNamespace) != 0 &&
-				flags&ast.SymbolFlagsValue == 0 &&
+			if flags&(ast.SymbolFlagsValue|ast.SymbolFlagsType|ast.SymbolFlagsNamespace) != 0 &&
 				exports.Get(symbol.Name()) == nil {
 				exports.Set(symbol.Name(), symbol)
 			}
