@@ -277,7 +277,7 @@ Signatures::
 Edit [3]:: force rebuild with the same compiler options
 
 tsc --build producer --verbose --force
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * producer/tsconfig.json

@@ -12,7 +12,7 @@ export const theNum: TheNum = 42;
 }
 
 tsc -b packages/pkg1 -w --verbose --traceResolution
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [2J[3J[H[[90mHH:MM:SS AM[0m] Starting compilation in watch mode...
 

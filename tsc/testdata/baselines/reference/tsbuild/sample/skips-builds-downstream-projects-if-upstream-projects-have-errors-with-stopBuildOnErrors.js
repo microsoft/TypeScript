@@ -61,7 +61,7 @@ export const m = mod;
 }
 
 tsc --b tests --verbose --stopBuildOnErrors
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * core/tsconfig.json
@@ -262,7 +262,7 @@ Signatures::
 Edit [0]:: no change
 
 tsc --b tests --verbose --stopBuildOnErrors
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * core/tsconfig.json

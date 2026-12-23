@@ -147,7 +147,7 @@ Edit [0]:: update absolute non-root dependency with breaking type change
 export declare const myValue: number;
 
 tsc --b --verbose
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * tsconfig.json

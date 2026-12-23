@@ -105,7 +105,7 @@ Edit [0]:: delete child2 file
 //// [/home/src/workspaces/solution/child/child2.ts] *deleted*
 
 tsc --b child/tsconfig.json -v --traceResolution --explainFiles
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * child/tsconfig.json

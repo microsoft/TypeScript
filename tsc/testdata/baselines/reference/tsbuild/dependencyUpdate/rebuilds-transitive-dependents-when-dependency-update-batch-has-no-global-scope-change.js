@@ -255,7 +255,7 @@ Edit [0]:: update dep-a with a breaking type change
 export type Kind = "a" | "b" | "c";
 
 tsc --b --verbose
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * tsconfig.json

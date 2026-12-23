@@ -12,7 +12,7 @@ const a = class { private p = 10; };
 }
 
 tsc -b -v --noEmit
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * tsconfig.json
@@ -83,7 +83,7 @@ Signatures::
 Edit [0]:: no change
 
 tsc -b -v --noEmit
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * tsconfig.json
@@ -220,7 +220,7 @@ Edit [5]:: Introduce error
 const a = class { private p = 10; };
 
 tsc -b -v --noEmit
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * tsconfig.json
@@ -311,7 +311,7 @@ Signatures::
 Edit [7]:: no change
 
 tsc -b -v --noEmit
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 [[90mHH:MM:SS AM[0m] Projects in this build: 
     * tsconfig.json

@@ -22,7 +22,7 @@ export const value = 1;
 }
 
 tsc --build --verbose --runExternalCode --pretty false
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 HH:MM:SS AM - Projects in this build: 
     * tsconfig.json
@@ -111,7 +111,7 @@ Signatures::
 Edit [0]:: no change
 
 tsc --build --verbose --runExternalCode --pretty false
-ExitStatus:: DiagnosticsPresent_OutputsGenerated
+ExitStatus:: DiagnosticsPresent_OutputsSkipped
 Output::
 HH:MM:SS AM - Projects in this build: 
     * tsconfig.json
