@@ -1,0 +1,73 @@
+//// [tests/cases/compiler/noUnusedLocals_selfReference_inStaticBlock.ts] ////
+
+=== noUnusedLocals_selfReference_inStaticBlock.ts ===
+export {};
+
+class UsedInStaticBlock {
+>UsedInStaticBlock : UsedInStaticBlock
+
+    static {
+        new UsedInStaticBlock();
+>new UsedInStaticBlock() : UsedInStaticBlock
+>UsedInStaticBlock : typeof UsedInStaticBlock
+    }
+}
+
+class UsedInNestedBlock {
+>UsedInNestedBlock : UsedInNestedBlock
+
+    static {
+        if (true) {
+>true : true
+
+            new UsedInNestedBlock();
+>new UsedInNestedBlock() : UsedInNestedBlock
+>UsedInNestedBlock : typeof UsedInNestedBlock
+        }
+    }
+}
+
+class StillUnusedInMethod {
+>StillUnusedInMethod : StillUnusedInMethod
+
+    m() {
+>m : () => void
+
+        StillUnusedInMethod;
+>StillUnusedInMethod : typeof StillUnusedInMethod
+    }
+}
+
+class StillUnusedInDeferredFunction {
+>StillUnusedInDeferredFunction : StillUnusedInDeferredFunction
+
+    static {
+        const later = () => {
+>later : () => void
+>() => {            StillUnusedInDeferredFunction;        } : () => void
+
+            StillUnusedInDeferredFunction;
+>StillUnusedInDeferredFunction : typeof StillUnusedInDeferredFunction
+
+        };
+        void later;
+>void later : undefined
+>later : () => void
+    }
+}
+
+class UsedInIifeInStaticBlock {
+>UsedInIifeInStaticBlock : UsedInIifeInStaticBlock
+
+    static {
+        (() => {
+>(() => {            UsedInIifeInStaticBlock;        })() : void
+>(() => {            UsedInIifeInStaticBlock;        }) : () => void
+>() => {            UsedInIifeInStaticBlock;        } : () => void
+
+            UsedInIifeInStaticBlock;
+>UsedInIifeInStaticBlock : typeof UsedInIifeInStaticBlock
+
+        })();
+    }
+}
