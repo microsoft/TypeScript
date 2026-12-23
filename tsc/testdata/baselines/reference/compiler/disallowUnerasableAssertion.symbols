@@ -178,3 +178,81 @@ export const y27 = 2 ** 3 satisfies number ** 2;  // Error
 export const y28 = 2 ** 3 satisfies any satisfies number ** 2;  // Error
 >y28 : Symbol(y28, Decl(disallowUnerasableAssertion.ts, 79, 12))
 
+declare const a: number;
+>a : Symbol(a, Decl(disallowUnerasableAssertion.ts, 81, 13))
+
+declare const b: number;
+>b : Symbol(b, Decl(disallowUnerasableAssertion.ts, 82, 13))
+
+declare const g: number;
+>g : Symbol(g, Decl(disallowUnerasableAssertion.ts, 83, 13))
+
+export const x29 = a ?? (1 + 1 as number) * 2;
+>x29 : Symbol(x29, Decl(disallowUnerasableAssertion.ts, 85, 12))
+>a : Symbol(a, Decl(disallowUnerasableAssertion.ts, 81, 13))
+
+export const x30 = a ?? 1 + 1 as number * 2;
+>x30 : Symbol(x30, Decl(disallowUnerasableAssertion.ts, 86, 12))
+>a : Symbol(a, Decl(disallowUnerasableAssertion.ts, 81, 13))
+
+export const x31 = 1 >> 0 as number;
+>x31 : Symbol(x31, Decl(disallowUnerasableAssertion.ts, 88, 12))
+
++1;
+export const x32 = 1 >> 0 as number
+>x32 : Symbol(x32, Decl(disallowUnerasableAssertion.ts, 90, 12))
+
+    + 1;
+
+export const x33 = (a || 1 >> 0 as number)
+>x33 : Symbol(x33, Decl(disallowUnerasableAssertion.ts, 93, 12))
+>a : Symbol(a, Decl(disallowUnerasableAssertion.ts, 81, 13))
+
+    + 1;
+export const x34 = a || 1 >> 0 as number
+>x34 : Symbol(x34, Decl(disallowUnerasableAssertion.ts, 95, 12))
+>a : Symbol(a, Decl(disallowUnerasableAssertion.ts, 81, 13))
+
+    + 1;
+
+export const y29 = (a || 1 + 1 satisfies number) / 2;
+>y29 : Symbol(y29, Decl(disallowUnerasableAssertion.ts, 98, 12))
+>a : Symbol(a, Decl(disallowUnerasableAssertion.ts, 81, 13))
+
+export const y30 = a || 1 + 1 satisfies number / 2;
+>y30 : Symbol(y30, Decl(disallowUnerasableAssertion.ts, 99, 12))
+>a : Symbol(a, Decl(disallowUnerasableAssertion.ts, 81, 13))
+
+export const y31 = a || b && (1 + 1 satisfies number) * 2;
+>y31 : Symbol(y31, Decl(disallowUnerasableAssertion.ts, 101, 12))
+>a : Symbol(a, Decl(disallowUnerasableAssertion.ts, 81, 13))
+>b : Symbol(b, Decl(disallowUnerasableAssertion.ts, 82, 13))
+
+export const y32 = a || b && 1 + 1 satisfies number * 2;
+>y32 : Symbol(y32, Decl(disallowUnerasableAssertion.ts, 102, 12))
+>a : Symbol(a, Decl(disallowUnerasableAssertion.ts, 81, 13))
+>b : Symbol(b, Decl(disallowUnerasableAssertion.ts, 82, 13))
+
+export const y33 = 1 + 1 satisfies number;
+>y33 : Symbol(y33, Decl(disallowUnerasableAssertion.ts, 104, 12))
+
+/ 2 /g;
+export const y34 = 1 + 1 satisfies number
+>y34 : Symbol(y34, Decl(disallowUnerasableAssertion.ts, 106, 12))
+
+    / 2 /g;
+
+export const y35 = (a || 1 + 1 satisfies number)
+>y35 : Symbol(y35, Decl(disallowUnerasableAssertion.ts, 109, 12))
+>a : Symbol(a, Decl(disallowUnerasableAssertion.ts, 81, 13))
+
+    / 2 /g;
+>g : Symbol(g, Decl(disallowUnerasableAssertion.ts, 83, 13))
+
+export const y36 = a || 1 + 1 satisfies number
+>y36 : Symbol(y36, Decl(disallowUnerasableAssertion.ts, 111, 12))
+>a : Symbol(a, Decl(disallowUnerasableAssertion.ts, 81, 13))
+
+    / 2 /g;
+>g : Symbol(g, Decl(disallowUnerasableAssertion.ts, 83, 13))
+
