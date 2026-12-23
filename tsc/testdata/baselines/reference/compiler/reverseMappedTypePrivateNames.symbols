@@ -1,0 +1,110 @@
+//// [tests/cases/compiler/reverseMappedTypePrivateNames.ts] ////
+
+=== reverseMappedTypePrivateNames.ts ===
+// https://github.com/microsoft/TypeScript/issues/65924
+
+declare function keysOf<R>(source: { [K in keyof R]: R[K] }): keyof R;
+>keysOf : Symbol(keysOf, Decl(reverseMappedTypePrivateNames.ts, 0, 0), Decl(reverseMappedTypePrivateNames.ts, 2, 70))
+>R : Symbol(R, Decl(reverseMappedTypePrivateNames.ts, 2, 24))
+>source : Symbol(source, Decl(reverseMappedTypePrivateNames.ts, 2, 27))
+>K : Symbol(K, Decl(reverseMappedTypePrivateNames.ts, 2, 38))
+>R : Symbol(R, Decl(reverseMappedTypePrivateNames.ts, 2, 24))
+>R : Symbol(R, Decl(reverseMappedTypePrivateNames.ts, 2, 24))
+>K : Symbol(K, Decl(reverseMappedTypePrivateNames.ts, 2, 38))
+>R : Symbol(R, Decl(reverseMappedTypePrivateNames.ts, 2, 24))
+
+declare function keysOf(source: object): "fallback";
+>keysOf : Symbol(keysOf, Decl(reverseMappedTypePrivateNames.ts, 0, 0), Decl(reverseMappedTypePrivateNames.ts, 2, 70))
+>source : Symbol(source, Decl(reverseMappedTypePrivateNames.ts, 3, 24))
+
+declare function inferR<R>(source: { [K in keyof R]: R[K] }): R;
+>inferR : Symbol(inferR, Decl(reverseMappedTypePrivateNames.ts, 3, 52))
+>R : Symbol(R, Decl(reverseMappedTypePrivateNames.ts, 5, 24))
+>source : Symbol(source, Decl(reverseMappedTypePrivateNames.ts, 5, 27))
+>K : Symbol(K, Decl(reverseMappedTypePrivateNames.ts, 5, 38))
+>R : Symbol(R, Decl(reverseMappedTypePrivateNames.ts, 5, 24))
+>R : Symbol(R, Decl(reverseMappedTypePrivateNames.ts, 5, 24))
+>K : Symbol(K, Decl(reverseMappedTypePrivateNames.ts, 5, 38))
+>R : Symbol(R, Decl(reverseMappedTypePrivateNames.ts, 5, 24))
+
+class Box {
+>Box : Symbol(Box, Decl(reverseMappedTypePrivateNames.ts, 5, 64))
+
+    name = "a";
+>name : Symbol(Box.name, Decl(reverseMappedTypePrivateNames.ts, 7, 11))
+
+    private hidden = "b";
+>hidden : Symbol(Box.hidden, Decl(reverseMappedTypePrivateNames.ts, 8, 15))
+
+    #seal = 1;
+>#seal : Symbol(Box.#seal, Decl(reverseMappedTypePrivateNames.ts, 9, 25))
+
+    read(): string {
+>read : Symbol(Box.read, Decl(reverseMappedTypePrivateNames.ts, 10, 14))
+
+        return this.hidden + String(this.#seal);
+>this.hidden : Symbol(Box.hidden, Decl(reverseMappedTypePrivateNames.ts, 8, 15))
+>this : Symbol(Box, Decl(reverseMappedTypePrivateNames.ts, 5, 64))
+>hidden : Symbol(Box.hidden, Decl(reverseMappedTypePrivateNames.ts, 8, 15))
+>String : Symbol(String, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --) ... and 7 more)
+>this.#seal : Symbol(Box.#seal, Decl(reverseMappedTypePrivateNames.ts, 9, 25))
+>this : Symbol(Box, Decl(reverseMappedTypePrivateNames.ts, 5, 64))
+    }
+}
+
+class SealOnly {
+>SealOnly : Symbol(SealOnly, Decl(reverseMappedTypePrivateNames.ts, 14, 1))
+
+    name = "a";
+>name : Symbol(SealOnly.name, Decl(reverseMappedTypePrivateNames.ts, 16, 16))
+
+    #seal = 1;
+>#seal : Symbol(SealOnly.#seal, Decl(reverseMappedTypePrivateNames.ts, 17, 15))
+
+    read(): number {
+>read : Symbol(SealOnly.read, Decl(reverseMappedTypePrivateNames.ts, 18, 14))
+
+        return this.#seal;
+>this.#seal : Symbol(SealOnly.#seal, Decl(reverseMappedTypePrivateNames.ts, 17, 15))
+>this : Symbol(SealOnly, Decl(reverseMappedTypePrivateNames.ts, 14, 1))
+    }
+}
+
+const boxKeys = keysOf(new Box());
+>boxKeys : Symbol(boxKeys, Decl(reverseMappedTypePrivateNames.ts, 24, 5))
+>keysOf : Symbol(keysOf, Decl(reverseMappedTypePrivateNames.ts, 0, 0), Decl(reverseMappedTypePrivateNames.ts, 2, 70))
+>Box : Symbol(Box, Decl(reverseMappedTypePrivateNames.ts, 5, 64))
+
+const boxKeysCheck: "fallback" | keyof Box = boxKeys;
+>boxKeysCheck : Symbol(boxKeysCheck, Decl(reverseMappedTypePrivateNames.ts, 25, 5))
+>Box : Symbol(Box, Decl(reverseMappedTypePrivateNames.ts, 5, 64))
+>boxKeys : Symbol(boxKeys, Decl(reverseMappedTypePrivateNames.ts, 24, 5))
+
+const sealOnlyKeys = keysOf(new SealOnly());
+>sealOnlyKeys : Symbol(sealOnlyKeys, Decl(reverseMappedTypePrivateNames.ts, 27, 5))
+>keysOf : Symbol(keysOf, Decl(reverseMappedTypePrivateNames.ts, 0, 0), Decl(reverseMappedTypePrivateNames.ts, 2, 70))
+>SealOnly : Symbol(SealOnly, Decl(reverseMappedTypePrivateNames.ts, 14, 1))
+
+const sealOnlyKeysCheck: "fallback" | keyof SealOnly = sealOnlyKeys;
+>sealOnlyKeysCheck : Symbol(sealOnlyKeysCheck, Decl(reverseMappedTypePrivateNames.ts, 28, 5))
+>SealOnly : Symbol(SealOnly, Decl(reverseMappedTypePrivateNames.ts, 14, 1))
+>sealOnlyKeys : Symbol(sealOnlyKeys, Decl(reverseMappedTypePrivateNames.ts, 27, 5))
+
+const sealOnlyInferred = inferR(new SealOnly());
+>sealOnlyInferred : Symbol(sealOnlyInferred, Decl(reverseMappedTypePrivateNames.ts, 30, 5))
+>inferR : Symbol(inferR, Decl(reverseMappedTypePrivateNames.ts, 3, 52))
+>SealOnly : Symbol(SealOnly, Decl(reverseMappedTypePrivateNames.ts, 14, 1))
+
+type SealOnlyInferredKeys = keyof typeof sealOnlyInferred;
+>SealOnlyInferredKeys : Symbol(SealOnlyInferredKeys, Decl(reverseMappedTypePrivateNames.ts, 30, 48))
+>sealOnlyInferred : Symbol(sealOnlyInferred, Decl(reverseMappedTypePrivateNames.ts, 30, 5))
+
+const sealOnlyInferredKeysCheck: SealOnlyInferredKeys[] = ["name", "read"];
+>sealOnlyInferredKeysCheck : Symbol(sealOnlyInferredKeysCheck, Decl(reverseMappedTypePrivateNames.ts, 32, 5))
+>SealOnlyInferredKeys : Symbol(SealOnlyInferredKeys, Decl(reverseMappedTypePrivateNames.ts, 30, 48))
+
+const sealOnlyInferredKeysCheck2: keyof SealOnly = null! as SealOnlyInferredKeys;
+>sealOnlyInferredKeysCheck2 : Symbol(sealOnlyInferredKeysCheck2, Decl(reverseMappedTypePrivateNames.ts, 33, 5))
+>SealOnly : Symbol(SealOnly, Decl(reverseMappedTypePrivateNames.ts, 14, 1))
+>SealOnlyInferredKeys : Symbol(SealOnlyInferredKeys, Decl(reverseMappedTypePrivateNames.ts, 30, 48))
+
