@@ -93,16 +93,6 @@ func (v *View) Search(query string, kind QueryKind) []*Export {
 	return v.search(searchFn)
 }
 
-func (v *View) SearchByExportID(id ExportID) []*Export {
-	search := func(bucket *RegistryBucket) []*Export {
-		return core.Filter(bucket.Index.entries, func(e *Export) bool {
-			return e.ExportID == id
-		})
-	}
-
-	return v.search(search)
-}
-
 func (v *View) search(searchFn func(*RegistryBucket) []*Export) []*Export {
 	var results []*Export
 

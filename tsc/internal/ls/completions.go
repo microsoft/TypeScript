@@ -6694,7 +6694,7 @@ func (l *LanguageService) getExhaustiveCaseSnippets(
 					}
 					tracker.addValue(enumValue)
 				}
-				typeNode := autoimport.TypeToAutoImportableTypeNode(c, importAdder, t, caseBlock.AsNode())
+				typeNode := autoimport.TypeToAutoImportableTypeNode(c, importAdder, t, caseBlock.AsNode(), false /*isValidTypeOnlyUseSite*/)
 				if typeNode == nil {
 					return nil, nil
 				}

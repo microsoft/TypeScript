@@ -100,8 +100,7 @@ func (adder *importAdder) HasFixes() bool {
 
 // !!! referenceImport
 func (adder *importAdder) AddImportFromExportedSymbol(exportedSymbol *ast.Symbol, isValidTypeOnlyUseSite bool) {
-	symbol := adder.checker.GetMergedSymbol(adder.checker.SkipAlias(exportedSymbol))
-	exportInfos := adder.getAllExportsForSymbol(symbol)
+	exportInfos := adder.getAllExportsForSymbol(exportedSymbol, isValidTypeOnlyUseSite)
 	if len(exportInfos) == 0 {
 		// If no exportInfo is found, this means export could not be resolved when we have filtered for autoImportFileExcludePatterns,
 		//     so we should not generate an import.
@@ -372,11 +371,29 @@ func (adder *importAdder) getNewImportEntry(moduleSpecifier string, importKind l
 	return newEntry
 }
 
-func (adder *importAdder) getAllExportsForSymbol(symbol *ast.Symbol) []*Export {
-	if export := SymbolToExport(symbol, adder.checker); export != nil {
-		return adder.view.SearchByExportID(export.ExportID)
+func (adder *importAdder) getAllExportsForSymbol(symbol *ast.Symbol, isValidTypeOnlyUseSite bool) []*Export {
+	export := SymbolToExport(symbol, adder.checker)
+	if export == nil {
+		return nil
 	}
-	return nil
+	target := export.ExportID
+	if export.Target != (ExportID{}) {
+		target = export.Target
+	}
+	// Include same-named re-exports of the symbol so existing imports of re-exporting modules can be reused.
+	name := export.Name()
+	return adder.view.search(func(bucket *RegistryBucket) []*Export {
+		return core.Filter(bucket.Index.entries, func(e *Export) bool {
+			return matchesExport(e, target, name, isValidTypeOnlyUseSite)
+		})
+	})
+}
+
+func matchesExport(export *Export, target ExportID, name string, isValidTypeOnlyUseSite bool) bool {
+	if export.IsTypeOnly && !isValidTypeOnlyUseSite {
+		return false
+	}
+	return export.Name() == name && (export.ExportID == target || export.Target == target)
 }
 
 func TypeToAutoImportableTypeNode(
@@ -384,13 +401,14 @@ func TypeToAutoImportableTypeNode(
 	importAdder ImportAdder,
 	t *checker.Type,
 	contextNode *ast.Node, // !!! flags
+	isValidTypeOnlyUseSite bool,
 ) *ast.TypeNode {
 	idToSymbol := make(map[*ast.IdentifierNode]*ast.Symbol)
 	typeNode := c.TypeToTypeNode(t, contextNode, nodebuilder.FlagsNone, idToSymbol)
 	if typeNode == nil {
 		return nil
 	}
-	return TypeNodeToAutoImportableTypeNode(typeNode, importAdder, idToSymbol)
+	return TypeNodeToAutoImportableTypeNode(typeNode, importAdder, idToSymbol, isValidTypeOnlyUseSite)
 }
 
 // TypeNodeToAutoImportableTypeNode converts import type references in a type node to
@@ -399,11 +417,12 @@ func TypeNodeToAutoImportableTypeNode(
 	typeNode *ast.TypeNode,
 	importAdder ImportAdder,
 	idToSymbol map[*ast.IdentifierNode]*ast.Symbol,
+	isValidTypeOnlyUseSite bool,
 ) *ast.TypeNode {
 	referenceTypeNode, importableSymbols := TryGetAutoImportableReferenceFromTypeNode(typeNode, idToSymbol)
 	if referenceTypeNode != nil {
 		if importAdder != nil {
-			importSymbols(importAdder, importableSymbols)
+			importSymbols(importAdder, importableSymbols, isValidTypeOnlyUseSite)
 		}
 		typeNode = referenceTypeNode
 	}
@@ -412,9 +431,9 @@ func TypeNodeToAutoImportableTypeNode(
 	return typeNode
 }
 
-func importSymbols(importAdder ImportAdder, symbols []*ast.Symbol) {
+func importSymbols(importAdder ImportAdder, symbols []*ast.Symbol, isValidTypeOnlyUseSite bool) {
 	for _, symbol := range symbols {
-		importAdder.AddImportFromExportedSymbol(symbol, true /*isValidTypeOnlyUseSite*/)
+		importAdder.AddImportFromExportedSymbol(symbol, isValidTypeOnlyUseSite)
 	}
 }
 
