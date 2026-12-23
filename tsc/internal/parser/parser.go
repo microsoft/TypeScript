@@ -4091,8 +4091,11 @@ func (p *Parser) tryParseModifier(hasSeenStaticModifier bool, permitConstAsModif
 }
 
 func (p *Parser) parseContextualModifier(t ast.Kind) bool {
+	if p.token != t {
+		return false
+	}
 	state := p.mark()
-	if p.token == t && p.nextTokenCanFollowModifier() {
+	if p.nextTokenCanFollowModifier() {
 		return true
 	}
 	p.rewind(state)
@@ -4100,8 +4103,11 @@ func (p *Parser) parseContextualModifier(t ast.Kind) bool {
 }
 
 func (p *Parser) parseAnyContextualModifier() bool {
+	if !ast.IsModifierKind(p.token) {
+		return false
+	}
 	state := p.mark()
-	if ast.IsModifierKind(p.token) && p.nextTokenCanFollowModifier() {
+	if p.nextTokenCanFollowModifier() {
 		return true
 	}
 	p.rewind(state)
@@ -6127,6 +6133,12 @@ func (p *Parser) finishNodeWithEnd(node *ast.Node, pos int, end int) *ast.Node {
 }
 
 func (p *Parser) overrideParentInImmediateChildren(node *ast.Node) {
+	// Kinds below KindFirstNode (tokens, literals, identifiers, keywords) have no
+	// children; the generated ForEachChild dispatch has no cases for them. Skip
+	// the dispatch for these, which are the majority of nodes in most files.
+	if node.Kind < ast.KindFirstNode {
+		return
+	}
 	p.currentParent = node
 	node.ForEachChild(p.setParentFromContext)
 	p.currentParent = nil
