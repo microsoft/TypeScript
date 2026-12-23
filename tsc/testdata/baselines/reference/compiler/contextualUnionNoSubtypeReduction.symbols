@@ -1,0 +1,92 @@
+//// [tests/cases/compiler/contextualUnionNoSubtypeReduction.ts] ////
+
+=== contextualUnionNoSubtypeReduction.ts ===
+// https://github.com/microsoft/TypeScript/issues/66012
+
+interface Observable {
+>Observable : Symbol(Observable, Decl(contextualUnionNoSubtypeReduction.ts, 0, 0))
+
+  get<K extends keyof this>(key: K): this[K];
+>get : Symbol(Observable.get, Decl(contextualUnionNoSubtypeReduction.ts, 2, 22))
+>K : Symbol(K, Decl(contextualUnionNoSubtypeReduction.ts, 3, 6))
+>key : Symbol(key, Decl(contextualUnionNoSubtypeReduction.ts, 3, 28))
+>K : Symbol(K, Decl(contextualUnionNoSubtypeReduction.ts, 3, 6))
+>K : Symbol(K, Decl(contextualUnionNoSubtypeReduction.ts, 3, 6))
+
+  set<K extends keyof this, V extends this[K]>(key: K, value: V): V;
+>set : Symbol(Observable.set, Decl(contextualUnionNoSubtypeReduction.ts, 3, 45))
+>K : Symbol(K, Decl(contextualUnionNoSubtypeReduction.ts, 4, 6))
+>V : Symbol(V, Decl(contextualUnionNoSubtypeReduction.ts, 4, 27))
+>K : Symbol(K, Decl(contextualUnionNoSubtypeReduction.ts, 4, 6))
+>key : Symbol(key, Decl(contextualUnionNoSubtypeReduction.ts, 4, 47))
+>K : Symbol(K, Decl(contextualUnionNoSubtypeReduction.ts, 4, 6))
+>value : Symbol(value, Decl(contextualUnionNoSubtypeReduction.ts, 4, 54))
+>V : Symbol(V, Decl(contextualUnionNoSubtypeReduction.ts, 4, 27))
+>V : Symbol(V, Decl(contextualUnionNoSubtypeReduction.ts, 4, 27))
+}
+interface MyCustomArray<T> {
+>MyCustomArray : Symbol(MyCustomArray, Decl(contextualUnionNoSubtypeReduction.ts, 5, 1))
+>T : Symbol(T, Decl(contextualUnionNoSubtypeReduction.ts, 6, 24))
+
+  forEach(callback: (item: T, index: number, arr: this) => void): this;
+>forEach : Symbol(MyCustomArray.forEach, Decl(contextualUnionNoSubtypeReduction.ts, 6, 28))
+>callback : Symbol(callback, Decl(contextualUnionNoSubtypeReduction.ts, 7, 10))
+>item : Symbol(item, Decl(contextualUnionNoSubtypeReduction.ts, 7, 21))
+>T : Symbol(T, Decl(contextualUnionNoSubtypeReduction.ts, 6, 24))
+>index : Symbol(index, Decl(contextualUnionNoSubtypeReduction.ts, 7, 29))
+>arr : Symbol(arr, Decl(contextualUnionNoSubtypeReduction.ts, 7, 44))
+
+  map<U>(callback: (item: T, index: number, arr: this) => U): NativeArray<U>;
+>map : Symbol(MyCustomArray.map, Decl(contextualUnionNoSubtypeReduction.ts, 7, 71))
+>U : Symbol(U, Decl(contextualUnionNoSubtypeReduction.ts, 8, 6))
+>callback : Symbol(callback, Decl(contextualUnionNoSubtypeReduction.ts, 8, 9))
+>item : Symbol(item, Decl(contextualUnionNoSubtypeReduction.ts, 8, 20))
+>T : Symbol(T, Decl(contextualUnionNoSubtypeReduction.ts, 6, 24))
+>index : Symbol(index, Decl(contextualUnionNoSubtypeReduction.ts, 8, 28))
+>arr : Symbol(arr, Decl(contextualUnionNoSubtypeReduction.ts, 8, 43))
+>U : Symbol(U, Decl(contextualUnionNoSubtypeReduction.ts, 8, 6))
+>NativeArray : Symbol(NativeArray, Decl(contextualUnionNoSubtypeReduction.ts, 9, 1))
+>U : Symbol(U, Decl(contextualUnionNoSubtypeReduction.ts, 8, 6))
+}
+interface NativeArray<T> extends Array<T>, Observable {}
+>NativeArray : Symbol(NativeArray, Decl(contextualUnionNoSubtypeReduction.ts, 9, 1))
+>T : Symbol(T, Decl(contextualUnionNoSubtypeReduction.ts, 10, 22))
+>Array : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 4 more)
+>T : Symbol(T, Decl(contextualUnionNoSubtypeReduction.ts, 10, 22))
+>Observable : Symbol(Observable, Decl(contextualUnionNoSubtypeReduction.ts, 0, 0))
+
+interface ArrayProxy<T> extends MyCustomArray<T>, Observable {
+>ArrayProxy : Symbol(ArrayProxy, Decl(contextualUnionNoSubtypeReduction.ts, 10, 56))
+>T : Symbol(T, Decl(contextualUnionNoSubtypeReduction.ts, 11, 21))
+>MyCustomArray : Symbol(MyCustomArray, Decl(contextualUnionNoSubtypeReduction.ts, 5, 1))
+>T : Symbol(T, Decl(contextualUnionNoSubtypeReduction.ts, 11, 21))
+>Observable : Symbol(Observable, Decl(contextualUnionNoSubtypeReduction.ts, 0, 0))
+
+  content: T[] | MyCustomArray<T> | NativeArray<T> | null;
+>content : Symbol(ArrayProxy.content, Decl(contextualUnionNoSubtypeReduction.ts, 11, 62))
+>T : Symbol(T, Decl(contextualUnionNoSubtypeReduction.ts, 11, 21))
+>MyCustomArray : Symbol(MyCustomArray, Decl(contextualUnionNoSubtypeReduction.ts, 5, 1))
+>T : Symbol(T, Decl(contextualUnionNoSubtypeReduction.ts, 11, 21))
+>NativeArray : Symbol(NativeArray, Decl(contextualUnionNoSubtypeReduction.ts, 9, 1))
+>T : Symbol(T, Decl(contextualUnionNoSubtypeReduction.ts, 11, 21))
+}
+declare function A<T>(arr: T[]): NativeArray<T>;
+>A : Symbol(A, Decl(contextualUnionNoSubtypeReduction.ts, 13, 1))
+>T : Symbol(T, Decl(contextualUnionNoSubtypeReduction.ts, 14, 19))
+>arr : Symbol(arr, Decl(contextualUnionNoSubtypeReduction.ts, 14, 22))
+>T : Symbol(T, Decl(contextualUnionNoSubtypeReduction.ts, 14, 19))
+>NativeArray : Symbol(NativeArray, Decl(contextualUnionNoSubtypeReduction.ts, 9, 1))
+>T : Symbol(T, Decl(contextualUnionNoSubtypeReduction.ts, 14, 19))
+
+declare const proxy: ArrayProxy<unknown> & { content: NativeArray<string> };
+>proxy : Symbol(proxy, Decl(contextualUnionNoSubtypeReduction.ts, 15, 13))
+>ArrayProxy : Symbol(ArrayProxy, Decl(contextualUnionNoSubtypeReduction.ts, 10, 56))
+>content : Symbol(content, Decl(contextualUnionNoSubtypeReduction.ts, 15, 44))
+>NativeArray : Symbol(NativeArray, Decl(contextualUnionNoSubtypeReduction.ts, 9, 1))
+
+proxy.set('content', A(['x']));
+>proxy.set : Symbol(Observable.set, Decl(contextualUnionNoSubtypeReduction.ts, 3, 45))
+>proxy : Symbol(proxy, Decl(contextualUnionNoSubtypeReduction.ts, 15, 13))
+>set : Symbol(Observable.set, Decl(contextualUnionNoSubtypeReduction.ts, 3, 45))
+>A : Symbol(A, Decl(contextualUnionNoSubtypeReduction.ts, 13, 1))
+
