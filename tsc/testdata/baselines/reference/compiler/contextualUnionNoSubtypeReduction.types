@@ -1,0 +1,54 @@
+//// [tests/cases/compiler/contextualUnionNoSubtypeReduction.ts] ////
+
+=== contextualUnionNoSubtypeReduction.ts ===
+// https://github.com/microsoft/TypeScript/issues/66012
+
+interface Observable {
+  get<K extends keyof this>(key: K): this[K];
+>get : <K extends keyof this>(key: K) => this[K]
+>key : K
+
+  set<K extends keyof this, V extends this[K]>(key: K, value: V): V;
+>set : <K extends keyof this, V extends this[K]>(key: K, value: V) => V
+>key : K
+>value : V
+}
+interface MyCustomArray<T> {
+  forEach(callback: (item: T, index: number, arr: this) => void): this;
+>forEach : (callback: (item: T, index: number, arr: this) => void) => this
+>callback : (item: T, index: number, arr: this) => void
+>item : T
+>index : number
+>arr : this
+
+  map<U>(callback: (item: T, index: number, arr: this) => U): NativeArray<U>;
+>map : <U>(callback: (item: T, index: number, arr: this) => U) => NativeArray<U>
+>callback : (item: T, index: number, arr: this) => U
+>item : T
+>index : number
+>arr : this
+}
+interface NativeArray<T> extends Array<T>, Observable {}
+interface ArrayProxy<T> extends MyCustomArray<T>, Observable {
+  content: T[] | MyCustomArray<T> | NativeArray<T> | null;
+>content : T[] | MyCustomArray<T> | NativeArray<T> | null
+}
+declare function A<T>(arr: T[]): NativeArray<T>;
+>A : <T>(arr: T[]) => NativeArray<T>
+>arr : T[]
+
+declare const proxy: ArrayProxy<unknown> & { content: NativeArray<string> };
+>proxy : ArrayProxy<unknown> & { content: NativeArray<string>; }
+>content : NativeArray<string>
+
+proxy.set('content', A(['x']));
+>proxy.set('content', A(['x'])) : NativeArray<string>
+>proxy.set : <K extends keyof this, V extends this[K]>(key: K, value: V) => V
+>proxy : ArrayProxy<unknown> & { content: NativeArray<string>; }
+>set : <K extends keyof this, V extends this[K]>(key: K, value: V) => V
+>'content' : "content"
+>A(['x']) : NativeArray<string>
+>A : <T>(arr: T[]) => NativeArray<T>
+>['x'] : string[]
+>'x' : "x"
+
