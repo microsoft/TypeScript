@@ -3,15 +3,19 @@ package project
 import (
 	"context"
 	"fmt"
+	"maps"
+	"sync"
 	"testing"
 
 	"github.com/microsoft/TypeScript/tsc/internal/bundled"
+	"github.com/microsoft/TypeScript/tsc/internal/collections"
 	"github.com/microsoft/TypeScript/tsc/internal/diagnostics"
 	"github.com/microsoft/TypeScript/tsc/internal/locale"
 	"github.com/microsoft/TypeScript/tsc/internal/lsp/lsproto"
 	"github.com/microsoft/TypeScript/tsc/internal/project/logging"
 	"github.com/microsoft/TypeScript/tsc/internal/tsoptions"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
+	"github.com/microsoft/TypeScript/tsc/internal/vfs"
 	"github.com/microsoft/TypeScript/tsc/internal/vfs/vfstest"
 	"gotest.tools/v3/assert"
 )
@@ -308,4 +312,88 @@ func TestExtendedConfigCacheOwnership(t *testing.T) {
 		_, err := session.GetLanguageService(context.Background(), "file:///user/username/projects/projectB/src/main.ts")
 		assert.NilError(t, err)
 	})
+}
+
+func testFS(files map[string]any) vfs.FS {
+	return bundled.WrapFS(vfstest.FromMap(files, tspath.CaseSensitive))
+}
+
+func newTestSnapshotHost(fs vfs.FS) *SnapshotHost {
+	return NewSnapshotHost(&SessionInit{
+		BackgroundCtx: context.Background(),
+		Options: &SessionOptions{
+			CurrentDirectory:   "/",
+			DefaultLibraryPath: bundled.LibPath(),
+			TypingsLocation:    "/home/src/Library/Caches/typescript",
+			PositionEncoding:   lsproto.PositionEncodingKindUTF8,
+		},
+		FS:     fs,
+		Client: noopClient{},
+		Logger: logging.NewTestLogger(),
+	})
+}
+
+func openProject(t *testing.T, host *SnapshotHost, fs vfs.FS, configFileName tspath.RootedFilePath) *Snapshot {
+	root := host.NewRootSnapshot()
+	defer root.Deref()
+	id := ConfiguredProjectIDFromPathKey(host.caseSensitivity.PathKey(configFileName.AsPath()))
+	snapshot, err := host.CloneSnapshot(context.Background(), root, FileChangeSummary{}, &APISnapshotRequest{
+		OpenProjects:   collections.NewSetFromItems(configFileName),
+		EnsurePrograms: collections.NewSetFromItems(id.AsID()),
+		FileSystem:     fs,
+	})
+	assert.Check(t, err)
+	return snapshot
+}
+
+type pausingFS struct {
+	vfs.FS
+	path    tspath.RootedFilePath
+	reached chan struct{}
+	resume  chan struct{}
+	once    sync.Once
+}
+
+func newPausingFS(fs vfs.FS, path tspath.RootedFilePath) *pausingFS {
+	return &pausingFS{FS: fs, path: path, reached: make(chan struct{}), resume: make(chan struct{})}
+}
+
+func (fs *pausingFS) ReadFile(path tspath.RootedFilePath) (string, bool) {
+	if path == fs.path {
+		fs.once.Do(func() {
+			close(fs.reached)
+			<-fs.resume
+		})
+	}
+	return fs.FS.ReadFile(path)
+}
+
+func TestConcurrentSnapshotsReleaseTheExtendedConfigsTheyAcquired(t *testing.T) {
+	t.Parallel()
+	if !bundled.Embedded {
+		t.Skip("bundled files are not embedded")
+	}
+
+	without := map[string]any{
+		"/p/tsconfig.json": `{ "extends": "../shared/a.json" }`,
+		"/p/index.ts":      `export {};`,
+		"/shared/a.json":   `{ "extends": ["./missing", "./c.json"] }`,
+		"/shared/c.json":   `{ "compilerOptions": { "strict": true } }`,
+	}
+	with := maps.Clone(without)
+	with["/shared/missing.json"] = `{}`
+	host := newTestSnapshotHost(testFS(without))
+
+	firstFS := newPausingFS(testFS(with), "/shared/c.json")
+	first := make(chan *Snapshot)
+	go func() { first <- openProject(t, host, firstFS, "/p/tsconfig.json") }()
+	<-firstFS.reached
+	second := openProject(t, host, testFS(without), "/p/tsconfig.json")
+	close(firstFS.resume)
+
+	(<-first).Deref()
+	second.Deref()
+	for _, path := range []tspath.PathKey{"/shared/a.json", "/shared/c.json", "/shared/missing.json"} {
+		assert.Assert(t, !host.extendedConfigCache.Has(path), "%s still has an owner after every snapshot was released", path)
+	}
 }
