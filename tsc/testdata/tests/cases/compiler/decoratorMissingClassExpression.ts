@@ -5,6 +5,8 @@
 let x;
 x = @dec 1;
 x = @@a 1;
+x = @a @b 1;
+x = @a @b[0];
 
 // @filename: forAwait.ts
 async function f(y: any) {
