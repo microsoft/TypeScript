@@ -105,7 +105,8 @@ func (t *toBuildInfo) toFileId(path tspath.PathKey) BuildInfoFileId {
 }
 
 func (t *toBuildInfo) toFileIdListId(set *collections.Set[tspath.PathKey]) BuildInfoFileIdListId {
-	fileIds := core.Map(slices.Collect(maps.Keys(set.Keys())), t.toFileId)
+	// Files that are not part of the program get their ids here, so visit them in a stable order.
+	fileIds := core.Map(slices.Sorted(maps.Keys(set.Keys())), t.toFileId)
 	slices.Sort(fileIds)
 	key := strings.Join(core.Map(fileIds, func(id BuildInfoFileId) string {
 		return fmt.Sprintf("%d", id)
