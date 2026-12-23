@@ -118,7 +118,6 @@
 9.tsx(1,5): error TS1003: Identifier expected.
 9.tsx(1,8): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
 9.tsx(1,13): error TS1005: '>' expected.
-9.tsx(1,14): error TS2304: Cannot find name 'c'.
 9.tsx(1,16): error TS1109: Expression expected.
 
 
@@ -186,7 +185,7 @@
 !!! error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
            ~
 !!! error TS17002: Expected corresponding JSX closing tag for 'a:b'.
-==== 9.tsx (6 errors) ====
+==== 9.tsx (5 errors) ====
     <a:b.c></a:b.c>;
     ~~~~~~~
 !!! error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
@@ -196,8 +195,6 @@
 !!! error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
                 ~
 !!! error TS1005: '>' expected.
-                 ~
-!!! error TS2304: Cannot find name 'c'.
                    ~
 !!! error TS1109: Expression expected.
 ==== 10.tsx (6 errors) ====
