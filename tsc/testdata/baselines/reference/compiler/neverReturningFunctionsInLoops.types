@@ -1,0 +1,228 @@
+//// [tests/cases/compiler/neverReturningFunctionsInLoops.ts] ////
+
+=== neverReturningFunctionsInLoops.ts ===
+declare function failIf(condition: true): never;
+>failIf : { (condition: true): never; (condition: boolean): void; }
+>condition : true
+>true : true
+
+declare function failIf(condition: boolean): void;
+>failIf : { (condition: true): never; (condition: boolean): void; }
+>condition : boolean
+
+declare function failIfAsync(condition: true): Promise<never>;
+>failIfAsync : { (condition: true): Promise<never>; (condition: boolean): Promise<void>; }
+>condition : true
+>true : true
+
+declare function failIfAsync(condition: boolean): Promise<void>;
+>failIfAsync : { (condition: true): Promise<never>; (condition: boolean): Promise<void>; }
+>condition : boolean
+
+declare function ensure(value: undefined): never;
+>ensure : { (value: undefined): never; (value: string | undefined): void; }
+>value : undefined
+
+declare function ensure(value: string | undefined): void;
+>ensure : { (value: undefined): never; (value: string | undefined): void; }
+>value : string | undefined
+
+declare function ensureAsync(value: undefined): Promise<never>;
+>ensureAsync : { (value: undefined): Promise<never>; (value: string | undefined): Promise<void>; }
+>value : undefined
+
+declare function ensureAsync(value: string | undefined): Promise<void>;
+>ensureAsync : { (value: undefined): Promise<never>; (value: string | undefined): Promise<void>; }
+>value : string | undefined
+
+declare function cond(): boolean;
+>cond : () => boolean
+
+function f1() {
+>f1 : () => void
+
+    let shouldFail: boolean = true;
+>shouldFail : boolean
+>true : true
+
+    let result: string | undefined;
+>result : string | undefined
+
+    while (cond()) {
+>cond() : boolean
+>cond : () => boolean
+
+        if (cond()) {
+>cond() : boolean
+>cond : () => boolean
+
+            failIf(shouldFail);
+>failIf(shouldFail) : void
+>failIf : { (condition: true): never; (condition: boolean): void; }
+>shouldFail : boolean
+
+            result = "ok";
+>result = "ok" : "ok"
+>result : string | undefined
+>"ok" : "ok"
+        }
+        else {
+            shouldFail = false;
+>shouldFail = false : false
+>shouldFail : boolean
+>false : false
+        }
+    }
+    if (result !== undefined) {
+>result !== undefined : boolean
+>result : string | undefined
+>undefined : undefined
+
+        result.length;
+>result.length : number
+>result : string
+>length : number
+    }
+}
+
+async function f2() {
+>f2 : () => Promise<void>
+
+    let shouldFail: boolean = true;
+>shouldFail : boolean
+>true : true
+
+    let result: string | undefined;
+>result : string | undefined
+
+    while (cond()) {
+>cond() : boolean
+>cond : () => boolean
+
+        if (cond()) {
+>cond() : boolean
+>cond : () => boolean
+
+            await failIfAsync(shouldFail);
+>await failIfAsync(shouldFail) : void
+>failIfAsync(shouldFail) : Promise<void>
+>failIfAsync : { (condition: true): Promise<never>; (condition: boolean): Promise<void>; }
+>shouldFail : boolean
+
+            result = "ok";
+>result = "ok" : "ok"
+>result : string | undefined
+>"ok" : "ok"
+        }
+        else {
+            shouldFail = false;
+>shouldFail = false : false
+>shouldFail : boolean
+>false : false
+        }
+    }
+    if (result !== undefined) {
+>result !== undefined : boolean
+>result : string | undefined
+>undefined : undefined
+
+        result.length;
+>result.length : number
+>result : string
+>length : number
+    }
+}
+
+function f3() {
+>f3 : () => void
+
+    let value;
+>value : any
+
+    value = undefined;
+>value = undefined : undefined
+>value : any
+>undefined : undefined
+
+    while (cond()) {
+>cond() : boolean
+>cond : () => boolean
+
+        let x: string | number = 0;
+>x : string | number
+>0 : 0
+
+        if (cond()) {
+>cond() : boolean
+>cond : () => boolean
+
+            x = "text";
+>x = "text" : "text"
+>x : string | number
+>"text" : "text"
+
+            ensure(value);
+>ensure(value) : void
+>ensure : { (value: undefined): never; (value: string | undefined): void; }
+>value : string | undefined
+        }
+        x.toFixed();  // Error
+>x.toFixed() : any
+>x.toFixed : any
+>x : string | number
+>toFixed : any
+
+        value = "text";
+>value = "text" : "text"
+>value : any
+>"text" : "text"
+    }
+}
+
+async function f4() {
+>f4 : () => Promise<void>
+
+    let value;
+>value : any
+
+    value = undefined;
+>value = undefined : undefined
+>value : any
+>undefined : undefined
+
+    while (cond()) {
+>cond() : boolean
+>cond : () => boolean
+
+        let x: string | number = 0;
+>x : string | number
+>0 : 0
+
+        if (cond()) {
+>cond() : boolean
+>cond : () => boolean
+
+            x = "text";
+>x = "text" : "text"
+>x : string | number
+>"text" : "text"
+
+            await ensureAsync(value);
+>await ensureAsync(value) : void
+>ensureAsync(value) : Promise<void>
+>ensureAsync : { (value: undefined): Promise<never>; (value: string | undefined): Promise<void>; }
+>value : string | undefined
+        }
+        x.toFixed();  // Error
+>x.toFixed() : any
+>x.toFixed : any
+>x : string | number
+>toFixed : any
+
+        value = "text";
+>value = "text" : "text"
+>value : any
+>"text" : "text"
+    }
+}
+
