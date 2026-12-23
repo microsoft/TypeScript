@@ -273,6 +273,7 @@ const (
 	InferenceFlagsAnyDefault             InferenceFlags = 1 << 1 // Infer anyType (in JS files) for no inferences (otherwise unknownType)
 	InferenceFlagsSkippedGenericFunction InferenceFlags = 1 << 2 // A generic function was skipped during inference
 	InferenceFlagsNoConstraintChecks     InferenceFlags = 1 << 3
+	InferenceFlagsNoSubtypeReduction     InferenceFlags = 1 << 4
 )
 
 // InferenceContext
@@ -9701,7 +9702,7 @@ func (c *Checker) inferTypeArguments(node *ast.Node, signature *Signature, args 
 				// replaced with inferences produced from the outer return type or preceding outer arguments.
 				// This protects against circular inferences, i.e. avoiding situations where inferences reference
 				// type parameters for which the inferences are being made.
-				returnContext := c.newInferenceContext(signature.TypeParameters(), signature, context.flags, nil)
+				returnContext := c.newInferenceContext(signature.TypeParameters(), signature, context.flags|InferenceFlagsNoSubtypeReduction, nil)
 				var outerReturnMapper *TypeMapper
 				if outerContext != nil {
 					outerReturnMapper = c.createOuterReturnMapper(outerContext)
@@ -20177,7 +20178,7 @@ func (c *Checker) getBaseSignature(signature *Signature) *Signature {
 
 // Instantiate a generic signature in the context of a non-generic signature (section 3.8.5 in TypeScript spec)
 func (c *Checker) instantiateSignatureInContextOf(signature *Signature, contextualSignature *Signature, inferenceContext *InferenceContext, compareTypes TypeComparer) *Signature {
-	context := c.newInferenceContext(c.getTypeParametersForMapper(signature), signature, InferenceFlagsNone, compareTypes)
+	context := c.newInferenceContext(c.getTypeParametersForMapper(signature), signature, InferenceFlagsNoSubtypeReduction, compareTypes)
 	// We clone the inferenceContext to avoid fixing. For example, when the source signature is <T>(x: T) => T[] and
 	// the contextual signature is (...args: A) => B, we want to infer the element type of A's constraint (say 'any')
 	// for T but leave it possible to later infer '[any]' back to A.

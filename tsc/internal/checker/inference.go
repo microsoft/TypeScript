@@ -1342,7 +1342,7 @@ func (c *Checker) getInferredType(n *InferenceContext, index int) *Type {
 		if n.signature != nil {
 			var inferredCovariantType *Type
 			if len(inference.candidates) != 0 {
-				inferredCovariantType = c.getCovariantInference(inference, n.signature)
+				inferredCovariantType = c.getCovariantInference(inference, n.signature, n.flags&InferenceFlagsNoSubtypeReduction != 0)
 			}
 			var inferredContravariantType *Type
 			if len(inference.contraCandidates) != 0 {
@@ -1449,7 +1449,7 @@ func (c *Checker) createOuterReturnMapper(context *InferenceContext) *TypeMapper
 	return context.outerReturnMapper
 }
 
-func (c *Checker) getCovariantInference(inference *InferenceInfo, signature *Signature) *Type {
+func (c *Checker) getCovariantInference(inference *InferenceInfo, signature *Signature, noSubtypeReduction bool) *Type {
 	// Extract all object and array literal types and replace them with a single widened and normalized type.
 	candidates := c.unionObjectAndArrayLiteralCandidates(inference.candidates)
 	// We widen inferred literal types if
@@ -1471,7 +1471,7 @@ func (c *Checker) getCovariantInference(inference *InferenceInfo, signature *Sig
 	// Otherwise, infer a common supertype.
 	var unwidenedType *Type
 	if inference.priority&InferencePriorityPriorityImpliesCombination != 0 {
-		unwidenedType = c.getUnionTypeEx(baseCandidates, UnionReductionSubtype, nil, nil)
+		unwidenedType = c.getUnionTypeEx(baseCandidates, core.IfElse(noSubtypeReduction, UnionReductionLiteral, UnionReductionSubtype), nil, nil)
 	} else {
 		unwidenedType = c.getCommonSupertype(baseCandidates)
 	}
