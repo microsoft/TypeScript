@@ -1,0 +1,436 @@
+//// [tests/cases/compiler/declarationEmitExpandoIdentifierValue.ts] ////
+
+=== globals.d.ts ===
+declare let scriptValue: string;
+>scriptValue : Symbol(scriptValue, Decl(globals.d.ts, 0, 11))
+
+=== values.ts ===
+export let importedLet = "";
+>importedLet : Symbol(importedLet, Decl(values.ts, 0, 10))
+
+export const importedConst = "1.2.3";
+>importedConst : Symbol(importedConst, Decl(values.ts, 1, 12))
+
+export namespace N {
+>N : Symbol(N, Decl(values.ts, 1, 37))
+
+    export let s = "";
+>s : Symbol(s, Decl(values.ts, 4, 14))
+
+    export const n = 1;
+>n : Symbol(n, Decl(values.ts, 5, 16))
+
+    export function f() {}
+>f : Symbol(f, Decl(values.ts, 5, 23))
+
+    f.other = s;
+>f.other : Symbol(f.other, Decl(values.ts, 6, 26))
+>f : Symbol(f, Decl(values.ts, 5, 23))
+>other : Symbol(f.other, Decl(values.ts, 6, 26))
+>s : Symbol(s, Decl(values.ts, 4, 14))
+
+    f.s = n;
+>f.s : Symbol(f.s, Decl(values.ts, 7, 16))
+>f : Symbol(f, Decl(values.ts, 5, 23))
+>s : Symbol(f.s, Decl(values.ts, 7, 16))
+>n : Symbol(n, Decl(values.ts, 5, 16))
+
+    export const g = () => {};
+>g : Symbol(g, Decl(values.ts, 9, 16))
+
+    g.s = n;
+>g.s : Symbol(g.s, Decl(values.ts, 9, 30))
+>g : Symbol(g, Decl(values.ts, 9, 16))
+>s : Symbol(g.s, Decl(values.ts, 9, 30))
+>n : Symbol(n, Decl(values.ts, 5, 16))
+
+    g.other = s;
+>g.other : Symbol(g.other, Decl(values.ts, 10, 12))
+>g : Symbol(g, Decl(values.ts, 9, 16))
+>other : Symbol(g.other, Decl(values.ts, 10, 12))
+>s : Symbol(s, Decl(values.ts, 4, 14))
+}
+
+=== lib.ts ===
+import { importedLet, importedConst } from "./values";
+>importedLet : Symbol(importedLet, Decl(lib.ts, 0, 8))
+>importedConst : Symbol(importedConst, Decl(lib.ts, 0, 21))
+
+export function f() {}
+>f : Symbol(f, Decl(lib.ts, 0, 54))
+
+for (const k of ["a", "b"]) {
+>k : Symbol(k, Decl(lib.ts, 3, 10))
+
+    f.last = k;
+>f.last : Symbol(f.last, Decl(lib.ts, 3, 29))
+>f : Symbol(f, Decl(lib.ts, 0, 54))
+>last : Symbol(f.last, Decl(lib.ts, 3, 29))
+>k : Symbol(k, Decl(lib.ts, 3, 10))
+}
+export const shadowed = 1;
+>shadowed : Symbol(shadowed, Decl(lib.ts, 6, 12))
+{
+    const shadowed = "inner";
+>shadowed : Symbol(shadowed, Decl(lib.ts, 8, 9))
+
+    f.shadowedValue = shadowed;
+>f.shadowedValue : Symbol(f.shadowedValue, Decl(lib.ts, 8, 29))
+>f : Symbol(f, Decl(lib.ts, 0, 54))
+>shadowedValue : Symbol(f.shadowedValue, Decl(lib.ts, 8, 29))
+>shadowed : Symbol(shadowed, Decl(lib.ts, 8, 9))
+}
+declare let wide: string | number;
+>wide : Symbol(wide, Decl(lib.ts, 11, 11))
+
+if (typeof wide === "string") {
+>wide : Symbol(wide, Decl(lib.ts, 11, 11))
+
+    f.narrowed = wide;
+>f.narrowed : Symbol(f.narrowed, Decl(lib.ts, 12, 31))
+>f : Symbol(f, Decl(lib.ts, 0, 54))
+>narrowed : Symbol(f.narrowed, Decl(lib.ts, 12, 31))
+>wide : Symbol(wide, Decl(lib.ts, 11, 11))
+}
+const VERSION = "1.2.3";
+>VERSION : Symbol(VERSION, Decl(lib.ts, 15, 5))
+
+f.version = VERSION;
+>f.version : Symbol(f.version, Decl(lib.ts, 15, 24))
+>f : Symbol(f, Decl(lib.ts, 0, 54))
+>version : Symbol(f.version, Decl(lib.ts, 15, 24))
+>VERSION : Symbol(VERSION, Decl(lib.ts, 15, 5))
+
+f.importedVersion = importedConst;
+>f.importedVersion : Symbol(f.importedVersion, Decl(lib.ts, 16, 20))
+>f : Symbol(f, Decl(lib.ts, 0, 54))
+>importedVersion : Symbol(f.importedVersion, Decl(lib.ts, 16, 20))
+>importedConst : Symbol(importedConst, Decl(lib.ts, 0, 21))
+
+let initial = 0;
+>initial : Symbol(initial, Decl(lib.ts, 19, 3))
+
+f.n = initial;
+>f.n : Symbol(f.n, Decl(lib.ts, 19, 16), Decl(lib.ts, 20, 14))
+>f : Symbol(f, Decl(lib.ts, 0, 54))
+>n : Symbol(f.n, Decl(lib.ts, 19, 16), Decl(lib.ts, 20, 14))
+>initial : Symbol(initial, Decl(lib.ts, 19, 3))
+
+f.n = 5;
+>f.n : Symbol(f.n, Decl(lib.ts, 19, 16), Decl(lib.ts, 20, 14))
+>f : Symbol(f, Decl(lib.ts, 0, 54))
+>n : Symbol(f.n, Decl(lib.ts, 19, 16), Decl(lib.ts, 20, 14))
+
+const s = "";
+>s : Symbol(s, Decl(lib.ts, 22, 5))
+
+f.s = initial;
+>f.s : Symbol(f.s, Decl(lib.ts, 22, 13), Decl(lib.ts, 23, 14))
+>f : Symbol(f, Decl(lib.ts, 0, 54))
+>s : Symbol(f.s, Decl(lib.ts, 22, 13), Decl(lib.ts, 23, 14))
+>initial : Symbol(initial, Decl(lib.ts, 19, 3))
+
+f.s = 2;
+>f.s : Symbol(f.s, Decl(lib.ts, 22, 13), Decl(lib.ts, 23, 14))
+>f : Symbol(f, Decl(lib.ts, 0, 54))
+>s : Symbol(f.s, Decl(lib.ts, 22, 13), Decl(lib.ts, 23, 14))
+
+f.errorCtor = Error;
+>f.errorCtor : Symbol(f.errorCtor, Decl(lib.ts, 24, 8))
+>f : Symbol(f, Decl(lib.ts, 0, 54))
+>errorCtor : Symbol(f.errorCtor, Decl(lib.ts, 24, 8))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+f.missing = undefined;
+>f.missing : Symbol(f.missing, Decl(lib.ts, 26, 20))
+>f : Symbol(f, Decl(lib.ts, 0, 54))
+>missing : Symbol(f.missing, Decl(lib.ts, 26, 20))
+>undefined : Symbol(undefined)
+
+f.fromScript = scriptValue;
+>f.fromScript : Symbol(f.fromScript, Decl(lib.ts, 27, 22))
+>f : Symbol(f, Decl(lib.ts, 0, 54))
+>fromScript : Symbol(f.fromScript, Decl(lib.ts, 27, 22))
+>scriptValue : Symbol(scriptValue, Decl(globals.d.ts, 0, 11))
+
+class C {}
+>C : Symbol(C, Decl(lib.ts, 28, 27))
+
+function fn() {}
+>fn : Symbol(fn, Decl(lib.ts, 30, 10))
+
+enum E { A }
+>E : Symbol(E, Decl(lib.ts, 31, 16))
+>A : Symbol(E.A, Decl(lib.ts, 32, 8))
+
+const annotated: string = "";
+>annotated : Symbol(annotated, Decl(lib.ts, 33, 5))
+
+f.mutable = initial;
+>f.mutable : Symbol(f.mutable, Decl(lib.ts, 33, 29))
+>f : Symbol(f, Decl(lib.ts, 0, 54))
+>mutable : Symbol(f.mutable, Decl(lib.ts, 33, 29))
+>initial : Symbol(initial, Decl(lib.ts, 19, 3))
+
+f.default = 2;
+>f.default : Symbol(f.default, Decl(lib.ts, 34, 20))
+>f : Symbol(f, Decl(lib.ts, 0, 54))
+>default : Symbol(f.default, Decl(lib.ts, 34, 20))
+
+f.importedMutable = importedLet;
+>f.importedMutable : Symbol(f.importedMutable, Decl(lib.ts, 35, 14))
+>f : Symbol(f, Decl(lib.ts, 0, 54))
+>importedMutable : Symbol(f.importedMutable, Decl(lib.ts, 35, 14))
+>importedLet : Symbol(importedLet, Decl(lib.ts, 0, 8))
+
+f.cls = C;
+>f.cls : Symbol(f.cls, Decl(lib.ts, 36, 32))
+>f : Symbol(f, Decl(lib.ts, 0, 54))
+>cls : Symbol(f.cls, Decl(lib.ts, 36, 32))
+>C : Symbol(C, Decl(lib.ts, 28, 27))
+
+f.fn = fn;
+>f.fn : Symbol(f.fn, Decl(lib.ts, 37, 10))
+>f : Symbol(f, Decl(lib.ts, 0, 54))
+>fn : Symbol(f.fn, Decl(lib.ts, 37, 10))
+>fn : Symbol(fn, Decl(lib.ts, 30, 10))
+
+f.enumObject = E;
+>f.enumObject : Symbol(f.enumObject, Decl(lib.ts, 38, 10))
+>f : Symbol(f, Decl(lib.ts, 0, 54))
+>enumObject : Symbol(f.enumObject, Decl(lib.ts, 38, 10))
+>E : Symbol(E, Decl(lib.ts, 31, 16))
+
+f.annotated = annotated;
+>f.annotated : Symbol(f.annotated, Decl(lib.ts, 39, 17))
+>f : Symbol(f, Decl(lib.ts, 0, 54))
+>annotated : Symbol(f.annotated, Decl(lib.ts, 39, 17))
+>annotated : Symbol(annotated, Decl(lib.ts, 33, 5))
+
+=== enclosingNamespace.ts ===
+function helper() {}
+>helper : Symbol(helper, Decl(enclosingNamespace.ts, 0, 0))
+
+function helperNs() {}
+>helperNs : Symbol(helperNs, Decl(enclosingNamespace.ts, 0, 20))
+
+function helperType() {}
+>helperType : Symbol(helperType, Decl(enclosingNamespace.ts, 1, 22))
+
+function helperImport() {}
+>helperImport : Symbol(helperImport, Decl(enclosingNamespace.ts, 2, 24))
+
+export namespace N {
+>N : Symbol(N, Decl(enclosingNamespace.ts, 3, 26))
+
+    export interface helper {}
+>helper : Symbol(helper, Decl(enclosingNamespace.ts, 4, 20))
+
+    export namespace helperNs { export type T = number; }
+>helperNs : Symbol(helperNs, Decl(enclosingNamespace.ts, 5, 30))
+>T : Symbol(T, Decl(enclosingNamespace.ts, 6, 31))
+
+    export type helperType = number;
+>helperType : Symbol(helperType, Decl(enclosingNamespace.ts, 6, 57))
+
+    export import helperImport = helperNs.T;
+>helperImport : Symbol(helperImport, Decl(enclosingNamespace.ts, 7, 36))
+>helperNs : Symbol(helperNs, Decl(enclosingNamespace.ts, 5, 30))
+>T : Symbol(helperImport, Decl(enclosingNamespace.ts, 6, 31))
+
+    export function f() {}
+>f : Symbol(f, Decl(enclosingNamespace.ts, 8, 44))
+
+    f.fromInterface = helper;
+>f.fromInterface : Symbol(f.fromInterface, Decl(enclosingNamespace.ts, 9, 26))
+>f : Symbol(f, Decl(enclosingNamespace.ts, 8, 44))
+>fromInterface : Symbol(f.fromInterface, Decl(enclosingNamespace.ts, 9, 26))
+>helper : Symbol(helper, Decl(enclosingNamespace.ts, 0, 0))
+
+    f.fromNamespace = helperNs;
+>f.fromNamespace : Symbol(f.fromNamespace, Decl(enclosingNamespace.ts, 10, 29))
+>f : Symbol(f, Decl(enclosingNamespace.ts, 8, 44))
+>fromNamespace : Symbol(f.fromNamespace, Decl(enclosingNamespace.ts, 10, 29))
+>helperNs : Symbol(helperNs, Decl(enclosingNamespace.ts, 0, 20))
+
+    f.fromType = helperType;
+>f.fromType : Symbol(f.fromType, Decl(enclosingNamespace.ts, 11, 31))
+>f : Symbol(f, Decl(enclosingNamespace.ts, 8, 44))
+>fromType : Symbol(f.fromType, Decl(enclosingNamespace.ts, 11, 31))
+>helperType : Symbol(helperType, Decl(enclosingNamespace.ts, 1, 22))
+
+    f.fromImport = helperImport;
+>f.fromImport : Symbol(f.fromImport, Decl(enclosingNamespace.ts, 12, 28))
+>f : Symbol(f, Decl(enclosingNamespace.ts, 8, 44))
+>fromImport : Symbol(f.fromImport, Decl(enclosingNamespace.ts, 12, 28))
+>helperImport : Symbol(helperImport, Decl(enclosingNamespace.ts, 2, 24))
+}
+
+=== mergedFunction.ts ===
+let x = "";
+>x : Symbol(x, Decl(mergedFunction.ts, 0, 3))
+
+export function f() {}
+>f : Symbol(f, Decl(mergedFunction.ts, 0, 11), Decl(mergedFunction.ts, 1, 22))
+
+export namespace f { export let x = 1; }
+>f : Symbol(f, Decl(mergedFunction.ts, 0, 11), Decl(mergedFunction.ts, 1, 22))
+>x : Symbol(x, Decl(mergedFunction.ts, 2, 31))
+
+f.outer = x;
+>f.outer : Symbol(f.outer, Decl(mergedFunction.ts, 2, 40))
+>f : Symbol(f, Decl(mergedFunction.ts, 0, 11), Decl(mergedFunction.ts, 1, 22))
+>outer : Symbol(f.outer, Decl(mergedFunction.ts, 2, 40))
+>x : Symbol(x, Decl(mergedFunction.ts, 0, 3))
+
+export function fSelf() {}
+>fSelf : Symbol(fSelf, Decl(mergedFunction.ts, 3, 12), Decl(mergedFunction.ts, 5, 26))
+
+export namespace fSelf { export let fSelf = 1; }
+>fSelf : Symbol(fSelf, Decl(mergedFunction.ts, 3, 12), Decl(mergedFunction.ts, 5, 26))
+>fSelf : Symbol(fSelf, Decl(mergedFunction.ts, 6, 35))
+
+fSelf.self = fSelf;
+>fSelf.self : Symbol(fSelf.self, Decl(mergedFunction.ts, 6, 48))
+>fSelf : Symbol(fSelf, Decl(mergedFunction.ts, 3, 12), Decl(mergedFunction.ts, 5, 26))
+>self : Symbol(fSelf.self, Decl(mergedFunction.ts, 6, 48))
+>fSelf : Symbol(fSelf, Decl(mergedFunction.ts, 3, 12), Decl(mergedFunction.ts, 5, 26))
+
+=== mergedArrow.ts ===
+function x() {}
+>x : Symbol(x, Decl(mergedArrow.ts, 0, 0))
+
+export const f = () => {};
+>f : Symbol(f, Decl(mergedArrow.ts, 1, 12), Decl(mergedArrow.ts, 1, 26))
+
+export namespace f { export interface x {} }
+>f : Symbol(f, Decl(mergedArrow.ts, 1, 12), Decl(mergedArrow.ts, 1, 26))
+>x : Symbol(x, Decl(mergedArrow.ts, 2, 20))
+
+f.outer = x;
+>f.outer : Symbol(f.outer, Decl(mergedArrow.ts, 2, 44))
+>f : Symbol(f, Decl(mergedArrow.ts, 1, 12), Decl(mergedArrow.ts, 1, 26))
+>outer : Symbol(f.outer, Decl(mergedArrow.ts, 2, 44))
+>x : Symbol(x, Decl(mergedArrow.ts, 0, 0))
+
+=== mergedDefault.ts ===
+let x = "";
+>x : Symbol(x, Decl(mergedDefault.ts, 0, 3))
+
+function f() {}
+>f : Symbol(f, Decl(mergedDefault.ts, 0, 11), Decl(mergedDefault.ts, 1, 15))
+
+namespace f { export let x = 1; }
+>f : Symbol(f, Decl(mergedDefault.ts, 0, 11), Decl(mergedDefault.ts, 1, 15))
+>x : Symbol(x, Decl(mergedDefault.ts, 2, 24))
+
+f.outer = x;
+>f.outer : Symbol(f.outer, Decl(mergedDefault.ts, 2, 33))
+>f : Symbol(f, Decl(mergedDefault.ts, 0, 11), Decl(mergedDefault.ts, 1, 15))
+>outer : Symbol(f.outer, Decl(mergedDefault.ts, 2, 33))
+>x : Symbol(x, Decl(mergedDefault.ts, 0, 3))
+
+export default f;
+>f : Symbol(f, Decl(mergedDefault.ts, 0, 11), Decl(mergedDefault.ts, 1, 15))
+
+=== exportedTargets.ts ===
+export function exportedHelper() {}
+>exportedHelper : Symbol(exportedHelper, Decl(exportedTargets.ts, 0, 0))
+
+export default function defaultHelper() {}
+>defaultHelper : Symbol(defaultHelper, Decl(exportedTargets.ts, 0, 35))
+
+export function f() {}
+>f : Symbol(f, Decl(exportedTargets.ts, 1, 42))
+
+f.named = exportedHelper;
+>f.named : Symbol(f.named, Decl(exportedTargets.ts, 2, 22))
+>f : Symbol(f, Decl(exportedTargets.ts, 1, 42))
+>named : Symbol(f.named, Decl(exportedTargets.ts, 2, 22))
+>exportedHelper : Symbol(exportedHelper, Decl(exportedTargets.ts, 0, 0))
+
+f.other = defaultHelper;
+>f.other : Symbol(f.other, Decl(exportedTargets.ts, 3, 25))
+>f : Symbol(f, Decl(exportedTargets.ts, 1, 42))
+>other : Symbol(f.other, Decl(exportedTargets.ts, 3, 25))
+>defaultHelper : Symbol(defaultHelper, Decl(exportedTargets.ts, 0, 35))
+
+=== consumer.d.ts ===
+import { f } from "./lib";
+>f : Symbol(f, Decl(consumer.d.ts, 0, 8))
+
+import { N } from "./values";
+>N : Symbol(N, Decl(consumer.d.ts, 1, 8))
+
+type Check<T extends U, U> = T;
+>Check : Symbol(Check, Decl(consumer.d.ts, 1, 29))
+>T : Symbol(T, Decl(consumer.d.ts, 3, 11))
+>U : Symbol(U, Decl(consumer.d.ts, 3, 23))
+>U : Symbol(U, Decl(consumer.d.ts, 3, 23))
+>T : Symbol(T, Decl(consumer.d.ts, 3, 11))
+
+type Members = Check<typeof f, {
+>Members : Symbol(Members, Decl(consumer.d.ts, 3, 31))
+>Check : Symbol(Check, Decl(consumer.d.ts, 1, 29))
+>f : Symbol(f, Decl(consumer.d.ts, 0, 8))
+
+    last: string;
+>last : Symbol(last, Decl(consumer.d.ts, 4, 32))
+
+    shadowedValue: string;
+>shadowedValue : Symbol(shadowedValue, Decl(consumer.d.ts, 5, 17))
+
+    narrowed: string;
+>narrowed : Symbol(narrowed, Decl(consumer.d.ts, 6, 26))
+
+    default: number;
+>default : Symbol(default, Decl(consumer.d.ts, 7, 21))
+
+    errorCtor: ErrorConstructor;
+>errorCtor : Symbol(errorCtor, Decl(consumer.d.ts, 8, 20))
+>ErrorConstructor : Symbol(ErrorConstructor, Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --), Decl(lib.es2026.error.d.ts, --, --))
+
+    missing: undefined;
+>missing : Symbol(missing, Decl(consumer.d.ts, 9, 32))
+
+    fromScript: string;
+>fromScript : Symbol(fromScript, Decl(consumer.d.ts, 10, 23))
+
+}>;
+type Widened = Check<"2.0.0", typeof f.version & typeof f.importedVersion>;
+>Widened : Symbol(Widened, Decl(consumer.d.ts, 12, 3))
+>Check : Symbol(Check, Decl(consumer.d.ts, 1, 29))
+>f.version : Symbol(f.version, Decl(lib.ts, 15, 24))
+>f : Symbol(f, Decl(consumer.d.ts, 0, 8))
+>version : Symbol(f.version, Decl(lib.ts, 15, 24))
+>f.importedVersion : Symbol(f.importedVersion, Decl(lib.ts, 16, 20))
+>f : Symbol(f, Decl(consumer.d.ts, 0, 8))
+>importedVersion : Symbol(f.importedVersion, Decl(lib.ts, 16, 20))
+
+type Reassigned = Check<number, typeof f.n & typeof f.s>;
+>Reassigned : Symbol(Reassigned, Decl(consumer.d.ts, 13, 75))
+>Check : Symbol(Check, Decl(consumer.d.ts, 1, 29))
+>f.n : Symbol(f.n, Decl(lib.ts, 19, 16), Decl(lib.ts, 20, 14))
+>f : Symbol(f, Decl(consumer.d.ts, 0, 8))
+>n : Symbol(f.n, Decl(lib.ts, 19, 16), Decl(lib.ts, 20, 14))
+>f.s : Symbol(f.s, Decl(lib.ts, 22, 13), Decl(lib.ts, 23, 14))
+>f : Symbol(f, Decl(consumer.d.ts, 0, 8))
+>s : Symbol(f.s, Decl(lib.ts, 22, 13), Decl(lib.ts, 23, 14))
+
+type Namespaced = Check<typeof N, {
+>Namespaced : Symbol(Namespaced, Decl(consumer.d.ts, 14, 57))
+>Check : Symbol(Check, Decl(consumer.d.ts, 1, 29))
+>N : Symbol(N, Decl(consumer.d.ts, 1, 8))
+
+    f: { other: string; s: number };
+>f : Symbol(f, Decl(consumer.d.ts, 15, 35))
+>other : Symbol(other, Decl(consumer.d.ts, 16, 8))
+>s : Symbol(s, Decl(consumer.d.ts, 16, 23))
+
+    g: { other: string; s: number };
+>g : Symbol(g, Decl(consumer.d.ts, 16, 36))
+>other : Symbol(other, Decl(consumer.d.ts, 17, 8))
+>s : Symbol(s, Decl(consumer.d.ts, 17, 23))
+
+}>;
+

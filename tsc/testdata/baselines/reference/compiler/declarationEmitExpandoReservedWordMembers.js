@@ -57,14 +57,12 @@ export declare namespace mixed {
     export { _h as class };
     export var c: number;
 }
-declare const alias = 0;
 export declare function withAlias(): void;
 export declare namespace withAlias {
-    export { alias as x };
+    export var x: number;
     var _j: number;
     export { _j as default };
     export var y: number;
     var _k: number;
     export { _k as class };
 }
-export {};
