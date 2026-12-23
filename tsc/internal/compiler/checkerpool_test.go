@@ -3,6 +3,7 @@ package compiler
 import (
 	"context"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
@@ -270,6 +271,21 @@ func TestGetCheckerAssociations(t *testing.T) {
 		}
 	})
 
+	t.Run("all zero weights", func(t *testing.T) {
+		t.Parallel()
+		got := getCheckerAssociationsInOrder(
+			[]int{0, 0, 0, 0},
+			make([][]int, 4),
+			nil,
+			2,
+			1,
+		)
+		want := []int{0, 0, 0, 0}
+		if !slices.Equal(got, want) {
+			t.Fatalf("getCheckerAssociationsInOrder() = %v, want %v", got, want)
+		}
+	})
+
 	t.Run("respects weighted balance cap", func(t *testing.T) {
 		t.Parallel()
 		weights := []int{8, 7, 6, 5, 4, 3, 2, 1}
@@ -284,4 +300,41 @@ func TestGetCheckerAssociations(t *testing.T) {
 			}
 		}
 	})
+}
+
+func TestCheckerPoolIgnoresSkippedDefaultLibraryWeight(t *testing.T) {
+	t.Parallel()
+	getAssignments := func(libContent string) []int {
+		fs := vfstest.FromMap(map[string]any{
+			"/lib/lib.d.ts": libContent,
+			"/src/a.ts":     "export const a = 1;",
+			"/src/b.ts":     "export const b = 2;",
+			"/src/c.ts":     "export const c = 3;",
+			"/src/d.ts":     "export const d = 4;",
+		}, tspath.CaseSensitive)
+		checkers := 2
+		config := tsoptions.NewParsedCommandLine(&core.CompilerOptions{
+			SkipDefaultLibCheck: core.TSTrue,
+			Checkers:            &checkers,
+		}, []tspath.RootedFilePath{"/src/a.ts", "/src/b.ts", "/src/c.ts", "/src/d.ts"}, nil, "/src", tspath.CaseSensitive)
+		program, err := NewProgram(t.Context(), ProgramOptions{
+			Config: config,
+			Host:   NewCompilerHost(fs, "/lib", nil, nil, nil),
+		})
+		assert.NilError(t, err)
+		pool := program.compilerCheckerPool
+		pool.createCheckers()
+		assignments := make([]int, 0, 4)
+		for _, file := range program.files {
+			if file.IsDeclarationFile {
+				continue
+			}
+			assignments = append(assignments, slices.Index(pool.checkers, pool.fileAssociations[file]))
+		}
+		return assignments
+	}
+
+	small := getAssignments("interface Object {}")
+	large := getAssignments("interface Object {}\n//" + strings.Repeat("x", 50000))
+	assert.DeepEqual(t, large, small)
 }
