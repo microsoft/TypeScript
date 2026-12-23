@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"unicode/utf8"
 	"sync/atomic"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
@@ -8783,7 +8784,9 @@ func (c *Checker) resolveCallExpression(node *ast.Node, candidatesOutArray *[]*S
 			if len(node.Arguments()) == 1 {
 				text := ast.GetSourceFileOfNode(node).Text()
 				options := scanner.SkipTriviaOptions{StopAfterLineBreak: true}
-				if stringutil.IsLineBreak(rune(text[scanner.SkipTriviaEx(text, node.Expression().End(), &options)-1])) {
+				skipPos := scanner.SkipTriviaEx(text, node.Expression().End(), &options)
+				prevRune, _ := utf8.DecodeLastRuneInString(text[:skipPos])
+				if stringutil.IsLineBreak(prevRune) {
 					relatedInformation = createDiagnosticForNode(node.Expression(), diagnostics.Are_you_missing_a_semicolon)
 				}
 			}
