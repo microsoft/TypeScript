@@ -1413,7 +1413,10 @@ func (f *isolatedDeclarationsFixer) addSymbolToExistingImport(sym *ast.Symbol) {
 			// Add to existing named imports
 			existingElements := importClause.NamedBindings.AsNamedImports().Elements.Nodes
 			factory := f.changeTracker.NodeFactory
-			newSpecifier := factory.NewImportSpecifier(false, nil, factory.NewIdentifier(symbolName))
+			isTypeOnly := f.program.Options().VerbatimModuleSyntax.IsTrue() &&
+				sym.Flags()&ast.SymbolFlagsValue == 0 &&
+				importClause.PhaseModifier != ast.KindTypeKeyword
+			newSpecifier := factory.NewImportSpecifier(isTypeOnly, nil, factory.NewIdentifier(symbolName))
 			newElements := append(existingElements, newSpecifier.AsNode())
 			newNamedImports := factory.NewNamedImports(factory.NewNodeList(newElements))
 			newImportClause := factory.UpdateImportClause(importClause, importClause.PhaseModifier, importClause.Name(), newNamedImports)
