@@ -243,42 +243,86 @@ extends:
 
                             existingAssetsDirectory="$(mktemp -d)"
                             trap 'rm -rf "$existingAssetsDirectory"' EXIT
+                            declare -A existingAssetIds=()
 
-                            refreshExistingAssetNames() {
+                            retryWithBackoff() {
+                              local maxAttempts="$1"
+                              local delaySeconds="$2"
+                              shift 2
+                              local attempt=1
+                              while true; do
+                                if "$@"; then
+                                  return 0
+                                fi
+                                if (( attempt >= maxAttempts )); then
+                                  return 1
+                                fi
+                                echo "Attempt $attempt/$maxAttempts failed; retrying in ${delaySeconds}s..." >&2
+                                sleep "$delaySeconds"
+                                attempt=$((attempt + 1))
+                                delaySeconds=$((delaySeconds * 2))
+                              done
+                            }
+
+                            # Use gh api directly instead of gh release view/upload/download:
+                            # gh 2.106+ percent-encodes '/' as '%2F' in releases/tags/{tag},
+                            # which fails through the 1ES network isolation proxy and gets
+                            # masked as "release not found" by gh.
+                            fetchReleaseId() {
+                              gh api "repos/microsoft/TypeScript/releases/tags/$tag" --jq '.id'
+                            }
+
+                            refreshExistingAssets() {
                               local output
-                              if ! output="$(
-                                gh release view "$tag" \
-                                  --repo microsoft/TypeScript \
-                                  --json assets \
-                                  --jq '.assets[].name'
-                              )"; then
-                                echo "Could not list assets for GitHub Release $tag." >&2
-                                return 1
-                              fi
-                              mapfile -t existingAssetNames <<< "$output"
+                              local assetName
+                              local assetId
+                              local attempt=1
+                              local delaySeconds=2
+                              while true; do
+                                if output="$(
+                                  gh api --paginate \
+                                    "repos/microsoft/TypeScript/releases/$releaseId/assets?per_page=100" \
+                                    --jq '.[] | [.name, (.id | tostring)] | @tsv'
+                                )"; then
+                                  existingAssetIds=()
+                                  while IFS=$'\t' read -r assetName assetId; do
+                                    if [ -n "$assetName" ]; then
+                                      existingAssetIds["$assetName"]="$assetId"
+                                    fi
+                                  done <<< "$output"
+                                  return 0
+                                fi
+                                if (( attempt >= 6 )); then
+                                  echo "Could not list assets for GitHub Release $tag." >&2
+                                  return 1
+                                fi
+                                echo "Could not list assets for GitHub Release $tag (attempt $attempt/6); retrying in ${delaySeconds}s..." >&2
+                                sleep "$delaySeconds"
+                                attempt=$((attempt + 1))
+                                delaySeconds=$((delaySeconds * 2))
+                              done
                             }
 
                             assetExists() {
                               local filename="$1"
-                              local existingAssetName
-                              for existingAssetName in "${existingAssetNames[@]}"; do
-                                if [ "$existingAssetName" = "$filename" ]; then
-                                  return 0
-                                fi
-                              done
-                              return 1
+                              [[ -v existingAssetIds["$filename"] ]]
+                            }
+
+                            downloadAsset() {
+                              local assetId="$1"
+                              local destination="$2"
+                              gh api \
+                                -H "Accept: application/octet-stream" \
+                                "repos/microsoft/TypeScript/releases/assets/$assetId" > "$destination"
                             }
 
                             verifyExistingAsset() {
                               local filename="$1"
                               local expectedHash="$2"
+                              local assetId="${existingAssetIds[$filename]}"
                               local existingHash
 
-                              gh release download "$tag" \
-                                --repo microsoft/TypeScript \
-                                --pattern "$filename" \
-                                --dir "$existingAssetsDirectory" \
-                                --clobber
+                              retryWithBackoff 5 2 downloadAsset "$assetId" "$existingAssetsDirectory/$filename"
                               existingHash="$(sha256sum "$existingAssetsDirectory/$filename" | cut -d' ' -f1)"
                               if [ "$existingHash" != "$expectedHash" ]; then
                                 echo "Existing GitHub Release asset $filename does not match the release manifest." >&2
@@ -287,13 +331,44 @@ extends:
                               echo "Existing GitHub Release asset $filename matches the release manifest."
                             }
 
+                            uploadAsset() {
+                              local vsixFilePath="$1"
+                              local filename="$2"
+                              local expectedHash="$3"
+                              local attempt=1
+                              local delaySeconds=2
+                              while true; do
+                                if gh api \
+                                  --method POST \
+                                  -H "Content-Type: application/octet-stream" \
+                                  --input "$vsixFilePath" \
+                                  -f "name=$filename" \
+                                  "https://uploads.github.com/repos/microsoft/TypeScript/releases/$releaseId/assets" >/dev/null; then
+                                  return 0
+                                fi
+                                echo "Upload of $filename failed (attempt $attempt/5); checking whether another run uploaded it." >&2
+                                refreshExistingAssets || return 1
+                                if assetExists "$filename"; then
+                                  verifyExistingAsset "$filename" "$expectedHash"
+                                  return $?
+                                fi
+                                if (( attempt >= 5 )); then
+                                  return 1
+                                fi
+                                echo "Retrying upload of $filename in ${delaySeconds}s..." >&2
+                                sleep "$delaySeconds"
+                                attempt=$((attempt + 1))
+                                delaySeconds=$((delaySeconds * 2))
+                              done
+                            }
+
                             syncReleaseAssets() {
                               local vsixFilePath
                               local filename
                               local expectedHash
                               local -a missingVsixFiles=()
 
-                              refreshExistingAssetNames
+                              refreshExistingAssets
                               for vsixFilePath in "${vsixFiles[@]}"; do
                                 filename="$(basename "$vsixFilePath")"
                                 expectedHash="$(jq -r --arg filename "$filename" '.artifacts[$filename].sha256 // empty' "$manifest")"
@@ -312,25 +387,25 @@ extends:
                               for vsixFilePath in "${missingVsixFiles[@]}"; do
                                 filename="$(basename "$vsixFilePath")"
                                 expectedHash="$(jq -r --arg filename "$filename" '.artifacts[$filename].sha256' "$manifest")"
-                                if ! gh release upload "$tag" "$vsixFilePath" --repo microsoft/TypeScript; then
-                                  echo "Upload of $filename failed; checking whether another run uploaded it."
-                                  refreshExistingAssetNames
-                                  if ! assetExists "$filename"; then
-                                    return 1
-                                  fi
-                                  verifyExistingAsset "$filename" "$expectedHash"
-                                fi
+                                uploadAsset "$vsixFilePath" "$filename" "$expectedHash"
                               done
                             }
 
-                            if ! gh release view "$tag" --repo microsoft/TypeScript >/dev/null 2>&1; then
-                              if ! gh release create "$tag" \
-                                --repo microsoft/TypeScript \
-                                --title "$tag" \
-                                --latest=false \
-                                --notes "Bundles TypeScript $bundledTypeScriptVersion from commit $sourceCommit."; then
-                                echo "Creation of $tag failed; checking whether another run created it."
-                                gh release view "$tag" --repo microsoft/TypeScript >/dev/null
+                            if ! releaseId="$(fetchReleaseId 2>/dev/null)"; then
+                              if ! releaseId="$(
+                                gh api \
+                                  --method POST \
+                                  repos/microsoft/TypeScript/releases \
+                                  -f "tag_name=$tag" \
+                                  -f "name=$tag" \
+                                  -f "body=Bundles TypeScript $bundledTypeScriptVersion from commit $sourceCommit." \
+                                  -F draft=false \
+                                  -F prerelease=false \
+                                  -f make_latest=false \
+                                  --jq '.id'
+                              )"; then
+                                echo "Creation of $tag failed; checking whether another run created it." >&2
+                                releaseId="$(retryWithBackoff 6 2 fetchReleaseId)"
                               fi
                             fi
                             syncReleaseAssets
