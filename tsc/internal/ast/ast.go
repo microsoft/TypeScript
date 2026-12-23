@@ -95,6 +95,11 @@ func (f *NodeFactory) TextCount() int {
 	return f.textCount
 }
 
+func (f *NodeFactory) RestoreCounts(nodeCount int, textCount int) {
+	f.nodeCount = nodeCount
+	f.textCount = textCount
+}
+
 func (f *NodeFactory) AsNodeFactory() *NodeFactory {
 	return f
 }
