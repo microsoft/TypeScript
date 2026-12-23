@@ -11,7 +11,7 @@ export interface IService {
        host: number, data: any                ↲
   open(host: number, data: any): Promise<any>;↲
 
-  _serviceBrand: any;
+••_serviceBrand: any;
   open(host: number, data: any): Promise<any>;
   bar(): void↲
 

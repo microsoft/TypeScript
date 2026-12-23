@@ -1,0 +1,75 @@
+// === Smart Selection ===
+/**
+ * @template /**/T
+ * @typedef {T} Alias
+ */
+const obj = {
+    a: 1,
+    b: 2
+};
+
+             T↲
+
+   @template T
+ *•                  ↲
+
+   @template T
+ * @typedef {T} Alias↲
+             T↲
+
+/**
+ * @template T
+ * @typedef {T} Alias
+ */↲
+
+/**
+ * @template T
+ * @typedef {T} Alias
+ */
+const obj = {
+    a: 1,
+    b: 2
+};
+
+================================================================================
+
+/**
+ * @template T
+ * @typedef {T} Alias
+ */
+const obj = {
+    a: 1,
+    /**/b: 2
+};
+
+    b   ↲
+    b: 2↲
+
+••••a: 1,
+    b: 2↲
+
+            {
+    a: 1,
+    b: 2
+} 
+
+const obj = {
+    a: 1,
+    b: 2
+};
+
+   @typedef {T} Alias
+ */
+const obj = {
+    a: 1,
+    b: 2
+};
+
+/**
+ * @template T
+ * @typedef {T} Alias
+ */
+const obj = {
+    a: 1,
+    b: 2
+};

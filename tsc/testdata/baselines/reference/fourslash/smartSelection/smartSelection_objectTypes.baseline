@@ -8,7 +8,7 @@ type X = {
   foo          ↲
   foo?: string;↲
 
-  foo?: string;
+••foo?: string;
   readonly bar: { x: number };
   meh↲
 
@@ -35,7 +35,7 @@ type X = {
   readonly                    ↲
   readonly bar: { x: number };↲
 
-  foo?: string;
+••foo?: string;
   readonly bar: { x: number };
   meh↲
 
@@ -62,7 +62,7 @@ type X = {
            bar                ↲
   readonly bar: { x: number };↲
 
-  foo?: string;
+••foo?: string;
   readonly bar: { x: number };
   meh↲
 
@@ -91,7 +91,7 @@ type X = {
                 { x: number } ↲
   readonly bar: { x: number };↲
 
-  foo?: string;
+••foo?: string;
   readonly bar: { x: number };
   meh↲
 
@@ -117,7 +117,7 @@ type X = {
 
   meh↲
 
-  foo?: string;
+••foo?: string;
   readonly bar: { x: number };
   meh↲
 

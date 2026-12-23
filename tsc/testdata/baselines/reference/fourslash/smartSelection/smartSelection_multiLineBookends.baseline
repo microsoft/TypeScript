@@ -1,0 +1,484 @@
+// === Smart Selection ===
+function foo() {
+    function bar() {
+        var /**/baz;
+    }
+}
+const arr = [
+    1,
+    2
+];
+const obj = {
+    a: 1,
+    b: 2
+};
+foo(
+    arr,
+    obj
+);
+if (arr) { foo(); }
+foo(
+    arr,
+    obj,
+);
+type M = {
+    readonly [K in keyof typeof obj]?: number;
+};
+
+            baz ↲
+        var baz;↲
+
+••••••••var baz;↲
+•••• ↲
+
+                   {
+        var baz;
+    }↲
+
+    function bar() {
+        var baz;
+    }↲
+
+••••function bar() {
+        var baz;
+    }↲
+
+               {
+    function bar() {
+        var baz;
+    }
+}↲
+
+function foo() {
+    function bar() {
+        var baz;
+    }
+}↲
+
+function foo() {
+    function bar() {
+        var baz;
+    }
+}
+const arr = [
+    1,
+    2
+];
+const obj = {
+    a: 1,
+    b: 2
+};
+foo(
+    arr,
+    obj
+);
+if (arr) { foo(); }
+foo(
+    arr,
+    obj,
+);
+type M = {
+    readonly [K in keyof typeof obj]?: number;
+};
+
+================================================================================
+
+function foo() {
+    function bar() {
+        var baz;
+    }
+}
+const arr = [
+    1,
+    /**/2
+];
+const obj = {
+    a: 1,
+    b: 2
+};
+foo(
+    arr,
+    obj
+);
+if (arr) { foo(); }
+foo(
+    arr,
+    obj,
+);
+type M = {
+    readonly [K in keyof typeof obj]?: number;
+};
+
+    2↲
+
+••••1,
+    2↲
+
+            [
+    1,
+    2
+] ↲
+
+const arr = [
+    1,
+    2
+];↲
+
+function foo() {
+    function bar() {
+        var baz;
+    }
+}
+const arr = [
+    1,
+    2
+];
+const obj = {
+    a: 1,
+    b: 2
+};
+foo(
+    arr,
+    obj
+);
+if (arr) { foo(); }
+foo(
+    arr,
+    obj,
+);
+type M = {
+    readonly [K in keyof typeof obj]?: number;
+};
+
+================================================================================
+
+function foo() {
+    function bar() {
+        var baz;
+    }
+}
+const arr = [
+    1,
+    2
+];
+const obj = {
+    a: 1,
+    /**/b: 2
+};
+foo(
+    arr,
+    obj
+);
+if (arr) { foo(); }
+foo(
+    arr,
+    obj,
+);
+type M = {
+    readonly [K in keyof typeof obj]?: number;
+};
+
+    b   ↲
+    b: 2↲
+
+••••a: 1,
+    b: 2↲
+
+            {
+    a: 1,
+    b: 2
+} ↲
+
+const obj = {
+    a: 1,
+    b: 2
+};↲
+
+function foo() {
+    function bar() {
+        var baz;
+    }
+}
+const arr = [
+    1,
+    2
+];
+const obj = {
+    a: 1,
+    b: 2
+};
+foo(
+    arr,
+    obj
+);
+if (arr) { foo(); }
+foo(
+    arr,
+    obj,
+);
+type M = {
+    readonly [K in keyof typeof obj]?: number;
+};
+
+================================================================================
+
+function foo() {
+    function bar() {
+        var baz;
+    }
+}
+const arr = [
+    1,
+    2
+];
+const obj = {
+    a: 1,
+    b: 2
+};
+foo(
+    /**/arr,
+    obj
+);
+if (arr) { foo(); }
+foo(
+    arr,
+    obj,
+);
+type M = {
+    readonly [K in keyof typeof obj]?: number;
+};
+
+    arr ↲
+
+••••arr,
+    obj↲
+
+foo(
+    arr,
+    obj
+) ↲
+
+foo(
+    arr,
+    obj
+);↲
+
+function foo() {
+    function bar() {
+        var baz;
+    }
+}
+const arr = [
+    1,
+    2
+];
+const obj = {
+    a: 1,
+    b: 2
+};
+foo(
+    arr,
+    obj
+);
+if (arr) { foo(); }
+foo(
+    arr,
+    obj,
+);
+type M = {
+    readonly [K in keyof typeof obj]?: number;
+};
+
+================================================================================
+
+function foo() {
+    function bar() {
+        var baz;
+    }
+}
+const arr = [
+    1,
+    2
+];
+const obj = {
+    a: 1,
+    b: 2
+};
+foo(
+    arr,
+    obj
+);
+if (arr) { /**/foo(); }
+foo(
+    arr,
+    obj,
+);
+type M = {
+    readonly [K in keyof typeof obj]?: number;
+};
+
+           foo     ↲
+           foo()   ↲
+           foo();  ↲
+if (arr) { foo(); }↲
+
+function foo() {
+    function bar() {
+        var baz;
+    }
+}
+const arr = [
+    1,
+    2
+];
+const obj = {
+    a: 1,
+    b: 2
+};
+foo(
+    arr,
+    obj
+);
+if (arr) { foo(); }
+foo(
+    arr,
+    obj,
+);
+type M = {
+    readonly [K in keyof typeof obj]?: number;
+};
+
+================================================================================
+
+function foo() {
+    function bar() {
+        var baz;
+    }
+}
+const arr = [
+    1,
+    2
+];
+const obj = {
+    a: 1,
+    b: 2
+};
+foo(
+    arr,
+    obj
+);
+if (arr) { foo(); }
+foo(
+    arr,
+    /**/obj,
+);
+type M = {
+    readonly [K in keyof typeof obj]?: number;
+};
+
+    obj ↲
+
+••••arr,
+    obj,↲
+
+foo(
+    arr,
+    obj,
+) ↲
+
+foo(
+    arr,
+    obj,
+);↲
+
+function foo() {
+    function bar() {
+        var baz;
+    }
+}
+const arr = [
+    1,
+    2
+];
+const obj = {
+    a: 1,
+    b: 2
+};
+foo(
+    arr,
+    obj
+);
+if (arr) { foo(); }
+foo(
+    arr,
+    obj,
+);
+type M = {
+    readonly [K in keyof typeof obj]?: number;
+};
+
+================================================================================
+
+function foo() {
+    function bar() {
+        var baz;
+    }
+}
+const arr = [
+    1,
+    2
+];
+const obj = {
+    a: 1,
+    b: 2
+};
+foo(
+    arr,
+    obj
+);
+if (arr) { foo(); }
+foo(
+    arr,
+    obj,
+);
+type M = {
+    readonly [K in keyof typeof obj]?: /**/number;
+};
+
+                                       number ↲
+                                       number;↲
+••••readonly [K in keyof typeof obj]?: number;↲
+
+         {
+    readonly [K in keyof typeof obj]?: number;
+} 
+
+type M = {
+    readonly [K in keyof typeof obj]?: number;
+};
+
+function foo() {
+    function bar() {
+        var baz;
+    }
+}
+const arr = [
+    1,
+    2
+];
+const obj = {
+    a: 1,
+    b: 2
+};
+foo(
+    arr,
+    obj
+);
+if (arr) { foo(); }
+foo(
+    arr,
+    obj,
+);
+type M = {
+    readonly [K in keyof typeof obj]?: number;
+};

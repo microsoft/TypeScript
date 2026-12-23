@@ -2,6 +2,7 @@ package ls
 
 import (
 	"context"
+	"slices"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/astnav"
@@ -182,6 +183,20 @@ func createSyntaxList(factory *ast.NodeFactory, children []*ast.Node) *ast.Node 
 	return list
 }
 
+func isListOpener(node *ast.Node) bool {
+	return node.Kind == ast.KindOpenBraceToken ||
+		node.Kind == ast.KindOpenBracketToken ||
+		node.Kind == ast.KindOpenParenToken ||
+		node.Kind == ast.KindJsxOpeningElement
+}
+
+func isListCloser(node *ast.Node) bool {
+	return node.Kind == ast.KindCloseBraceToken ||
+		node.Kind == ast.KindCloseBracketToken ||
+		node.Kind == ast.KindCloseParenToken ||
+		node.Kind == ast.KindJsxClosingElement
+}
+
 func getSmartSelectionRange(l *LanguageService, sourceFile *ast.SourceFile, pos int) *lsproto.SelectionRange {
 	factory := &ast.NodeFactory{}
 	// Traversal discovers ranges from broadest to most specific, so retain the newest ranges nearest to the cursor
@@ -334,13 +349,22 @@ func getSmartSelectionRange(l *LanguageService, sourceFile *ast.SourceFile, pos 
 						if ast.IsMappedTypeNode(node) {
 							for selectionParent := node; ; {
 								var selectionChild *ast.Node
-								for _, child := range getSelectionChildren(factory, selectionParent, sourceFile) {
+								children := getSelectionChildren(factory, selectionParent, sourceFile)
+								for i, child := range children {
 									childStart := scanner.GetTokenPosOfNode(child, sourceFile, true /*includeJSDoc*/)
 									if childStart > pos {
 										break
 									}
 									if positionShouldSnapToNode(child) {
-										pushSelectionRange(childStart, child.End())
+										rangeStart, rangeEnd := childStart, child.End()
+										if ast.IsSyntaxList(child) && i > 0 && i+1 < len(children) && isListOpener(children[i-1]) && isListCloser(children[i+1]) {
+											openerStart := astnav.GetStartOfNode(children[i-1], sourceFile, false)
+											closerStart := astnav.GetStartOfNode(children[i+1], sourceFile, false)
+											if !positionsAreOnSameLine(openerStart, closerStart) {
+												rangeStart, rangeEnd = children[i-1].End(), closerStart
+											}
+										}
+										pushSelectionRange(rangeStart, rangeEnd)
 										selectionChild = child
 										break
 									}
@@ -376,6 +400,21 @@ func getSmartSelectionRange(l *LanguageService, sourceFile *ast.SourceFile, pos 
 					end := nodes.Nodes[len(nodes.Nodes)-1].End()
 
 					if start <= pos && pos < end {
+						// Blocks with braces, brackets, parens, or JSX tags on separate lines should be
+						// selected from open to close, including whitespace but not including the braces/etc. themselves.
+						if !ast.IsSourceFile(parent) && !ast.IsJSDocNode(parent) && parent.Flags&ast.NodeFlagsReparsed == 0 {
+							children := getChildrenFromNonJSDocNode(parent, sourceFile)
+							first := slices.Index(children, nodes.Nodes[0])
+							next := slices.IndexFunc(children, func(child *ast.Node) bool { return child.Pos() >= nodes.End() })
+							if first > 0 && next >= 0 {
+								prevNode, nextNode := children[first-1], children[next]
+								if isListOpener(prevNode) && isListCloser(nextNode) &&
+									!positionsAreOnSameLine(astnav.GetStartOfNode(prevNode, sourceFile, false), astnav.GetStartOfNode(nextNode, sourceFile, false)) {
+									start = prevNode.End()
+									end = astnav.GetStartOfNode(nextNode, sourceFile, false)
+								}
+							}
+						}
 						pushSelectionRange(start, end)
 					}
 				}

@@ -10,7 +10,7 @@ let c;
                    p0        ↲
                    p0: number↲
 
-                   p0: number
+••••/** Comment */ p0: number
     /** Comment */ p1: number
     /** Comment */ p2: number↲
 
@@ -47,7 +47,7 @@ let c;
                    p1        ↲
                    p1: number↲
 
-                   p0: number
+••••/** Comment */ p0: number
     /** Comment */ p1: number
     /** Comment */ p2: number↲
 
@@ -84,7 +84,7 @@ let c;
                    p2        ↲
                    p2: number↲
 
-                   p0: number
+••••/** Comment */ p0: number
     /** Comment */ p1: number
     /** Comment */ p2: number↲
 
