@@ -111,6 +111,12 @@ type Program struct {
 	// non-exclusive access for emit, and direct global diagnostics collection.
 	compilerCheckerPool *checkerPool
 
+	wholeProgramCheckerPoolMu sync.Mutex
+	wholeProgramCheckerPool   *checkerPool // see withWholeProgramCheckerPool
+	// wholeProgramDeclarationDiagnostics caches getWholeProgramDeclarationDiagnostics
+	// for the life of wholeProgramCheckerPool; nil if not computed.
+	wholeProgramDeclarationDiagnostics []*ast.Diagnostic
+
 	caseSensitivity tspath.CaseSensitivity
 
 	processedFiles
@@ -827,34 +833,40 @@ func filterAndSortDiagnostics(diags []*ast.Diagnostic) []*ast.Diagnostic {
 // collectCheckerDiagnosticsFromFiles collects checker diagnostics for a list of files.
 func (p *Program) collectCheckerDiagnosticsFromFiles(ctx context.Context, sourceFiles []*ast.SourceFile, collect func(context.Context, *checker.Checker, *ast.SourceFile) []*ast.Diagnostic) [][]*ast.Diagnostic {
 	diagnostics := make([][]*ast.Diagnostic, len(sourceFiles))
-	if p.compilerCheckerPool != nil {
-		p.compilerCheckerPool.forEachCheckerGroupDo(ctx, sourceFiles, p.SingleThreaded(), func(c *checker.Checker, fileIndex int, file *ast.SourceFile) {
+	p.withWholeProgramCheckerPool(ctx, func(pool *checkerPool) {
+		pool.forEachCheckerGroupDo(ctx, sourceFiles, p.SingleThreaded(), func(c *checker.Checker, fileIndex int, file *ast.SourceFile) {
 			diagnostics[fileIndex] = collect(ctx, c, file)
 		})
-	} else {
-		wg := core.NewWorkGroup(core.WorkGroupConcurrency(p.SingleThreaded()))
-		for i, file := range sourceFiles {
-			if ctx.Err() != nil {
-				break
-			}
-			if p.SkipTypeChecking(file, false) {
-				continue
-			}
-			wg.Queue(func() {
-				if ctx.Err() != nil {
-					return
-				}
-				c, done := p.checkerPool.GetChecker(ctx, file)
-				defer done()
-				if ctx.Err() != nil {
-					return
-				}
-				diagnostics[i] = collect(ctx, c, file)
-			})
-		}
-		wg.RunAndWait()
-	}
+	})
 	return diagnostics
+}
+
+// withWholeProgramCheckerPool calls fn with the pool to check many files on.
+// External pools share their checkers with other requests, and checker
+// diagnostics can depend on check order, so with an external pool, files are
+// checked on a separate pool the way tsc checks them. Calls are serialized
+// because a checker canceled by one call cannot be used by another.
+func (p *Program) withWholeProgramCheckerPool(ctx context.Context, fn func(pool *checkerPool)) {
+	if p.compilerCheckerPool != nil {
+		fn(p.compilerCheckerPool)
+		return
+	}
+	p.wholeProgramCheckerPoolMu.Lock()
+	defer p.wholeProgramCheckerPoolMu.Unlock()
+	if p.wholeProgramCheckerPool == nil {
+		p.bindSourceFiles(ctx)
+		if ctx.Err() != nil {
+			return
+		}
+		p.wholeProgramCheckerPool = newCheckerPool(p)
+		// tsc gets global diagnostics before checking any file.
+		p.wholeProgramCheckerPool.GetGlobalDiagnostics()
+	}
+	fn(p.wholeProgramCheckerPool)
+	if slices.ContainsFunc(p.wholeProgramCheckerPool.checkers, (*checker.Checker).WasCanceled) {
+		p.wholeProgramCheckerPool = nil
+		p.wholeProgramDeclarationDiagnostics = nil
+	}
 }
 
 func (p *Program) GetSyntacticDiagnostics(ctx context.Context, sourceFile *ast.SourceFile) []*ast.Diagnostic {
@@ -1662,13 +1674,59 @@ func (p *Program) GetGlobalDiagnostics(ctx context.Context) []*ast.Diagnostic {
 		}
 		return p.compilerCheckerPool.GetGlobalDiagnostics()
 	}
-	// For external pools (project system), global diagnostics are collected
-	// incrementally as checkers are used, not via a bulk query.
-	return nil
+	// Report the globals tsc reports after checking the whole program.
+	var globals []*ast.Diagnostic
+	p.withWholeProgramCheckerPool(ctx, func(pool *checkerPool) {
+		p.checkAllFiles(ctx, pool)
+		if ctx.Err() == nil {
+			globals = pool.GetGlobalDiagnostics()
+		}
+	})
+	return globals
 }
 
 func (p *Program) GetDeclarationDiagnostics(ctx context.Context, sourceFile *ast.SourceFile) []*ast.Diagnostic {
+	if sourceFile == nil && p.compilerCheckerPool == nil {
+		return p.getWholeProgramDeclarationDiagnostics(ctx)
+	}
 	return p.collectDiagnostics(ctx, sourceFile, true /*concurrent*/, p.getDeclarationDiagnosticsForFile)
+}
+
+// getWholeProgramDeclarationDiagnostics gets declaration diagnostics the way tsc
+// does, after the semantic pass and with each file's checker from the
+// whole-program pool. It bypasses declarationDiagnosticCache, which single-file
+// requests on the external pool also fill.
+func (p *Program) getWholeProgramDeclarationDiagnostics(ctx context.Context) []*ast.Diagnostic {
+	var result []*ast.Diagnostic
+	p.withWholeProgramCheckerPool(ctx, func(pool *checkerPool) {
+		if p.wholeProgramDeclarationDiagnostics == nil {
+			p.checkAllFiles(ctx, pool)
+			diagnostics := p.collectDiagnosticsFromFiles(ctx, p.files, true /*concurrent*/, func(_ context.Context, file *ast.SourceFile) []*ast.Diagnostic {
+				if file.IsDeclarationFile {
+					return nil
+				}
+				c, _ := pool.getCheckerForFileNonExclusive(file)
+				return getDeclarationDiagnostics(&emitHost{program: p, newEmitResolver: c.NewEmitResolver}, file)
+			})
+			if ctx.Err() != nil {
+				return
+			}
+			sorted := filterAndSortDiagnostics(slices.Concat(diagnostics...))
+			if sorted == nil {
+				sorted = []*ast.Diagnostic{}
+			}
+			p.wholeProgramDeclarationDiagnostics = sorted
+		}
+		result = slices.Clip(p.wholeProgramDeclarationDiagnostics)
+	})
+	return result
+}
+
+// checkAllFiles runs tsc's semantic pass on pool, if it has not run already.
+func (p *Program) checkAllFiles(ctx context.Context, pool *checkerPool) {
+	pool.forEachCheckerGroupDo(ctx, p.files, p.SingleThreaded(), func(c *checker.Checker, _ int, file *ast.SourceFile) {
+		p.getSemanticDiagnosticsWithChecker(ctx, c, file)
+	})
 }
 
 func FilterNoEmitSemanticDiagnostics(diagnostics []*ast.Diagnostic, options *core.CompilerOptions) []*ast.Diagnostic {
