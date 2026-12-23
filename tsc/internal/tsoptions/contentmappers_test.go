@@ -416,7 +416,7 @@ func TestGetOutputFileNamesExcludesMapperOwnedOutputs(t *testing.T) {
 	)
 	commandLine.ParsedConfig.ContentMappers = []*contentmapper.Mapper{mapper}
 
-	assert.DeepEqual(t, slices.Collect(commandLine.GetOutputFileNames()), []tspath.RootedFilePath{"/dist/Component.d.vue.ts"})
+	assert.DeepEqual(t, slices.Collect(commandLine.GetOutputFileNames()), []tspath.RootedFilePath{"/dist/Component.d.vue.ts", "/dist/Component.d.vue.ts.map"})
 }
 
 func TestContentMapperOutputPathsUseWinningMapper(t *testing.T) {
