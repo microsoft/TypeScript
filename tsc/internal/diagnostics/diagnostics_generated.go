@@ -2394,6 +2394,8 @@ var Instantiations_of_the_following_types_appear_infinitely_circular_Colon_0 = &
 
 var Network_path_0_is_not_supported = &Message{code: 5116, category: CategoryError, key: "Network_path_0_is_not_supported_5116", text: "Network path '{0}' is not supported."}
 
+var The_provided_package_map_is_not_valid_Colon_0 = &Message{code: 5117, category: CategoryError, key: "The_provided_package_map_is_not_valid_Colon_0_5117", text: "The provided package map is not valid: {0}"}
+
 var Generates_a_sourcemap_for_each_corresponding_d_ts_file = &Message{code: 6000, category: CategoryMessage, key: "Generates_a_sourcemap_for_each_corresponding_d_ts_file_6000", text: "Generates a sourcemap for each corresponding '.d.ts' file."}
 
 var Concatenate_and_emit_output_to_single_file = &Message{code: 6001, category: CategoryMessage, key: "Concatenate_and_emit_output_to_single_file_6001", text: "Concatenate and emit output to single file."}
@@ -3955,6 +3957,8 @@ var This_relative_import_path_is_unsafe_to_rewrite_because_it_appears_not_to_mat
 var File_0_has_a_registered_content_mapper_extension_but_does_not_match_any_content_mapper_s_include = &Message{code: 18140, category: CategoryError, key: "File_0_has_a_registered_content_mapper_extension_but_does_not_match_any_content_mapper_s_include_18140", text: "File '{0}' has a registered content mapper extension but does not match any content mapper's 'include'."}
 
 var Content_mapper_0_must_specify_extensions_in_tsconfig_or_its_package_manifest = &Message{code: 18141, category: CategoryError, key: "Content_mapper_0_must_specify_extensions_in_tsconfig_or_its_package_manifest_18141", text: "Content mapper '{0}' must specify 'extensions' in tsconfig or its package manifest."}
+
+var Path_to_a_Node_js_package_map_https_Colon_Slash_Slashnodejs_org_Slashapi_Slashpackages_html_package_maps_When_set_packages_are_located_through_the_package_map_instead_of_the_node_modules_hierarchy = &Message{code: 18142, category: CategoryMessage, key: "Path_to_a_Node_js_package_map_https_Colon_Slash_Slashnodejs_org_Slashapi_Slashpackages_html_package__18142", text: "Path to a [Node.js package map](https://nodejs.org/api/packages.html#package-maps). When set, packages are located through the package map instead of the `node_modules` hierarchy"}
 
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
@@ -5693,6 +5697,7 @@ var allMessages = [...]**Message{
 	&Instantiations_of_type_0_appear_infinitely_circular,
 	&Instantiations_of_the_following_types_appear_infinitely_circular_Colon_0,
 	&Network_path_0_is_not_supported,
+	&The_provided_package_map_is_not_valid_Colon_0,
 	&Generates_a_sourcemap_for_each_corresponding_d_ts_file,
 	&Concatenate_and_emit_output_to_single_file,
 	&Generates_corresponding_d_ts_file,
@@ -6474,6 +6479,7 @@ var allMessages = [...]**Message{
 	&This_relative_import_path_is_unsafe_to_rewrite_because_it_appears_not_to_match_the_content_mapper_s_include_but_does_after_resolution_with_rootDirs_and_moduleSuffixes,
 	&File_0_has_a_registered_content_mapper_extension_but_does_not_match_any_content_mapper_s_include,
 	&Content_mapper_0_must_specify_extensions_in_tsconfig_or_its_package_manifest,
+	&Path_to_a_Node_js_package_map_https_Colon_Slash_Slashnodejs_org_Slashapi_Slashpackages_html_package_maps_When_set_packages_are_located_through_the_package_map_instead_of_the_node_modules_hierarchy,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

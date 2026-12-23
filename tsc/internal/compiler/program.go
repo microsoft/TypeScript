@@ -46,6 +46,7 @@ type ProgramConfig struct {
 	UseSourceOfProjectReference bool
 	SingleThreaded              core.Tristate
 	TypingsLocation             tspath.RootedDirectoryPath
+	PackageMap                  *module.PackageMap
 	ProjectName                 string
 	// SkipModuleResolution avoids all module and type reference resolution while
 	// still collecting import metadata needed for emit.
@@ -330,6 +331,12 @@ func NewProgram(ctx context.Context, opts ProgramOptions) (*Program, error) {
 	}
 	if opts.Tracing != nil {
 		defer opts.Tracing.Push(tracing.PhaseProgram, "createProgram", map[string]any{"configFilePath": opts.Config.CompilerOptions().ConfigFilePath}, true)()
+	}
+	packageMap, err := module.LoadPackageMap(opts.Host.FS(), opts.Config.CompilerOptions())
+	if err != nil {
+		p.programDiagnostics = append(p.programDiagnostics, ast.NewCompilerDiagnostic(diagnostics.The_provided_package_map_is_not_valid_Colon_0, err))
+	} else {
+		opts.PackageMap = packageMap
 	}
 	p.processedFiles, p.resolutionData, p.moduleResolutionError = processAllProgramFiles(ctx, opts, p.SingleThreaded())
 	if err := ctx.Err(); err != nil {

@@ -85,6 +85,7 @@ type CompilerOptions struct {
 	NoUncheckedSideEffectImports              Tristate                                  `json:"noUncheckedSideEffectImports,omitzero"`
 	OutDir                                    tspath.RootedDirectoryPath                `json:"outDir,omitzero"`
 	Paths                                     *collections.OrderedMap[string, []string] `json:"paths,omitzero"`
+	PackageMap                                tspath.RootedFilePath                     `json:"packageMap,omitzero"`
 	// Plugins are parsed only so tools can report that native TypeScript does not support them.
 	Plugins                                []PluginImport               `json:"plugins,omitzero"`
 	PreserveConstEnums                     Tristate                     `json:"preserveConstEnums,omitzero"`
@@ -233,6 +234,7 @@ func (options *CompilerOptions) Clone() *CompilerOptions {
 		NoUncheckedSideEffectImports:            options.NoUncheckedSideEffectImports,
 		OutDir:                                  options.OutDir,
 		Paths:                                   options.Paths,
+		PackageMap:                              options.PackageMap,
 		Plugins:                                 options.Plugins,
 		PreserveConstEnums:                      options.PreserveConstEnums,
 		PreserveSymlinks:                        options.PreserveSymlinks,
@@ -512,6 +514,9 @@ func (options *CompilerOptions) Equals(other *CompilerOptions) bool {
 	if !options.Paths.EqualFunc(other.Paths, func(a, b []string) bool {
 		return (a == nil) == (b == nil) && slices.Equal(a, b)
 	}) {
+		return false
+	}
+	if options.PackageMap != other.PackageMap {
 		return false
 	}
 	if (options.Plugins == nil) != (other.Plugins == nil) || !slices.Equal(options.Plugins, other.Plugins) {

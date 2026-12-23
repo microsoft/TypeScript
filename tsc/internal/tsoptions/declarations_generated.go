@@ -614,6 +614,13 @@ var optionsForCompiler = []*CommandLineOption{
 		Description:    diagnostics.Specify_a_set_of_entries_that_re_map_imports_to_additional_lookup_locations,
 	},
 	{
+		Name:        "packageMap",
+		Kind:        CommandLineOptionTypeString,
+		PathKind:    CommandLineOptionPathKindFile,
+		Category:    diagnostics.Modules,
+		Description: diagnostics.Path_to_a_Node_js_package_map_https_Colon_Slash_Slashnodejs_org_Slashapi_Slashpackages_html_package_maps_When_set_packages_are_located_through_the_package_map_instead_of_the_node_modules_hierarchy,
+	},
+	{
 		Name:                    "rootDirs",
 		Kind:                    CommandLineOptionTypeList,
 		IsTSConfigOnly:          true,

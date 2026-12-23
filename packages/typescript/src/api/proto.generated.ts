@@ -2172,6 +2172,7 @@ export interface RawCompilerOptions {
     noUncheckedSideEffectImports?: boolean | undefined;
     outDir?: string | undefined;
     paths?: Record<string, string[]> | undefined;
+    packageMap?: string | undefined;
     /** Plugins are parsed only so tools can report that native TypeScript does not support them. */
     plugins?: PluginImport[] | undefined;
     preserveConstEnums?: boolean | undefined;
