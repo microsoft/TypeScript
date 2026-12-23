@@ -10,6 +10,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/lsp/lsproto"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
+	"github.com/microsoft/TypeScript/tsc/internal/vfs"
 	"github.com/microsoft/TypeScript/tsc/internal/vfs/vfstest"
 	"gotest.tools/v3/assert"
 )
@@ -149,6 +150,38 @@ func TestSnapshot(t *testing.T) {
 			_, _ = session.CloneSnapshot(context.Background(), failedSnapshot, FileChangeSummary{}, nil)
 			return false
 		}())
+	})
+
+	t.Run("callback error fails API update", func(t *testing.T) {
+		t.Parallel()
+		session := setup(map[string]any{})
+		defer session.Close()
+
+		fs := &callbackErrorFS{
+			FS: vfstest.FromMap(map[string]any{
+				"/a.ts": "export const a = 1;",
+				"/b.ts": `import "./c";`,
+				"/c.ts": "export const c = 1;",
+			}, tspath.CaseSensitive),
+			path: "/c.ts",
+		}
+		options := &core.CompilerOptions{NoLib: core.TSTrue}
+		request := &APISnapshotRequest{
+			FileSystem: fs,
+			CreatePrograms: []*APICreateProgramRequest{
+				{RootFileNames: []tspath.RootedFilePath{"/a.ts"}, CompilerOptions: options},
+				{RootFileNames: []tspath.RootedFilePath{"/b.ts"}, CompilerOptions: options},
+			},
+		}
+		snapshot, err := session.CloneSnapshot(context.Background(), session.Snapshot(), FileChangeSummary{}, request)
+		assert.Error(t, err, "read /c.ts failed")
+		snapshot.Deref()
+		assert.Equal(t, session.parseCache.entries.Size(), 0)
+
+		fs.path = ""
+		snapshot, err = session.CloneSnapshot(context.Background(), session.Snapshot(), FileChangeSummary{}, request)
+		assert.NilError(t, err)
+		snapshot.Deref()
 	})
 
 	t.Run("failed API update preserves flushed host changes", func(t *testing.T) {
@@ -516,7 +549,8 @@ func TestSnapshot(t *testing.T) {
 		assert.NilError(t, err)
 
 		baseSnapshot := session.Snapshot()
-		preparedSnapshot := session.SnapshotHost.CloneSnapshotWithAutoImports(ctx, baseSnapshot, uri, nil)
+		preparedSnapshot, err := session.SnapshotHost.CloneSnapshotWithAutoImports(ctx, baseSnapshot, uri, nil)
+		assert.NilError(t, err)
 		session.TryAdoptSnapshotInBackground(baseSnapshot, preparedSnapshot)
 		defer preparedSnapshot.Deref()
 
@@ -697,4 +731,16 @@ func BenchmarkSnapshotCloneRefCost(b *testing.B) {
 			}
 		})
 	}
+}
+
+type callbackErrorFS struct {
+	vfs.FS
+	path tspath.RootedFilePath
+}
+
+func (fs *callbackErrorFS) ReadFile(path tspath.RootedFilePath) (string, bool) {
+	if path == fs.path {
+		panic(&vfs.CallbackError{Err: fmt.Errorf("read %s failed", path)})
+	}
+	return fs.FS.ReadFile(path)
 }

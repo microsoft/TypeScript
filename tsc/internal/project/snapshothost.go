@@ -142,7 +142,7 @@ func (s *SnapshotHost) update(ctx context.Context, baseSnapshot *Snapshot, chang
 
 // CloneSnapshotWithAutoImports derives a snapshot with auto-import preparation without
 // adopting the clone in the background.
-func (s *SnapshotHost) CloneSnapshotWithAutoImports(ctx context.Context, baseSnapshot *Snapshot, uri lsproto.DocumentUri, logger logging.Logger) *Snapshot {
+func (s *SnapshotHost) CloneSnapshotWithAutoImports(ctx context.Context, baseSnapshot *Snapshot, uri lsproto.DocumentUri, logger logging.Logger) (*Snapshot, error) {
 	change := SnapshotChange{
 		reason:             UpdateReasonRequestedLanguageServiceWithAutoImports,
 		fs:                 baseSnapshot.fs.fs,
@@ -150,7 +150,8 @@ func (s *SnapshotHost) CloneSnapshotWithAutoImports(ctx context.Context, baseSna
 		ResourceRequest:    baseSnapshot.resourceRequestForDocument(uri),
 	}
 	change.AutoImports = uri
-	return baseSnapshot.Clone(ctx, change, baseSnapshot.overlays(), logger, nil)
+	snapshot := baseSnapshot.Clone(ctx, change, baseSnapshot.overlays(), logger, nil)
+	return snapshot, snapshot.apiError
 }
 
 func (s *SnapshotHost) newRootSnapshot(id uint64, relativePatternSupport bool) *Snapshot {

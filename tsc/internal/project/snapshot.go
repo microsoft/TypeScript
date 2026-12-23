@@ -139,9 +139,7 @@ func (s *Snapshot) processFileChanges(
 	previousOverlays map[tspath.PathKey]*Overlay,
 	overlays map[tspath.PathKey]*Overlay,
 ) FileChangeSummary {
-	if expander, ok := fs.fs.(FileChangeExpander); ok {
-		fileChanges = expander.ExpandFileChanges(fileChanges)
-	}
+	fileChanges = fs.fs.ExpandFileChanges(fileChanges)
 	previousOpenFiles := overlayFileHandles(previousOverlays)
 	openFiles := overlayFileHandles(overlays)
 	if fileChanges.HasExcessiveWatchEvents() {
@@ -683,6 +681,9 @@ func (s *Snapshot) Clone(
 		autoImportsWatch = s.autoImportsWatch.Clone(autoImports.NodeModulesDirectories())
 	}
 
+	if err := fs.fs.finishBuild(); err != nil {
+		apiError = err
+	}
 	snapshotFS, _ := fs.Finalize()
 	newSnapshot := store.newSnapshot(
 		newSnapshotID,

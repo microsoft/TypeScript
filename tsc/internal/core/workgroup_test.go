@@ -2,13 +2,54 @@ package core_test
 
 import (
 	"runtime"
+	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"gotest.tools/v3/assert"
 )
+
+func TestWorkGroupPanic(t *testing.T) {
+	t.Parallel()
+	for _, concurrency := range []int{0, 1, 2} {
+		t.Run(strconv.Itoa(concurrency), func(t *testing.T) {
+			t.Parallel()
+			synctest.Test(t, func(t *testing.T) {
+				wg := core.NewWorkGroup(concurrency)
+				completed := make(chan struct{})
+				release := make(chan struct{})
+				wg.Queue(func() {
+					wg.Queue(func() { panic("worker failed") })
+					<-release
+					close(completed)
+				})
+				result := make(chan any, 1)
+				go func() {
+					defer func() { result <- recover() }()
+					wg.RunAndWait()
+				}()
+				synctest.Wait()
+				assert.Equal(t, len(result), 0, "RunAndWait returned before all workers finished")
+				close(release)
+				recovered := <-result
+				if concurrency == 1 {
+					assert.Equal(t, recovered, any("worker failed"))
+				} else {
+					workerPanic, ok := recovered.(*core.WorkerPanicError)
+					assert.Assert(t, ok, "expected *core.WorkerPanicError, got %T", recovered)
+					assert.Equal(t, workerPanic.Value, any("worker failed"))
+					// The stack is the panicking worker's, not RunAndWait's caller's.
+					assert.Assert(t, strings.Contains(string(workerPanic.Stack), "TestWorkGroupPanic.func1.1.1.1()"), string(workerPanic.Stack))
+				}
+				<-completed
+			})
+		})
+	}
+}
 
 func TestWorkGroupConcurrencyLimit(t *testing.T) {
 	t.Parallel()

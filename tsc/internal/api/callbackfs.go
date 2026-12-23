@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	iofs "io/fs"
 	"slices"
@@ -129,27 +130,63 @@ type callbackResponse struct {
 	Value json.Value `json:"value"`
 }
 
-func decodeCallbackResponse(name string, result []byte) callbackResponse {
+func decodeCallbackResponse(name string, result []byte) (callbackResponse, error) {
 	var response callbackResponse
 	if err := json.Unmarshal(result, &response); err != nil {
-		panic(err)
+		return response, fmt.Errorf("invalid %s callback response: %w", name, err)
 	}
 	if response.Kind == "" {
-		panic("filesystem callback response is missing a kind")
+		return response, fmt.Errorf("%s callback response is missing a kind", name)
 	}
 	if response.Kind == "error" {
-		panic("filesystem callback returned serverFS.error: " + name)
+		return response, errors.New("filesystem callback returned serverFS.error: " + name)
+	}
+	return response, nil
+}
+
+func invalidCallbackResponse(name string, response callbackResponse) error {
+	return fmt.Errorf("invalid %s callback response kind: %s", name, response.Kind)
+}
+
+// callbackFailure reports a callback error from a vfs.FS method that cannot return one.
+func callbackFailure(err error) {
+	panic(&vfs.CallbackError{Err: err})
+}
+
+func (fs *callbackFS) checkConfiguredError(name string) error {
+	if fs.errorCallbacks[name] {
+		return errors.New("filesystem operation configured with serverFS.error: " + name)
+	}
+	return nil
+}
+
+// request invokes a callback that is not configured with serverFS.error and decodes its response.
+func (fs *callbackFS) request(name string, arg any) (callbackResponse, error) {
+	result, err := fs.call(name, arg)
+	if err != nil {
+		return callbackResponse{}, err
+	}
+	return decodeCallbackResponse(name, result)
+}
+
+// mustRequest is like request, but reports errors with callbackFailure.
+func (fs *callbackFS) mustRequest(name string, arg any) callbackResponse {
+	response, err := fs.request(name, arg)
+	if err != nil {
+		callbackFailure(err)
 	}
 	return response
 }
 
-func invalidCallbackResponse(name string, response callbackResponse) {
-	panic(fmt.Sprintf("invalid %s callback response kind: %s", name, response.Kind))
+func mustUnmarshalValue(name string, response callbackResponse, v any) {
+	if err := json.Unmarshal(response.Value, v); err != nil {
+		callbackFailure(fmt.Errorf("invalid %s callback value: %w", name, err))
+	}
 }
 
 func (fs *callbackFS) panicIfError(name string) {
-	if fs.errorCallbacks[name] {
-		panic("filesystem operation configured with serverFS.error: " + name)
+	if err := fs.checkConfiguredError(name); err != nil {
+		callbackFailure(err)
 	}
 }
 
@@ -168,24 +205,18 @@ func (fs *callbackFS) CaseSensitivity() tspath.CaseSensitivity {
 func (fs *callbackFS) ReadFile(path tspath.RootedFilePath) (contents string, ok bool) {
 	fs.panicIfError(callbackReadFile)
 	if fs.isEnabled(callbackReadFile) {
-		result, err := fs.call(callbackReadFile, path.AsString())
-		if err != nil {
-			panic(err)
-		}
-		response := decodeCallbackResponse(callbackReadFile, result)
+		response := fs.mustRequest(callbackReadFile, path.AsString())
 		switch response.Kind {
 		case "value":
 			var content string
-			if err := json.Unmarshal(response.Value, &content); err != nil {
-				panic(err)
-			}
+			mustUnmarshalValue(callbackReadFile, response, &content)
 			return content, true
 		case "missing":
 			return "", false
 		case "useOS":
 			return fs.base.ReadFile(path)
 		default:
-			invalidCallbackResponse(callbackReadFile, response)
+			callbackFailure(invalidCallbackResponse(callbackReadFile, response))
 		}
 	}
 	return fs.base.ReadFile(path)
@@ -195,22 +226,16 @@ func (fs *callbackFS) ReadFile(path tspath.RootedFilePath) (contents string, ok 
 func (fs *callbackFS) FileExists(path tspath.RootedFilePath) bool {
 	fs.panicIfError(callbackFileExists)
 	if fs.isEnabled(callbackFileExists) {
-		result, err := fs.call(callbackFileExists, path.AsString())
-		if err != nil {
-			panic(err)
-		}
-		response := decodeCallbackResponse(callbackFileExists, result)
+		response := fs.mustRequest(callbackFileExists, path.AsString())
 		switch response.Kind {
 		case "value":
 			var exists bool
-			if err := json.Unmarshal(response.Value, &exists); err != nil {
-				panic(err)
-			}
+			mustUnmarshalValue(callbackFileExists, response, &exists)
 			return exists
 		case "useOS":
 			return fs.base.FileExists(path)
 		default:
-			invalidCallbackResponse(callbackFileExists, response)
+			callbackFailure(invalidCallbackResponse(callbackFileExists, response))
 		}
 	}
 	return fs.base.FileExists(path)
@@ -220,22 +245,16 @@ func (fs *callbackFS) FileExists(path tspath.RootedFilePath) bool {
 func (fs *callbackFS) DirectoryExists(path tspath.RootedDirectoryPath) bool {
 	fs.panicIfError(callbackDirectoryExists)
 	if fs.isEnabled(callbackDirectoryExists) {
-		result, err := fs.call(callbackDirectoryExists, path.AsString())
-		if err != nil {
-			panic(err)
-		}
-		response := decodeCallbackResponse(callbackDirectoryExists, result)
+		response := fs.mustRequest(callbackDirectoryExists, path.AsString())
 		switch response.Kind {
 		case "value":
 			var exists bool
-			if err := json.Unmarshal(response.Value, &exists); err != nil {
-				panic(err)
-			}
+			mustUnmarshalValue(callbackDirectoryExists, response, &exists)
 			return exists
 		case "useOS":
 			return fs.base.DirectoryExists(path)
 		default:
-			invalidCallbackResponse(callbackDirectoryExists, response)
+			callbackFailure(invalidCallbackResponse(callbackDirectoryExists, response))
 		}
 	}
 	return fs.base.DirectoryExists(path)
@@ -245,11 +264,7 @@ func (fs *callbackFS) DirectoryExists(path tspath.RootedDirectoryPath) bool {
 func (fs *callbackFS) GetAccessibleEntries(path tspath.RootedDirectoryPath) vfs.Entries {
 	fs.panicIfError(callbackGetAccessibleEntries)
 	if fs.isEnabled(callbackGetAccessibleEntries) {
-		result, err := fs.call(callbackGetAccessibleEntries, path.AsString())
-		if err != nil {
-			panic(err)
-		}
-		response := decodeCallbackResponse(callbackGetAccessibleEntries, result)
+		response := fs.mustRequest(callbackGetAccessibleEntries, path.AsString())
 		switch response.Kind {
 		case "value":
 			var rawEntries *struct {
@@ -257,9 +272,7 @@ func (fs *callbackFS) GetAccessibleEntries(path tspath.RootedDirectoryPath) vfs.
 				Directories []string `json:"directories"`
 				Symlinks    []string `json:"symlinks"`
 			}
-			if err := json.Unmarshal(response.Value, &rawEntries); err != nil {
-				panic(err)
-			}
+			mustUnmarshalValue(callbackGetAccessibleEntries, response, &rawEntries)
 			entries := vfs.Entries{
 				Files:       rawEntries.Files,
 				Directories: rawEntries.Directories,
@@ -274,7 +287,7 @@ func (fs *callbackFS) GetAccessibleEntries(path tspath.RootedDirectoryPath) vfs.
 		case "useOS":
 			return fs.base.GetAccessibleEntries(path)
 		default:
-			invalidCallbackResponse(callbackGetAccessibleEntries, response)
+			callbackFailure(invalidCallbackResponse(callbackGetAccessibleEntries, response))
 		}
 	}
 	return fs.base.GetAccessibleEntries(path)
@@ -284,24 +297,18 @@ func (fs *callbackFS) GetAccessibleEntries(path tspath.RootedDirectoryPath) vfs.
 func (fs *callbackFS) Realpath(path tspath.RootedPath) tspath.RootedPath {
 	fs.panicIfError(callbackRealpath)
 	if fs.isEnabled(callbackRealpath) {
-		result, err := fs.call(callbackRealpath, path.AsString())
-		if err != nil {
-			panic(err)
-		}
-		response := decodeCallbackResponse(callbackRealpath, result)
+		response := fs.mustRequest(callbackRealpath, path.AsString())
 		switch response.Kind {
 		case "value":
 			var realpath string
-			if err := json.Unmarshal(response.Value, &realpath); err != nil {
-				panic(err)
-			}
+			mustUnmarshalValue(callbackRealpath, response, &realpath)
 			return tspath.ToRootedPath(realpath, path.Directory())
 		case "identity":
 			return path
 		case "useOS":
 			return fs.base.Realpath(path)
 		default:
-			invalidCallbackResponse(callbackRealpath, response)
+			callbackFailure(invalidCallbackResponse(callbackRealpath, response))
 		}
 	}
 	if fs.realpathIdentity {
@@ -328,11 +335,7 @@ func (info *callbackFileInfo) Sys() any            { return nil }
 func (fs *callbackFS) Stat(path tspath.RootedPath) vfs.FileInfo {
 	fs.panicIfError(callbackStat)
 	if fs.isEnabled(callbackStat) {
-		result, err := fs.call(callbackStat, path.AsString())
-		if err != nil {
-			panic(err)
-		}
-		response := decodeCallbackResponse(callbackStat, result)
+		response := fs.mustRequest(callbackStat, path.AsString())
 		switch response.Kind {
 		case "value":
 			var stat struct {
@@ -340,18 +343,17 @@ func (fs *callbackFS) Stat(path tspath.RootedPath) vfs.FileInfo {
 				Size  int64  `json:"size"`
 				MTime string `json:"mtime"`
 			}
-			if unmarshalErr := json.Unmarshal(response.Value, &stat); unmarshalErr != nil {
-				panic(unmarshalErr)
-			}
+			mustUnmarshalValue(callbackStat, response, &stat)
 			info := &callbackFileInfo{
 				name: path.BaseName(),
 				size: stat.Size,
 				mode: nodeFileModeToGoFileMode(stat.Mode),
 			}
-			info.modTime, err = time.Parse(time.RFC3339Nano, stat.MTime)
+			modTime, err := time.Parse(time.RFC3339Nano, stat.MTime)
 			if err != nil {
-				panic(err)
+				callbackFailure(fmt.Errorf("invalid %s callback mtime: %w", callbackStat, err))
 			}
+			info.modTime = modTime
 			return info
 		case "missing":
 			return nil
@@ -360,7 +362,7 @@ func (fs *callbackFS) Stat(path tspath.RootedPath) vfs.FileInfo {
 		case "useOS":
 			return fs.base.Stat(path)
 		default:
-			invalidCallbackResponse(callbackStat, response)
+			callbackFailure(invalidCallbackResponse(callbackStat, response))
 		}
 	}
 	if fs.fakeStat {
@@ -413,25 +415,26 @@ func nodeFileModeToGoFileMode(mode uint32) iofs.FileMode {
 
 // WriteFile implements vfs.FS.
 func (fs *callbackFS) WriteFile(path tspath.RootedFilePath, data string) error {
-	fs.panicIfError(callbackWriteFile)
+	if err := fs.checkConfiguredError(callbackWriteFile); err != nil {
+		return err
+	}
 	if fs.isEnabled(callbackWriteFile) {
 		payload := struct {
 			Path string `json:"path"`
 			Data string `json:"data"`
 		}{Path: path.AsString(), Data: data}
 
-		result, err := fs.call(callbackWriteFile, payload)
+		response, err := fs.request(callbackWriteFile, payload)
 		if err != nil {
 			return err
 		}
-		response := decodeCallbackResponse(callbackWriteFile, result)
 		switch response.Kind {
 		case "value", "noop":
 			return nil
 		case "useOS":
 			return fs.base.WriteFile(path, data)
 		default:
-			invalidCallbackResponse(callbackWriteFile, response)
+			return invalidCallbackResponse(callbackWriteFile, response)
 		}
 	}
 	if fs.writeFileNoop {
@@ -448,20 +451,21 @@ func (fs *callbackFS) AppendFile(path tspath.RootedFilePath, data string) error 
 
 // Remove implements vfs.FS.
 func (fs *callbackFS) Remove(path tspath.RootedPath) error {
-	fs.panicIfError(callbackRemoveFile)
+	if err := fs.checkConfiguredError(callbackRemoveFile); err != nil {
+		return err
+	}
 	if fs.isEnabled(callbackRemoveFile) {
-		result, err := fs.call(callbackRemoveFile, path.AsString())
+		response, err := fs.request(callbackRemoveFile, path.AsString())
 		if err != nil {
 			return err
 		}
-		response := decodeCallbackResponse(callbackRemoveFile, result)
 		switch response.Kind {
 		case "value", "noop":
 			return nil
 		case "useOS":
 			return fs.base.Remove(path)
 		default:
-			invalidCallbackResponse(callbackRemoveFile, response)
+			return invalidCallbackResponse(callbackRemoveFile, response)
 		}
 	}
 	if fs.removeFileNoop {

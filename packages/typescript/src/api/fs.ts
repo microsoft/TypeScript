@@ -38,6 +38,7 @@ export interface FileSystemStat {
 
 export { serverFS };
 
+/** Synchronous filesystem callbacks. Errors fail only the API request invoking them. */
 export interface FileSystemCallbacks {
     directoryExists:
         | ((directoryName: RootedDirectoryPath) => boolean | typeof serverFS.useOS | typeof serverFS.error)

@@ -15,7 +15,7 @@ export const serverFS: {
     readonly fakeStat: typeof fakeStat;
     /** Ignore writes without invoking a callback or writing to the server's operating-system filesystem. Valid only for `writeFile`. */
     readonly noop: typeof noop;
-    /** Panic if the configured operation, or current callback invocation, reaches the server filesystem. */
+    /** Fail the API request if the configured operation, or current callback invocation, reaches the server filesystem. */
     readonly error: typeof error;
 } = {
     useOS,
