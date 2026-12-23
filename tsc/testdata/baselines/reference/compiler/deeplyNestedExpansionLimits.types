@@ -1,0 +1,188 @@
+//// [tests/cases/compiler/deeplyNestedExpansionLimits.ts] ////
+
+=== deeplyNestedExpansionLimits.ts ===
+// Contravariant parameter positions and invariant variance checks alternate
+// source and target types while expanding nested type references.
+namespace ContravariantInvariant {
+>ContravariantInvariant : typeof ContravariantInvariant
+
+    interface G1<in out T, in out U> {
+        extra: G0<G1<T, T>, U>;
+>extra : G0<G1<T, T>, U>
+    }
+    interface G0<in out T, in out U> {
+        next: (x: G1<G1<G1<U, T>, U>, U>) => void;
+>next : (x: G1<G1<G1<U, T>, U>, U>) => void
+>x : G1<G1<G1<U, T>, U>, U>
+    }
+    declare const x1: G1<number, string>;
+>x1 : G1<number, string>
+
+    export const y1: G1<number, boolean> = x1;
+>y1 : G1<number, boolean>
+>x1 : G1<number, string>
+
+    declare const x2: G1<number, string>;
+>x2 : G1<number, string>
+
+    export const y2: G1<symbol, boolean> = x2;
+>y2 : G1<symbol, boolean>
+>x2 : G1<number, string>
+}
+
+// Evaluating concrete template literal type arguments produces fresh string
+// literal types at each step of a branching structural comparison.
+namespace TemplateLiteralRelation {
+>TemplateLiteralRelation : typeof TemplateLiteralRelation
+
+    interface A<T extends string> {
+        x: A<`a${T}`>;
+>x : A<`a${T}`>
+
+        y: A<`b${T}`>;
+>y : A<`b${T}`>
+    }
+    interface B<T extends string> {
+        x: B<`a${T}`>;
+>x : B<`a${T}`>
+
+        y: B<`b${T}`>;
+>y : B<`b${T}`>
+    }
+    declare const a: A<"x">;
+>a : A<"x">
+
+    export const b: B<"y"> = a;
+>b : B<"y">
+>a : A<"x">
+
+    interface Inv<in out T extends string> {
+        x: Inv<`a${T}`>;
+>x : Inv<`a${T}`>
+
+        y: Inv<`b${T}`>;
+>y : Inv<`b${T}`>
+    }
+    declare const i1: Inv<"x">;
+>i1 : Inv<"x">
+
+    export const i2: Inv<"y"> = i1;
+>i2 : Inv<"y">
+>i1 : Inv<"x">
+}
+
+// Inferring through a type reference whose argument grows via concrete
+// template literal evaluation expands into fresh string literals.
+namespace TemplateLiteralInference {
+>TemplateLiteralInference : typeof TemplateLiteralInference
+
+    interface A<T extends string> {
+        x: A<`a${T}`>;
+>x : A<`a${T}`>
+    }
+    interface B<T extends string> {
+        x: B<`a${T}`>;
+>x : B<`a${T}`>
+    }
+    declare function f<T extends string>(b: B<T>): T;
+>f : <T extends string>(b: B<T>) => T
+>b : B<T>
+
+    declare const a: A<"x">;
+>a : A<"x">
+
+    export const r = f(a);
+>r : string
+>f(a) : string
+>f : <T extends string>(b: B<T>) => T
+>a : A<"x">
+}
+
+// Conditional type aliases extract an inner property via infer and rewrap
+// it, expanding type arguments built from parts of the previous argument.
+namespace InferExtractedRelation {
+>InferExtractedRelation : typeof InferExtractedRelation
+
+    type Step1<T> = T extends { a: infer U } ? { a: [U] } : never;
+>Step1 : Step1<T>
+>a : U
+>a : [U]
+
+    type Step2<T> = T extends { a: infer U } ? { a: U[] } : never;
+>Step2 : Step2<T>
+>a : U
+>a : U[]
+
+    interface A<T> {
+        x: A<Step1<T>>;
+>x : A<Step1<T>>
+
+        y: A<Step2<T>>;
+>y : A<Step2<T>>
+    }
+    interface B<T> {
+        x: B<Step1<T>>;
+>x : B<Step1<T>>
+
+        y: B<Step2<T>>;
+>y : B<Step2<T>>
+    }
+    declare const a: A<{ a: string }>;
+>a : A<{ a: string; }>
+>a : string
+
+    export const b: B<{ a: number }> = a;
+>b : B<{ a: number; }>
+>a : number
+>a : A<{ a: string; }>
+
+    interface Inv<in out T> {
+        x: Inv<Step1<T>>;
+>x : Inv<Step1<T>>
+
+        y: Inv<Step2<T>>;
+>y : Inv<Step2<T>>
+    }
+    declare const i1: Inv<{ a: string }>;
+>i1 : Inv<{ a: string; }>
+>a : string
+
+    export const i2: Inv<{ a: number }> = i1;
+>i2 : Inv<{ a: number; }>
+>a : number
+>i1 : Inv<{ a: string; }>
+}
+
+// Inferring through a type reference whose argument rewraps an
+// infer-extracted property expands without reusing the outer argument.
+namespace InferExtractedInference {
+>InferExtractedInference : typeof InferExtractedInference
+
+    type Step<T> = T extends { a: infer U } ? { a: [U] } : never;
+>Step : Step<T>
+>a : U
+>a : [U]
+
+    interface A<T> {
+        x: A<Step<T>>;
+>x : A<Step<T>>
+    }
+    interface B<T> {
+        x: B<Step<T>>;
+>x : B<Step<T>>
+    }
+    declare function f<T>(b: B<T>): T;
+>f : <T>(b: B<T>) => T
+>b : B<T>
+
+    declare const a: A<{ a: string }>;
+>a : A<{ a: string; }>
+>a : string
+
+    export const r = f(a);
+>r : unknown
+>f(a) : unknown
+>f : <T>(b: B<T>) => T
+>a : A<{ a: string; }>
+}
+

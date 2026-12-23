@@ -2,8 +2,8 @@
 // @noEmit: true
 // @checkOrder: default, typesfirst
 
-// The loop is too deep to analyze from any reference, so 'narrowed' gives
-// up whether or not the reference in the loop analyzed the loop first.
+// The first loop is too deep to analyze, so 'narrowed' and references
+// after the following loop give up regardless of check order.
 
 declare function cond(): boolean;
 declare function isString(value: unknown): value is string;
@@ -1121,3 +1121,10 @@ while (cond()) {
 if (isString(w)) {
     const narrowed = w;
 }
+while (cond()) {
+    if (b) {}
+}
+const afterSecondLoop = w;
+(() => {
+    const insideIIFE = w;
+})();
