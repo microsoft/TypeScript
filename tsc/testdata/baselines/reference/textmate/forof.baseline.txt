@@ -1,0 +1,42 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>for (const x of y) {}
+ ^^^
+ source.ts meta.for.ts keyword.control.loop.ts
+     ^
+ source.ts meta.for.ts meta.brace.round.ts
+      ^^^^^
+ source.ts meta.for.ts meta.var.expr.ts storage.type.ts
+            ^
+ source.ts meta.for.ts meta.var.expr.ts variable.other.constant.ts
+              ^^
+ source.ts meta.for.ts keyword.operator.expression.of.ts
+                 ^
+ source.ts meta.for.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.for.ts meta.brace.round.ts
+                    ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+                     ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>for await (const x of y) {}
+ ^^^
+ source.ts meta.for.ts keyword.control.loop.ts
+     ^^^^^
+ source.ts meta.for.ts keyword.control.flow.ts
+           ^
+ source.ts meta.for.ts meta.brace.round.ts
+            ^^^^^
+ source.ts meta.for.ts meta.var.expr.ts storage.type.ts
+                  ^
+ source.ts meta.for.ts meta.var.expr.ts variable.other.constant.ts
+                    ^^
+ source.ts meta.for.ts keyword.operator.expression.of.ts
+                       ^
+ source.ts meta.for.ts variable.other.readwrite.ts
+                        ^
+ source.ts meta.for.ts meta.brace.round.ts
+                          ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+                           ^
+ source.ts meta.block.ts punctuation.definition.block.ts

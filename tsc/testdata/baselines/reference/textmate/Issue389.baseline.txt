@@ -1,0 +1,28 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>[function ()
+ ^
+ source.ts meta.brace.square.ts
+  ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+           ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+            ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>{
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>    let foo;
+     ^^^
+ source.ts meta.block.ts meta.var.expr.ts storage.type.ts
+         ^^^
+ source.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.block.ts punctuation.terminator.statement.ts
+>}];
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+  ^
+ source.ts meta.brace.square.ts
+   ^
+ source.ts punctuation.terminator.statement.ts

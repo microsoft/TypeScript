@@ -1,0 +1,3340 @@
+{
+    "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+    "name": "TypeScriptReact",
+    "scopeName": "source.tsx",
+    "fileTypes": [
+        "tsx"
+    ],
+    "comment": "Generated from packages/typescript/grammars/textmate/TypeScript.tmLanguage.base.json, packages/typescript/grammars/textmate/TypeScriptReact.tmLanguage.overlay.json, and tools/scripts/tsc/tokens.json; DO NOT EDIT.",
+    "patterns": [
+        {
+            "include": "#statements"
+        }
+    ],
+    "repository": {
+        "shebang": {
+            "name": "comment.line.shebang.tsx",
+            "match": "\\A#!.*$"
+        },
+        "comments": {
+            "patterns": [
+                {
+                    "name": "comment.line.triple-slash.directive.tsx",
+                    "begin": "(///)(?=\\s*<)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "punctuation.definition.comment.tsx"
+                        }
+                    },
+                    "end": "$",
+                    "patterns": [
+                        {
+                            "match": "(<)(reference|amd-module|amd-dependency)\\b",
+                            "captures": {
+                                "1": {
+                                    "name": "punctuation.definition.tag.directive.tsx"
+                                },
+                                "2": {
+                                    "name": "entity.name.tag.directive.tsx"
+                                }
+                            }
+                        },
+                        {
+                            "match": "\\b(path|types|lib|no-default-lib|resolution-mode|preserve|name)\\s*(=)\\s*(\"[^\"]*\"|'[^']*')",
+                            "captures": {
+                                "1": {
+                                    "name": "entity.other.attribute-name.directive.tsx"
+                                },
+                                "2": {
+                                    "name": "punctuation.separator.key-value.tsx"
+                                },
+                                "3": {
+                                    "name": "string.quoted.double.tsx"
+                                }
+                            }
+                        },
+                        {
+                            "name": "punctuation.definition.tag.directive.tsx",
+                            "match": "/?>"
+                        }
+                    ]
+                },
+                {
+                    "name": "comment.block.documentation.tsx",
+                    "begin": "/\\*\\*(?!/)",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.comment.tsx"
+                        }
+                    },
+                    "end": "\\*/",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.comment.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "match": "(@import)\\s+([^\\n*]+?)\\s+(from)\\s+(\"[^\"]*\"|'[^']*')",
+                            "captures": {
+                                "1": {
+                                    "name": "storage.type.class.jsdoc"
+                                },
+                                "2": {
+                                    "name": "variable.other.jsdoc"
+                                },
+                                "3": {
+                                    "name": "keyword.control.from.tsx"
+                                },
+                                "4": {
+                                    "name": "string.quoted.double.tsx"
+                                }
+                            }
+                        },
+                        {
+                            "match": "(@default)\\b",
+                            "captures": {
+                                "1": {
+                                    "name": "storage.type.class.jsdoc"
+                                }
+                            }
+                        },
+                        {
+                            "match": "(@(?:access|api))\\s+(package|private|protected|public)\\b",
+                            "captures": {
+                                "1": {
+                                    "name": "storage.type.class.jsdoc"
+                                },
+                                "2": {
+                                    "name": "constant.language.access-type.jsdoc"
+                                }
+                            }
+                        },
+                        {
+                            "match": "(@(?:template|typeParam))\\s+(\\[)\\s*([a-zA-Z_$][a-zA-Z0-9_$]*)\\s*(=)\\s*([^\\]]+)\\s*(\\])",
+                            "captures": {
+                                "1": {
+                                    "name": "storage.type.class.jsdoc"
+                                },
+                                "2": {
+                                    "name": "punctuation.definition.optional-value.begin.bracket.square.jsdoc"
+                                },
+                                "3": {
+                                    "name": "variable.other.jsdoc"
+                                },
+                                "4": {
+                                    "name": "keyword.operator.assignment.jsdoc"
+                                },
+                                "5": {
+                                    "name": "entity.name.type.instance.jsdoc"
+                                },
+                                "6": {
+                                    "name": "punctuation.definition.optional-value.end.bracket.square.jsdoc"
+                                }
+                            }
+                        },
+                        {
+                            "match": "(@(?:extends|augments))\\s+([a-zA-Z_$][a-zA-Z0-9_$.]*(?:<[^>*\\n]+>)?)",
+                            "captures": {
+                                "1": {
+                                    "name": "storage.type.class.jsdoc"
+                                },
+                                "2": {
+                                    "name": "entity.name.type.instance.jsdoc"
+                                }
+                            }
+                        },
+                        {
+                            "match": "(@(?:param|arg|argument|template|typeParam|property|prop|typedef|callback))\\s+(?:(\\{)((?!@)[^}]*)(\\})\\s+)?(\\[?\\s*(?:\\.\\.\\.)?[a-zA-Z_$][a-zA-Z0-9_$.]*\\s*(?:=[^\\]]*)?\\]?)",
+                            "captures": {
+                                "1": {
+                                    "name": "storage.type.class.jsdoc"
+                                },
+                                "2": {
+                                    "name": "punctuation.definition.bracket.curly.begin.jsdoc"
+                                },
+                                "3": {
+                                    "name": "entity.name.type.instance.jsdoc"
+                                },
+                                "4": {
+                                    "name": "punctuation.definition.bracket.curly.end.jsdoc"
+                                },
+                                "5": {
+                                    "name": "variable.other.jsdoc"
+                                }
+                            }
+                        },
+                        {
+                            "match": "(\\{)(@(?:link(?:code|plain)?|tutorial))\\s+([^}]+)(\\})",
+                            "captures": {
+                                "1": {
+                                    "name": "punctuation.definition.bracket.curly.begin.jsdoc"
+                                },
+                                "2": {
+                                    "name": "storage.type.class.jsdoc"
+                                },
+                                "3": {
+                                    "name": "variable.other.description.jsdoc"
+                                },
+                                "4": {
+                                    "name": "punctuation.definition.bracket.curly.end.jsdoc"
+                                }
+                            }
+                        },
+                        {
+                            "match": "(@[a-zA-Z][a-zA-Z0-9_-]*)(?:\\s+(\\{)((?!@)[^}]*)(\\}))?",
+                            "captures": {
+                                "1": {
+                                    "name": "storage.type.class.jsdoc"
+                                },
+                                "2": {
+                                    "name": "punctuation.definition.bracket.curly.begin.jsdoc"
+                                },
+                                "3": {
+                                    "name": "entity.name.type.instance.jsdoc"
+                                },
+                                "4": {
+                                    "name": "punctuation.definition.bracket.curly.end.jsdoc"
+                                }
+                            }
+                        },
+                        {
+                            "match": "(\\[)([^\\]]+)(\\])(\\()([^)\\s]+)(\\))",
+                            "captures": {
+                                "1": {
+                                    "name": "punctuation.definition.string.begin.markdown"
+                                },
+                                "2": {
+                                    "name": "string.other.link.title.markdown"
+                                },
+                                "3": {
+                                    "name": "punctuation.definition.string.end.markdown"
+                                },
+                                "4": {
+                                    "name": "punctuation.definition.metadata.markdown"
+                                },
+                                "5": {
+                                    "name": "markup.underline.link.markdown"
+                                },
+                                "6": {
+                                    "name": "punctuation.definition.metadata.markdown"
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "comment.block.tsx",
+                    "begin": "/\\*",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.comment.tsx"
+                        }
+                    },
+                    "end": "\\*/",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.comment.tsx"
+                        }
+                    }
+                },
+                {
+                    "name": "comment.line.double-slash.tsx",
+                    "begin": "//",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.comment.tsx"
+                        }
+                    },
+                    "end": "$"
+                }
+            ]
+        },
+        "strings": {
+            "patterns": [
+                {
+                    "name": "string.template.raw.tsx",
+                    "begin": "\\b(String)(\\.)(raw)\\s*(`)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "support.class.builtin.tsx"
+                        },
+                        "2": {
+                            "name": "punctuation.accessor.tsx"
+                        },
+                        "3": {
+                            "name": "entity.name.function.tsx"
+                        },
+                        "4": {
+                            "name": "punctuation.definition.string.template.begin.tsx"
+                        }
+                    },
+                    "end": "`",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.string.template.end.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#template-substitution"
+                        }
+                    ]
+                },
+                {
+                    "name": "string.quoted.double.tsx",
+                    "begin": "\"",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.string.begin.tsx"
+                        }
+                    },
+                    "end": "\"",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.string.end.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#string-escape"
+                        }
+                    ]
+                },
+                {
+                    "name": "string.quoted.single.tsx",
+                    "begin": "'",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.string.begin.tsx"
+                        }
+                    },
+                    "end": "'",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.string.end.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#string-escape"
+                        }
+                    ]
+                },
+                {
+                    "name": "string.template.tsx",
+                    "begin": "`",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.string.template.begin.tsx"
+                        }
+                    },
+                    "end": "`",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.string.template.end.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#string-escape"
+                        },
+                        {
+                            "include": "#template-substitution"
+                        }
+                    ]
+                }
+            ]
+        },
+        "string-escape": {
+            "patterns": [
+                {
+                    "name": "constant.character.escape.tsx",
+                    "match": "\\\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|u\\{[0-9a-fA-F]+\\}|[btnvfr'\"0\\\\]|.)"
+                }
+            ]
+        },
+        "template-substitution": {
+            "name": "meta.template.expression.tsx",
+            "begin": "\\$\\{",
+            "beginCaptures": {
+                "0": {
+                    "name": "punctuation.definition.template-expression.begin.tsx"
+                }
+            },
+            "end": "\\}",
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.definition.template-expression.end.tsx"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#expression"
+                }
+            ]
+        },
+        "regex": {
+            "name": "string.regexp.tsx",
+            "begin": "(?:^|(?<=[=(:,\\[!&|?{};]|\\breturn\\b|\\bcase\\b|\\bthrow\\b))\\s*(/)(?![/*])",
+            "beginCaptures": {
+                "1": {
+                    "name": "punctuation.definition.string.begin.tsx"
+                }
+            },
+            "end": "(/)([dgimsuvy]*)",
+            "endCaptures": {
+                "1": {
+                    "name": "punctuation.definition.string.end.tsx"
+                },
+                "2": {
+                    "name": "keyword.other.tsx"
+                }
+            },
+            "patterns": [
+                {
+                    "name": "constant.character.character-class.regexp",
+                    "match": "\\\\[dDwWsSbB]",
+                    "end": "(/)([dgimsuvy]*)"
+                },
+                {
+                    "name": "constant.character.escape.tsx",
+                    "match": "\\\\(?:c[a-zA-Z]|x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|u\\{[0-9a-fA-F]+\\}|.)"
+                },
+                {
+                    "name": "constant.other.character-class.set.regexp",
+                    "begin": "\\[",
+                    "end": "\\]",
+                    "patterns": [
+                        {
+                            "name": "constant.character.character-class.regexp",
+                            "match": "\\\\[dDwWsSbB]"
+                        },
+                        {
+                            "name": "constant.character.escape.tsx",
+                            "match": "\\\\(?:c[a-zA-Z]|.)"
+                        }
+                    ]
+                },
+                {
+                    "name": "keyword.control.anchor.regexp",
+                    "match": "[\\^$]"
+                },
+                {
+                    "name": "keyword.operator.quantifier.regexp",
+                    "match": "(?:[?*+]|\\{\\d+(?:,\\d*)?\\})\\??"
+                },
+                {
+                    "name": "keyword.operator.or.regexp",
+                    "match": "\\|"
+                }
+            ]
+        },
+        "numbers": {
+            "patterns": [
+                {
+                    "name": "constant.numeric.hex.tsx",
+                    "match": "\\b0[xX][0-9a-fA-F](?:_?[0-9a-fA-F])*n?\\b"
+                },
+                {
+                    "name": "constant.numeric.binary.tsx",
+                    "match": "\\b0[bB][01](?:_?[01])*n?\\b"
+                },
+                {
+                    "name": "constant.numeric.octal.tsx",
+                    "match": "\\b0[oO][0-7](?:_?[0-7])*n?\\b"
+                },
+                {
+                    "name": "constant.numeric.decimal.tsx",
+                    "match": "(?:\\b[0-9](?:_?[0-9])*(?:\\.(?:[0-9](?:_?[0-9])*)?)?|\\.[0-9](?:_?[0-9])*)(?:[eE][+-]?[0-9](?:_?[0-9])*)?n?\\b"
+                }
+            ]
+        },
+        "decorators": {
+            "patterns": [
+                {
+                    "name": "meta.decorator.tsx",
+                    "match": "(@)([_$a-zA-Z][_$a-zA-Z0-9]*(?:\\.[_$a-zA-Z][_$a-zA-Z0-9]*)*)(?=\\s*(?:<[^>=]*>)?\\s*\\()",
+                    "captures": {
+                        "1": {
+                            "name": "punctuation.decorator.tsx"
+                        },
+                        "2": {
+                            "name": "entity.name.function.tsx"
+                        }
+                    }
+                },
+                {
+                    "name": "meta.decorator.tsx",
+                    "match": "(@)([_$a-zA-Z][_$a-zA-Z0-9]*(?:\\.[_$a-zA-Z][_$a-zA-Z0-9]*)*)",
+                    "captures": {
+                        "1": {
+                            "name": "punctuation.decorator.tsx"
+                        },
+                        "2": {
+                            "name": "variable.other.readwrite.tsx"
+                        }
+                    }
+                }
+            ]
+        },
+        "import-export": {
+            "patterns": [
+                {
+                    "name": "meta.import.tsx",
+                    "begin": "\\b(import)\\b(?!\\s*[.(])",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.control.import.tsx"
+                        }
+                    },
+                    "end": ";|(?=$|\\n)(?<=['\"])",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.terminator.statement.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#strings"
+                        },
+                        {
+                            "include": "#import-export-block"
+                        },
+                        {
+                            "include": "#import-attributes"
+                        },
+                        {
+                            "name": "keyword.control.from.tsx",
+                            "match": "(?<![.$])\\b(?:from)\\b(?!\\$)"
+                        },
+                        {
+                            "name": "keyword.control.as.tsx",
+                            "match": "(?<![.$])\\b(?:as)\\b(?!\\$)"
+                        },
+                        {
+                            "name": "keyword.control.import.tsx",
+                            "match": "(?<![.$])\\b(?:source|defer|type)\\b(?!\\$)"
+                        },
+                        {
+                            "name": "keyword.control.default.tsx",
+                            "match": "(?<![.$])\\b(?:default)\\b(?!\\$)"
+                        },
+                        {
+                            "name": "keyword.control.with.tsx",
+                            "match": "(?<![.$])\\b(?:with)\\b(?!\\$)"
+                        },
+                        {
+                            "name": "keyword.control.assert.tsx",
+                            "match": "(?<![.$])\\b(?:assert)\\b(?!\\$)"
+                        },
+                        {
+                            "name": "keyword.control.require.tsx",
+                            "match": "(?<![.$])\\b(?:require)\\b(?!\\$)"
+                        },
+                        {
+                            "name": "constant.language.import-export-all.tsx",
+                            "match": "\\*"
+                        },
+                        {
+                            "name": "keyword.operator.assignment.tsx",
+                            "match": "="
+                        },
+                        {
+                            "name": "punctuation.separator.comma.tsx",
+                            "match": ","
+                        },
+                        {
+                            "name": "meta.brace.round.tsx",
+                            "match": "[()]"
+                        },
+                        {
+                            "name": "variable.other.readwrite.alias.tsx",
+                            "match": "\\b[_$a-zA-Z][_$a-zA-Z0-9]*\\b"
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.export.tsx",
+                    "begin": "\\b(export)\\b(?=\\s+(?:type\\s*\\{|\\{|\\*|from\\b|as\\s+namespace\\b|=))",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.control.export.tsx"
+                        }
+                    },
+                    "end": ";|(?=$|\\n)(?<=['\"])",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.terminator.statement.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#strings"
+                        },
+                        {
+                            "include": "#import-export-block"
+                        },
+                        {
+                            "include": "#import-attributes"
+                        },
+                        {
+                            "name": "keyword.control.from.tsx",
+                            "match": "(?<![.$])\\b(?:from)\\b(?!\\$)"
+                        },
+                        {
+                            "name": "keyword.control.as.tsx",
+                            "match": "(?<![.$])\\b(?:as)\\b(?!\\$)"
+                        },
+                        {
+                            "name": "keyword.control.import.tsx",
+                            "match": "(?<![.$])\\b(?:source|defer|type)\\b(?!\\$)"
+                        },
+                        {
+                            "name": "keyword.control.default.tsx",
+                            "match": "(?<![.$])\\b(?:default)\\b(?!\\$)"
+                        },
+                        {
+                            "name": "keyword.control.with.tsx",
+                            "match": "(?<![.$])\\b(?:with)\\b(?!\\$)"
+                        },
+                        {
+                            "name": "keyword.control.assert.tsx",
+                            "match": "(?<![.$])\\b(?:assert)\\b(?!\\$)"
+                        },
+                        {
+                            "name": "keyword.control.require.tsx",
+                            "match": "(?<![.$])\\b(?:require)\\b(?!\\$)"
+                        },
+                        {
+                            "name": "storage.type.namespace.tsx",
+                            "match": "\\bnamespace\\b"
+                        },
+                        {
+                            "name": "constant.language.import-export-all.tsx",
+                            "match": "\\*"
+                        },
+                        {
+                            "name": "keyword.operator.assignment.tsx",
+                            "match": "="
+                        },
+                        {
+                            "name": "punctuation.separator.comma.tsx",
+                            "match": ","
+                        },
+                        {
+                            "name": "variable.other.readwrite.alias.tsx",
+                            "match": "\\b[_$a-zA-Z][_$a-zA-Z0-9]*\\b"
+                        }
+                    ]
+                },
+                {
+                    "name": "keyword.control.export.tsx",
+                    "match": "(?<![.$])\\bexport\\b(?!\\$)"
+                }
+            ]
+        },
+        "import-export-block": {
+            "name": "meta.block.tsx",
+            "begin": "\\{",
+            "beginCaptures": {
+                "0": {
+                    "name": "punctuation.definition.block.tsx"
+                }
+            },
+            "end": "\\}",
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.definition.block.tsx"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#strings"
+                },
+                {
+                    "name": "keyword.control.import.tsx",
+                    "match": "\\btype\\b(?=\\s+[a-zA-Z_$'\"])"
+                },
+                {
+                    "name": "keyword.control.as.tsx",
+                    "match": "\\bas\\b"
+                },
+                {
+                    "name": "punctuation.separator.comma.tsx",
+                    "match": ","
+                },
+                {
+                    "name": "variable.other.readwrite.alias.tsx",
+                    "match": "\\b[_$a-zA-Z][_$a-zA-Z0-9]*\\b"
+                }
+            ]
+        },
+        "import-attributes": {
+            "name": "meta.import-attributes.tsx",
+            "begin": "\\b(with|assert)\\s*(\\{)",
+            "beginCaptures": {
+                "1": {
+                    "name": "keyword.control.with.tsx"
+                },
+                "2": {
+                    "name": "punctuation.definition.block.tsx"
+                }
+            },
+            "end": "\\}",
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.definition.block.tsx"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#strings"
+                },
+                {
+                    "name": "punctuation.separator.key-value.tsx",
+                    "match": ":"
+                },
+                {
+                    "name": "punctuation.separator.comma.tsx",
+                    "match": ","
+                },
+                {
+                    "name": "meta.object-literal.key.tsx",
+                    "match": "\\b[_$a-zA-Z][_$a-zA-Z0-9]*\\b"
+                }
+            ]
+        },
+        "class-declaration": {
+            "name": "meta.class.tsx",
+            "begin": "(?<![.$])\\b(?:(abstract)\\s+)?(class)\\b(?:\\s+([_$a-zA-Z][_$a-zA-Z0-9]*))?",
+            "beginCaptures": {
+                "1": {
+                    "name": "storage.modifier.tsx"
+                },
+                "2": {
+                    "name": "storage.type.class.tsx"
+                },
+                "3": {
+                    "name": "entity.name.type.class.tsx"
+                }
+            },
+            "end": "(?<=\\})",
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#type-parameters"
+                },
+                {
+                    "include": "#heritage-clause"
+                },
+                {
+                    "include": "#class-body"
+                }
+            ]
+        },
+        "class-body": {
+            "name": "meta.class.body.tsx",
+            "begin": "\\{",
+            "beginCaptures": {
+                "0": {
+                    "name": "punctuation.definition.block.tsx"
+                }
+            },
+            "end": "\\}",
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.definition.block.tsx"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#decorators"
+                },
+                {
+                    "name": "meta.block.static.tsx",
+                    "begin": "\\b(static)\\s*(?=\\{)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.modifier.tsx"
+                        }
+                    },
+                    "end": "(?<=\\})",
+                    "patterns": [
+                        {
+                            "include": "#block"
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.method.declaration.tsx",
+                    "begin": "\\b(constructor)\\s*(?=\\()",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.type.tsx"
+                        }
+                    },
+                    "end": "(?<=\\})|;|(?=$)(?<![({\\[,:])",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.terminator.statement.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#parameters"
+                        },
+                        {
+                            "include": "#block"
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.indexer.declaration.tsx",
+                    "begin": "\\[(?=\\s*[a-zA-Z_$][a-zA-Z0-9_$]*\\s*:)",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "meta.brace.square.tsx"
+                        }
+                    },
+                    "end": "\\]",
+                    "endCaptures": {
+                        "0": {
+                            "name": "meta.brace.square.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "match": "\\b([_$a-zA-Z][_$a-zA-Z0-9]*)\\s*(?=:)",
+                            "captures": {
+                                "1": {
+                                    "name": "variable.parameter.tsx"
+                                }
+                            }
+                        },
+                        {
+                            "include": "#type-annotation"
+                        }
+                    ]
+                },
+                {
+                    "begin": "\\[",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "meta.brace.square.tsx"
+                        }
+                    },
+                    "end": "\\]",
+                    "endCaptures": {
+                        "0": {
+                            "name": "meta.brace.square.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                },
+                {
+                    "name": "storage.modifier.tsx",
+                    "match": "(?<![.$])\\b(?:protected|abstract|accessor|override|readonly|declare|private|public|static|out)\\b(?!\\$)"
+                },
+                {
+                    "name": "storage.modifier.async.tsx",
+                    "match": "(?<![.$])\\b(?:async)\\b(?!\\$)"
+                },
+                {
+                    "name": "storage.type.property.tsx",
+                    "match": "(?<![.$])\\b(?:get|set)\\b(?!\\$)"
+                },
+                {
+                    "name": "meta.method.declaration.tsx",
+                    "begin": "(?:(\\*?)\\s*)(#?[_$a-zA-Z][_$a-zA-Z0-9]*)(\\?)?(?=\\s*(?:<[^>]*>\\s*)?\\()",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.generator.asterisk.tsx"
+                        },
+                        "2": {
+                            "name": "entity.name.function.tsx"
+                        },
+                        "3": {
+                            "name": "keyword.operator.optional.tsx"
+                        }
+                    },
+                    "end": "(?<=\\})|;|(?=$)(?<![({\\[,:|&=>])",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.terminator.statement.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#type-parameters"
+                        },
+                        {
+                            "include": "#parameters"
+                        },
+                        {
+                            "include": "#return-type"
+                        },
+                        {
+                            "include": "#block"
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.field.declaration.tsx",
+                    "match": "(#?[_$a-zA-Z][_$a-zA-Z0-9]*)([?!])?(?=\\s*(?:[:=;}]|$))",
+                    "captures": {
+                        "1": {
+                            "name": "variable.object.property.tsx"
+                        },
+                        "2": {
+                            "name": "keyword.operator.optional.tsx"
+                        }
+                    }
+                },
+                {
+                    "include": "#type-annotation"
+                },
+                {
+                    "begin": "=",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "keyword.operator.assignment.tsx"
+                        }
+                    },
+                    "end": ";|(?=[}])|(?=$)(?<![=,({\\[+\\-*/&|?:])",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.terminator.statement.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                },
+                {
+                    "include": "#strings"
+                },
+                {
+                    "include": "#numbers"
+                },
+                {
+                    "include": "#block"
+                },
+                {
+                    "name": "punctuation.terminator.statement.tsx",
+                    "match": ";"
+                }
+            ]
+        },
+        "interface-declaration": {
+            "name": "meta.interface.tsx",
+            "begin": "(?<![.$])\\b(interface)\\s+([_$a-zA-Z][_$a-zA-Z0-9]*)",
+            "beginCaptures": {
+                "1": {
+                    "name": "storage.type.interface.tsx"
+                },
+                "2": {
+                    "name": "entity.name.type.interface.tsx"
+                }
+            },
+            "end": "(?<=\\})",
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#type-parameters"
+                },
+                {
+                    "include": "#heritage-clause"
+                },
+                {
+                    "include": "#interface-body"
+                }
+            ]
+        },
+        "interface-body": {
+            "name": "meta.interface.body.tsx",
+            "begin": "\\{",
+            "beginCaptures": {
+                "0": {
+                    "name": "punctuation.definition.block.tsx"
+                }
+            },
+            "end": "\\}",
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.definition.block.tsx"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#type-members"
+                }
+            ]
+        },
+        "type-members": {
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "name": "storage.modifier.tsx",
+                    "match": "(?<![.$])\\b(?:readonly|new)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.operator.type.modifier.tsx",
+                    "match": "[+-](?=readonly\\b|\\?)"
+                },
+                {
+                    "begin": "\\[",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "meta.brace.square.tsx"
+                        }
+                    },
+                    "end": "\\]",
+                    "endCaptures": {
+                        "0": {
+                            "name": "meta.brace.square.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "name": "keyword.operator.expression.in.tsx",
+                            "match": "\\bin\\b"
+                        },
+                        {
+                            "name": "keyword.control.as.tsx",
+                            "match": "\\bas\\b"
+                        },
+                        {
+                            "match": "\\b([_$a-zA-Z][_$a-zA-Z0-9]*)\\s*(?=:)",
+                            "captures": {
+                                "1": {
+                                    "name": "variable.parameter.tsx"
+                                }
+                            }
+                        },
+                        {
+                            "include": "#type-annotation"
+                        },
+                        {
+                            "include": "#type"
+                        }
+                    ]
+                },
+                {
+                    "match": "([_$a-zA-Z][_$a-zA-Z0-9]*)(\\?)?(?=\\s*(?:<[^>]*>\\s*)?\\()",
+                    "captures": {
+                        "1": {
+                            "name": "entity.name.function.tsx"
+                        },
+                        "2": {
+                            "name": "keyword.operator.optional.tsx"
+                        }
+                    }
+                },
+                {
+                    "match": "([_$a-zA-Z][_$a-zA-Z0-9]*)(\\?)?(?=\\s*:)",
+                    "captures": {
+                        "1": {
+                            "name": "variable.object.property.tsx"
+                        },
+                        "2": {
+                            "name": "keyword.operator.optional.tsx"
+                        }
+                    }
+                },
+                {
+                    "include": "#strings"
+                },
+                {
+                    "include": "#numbers"
+                },
+                {
+                    "include": "#type-parameters"
+                },
+                {
+                    "include": "#parameters"
+                },
+                {
+                    "include": "#return-type"
+                },
+                {
+                    "name": "punctuation.terminator.statement.tsx",
+                    "match": "[;,]"
+                }
+            ]
+        },
+        "type-alias-declaration": {
+            "name": "meta.type.declaration.tsx",
+            "begin": "(?<![.$])\\b(type)\\s+([_$a-zA-Z][_$a-zA-Z0-9]*)(?=\\s*[<=])",
+            "beginCaptures": {
+                "1": {
+                    "name": "storage.type.type.tsx"
+                },
+                "2": {
+                    "name": "entity.name.type.alias.tsx"
+                }
+            },
+            "end": ";|(?=^\\s*(?:(?:interface|namespace|abstract|continue|debugger|function|declare|default|finally|export|import|module|return|switch|async|await|break|catch|class|const|throw|using|while|yield|case|else|enum|type|with|for|let|try|var|do|if)\\b|@|\\}))",
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.terminator.statement.tsx"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#type-parameters"
+                },
+                {
+                    "begin": "=",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "keyword.operator.assignment.tsx"
+                        }
+                    },
+                    "end": "(?=;)|(?=^\\s*(?:(?:interface|namespace|abstract|continue|debugger|function|declare|default|finally|export|import|module|return|switch|async|await|break|catch|class|const|throw|using|while|yield|case|else|enum|type|with|for|let|try|var|do|if)\\b|@|\\}))",
+                    "patterns": [
+                        {
+                            "include": "#type"
+                        }
+                    ]
+                }
+            ]
+        },
+        "enum-declaration": {
+            "name": "meta.enum.declaration.tsx",
+            "begin": "(?<![.$])\\b(?:(const)\\s+)?(enum)\\s+([_$a-zA-Z][_$a-zA-Z0-9]*)",
+            "beginCaptures": {
+                "1": {
+                    "name": "storage.modifier.tsx"
+                },
+                "2": {
+                    "name": "storage.type.enum.tsx"
+                },
+                "3": {
+                    "name": "entity.name.type.enum.tsx"
+                }
+            },
+            "end": "(?<=\\})",
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "begin": "\\{",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.block.tsx"
+                        }
+                    },
+                    "end": "\\}",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.block.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "match": "\\b([_$a-zA-Z][_$a-zA-Z0-9]*)\\b(?=\\s*(?:[=,}]|$))",
+                            "captures": {
+                                "1": {
+                                    "name": "variable.other.enummember.tsx"
+                                }
+                            }
+                        },
+                        {
+                            "begin": "=",
+                            "beginCaptures": {
+                                "0": {
+                                    "name": "keyword.operator.assignment.tsx"
+                                }
+                            },
+                            "end": ",|(?=\\})",
+                            "endCaptures": {
+                                "0": {
+                                    "name": "punctuation.separator.comma.tsx"
+                                }
+                            },
+                            "patterns": [
+                                {
+                                    "include": "#expression"
+                                }
+                            ]
+                        },
+                        {
+                            "include": "#strings"
+                        },
+                        {
+                            "name": "punctuation.separator.comma.tsx",
+                            "match": ","
+                        }
+                    ]
+                }
+            ]
+        },
+        "namespace-declaration": {
+            "name": "meta.namespace.declaration.tsx",
+            "begin": "(?<![.$])\\b(namespace|module)\\s+(?:([_$a-zA-Z][_$a-zA-Z0-9]*(?:\\.[_$a-zA-Z][_$a-zA-Z0-9]*)*)|(\"[^\"]*\"|'[^']*'))",
+            "beginCaptures": {
+                "1": {
+                    "name": "storage.type.namespace.tsx"
+                },
+                "2": {
+                    "name": "entity.name.type.module.tsx"
+                },
+                "3": {
+                    "name": "string.quoted.double.tsx"
+                }
+            },
+            "end": "(?<=\\})|;",
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.terminator.statement.tsx"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#import-attributes"
+                },
+                {
+                    "include": "#block"
+                }
+            ]
+        },
+        "function-declaration": {
+            "name": "meta.function.tsx",
+            "begin": "(?<![.$])\\b(?:(async)\\s+)?(function)\\s*(\\*?)\\s*(?:([_$a-zA-Z][_$a-zA-Z0-9]*))?(?=\\s*[(<])",
+            "beginCaptures": {
+                "1": {
+                    "name": "storage.modifier.async.tsx"
+                },
+                "2": {
+                    "name": "storage.type.function.tsx"
+                },
+                "3": {
+                    "name": "keyword.generator.asterisk.tsx"
+                },
+                "4": {
+                    "name": "entity.name.function.tsx"
+                }
+            },
+            "end": "(?<=\\})|;|(?=$)(?<![({\\[,:|&=>])",
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.terminator.statement.tsx"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#type-parameters"
+                },
+                {
+                    "include": "#parameters"
+                },
+                {
+                    "include": "#return-type"
+                },
+                {
+                    "include": "#block"
+                }
+            ]
+        },
+        "variable-declaration": {
+            "patterns": [
+                {
+                    "name": "meta.var.expr.tsx",
+                    "begin": "(?<![.$])\\b(const)\\b(?!\\s+enum\\b)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.type.tsx"
+                        }
+                    },
+                    "end": "(?=[;})])|(?=$)(?<![=,({\\[+\\-*/&|?:])|(?=\\bin\\b|\\bof\\b)|(?=^\\s*(?:(?:interface|namespace|abstract|continue|debugger|function|declare|default|finally|export|import|module|return|switch|async|await|break|catch|class|const|throw|using|while|yield|case|else|enum|type|with|for|let|try|var|do|if)\\b|@|\\}))",
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#binding-pattern-const"
+                        },
+                        {
+                            "match": "\\b([_$a-zA-Z][_$a-zA-Z0-9]*)(!)?(?=\\s*(?:/\\*.*?\\*/\\s*)*(?:[:=,;]|$)|\\s+(?:in|of)\\b)",
+                            "captures": {
+                                "1": {
+                                    "name": "variable.other.constant.tsx"
+                                },
+                                "2": {
+                                    "name": "keyword.operator.definiteassignment.tsx"
+                                }
+                            }
+                        },
+                        {
+                            "include": "#type-annotation"
+                        },
+                        {
+                            "begin": "=",
+                            "beginCaptures": {
+                                "0": {
+                                    "name": "keyword.operator.assignment.tsx"
+                                }
+                            },
+                            "end": "(?=[;})])|(?=$)(?<![=,({\\[+\\-*/&|?:])|,(?=\\s*(?:[a-zA-Z_$\\[{]))",
+                            "endCaptures": {
+                                "0": {
+                                    "name": "punctuation.separator.comma.tsx"
+                                }
+                            },
+                            "patterns": [
+                                {
+                                    "include": "#expression"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "punctuation.separator.comma.tsx",
+                            "match": ","
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.var.expr.tsx",
+                    "begin": "(?<![.$])\\b(?:(?:(await)[ \\t]+)?(using)(?=[ \\t]+[a-zA-Z_$])|(let|var)\\b)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.control.flow.tsx"
+                        },
+                        "2": {
+                            "name": "storage.type.tsx"
+                        },
+                        "3": {
+                            "name": "storage.type.tsx"
+                        }
+                    },
+                    "end": "(?=[;})])|(?=$)(?<![=,({\\[+\\-*/&|?:])|(?=\\bin\\b|\\bof\\b)|(?=^\\s*(?:(?:interface|namespace|abstract|continue|debugger|function|declare|default|finally|export|import|module|return|switch|async|await|break|catch|class|const|throw|using|while|yield|case|else|enum|type|with|for|let|try|var|do|if)\\b|@|\\}))",
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#binding-pattern"
+                        },
+                        {
+                            "match": "\\b([_$a-zA-Z][_$a-zA-Z0-9]*)(!)?(?=\\s*(?:/\\*.*?\\*/\\s*)*(?:[:=,;]|$)|\\s+(?:in|of)\\b)",
+                            "captures": {
+                                "1": {
+                                    "name": "variable.other.readwrite.tsx"
+                                },
+                                "2": {
+                                    "name": "keyword.operator.definiteassignment.tsx"
+                                }
+                            }
+                        },
+                        {
+                            "include": "#type-annotation"
+                        },
+                        {
+                            "begin": "=",
+                            "beginCaptures": {
+                                "0": {
+                                    "name": "keyword.operator.assignment.tsx"
+                                }
+                            },
+                            "end": "(?=[;})])|(?=$)(?<![=,({\\[+\\-*/&|?:])|,(?=\\s*(?:[a-zA-Z_$\\[{]))",
+                            "endCaptures": {
+                                "0": {
+                                    "name": "punctuation.separator.comma.tsx"
+                                }
+                            },
+                            "patterns": [
+                                {
+                                    "include": "#expression"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "punctuation.separator.comma.tsx",
+                            "match": ","
+                        }
+                    ]
+                }
+            ]
+        },
+        "binding-pattern-const": {
+            "patterns": [
+                {
+                    "begin": "\\{",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.binding-pattern.object.tsx"
+                        }
+                    },
+                    "end": "\\}",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.binding-pattern.object.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#binding-pattern-const"
+                        },
+                        {
+                            "name": "keyword.operator.rest.tsx",
+                            "match": "\\.\\.\\."
+                        },
+                        {
+                            "match": "\\b([_$a-zA-Z][_$a-zA-Z0-9]*)\\s*(:)",
+                            "captures": {
+                                "1": {
+                                    "name": "meta.object-literal.key.tsx"
+                                },
+                                "2": {
+                                    "name": "punctuation.separator.key-value.tsx"
+                                }
+                            }
+                        },
+                        {
+                            "begin": "=",
+                            "beginCaptures": {
+                                "0": {
+                                    "name": "keyword.operator.assignment.tsx"
+                                }
+                            },
+                            "end": "(?=[,}])",
+                            "patterns": [
+                                {
+                                    "include": "#expression"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "variable.other.constant.object.tsx",
+                            "match": "\\b[_$a-zA-Z][_$a-zA-Z0-9]*\\b"
+                        },
+                        {
+                            "name": "punctuation.separator.comma.tsx",
+                            "match": ","
+                        }
+                    ]
+                },
+                {
+                    "begin": "\\[",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.binding-pattern.array.tsx"
+                        }
+                    },
+                    "end": "\\]",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.binding-pattern.array.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#binding-pattern-const"
+                        },
+                        {
+                            "name": "keyword.operator.rest.tsx",
+                            "match": "\\.\\.\\."
+                        },
+                        {
+                            "begin": "=",
+                            "beginCaptures": {
+                                "0": {
+                                    "name": "keyword.operator.assignment.tsx"
+                                }
+                            },
+                            "end": "(?=[,\\]])",
+                            "patterns": [
+                                {
+                                    "include": "#expression"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "variable.other.constant.tsx",
+                            "match": "\\b[_$a-zA-Z][_$a-zA-Z0-9]*\\b"
+                        },
+                        {
+                            "name": "punctuation.separator.comma.tsx",
+                            "match": ","
+                        }
+                    ]
+                }
+            ]
+        },
+        "binding-pattern": {
+            "patterns": [
+                {
+                    "begin": "\\{",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.binding-pattern.object.tsx"
+                        }
+                    },
+                    "end": "\\}",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.binding-pattern.object.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#binding-pattern"
+                        },
+                        {
+                            "name": "keyword.operator.rest.tsx",
+                            "match": "\\.\\.\\."
+                        },
+                        {
+                            "match": "\\b([_$a-zA-Z][_$a-zA-Z0-9]*)\\s*(:)",
+                            "captures": {
+                                "1": {
+                                    "name": "meta.object-literal.key.tsx"
+                                },
+                                "2": {
+                                    "name": "punctuation.separator.key-value.tsx"
+                                }
+                            }
+                        },
+                        {
+                            "begin": "=",
+                            "beginCaptures": {
+                                "0": {
+                                    "name": "keyword.operator.assignment.tsx"
+                                }
+                            },
+                            "end": "(?=[,}])",
+                            "patterns": [
+                                {
+                                    "include": "#expression"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "variable.other.readwrite.tsx",
+                            "match": "\\b[_$a-zA-Z][_$a-zA-Z0-9]*\\b"
+                        },
+                        {
+                            "name": "punctuation.separator.comma.tsx",
+                            "match": ","
+                        }
+                    ]
+                },
+                {
+                    "begin": "\\[",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.binding-pattern.array.tsx"
+                        }
+                    },
+                    "end": "\\]",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.binding-pattern.array.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#binding-pattern"
+                        },
+                        {
+                            "name": "keyword.operator.rest.tsx",
+                            "match": "\\.\\.\\."
+                        },
+                        {
+                            "begin": "=",
+                            "beginCaptures": {
+                                "0": {
+                                    "name": "keyword.operator.assignment.tsx"
+                                }
+                            },
+                            "end": "(?=[,\\]])",
+                            "patterns": [
+                                {
+                                    "include": "#expression"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "variable.other.readwrite.tsx",
+                            "match": "\\b[_$a-zA-Z][_$a-zA-Z0-9]*\\b"
+                        },
+                        {
+                            "name": "punctuation.separator.comma.tsx",
+                            "match": ","
+                        }
+                    ]
+                }
+            ]
+        },
+        "heritage-clause": {
+            "name": "meta.heritage-clause.tsx",
+            "begin": "\\b(extends|implements)\\b",
+            "beginCaptures": {
+                "1": {
+                    "name": "storage.modifier.tsx"
+                }
+            },
+            "end": "(?=\\{|\\bimplements\\b)",
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#type-arguments"
+                },
+                {
+                    "name": "punctuation.separator.comma.tsx",
+                    "match": ","
+                },
+                {
+                    "name": "punctuation.accessor.tsx",
+                    "match": "\\."
+                },
+                {
+                    "name": "entity.other.inherited-class.tsx",
+                    "match": "\\b[_$a-zA-Z][_$a-zA-Z0-9]*\\b"
+                }
+            ]
+        },
+        "parameters": {
+            "name": "meta.parameters.tsx",
+            "begin": "\\(",
+            "beginCaptures": {
+                "0": {
+                    "name": "punctuation.definition.parameters.begin.tsx"
+                }
+            },
+            "end": "\\)",
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.definition.parameters.end.tsx"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#decorators"
+                },
+                {
+                    "name": "storage.modifier.tsx",
+                    "match": "(?<![.$])\\b(?:override|private|protected|public|readonly)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.operator.rest.tsx",
+                    "match": "\\.\\.\\."
+                },
+                {
+                    "name": "variable.language.this.tsx",
+                    "match": "\\bthis\\b(?=\\s*:)"
+                },
+                {
+                    "include": "#binding-pattern"
+                },
+                {
+                    "match": "\\b([_$a-zA-Z][_$a-zA-Z0-9]*)(\\?)?(?=\\s*[:,=)])",
+                    "captures": {
+                        "1": {
+                            "name": "variable.parameter.tsx"
+                        },
+                        "2": {
+                            "name": "keyword.operator.optional.tsx"
+                        }
+                    }
+                },
+                {
+                    "include": "#type-annotation"
+                },
+                {
+                    "begin": "=",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "keyword.operator.assignment.tsx"
+                        }
+                    },
+                    "end": "(?=[,)])",
+                    "patterns": [
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                },
+                {
+                    "name": "punctuation.separator.parameter.tsx",
+                    "match": ","
+                }
+            ]
+        },
+        "type-parameters": {
+            "name": "meta.type.parameters.tsx",
+            "begin": "<",
+            "beginCaptures": {
+                "0": {
+                    "name": "punctuation.definition.typeparameters.begin.tsx"
+                }
+            },
+            "end": ">",
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.definition.typeparameters.end.tsx"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "name": "storage.modifier.tsx",
+                    "match": "\\b(?:const|in|out)\\b"
+                },
+                {
+                    "begin": "\\b(extends)\\b",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.modifier.tsx"
+                        }
+                    },
+                    "end": "(?=[=,>])",
+                    "patterns": [
+                        {
+                            "include": "#type"
+                        }
+                    ]
+                },
+                {
+                    "begin": "=",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "keyword.operator.assignment.tsx"
+                        }
+                    },
+                    "end": "(?=[,>])",
+                    "patterns": [
+                        {
+                            "include": "#type"
+                        }
+                    ]
+                },
+                {
+                    "name": "entity.name.type.tsx",
+                    "match": "\\b[_$a-zA-Z][_$a-zA-Z0-9]*\\b"
+                },
+                {
+                    "name": "punctuation.separator.comma.tsx",
+                    "match": ","
+                }
+            ]
+        },
+        "type-annotation": {
+            "name": "meta.type.annotation.tsx",
+            "begin": ":",
+            "beginCaptures": {
+                "0": {
+                    "name": "keyword.operator.type.annotation.tsx"
+                }
+            },
+            "end": "(?=[;,)}]|=(?!>)|\\]$)|(?=^\\s*(?:(?:interface|namespace|abstract|continue|debugger|function|declare|default|finally|export|import|module|return|switch|async|await|break|catch|class|const|throw|using|while|yield|case|else|enum|type|with|for|let|try|var|do|if)\\b|@|\\}))",
+            "patterns": [
+                {
+                    "include": "#type"
+                }
+            ]
+        },
+        "return-type": {
+            "name": "meta.return.type.tsx",
+            "begin": ":",
+            "beginCaptures": {
+                "0": {
+                    "name": "keyword.operator.type.annotation.tsx"
+                }
+            },
+            "end": "(?=[;,)}]|=(?!>))|(?=$)(?<![:|&=>])|(?:(?<=[^:|&>\\s])|(?<=[^=]>))\\s*(?=\\{)",
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "match": "\\b(asserts)\\s+(this|[_$a-zA-Z][_$a-zA-Z0-9]*)(?:\\s+(is)\\b)?",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.asserts.tsx"
+                        },
+                        "2": {
+                            "name": "variable.parameter.tsx"
+                        },
+                        "3": {
+                            "name": "keyword.operator.expression.is.tsx"
+                        }
+                    }
+                },
+                {
+                    "match": "\\b(this|[_$a-zA-Z][_$a-zA-Z0-9]*)\\s+(is)\\b",
+                    "captures": {
+                        "1": {
+                            "name": "variable.parameter.tsx"
+                        },
+                        "2": {
+                            "name": "keyword.operator.expression.is.tsx"
+                        }
+                    }
+                },
+                {
+                    "include": "#type"
+                }
+            ]
+        },
+        "arrow-return-type": {
+            "name": "meta.return.type.arrow.tsx",
+            "begin": ":",
+            "beginCaptures": {
+                "0": {
+                    "name": "keyword.operator.type.annotation.tsx"
+                }
+            },
+            "end": "(?=[{;,)}=]|=>)",
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "match": "\\b(asserts)\\s+(this|[_$a-zA-Z][_$a-zA-Z0-9]*)(?:\\s+(is)\\b)?",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.asserts.tsx"
+                        },
+                        "2": {
+                            "name": "variable.parameter.tsx"
+                        },
+                        "3": {
+                            "name": "keyword.operator.expression.is.tsx"
+                        }
+                    }
+                },
+                {
+                    "match": "\\b(this|[_$a-zA-Z][_$a-zA-Z0-9]*)\\s+(is)\\b",
+                    "captures": {
+                        "1": {
+                            "name": "variable.parameter.tsx"
+                        },
+                        "2": {
+                            "name": "keyword.operator.expression.is.tsx"
+                        }
+                    }
+                },
+                {
+                    "include": "#type"
+                }
+            ]
+        },
+        "type": {
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#type-primitives"
+                },
+                {
+                    "include": "#type-operators"
+                },
+                {
+                    "include": "#type-template-literal"
+                },
+                {
+                    "include": "#strings"
+                },
+                {
+                    "include": "#numbers"
+                },
+                {
+                    "include": "#type-tuple"
+                },
+                {
+                    "include": "#type-object"
+                },
+                {
+                    "include": "#type-paren-or-fn"
+                },
+                {
+                    "include": "#type-arguments"
+                },
+                {
+                    "include": "#type-reference"
+                }
+            ]
+        },
+        "type-primitives": {
+            "patterns": [
+                {
+                    "name": "support.type.builtin.tsx",
+                    "match": "(?<![.$])\\b(?:intrinsic|undefined|unknown|object|never|any)\\b(?!\\$)"
+                },
+                {
+                    "name": "support.type.primitive.tsx",
+                    "match": "(?<![.$])\\b(?:boolean|bigint|number|string|symbol|void)\\b(?!\\$)"
+                },
+                {
+                    "name": "constant.language.boolean.true.tsx",
+                    "match": "(?<![.$])\\b(?:true)\\b(?!\\$)"
+                },
+                {
+                    "name": "constant.language.boolean.false.tsx",
+                    "match": "(?<![.$])\\b(?:false)\\b(?!\\$)"
+                },
+                {
+                    "name": "constant.language.null.tsx",
+                    "match": "(?<![.$])\\b(?:null)\\b(?!\\$)"
+                },
+                {
+                    "name": "variable.language.this.tsx",
+                    "match": "(?<![.$])\\bthis\\b(?!\\$)"
+                }
+            ]
+        },
+        "type-operators": {
+            "patterns": [
+                {
+                    "name": "keyword.operator.expression.keyof.tsx",
+                    "match": "(?<![.$])\\b(?:keyof)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.operator.expression.typeof.tsx",
+                    "match": "(?<![.$])\\b(?:typeof)\\b(?!\\$)"
+                },
+                {
+                    "name": "storage.modifier.tsx",
+                    "match": "(?<![.$])\\b(?:abstract|readonly|extends|out)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.operator.expression.unique.tsx",
+                    "match": "(?<![.$])\\b(?:unique)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.operator.expression.infer.tsx",
+                    "match": "(?<![.$])\\b(?:infer)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.operator.expression.is.tsx",
+                    "match": "(?<![.$])\\b(?:is)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.control.asserts.tsx",
+                    "match": "(?<![.$])\\b(?:asserts)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.operator.expression.in.tsx",
+                    "match": "(?<![.$])\\b(?:in)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.operator.new.tsx",
+                    "match": "(?<![.$])\\b(?:new)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.control.as.tsx",
+                    "match": "(?<![.$])\\b(?:as)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.control.import.tsx",
+                    "match": "(?<![.$])\\b(?:import)\\b(?!\\$)"
+                },
+                {
+                    "name": "storage.type.function.arrow.tsx",
+                    "match": "=>"
+                },
+                {
+                    "name": "keyword.operator.rest.tsx",
+                    "match": "\\.\\.\\."
+                },
+                {
+                    "name": "keyword.operator.type.tsx",
+                    "match": "[|&]"
+                },
+                {
+                    "name": "keyword.operator.ternary.tsx",
+                    "match": "[?:]"
+                }
+            ]
+        },
+        "type-tuple": {
+            "name": "meta.type.tuple.tsx",
+            "begin": "\\[",
+            "beginCaptures": {
+                "0": {
+                    "name": "meta.brace.square.tsx"
+                }
+            },
+            "end": "\\]",
+            "endCaptures": {
+                "0": {
+                    "name": "meta.brace.square.tsx"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "match": "(\\.\\.\\.)?\\s*([_$a-zA-Z][_$a-zA-Z0-9]*)(\\?)?\\s*(:)",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.operator.rest.tsx"
+                        },
+                        "2": {
+                            "name": "variable.parameter.tsx"
+                        },
+                        "3": {
+                            "name": "keyword.operator.optional.tsx"
+                        },
+                        "4": {
+                            "name": "keyword.operator.type.annotation.tsx"
+                        }
+                    }
+                },
+                {
+                    "include": "#type"
+                },
+                {
+                    "name": "punctuation.separator.comma.tsx",
+                    "match": ","
+                }
+            ]
+        },
+        "type-object": {
+            "name": "meta.object.type.tsx",
+            "begin": "\\{",
+            "beginCaptures": {
+                "0": {
+                    "name": "punctuation.definition.block.tsx"
+                }
+            },
+            "end": "\\}",
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.definition.block.tsx"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#type-members"
+                }
+            ]
+        },
+        "type-paren-or-fn": {
+            "name": "meta.type.paren.cover.tsx",
+            "begin": "\\(",
+            "beginCaptures": {
+                "0": {
+                    "name": "meta.brace.round.tsx"
+                }
+            },
+            "end": "\\)",
+            "endCaptures": {
+                "0": {
+                    "name": "meta.brace.round.tsx"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "match": "(\\.\\.\\.)?\\s*([_$a-zA-Z][_$a-zA-Z0-9]*)(\\?)?\\s*(:)",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.operator.rest.tsx"
+                        },
+                        "2": {
+                            "name": "variable.parameter.tsx"
+                        },
+                        "3": {
+                            "name": "keyword.operator.optional.tsx"
+                        },
+                        "4": {
+                            "name": "keyword.operator.type.annotation.tsx"
+                        }
+                    }
+                },
+                {
+                    "include": "#type"
+                },
+                {
+                    "name": "punctuation.separator.comma.tsx",
+                    "match": ","
+                }
+            ]
+        },
+        "type-template-literal": {
+            "name": "string.template.tsx",
+            "begin": "`",
+            "beginCaptures": {
+                "0": {
+                    "name": "punctuation.definition.string.template.begin.tsx"
+                }
+            },
+            "end": "`",
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.definition.string.template.end.tsx"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#string-escape"
+                },
+                {
+                    "name": "meta.template.expression.tsx",
+                    "begin": "\\$\\{",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.template-expression.begin.tsx"
+                        }
+                    },
+                    "end": "\\}",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.template-expression.end.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#type"
+                        }
+                    ]
+                }
+            ]
+        },
+        "type-arguments": {
+            "name": "meta.type.parameters.tsx",
+            "begin": "<",
+            "beginCaptures": {
+                "0": {
+                    "name": "punctuation.definition.typeparameters.begin.tsx"
+                }
+            },
+            "end": ">",
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.definition.typeparameters.end.tsx"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#type"
+                },
+                {
+                    "name": "punctuation.separator.comma.tsx",
+                    "match": ","
+                }
+            ]
+        },
+        "type-reference": {
+            "patterns": [
+                {
+                    "match": "\\b([_$a-zA-Z][_$a-zA-Z0-9]*)\\s*(\\.)",
+                    "captures": {
+                        "1": {
+                            "name": "entity.name.type.module.tsx"
+                        },
+                        "2": {
+                            "name": "punctuation.accessor.tsx"
+                        }
+                    }
+                },
+                {
+                    "name": "entity.name.type.tsx",
+                    "match": "\\b[_$a-zA-Z][_$a-zA-Z0-9]*\\b"
+                }
+            ]
+        },
+        "type-assertion": {
+            "patterns": [
+                {
+                    "match": "\\b(as)\\s+(const)\\b",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.as.tsx"
+                        },
+                        "2": {
+                            "name": "entity.name.type.tsx"
+                        }
+                    }
+                },
+                {
+                    "name": "meta.type.assertion.tsx",
+                    "begin": "(?<=[\\w$)\\]'\"`}])\\s+(as)\\b(?=\\s*(?:$|[a-zA-Z_$(\\[{`'\"]|typeof\\b|keyof\\b|readonly\\b))",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.control.as.tsx"
+                        }
+                    },
+                    "end": "(?=[;,)}\\]])|(?=\\s*(?:&&|\\|\\||\\?\\?|===|!==|==|!=|=>))|(?=\\s+(?:as|satisfies)\\b)|(?=^\\s*(?:(?:interface|namespace|abstract|continue|debugger|function|declare|default|finally|export|import|module|return|switch|async|await|break|catch|class|const|throw|using|while|yield|case|else|enum|type|with|for|let|try|var|do|if)\\b|@|\\}))",
+                    "patterns": [
+                        {
+                            "include": "#type"
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.type.assertion.tsx",
+                    "begin": "(?<=[\\w$)\\]'\"`}])\\s+(satisfies)\\b(?=\\s*(?:$|[a-zA-Z_$(\\[{`'\"]|typeof\\b|keyof\\b|readonly\\b))",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.control.satisfies.tsx"
+                        }
+                    },
+                    "end": "(?=[;,)}\\]])|(?=\\s*(?:&&|\\|\\||\\?\\?|===|!==|==|!=|=>))|(?=\\s+(?:as|satisfies)\\b)|(?=^\\s*(?:(?:interface|namespace|abstract|continue|debugger|function|declare|default|finally|export|import|module|return|switch|async|await|break|catch|class|const|throw|using|while|yield|case|else|enum|type|with|for|let|try|var|do|if)\\b|@|\\}))",
+                    "patterns": [
+                        {
+                            "include": "#type"
+                        }
+                    ]
+                }
+            ]
+        },
+        "for-loop": {
+            "name": "meta.for.tsx",
+            "begin": "(?<![.$])\\b(for)\\b(?:\\s+(await)\\b)?\\s*(\\()",
+            "beginCaptures": {
+                "1": {
+                    "name": "keyword.control.loop.tsx"
+                },
+                "2": {
+                    "name": "keyword.control.flow.tsx"
+                },
+                "3": {
+                    "name": "meta.brace.round.tsx"
+                }
+            },
+            "end": "\\)",
+            "endCaptures": {
+                "0": {
+                    "name": "meta.brace.round.tsx"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#variable-declaration"
+                },
+                {
+                    "name": "keyword.operator.expression.of.tsx",
+                    "match": "(?<![.$])\\bof\\b(?!\\$)"
+                },
+                {
+                    "include": "#expression"
+                }
+            ]
+        },
+        "control-statements": {
+            "patterns": [
+                {
+                    "include": "#for-loop"
+                },
+                {
+                    "name": "keyword.control.flow.tsx",
+                    "match": "(?<![.$])\\b(?:continue|return|await|break|yield)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.control.switch.tsx",
+                    "match": "(?<![.$])\\b(?:switch|case)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.control.trycatch.tsx",
+                    "match": "(?<![.$])\\b(?:finally|catch|throw|try)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.other.debugger.tsx",
+                    "match": "(?<![.$])\\b(?:debugger)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.control.default.tsx",
+                    "match": "(?<![.$])\\b(?:default)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.control.loop.tsx",
+                    "match": "(?<![.$])\\b(?:while|for|do)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.control.conditional.tsx",
+                    "match": "(?<![.$])\\b(?:else|if)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.control.with.tsx",
+                    "match": "(?<![.$])\\b(?:with)\\b(?!\\$)"
+                }
+            ]
+        },
+        "arrow-function": {
+            "patterns": [
+                {
+                    "name": "meta.arrow.tsx",
+                    "begin": "(?<![.$])(?:\\b(async)\\s+(?=<(?:[^<>;{}]|<(?:[^<>;{}]|<[^<>;{}]*>)*>)*>\\s*\\()|(?=<(?:const\\s+)?[_$a-zA-Z][_$a-zA-Z0-9]*(?:\\s*,|\\s+extends\\b|\\s*=(?!>))(?:[^<>;{}]|<(?:[^<>;{}]|<[^<>;{}]*>)*>)*>\\s*\\())",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.modifier.async.tsx"
+                        }
+                    },
+                    "end": "(?<=\\})|=>(?!\\s*\\{)|(?=[;{}])",
+                    "endCaptures": {
+                        "0": {
+                            "name": "storage.type.function.arrow.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#type-parameters"
+                        },
+                        {
+                            "include": "#parameters"
+                        },
+                        {
+                            "include": "#arrow-return-type"
+                        },
+                        {
+                            "name": "meta.block.tsx",
+                            "begin": "(=>)\\s*(\\{)",
+                            "beginCaptures": {
+                                "1": {
+                                    "name": "storage.type.function.arrow.tsx"
+                                },
+                                "2": {
+                                    "name": "punctuation.definition.block.tsx"
+                                }
+                            },
+                            "end": "\\}",
+                            "endCaptures": {
+                                "0": {
+                                    "name": "punctuation.definition.block.tsx"
+                                }
+                            },
+                            "patterns": [
+                                {
+                                    "include": "#statements"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.arrow.tsx",
+                    "begin": "(?<![.$])(?:\\b(async)\\s+)?(?=\\([^()]*\\)\\s*(?::\\s*[^=>{;]+)?\\s*=>|\\(\\s*(?:\\.\\.\\.[_$a-zA-Z][_$a-zA-Z0-9]*|[_$a-zA-Z][_$a-zA-Z0-9]*\\??\\s*:))",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.modifier.async.tsx"
+                        }
+                    },
+                    "end": "(?<=\\})|=>(?!\\s*\\{)|(?=[;{}])",
+                    "endCaptures": {
+                        "0": {
+                            "name": "storage.type.function.arrow.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#parameters"
+                        },
+                        {
+                            "include": "#arrow-return-type"
+                        },
+                        {
+                            "name": "meta.block.tsx",
+                            "begin": "(=>)\\s*(\\{)",
+                            "beginCaptures": {
+                                "1": {
+                                    "name": "storage.type.function.arrow.tsx"
+                                },
+                                "2": {
+                                    "name": "punctuation.definition.block.tsx"
+                                }
+                            },
+                            "end": "\\}",
+                            "endCaptures": {
+                                "0": {
+                                    "name": "punctuation.definition.block.tsx"
+                                }
+                            },
+                            "patterns": [
+                                {
+                                    "include": "#statements"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.arrow.tsx",
+                    "begin": "(?<![.$])\\b(?:(async)\\s+)?([_$a-zA-Z][_$a-zA-Z0-9]*)\\s*(=>)\\s*(\\{)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.modifier.async.tsx"
+                        },
+                        "2": {
+                            "name": "variable.parameter.tsx"
+                        },
+                        "3": {
+                            "name": "storage.type.function.arrow.tsx"
+                        },
+                        "4": {
+                            "name": "punctuation.definition.block.tsx"
+                        }
+                    },
+                    "end": "\\}",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.block.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#statements"
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.arrow.tsx",
+                    "match": "(?<![.$])\\b(?:(async)\\s+)?([_$a-zA-Z][_$a-zA-Z0-9]*)\\s*(=>)",
+                    "captures": {
+                        "1": {
+                            "name": "storage.modifier.async.tsx"
+                        },
+                        "2": {
+                            "name": "variable.parameter.tsx"
+                        },
+                        "3": {
+                            "name": "storage.type.function.arrow.tsx"
+                        }
+                    }
+                }
+            ]
+        },
+        "object-literal": {
+            "name": "meta.objectliteral.tsx",
+            "begin": "\\{",
+            "beginCaptures": {
+                "0": {
+                    "name": "punctuation.definition.block.tsx"
+                }
+            },
+            "end": "\\}",
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.definition.block.tsx"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "name": "meta.method.declaration.tsx",
+                    "begin": "(?<![.$])\\b(?:(async)\\s+)?(?:(\\*?)\\s*)([_$a-zA-Z][_$a-zA-Z0-9]*)(?=\\s*<\\s*$)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.modifier.async.tsx"
+                        },
+                        "2": {
+                            "name": "keyword.generator.asterisk.tsx"
+                        },
+                        "3": {
+                            "name": "entity.name.function.tsx"
+                        }
+                    },
+                    "end": "(?<=\\})",
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#type-parameters"
+                        },
+                        {
+                            "include": "#parameters"
+                        },
+                        {
+                            "include": "#return-type"
+                        },
+                        {
+                            "include": "#block"
+                        }
+                    ]
+                },
+                {
+                    "match": "(?<![.$])\\b([_$a-zA-Z][_$a-zA-Z0-9]*)\\s*(:)(?!:)",
+                    "captures": {
+                        "1": {
+                            "name": "meta.object-literal.key.tsx"
+                        },
+                        "2": {
+                            "name": "punctuation.separator.key-value.tsx"
+                        }
+                    }
+                },
+                {
+                    "include": "#expression"
+                }
+            ]
+        },
+        "paren-expression": {
+            "begin": "\\(",
+            "beginCaptures": {
+                "0": {
+                    "name": "meta.brace.round.tsx"
+                }
+            },
+            "end": "\\)",
+            "endCaptures": {
+                "0": {
+                    "name": "meta.brace.round.tsx"
+                }
+            },
+            "patterns": [
+                {
+                    "begin": "^\\s*(?:(\\.\\.\\.)\\s*)?([_$a-zA-Z][_$a-zA-Z0-9]*)(\\?)?\\s*(:)(?!:)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.operator.rest.tsx"
+                        },
+                        "2": {
+                            "name": "variable.parameter.tsx"
+                        },
+                        "3": {
+                            "name": "keyword.operator.optional.tsx"
+                        },
+                        "4": {
+                            "name": "keyword.operator.type.annotation.tsx"
+                        }
+                    },
+                    "end": "(?=[,)])|=(?!>)|$",
+                    "endCaptures": {
+                        "0": {
+                            "name": "keyword.operator.assignment.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#type"
+                        }
+                    ]
+                },
+                {
+                    "include": "#expression"
+                }
+            ]
+        },
+        "new-expression": {
+            "patterns": [
+                {
+                    "name": "meta.new.tsx",
+                    "begin": "(?<![.$])\\b(new)\\s+([_$a-zA-Z][_$a-zA-Z0-9]*)(?=\\s*<)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.operator.new.tsx"
+                        },
+                        "2": {
+                            "name": "entity.name.type.tsx"
+                        }
+                    },
+                    "end": "(?<=>)|(?=[;,)\\]}]|$)",
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#type-arguments"
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.new.tsx",
+                    "match": "(?<![.$])\\b(new)\\s+([_$a-zA-Z][_$a-zA-Z0-9]*)",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.operator.new.tsx"
+                        },
+                        "2": {
+                            "name": "entity.name.type.tsx"
+                        }
+                    }
+                }
+            ]
+        },
+        "block": {
+            "name": "meta.block.tsx",
+            "begin": "\\{",
+            "beginCaptures": {
+                "0": {
+                    "name": "punctuation.definition.block.tsx"
+                }
+            },
+            "end": "\\}",
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.definition.block.tsx"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#statements"
+                }
+            ]
+        },
+        "function-calls": {
+            "patterns": [
+                {
+                    "begin": "(?<![.$])\\b([_$a-zA-Z][_$a-zA-Z0-9]*)(?=\\s*<(?:[^<>;={}]|<(?:[^<>;={}]|<[^<>;={}]*>)*>)*>\\s*\\()",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "entity.name.function.tsx"
+                        }
+                    },
+                    "end": "(?=\\s*\\()",
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#type-arguments"
+                        }
+                    ]
+                },
+                {
+                    "match": "(?<![.$])\\b([_$a-zA-Z][_$a-zA-Z0-9]*)(?=\\s*\\()",
+                    "captures": {
+                        "1": {
+                            "name": "entity.name.function.tsx"
+                        }
+                    }
+                }
+            ]
+        },
+        "property-access": {
+            "patterns": [
+                {
+                    "begin": "(\\?\\.|\\.)\\s*([_$a-zA-Z][_$a-zA-Z0-9]*)(?=\\s*<(?:[^<>;={}]|<(?:[^<>;={}]|<[^<>;={}]*>)*>)*>\\s*\\()",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "punctuation.accessor.tsx"
+                        },
+                        "2": {
+                            "name": "entity.name.function.tsx"
+                        }
+                    },
+                    "end": "(?=\\s*\\()",
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#type-arguments"
+                        }
+                    ]
+                },
+                {
+                    "match": "(\\?\\.|\\.)\\s*([_$a-zA-Z][_$a-zA-Z0-9]*)(?=\\s*\\()",
+                    "captures": {
+                        "1": {
+                            "name": "punctuation.accessor.tsx"
+                        },
+                        "2": {
+                            "name": "entity.name.function.tsx"
+                        }
+                    }
+                },
+                {
+                    "begin": "(\\?\\.|\\.)\\s*(#[_$a-zA-Z][_$a-zA-Z0-9]*)(?=\\s*<(?:[^<>;={}]|<(?:[^<>;={}]|<[^<>;={}]*>)*>)*>\\s*\\()",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "punctuation.accessor.tsx"
+                        },
+                        "2": {
+                            "name": "entity.name.function.tsx"
+                        }
+                    },
+                    "end": "(?=\\s*\\()",
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#type-arguments"
+                        }
+                    ]
+                },
+                {
+                    "match": "(\\?\\.|\\.)\\s*(#[_$a-zA-Z][_$a-zA-Z0-9]*)(?=\\s*\\()",
+                    "captures": {
+                        "1": {
+                            "name": "punctuation.accessor.tsx"
+                        },
+                        "2": {
+                            "name": "entity.name.function.tsx"
+                        }
+                    }
+                },
+                {
+                    "match": "(\\?\\.|\\.)\\s*(#[_$a-zA-Z][_$a-zA-Z0-9]*)",
+                    "captures": {
+                        "1": {
+                            "name": "punctuation.accessor.tsx"
+                        },
+                        "2": {
+                            "name": "variable.other.property.private.tsx"
+                        }
+                    }
+                },
+                {
+                    "match": "(\\?\\.|\\.)\\s*([_$a-zA-Z][_$a-zA-Z0-9]*)",
+                    "captures": {
+                        "1": {
+                            "name": "punctuation.accessor.tsx"
+                        },
+                        "2": {
+                            "name": "variable.other.property.tsx"
+                        }
+                    }
+                }
+            ]
+        },
+        "private-identifiers": {
+            "name": "variable.other.property.private.tsx",
+            "match": "#[_$a-zA-Z][_$a-zA-Z0-9]*"
+        },
+        "expression-keywords": {
+            "patterns": [
+                {
+                    "name": "keyword.operator.expression.delete.tsx",
+                    "match": "(?<![.$])\\b(?:delete)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.operator.expression.in.tsx",
+                    "match": "(?<![.$])\\b(?:in)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.operator.expression.instanceof.tsx",
+                    "match": "(?<![.$])\\b(?:instanceof)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.operator.new.tsx",
+                    "match": "(?<![.$])\\b(?:new)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.operator.expression.typeof.tsx",
+                    "match": "(?<![.$])\\b(?:typeof)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.operator.expression.void.tsx",
+                    "match": "(?<![.$])\\b(?:void)\\b(?!\\$)"
+                },
+                {
+                    "name": "constant.language.boolean.true.tsx",
+                    "match": "(?<![.$])\\b(?:true)\\b(?!\\$)"
+                },
+                {
+                    "name": "constant.language.boolean.false.tsx",
+                    "match": "(?<![.$])\\b(?:false)\\b(?!\\$)"
+                },
+                {
+                    "name": "constant.language.null.tsx",
+                    "match": "(?<![.$])\\b(?:null)\\b(?!\\$)"
+                },
+                {
+                    "name": "variable.language.this.tsx",
+                    "match": "(?<![.$])\\b(?:this)\\b(?!\\$)"
+                },
+                {
+                    "name": "variable.language.super.tsx",
+                    "match": "(?<![.$])\\b(?:super)\\b(?!\\$)"
+                },
+                {
+                    "name": "keyword.control.flow.tsx",
+                    "match": "(?<![.$])\\b(?:await|yield)\\b(?!\\$)"
+                },
+                {
+                    "name": "storage.modifier.async.tsx",
+                    "match": "(?<![.$])\\basync\\b(?=\\s*(?:function\\b|[<(]|[a-zA-Z_$]))"
+                },
+                {
+                    "name": "constant.language.undefined.tsx",
+                    "match": "(?<![.$])\\bundefined\\b(?!\\$)"
+                },
+                {
+                    "name": "constant.language.nan.tsx",
+                    "match": "(?<![.$])\\bNaN\\b(?!\\$)"
+                },
+                {
+                    "name": "constant.language.infinity.tsx",
+                    "match": "(?<![.$])\\bInfinity\\b(?!\\$)"
+                }
+            ]
+        },
+        "operators": {
+            "patterns": [
+                {
+                    "name": "keyword.operator.assignment.tsx",
+                    "match": ">>>="
+                },
+                {
+                    "name": "keyword.operator.assignment.tsx",
+                    "match": "&&=|\\*\\*=|<<=|>>=|\\?\\?=|\\|\\|="
+                },
+                {
+                    "name": "keyword.operator.bitwise.shift.tsx",
+                    "match": ">>>"
+                },
+                {
+                    "name": "keyword.operator.comparison.tsx",
+                    "match": "!==|==="
+                },
+                {
+                    "name": "keyword.operator.spread.tsx",
+                    "match": "\\.\\.\\."
+                },
+                {
+                    "name": "keyword.operator.arithmetic.tsx",
+                    "match": "\\*\\*"
+                },
+                {
+                    "name": "keyword.operator.assignment.tsx",
+                    "match": "%=|&=|\\*=|\\+=|-=|/=|\\^=|\\|="
+                },
+                {
+                    "name": "keyword.operator.bitwise.shift.tsx",
+                    "match": "<<|>>"
+                },
+                {
+                    "name": "keyword.operator.comparison.tsx",
+                    "match": "!=|=="
+                },
+                {
+                    "name": "keyword.operator.decrement.tsx",
+                    "match": "--"
+                },
+                {
+                    "name": "keyword.operator.increment.tsx",
+                    "match": "\\+\\+"
+                },
+                {
+                    "name": "keyword.operator.logical.tsx",
+                    "match": "&&|\\?\\?|\\|\\|"
+                },
+                {
+                    "name": "keyword.operator.relational.tsx",
+                    "match": "<=|>="
+                },
+                {
+                    "name": "punctuation.accessor.optional.tsx",
+                    "match": "\\?\\."
+                },
+                {
+                    "name": "storage.type.function.arrow.tsx",
+                    "match": "=>"
+                },
+                {
+                    "name": "keyword.operator.arithmetic.tsx",
+                    "match": "%|\\*|\\+|-|/"
+                },
+                {
+                    "name": "keyword.operator.assignment.tsx",
+                    "match": "="
+                },
+                {
+                    "name": "keyword.operator.bitwise.tsx",
+                    "match": "&|\\^|\\||~"
+                },
+                {
+                    "name": "keyword.operator.logical.tsx",
+                    "match": "!"
+                },
+                {
+                    "name": "keyword.operator.relational.tsx",
+                    "match": "<|>"
+                },
+                {
+                    "name": "keyword.operator.ternary.tsx",
+                    "match": ":|\\?"
+                }
+            ]
+        },
+        "identifiers": {
+            "patterns": [
+                {
+                    "match": "\\b([A-Z][A-Z0-9_]+)\\b",
+                    "name": "variable.other.constant.tsx"
+                },
+                {
+                    "match": "\\b([_$a-zA-Z][_$a-zA-Z0-9]*)\\b(?=\\s*(?:\\?\\.|\\.))",
+                    "name": "variable.other.object.tsx"
+                },
+                {
+                    "match": "\\b([_$a-zA-Z][_$a-zA-Z0-9]*)\\b",
+                    "name": "variable.other.readwrite.tsx"
+                }
+            ]
+        },
+        "punctuation": {
+            "patterns": [
+                {
+                    "name": "punctuation.terminator.statement.tsx",
+                    "match": ";"
+                },
+                {
+                    "name": "punctuation.separator.comma.tsx",
+                    "match": ","
+                },
+                {
+                    "name": "punctuation.accessor.tsx",
+                    "match": "\\."
+                },
+                {
+                    "name": "punctuation.definition.block.tsx",
+                    "match": "[\\{\\}]"
+                },
+                {
+                    "name": "meta.brace.round.tsx",
+                    "match": "[\\(\\)]"
+                },
+                {
+                    "name": "meta.brace.square.tsx",
+                    "match": "[\\[\\]]"
+                }
+            ]
+        },
+        "declarations": {
+            "patterns": [
+                {
+                    "name": "storage.modifier.tsx",
+                    "match": "(?<![.$])\\bdeclare\\b(?=\\s+(?:class|const|enum|function|interface|let|module|namespace|type|var|abstract|async|global)\\b)"
+                },
+                {
+                    "include": "#class-declaration"
+                },
+                {
+                    "include": "#interface-declaration"
+                },
+                {
+                    "include": "#type-alias-declaration"
+                },
+                {
+                    "include": "#enum-declaration"
+                },
+                {
+                    "include": "#namespace-declaration"
+                },
+                {
+                    "include": "#function-declaration"
+                },
+                {
+                    "include": "#variable-declaration"
+                },
+                {
+                    "name": "meta.type-query.tsx",
+                    "match": "\\b(typeof)\\s+([_$a-zA-Z][_$a-zA-Z0-9]*)",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.operator.expression.typeof.tsx"
+                        },
+                        "2": {
+                            "name": "entity.name.other.tsx"
+                        }
+                    }
+                }
+            ]
+        },
+        "statements": {
+            "patterns": [
+                {
+                    "include": "#shebang"
+                },
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#decorators"
+                },
+                {
+                    "include": "#import-export"
+                },
+                {
+                    "include": "#declarations"
+                },
+                {
+                    "include": "#control-statements"
+                },
+                {
+                    "include": "#block"
+                },
+                {
+                    "include": "#expression"
+                }
+            ]
+        },
+        "expression": {
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#strings"
+                },
+                {
+                    "include": "#regex"
+                },
+                {
+                    "include": "#numbers"
+                },
+                {
+                    "include": "#decorators"
+                },
+                {
+                    "include": "#jsx"
+                },
+                {
+                    "include": "#function-declaration"
+                },
+                {
+                    "include": "#class-declaration"
+                },
+                {
+                    "include": "#arrow-function"
+                },
+                {
+                    "include": "#type-assertion"
+                },
+                {
+                    "include": "#new-expression"
+                },
+                {
+                    "include": "#property-access"
+                },
+                {
+                    "include": "#expression-keywords"
+                },
+                {
+                    "include": "#function-calls"
+                },
+                {
+                    "include": "#object-literal"
+                },
+                {
+                    "include": "#paren-expression"
+                },
+                {
+                    "include": "#private-identifiers"
+                },
+                {
+                    "include": "#operators"
+                },
+                {
+                    "include": "#identifiers"
+                },
+                {
+                    "include": "#punctuation"
+                }
+            ]
+        },
+        "jsx": {
+            "patterns": [
+                {
+                    "name": "meta.tag.jsx.tsx",
+                    "begin": "(<)(>)",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "punctuation.definition.tag.begin.tsx"
+                        },
+                        "2": {
+                            "name": "punctuation.definition.tag.end.tsx"
+                        }
+                    },
+                    "end": "(</)(>)",
+                    "endCaptures": {
+                        "1": {
+                            "name": "punctuation.definition.tag.begin.tsx"
+                        },
+                        "2": {
+                            "name": "punctuation.definition.tag.end.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#jsx-children"
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.tag.tsx",
+                    "begin": "(<)([A-Z][_$a-zA-Z0-9]*(?:\\.[_$a-zA-Z][_$a-zA-Z0-9]*)*)(?!\\s*(?:extends\\b|=|,))",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "punctuation.definition.tag.begin.tsx"
+                        },
+                        "2": {
+                            "name": "support.class.component.tsx"
+                        }
+                    },
+                    "end": "(/>)|(?<=</[^>]+>)",
+                    "endCaptures": {
+                        "1": {
+                            "name": "punctuation.definition.tag.end.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#type-arguments"
+                        },
+                        {
+                            "include": "#jsx-attributes"
+                        },
+                        {
+                            "name": "meta.jsx.children.tsx",
+                            "begin": ">",
+                            "beginCaptures": {
+                                "0": {
+                                    "name": "punctuation.definition.tag.end.tsx"
+                                }
+                            },
+                            "end": "(</)([A-Z][_$a-zA-Z0-9]*(?:\\.[_$a-zA-Z][_$a-zA-Z0-9]*)*)(>)",
+                            "endCaptures": {
+                                "1": {
+                                    "name": "punctuation.definition.tag.begin.tsx"
+                                },
+                                "2": {
+                                    "name": "support.class.component.tsx"
+                                },
+                                "3": {
+                                    "name": "punctuation.definition.tag.end.tsx"
+                                }
+                            },
+                            "patterns": [
+                                {
+                                    "include": "#jsx-children"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.tag.tsx",
+                    "begin": "(?!<const\\s+[_$a-zA-Z][_$a-zA-Z0-9]*\\s*(?:extends\\b|=|,))(<)([a-z][_$a-zA-Z0-9:-]*)(?!\\s*(?:extends\\b|=|,))",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "punctuation.definition.tag.begin.tsx"
+                        },
+                        "2": {
+                            "name": "entity.name.tag.tsx"
+                        }
+                    },
+                    "end": "(/>)|(?<=</[^>]+>)",
+                    "endCaptures": {
+                        "1": {
+                            "name": "punctuation.definition.tag.end.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#jsx-attributes"
+                        },
+                        {
+                            "name": "meta.jsx.children.tsx",
+                            "begin": ">",
+                            "beginCaptures": {
+                                "0": {
+                                    "name": "punctuation.definition.tag.end.tsx"
+                                }
+                            },
+                            "end": "(</)([a-z][_$a-zA-Z0-9:-]*)(>)",
+                            "endCaptures": {
+                                "1": {
+                                    "name": "punctuation.definition.tag.begin.tsx"
+                                },
+                                "2": {
+                                    "name": "entity.name.tag.tsx"
+                                },
+                                "3": {
+                                    "name": "punctuation.definition.tag.end.tsx"
+                                }
+                            },
+                            "patterns": [
+                                {
+                                    "include": "#jsx-children"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "meta.tag.tsx",
+                    "match": "(</)([A-Z][_$a-zA-Z0-9]*(?:\\.[_$a-zA-Z][_$a-zA-Z0-9]*)*)(>)",
+                    "captures": {
+                        "1": {
+                            "name": "punctuation.definition.tag.begin.tsx"
+                        },
+                        "2": {
+                            "name": "support.class.component.tsx"
+                        },
+                        "3": {
+                            "name": "punctuation.definition.tag.end.tsx"
+                        }
+                    }
+                },
+                {
+                    "name": "meta.tag.tsx",
+                    "match": "(</)([a-z][_$a-zA-Z0-9:-]*)(>)",
+                    "captures": {
+                        "1": {
+                            "name": "punctuation.definition.tag.begin.tsx"
+                        },
+                        "2": {
+                            "name": "entity.name.tag.tsx"
+                        },
+                        "3": {
+                            "name": "punctuation.definition.tag.end.tsx"
+                        }
+                    }
+                }
+            ]
+        },
+        "jsx-attributes": {
+            "patterns": [
+                {
+                    "name": "meta.embedded.expression.tsx",
+                    "begin": "\\{",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.section.embedded.begin.tsx"
+                        }
+                    },
+                    "end": "\\}",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.embedded.end.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                },
+                {
+                    "name": "entity.other.attribute-name.tsx",
+                    "match": "[_$a-zA-Z][_$a-zA-Z0-9]*(?:[:-][_$a-zA-Z][_$a-zA-Z0-9]*)*"
+                },
+                {
+                    "name": "keyword.operator.assignment.tsx",
+                    "match": "="
+                },
+                {
+                    "include": "#strings"
+                }
+            ]
+        },
+        "jsx-children": {
+            "patterns": [
+                {
+                    "include": "#jsx"
+                },
+                {
+                    "name": "meta.embedded.expression.tsx",
+                    "begin": "\\{",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.section.embedded.begin.tsx"
+                        }
+                    },
+                    "end": "\\}",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.embedded.end.tsx"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                },
+                {
+                    "name": "invalid.illegal.tsx",
+                    "match": "[>\\}]"
+                }
+            ]
+        }
+    }
+}

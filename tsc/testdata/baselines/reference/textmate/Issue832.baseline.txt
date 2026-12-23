@@ -1,0 +1,46 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let a = /foo[]bar/;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.begin.ts
+          ^^^
+ source.ts meta.var.expr.ts string.regexp.ts
+             ^
+ source.ts meta.var.expr.ts string.regexp.ts constant.other.character-class.set.regexp
+              ^
+ source.ts meta.var.expr.ts string.regexp.ts constant.other.character-class.set.regexp
+               ^^^
+ source.ts meta.var.expr.ts string.regexp.ts
+                  ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.end.ts
+                   ^
+ source.ts punctuation.terminator.statement.ts
+>let b = /foo[^]bar/;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.begin.ts
+          ^^^
+ source.ts meta.var.expr.ts string.regexp.ts
+             ^
+ source.ts meta.var.expr.ts string.regexp.ts constant.other.character-class.set.regexp
+              ^
+ source.ts meta.var.expr.ts string.regexp.ts constant.other.character-class.set.regexp
+               ^
+ source.ts meta.var.expr.ts string.regexp.ts constant.other.character-class.set.regexp
+                ^^^
+ source.ts meta.var.expr.ts string.regexp.ts
+                   ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.end.ts
+                    ^
+ source.ts punctuation.terminator.statement.ts

@@ -1,0 +1,24 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let app = 1 
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+>{
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>	1 + 1
+  ^
+ source.ts meta.block.ts constant.numeric.decimal.ts
+    ^
+ source.ts meta.block.ts keyword.operator.arithmetic.ts
+      ^
+ source.ts meta.block.ts constant.numeric.decimal.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts

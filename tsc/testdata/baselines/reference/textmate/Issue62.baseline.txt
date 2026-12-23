@@ -1,0 +1,28 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>// @onlyOwnGrammar - As this has type assertion
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>export default <ApplicationConfig> {
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^^^
+ source.ts keyword.control.default.ts
+                ^
+ source.ts keyword.operator.relational.ts
+                 ^^^^^^^^^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+                                  ^
+ source.ts keyword.operator.relational.ts
+                                    ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>    // config object
+     ^^
+ source.ts meta.block.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+       ^^^^^^^^^^^^^^
+ source.ts meta.block.ts comment.line.double-slash.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts

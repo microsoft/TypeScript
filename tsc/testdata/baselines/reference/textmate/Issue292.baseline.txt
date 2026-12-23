@@ -1,0 +1,70 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>    const shellOptions: IOptions = {
+     ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+           ^^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+                       ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                         ^^^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts entity.name.type.ts
+                                  ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>        filesToOpen,
+         ^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        filesToCreate,
+         ^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        filesToDiff
+         ^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+>    };
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+      ^
+ source.ts punctuation.terminator.statement.ts
+>    const a = {
+     ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+           ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>        filesToOpen: filesToOpen,
+         ^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                      ^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        filesToCreate: filesToCreate,
+         ^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+                      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                        ^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>        filesToDiff: filesToDiff
+         ^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                      ^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+>    }
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts

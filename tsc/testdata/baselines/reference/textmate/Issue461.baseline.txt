@@ -1,0 +1,155 @@
+Grammar: TypeScriptReact.tmLanguage.json
+-----------------------------------
+>// @onlyOwnGrammar - As this has jsx
+ ^^
+ source.tsx comment.line.double-slash.tsx punctuation.definition.comment.tsx
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.tsx comment.line.double-slash.tsx
+>class Foo {
+ ^^^^^
+ source.tsx meta.class.tsx storage.type.class.tsx
+       ^^^
+ source.tsx meta.class.tsx entity.name.type.class.tsx
+           ^
+ source.tsx meta.class.tsx meta.class.body.tsx punctuation.definition.block.tsx
+>  renderProgress = () =>
+   ^^^^^^^^^^^^^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.field.declaration.tsx variable.object.property.tsx
+                  ^
+ source.tsx meta.class.tsx meta.class.body.tsx keyword.operator.assignment.tsx
+                    ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.parameters.begin.tsx
+                     ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.arrow.tsx meta.parameters.tsx punctuation.definition.parameters.end.tsx
+                       ^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.arrow.tsx storage.type.function.arrow.tsx
+>    <b className={this.props.className}>x</b>
+ ^^^^^^^
+ source.tsx meta.class.tsx meta.class.body.tsx
+        ^^^^^^^^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.field.declaration.tsx variable.object.property.tsx
+                 ^
+ source.tsx meta.class.tsx meta.class.body.tsx keyword.operator.assignment.tsx
+                  ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.objectliteral.tsx punctuation.definition.block.tsx
+                   ^^^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.objectliteral.tsx variable.language.this.tsx
+                       ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.objectliteral.tsx punctuation.accessor.tsx
+                        ^^^^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.objectliteral.tsx variable.other.property.tsx
+                             ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.objectliteral.tsx punctuation.accessor.tsx
+                              ^^^^^^^^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.objectliteral.tsx variable.other.property.tsx
+                                       ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.objectliteral.tsx punctuation.definition.block.tsx
+                                        ^
+ source.tsx meta.class.tsx meta.class.body.tsx keyword.operator.relational.tsx
+                                         ^
+ source.tsx meta.class.tsx meta.class.body.tsx variable.other.readwrite.tsx
+                                          ^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+                                            ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.tag.tsx entity.name.tag.tsx
+                                             ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.tag.tsx punctuation.definition.tag.end.tsx
+>
+>  render () {
+   ^^^^^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx entity.name.function.tsx
+          ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.parameters.tsx punctuation.definition.parameters.begin.tsx
+           ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.parameters.tsx punctuation.definition.parameters.end.tsx
+             ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx punctuation.definition.block.tsx
+>    return (
+     ^^^^^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx keyword.control.flow.tsx
+            ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.brace.round.tsx
+>      <div className={this.state.loaded ? '' : styles.containerUnloaded}>
+       ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+        ^^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx entity.name.tag.tsx
+            ^^^^^^^^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx entity.other.attribute-name.tsx
+                     ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx keyword.operator.assignment.tsx
+                      ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.section.embedded.begin.tsx
+                       ^^^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.embedded.expression.tsx variable.language.this.tsx
+                           ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.accessor.tsx
+                            ^^^^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.embedded.expression.tsx variable.other.property.tsx
+                                 ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.accessor.tsx
+                                  ^^^^^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.embedded.expression.tsx variable.other.property.tsx
+                                         ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.embedded.expression.tsx keyword.operator.ternary.tsx
+                                           ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.embedded.expression.tsx string.quoted.single.tsx punctuation.definition.string.begin.tsx
+                                            ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.embedded.expression.tsx string.quoted.single.tsx punctuation.definition.string.end.tsx
+                                              ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.embedded.expression.tsx keyword.operator.ternary.tsx
+                                                ^^^^^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.embedded.expression.tsx variable.other.object.tsx
+                                                      ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.accessor.tsx
+                                                       ^^^^^^^^^^^^^^^^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.embedded.expression.tsx variable.other.property.tsx
+                                                                        ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.embedded.expression.tsx punctuation.section.embedded.end.tsx
+                                                                         ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+>        {!this.state.loaded && this.renderProgress()}
+         ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx punctuation.section.embedded.begin.tsx
+          ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx keyword.operator.logical.tsx
+           ^^^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx variable.language.this.tsx
+               ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx punctuation.accessor.tsx
+                ^^^^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx variable.other.property.tsx
+                     ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx punctuation.accessor.tsx
+                      ^^^^^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx variable.other.property.tsx
+                             ^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx keyword.operator.logical.tsx
+                                ^^^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx variable.language.this.tsx
+                                    ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx punctuation.accessor.tsx
+                                     ^^^^^^^^^^^^^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx entity.name.function.tsx
+                                                   ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.brace.round.tsx
+                                                    ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx meta.brace.round.tsx
+                                                     ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx punctuation.section.embedded.end.tsx
+>      </div>
+       ^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.begin.tsx
+         ^^^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.jsx.children.tsx entity.name.tag.tsx
+            ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+>    )
+     ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx meta.brace.round.tsx
+>  }
+   ^
+ source.tsx meta.class.tsx meta.class.body.tsx meta.method.declaration.tsx meta.block.tsx punctuation.definition.block.tsx
+>}
+ ^
+ source.tsx meta.class.tsx meta.class.body.tsx punctuation.definition.block.tsx

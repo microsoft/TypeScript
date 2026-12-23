@@ -1,0 +1,52 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>
+>
+>declare module 'goog:goog.i18n.NumberFormatSymbols_en_TT' {
+ ^^^^^^^
+ source.ts storage.modifier.ts
+         ^^^^^^
+ source.ts meta.namespace.declaration.ts storage.type.namespace.ts
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.namespace.declaration.ts string.quoted.double.ts
+                                                           ^
+ source.ts meta.namespace.declaration.ts meta.block.ts punctuation.definition.block.ts
+>  import alias = lool.clutz.goog.i18n.NumberFormatSymbols_en_TT;
+   ^^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.import.ts keyword.control.import.ts
+          ^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.import.ts variable.other.readwrite.alias.ts
+                ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.import.ts keyword.operator.assignment.ts
+                  ^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.import.ts variable.other.readwrite.alias.ts
+                      ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.import.ts
+                       ^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.import.ts variable.other.readwrite.alias.ts
+                            ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.import.ts
+                             ^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.import.ts variable.other.readwrite.alias.ts
+                                 ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.import.ts
+                                  ^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.import.ts variable.other.readwrite.alias.ts
+                                      ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.import.ts
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.import.ts variable.other.readwrite.alias.ts
+                                                                ^
+ source.ts meta.namespace.declaration.ts meta.block.ts meta.import.ts punctuation.terminator.statement.ts
+>  export default alias;
+   ^^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts keyword.control.export.ts
+          ^^^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts keyword.control.default.ts
+                  ^^^^^
+ source.ts meta.namespace.declaration.ts meta.block.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.namespace.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.namespace.declaration.ts meta.block.ts punctuation.definition.block.ts

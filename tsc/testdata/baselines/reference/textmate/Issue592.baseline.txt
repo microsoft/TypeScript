@@ -1,0 +1,36 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>function test() {
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^^^^
+ source.ts meta.function.ts entity.name.function.ts
+              ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+               ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                 ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>  type X = { }
+   ^^^^
+ source.ts meta.function.ts meta.block.ts meta.type.declaration.ts storage.type.type.ts
+        ^
+ source.ts meta.function.ts meta.block.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.function.ts meta.block.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^
+ source.ts meta.function.ts meta.block.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts
+              ^
+ source.ts meta.function.ts meta.block.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts
+>  return {};
+   ^^^^^^
+ source.ts meta.function.ts meta.block.ts keyword.control.flow.ts
+          ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+           ^
+ source.ts meta.function.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+            ^
+ source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts

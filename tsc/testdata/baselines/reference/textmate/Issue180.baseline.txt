@@ -1,0 +1,220 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>if (typeof oSettings.aanFeatures.f != 'undefined')
+ ^^
+ source.ts keyword.control.conditional.ts
+    ^
+ source.ts meta.brace.round.ts
+     ^^^^^^
+ source.ts keyword.operator.expression.typeof.ts
+            ^^^^^^^^^
+ source.ts variable.other.object.ts
+                     ^
+ source.ts punctuation.accessor.ts
+                      ^^^^^^^^^^^
+ source.ts variable.other.property.ts
+                                 ^
+ source.ts punctuation.accessor.ts
+                                  ^
+ source.ts variable.other.property.ts
+                                    ^^
+ source.ts keyword.operator.comparison.ts
+                                       ^
+ source.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                        ^^^^^^^^^
+ source.ts string.quoted.single.ts
+                                                 ^
+ source.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                  ^
+ source.ts meta.brace.round.ts
+>{
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>    var n = oSettings.aanFeatures.f;
+     ^^^
+ source.ts meta.block.ts meta.var.expr.ts storage.type.ts
+         ^
+ source.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+           ^
+ source.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^^^^^^^^^
+ source.ts meta.block.ts meta.var.expr.ts variable.other.object.ts
+                      ^
+ source.ts meta.block.ts meta.var.expr.ts punctuation.accessor.ts
+                       ^^^^^^^^^^^
+ source.ts meta.block.ts meta.var.expr.ts variable.other.property.ts
+                                  ^
+ source.ts meta.block.ts meta.var.expr.ts punctuation.accessor.ts
+                                   ^
+ source.ts meta.block.ts meta.var.expr.ts variable.other.property.ts
+                                    ^
+ source.ts meta.block.ts punctuation.terminator.statement.ts
+>    for ( i=0, iLen=n.length ; i<iLen ; i++ )
+     ^^^
+ source.ts meta.block.ts meta.for.ts keyword.control.loop.ts
+         ^
+ source.ts meta.block.ts meta.for.ts meta.brace.round.ts
+           ^
+ source.ts meta.block.ts meta.for.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.block.ts meta.for.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.block.ts meta.for.ts constant.numeric.decimal.ts
+              ^
+ source.ts meta.block.ts meta.for.ts punctuation.separator.comma.ts
+                ^^^^
+ source.ts meta.block.ts meta.for.ts variable.other.readwrite.ts
+                    ^
+ source.ts meta.block.ts meta.for.ts keyword.operator.assignment.ts
+                     ^
+ source.ts meta.block.ts meta.for.ts variable.other.object.ts
+                      ^
+ source.ts meta.block.ts meta.for.ts punctuation.accessor.ts
+                       ^^^^^^
+ source.ts meta.block.ts meta.for.ts variable.other.property.ts
+                              ^
+ source.ts meta.block.ts meta.for.ts punctuation.terminator.statement.ts
+                                ^
+ source.ts meta.block.ts meta.for.ts variable.other.readwrite.ts
+                                 ^
+ source.ts meta.block.ts meta.for.ts keyword.operator.relational.ts
+                                  ^^^^
+ source.ts meta.block.ts meta.for.ts variable.other.readwrite.ts
+                                       ^
+ source.ts meta.block.ts meta.for.ts punctuation.terminator.statement.ts
+                                         ^
+ source.ts meta.block.ts meta.for.ts variable.other.readwrite.ts
+                                          ^^
+ source.ts meta.block.ts meta.for.ts keyword.operator.increment.ts
+                                             ^
+ source.ts meta.block.ts meta.for.ts meta.brace.round.ts
+>    {
+     ^
+ source.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>        $('input', n[i]).val( '' );
+ ^^^^^^^^^
+ source.ts meta.block.ts meta.block.ts
+          ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+           ^
+ source.ts meta.block.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+            ^^^^^
+ source.ts meta.block.ts meta.block.ts string.quoted.single.ts
+                 ^
+ source.ts meta.block.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                  ^
+ source.ts meta.block.ts meta.block.ts punctuation.separator.comma.ts
+                    ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                     ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                      ^
+ source.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                       ^
+ source.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                        ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                         ^
+ source.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                          ^^^
+ source.ts meta.block.ts meta.block.ts entity.name.function.ts
+                             ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                               ^
+ source.ts meta.block.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                ^
+ source.ts meta.block.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                  ^
+ source.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                   ^
+ source.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>
+>/* some comment
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^
+ source.ts comment.block.ts
+> *
+ ^^^
+ source.ts comment.block.ts
+> */
+  ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+>for ( i=0, iLen=oSettings.aoPreSearchCols.length ; i<iLen ; i++)
+ ^^^
+ source.ts meta.for.ts keyword.control.loop.ts
+     ^
+ source.ts meta.for.ts meta.brace.round.ts
+       ^
+ source.ts meta.for.ts variable.other.readwrite.ts
+        ^
+ source.ts meta.for.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.for.ts constant.numeric.decimal.ts
+          ^
+ source.ts meta.for.ts punctuation.separator.comma.ts
+            ^^^^
+ source.ts meta.for.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.for.ts keyword.operator.assignment.ts
+                 ^^^^^^^^^
+ source.ts meta.for.ts variable.other.object.ts
+                          ^
+ source.ts meta.for.ts punctuation.accessor.ts
+                           ^^^^^^^^^^^^^^^
+ source.ts meta.for.ts variable.other.property.ts
+                                          ^
+ source.ts meta.for.ts punctuation.accessor.ts
+                                           ^^^^^^
+ source.ts meta.for.ts variable.other.property.ts
+                                                  ^
+ source.ts meta.for.ts punctuation.terminator.statement.ts
+                                                    ^
+ source.ts meta.for.ts variable.other.readwrite.ts
+                                                     ^
+ source.ts meta.for.ts keyword.operator.relational.ts
+                                                      ^^^^
+ source.ts meta.for.ts variable.other.readwrite.ts
+                                                           ^
+ source.ts meta.for.ts punctuation.terminator.statement.ts
+                                                             ^
+ source.ts meta.for.ts variable.other.readwrite.ts
+                                                              ^^
+ source.ts meta.for.ts keyword.operator.increment.ts
+                                                                ^
+ source.ts meta.for.ts meta.brace.round.ts
+>{
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>    oSetttings.something = "";
+     ^^^^^^^^^^
+ source.ts meta.block.ts variable.other.object.ts
+               ^
+ source.ts meta.block.ts punctuation.accessor.ts
+                ^^^^^^^^^
+ source.ts meta.block.ts variable.other.property.ts
+                          ^
+ source.ts meta.block.ts keyword.operator.assignment.ts
+                            ^
+ source.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                             ^
+ source.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                              ^
+ source.ts meta.block.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>
+>/* redraw */
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+   ^^^^^^^^
+ source.ts comment.block.ts
+           ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts

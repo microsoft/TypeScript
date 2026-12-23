@@ -1,0 +1,43 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const r1 = /\ca\cZ/;
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+          ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+            ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.begin.ts
+             ^^^
+ source.ts meta.var.expr.ts string.regexp.ts constant.character.escape.ts
+                ^^^
+ source.ts meta.var.expr.ts string.regexp.ts constant.character.escape.ts
+                   ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.end.ts
+                    ^
+ source.ts punctuation.terminator.statement.ts
+>const r2 = /[\ca-\cz]/;
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+          ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+            ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.begin.ts
+             ^
+ source.ts meta.var.expr.ts string.regexp.ts constant.other.character-class.set.regexp
+              ^^^
+ source.ts meta.var.expr.ts string.regexp.ts constant.other.character-class.set.regexp constant.character.escape.ts
+                 ^
+ source.ts meta.var.expr.ts string.regexp.ts constant.other.character-class.set.regexp
+                  ^^^
+ source.ts meta.var.expr.ts string.regexp.ts constant.other.character-class.set.regexp constant.character.escape.ts
+                     ^
+ source.ts meta.var.expr.ts string.regexp.ts constant.other.character-class.set.regexp
+                      ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.end.ts
+                       ^
+ source.ts punctuation.terminator.statement.ts
+>

@@ -1,0 +1,234 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>var [...[a, b]] = [0, 1]; 
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.array.ts
+      ^^^
+ source.ts meta.var.expr.ts keyword.operator.rest.ts
+         ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.array.ts
+          ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+           ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+             ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.array.ts
+               ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.array.ts
+                 ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                   ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+                    ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                     ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                       ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                        ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+                         ^
+ source.ts punctuation.terminator.statement.ts
+>var [...{0: a, b }] = [0, 1];
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.array.ts
+      ^^^
+ source.ts meta.var.expr.ts keyword.operator.rest.ts
+         ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.object.ts
+          ^^^
+ source.ts meta.var.expr.ts
+             ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.object.ts
+                   ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.array.ts
+                     ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                       ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+                        ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                         ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                           ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                            ^
+ source.ts meta.var.expr.ts meta.brace.square.ts
+                             ^
+ source.ts punctuation.terminator.statement.ts
+>function a(...[a = 1, b = true]: string[]) { }
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^
+ source.ts meta.function.ts entity.name.function.ts
+           ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+            ^^^
+ source.ts meta.function.ts meta.parameters.ts keyword.operator.rest.ts
+               ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.binding-pattern.array.ts
+                ^
+ source.ts meta.function.ts meta.parameters.ts variable.other.readwrite.ts
+                  ^
+ source.ts meta.function.ts meta.parameters.ts keyword.operator.assignment.ts
+                    ^
+ source.ts meta.function.ts meta.parameters.ts constant.numeric.decimal.ts
+                     ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.comma.ts
+                       ^
+ source.ts meta.function.ts meta.parameters.ts variable.other.readwrite.ts
+                         ^
+ source.ts meta.function.ts meta.parameters.ts keyword.operator.assignment.ts
+                           ^^^^
+ source.ts meta.function.ts meta.parameters.ts constant.language.boolean.true.ts
+                               ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.binding-pattern.array.ts
+                                ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                  ^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                                        ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                                         ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                                          ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                            ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                                              ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>function b(...[...foo]: string[]) { }
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^
+ source.ts meta.function.ts entity.name.function.ts
+           ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+            ^^^
+ source.ts meta.function.ts meta.parameters.ts keyword.operator.rest.ts
+               ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.binding-pattern.array.ts
+                ^^^
+ source.ts meta.function.ts meta.parameters.ts keyword.operator.rest.ts
+                   ^^^
+ source.ts meta.function.ts meta.parameters.ts variable.other.readwrite.ts
+                      ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.binding-pattern.array.ts
+                       ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                         ^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                               ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                                ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                                 ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                   ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                                     ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>function c(...{0: a, length, 3: d}: [boolean, string, number]) { }
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^
+ source.ts meta.function.ts entity.name.function.ts
+           ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+            ^^^
+ source.ts meta.function.ts meta.parameters.ts keyword.operator.rest.ts
+               ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.binding-pattern.object.ts
+                ^^^
+ source.ts meta.function.ts meta.parameters.ts
+                   ^
+ source.ts meta.function.ts meta.parameters.ts variable.other.readwrite.ts
+                    ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.comma.ts
+                      ^^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.other.readwrite.ts
+                            ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.comma.ts
+                             ^^^^
+ source.ts meta.function.ts meta.parameters.ts
+                                 ^
+ source.ts meta.function.ts meta.parameters.ts variable.other.readwrite.ts
+                                  ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.binding-pattern.object.ts
+                                   ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                     ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                                      ^^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts support.type.primitive.ts
+                                             ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts punctuation.separator.comma.ts
+                                               ^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts support.type.primitive.ts
+                                                     ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts punctuation.separator.comma.ts
+                                                       ^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts support.type.primitive.ts
+                                                             ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                                                              ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                                ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                                                                  ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>function d(...[a, , d]: [boolean, string, number]) { }
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^
+ source.ts meta.function.ts entity.name.function.ts
+           ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+            ^^^
+ source.ts meta.function.ts meta.parameters.ts keyword.operator.rest.ts
+               ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.binding-pattern.array.ts
+                ^
+ source.ts meta.function.ts meta.parameters.ts variable.other.readwrite.ts
+                 ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.comma.ts
+                   ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.comma.ts
+                     ^
+ source.ts meta.function.ts meta.parameters.ts variable.other.readwrite.ts
+                      ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.binding-pattern.array.ts
+                       ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                         ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                          ^^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts support.type.primitive.ts
+                                 ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts punctuation.separator.comma.ts
+                                   ^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts support.type.primitive.ts
+                                         ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts punctuation.separator.comma.ts
+                                           ^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts support.type.primitive.ts
+                                                 ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                                                  ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                    ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+                                                      ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts

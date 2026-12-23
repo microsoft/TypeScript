@@ -1,0 +1,38 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class C {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    'm'?(): void;
+     ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+      ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.single.ts
+       ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.single.ts punctuation.definition.string.end.ts
+        ^^^
+ source.ts meta.class.ts meta.class.body.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+             ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>const x = 0;
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+            ^
+ source.ts punctuation.terminator.statement.ts

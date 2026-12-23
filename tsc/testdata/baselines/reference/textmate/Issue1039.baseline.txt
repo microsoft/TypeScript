@@ -1,0 +1,53 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const a = String.raw`C:\Some\Windows\Path`;
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^^^^^^
+ source.ts meta.var.expr.ts string.template.raw.ts support.class.builtin.ts
+                 ^
+ source.ts meta.var.expr.ts string.template.raw.ts punctuation.accessor.ts
+                  ^^^
+ source.ts meta.var.expr.ts string.template.raw.ts entity.name.function.ts
+                     ^
+ source.ts meta.var.expr.ts string.template.raw.ts punctuation.definition.string.template.begin.ts
+                      ^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.template.raw.ts
+                                          ^
+ source.ts meta.var.expr.ts string.template.raw.ts punctuation.definition.string.template.end.ts
+                                           ^
+ source.ts punctuation.terminator.statement.ts
+>const b = String.raw`"This is\nJSON text\u2757 ${a}"`;
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^^^^^^
+ source.ts meta.var.expr.ts string.template.raw.ts support.class.builtin.ts
+                 ^
+ source.ts meta.var.expr.ts string.template.raw.ts punctuation.accessor.ts
+                  ^^^
+ source.ts meta.var.expr.ts string.template.raw.ts entity.name.function.ts
+                     ^
+ source.ts meta.var.expr.ts string.template.raw.ts punctuation.definition.string.template.begin.ts
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.template.raw.ts
+                                                ^^
+ source.ts meta.var.expr.ts string.template.raw.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                  ^
+ source.ts meta.var.expr.ts string.template.raw.ts meta.template.expression.ts variable.other.readwrite.ts
+                                                   ^
+ source.ts meta.var.expr.ts string.template.raw.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                    ^
+ source.ts meta.var.expr.ts string.template.raw.ts
+                                                     ^
+ source.ts meta.var.expr.ts string.template.raw.ts punctuation.definition.string.template.end.ts
+                                                      ^
+ source.ts punctuation.terminator.statement.ts
+>

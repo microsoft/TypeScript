@@ -1,0 +1,115 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>interface I {}
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+             ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+              ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>
+>const goodHighlighting2 = <
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+                         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                           ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+>  T
+   ^
+ source.ts variable.other.readwrite.ts
+>>(
+ ^
+ source.ts keyword.operator.relational.ts
+  ^
+ source.ts meta.brace.round.ts
+>  arg: T
+   ^^^
+ source.ts variable.parameter.ts
+      ^
+ source.ts keyword.operator.type.annotation.ts
+        ^
+ source.ts entity.name.type.ts
+>) => {
+ ^
+ source.ts meta.brace.round.ts
+   ^^
+ source.ts storage.type.function.arrow.ts
+      ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>  const a = arg
+   ^^^^^
+ source.ts meta.block.ts meta.var.expr.ts storage.type.ts
+         ^
+ source.ts meta.block.ts meta.var.expr.ts variable.other.constant.ts
+           ^
+ source.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^^^
+ source.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+>  return a
+   ^^^^^^
+ source.ts meta.block.ts keyword.control.flow.ts
+          ^
+ source.ts meta.block.ts variable.other.readwrite.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>
+>const badHighlighting = <
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+                       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                         ^
+ source.ts meta.var.expr.ts keyword.operator.relational.ts
+>  T extends I,
+   ^
+ source.ts variable.other.readwrite.ts
+     ^^^^^^^
+ source.ts variable.other.readwrite.ts
+             ^
+ source.ts variable.other.readwrite.ts
+              ^
+ source.ts punctuation.separator.comma.ts
+>>(
+ ^
+ source.ts keyword.operator.relational.ts
+  ^
+ source.ts meta.brace.round.ts
+>  arg: T
+   ^^^
+ source.ts variable.parameter.ts
+      ^
+ source.ts keyword.operator.type.annotation.ts
+        ^
+ source.ts entity.name.type.ts
+>) => {
+ ^
+ source.ts meta.brace.round.ts
+   ^^
+ source.ts storage.type.function.arrow.ts
+      ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>  const a = arg
+   ^^^^^
+ source.ts meta.block.ts meta.var.expr.ts storage.type.ts
+         ^
+ source.ts meta.block.ts meta.var.expr.ts variable.other.constant.ts
+           ^
+ source.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^^^
+ source.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+>  return a
+   ^^^^^^
+ source.ts meta.block.ts keyword.control.flow.ts
+          ^
+ source.ts meta.block.ts variable.other.readwrite.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts

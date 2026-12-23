@@ -1,0 +1,239 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>import {Component, HostListener, Directive} from 'angular2/core';
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+         ^^^^^^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                  ^
+ source.ts meta.import.ts meta.block.ts punctuation.separator.comma.ts
+                    ^^^^^^^^^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                                ^
+ source.ts meta.import.ts meta.block.ts punctuation.separator.comma.ts
+                                  ^^^^^^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                                           ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                                             ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                                                  ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                                   ^^^^^^^^^^^^^
+ source.ts meta.import.ts string.quoted.single.ts
+                                                                ^
+ source.ts meta.import.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                                 ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+>
+>@Directive({selector: 'button[counting]'})
+ ^
+ source.ts meta.decorator.ts punctuation.decorator.ts
+  ^^^^^^^^^
+ source.ts meta.decorator.ts entity.name.function.ts
+           ^
+ source.ts meta.brace.round.ts
+            ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+             ^^^^^^^^
+ source.ts meta.objectliteral.ts meta.object-literal.key.ts
+                     ^
+ source.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                       ^
+ source.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                        ^^^^^^^^^^^^^^^^
+ source.ts meta.objectliteral.ts string.quoted.single.ts
+                                        ^
+ source.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                         ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                          ^
+ source.ts meta.brace.round.ts
+>class CountClicks {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^^^^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>  numberOfClicks = 0;
+   ^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                    ^
+ source.ts meta.class.ts meta.class.body.ts constant.numeric.decimal.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>  @HostListener('click', ['$event.target']) onClick(btn) {
+   ^
+ source.ts meta.class.ts meta.class.body.ts meta.decorator.ts punctuation.decorator.ts
+    ^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.decorator.ts entity.name.function.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                  ^^^^^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.single.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                        ^^
+ source.ts meta.class.ts meta.class.body.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                            ^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.single.ts
+                                         ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+                                           ^
+ source.ts meta.class.ts meta.class.body.ts
+                                             ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+                                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                                     ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts variable.parameter.ts
+                                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>    console.log("button", btn, "number of clicks:", this.numberOfClicks++);
+     ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.object.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.accessor.ts
+             ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts entity.name.function.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                  ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts string.quoted.double.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.separator.comma.ts
+                           ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.readwrite.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.separator.comma.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                 ^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts string.quoted.double.ts
+                                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.separator.comma.ts
+                                                     ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.language.this.ts
+                                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.accessor.ts
+                                                          ^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.property.ts
+                                                                        ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.increment.ts
+                                                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                                                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>  }
+   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>@Component({
+ ^
+ source.ts meta.decorator.ts punctuation.decorator.ts
+  ^^^^^^^^^
+ source.ts meta.decorator.ts entity.name.function.ts
+           ^
+ source.ts meta.brace.round.ts
+            ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+>  selector: 'my-app',
+   ^^^^^^^^
+ source.ts meta.objectliteral.ts meta.object-literal.key.ts
+           ^
+ source.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+             ^
+ source.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+              ^^^^^^
+ source.ts meta.objectliteral.ts string.quoted.single.ts
+                    ^
+ source.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                     ^
+ source.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>  template: `<button counting>Increment</button>`,
+   ^^^^^^^^
+ source.ts meta.objectliteral.ts meta.object-literal.key.ts
+           ^
+ source.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+             ^
+ source.ts meta.objectliteral.ts string.template.ts punctuation.definition.string.template.begin.ts
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.objectliteral.ts string.template.ts
+                                                 ^
+ source.ts meta.objectliteral.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                  ^
+ source.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>  directives: [CountClicks]
+   ^^^^^^^^^^
+ source.ts meta.objectliteral.ts meta.object-literal.key.ts
+             ^
+ source.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+               ^
+ source.ts meta.objectliteral.ts meta.brace.square.ts
+                ^^^^^^^^^^^
+ source.ts meta.objectliteral.ts variable.other.readwrite.ts
+                           ^
+ source.ts meta.objectliteral.ts meta.brace.square.ts
+>})
+ ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+  ^
+ source.ts meta.brace.round.ts
+>export class AppComponent {
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+              ^^^^^^^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>  constructor() { console.clear(); }
+   ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+                   ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.object.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.accessor.ts
+                           ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts entity.name.function.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

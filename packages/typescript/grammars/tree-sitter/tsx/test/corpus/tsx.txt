@@ -1,0 +1,231 @@
+==================
+Bare ampersand in JSX text (upstream #366)
+==================
+
+const el = <div>a & b</div>;
+
+---
+
+(source_file
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (jsx_element
+        (jsx_opening_element
+          (identifier))
+        (jsx_closing_element
+          (identifier))))))
+
+==================
+Generic JSX elements and fragments
+==================
+
+const a = <C<number> />;
+const b = <C<number>>hello</C>;
+const c = <><span>ok</span></>;
+
+---
+
+(source_file
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (jsx_self_closing_element
+        (identifier))))
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (jsx_element
+        (jsx_opening_element
+          (identifier))
+        (jsx_closing_element
+          (identifier)))))
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (jsx_fragment
+        (jsx_element
+          (jsx_opening_element
+            (identifier))
+          (jsx_closing_element
+            (identifier)))))))
+
+==================
+Generic arrow function in TSX
+==================
+
+const id = <T extends object>(arg: T) => {
+  const a = arg;
+  return a;
+};
+
+---
+
+(source_file
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (arrow_function
+        (type_parameter
+          (identifier))
+        (parameter
+          (identifier)
+          (identifier))
+        (block
+          (variable_statement
+            (variable_declaration
+              (identifier)
+              (identifier)))
+          (return_statement
+            (identifier)))))))
+
+==================
+Namespaced JSX elements and attributes
+==================
+
+const ns = <svg:path xlink:href="x" />;
+const member = <Klass.comp.onent />;
+
+---
+
+(source_file
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (jsx_self_closing_element
+        (jsx_namespaced_name
+          (identifier)
+          (identifier))
+        (jsx_attribute
+          (jsx_namespaced_name
+            (identifier)
+            (identifier))
+          (string_literal)))))
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (jsx_self_closing_element
+        (property_access_expression
+          (property_access_expression
+            (identifier)
+            (identifier))
+          (identifier))))))
+
+==================
+Generic class extends and JSX edge cases
+==================
+
+export class Text extends React.Component<{}, {}> {
+  render() {
+    return (
+      <>
+        <this._tagName />
+        <this type="foo" />
+        <meta />
+        <Subscribe>{([value = false]) => <div>{value}</div>}</Subscribe>
+      </>
+    );
+  }
+}
+
+function F() {}
+<F />;
+
+---
+
+(source_file
+  (export_declaration
+    (class_declaration
+      (identifier)
+      (heritage_clause
+        (expression_with_type_arguments
+          (property_access_expression
+            (identifier)
+            (identifier))
+          (type_literal)
+          (type_literal)))
+      (method_declaration
+        (identifier)
+        (block
+          (return_statement
+            (parenthesized_expression
+              (jsx_fragment
+                (jsx_self_closing_element
+                  (property_access_expression
+                    (identifier)))
+                (jsx_self_closing_element
+                  (jsx_attribute
+                    (string_literal)))
+                (jsx_self_closing_element)
+                (jsx_element
+                  (jsx_opening_element
+                    (identifier))
+                  (jsx_expression
+                    (arrow_function
+                      (parameter
+                        (array_binding_pattern
+                          (binding_element
+                            (identifier))))
+                      (jsx_element
+                        (jsx_opening_element
+                          (identifier))
+                        (jsx_expression
+                          (identifier))
+                        (jsx_closing_element
+                          (identifier)))))
+                  (jsx_closing_element
+                    (identifier))))))))))
+  (function_declaration
+    (identifier)
+    (block))
+  (expression_statement
+    (jsx_self_closing_element
+      (identifier))))
+
+==================
+Keyword JSX tags, unescaped string attributes, and ambient function ASI
+==================
+
+declare function GenericComponent<T>(props: T): null
+
+<GenericComponent {...omit(['bar'], otherProps)} />;
+const a = <const T extends/>;
+const b = <div attr="&#0123;\"></div>;
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (type_parameter
+      (identifier))
+    (parameter
+      (identifier)
+      (identifier)))
+  (expression_statement
+    (jsx_self_closing_element
+      (identifier)
+      (jsx_expression
+        (call_expression
+          (identifier)
+          (array_literal_expression
+            (string_literal))
+          (identifier)))))
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (jsx_self_closing_element
+        (jsx_attribute
+          (identifier))
+        (jsx_attribute))))
+  (variable_statement
+    (variable_declaration
+      (identifier)
+      (jsx_element
+        (jsx_opening_element
+          (identifier)
+          (jsx_attribute
+            (identifier)
+            (string_literal)))
+        (jsx_closing_element
+          (identifier))))))

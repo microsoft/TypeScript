@@ -1,0 +1,27 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>({ 'foo\'': 'bar' })
+ ^
+ source.ts meta.brace.round.ts
+  ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+    ^
+ source.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+     ^^^
+ source.ts meta.objectliteral.ts string.quoted.single.ts
+        ^^
+ source.ts meta.objectliteral.ts string.quoted.single.ts constant.character.escape.ts
+          ^
+ source.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+           ^
+ source.ts meta.objectliteral.ts keyword.operator.ternary.ts
+             ^
+ source.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+              ^^^
+ source.ts meta.objectliteral.ts string.quoted.single.ts
+                 ^
+ source.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                   ^
+ source.ts meta.objectliteral.ts punctuation.definition.block.ts
+                    ^
+ source.ts meta.brace.round.ts

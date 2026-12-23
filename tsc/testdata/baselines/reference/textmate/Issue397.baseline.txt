@@ -1,0 +1,36 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const a = Math.max(...x);
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^^^^
+ source.ts meta.var.expr.ts variable.other.object.ts
+               ^
+ source.ts meta.var.expr.ts punctuation.accessor.ts
+                ^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                   ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                    ^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts keyword.operator.rest.ts
+                       ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                        ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                         ^
+ source.ts punctuation.terminator.statement.ts
+>const b = 2;
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+            ^
+ source.ts punctuation.terminator.statement.ts

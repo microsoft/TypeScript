@@ -1,0 +1,25 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>/**
+ ^^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+> * @privateRemarks 
+ ^^^
+ source.ts comment.block.documentation.ts
+    ^^^^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+> * Bla bla bla.
+ ^^^^^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts
+> */
+  ^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>const foo = 1
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts

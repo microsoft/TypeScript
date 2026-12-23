@@ -1,0 +1,173 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let number1 = 0x100   
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^^^^^
+ source.ts meta.var.expr.ts constant.numeric.hex.ts
+>let number2 = 14e15
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^^^^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+>let number3 = 10.42e41.5 
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^^^^^^^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                       ^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+>let number4 = 4
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+>let number5 = 51.4
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^^^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+>let number6 = 12.4E10.2
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^^^^^^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                      ^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+>let number7 = 14.6e+10
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^^^^^^^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+>let number8 = 12E4
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^^^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+>let number9 = 10e10
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^^^^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+>let number10 = 14e14.5
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                ^^^^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                     ^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+>let number11 = 12E-10
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                ^^^^^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+>let number12 = 13.4e-14.2
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                ^^^^^^^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                        ^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+>let number13 = 14.12
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                ^^^^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+>let number14 = 10.2E+4
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                ^^^^^^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+>let number6 = 5.00567789e+2
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+>let i = 1, j = 1e3
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+          ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+            ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                ^^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+>
+>/*
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+>
+>  Testing comments
+ ^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.ts
+>*/
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts

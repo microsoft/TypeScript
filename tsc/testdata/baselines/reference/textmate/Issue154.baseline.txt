@@ -1,0 +1,91 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class TestCase {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    ['foo']() {
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+      ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+       ^^^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.single.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.single.ts punctuation.definition.string.end.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.square.ts
+            ^^^
+ source.ts meta.class.ts meta.class.body.ts
+               ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+>        this.registerComponent('foo-bar');
+         ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts variable.language.this.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.accessor.ts
+              ^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts entity.name.function.ts
+                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts meta.brace.round.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                 ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts string.quoted.single.ts
+                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts meta.brace.round.ts
+                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>
+>class TestCase2 {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    foo() {
+     ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>        this.registerComponent('foo-bar');
+         ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.language.this.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.accessor.ts
+              ^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts entity.name.function.ts
+                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                 ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts string.quoted.single.ts
+                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

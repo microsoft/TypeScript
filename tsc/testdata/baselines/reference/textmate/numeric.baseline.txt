@@ -1,0 +1,125 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>var a = 0xA;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^
+ source.ts meta.var.expr.ts constant.numeric.hex.ts
+            ^
+ source.ts punctuation.terminator.statement.ts
+>var b = 0b1;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^
+ source.ts meta.var.expr.ts constant.numeric.binary.ts
+            ^
+ source.ts punctuation.terminator.statement.ts
+>var c = 0o7;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^
+ source.ts meta.var.expr.ts constant.numeric.octal.ts
+            ^
+ source.ts punctuation.terminator.statement.ts
+>var d = 1.1E+3;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^^^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+               ^
+ source.ts punctuation.terminator.statement.ts
+>var e = 1.E+3;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+              ^
+ source.ts punctuation.terminator.statement.ts
+>var f = .1E+3;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+              ^
+ source.ts punctuation.terminator.statement.ts
+>var g = 1E+3;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+             ^
+ source.ts punctuation.terminator.statement.ts
+>var h = 1.1;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+            ^
+ source.ts punctuation.terminator.statement.ts
+>var i = 1.;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+          ^
+ source.ts meta.var.expr.ts punctuation.accessor.ts
+           ^
+ source.ts punctuation.terminator.statement.ts
+>var j = .1;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+           ^
+ source.ts punctuation.terminator.statement.ts
+>var k =  1;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+          ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+           ^
+ source.ts punctuation.terminator.statement.ts

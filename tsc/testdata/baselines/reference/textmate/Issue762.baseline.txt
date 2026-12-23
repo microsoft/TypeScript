@@ -1,0 +1,13 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>Date as any || null
+ ^^^^
+ source.ts variable.other.readwrite.ts
+      ^^
+ source.ts meta.type.assertion.ts keyword.control.as.ts
+         ^^^
+ source.ts meta.type.assertion.ts support.type.builtin.ts
+             ^^
+ source.ts keyword.operator.logical.ts
+                ^^^^
+ source.ts constant.language.null.ts

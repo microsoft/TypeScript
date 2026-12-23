@@ -1,0 +1,180 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>/*
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+>	Solving Issue #124, #80, #81
+ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.ts
+>	Adding capability of ternary strings.
+ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.ts
+>*/
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+>
+>let a = true ? true : true;  
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^^
+ source.ts meta.var.expr.ts constant.language.boolean.true.ts
+              ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+                ^^^^
+ source.ts meta.var.expr.ts constant.language.boolean.true.ts
+                     ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+                       ^^^^
+ source.ts meta.var.expr.ts constant.language.boolean.true.ts
+                           ^
+ source.ts punctuation.terminator.statement.ts
+>let b = true ? true : `this is ${} highlighted`
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^^
+ source.ts meta.var.expr.ts constant.language.boolean.true.ts
+              ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+                ^^^^
+ source.ts meta.var.expr.ts constant.language.boolean.true.ts
+                     ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+                       ^
+ source.ts meta.var.expr.ts string.template.ts punctuation.definition.string.template.begin.ts
+                        ^^^^^^^^
+ source.ts meta.var.expr.ts string.template.ts
+                                ^^
+ source.ts meta.var.expr.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                  ^
+ source.ts meta.var.expr.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                   ^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.template.ts
+                                               ^
+ source.ts meta.var.expr.ts string.template.ts punctuation.definition.string.template.end.ts
+>let c = true ? `hello` : `this ${DEPENDENCY_SEPARATOR}${moduleName} is highlighted`;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^^^^
+ source.ts meta.var.expr.ts constant.language.boolean.true.ts
+              ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+                ^
+ source.ts meta.var.expr.ts string.template.ts punctuation.definition.string.template.begin.ts
+                 ^^^^^
+ source.ts meta.var.expr.ts string.template.ts
+                      ^
+ source.ts meta.var.expr.ts string.template.ts punctuation.definition.string.template.end.ts
+                        ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+                          ^
+ source.ts meta.var.expr.ts string.template.ts punctuation.definition.string.template.begin.ts
+                           ^^^^^
+ source.ts meta.var.expr.ts string.template.ts
+                                ^^
+ source.ts meta.var.expr.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                  ^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.template.ts meta.template.expression.ts variable.other.constant.ts
+                                                      ^
+ source.ts meta.var.expr.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                       ^^
+ source.ts meta.var.expr.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                         ^^^^^^^^^^
+ source.ts meta.var.expr.ts string.template.ts meta.template.expression.ts variable.other.readwrite.ts
+                                                                   ^
+ source.ts meta.var.expr.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                    ^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.template.ts
+                                                                                   ^
+ source.ts meta.var.expr.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                                                    ^
+ source.ts punctuation.terminator.statement.ts
+>
+>var newVar = a ? (b == `hello`) : true;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+              ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+                  ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                   ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                     ^^
+ source.ts meta.var.expr.ts keyword.operator.comparison.ts
+                        ^
+ source.ts meta.var.expr.ts string.template.ts punctuation.definition.string.template.begin.ts
+                         ^^^^^
+ source.ts meta.var.expr.ts string.template.ts
+                              ^
+ source.ts meta.var.expr.ts string.template.ts punctuation.definition.string.template.end.ts
+                               ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                 ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+                                   ^^^^
+ source.ts meta.var.expr.ts constant.language.boolean.true.ts
+                                       ^
+ source.ts punctuation.terminator.statement.ts
+>
+>var debArch = arch === 'x64' ? 'amd64' : 'i386';
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                    ^^^
+ source.ts meta.var.expr.ts keyword.operator.comparison.ts
+                        ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                         ^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+                            ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                              ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+                                ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                 ^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+                                      ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+                                          ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                           ^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+                                               ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                ^
+ source.ts punctuation.terminator.statement.ts
+>
+>/*
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+>	Comment
+ ^^^^^^^^^
+ source.ts comment.block.ts
+>*/
+ ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts

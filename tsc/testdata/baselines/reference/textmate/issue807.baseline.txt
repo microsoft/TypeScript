@@ -1,0 +1,153 @@
+Grammar: TypeScriptReact.tmLanguage.json
+-----------------------------------
+>// @onlyOwnGrammar - As this has jsx 
+ ^^
+ source.tsx comment.line.double-slash.tsx punctuation.definition.comment.tsx
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.tsx comment.line.double-slash.tsx
+>const { loading, error, data } = useQuery<{
+ ^^^^^
+ source.tsx meta.var.expr.tsx storage.type.tsx
+       ^
+ source.tsx meta.var.expr.tsx punctuation.definition.binding-pattern.object.tsx
+         ^^^^^^^
+ source.tsx meta.var.expr.tsx variable.other.constant.object.tsx
+                ^
+ source.tsx meta.var.expr.tsx punctuation.separator.comma.tsx
+                  ^^^^^
+ source.tsx meta.var.expr.tsx variable.other.constant.object.tsx
+                       ^
+ source.tsx meta.var.expr.tsx punctuation.separator.comma.tsx
+                         ^^^^
+ source.tsx meta.var.expr.tsx variable.other.constant.object.tsx
+                              ^
+ source.tsx meta.var.expr.tsx punctuation.definition.binding-pattern.object.tsx
+                                ^
+ source.tsx meta.var.expr.tsx keyword.operator.assignment.tsx
+                                  ^^^^^^^^
+ source.tsx meta.var.expr.tsx variable.other.readwrite.tsx
+                                          ^
+ source.tsx meta.var.expr.tsx keyword.operator.relational.tsx
+                                           ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx punctuation.definition.block.tsx
+>  tasks: Array<Pick<Task, 'id' | 'title'>>
+   ^^^^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.object-literal.key.tsx
+        ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx punctuation.separator.key-value.tsx
+          ^^^^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx variable.other.readwrite.tsx
+               ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+                ^^^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx support.class.component.tsx
+                    ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.begin.tsx
+                     ^^^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.type.parameters.tsx entity.name.type.tsx
+                         ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.type.parameters.tsx punctuation.separator.comma.tsx
+                           ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.type.parameters.tsx string.quoted.single.tsx punctuation.definition.string.begin.tsx
+                            ^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.type.parameters.tsx string.quoted.single.tsx
+                              ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.type.parameters.tsx string.quoted.single.tsx punctuation.definition.string.end.tsx
+                                ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.type.parameters.tsx keyword.operator.type.tsx
+                                  ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.type.parameters.tsx string.quoted.single.tsx punctuation.definition.string.begin.tsx
+                                   ^^^^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.type.parameters.tsx string.quoted.single.tsx
+                                        ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.type.parameters.tsx string.quoted.single.tsx punctuation.definition.string.end.tsx
+                                         ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.end.tsx
+                                          ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+>}>(taskListQuery)
+ ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx invalid.illegal.tsx
+  ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx invalid.illegal.tsx
+   ^^^^^^^^^^^^^^^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx
+>
+>if (loading) return <p>Loading...</p>
+ ^^^^^^^^^^^^^^^^^^^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx
+                     ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+                      ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.tsx entity.name.tag.tsx
+                       ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+                        ^^^^^^^^^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.tsx meta.jsx.children.tsx
+                                  ^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.begin.tsx
+                                    ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.tsx meta.jsx.children.tsx entity.name.tag.tsx
+                                     ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+>if (error)
+ ^^^^^^^^^^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx
+>  return (
+ ^^^^^^^^^^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx
+>    <>
+     ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx punctuation.definition.tag.begin.tsx
+      ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx punctuation.definition.tag.end.tsx
+>      <p>Error :(</p>
+       ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+        ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx meta.tag.tsx entity.name.tag.tsx
+         ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+          ^^^^^^^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx
+                  ^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.begin.tsx
+                    ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx entity.name.tag.tsx
+                     ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+>      <p>{`${error}`}</p>
+       ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+        ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx meta.tag.tsx entity.name.tag.tsx
+         ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+          ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx punctuation.section.embedded.begin.tsx
+           ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx string.template.tsx punctuation.definition.string.template.begin.tsx
+            ^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx string.template.tsx meta.template.expression.tsx punctuation.definition.template-expression.begin.tsx
+              ^^^^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx string.template.tsx meta.template.expression.tsx variable.other.readwrite.tsx
+                   ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx string.template.tsx meta.template.expression.tsx punctuation.definition.template-expression.end.tsx
+                    ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx string.template.tsx punctuation.definition.string.template.end.tsx
+                     ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx meta.embedded.expression.tsx punctuation.section.embedded.end.tsx
+                      ^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.begin.tsx
+                        ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx entity.name.tag.tsx
+                         ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+>    </>
+     ^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx punctuation.definition.tag.begin.tsx
+       ^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx meta.tag.jsx.tsx punctuation.definition.tag.end.tsx
+>  )
+ ^^^^
+ source.tsx meta.var.expr.tsx meta.objectliteral.tsx meta.tag.tsx meta.jsx.children.tsx

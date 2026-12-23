@@ -1,0 +1,122 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "TypeScript Lexical Tokens and Operator Precedence",
+    "description": "Shared keyword, punctuation, literal, comment, and binary operator precedence metadata consumed by the Go scanner/AST, TextMate grammars, and Tree-sitter grammars.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+        "keywords",
+        "punctuation",
+        "binaryPrecedence",
+        "literals",
+        "comments",
+        "regexFlags",
+        "escapes"
+    ],
+    "properties": {
+        "$schema": { "type": "string" },
+        "keywords": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "control",
+                "declaration",
+                "modifier",
+                "operator",
+                "primitiveType",
+                "literal",
+                "variable",
+                "contextual"
+            ],
+            "patternProperties": {
+                "^[a-zA-Z]+$": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["scope", "tokens"],
+                    "properties": {
+                        "scope": { "type": "string" },
+                        "tokens": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": ["kind", "text"],
+                                "properties": {
+                                    "kind": { "type": "string" },
+                                    "text": { "type": "string" },
+                                    "scope": { "type": "string" }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "punctuation": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+        },
+        "binaryPrecedence": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "associativity", "operators"],
+                "properties": {
+                    "name": { "type": "string" },
+                    "associativity": { "enum": ["left", "right"] },
+                    "sameLevelAs": { "type": "string" },
+                    "operators": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": ["kind", "text", "scope"],
+                            "properties": {
+                                "kind": { "type": "string" },
+                                "text": { "type": "string" },
+                                "scope": { "type": "string" },
+                                "rhsIsType": { "type": "boolean" }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "literals": {
+            "type": "object",
+            "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["pattern", "scope"],
+                "properties": {
+                    "pattern": { "type": "string" },
+                    "scope": { "type": "string" }
+                }
+            }
+        },
+        "comments": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["line", "blockStart", "blockEnd", "jsdocStart", "tripleSlashAttributes"],
+            "properties": {
+                "line": { "type": "string" },
+                "blockStart": { "type": "string" },
+                "blockEnd": { "type": "string" },
+                "jsdocStart": { "type": "string" },
+                "tripleSlashAttributes": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                }
+            }
+        },
+        "regexFlags": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1, "maxLength": 1 }
+        },
+        "escapes": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1, "maxLength": 1 }
+        }
+    }
+}

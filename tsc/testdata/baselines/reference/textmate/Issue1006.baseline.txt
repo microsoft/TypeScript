@@ -1,0 +1,22 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const a = /.*/v;
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.begin.ts
+            ^
+ source.ts meta.var.expr.ts string.regexp.ts
+             ^
+ source.ts meta.var.expr.ts string.regexp.ts keyword.operator.quantifier.regexp
+              ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.end.ts
+               ^
+ source.ts meta.var.expr.ts string.regexp.ts keyword.other.ts
+                ^
+ source.ts punctuation.terminator.statement.ts
+>

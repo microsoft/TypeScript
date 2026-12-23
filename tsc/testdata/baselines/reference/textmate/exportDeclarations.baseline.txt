@@ -1,0 +1,98 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>export { a as b, x };
+ ^^^^^^
+ source.ts meta.export.ts keyword.control.export.ts
+        ^
+ source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts
+          ^
+ source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts
+            ^^
+ source.ts meta.export.ts meta.block.ts keyword.control.as.ts
+               ^
+ source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts
+                ^
+ source.ts meta.export.ts meta.block.ts punctuation.separator.comma.ts
+                  ^
+ source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts
+                    ^
+ source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts
+                     ^
+ source.ts meta.export.ts punctuation.terminator.statement.ts
+>export * from "AnotherModule";
+ ^^^^^^
+ source.ts meta.export.ts keyword.control.export.ts
+        ^
+ source.ts meta.export.ts constant.language.import-export-all.ts
+          ^^^^
+ source.ts meta.export.ts keyword.control.from.ts
+               ^
+ source.ts meta.export.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                ^^^^^^^^^^^^^
+ source.ts meta.export.ts string.quoted.double.ts
+                             ^
+ source.ts meta.export.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                              ^
+ source.ts meta.export.ts punctuation.terminator.statement.ts
+>export { k as m, l } from "AnotherModule";
+ ^^^^^^
+ source.ts meta.export.ts keyword.control.export.ts
+        ^
+ source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts
+          ^
+ source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts
+            ^^
+ source.ts meta.export.ts meta.block.ts keyword.control.as.ts
+               ^
+ source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts
+                ^
+ source.ts meta.export.ts meta.block.ts punctuation.separator.comma.ts
+                  ^
+ source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts
+                    ^
+ source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts
+                      ^^^^
+ source.ts meta.export.ts keyword.control.from.ts
+                           ^
+ source.ts meta.export.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                            ^^^^^^^^^^^^^
+ source.ts meta.export.ts string.quoted.double.ts
+                                         ^
+ source.ts meta.export.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                          ^
+ source.ts meta.export.ts punctuation.terminator.statement.ts
+>export type { T };
+ ^^^^^^
+ source.ts meta.export.ts keyword.control.export.ts
+        ^^^^
+ source.ts meta.export.ts keyword.control.import.ts
+             ^
+ source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts
+               ^
+ source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts
+                 ^
+ source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts
+                  ^
+ source.ts meta.export.ts punctuation.terminator.statement.ts
+>export type { U } from "AnotherModule";
+ ^^^^^^
+ source.ts meta.export.ts keyword.control.export.ts
+        ^^^^
+ source.ts meta.export.ts keyword.control.import.ts
+             ^
+ source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts
+               ^
+ source.ts meta.export.ts meta.block.ts variable.other.readwrite.alias.ts
+                 ^
+ source.ts meta.export.ts meta.block.ts punctuation.definition.block.ts
+                   ^^^^
+ source.ts meta.export.ts keyword.control.from.ts
+                        ^
+ source.ts meta.export.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                         ^^^^^^^^^^^^^
+ source.ts meta.export.ts string.quoted.double.ts
+                                      ^
+ source.ts meta.export.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                       ^
+ source.ts meta.export.ts punctuation.terminator.statement.ts
+>

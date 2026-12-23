@@ -1,0 +1,33 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>interface I {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+             ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>    x: number extends number
+     ^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+      ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+        ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+               ^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts storage.modifier.ts
+                       ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+>        ? string
+ ^^^^^^^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts
+>        : boolean;
+         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+           ^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+                  ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts

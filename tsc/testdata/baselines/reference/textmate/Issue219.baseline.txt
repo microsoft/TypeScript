@@ -1,0 +1,48 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const { 
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.object.ts
+>    map, 
+     ^^^
+ source.ts meta.var.expr.ts variable.other.constant.object.ts
+        ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+>    coordinate 
+     ^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.object.ts
+>} = this.props
+ ^
+ source.ts meta.var.expr.ts punctuation.definition.binding-pattern.object.ts
+   ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+     ^^^^
+ source.ts meta.var.expr.ts variable.language.this.ts
+         ^
+ source.ts meta.var.expr.ts punctuation.accessor.ts
+          ^^^^^
+ source.ts meta.var.expr.ts variable.other.property.ts
+>if (!map) return;
+ ^^
+ source.ts keyword.control.conditional.ts
+    ^
+ source.ts meta.brace.round.ts
+     ^
+ source.ts keyword.operator.logical.ts
+      ^^^
+ source.ts variable.other.readwrite.ts
+         ^
+ source.ts meta.brace.round.ts
+           ^^^^^^
+ source.ts keyword.control.flow.ts
+                 ^
+ source.ts punctuation.terminator.statement.ts
+>var marker;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+           ^
+ source.ts punctuation.terminator.statement.ts

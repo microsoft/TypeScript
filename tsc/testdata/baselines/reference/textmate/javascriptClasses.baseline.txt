@@ -1,0 +1,26 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>MyClass.prototype.method = function () {
+ ^^^^^^^
+ source.ts variable.other.object.ts
+        ^
+ source.ts punctuation.accessor.ts
+         ^^^^^^^^^
+ source.ts variable.other.property.ts
+                  ^
+ source.ts punctuation.accessor.ts
+                   ^^^^^^
+ source.ts variable.other.property.ts
+                          ^
+ source.ts keyword.operator.assignment.ts
+                            ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                                     ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                      ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                        ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts

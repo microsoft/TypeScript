@@ -1,0 +1,23 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class Foo {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    declare baz: any;
+     ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+             ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                  ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.builtin.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

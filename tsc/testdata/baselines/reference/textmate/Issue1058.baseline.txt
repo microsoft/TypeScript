@@ -1,0 +1,71 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>import defer * as ns from "./a.js";
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+              ^
+ source.ts meta.import.ts constant.language.import-export-all.ts
+                ^^
+ source.ts meta.import.ts keyword.control.as.ts
+                   ^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+                      ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                           ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                            ^^^^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                                  ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                   ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+>import source mod from "./a.wasm";
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+               ^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+                   ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                        ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                         ^^^^^^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                                 ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                  ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+>import defer from "./defer.js";
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+              ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                   ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                    ^^^^^^^^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                              ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                               ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+>import source from "./source.js";
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+               ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                    ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                     ^^^^^^^^^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                                ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                 ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+>

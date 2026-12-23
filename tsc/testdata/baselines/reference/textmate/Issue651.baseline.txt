@@ -1,0 +1,31 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>interface DagEdge {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^^^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+                   ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>    a?,
+ ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts
+       ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>    b
+ ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>var a = 1;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+          ^
+ source.ts punctuation.terminator.statement.ts

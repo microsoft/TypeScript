@@ -1,0 +1,105 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>[
+ ^
+ source.ts meta.brace.square.ts
+> {
+  ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>        "line": 2,
+         ^
+ source.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+          ^^^^
+ source.ts meta.block.ts string.quoted.double.ts
+              ^
+ source.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts
+               ^
+ source.ts meta.block.ts keyword.operator.ternary.ts
+                 ^
+ source.ts meta.block.ts constant.numeric.decimal.ts
+                  ^
+ source.ts meta.block.ts punctuation.separator.comma.ts
+>        "offset": 27,
+         ^
+ source.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+          ^^^^^^
+ source.ts meta.block.ts string.quoted.double.ts
+                ^
+ source.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                 ^
+ source.ts meta.block.ts keyword.operator.ternary.ts
+                   ^^
+ source.ts meta.block.ts constant.numeric.decimal.ts
+                     ^
+ source.ts meta.block.ts punctuation.separator.comma.ts
+>        "endLine": 2,
+         ^
+ source.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+          ^^^^^^^
+ source.ts meta.block.ts string.quoted.double.ts
+                 ^
+ source.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                  ^
+ source.ts meta.block.ts keyword.operator.ternary.ts
+                    ^
+ source.ts meta.block.ts constant.numeric.decimal.ts
+                     ^
+ source.ts meta.block.ts punctuation.separator.comma.ts
+>        "endOffset": 27,
+         ^
+ source.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+          ^^^^^^^^^
+ source.ts meta.block.ts string.quoted.double.ts
+                   ^
+ source.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                    ^
+ source.ts meta.block.ts keyword.operator.ternary.ts
+                      ^^
+ source.ts meta.block.ts constant.numeric.decimal.ts
+                        ^
+ source.ts meta.block.ts punctuation.separator.comma.ts
+>        "insertString": "()"
+         ^
+ source.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+          ^^^^^^^^^^^^
+ source.ts meta.block.ts string.quoted.double.ts
+                      ^
+ source.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                       ^
+ source.ts meta.block.ts keyword.operator.ternary.ts
+                         ^
+ source.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                          ^^
+ source.ts meta.block.ts string.quoted.double.ts
+                            ^
+ source.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts
+>    },
+     ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+      ^
+ source.ts punctuation.separator.comma.ts
+>    {
+     ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>        "seq": 191,
+         ^
+ source.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+          ^^^
+ source.ts meta.block.ts string.quoted.double.ts
+             ^
+ source.ts meta.block.ts string.quoted.double.ts punctuation.definition.string.end.ts
+              ^
+ source.ts meta.block.ts keyword.operator.ternary.ts
+                ^^^
+ source.ts meta.block.ts constant.numeric.decimal.ts
+                   ^
+ source.ts meta.block.ts punctuation.separator.comma.ts
+>    }
+     ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>];
+ ^
+ source.ts meta.brace.square.ts
+  ^
+ source.ts punctuation.terminator.statement.ts
+>

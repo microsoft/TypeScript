@@ -1,0 +1,186 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class c {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    constructor 
+     ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+>    (
+ ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts
+>        private parameters: {
+         ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                 ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.object.type.ts punctuation.definition.block.ts
+>            stringContent: string;
+             ^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.object.type.ts variable.object.property.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                            ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.object.type.ts meta.return.type.ts support.type.primitive.ts
+                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.object.type.ts punctuation.terminator.statement.ts
+>            minLength: number;
+             ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.object.type.ts variable.object.property.ts
+                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                        ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.object.type.ts meta.return.type.ts support.type.primitive.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.object.type.ts punctuation.terminator.statement.ts
+>            maxLength: number,
+             ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.object.type.ts variable.object.property.ts
+                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                        ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.object.type.ts meta.return.type.ts support.type.primitive.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.object.type.ts punctuation.terminator.statement.ts
+>            validationErrorMessage: string
+             ^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.object.type.ts variable.object.property.ts
+                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.object.type.ts meta.return.type.ts support.type.primitive.ts
+>        }) {
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts meta.object.type.ts punctuation.definition.block.ts
+          ^^
+ source.ts meta.class.ts meta.class.body.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+>
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+>    private x: number = Date.now() // TODO: momentjs?
+     ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                         ^^^^
+ source.ts meta.class.ts meta.class.body.ts variable.other.object.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.accessor.ts
+                              ^^^
+ source.ts meta.class.ts meta.class.body.ts entity.name.function.ts
+                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.round.ts
+                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.round.ts
+                                    ^^
+ source.ts meta.class.ts meta.class.body.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                      ^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.line.double-slash.ts
+>    private link_visits_counter: number = 0;
+     ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+             ^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                  ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                                         ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                                           ^
+ source.ts meta.class.ts meta.class.body.ts constant.numeric.decimal.ts
+                                            ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>
+>function foo() {
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^^^
+ source.ts meta.function.ts entity.name.function.ts
+             ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+              ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>  new c
+   ^^^
+ source.ts meta.function.ts meta.block.ts meta.new.ts keyword.operator.new.ts
+       ^
+ source.ts meta.function.ts meta.block.ts meta.new.ts entity.name.type.ts
+>  ({
+   ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+    ^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts punctuation.definition.block.ts
+>      stringContent: "something",
+       ^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts meta.object-literal.key.ts
+                    ^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                      ^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                       ^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts string.quoted.double.ts
+                                ^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                 ^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>      minLength: 1,
+       ^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts meta.object-literal.key.ts
+                ^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                  ^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                   ^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>      maxLength: 5,
+       ^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts meta.object-literal.key.ts
+                ^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                  ^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                   ^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>      validationErrorMessage: "something else"
+       ^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts meta.object-literal.key.ts
+                             ^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                               ^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                ^^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts string.quoted.double.ts
+                                              ^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.end.ts
+>  });
+   ^
+ source.ts meta.function.ts meta.block.ts meta.objectliteral.ts punctuation.definition.block.ts
+    ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+     ^
+ source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts

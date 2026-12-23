@@ -1,0 +1,44 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>func<string[]>(`hello`)
+ ^^^^
+ source.ts entity.name.function.ts
+     ^
+ source.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+      ^^^^^^
+ source.ts meta.type.parameters.ts support.type.primitive.ts
+            ^
+ source.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts
+             ^
+ source.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts
+              ^
+ source.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+               ^
+ source.ts meta.brace.round.ts
+                ^
+ source.ts string.template.ts punctuation.definition.string.template.begin.ts
+                 ^^^^^
+ source.ts string.template.ts
+                      ^
+ source.ts string.template.ts punctuation.definition.string.template.end.ts
+                       ^
+ source.ts meta.brace.round.ts
+>func<string[]>`hello`
+ ^^^^
+ source.ts variable.other.readwrite.ts
+     ^
+ source.ts keyword.operator.relational.ts
+      ^^^^^^
+ source.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.brace.square.ts
+             ^
+ source.ts meta.brace.square.ts
+              ^
+ source.ts keyword.operator.relational.ts
+               ^
+ source.ts string.template.ts punctuation.definition.string.template.begin.ts
+                ^^^^^
+ source.ts string.template.ts
+                     ^
+ source.ts string.template.ts punctuation.definition.string.template.end.ts

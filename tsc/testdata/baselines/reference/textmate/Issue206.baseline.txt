@@ -1,0 +1,308 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>interface A {}
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+             ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+              ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>interface B {}
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+             ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+              ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>interface C {}
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+             ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+              ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>
+>type D = A | B | C
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+        ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+          ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+            ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+              ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                  ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+>type D1 = A
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+         ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+>    | B
+     ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+       ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+>    | C
+     ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+       ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+>type D3 = 
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+         ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+>      A
+       ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+>    | B
+     ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+       ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+>    | C
+     ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+       ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+>type D2
+ ^^^^
+ source.ts variable.other.readwrite.ts
+      ^^
+ source.ts variable.other.constant.ts
+>    = A
+     ^
+ source.ts keyword.operator.assignment.ts
+       ^
+ source.ts variable.other.readwrite.ts
+>    | B
+     ^
+ source.ts keyword.operator.bitwise.ts
+       ^
+ source.ts variable.other.readwrite.ts
+>    | C
+     ^
+ source.ts keyword.operator.bitwise.ts
+       ^
+ source.ts variable.other.readwrite.ts
+>
+>type E = 'e1' | 'e2' | 'e3'
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+        ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+          ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+           ^^
+ source.ts meta.type.declaration.ts string.quoted.single.ts
+             ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.end.ts
+               ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                 ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                  ^^
+ source.ts meta.type.declaration.ts string.quoted.single.ts
+                    ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                      ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                        ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                         ^^
+ source.ts meta.type.declaration.ts string.quoted.single.ts
+                           ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>type E1 = 'e1' 
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+         ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+            ^^
+ source.ts meta.type.declaration.ts string.quoted.single.ts
+              ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>    | 'e2' 
+     ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+       ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+        ^^
+ source.ts meta.type.declaration.ts string.quoted.single.ts
+          ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>    | 'e3'
+     ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+       ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+        ^^
+ source.ts meta.type.declaration.ts string.quoted.single.ts
+          ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>type E2 = 
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+         ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+>      'e1' 
+       ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+        ^^
+ source.ts meta.type.declaration.ts string.quoted.single.ts
+          ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>    | 'e2' 
+     ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+       ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+        ^^
+ source.ts meta.type.declaration.ts string.quoted.single.ts
+          ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>    | 'e3'
+     ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+       ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+        ^^
+ source.ts meta.type.declaration.ts string.quoted.single.ts
+          ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>type E3 
+ ^^^^
+ source.ts variable.other.readwrite.ts
+      ^^
+ source.ts variable.other.constant.ts
+>    = 'e1' 
+     ^
+ source.ts keyword.operator.assignment.ts
+       ^
+ source.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+        ^^
+ source.ts string.quoted.single.ts
+          ^
+ source.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>    | 'e2' 
+     ^
+ source.ts keyword.operator.bitwise.ts
+       ^
+ source.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+        ^^
+ source.ts string.quoted.single.ts
+          ^
+ source.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>    | 'e3'
+     ^
+ source.ts keyword.operator.bitwise.ts
+       ^
+ source.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+        ^^
+ source.ts string.quoted.single.ts
+          ^
+ source.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>
+>type F = A & B & C
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+        ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+          ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+            ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+              ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                  ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+>type F1 = A
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+         ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+>    & B
+     ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+       ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+>    & C
+     ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+       ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+>type F2 =
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+         ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+>      A
+       ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+>    & B
+     ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+       ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+>    & C
+     ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+       ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+>type F3
+ ^^^^
+ source.ts variable.other.readwrite.ts
+      ^^
+ source.ts variable.other.constant.ts
+>    = A
+     ^
+ source.ts keyword.operator.assignment.ts
+       ^
+ source.ts variable.other.readwrite.ts
+>    & B
+     ^
+ source.ts keyword.operator.bitwise.ts
+       ^
+ source.ts variable.other.readwrite.ts
+>    & C
+     ^
+ source.ts keyword.operator.bitwise.ts
+       ^
+ source.ts variable.other.readwrite.ts

@@ -1,0 +1,371 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>var interface = require('./../interface');
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                 ^^^^^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                        ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                         ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                          ^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+                                        ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                         ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                          ^
+ source.ts punctuation.terminator.statement.ts
+>var ctrl = require('./controllers');
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+          ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+            ^^^^^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                   ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                    ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                     ^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+                                  ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                   ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                    ^
+ source.ts punctuation.terminator.statement.ts
+>var utils = require('./../utils');
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^^^^^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                    ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                     ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                      ^^^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+                                ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                 ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                  ^
+ source.ts punctuation.terminator.statement.ts
+>var Promise = require('bluebird');
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^^^^^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                      ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                       ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                        ^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+                                ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                 ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                  ^
+ source.ts punctuation.terminator.statement.ts
+>var deligate = require('./core');
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                ^^^^^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                       ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                        ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                         ^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+                               ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                 ^
+ source.ts punctuation.terminator.statement.ts
+>var log = require('./../log');
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^^^^^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                  ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                   ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                    ^^^^^^^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+                            ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                             ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                              ^
+ source.ts punctuation.terminator.statement.ts
+>
+>var constructor = deligate.then(function(bot)
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                 ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                   ^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.object.ts
+                           ^
+ source.ts meta.var.expr.ts punctuation.accessor.ts
+                            ^^^^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                                ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                 ^^^^^^^^
+ source.ts meta.var.expr.ts meta.function.ts storage.type.function.ts
+                                         ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                          ^^^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                             ^
+ source.ts meta.var.expr.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>{
+ ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>    bot.sendMessage(110224344, 'here is the index');
+     ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.object.ts
+        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.accessor.ts
+         ^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts entity.name.function.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+                     ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                 ^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts
+                                                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+                                                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>    bot.on('message', function(message)
+     ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.object.ts
+        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.accessor.ts
+         ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts entity.name.function.ts
+           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+             ^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                       ^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts storage.type.function.ts
+                               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                ^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                       ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>    {
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>        if(utils.telegram.is_command(message.text))
+         ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts entity.name.function.ts
+           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+            ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.object.ts
+                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                  ^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.property.ts
+                          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                           ^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts entity.name.function.ts
+                                     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                                      ^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.object.ts
+                                             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                                              ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.property.ts
+                                                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                                                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+>        {
+         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>            ctrl.commands(message).catch(function(error_log)
+             ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.object.ts
+                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                  ^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts entity.name.function.ts
+                          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                           ^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                                    ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts entity.name.function.ts
+                                         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                                          ^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.function.ts storage.type.function.ts
+                                                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                                   ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                                            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>            {
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>                bot.sendMessage(message.chat.id, interface.text.errors.redirect);
+                 ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.object.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                     ^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts entity.name.function.ts
+                                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                                 ^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.object.ts
+                                        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                                         ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.property.ts
+                                             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                                              ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.property.ts
+                                                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                                                  ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.object.ts
+                                                           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                                                            ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.property.ts
+                                                                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                                                                 ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.property.ts
+                                                                       ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                                                                        ^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.property.ts
+                                                                                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                                                                                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>                log.uncaughtException(error_log);
+                 ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.object.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                     ^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts entity.name.function.ts
+                                      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                                       ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                                                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>            });
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>        }
+         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>    });
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+       ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>
+>    return '  ? Telegram WebHook Set: Successfull!';
+     ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts
+                                                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>});
+ ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+  ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+   ^
+ source.ts punctuation.terminator.statement.ts
+>
+>module.exports = constructor;
+ ^^^^^^
+ source.ts variable.other.object.ts
+       ^
+ source.ts punctuation.accessor.ts
+        ^^^^^^^
+ source.ts variable.other.property.ts
+                ^
+ source.ts keyword.operator.assignment.ts
+                  ^^^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+                             ^
+ source.ts punctuation.terminator.statement.ts
+>

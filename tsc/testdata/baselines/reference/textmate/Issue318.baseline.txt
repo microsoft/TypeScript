@@ -1,0 +1,127 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>    this.Then(
+     ^^^^
+ source.ts variable.language.this.ts
+         ^
+ source.ts punctuation.accessor.ts
+          ^^^^
+ source.ts entity.name.function.ts
+              ^
+ source.ts meta.brace.round.ts
+>        /^display prompt in branch "([^"]*)"$/,
+         ^
+ source.ts string.regexp.ts punctuation.definition.string.begin.ts
+          ^
+ source.ts string.regexp.ts keyword.control.anchor.regexp
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts string.regexp.ts
+                                      ^
+ source.ts string.regexp.ts constant.other.character-class.set.regexp
+                                       ^^
+ source.ts string.regexp.ts constant.other.character-class.set.regexp
+                                         ^
+ source.ts string.regexp.ts constant.other.character-class.set.regexp
+                                          ^
+ source.ts string.regexp.ts keyword.operator.quantifier.regexp
+                                           ^^
+ source.ts string.regexp.ts
+                                             ^
+ source.ts string.regexp.ts keyword.control.anchor.regexp
+                                              ^
+ source.ts string.regexp.ts punctuation.definition.string.end.ts
+                                               ^
+ source.ts punctuation.separator.comma.ts
+>        async function (branchName) {
+         ^^^^^
+ source.ts meta.function.ts storage.modifier.async.ts
+               ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                        ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                         ^^^^^^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                   ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                     ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>            const expected = application.prompt(branchName);
+             ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts storage.type.ts
+                   ^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.constant.ts
+                            ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                              ^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.object.ts
+                                         ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts punctuation.accessor.ts
+                                          ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts entity.name.function.ts
+                                                ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts
+                                                 ^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                                                           ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts
+                                                            ^
+ source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>            const actual = await application.getOnceOut();
+             ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts storage.type.ts
+                   ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.constant.ts
+                          ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                            ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts keyword.control.flow.ts
+                                  ^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.object.ts
+                                             ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts punctuation.accessor.ts
+                                              ^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts entity.name.function.ts
+                                                        ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts
+                                                         ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts
+                                                          ^
+ source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>            expect(actual).to.be.equal(expected);
+             ^^^^^^
+ source.ts meta.function.ts meta.block.ts entity.name.function.ts
+                   ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                    ^^^^^^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                          ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                           ^
+ source.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                            ^^
+ source.ts meta.function.ts meta.block.ts variable.other.property.ts
+                              ^
+ source.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                               ^^
+ source.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                 ^
+ source.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                  ^^^^^
+ source.ts meta.function.ts meta.block.ts entity.name.function.ts
+                                       ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                        ^^^^^^^^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                                ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                 ^
+ source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>        }
+         ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>    );
+     ^
+ source.ts meta.brace.round.ts
+      ^
+ source.ts punctuation.terminator.statement.ts
+>

@@ -1,0 +1,64 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>// @onlyOwnGrammar - As this hasc cast
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>// From Microsoft/TypeScript#24410
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>a
+ ^
+ source.ts variable.other.readwrite.ts
+>	.map(b => {
+  ^
+ source.ts punctuation.accessor.ts
+   ^^^
+ source.ts entity.name.function.ts
+      ^
+ source.ts meta.brace.round.ts
+       ^
+ source.ts meta.arrow.ts variable.parameter.ts
+         ^^
+ source.ts meta.arrow.ts storage.type.function.arrow.ts
+            ^
+ source.ts meta.arrow.ts punctuation.definition.block.ts
+>		return <C>{
+   ^^^^^^
+ source.ts meta.arrow.ts keyword.control.flow.ts
+          ^
+ source.ts meta.arrow.ts keyword.operator.relational.ts
+           ^
+ source.ts meta.arrow.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.arrow.ts keyword.operator.relational.ts
+             ^
+ source.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+>			c: { }
+    ^
+ source.ts meta.arrow.ts meta.block.ts variable.other.readwrite.ts
+     ^
+ source.ts meta.arrow.ts meta.block.ts keyword.operator.ternary.ts
+       ^
+ source.ts meta.arrow.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+         ^
+ source.ts meta.arrow.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>		};
+   ^
+ source.ts meta.arrow.ts meta.block.ts punctuation.definition.block.ts
+    ^
+ source.ts meta.arrow.ts punctuation.terminator.statement.ts
+>	})
+  ^
+ source.ts meta.arrow.ts punctuation.definition.block.ts
+   ^
+ source.ts meta.brace.round.ts
+>
+>// comment
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^
+ source.ts comment.line.double-slash.ts

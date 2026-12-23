@@ -1,0 +1,78 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>type constructorType<T> = new <T>(a: T) => T;
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^^^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+                     ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                       ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                         ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                           ^^^
+ source.ts meta.type.declaration.ts keyword.operator.new.ts
+                               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                  ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                   ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts variable.parameter.ts
+                                    ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts keyword.operator.type.annotation.ts
+                                      ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts entity.name.type.ts
+                                       ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                         ^^
+ source.ts meta.type.declaration.ts storage.type.function.arrow.ts
+                                            ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                                             ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>type abstractConstructorType<T> = abstract new <T>(a: T) => T;
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+                             ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                              ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                 ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                                   ^^^^^^^^
+ source.ts meta.type.declaration.ts storage.modifier.ts
+                                            ^^^
+ source.ts meta.type.declaration.ts keyword.operator.new.ts
+                                                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                                                  ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                   ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                    ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts variable.parameter.ts
+                                                     ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts keyword.operator.type.annotation.ts
+                                                       ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts entity.name.type.ts
+                                                        ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                          ^^
+ source.ts meta.type.declaration.ts storage.type.function.arrow.ts
+                                                             ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                                                              ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts

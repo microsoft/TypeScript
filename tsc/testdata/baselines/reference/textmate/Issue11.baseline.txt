@@ -1,0 +1,60 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>for (var i=0; i<10; i++) {
+ ^^^
+ source.ts meta.for.ts keyword.control.loop.ts
+     ^
+ source.ts meta.for.ts meta.brace.round.ts
+      ^^^
+ source.ts meta.for.ts meta.var.expr.ts storage.type.ts
+          ^
+ source.ts meta.for.ts meta.var.expr.ts variable.other.readwrite.ts
+           ^
+ source.ts meta.for.ts meta.var.expr.ts keyword.operator.assignment.ts
+            ^
+ source.ts meta.for.ts meta.var.expr.ts constant.numeric.decimal.ts
+             ^
+ source.ts meta.for.ts punctuation.terminator.statement.ts
+               ^
+ source.ts meta.for.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.for.ts keyword.operator.relational.ts
+                 ^^
+ source.ts meta.for.ts constant.numeric.decimal.ts
+                   ^
+ source.ts meta.for.ts punctuation.terminator.statement.ts
+                     ^
+ source.ts meta.for.ts variable.other.readwrite.ts
+                      ^^
+ source.ts meta.for.ts keyword.operator.increment.ts
+                        ^
+ source.ts meta.for.ts meta.brace.round.ts
+                          ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>    var x = 1;
+     ^^^
+ source.ts meta.block.ts meta.var.expr.ts storage.type.ts
+         ^
+ source.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+           ^
+ source.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.block.ts meta.var.expr.ts constant.numeric.decimal.ts
+              ^
+ source.ts meta.block.ts punctuation.terminator.statement.ts
+>    var p = "";
+     ^^^
+ source.ts meta.block.ts meta.var.expr.ts storage.type.ts
+         ^
+ source.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+           ^
+ source.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.block.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+              ^
+ source.ts meta.block.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+               ^
+ source.ts meta.block.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts

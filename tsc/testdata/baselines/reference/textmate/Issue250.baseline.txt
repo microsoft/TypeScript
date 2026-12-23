@@ -1,0 +1,214 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>/** Meta-part that defins a Form */
+ ^^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.block.documentation.ts
+                                  ^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>export class FormType extends Type {
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+              ^^^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+                       ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                               ^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                    ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>
+>  /** @internal Original FormType instance */
+   ^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts punctuation.definition.comment.ts
+       ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts storage.type.class.jsdoc
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts
+                                            ^^
+ source.ts meta.class.ts meta.class.body.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>  static Original = function () {
+   ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+          ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                     ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts storage.type.function.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>    let type = new FormType;
+     ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.var.expr.ts storage.type.ts
+         ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.new.ts keyword.operator.new.ts
+                    ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.new.ts entity.name.type.ts
+                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>
+>    // define embed field
+     ^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+       ^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts comment.line.double-slash.ts
+>    type.defineField(DesignID.Embed, new BooleanAtom(false));
+     ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts variable.other.object.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+          ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts entity.name.function.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                      ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts variable.other.object.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                               ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                      ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.new.ts keyword.operator.new.ts
+                                          ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.new.ts entity.name.type.ts
+                                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                      ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts constant.language.boolean.false.ts
+                                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>
+>    // define plan choice
+     ^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+       ^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts comment.line.double-slash.ts
+>    type.defineField(DesignID.Plan, PlanChoice.Original);
+     ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts variable.other.object.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+          ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts entity.name.function.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                      ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts variable.other.object.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                               ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                     ^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                                ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>
+>    // define fields list
+     ^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+       ^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts comment.line.double-slash.ts
+>    let fields =
+     ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.var.expr.ts storage.type.ts
+         ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+>      type.defineField(DesignID.Fields, new Ordering(new FieldDesign));
+       ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts variable.other.object.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+            ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts entity.name.function.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                        ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts variable.other.object.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                                 ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts variable.other.property.ts
+                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.separator.comma.ts
+                                         ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.new.ts keyword.operator.new.ts
+                                             ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.new.ts entity.name.type.ts
+                                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                      ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.new.ts keyword.operator.new.ts
+                                                          ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.new.ts entity.name.type.ts
+                                                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                                                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>    // embed field list
+     ^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+       ^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts comment.line.double-slash.ts
+>    fields.embed = true;
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts variable.other.object.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+            ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts variable.other.property.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts keyword.operator.assignment.ts
+                    ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts constant.language.boolean.true.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>
+>    return type;
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts keyword.control.flow.ts
+            ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>  } ();
+   ^
+ source.ts meta.class.ts meta.class.body.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.round.ts
+      ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.round.ts
+       ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

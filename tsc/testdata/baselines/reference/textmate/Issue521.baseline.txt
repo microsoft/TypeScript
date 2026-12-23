@@ -1,0 +1,58 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const names = results.f(result.success ? (2) : 2).f(c => c.name)
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^^^^^^^
+ source.ts meta.var.expr.ts variable.other.object.ts
+                      ^
+ source.ts meta.var.expr.ts punctuation.accessor.ts
+                       ^
+ source.ts meta.var.expr.ts entity.name.function.ts
+                        ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                         ^^^^^^
+ source.ts meta.var.expr.ts variable.other.object.ts
+                               ^
+ source.ts meta.var.expr.ts punctuation.accessor.ts
+                                ^^^^^^^
+ source.ts meta.var.expr.ts variable.other.property.ts
+                                        ^
+ source.ts meta.var.expr.ts keyword.operator.ternary.ts
+                                          ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                           ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts
+                                            ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                              ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.return.type.arrow.ts keyword.operator.type.annotation.ts
+                                                ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.return.type.arrow.ts constant.numeric.decimal.ts
+                                                 ^^^
+ source.ts meta.var.expr.ts meta.arrow.ts
+                                                    ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                                     ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                                                       ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts keyword.operator.assignment.ts
+                                                        ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts keyword.operator.relational.ts
+                                                          ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts variable.other.object.ts
+                                                           ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.accessor.ts
+                                                            ^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts variable.other.property.ts
+                                                                ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>const a = 1;
+ ^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.arrow.ts
+            ^
+ source.ts meta.var.expr.ts punctuation.terminator.statement.ts

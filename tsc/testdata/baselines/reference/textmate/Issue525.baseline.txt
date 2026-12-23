@@ -1,0 +1,48 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>map(result.success ? (a) : 1).map(c => c.name)
+ ^^^
+ source.ts entity.name.function.ts
+    ^
+ source.ts meta.brace.round.ts
+     ^^^^^^
+ source.ts variable.other.object.ts
+           ^
+ source.ts punctuation.accessor.ts
+            ^^^^^^^
+ source.ts variable.other.property.ts
+                    ^
+ source.ts keyword.operator.ternary.ts
+                      ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                       ^
+ source.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                        ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                          ^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts keyword.operator.type.annotation.ts
+                            ^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts constant.numeric.decimal.ts
+                             ^^^^^
+ source.ts meta.arrow.ts
+                                  ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                   ^
+ source.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                                     ^
+ source.ts meta.arrow.ts meta.parameters.ts keyword.operator.assignment.ts
+                                      ^
+ source.ts meta.arrow.ts meta.parameters.ts keyword.operator.relational.ts
+                                        ^
+ source.ts meta.arrow.ts meta.parameters.ts variable.other.object.ts
+                                         ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.accessor.ts
+                                          ^^^^
+ source.ts meta.arrow.ts meta.parameters.ts variable.other.property.ts
+                                              ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>const a = 1;
+ ^^^^^^^^^^^
+ source.ts meta.arrow.ts
+            ^
+ source.ts punctuation.terminator.statement.ts

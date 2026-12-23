@@ -1,0 +1,36 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>() => (/s/);
+ ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+  ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+    ^^
+ source.ts meta.arrow.ts storage.type.function.arrow.ts
+       ^
+ source.ts meta.brace.round.ts
+        ^
+ source.ts string.regexp.ts punctuation.definition.string.begin.ts
+         ^
+ source.ts string.regexp.ts
+          ^
+ source.ts string.regexp.ts punctuation.definition.string.end.ts
+           ^
+ source.ts meta.brace.round.ts
+            ^
+ source.ts punctuation.terminator.statement.ts
+>() => /s/;
+ ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+  ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+    ^^
+ source.ts meta.arrow.ts storage.type.function.arrow.ts
+       ^
+ source.ts keyword.operator.arithmetic.ts
+        ^
+ source.ts variable.other.readwrite.ts
+         ^
+ source.ts keyword.operator.arithmetic.ts
+          ^
+ source.ts punctuation.terminator.statement.ts

@@ -1,0 +1,43 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>function /*like here*/ * foo() {
+ ^^^^^^^^
+ source.ts variable.other.readwrite.ts
+          ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+            ^^^^^^^^^
+ source.ts comment.block.ts
+                     ^^
+ source.ts comment.block.ts punctuation.definition.comment.ts
+                        ^
+ source.ts keyword.operator.arithmetic.ts
+                          ^^^
+ source.ts entity.name.function.ts
+                             ^
+ source.ts meta.brace.round.ts
+                              ^
+ source.ts meta.brace.round.ts
+                                ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>    yield /*or here*/* [42];
+     ^^^^^
+ source.ts meta.block.ts keyword.control.flow.ts
+           ^^
+ source.ts meta.block.ts comment.block.ts punctuation.definition.comment.ts
+             ^^^^^^^
+ source.ts meta.block.ts comment.block.ts
+                    ^^
+ source.ts meta.block.ts comment.block.ts punctuation.definition.comment.ts
+                      ^
+ source.ts meta.block.ts keyword.operator.arithmetic.ts
+                        ^
+ source.ts meta.block.ts meta.brace.square.ts
+                         ^^
+ source.ts meta.block.ts constant.numeric.decimal.ts
+                           ^
+ source.ts meta.block.ts meta.brace.square.ts
+                            ^
+ source.ts meta.block.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts

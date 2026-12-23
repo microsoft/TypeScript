@@ -1,0 +1,36 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>interface I {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+             ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>  $fieldName: string;
+   ^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+             ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+               ^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts support.type.primitive.ts
+                     ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>  $getFieldViewCtrl: () => FieldView;
+   ^^^^^^^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+                    ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                      ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.type.paren.cover.ts meta.brace.round.ts
+                       ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.type.paren.cover.ts meta.brace.round.ts
+                         ^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts storage.type.function.arrow.ts
+                            ^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts entity.name.type.ts
+                                     ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts

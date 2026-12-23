@@ -1,0 +1,39 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let abc: string
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+        ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+          ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts support.type.primitive.ts
+>abc.prop
+ ^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts entity.name.type.module.ts
+    ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts punctuation.accessor.ts
+     ^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts entity.name.type.ts
+>
+>let abc, def: string
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+        ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+          ^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+             ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+               ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts support.type.primitive.ts
+>abc.prop
+ ^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts entity.name.type.module.ts
+    ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts punctuation.accessor.ts
+     ^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts entity.name.type.ts

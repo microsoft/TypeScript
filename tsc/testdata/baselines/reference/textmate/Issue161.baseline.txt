@@ -1,0 +1,81 @@
+Grammar: TypeScriptReact.tmLanguage.json
+-----------------------------------
+>// @onlyOwnGrammar - As this has jsx
+ ^^
+ source.tsx comment.line.double-slash.tsx punctuation.definition.comment.tsx
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.tsx comment.line.double-slash.tsx
+>let root: React.ReactElement<{}>;
+ ^^^
+ source.tsx meta.var.expr.tsx storage.type.tsx
+     ^^^^
+ source.tsx meta.var.expr.tsx variable.other.readwrite.tsx
+         ^
+ source.tsx meta.var.expr.tsx meta.type.annotation.tsx keyword.operator.type.annotation.tsx
+           ^^^^^
+ source.tsx meta.var.expr.tsx meta.type.annotation.tsx entity.name.type.module.tsx
+                ^
+ source.tsx meta.var.expr.tsx meta.type.annotation.tsx punctuation.accessor.tsx
+                 ^^^^^^^^^^^^
+ source.tsx meta.var.expr.tsx meta.type.annotation.tsx entity.name.type.tsx
+                             ^
+ source.tsx meta.var.expr.tsx meta.type.annotation.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.begin.tsx
+                              ^
+ source.tsx meta.var.expr.tsx meta.type.annotation.tsx meta.type.parameters.tsx meta.object.type.tsx punctuation.definition.block.tsx
+                               ^
+ source.tsx meta.var.expr.tsx meta.type.annotation.tsx meta.type.parameters.tsx meta.object.type.tsx punctuation.definition.block.tsx
+                                ^
+ source.tsx meta.var.expr.tsx meta.type.annotation.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.end.tsx
+                                 ^
+ source.tsx punctuation.terminator.statement.tsx
+>let page: PageName;
+ ^^^
+ source.tsx meta.var.expr.tsx storage.type.tsx
+     ^^^^
+ source.tsx meta.var.expr.tsx variable.other.readwrite.tsx
+         ^
+ source.tsx meta.var.expr.tsx meta.type.annotation.tsx keyword.operator.type.annotation.tsx
+           ^^^^^^^^
+ source.tsx meta.var.expr.tsx meta.type.annotation.tsx entity.name.type.tsx
+                   ^
+ source.tsx punctuation.terminator.statement.tsx
+>if (isViaPage) {
+ ^^
+ source.tsx keyword.control.conditional.tsx
+    ^
+ source.tsx meta.brace.round.tsx
+     ^^^^^^^^^
+ source.tsx variable.other.readwrite.tsx
+              ^
+ source.tsx meta.brace.round.tsx
+                ^
+ source.tsx meta.block.tsx punctuation.definition.block.tsx
+>  root = <ViaView/>;
+   ^^^^
+ source.tsx meta.block.tsx variable.other.readwrite.tsx
+        ^
+ source.tsx meta.block.tsx keyword.operator.assignment.tsx
+          ^
+ source.tsx meta.block.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+           ^^^^^^^
+ source.tsx meta.block.tsx meta.tag.tsx support.class.component.tsx
+                  ^^
+ source.tsx meta.block.tsx meta.tag.tsx punctuation.definition.tag.end.tsx
+                    ^
+ source.tsx meta.block.tsx punctuation.terminator.statement.tsx
+>  page = 'via';
+   ^^^^
+ source.tsx meta.block.tsx variable.other.readwrite.tsx
+        ^
+ source.tsx meta.block.tsx keyword.operator.assignment.tsx
+          ^
+ source.tsx meta.block.tsx string.quoted.single.tsx punctuation.definition.string.begin.tsx
+           ^^^
+ source.tsx meta.block.tsx string.quoted.single.tsx
+              ^
+ source.tsx meta.block.tsx string.quoted.single.tsx punctuation.definition.string.end.tsx
+               ^
+ source.tsx meta.block.tsx punctuation.terminator.statement.tsx
+>}
+ ^
+ source.tsx meta.block.tsx punctuation.definition.block.tsx

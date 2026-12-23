@@ -1,0 +1,2267 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>type EventName<T extends string> = `${T}Changed`;
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                  ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                          ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts support.type.primitive.ts
+                                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                  ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                                    ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.begin.ts
+                                     ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                       ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                        ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                         ^^^^^^^
+ source.ts meta.type.declaration.ts string.template.ts
+                                                ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                 ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>type Concat<S1 extends string, S2 extends string> = `${S1}${S2}`;
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+            ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+             ^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                        ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts support.type.primitive.ts
+                              ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                                ^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                                   ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                                           ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts support.type.primitive.ts
+                                                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                   ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                                                     ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.begin.ts
+                                                      ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                        ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                          ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                           ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                             ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                               ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                                 ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>type ToString<T extends string | number | boolean | bigint> = `${T}`;
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+              ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                 ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                         ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts support.type.primitive.ts
+                                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts keyword.operator.type.ts
+                                  ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts support.type.primitive.ts
+                                         ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts keyword.operator.type.ts
+                                           ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts support.type.primitive.ts
+                                                   ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts keyword.operator.type.ts
+                                                     ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts support.type.primitive.ts
+                                                           ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                             ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                                                               ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.begin.ts
+                                                                ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                                  ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                                   ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                    ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                                     ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>type T0 = EventName<'foo'>;  // 'fooChanged'
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+         ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+           ^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                    ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                     ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                      ^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                         ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                          ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                           ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                              ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                ^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>type T1 = EventName<'foo' | 'bar' | 'baz'>;  // 'fooChanged' | 'barChanged' | 'bazChanged'
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+         ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+           ^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                    ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                     ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                      ^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                         ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                           ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts keyword.operator.type.ts
+                             ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                              ^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                   ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts keyword.operator.type.ts
+                                     ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                      ^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                                         ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                          ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                           ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                                              ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>type T2 = Concat<'Hello', 'World'>;  // 'HelloWorld'
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+         ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+           ^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                  ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                   ^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                        ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                         ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                           ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                            ^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                  ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                   ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                                      ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                        ^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>type T3 = `${'top' | 'bottom'}-${'left' | 'right'}`;  // 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+         ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.begin.ts
+            ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+              ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+               ^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts string.quoted.single.ts
+                  ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                    ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts keyword.operator.type.ts
+                      ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                       ^^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts string.quoted.single.ts
+                             ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                              ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                               ^
+ source.ts meta.type.declaration.ts string.template.ts
+                                ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                  ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                   ^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts string.quoted.single.ts
+                                       ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                         ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts keyword.operator.type.ts
+                                           ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                            ^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts string.quoted.single.ts
+                                                 ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                  ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                   ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                    ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                                                       ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>type T4 = ToString<'abc' | 42 | true | -1234n>;  // 'abc' | '42' | 'true' | '-1234'
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+         ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+           ^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                   ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                    ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                     ^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                        ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                          ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts keyword.operator.type.ts
+                            ^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts constant.numeric.decimal.ts
+                               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts keyword.operator.type.ts
+                                 ^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts constant.language.boolean.true.ts
+                                      ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts keyword.operator.type.ts
+                                       ^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts
+                                         ^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts constant.numeric.decimal.ts
+                                              ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                               ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                                                  ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>
+>type Digit = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+            ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+              ^
+ source.ts meta.type.declaration.ts constant.numeric.decimal.ts
+                ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                  ^
+ source.ts meta.type.declaration.ts constant.numeric.decimal.ts
+                    ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                      ^
+ source.ts meta.type.declaration.ts constant.numeric.decimal.ts
+                        ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                          ^
+ source.ts meta.type.declaration.ts constant.numeric.decimal.ts
+                            ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                              ^
+ source.ts meta.type.declaration.ts constant.numeric.decimal.ts
+                                ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                                  ^
+ source.ts meta.type.declaration.ts constant.numeric.decimal.ts
+                                    ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                                      ^
+ source.ts meta.type.declaration.ts constant.numeric.decimal.ts
+                                        ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                                          ^
+ source.ts meta.type.declaration.ts constant.numeric.decimal.ts
+                                            ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                                              ^
+ source.ts meta.type.declaration.ts constant.numeric.decimal.ts
+                                                ^
+ source.ts meta.type.declaration.ts keyword.operator.type.ts
+                                                  ^
+ source.ts meta.type.declaration.ts constant.numeric.decimal.ts
+                                                   ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>type Zip = `${Digit}${Digit}${Digit}${Digit}${Digit}`;  // Error
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.begin.ts
+             ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+               ^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                    ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                     ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                       ^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                            ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                             ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                               ^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                    ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                     ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                       ^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                            ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                             ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                               ^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                    ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                     ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                      ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                                                         ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                                           ^^^^^^
+ source.ts comment.line.double-slash.ts
+>
+>type GetterName<T extends string> = `get${Capitalize<T>}`;
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                   ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                           ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts support.type.primitive.ts
+                                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                   ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                                     ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.begin.ts
+                                      ^^^
+ source.ts meta.type.declaration.ts string.template.ts
+                                         ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                           ^^^^^^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                     ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                      ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts entity.name.type.ts
+                                                       ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                        ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                         ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                          ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>type Cases<T extends string> = `${Uppercase<T>} ${Lowercase<T>} ${Capitalize<T>} ${Uncapitalize<T>}`;
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+           ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+            ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+              ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                      ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts support.type.primitive.ts
+                            ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                              ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                                ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.begin.ts
+                                 ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                   ^^^^^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                            ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                             ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts entity.name.type.ts
+                                              ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                               ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                 ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                   ^^^^^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                            ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                             ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts entity.name.type.ts
+                                                              ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                               ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                 ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                                   ^^^^^^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                                             ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                                              ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts entity.name.type.ts
+                                                                               ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                                                ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                                  ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                                                    ^^^^^^^^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                                                                ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                                                                 ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts entity.name.type.ts
+                                                                                                  ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                                                                   ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                                                    ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                                                                     ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>type T10 = GetterName<'foo'>;  // 'getFoo'
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                       ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                        ^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                           ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                            ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                             ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                                ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                  ^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>type T11 = Cases<'bar'>;  // 'BAR bar Bar bar'
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                  ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                   ^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                       ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                        ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                           ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                             ^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>type T12 = Cases<'BAR'>;  // 'BAR bar BAR bAR'
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                  ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                   ^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                       ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                        ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                           ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                             ^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>
+>function test<T extends 'foo' | 'bar'>(name: `get${Capitalize<T>}`) {
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^^^^
+ source.ts meta.function.ts entity.name.function.ts
+              ^
+ source.ts meta.function.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+               ^
+ source.ts meta.function.ts meta.type.parameters.ts entity.name.type.ts
+                 ^^^^^^^
+ source.ts meta.function.ts meta.type.parameters.ts storage.modifier.ts
+                         ^
+ source.ts meta.function.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                          ^^^
+ source.ts meta.function.ts meta.type.parameters.ts string.quoted.single.ts
+                             ^
+ source.ts meta.function.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                               ^
+ source.ts meta.function.ts meta.type.parameters.ts keyword.operator.type.ts
+                                 ^
+ source.ts meta.function.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                  ^^^
+ source.ts meta.function.ts meta.type.parameters.ts string.quoted.single.ts
+                                     ^
+ source.ts meta.function.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                      ^
+ source.ts meta.function.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                       ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                        ^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                            ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                              ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts string.template.ts punctuation.definition.string.template.begin.ts
+                                               ^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts string.template.ts
+                                                  ^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                    ^^^^^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                              ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                               ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts entity.name.type.ts
+                                                                ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                                 ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                  ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                                   ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                                     ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>    let s1: string = name;
+     ^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts storage.type.ts
+         ^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+           ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+             ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.annotation.ts support.type.primitive.ts
+                    ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                      ^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                          ^
+ source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>    let s2: 'getFoo' | 'getBar' = name;
+     ^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts storage.type.ts
+         ^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+           ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+             ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.annotation.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+              ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.annotation.ts string.quoted.single.ts
+                    ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.annotation.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                      ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.ts
+                        ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.annotation.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                         ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.annotation.ts string.quoted.single.ts
+                               ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.annotation.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                 ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                                   ^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                                       ^
+ source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>
+>type MatchPair<S extends string> = S extends `[${infer A},${infer B}]` ? [A, B] : unknown;
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                  ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                          ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts support.type.primitive.ts
+                                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                  ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                                    ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                                      ^^^^^^^
+ source.ts meta.type.declaration.ts storage.modifier.ts
+                                              ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.begin.ts
+                                               ^
+ source.ts meta.type.declaration.ts string.template.ts
+                                                ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                  ^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts keyword.operator.expression.infer.ts
+                                                        ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                         ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                          ^
+ source.ts meta.type.declaration.ts string.template.ts
+                                                           ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                             ^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts keyword.operator.expression.infer.ts
+                                                                   ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                                    ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                     ^
+ source.ts meta.type.declaration.ts string.template.ts
+                                                                      ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                                        ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+                                                                          ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                           ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts entity.name.type.ts
+                                                                            ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts punctuation.separator.comma.ts
+                                                                              ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts entity.name.type.ts
+                                                                               ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                                 ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+                                                                                   ^^^^^^^
+ source.ts meta.type.declaration.ts support.type.builtin.ts
+                                                                                          ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>
+>type T20 = MatchPair<'[1,2]'>;  // ['1', '2']
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                     ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                       ^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                            ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                             ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                              ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                                 ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                   ^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>type T21 = MatchPair<'[foo,bar]'>;  // ['foo', 'bar']
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                     ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                       ^^^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                  ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                                     ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                       ^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>type T22 = MatchPair<' [1,2]'>;  // unknown
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                     ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                       ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                             ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                              ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                               ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                                  ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                    ^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>type T23 = MatchPair<'[123]'>;  // unknown
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                     ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                       ^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                            ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                             ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                              ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                                 ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                   ^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>type T24 = MatchPair<'[1,2,3,4]'>;  // ['1', '2,3,4']
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                     ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                       ^^^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                  ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                                     ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                       ^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>
+>type FirstTwoAndRest<S extends string> = S extends `${infer A}${infer B}${infer R}` ? [`${A}${B}`, R] : unknown;
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^^^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+                     ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                        ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                                ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts support.type.primitive.ts
+                                      ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                        ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                                          ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                                            ^^^^^^^
+ source.ts meta.type.declaration.ts storage.modifier.ts
+                                                    ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.begin.ts
+                                                     ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                       ^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts keyword.operator.expression.infer.ts
+                                                             ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                              ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                               ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                                 ^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts keyword.operator.expression.infer.ts
+                                                                       ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                                        ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                         ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                                           ^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts keyword.operator.expression.infer.ts
+                                                                                 ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                                                  ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                                   ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                                                     ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+                                                                                       ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                                        ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts string.template.ts punctuation.definition.string.template.begin.ts
+                                                                                         ^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                                                           ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                                                            ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                                             ^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                                                               ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                                                                ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                                                 ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                                                                  ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts punctuation.separator.comma.ts
+                                                                                                    ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts entity.name.type.ts
+                                                                                                     ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                                                       ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+                                                                                                         ^^^^^^^
+ source.ts meta.type.declaration.ts support.type.builtin.ts
+                                                                                                                ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>
+>type T25 = FirstTwoAndRest<'abcde'>;  // ['ab', 'cde']
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^^^^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                           ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                            ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                             ^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                                  ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                   ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                    ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                                       ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                         ^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>type T26 = FirstTwoAndRest<'ab'>;  // ['ab', '']
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^^^^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                           ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                            ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                             ^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                 ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                                    ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                      ^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>type T27 = FirstTwoAndRest<'a'>;  // unknown
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^^^^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                           ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                            ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                             ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                              ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                                   ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                     ^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>
+>type Join<T extends unknown[], D extends string> =
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+           ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+             ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                     ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts support.type.builtin.ts
+                            ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts
+                             ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts
+                              ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                                  ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                                          ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts support.type.primitive.ts
+                                                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                  ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+>    T extends [] ? '' :
+     ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+       ^^^^^^^
+ source.ts meta.type.declaration.ts storage.modifier.ts
+               ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                  ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+                    ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                     ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                       ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+>    T extends [string | number | boolean | bigint] ? `${T[0]}` :
+     ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+       ^^^^^^^
+ source.ts meta.type.declaration.ts storage.modifier.ts
+               ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts support.type.primitive.ts
+                       ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts keyword.operator.type.ts
+                         ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts support.type.primitive.ts
+                                ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts keyword.operator.type.ts
+                                  ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts support.type.primitive.ts
+                                          ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts keyword.operator.type.ts
+                                            ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts support.type.primitive.ts
+                                                  ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                                                    ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+                                                      ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.begin.ts
+                                                       ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                         ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                          ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.tuple.ts meta.brace.square.ts
+                                                           ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.tuple.ts constant.numeric.decimal.ts
+                                                            ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.tuple.ts meta.brace.square.ts
+                                                             ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                              ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                                ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+>    T extends [string | number | boolean | bigint, ...infer U] ? `${T[0]}${D}${Join<U, D>}` :
+     ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+       ^^^^^^^
+ source.ts meta.type.declaration.ts storage.modifier.ts
+               ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts support.type.primitive.ts
+                       ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts keyword.operator.type.ts
+                         ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts support.type.primitive.ts
+                                ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts keyword.operator.type.ts
+                                  ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts support.type.primitive.ts
+                                          ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts keyword.operator.type.ts
+                                            ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts support.type.primitive.ts
+                                                  ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts punctuation.separator.comma.ts
+                                                    ^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts keyword.operator.rest.ts
+                                                       ^^^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts entity.name.type.ts
+                                                             ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts entity.name.type.ts
+                                                              ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+                                                                  ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.begin.ts
+                                                                   ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                                     ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                                      ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                       ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.tuple.ts constant.numeric.decimal.ts
+                                                                        ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                         ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                          ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                                            ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                                             ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                              ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                                                ^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                                                    ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                                                     ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts entity.name.type.ts
+                                                                                      ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                                                                                        ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts entity.name.type.ts
+                                                                                         ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                                                          ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                                           ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                                                             ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+>    string;
+     ^^^^^^
+ source.ts meta.type.declaration.ts support.type.primitive.ts
+           ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>type T30 = Join<[1, 2, 3, 4], '.'>;  // '1.2.3.4'
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts
+                  ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts constant.numeric.decimal.ts
+                   ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts punctuation.separator.comma.ts
+                     ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts constant.numeric.decimal.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts punctuation.separator.comma.ts
+                        ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts constant.numeric.decimal.ts
+                         ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts punctuation.separator.comma.ts
+                           ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts constant.numeric.decimal.ts
+                            ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts
+                             ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                  ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                   ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                                      ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                        ^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>type T31 = Join<['foo', 'bar', 'baz'], '-'>;  // 'foo-bar-baz'
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts
+                  ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                   ^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts string.quoted.single.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                       ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts punctuation.separator.comma.ts
+                         ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                          ^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts string.quoted.single.ts
+                             ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                              ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts punctuation.separator.comma.ts
+                                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                 ^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts string.quoted.single.ts
+                                    ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                     ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts
+                                      ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                                        ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                         ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                                          ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                           ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                            ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                                               ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                                 ^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>type T32 = Join<[], '.'>;  // ''
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts
+                  ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts
+                   ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                     ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                       ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                        ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                         ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                            ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                              ^^^
+ source.ts comment.line.double-slash.ts
+>
+>
+>type Split<S extends string, D extends string> =
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+           ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+            ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+              ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                      ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts support.type.primitive.ts
+                            ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                              ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                                ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                                        ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts support.type.primitive.ts
+                                              ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+>    string extends S ? string[] :
+     ^^^^^^
+ source.ts meta.type.declaration.ts support.type.primitive.ts
+            ^^^^^^^
+ source.ts meta.type.declaration.ts storage.modifier.ts
+                    ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                      ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+                        ^^^^^^
+ source.ts meta.type.declaration.ts support.type.primitive.ts
+                              ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                               ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                                 ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+>    S extends '' ? [] :
+     ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+       ^^^^^^^
+ source.ts meta.type.declaration.ts storage.modifier.ts
+               ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                ^
+ source.ts meta.type.declaration.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                  ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+                    ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                     ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                       ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+>    S extends `${infer T}${D}${infer U}` ? [T, ...Split<U, D>] :
+     ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+       ^^^^^^^
+ source.ts meta.type.declaration.ts storage.modifier.ts
+               ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.begin.ts
+                ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                  ^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts keyword.operator.expression.infer.ts
+                        ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                         ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                          ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                            ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                             ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                              ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                ^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts keyword.operator.expression.infer.ts
+                                      ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                       ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                        ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.end.ts
+                                          ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+                                            ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                                             ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts entity.name.type.ts
+                                              ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts punctuation.separator.comma.ts
+                                                ^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts keyword.operator.rest.ts
+                                                   ^^^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts entity.name.type.ts
+                                                        ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                         ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.type.parameters.ts entity.name.type.ts
+                                                          ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                                                            ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.type.parameters.ts entity.name.type.ts
+                                                             ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                              ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+>    [S];
+     ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+      ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts entity.name.type.ts
+       ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+        ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>
+>type T40 = Split<'foo', '.'>;  // ['foo']
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                  ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                   ^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                       ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                         ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                          ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                           ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                            ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                             ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                                ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                  ^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>type T41 = Split<'foo.bar.baz', '.'>;  // ['foo', 'bar', 'baz']
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                  ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                   ^^^^^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                              ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                  ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                                   ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                    ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                     ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                                        ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                          ^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>type T42 = Split<'foo.bar', ''>;  // ['f', 'o', 'o', '.', 'b', 'a', 'r']
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                  ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                   ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                          ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                           ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                             ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                              ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                                   ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>type T43 = Split<any, '.'>;  // string[]
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                  ^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts support.type.builtin.ts
+                     ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                       ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                        ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts
+                         ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                          ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                           ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                              ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                ^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>
+>
+>type PropType<T, Path extends string> =
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+              ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                  ^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                       ^^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                               ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts support.type.primitive.ts
+                                     ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                       ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+>    string extends Path ? unknown :
+     ^^^^^^
+ source.ts meta.type.declaration.ts support.type.primitive.ts
+            ^^^^^^^
+ source.ts meta.type.declaration.ts storage.modifier.ts
+                    ^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                         ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+                           ^^^^^^^
+ source.ts meta.type.declaration.ts support.type.builtin.ts
+                                   ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+>    Path extends keyof T ? T[Path] :
+     ^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+          ^^^^^^^
+ source.ts meta.type.declaration.ts storage.modifier.ts
+                  ^^^^^
+ source.ts meta.type.declaration.ts keyword.operator.expression.keyof.ts
+                        ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                          ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+                            ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                             ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                              ^^^^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts entity.name.type.ts
+                                  ^
+ source.ts meta.type.declaration.ts meta.type.tuple.ts meta.brace.square.ts
+                                    ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+>    Path extends `${infer K}.${infer R}` ? K extends keyof T ? PropType<T[K], R> : unknown :
+     ^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+          ^^^^^^^
+ source.ts meta.type.declaration.ts storage.modifier.ts
+                  ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.begin.ts
+                   ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                     ^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts keyword.operator.expression.infer.ts
+                           ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                            ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                             ^
+ source.ts meta.type.declaration.ts string.template.ts
+                              ^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                ^^^^^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts keyword.operator.expression.infer.ts
+                                      ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                       ^
+ source.ts meta.type.declaration.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                        ^
+ source.ts meta.type.declaration.ts string.template.ts punctuation.definition.string.template.end.ts
+                                          ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+                                            ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                                              ^^^^^^^
+ source.ts meta.type.declaration.ts storage.modifier.ts
+                                                      ^^^^^
+ source.ts meta.type.declaration.ts keyword.operator.expression.keyof.ts
+                                                            ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                                                              ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+                                                                ^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                                                                        ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                                         ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                                                                          ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                           ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts entity.name.type.ts
+                                                                            ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                             ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                                                                               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                                                                                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                                                  ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+                                                                                    ^^^^^^^
+ source.ts meta.type.declaration.ts support.type.builtin.ts
+                                                                                            ^
+ source.ts meta.type.declaration.ts keyword.operator.ternary.ts
+>    unknown;
+     ^^^^^^^
+ source.ts meta.type.declaration.ts support.type.builtin.ts
+            ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>
+>declare function getPropValue<T, P extends string>(obj: T, path: P): PropType<T, P>;
+ ^^^^^^^
+ source.ts storage.modifier.ts
+         ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                  ^^^^^^^^^^^^
+ source.ts meta.function.ts entity.name.function.ts
+                              ^
+ source.ts meta.function.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                               ^
+ source.ts meta.function.ts meta.type.parameters.ts entity.name.type.ts
+                                ^
+ source.ts meta.function.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                                  ^
+ source.ts meta.function.ts meta.type.parameters.ts entity.name.type.ts
+                                    ^^^^^^^
+ source.ts meta.function.ts meta.type.parameters.ts storage.modifier.ts
+                                            ^^^^^^
+ source.ts meta.function.ts meta.type.parameters.ts support.type.primitive.ts
+                                                  ^
+ source.ts meta.function.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                   ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                                    ^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                                       ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                                         ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                                                          ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                            ^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                                                                ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                                                  ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                                                                   ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                                    ^
+ source.ts meta.function.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                                      ^^^^^^^^
+ source.ts meta.function.ts meta.return.type.ts entity.name.type.ts
+                                                                              ^
+ source.ts meta.function.ts meta.return.type.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                                               ^
+ source.ts meta.function.ts meta.return.type.ts meta.type.parameters.ts entity.name.type.ts
+                                                                                ^
+ source.ts meta.function.ts meta.return.type.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                                                                                  ^
+ source.ts meta.function.ts meta.return.type.ts meta.type.parameters.ts entity.name.type.ts
+                                                                                   ^
+ source.ts meta.function.ts meta.return.type.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                                                    ^
+ source.ts meta.function.ts punctuation.terminator.statement.ts
+>declare const s: string;
+ ^^^^^^^
+ source.ts storage.modifier.ts
+         ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+               ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+                ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                  ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts support.type.primitive.ts
+                        ^
+ source.ts punctuation.terminator.statement.ts
+>
+>const obj = { a: { b: {c: 42, d: 'hello' }}};
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.object-literal.key.ts
+                     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                       ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+                        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.object-literal.key.ts
+                         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                           ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.object-literal.key.ts
+                                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+                                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                   ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.quoted.single.ts
+                                        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+                                             ^
+ source.ts punctuation.terminator.statement.ts
+>getPropValue(obj, 'a');  // { b: {c: number, d: string } }
+ ^^^^^^^^^^^^
+ source.ts entity.name.function.ts
+             ^
+ source.ts meta.brace.round.ts
+              ^^^
+ source.ts variable.other.readwrite.ts
+                 ^
+ source.ts punctuation.separator.comma.ts
+                   ^
+ source.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                    ^
+ source.ts string.quoted.single.ts
+                     ^
+ source.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                      ^
+ source.ts meta.brace.round.ts
+                       ^
+ source.ts punctuation.terminator.statement.ts
+                          ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>getPropValue(obj, 'a.b');  // {c: number, d: string }
+ ^^^^^^^^^^^^
+ source.ts entity.name.function.ts
+             ^
+ source.ts meta.brace.round.ts
+              ^^^
+ source.ts variable.other.readwrite.ts
+                 ^
+ source.ts punctuation.separator.comma.ts
+                   ^
+ source.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                    ^^^
+ source.ts string.quoted.single.ts
+                       ^
+ source.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                        ^
+ source.ts meta.brace.round.ts
+                         ^
+ source.ts punctuation.terminator.statement.ts
+                            ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                              ^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>getPropValue(obj, 'a.b.d');  // string
+ ^^^^^^^^^^^^
+ source.ts entity.name.function.ts
+             ^
+ source.ts meta.brace.round.ts
+              ^^^
+ source.ts variable.other.readwrite.ts
+                 ^
+ source.ts punctuation.separator.comma.ts
+                   ^
+ source.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                    ^^^^^
+ source.ts string.quoted.single.ts
+                         ^
+ source.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                          ^
+ source.ts meta.brace.round.ts
+                           ^
+ source.ts punctuation.terminator.statement.ts
+                              ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                ^^^^^^^
+ source.ts comment.line.double-slash.ts
+>getPropValue(obj, 'a.b.x');  // unknown
+ ^^^^^^^^^^^^
+ source.ts entity.name.function.ts
+             ^
+ source.ts meta.brace.round.ts
+              ^^^
+ source.ts variable.other.readwrite.ts
+                 ^
+ source.ts punctuation.separator.comma.ts
+                   ^
+ source.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                    ^^^^^
+ source.ts string.quoted.single.ts
+                         ^
+ source.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                          ^
+ source.ts meta.brace.round.ts
+                           ^
+ source.ts punctuation.terminator.statement.ts
+                              ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                ^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>getPropValue(obj, s);  // unknown
+ ^^^^^^^^^^^^
+ source.ts entity.name.function.ts
+             ^
+ source.ts meta.brace.round.ts
+              ^^^
+ source.ts variable.other.readwrite.ts
+                 ^
+ source.ts punctuation.separator.comma.ts
+                   ^
+ source.ts variable.other.readwrite.ts
+                    ^
+ source.ts meta.brace.round.ts
+                     ^
+ source.ts punctuation.terminator.statement.ts
+                        ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                          ^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>
+>
+>type Getters<T> = { [P in keyof T & string as `get${Capitalize<P>}`]: () => T[P] };
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+             ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+              ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                 ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                   ^
+ source.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts
+                     ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.brace.square.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.object.type.ts entity.name.type.ts
+                        ^^
+ source.ts meta.type.declaration.ts meta.object.type.ts keyword.operator.expression.in.ts
+                           ^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts keyword.operator.expression.keyof.ts
+                                 ^
+ source.ts meta.type.declaration.ts meta.object.type.ts entity.name.type.ts
+                                   ^
+ source.ts meta.type.declaration.ts meta.object.type.ts keyword.operator.type.ts
+                                     ^^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts support.type.primitive.ts
+                                            ^^
+ source.ts meta.type.declaration.ts meta.object.type.ts keyword.control.as.ts
+                                               ^
+ source.ts meta.type.declaration.ts meta.object.type.ts string.template.ts punctuation.definition.string.template.begin.ts
+                                                ^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts string.template.ts
+                                                   ^^
+ source.ts meta.type.declaration.ts meta.object.type.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                     ^^^^^^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                               ^
+ source.ts meta.type.declaration.ts meta.object.type.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                                ^
+ source.ts meta.type.declaration.ts meta.object.type.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts entity.name.type.ts
+                                                                 ^
+ source.ts meta.type.declaration.ts meta.object.type.ts string.template.ts meta.template.expression.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                                  ^
+ source.ts meta.type.declaration.ts meta.object.type.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                   ^
+ source.ts meta.type.declaration.ts meta.object.type.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                                    ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.brace.square.ts
+                                                                     ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                                       ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                                        ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                                          ^^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts storage.type.function.arrow.ts
+                                                                             ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts entity.name.type.ts
+                                                                              ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                               ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts meta.type.tuple.ts entity.name.type.ts
+                                                                                ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                                  ^
+ source.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts
+                                                                                   ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>type T50 = Getters<{ foo: string, bar: number }>;  // { getFoo: () => string, getBar: () => number }
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+            ^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                   ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                    ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.object.type.ts punctuation.definition.block.ts
+                      ^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.object.type.ts variable.object.property.ts
+                         ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                           ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.object.type.ts meta.return.type.ts support.type.primitive.ts
+                                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.object.type.ts punctuation.terminator.statement.ts
+                                   ^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.object.type.ts variable.object.property.ts
+                                      ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                        ^^^^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.object.type.ts meta.return.type.ts support.type.primitive.ts
+                                               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts meta.object.type.ts punctuation.definition.block.ts
+                                                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                 ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+                                                    ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>
+>
+>type Methods<T> = { [P in keyof T as T[P] extends Function ? P : never]: T[P] };
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+             ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+              ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                 ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                   ^
+ source.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts
+                     ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.brace.square.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.object.type.ts entity.name.type.ts
+                        ^^
+ source.ts meta.type.declaration.ts meta.object.type.ts keyword.operator.expression.in.ts
+                           ^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts keyword.operator.expression.keyof.ts
+                                 ^
+ source.ts meta.type.declaration.ts meta.object.type.ts entity.name.type.ts
+                                   ^^
+ source.ts meta.type.declaration.ts meta.object.type.ts keyword.control.as.ts
+                                      ^
+ source.ts meta.type.declaration.ts meta.object.type.ts entity.name.type.ts
+                                       ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.tuple.ts meta.brace.square.ts
+                                        ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.tuple.ts entity.name.type.ts
+                                         ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.tuple.ts meta.brace.square.ts
+                                           ^^^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts storage.modifier.ts
+                                                   ^^^^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts entity.name.type.ts
+                                                            ^
+ source.ts meta.type.declaration.ts meta.object.type.ts keyword.operator.ternary.ts
+                                                              ^
+ source.ts meta.type.declaration.ts meta.object.type.ts variable.parameter.ts
+                                                                ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                                                  ^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts support.type.builtin.ts
+                                                                       ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts
+                                                                        ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts keyword.operator.ternary.ts
+                                                                          ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts entity.name.type.ts
+                                                                           ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                            ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts meta.type.tuple.ts entity.name.type.ts
+                                                                             ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.annotation.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                               ^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts
+>type T60 = Methods<{ foo(): number, bar: boolean }>;  // { foo(): number }
+ ^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts entity.name.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts entity.name.type.ts
+         ^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts
+            ^^^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts entity.name.type.ts
+                   ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                    ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts meta.object.type.ts punctuation.definition.block.ts
+                      ^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts meta.object.type.ts entity.name.function.ts
+                         ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts meta.object.type.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                          ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts meta.object.type.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                           ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                             ^^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts meta.object.type.ts meta.return.type.ts support.type.primitive.ts
+                                   ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts meta.object.type.ts punctuation.terminator.statement.ts
+                                     ^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts meta.object.type.ts variable.object.property.ts
+                                        ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                          ^^^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts meta.object.type.ts meta.return.type.ts support.type.primitive.ts
+                                                  ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts meta.object.type.ts punctuation.definition.block.ts
+                                                   ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                    ^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts
+                                                       ^^
+ source.ts meta.type.declaration.ts meta.object.type.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                                         ^^^^^^^^^^^^^^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts comment.line.double-slash.ts
+>
+>type DoubleProp<T> = { [P in keyof T & string as `${P}1` | `${P}2`]: T[P] }
+ ^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts entity.name.type.ts
+      ^^^^^^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts entity.name.type.ts
+                ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                 ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts entity.name.type.ts
+                  ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                   ^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts punctuation.definition.block.ts
+                        ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts meta.brace.square.ts
+                         ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts entity.name.type.ts
+                           ^^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts keyword.operator.expression.in.ts
+                              ^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts keyword.operator.expression.keyof.ts
+                                    ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts entity.name.type.ts
+                                      ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts keyword.operator.type.ts
+                                        ^^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts support.type.primitive.ts
+                                               ^^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts keyword.control.as.ts
+                                                  ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts string.template.ts punctuation.definition.string.template.begin.ts
+                                                   ^^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                     ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                      ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                       ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts string.template.ts
+                                                        ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                          ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts keyword.operator.type.ts
+                                                            ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts string.template.ts punctuation.definition.string.template.begin.ts
+                                                             ^^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                               ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts string.template.ts meta.template.expression.ts entity.name.type.ts
+                                                                ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                 ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts string.template.ts
+                                                                  ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                                   ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts meta.brace.square.ts
+                                                                    ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                                      ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts entity.name.type.ts
+                                                                       ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                        ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts meta.type.tuple.ts entity.name.type.ts
+                                                                         ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts meta.return.type.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                           ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.object.type.ts punctuation.definition.block.ts
+>type T70 = DoubleProp<{ a: string, b: number }>;  // { a1: string, a2: string, b1: number, b2: number }
+ ^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts entity.name.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts entity.name.type.ts
+         ^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts
+            ^^^^^^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts entity.name.type.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                       ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts meta.object.type.ts punctuation.definition.block.ts
+                         ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts meta.object.type.ts variable.object.property.ts
+                          ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                            ^^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts meta.object.type.ts meta.return.type.ts support.type.primitive.ts
+                                  ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts meta.object.type.ts punctuation.terminator.statement.ts
+                                    ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts meta.object.type.ts variable.object.property.ts
+                                     ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                       ^^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts meta.object.type.ts meta.return.type.ts support.type.primitive.ts
+                                              ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts meta.object.type.ts punctuation.definition.block.ts
+                                               ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                ^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts
+                                                   ^^
+ source.ts meta.type.declaration.ts meta.object.type.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts comment.line.double-slash.ts

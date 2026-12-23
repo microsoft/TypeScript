@@ -1,0 +1,120 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let a = 0, b = 0, c = 0;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+          ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+            ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+              ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                 ^
+ source.ts meta.var.expr.ts punctuation.separator.comma.ts
+                   ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                     ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                       ^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                        ^
+ source.ts punctuation.terminator.statement.ts
+>let value = a / b
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+                 ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+>    / c;
+     ^
+ source.ts string.regexp.ts punctuation.definition.string.begin.ts
+      ^^^^
+ source.ts string.regexp.ts
+>let value2 = a / b
+ ^^^^^^^^^^^^^^^
+ source.ts string.regexp.ts
+                ^
+ source.ts string.regexp.ts punctuation.definition.string.end.ts
+                  ^
+ source.ts variable.other.readwrite.ts
+>    / c * a + b / a / b / c;
+     ^
+ source.ts string.regexp.ts punctuation.definition.string.begin.ts
+      ^^^
+ source.ts string.regexp.ts
+         ^
+ source.ts string.regexp.ts keyword.operator.quantifier.regexp
+          ^^^
+ source.ts string.regexp.ts
+             ^
+ source.ts string.regexp.ts keyword.operator.quantifier.regexp
+              ^^^
+ source.ts string.regexp.ts
+                 ^
+ source.ts string.regexp.ts punctuation.definition.string.end.ts
+                   ^
+ source.ts variable.other.readwrite.ts
+                     ^
+ source.ts keyword.operator.arithmetic.ts
+                       ^
+ source.ts variable.other.readwrite.ts
+                         ^
+ source.ts keyword.operator.arithmetic.ts
+                           ^
+ source.ts variable.other.readwrite.ts
+                            ^
+ source.ts punctuation.terminator.statement.ts
+>let value2 = a / b / c * a + b / a / b / c;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+            ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+              ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+                  ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                    ^
+ source.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+                      ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                        ^
+ source.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+                          ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                            ^
+ source.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+                              ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                                ^
+ source.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+                                  ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                                    ^
+ source.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+                                      ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                                        ^
+ source.ts meta.var.expr.ts keyword.operator.arithmetic.ts
+                                          ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                                           ^
+ source.ts punctuation.terminator.statement.ts

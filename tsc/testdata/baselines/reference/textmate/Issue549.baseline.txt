@@ -1,0 +1,69 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>function foo(x, y){
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^^^
+ source.ts meta.function.ts entity.name.function.ts
+             ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+              ^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+               ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.separator.parameter.ts
+                 ^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                  ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                   ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>    if(x < y || (x > (y))){
+     ^^
+ source.ts meta.function.ts meta.block.ts keyword.control.conditional.ts
+       ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+        ^
+ source.ts meta.function.ts meta.block.ts entity.name.function.ts
+          ^
+ source.ts meta.function.ts meta.block.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+            ^
+ source.ts meta.function.ts meta.block.ts meta.type.parameters.ts entity.name.type.ts
+              ^
+ source.ts meta.function.ts meta.block.ts meta.type.parameters.ts keyword.operator.type.ts
+               ^
+ source.ts meta.function.ts meta.block.ts meta.type.parameters.ts keyword.operator.type.ts
+                 ^
+ source.ts meta.function.ts meta.block.ts meta.type.parameters.ts meta.type.paren.cover.ts meta.brace.round.ts
+                  ^
+ source.ts meta.function.ts meta.block.ts meta.type.parameters.ts meta.type.paren.cover.ts entity.name.type.ts
+                   ^^^
+ source.ts meta.function.ts meta.block.ts meta.type.parameters.ts meta.type.paren.cover.ts
+                      ^
+ source.ts meta.function.ts meta.block.ts meta.type.parameters.ts meta.type.paren.cover.ts meta.type.paren.cover.ts meta.brace.round.ts
+                       ^
+ source.ts meta.function.ts meta.block.ts meta.type.parameters.ts meta.type.paren.cover.ts meta.type.paren.cover.ts entity.name.type.ts
+                        ^
+ source.ts meta.function.ts meta.block.ts meta.type.parameters.ts meta.type.paren.cover.ts meta.type.paren.cover.ts meta.brace.round.ts
+                         ^
+ source.ts meta.function.ts meta.block.ts meta.type.parameters.ts meta.type.paren.cover.ts meta.brace.round.ts
+                          ^
+ source.ts meta.function.ts meta.block.ts meta.type.parameters.ts
+                           ^
+ source.ts meta.function.ts meta.block.ts meta.type.parameters.ts meta.object.type.ts punctuation.definition.block.ts
+>    }
+     ^
+ source.ts meta.function.ts meta.block.ts meta.type.parameters.ts meta.object.type.ts punctuation.definition.block.ts
+>    return 'of the jedi';
+     ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.type.parameters.ts entity.name.type.ts
+            ^
+ source.ts meta.function.ts meta.block.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+             ^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.type.parameters.ts string.quoted.single.ts
+                        ^
+ source.ts meta.function.ts meta.block.ts meta.type.parameters.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                         ^^
+ source.ts meta.function.ts meta.block.ts meta.type.parameters.ts
+>}
+ ^^
+ source.ts meta.function.ts meta.block.ts meta.type.parameters.ts

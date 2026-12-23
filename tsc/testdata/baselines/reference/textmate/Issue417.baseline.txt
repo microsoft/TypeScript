@@ -1,0 +1,44 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const a = {
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>    1: '1',
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.ternary.ts
+        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>    '2': '2',
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts
+       ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts keyword.operator.ternary.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts
+            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>}
+ ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts

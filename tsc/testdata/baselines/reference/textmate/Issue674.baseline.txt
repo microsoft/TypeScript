@@ -1,0 +1,53 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const column = {
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+              ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>    render: (a) =>
+     ^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                 ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.arrow.ts storage.type.function.arrow.ts
+>    // a,
+     ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+       ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.line.double-slash.ts
+>    {
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>        const b = this.state;
+         ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                   ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.language.this.ts
+                       ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                        ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.property.ts
+                             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts

@@ -1,0 +1,247 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>type Provider<out T> = () => T;
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+              ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+               ^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                   ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                    ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                      ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                        ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.brace.round.ts
+                         ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.brace.round.ts
+                           ^^
+ source.ts meta.type.declaration.ts storage.type.function.arrow.ts
+                              ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                               ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>type Consumer<in T> = (x: T) => void;
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+              ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+               ^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                  ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                   ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                     ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                       ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.brace.round.ts
+                        ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts variable.parameter.ts
+                         ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts keyword.operator.type.annotation.ts
+                           ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts entity.name.type.ts
+                            ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.brace.round.ts
+                              ^^
+ source.ts meta.type.declaration.ts storage.type.function.arrow.ts
+                                 ^^^^
+ source.ts meta.type.declaration.ts support.type.primitive.ts
+                                     ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>type Mapper<in T, out U> = (x: T) => U;
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+            ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+             ^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                 ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                   ^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                       ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                        ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                            ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.brace.round.ts
+                             ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts variable.parameter.ts
+                              ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts keyword.operator.type.annotation.ts
+                                ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts entity.name.type.ts
+                                 ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                   ^^
+ source.ts meta.type.declaration.ts storage.type.function.arrow.ts
+                                      ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                                       ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>type Processor<in out T> = (x: T) => T;
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^^^^^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+               ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                ^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                   ^^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+                       ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+                        ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                          ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                            ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.brace.round.ts
+                             ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts variable.parameter.ts
+                              ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts keyword.operator.type.annotation.ts
+                                ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts entity.name.type.ts
+                                 ^
+ source.ts meta.type.declaration.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                   ^^
+ source.ts meta.type.declaration.ts storage.type.function.arrow.ts
+                                      ^
+ source.ts meta.type.declaration.ts entity.name.type.ts
+                                       ^
+ source.ts meta.type.declaration.ts punctuation.terminator.statement.ts
+>type Foo<in T> = {
+ ^^^^
+ source.ts meta.type.declaration.ts storage.type.type.ts
+      ^^^
+ source.ts meta.type.declaration.ts entity.name.type.alias.ts
+         ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+          ^^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts storage.modifier.ts
+             ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts entity.name.type.ts
+              ^
+ source.ts meta.type.declaration.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                ^
+ source.ts meta.type.declaration.ts keyword.operator.assignment.ts
+                  ^
+ source.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts
+>    x: T;
+     ^
+ source.ts meta.type.declaration.ts meta.object.type.ts variable.object.property.ts
+      ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+        ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts entity.name.type.ts
+         ^
+ source.ts meta.type.declaration.ts meta.object.type.ts punctuation.terminator.statement.ts
+>    f: (x: T) => void;
+     ^
+ source.ts meta.type.declaration.ts meta.object.type.ts variable.object.property.ts
+      ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+        ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts meta.type.paren.cover.ts meta.brace.round.ts
+         ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts meta.type.paren.cover.ts variable.parameter.ts
+          ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts meta.type.paren.cover.ts keyword.operator.type.annotation.ts
+            ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts meta.type.paren.cover.ts entity.name.type.ts
+             ^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts meta.type.paren.cover.ts meta.brace.round.ts
+               ^^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts storage.type.function.arrow.ts
+                  ^^^^
+ source.ts meta.type.declaration.ts meta.object.type.ts meta.return.type.ts support.type.primitive.ts
+                      ^
+ source.ts meta.type.declaration.ts meta.object.type.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.type.declaration.ts meta.object.type.ts punctuation.definition.block.ts
+>interface Bar<T> {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+              ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+               ^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                  ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>    // ...
+     ^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+       ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.line.double-slash.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>
+>interface Bar<out T> {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+              ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+               ^^^
+ source.ts meta.interface.ts meta.type.parameters.ts storage.modifier.ts
+                   ^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                    ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                      ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>    // ...
+     ^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+       ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.line.double-slash.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>
+>interface Bar<in T> {
+ ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+           ^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+              ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+               ^^
+ source.ts meta.interface.ts meta.type.parameters.ts storage.modifier.ts
+                  ^
+ source.ts meta.interface.ts meta.type.parameters.ts entity.name.type.ts
+                   ^
+ source.ts meta.interface.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                     ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>    // ...
+     ^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+       ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.line.double-slash.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts

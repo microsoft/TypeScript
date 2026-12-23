@@ -1,0 +1,82 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>children0 instanceof Child === true;
+ ^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+           ^^^^^^^^^^
+ source.ts keyword.operator.expression.instanceof.ts
+                      ^^^^^
+ source.ts variable.other.readwrite.ts
+                            ^^^
+ source.ts keyword.operator.comparison.ts
+                                ^^^^
+ source.ts constant.language.boolean.true.ts
+                                    ^
+ source.ts punctuation.terminator.statement.ts
+>children0 instanceof Child.prototype.constructor === true;
+ ^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+           ^^^^^^^^^^
+ source.ts keyword.operator.expression.instanceof.ts
+                      ^^^^^
+ source.ts variable.other.object.ts
+                           ^
+ source.ts punctuation.accessor.ts
+                            ^^^^^^^^^
+ source.ts variable.other.property.ts
+                                     ^
+ source.ts punctuation.accessor.ts
+                                      ^^^^^^^^^^^
+ source.ts variable.other.property.ts
+                                                  ^^^
+ source.ts keyword.operator.comparison.ts
+                                                      ^^^^
+ source.ts constant.language.boolean.true.ts
+                                                          ^
+ source.ts punctuation.terminator.statement.ts
+>children0 instanceof(Child.prototype.constructor) === true;
+ ^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+           ^^^^^^^^^^
+ source.ts keyword.operator.expression.instanceof.ts
+                     ^
+ source.ts meta.brace.round.ts
+                      ^^^^^
+ source.ts variable.other.object.ts
+                           ^
+ source.ts punctuation.accessor.ts
+                            ^^^^^^^^^
+ source.ts variable.other.property.ts
+                                     ^
+ source.ts punctuation.accessor.ts
+                                      ^^^^^^^^^^^
+ source.ts variable.other.property.ts
+                                                 ^
+ source.ts meta.brace.round.ts
+                                                   ^^^
+ source.ts keyword.operator.comparison.ts
+                                                       ^^^^
+ source.ts constant.language.boolean.true.ts
+                                                           ^
+ source.ts punctuation.terminator.statement.ts
+>children0 instanceof dict.CONST.ctor === true;
+ ^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+           ^^^^^^^^^^
+ source.ts keyword.operator.expression.instanceof.ts
+                      ^^^^
+ source.ts variable.other.object.ts
+                          ^
+ source.ts punctuation.accessor.ts
+                           ^^^^^
+ source.ts variable.other.property.ts
+                                ^
+ source.ts punctuation.accessor.ts
+                                 ^^^^
+ source.ts variable.other.property.ts
+                                      ^^^
+ source.ts keyword.operator.comparison.ts
+                                          ^^^^
+ source.ts constant.language.boolean.true.ts
+                                              ^
+ source.ts punctuation.terminator.statement.ts

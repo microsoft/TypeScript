@@ -1,0 +1,100 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+> interface Itest {
+  ^^^^^^^^^
+ source.ts meta.interface.ts storage.type.interface.ts
+            ^^^^^
+ source.ts meta.interface.ts entity.name.type.interface.ts
+                  ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts
+>	a: 'a1' // a1 is good
+  ^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+   ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+     ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+      ^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts string.quoted.single.ts
+        ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts string.quoted.single.ts punctuation.definition.string.end.ts
+          ^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+            ^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts comment.line.double-slash.ts
+>		| 'a2' // a2 is good
+ ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts
+     ^
+ source.ts meta.interface.ts meta.interface.body.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+      ^^
+ source.ts meta.interface.ts meta.interface.body.ts string.quoted.single.ts
+        ^
+ source.ts meta.interface.ts meta.interface.body.ts string.quoted.single.ts punctuation.definition.string.end.ts
+          ^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+            ^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.line.double-slash.ts
+>		| 'a3' // a3 is good
+ ^^^^
+ source.ts meta.interface.ts meta.interface.body.ts
+     ^
+ source.ts meta.interface.ts meta.interface.body.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+      ^^
+ source.ts meta.interface.ts meta.interface.body.ts string.quoted.single.ts
+        ^
+ source.ts meta.interface.ts meta.interface.body.ts string.quoted.single.ts punctuation.definition.string.end.ts
+          ^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+            ^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts comment.line.double-slash.ts
+>	b: {
+  ^
+ source.ts meta.interface.ts meta.interface.body.ts variable.object.property.ts
+   ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts keyword.operator.type.annotation.ts
+     ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.object.type.ts punctuation.definition.block.ts
+>		a: 'a1'
+   ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.object.type.ts variable.object.property.ts
+    ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+      ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.object.type.ts meta.return.type.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+       ^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.object.type.ts meta.return.type.ts string.quoted.single.ts
+         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.object.type.ts meta.return.type.ts string.quoted.single.ts punctuation.definition.string.end.ts
+>			| 'a2' // oh , the color is not good !
+ ^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.object.type.ts
+      ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.object.type.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+       ^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.object.type.ts string.quoted.single.ts
+         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.object.type.ts string.quoted.single.ts punctuation.definition.string.end.ts
+           ^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.object.type.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.object.type.ts comment.line.double-slash.ts
+>			| 'a3' // oh , the color is not good !
+ ^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.object.type.ts
+      ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.object.type.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+       ^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.object.type.ts string.quoted.single.ts
+         ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.object.type.ts string.quoted.single.ts punctuation.definition.string.end.ts
+           ^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.object.type.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.object.type.ts comment.line.double-slash.ts
+>	}
+  ^
+ source.ts meta.interface.ts meta.interface.body.ts meta.return.type.ts meta.object.type.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.interface.ts meta.interface.body.ts punctuation.definition.block.ts

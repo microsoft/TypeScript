@@ -1,0 +1,28 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>if (a instanceof B || c instanceof D) {
+ ^^
+ source.ts keyword.control.conditional.ts
+    ^
+ source.ts meta.brace.round.ts
+     ^
+ source.ts variable.other.readwrite.ts
+       ^^^^^^^^^^
+ source.ts keyword.operator.expression.instanceof.ts
+                  ^
+ source.ts variable.other.readwrite.ts
+                    ^^
+ source.ts keyword.operator.logical.ts
+                       ^
+ source.ts variable.other.readwrite.ts
+                         ^^^^^^^^^^
+ source.ts keyword.operator.expression.instanceof.ts
+                                    ^
+ source.ts variable.other.readwrite.ts
+                                     ^
+ source.ts meta.brace.round.ts
+                                       ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts

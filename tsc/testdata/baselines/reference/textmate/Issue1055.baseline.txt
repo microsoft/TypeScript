@@ -1,0 +1,88 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>function foo(value: string): void {
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^^^
+ source.ts meta.function.ts entity.name.function.ts
+             ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+              ^^^^^
+ source.ts meta.function.ts meta.parameters.ts variable.parameter.ts
+                   ^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                     ^^^^^^
+ source.ts meta.function.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                           ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                            ^
+ source.ts meta.function.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                              ^^^^
+ source.ts meta.function.ts meta.return.type.ts support.type.primitive.ts
+                                   ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>    const regex = /sql`/gu;
+     ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts storage.type.ts
+           ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.constant.ts
+                 ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                   ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.begin.ts
+                    ^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts string.regexp.ts
+                        ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.end.ts
+                         ^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts string.regexp.ts keyword.other.ts
+                           ^
+ source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>    const matches = value.matchAll(regex);
+     ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts storage.type.ts
+           ^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.constant.ts
+                   ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                     ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.object.ts
+                          ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts punctuation.accessor.ts
+                           ^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts entity.name.function.ts
+                                   ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts
+                                    ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+                                         ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts
+                                          ^
+ source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>    const template = `sql\n${value}`;
+     ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts storage.type.ts
+           ^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.constant.ts
+                    ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                      ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts string.template.ts punctuation.definition.string.template.begin.ts
+                       ^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts string.template.ts
+                          ^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts string.template.ts constant.character.escape.ts
+                            ^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                              ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts string.template.ts meta.template.expression.ts variable.other.readwrite.ts
+                                   ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                    ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts string.template.ts punctuation.definition.string.template.end.ts
+                                     ^
+ source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>

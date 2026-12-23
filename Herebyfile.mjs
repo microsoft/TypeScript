@@ -33,6 +33,7 @@ import { outputs as contentMapperOutputs } from "./tools/scripts/tsc/generate-co
 import { outputs as encoderOutputs } from "./tools/scripts/tsc/generate-encoder.ts";
 import { outputs as enumOutputs } from "./tools/scripts/tsc/generate-enums.ts";
 import { outputs as goASTOutputs } from "./tools/scripts/tsc/generate-go-ast.ts";
+import { outputs as tokenOutputs } from "./tools/scripts/tsc/generate-tokens.ts";
 import { outputs as tsASTOutputs } from "./tools/scripts/tsc/generate-ts-ast.ts";
 import generateUnicodeData, { outputs as unicodeOutputs } from "./tsc/internal/stringutil/_scripts/generate-unicode-data.mts";
 
@@ -683,6 +684,26 @@ export const generateAST = task({
     run: runGenerateAST,
 });
 
+async function runGenerateTokens() {
+    const { default: generate } = await import("./tools/scripts/tsc/generate-tokens.ts");
+    generate(!!options.force);
+}
+
+export const generateTokens = task({
+    name: "generate:tokens",
+    description: "Generates shared Go scanner/precedence tables and Tree-sitter token/highlight data from tokens.json. Pass --force to regenerate unchanged files.",
+    outputs: tokenOutputs,
+    run: runGenerateTokens,
+});
+
+export const testGrammars = task({
+    name: "test:grammars",
+    description: "Runs cross-grammar validation, TextMate baseline tests, and Tree-sitter grammar/scanner checks.",
+    run: async () => {
+        await run("node", ["--test", "tools/scripts/tsc/grammars.test.ts"]);
+    },
+});
+
 async function runGenerateContentMapper() {
     const { default: generate } = await import("./tools/scripts/tsc/generate-contentmapper.ts");
     generate(!!options.force);
@@ -835,7 +856,7 @@ export const generateVendor = task({
 async function runGenerate() {
     await runWithConcurrencyLimit([
         async () => {
-            await runWithConcurrencyLimit([runGenerateAST, runGenerateLSP], 2);
+            await runWithConcurrencyLimit([runGenerateAST, runGenerateTokens, runGenerateLSP], 3);
             await runGenerateGo();
         },
         runGenerateSync,
@@ -910,6 +931,7 @@ export const buildWatch = task({
                 "tsc/cmd",
                 "tsc/internal",
                 "tools/scripts/tsc/ast.json",
+                "tools/scripts/tsc/tokens.json",
                 "tools/gen-proto",
                 "tools/gen-preferences",
                 "tools/userPreferences.schema.json",
@@ -1031,7 +1053,7 @@ async function checkUnusedBaselines(trackingDir) {
         return [];
     }
 
-    const allBaselines = await globFiles(`${refBaseline}/**`);
+    const allBaselines = await globFiles(`${refBaseline}/**`, [`${refBaseline}/textmate/**`]);
     const unusedBaselines = allBaselines
         .map(p => path.relative(refBaseline, p))
         .filter(p => !usedBaselines.has(p));

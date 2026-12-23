@@ -1,0 +1,14 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>import a
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+>    from b;
+     ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+          ^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+           ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts

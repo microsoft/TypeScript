@@ -1,0 +1,81 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>function* g() {
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+         ^
+ source.ts meta.function.ts keyword.generator.asterisk.ts
+           ^
+ source.ts meta.function.ts entity.name.function.ts
+            ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+             ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+               ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>    throw /foo/;
+     ^^^^^
+ source.ts meta.function.ts meta.block.ts keyword.control.trycatch.ts
+           ^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+            ^^^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts
+               ^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+                ^
+ source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>    yield /bar/;
+     ^^^^^
+ source.ts meta.function.ts meta.block.ts keyword.control.flow.ts
+           ^
+ source.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+            ^^^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                ^
+ source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>async function h() {
+ ^^^^^
+ source.ts meta.function.ts storage.modifier.async.ts
+       ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+                ^
+ source.ts meta.function.ts entity.name.function.ts
+                 ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                  ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                    ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>    await /baz/;
+     ^^^^^
+ source.ts meta.function.ts meta.block.ts keyword.control.flow.ts
+           ^
+ source.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+            ^^^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+               ^
+ source.ts meta.function.ts meta.block.ts keyword.operator.arithmetic.ts
+                ^
+ source.ts meta.function.ts meta.block.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>export default /qux/;
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^^^
+ source.ts keyword.control.default.ts
+                ^
+ source.ts keyword.operator.arithmetic.ts
+                 ^^^
+ source.ts variable.other.readwrite.ts
+                    ^
+ source.ts keyword.operator.arithmetic.ts
+                     ^
+ source.ts punctuation.terminator.statement.ts
+>

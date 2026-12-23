@@ -1,0 +1,21 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class Bar extends getFoo("baz") {}
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+           ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                   ^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                         ^^
+ source.ts meta.class.ts meta.heritage-clause.ts
+                           ^^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                              ^^^
+ source.ts meta.class.ts meta.heritage-clause.ts
+                                 ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+                                  ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

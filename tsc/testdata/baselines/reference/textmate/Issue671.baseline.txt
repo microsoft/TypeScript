@@ -1,0 +1,34 @@
+Grammar: TypeScriptReact.tmLanguage.json
+-----------------------------------
+>const el = <><div>hi</div></>;
+ ^^^^^
+ source.tsx meta.var.expr.tsx storage.type.tsx
+       ^^
+ source.tsx meta.var.expr.tsx variable.other.constant.tsx
+          ^
+ source.tsx meta.var.expr.tsx keyword.operator.assignment.tsx
+            ^
+ source.tsx meta.var.expr.tsx meta.tag.jsx.tsx punctuation.definition.tag.begin.tsx
+             ^
+ source.tsx meta.var.expr.tsx meta.tag.jsx.tsx punctuation.definition.tag.end.tsx
+              ^
+ source.tsx meta.var.expr.tsx meta.tag.jsx.tsx meta.tag.tsx punctuation.definition.tag.begin.tsx
+               ^^^
+ source.tsx meta.var.expr.tsx meta.tag.jsx.tsx meta.tag.tsx entity.name.tag.tsx
+                  ^
+ source.tsx meta.var.expr.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+                   ^^
+ source.tsx meta.var.expr.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx
+                     ^^
+ source.tsx meta.var.expr.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.begin.tsx
+                       ^^^
+ source.tsx meta.var.expr.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx entity.name.tag.tsx
+                          ^
+ source.tsx meta.var.expr.tsx meta.tag.jsx.tsx meta.tag.tsx meta.jsx.children.tsx punctuation.definition.tag.end.tsx
+                           ^^
+ source.tsx meta.var.expr.tsx meta.tag.jsx.tsx punctuation.definition.tag.begin.tsx
+                             ^
+ source.tsx meta.var.expr.tsx meta.tag.jsx.tsx punctuation.definition.tag.end.tsx
+                              ^
+ source.tsx punctuation.terminator.statement.tsx
+>

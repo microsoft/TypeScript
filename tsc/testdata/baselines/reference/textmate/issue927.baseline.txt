@@ -1,0 +1,53 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let t = (
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+>  { test1: (ok("t"), ok("t")) }
+   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+     ^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+             ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts entity.name.function.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+                ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                 ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.double.ts
+                  ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                      ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts entity.name.function.ts
+                        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+                         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.double.ts
+                           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                            ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+                             ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.brace.round.ts
+                               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>)
+ ^
+ source.ts meta.var.expr.ts meta.brace.round.ts

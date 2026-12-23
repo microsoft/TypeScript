@@ -1,0 +1,43 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>function foo() {
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^^^
+ source.ts meta.function.ts entity.name.function.ts
+             ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+              ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>    return /(?:(Z))?/
+     ^^^^^^
+ source.ts meta.function.ts meta.block.ts keyword.control.flow.ts
+            ^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts punctuation.definition.string.begin.ts
+             ^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts
+              ^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+               ^^^^^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts
+                    ^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts keyword.operator.quantifier.regexp
+                     ^
+ source.ts meta.function.ts meta.block.ts string.regexp.ts punctuation.definition.string.end.ts
+>}
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>
+>export const bar = true
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+              ^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+                  ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                    ^^^^
+ source.ts meta.var.expr.ts constant.language.boolean.true.ts

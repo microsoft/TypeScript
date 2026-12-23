@@ -1,0 +1,722 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>export abstract class ExpressionContainer implements debug.IExpressionContainer {
+ ^^^^^^
+ source.ts keyword.control.export.ts
+        ^^^^^^^^
+ source.ts meta.class.ts storage.modifier.ts
+                 ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+                       ^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+                                           ^^^^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                                                      ^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                                           ^
+ source.ts meta.class.ts meta.heritage-clause.ts punctuation.accessor.ts
+                                                            ^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                                                                                 ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    public getChildren(debugService: debug.IDebugService): TPromise<debug.IExpression[]> {
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+            ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                        ^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts variable.parameter.ts
+                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                      ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.module.ts
+                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts punctuation.accessor.ts
+                                            ^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts entity.name.type.ts
+                                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                            ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts entity.name.type.ts
+                                                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                                     ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.type.parameters.ts entity.name.type.module.ts
+                                                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.type.parameters.ts punctuation.accessor.ts
+                                                                           ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.type.parameters.ts entity.name.type.ts
+                                                                                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>        if (!this.cacheChildren || !this.children) {
+         ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.control.conditional.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.logical.ts
+              ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.language.this.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.accessor.ts
+                   ^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.property.ts
+                                 ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.logical.ts
+                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts keyword.operator.logical.ts
+                                     ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.language.this.ts
+                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.accessor.ts
+                                          ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts variable.other.property.ts
+                                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.brace.round.ts
+                                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>            const session = debugService.activeSession;
+             ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.var.expr.ts storage.type.ts
+                   ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.var.expr.ts variable.other.constant.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                             ^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.var.expr.ts variable.other.object.ts
+                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.var.expr.ts punctuation.accessor.ts
+                                          ^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.var.expr.ts variable.other.property.ts
+                                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>            // only variables with reference > 0 have children.
+             ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts comment.line.double-slash.ts
+>            if (!session || this.reference <= 0) {
+             ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts keyword.control.conditional.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts keyword.operator.logical.ts
+                  ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                          ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts keyword.operator.logical.ts
+                             ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                  ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts variable.other.property.ts
+                                            ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts keyword.operator.relational.ts
+                                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts constant.numeric.decimal.ts
+                                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>                this.children = TPromise.as([]);
+                 ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts variable.language.this.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                      ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts variable.other.property.ts
+                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                 ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts variable.other.object.ts
+                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                          ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.brace.square.ts
+                                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>            } else {
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+               ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts keyword.control.conditional.ts
+                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>
+>                // Check if object has named variables, fetch them independent from indexed variables #9670
+                 ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts comment.line.double-slash.ts
+>                this.children = (!!this.namedVariables ? this.fetchVariables(session, undefined, undefined, 'named') : TPromise.as([])).then(childrenArray => {
+                 ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts variable.language.this.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                      ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts variable.other.property.ts
+                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts keyword.operator.assignment.ts
+                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.brace.round.ts
+                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts keyword.operator.logical.ts
+                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts keyword.operator.logical.ts
+                                    ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                         ^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts variable.other.property.ts
+                                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts keyword.operator.ternary.ts
+                                                          ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts variable.language.this.ts
+                                                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                                                               ^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts entity.name.function.ts
+                                                                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                                                              ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                                                                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                                                       ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                                                                                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                                                                  ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                                                                                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts punctuation.separator.parameter.ts
+                                                                                                            ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts
+                                                                                                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                                                                                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.return.type.arrow.ts keyword.operator.type.annotation.ts
+                                                                                                                        ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.return.type.arrow.ts entity.name.type.module.ts
+                                                                                                                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.return.type.arrow.ts punctuation.accessor.ts
+                                                                                                                                 ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.return.type.arrow.ts entity.name.type.ts
+                                                                                                                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.return.type.arrow.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                                                                                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.return.type.arrow.ts meta.type.paren.cover.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                                                                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.return.type.arrow.ts meta.type.paren.cover.ts meta.type.tuple.ts meta.brace.square.ts
+                                                                                                                                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.return.type.arrow.ts meta.type.paren.cover.ts meta.brace.round.ts
+                                                                                                                                       ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts
+                                                                                                                                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                                                                                                                              ^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                                                                                                                                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts keyword.operator.assignment.ts
+                                                                                                                                                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts keyword.operator.relational.ts
+                                                                                                                                                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.definition.block.ts
+>                    // Use a dynamic chunk size based on the number of elements #9774
+                     ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts comment.line.double-slash.ts
+>                    let chunkSize = ExpressionContainer.BASE_CHUNK_SIZE;
+                     ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.readwrite.ts
+                         ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                                     ^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.object.ts
+                                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.accessor.ts
+                                                         ^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.property.ts
+                                                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>                    while (this.indexedVariables > chunkSize * ExpressionContainer.BASE_CHUNK_SIZE) {
+                     ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts entity.name.function.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.brace.round.ts
+                            ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.language.this.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.accessor.ts
+                                 ^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.property.ts
+                                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts keyword.operator.relational.ts
+                                                    ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts keyword.operator.arithmetic.ts
+                                                                ^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.object.ts
+                                                                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.accessor.ts
+                                                                                    ^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.property.ts
+                                                                                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.brace.round.ts
+                                                                                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>                        chunkSize *= ExpressionContainer.BASE_CHUNK_SIZE;
+                         ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                   ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                                      ^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.object.ts
+                                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                                                          ^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.property.ts
+                                                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>                    }
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>
+>                    if (this.indexedVariables > chunkSize) {
+                     ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts entity.name.function.ts
+                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.brace.round.ts
+                         ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.language.this.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.accessor.ts
+                              ^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.property.ts
+                                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts keyword.operator.relational.ts
+                                                 ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.brace.round.ts
+                                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>                        // There are a lot of children, create fake intermediate values that represent chunks #9537
+                         ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts comment.line.double-slash.ts
+>                        const numberOfChunks = Math.ceil(this.indexedVariables / chunkSize);
+                         ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                               ^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                                                ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.object.ts
+                                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                                                     ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts entity.name.function.ts
+                                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                                                          ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts variable.language.this.ts
+                                                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                                                               ^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.property.ts
+                                                                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts keyword.operator.arithmetic.ts
+                                                                                  ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                                                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                                                                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>                        for (let i = 0; i < numberOfChunks; i++) {
+                         ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts entity.name.function.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                              ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts constant.numeric.decimal.ts
+                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts keyword.operator.relational.ts
+                                             ^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+                                                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                                              ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts keyword.operator.increment.ts
+                                                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                                                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>                            const start = this.startOfVariables + i * chunkSize;
+                             ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                   ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                                           ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.language.this.ts
+                                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                                                ^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.property.ts
+                                                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts keyword.operator.arithmetic.ts
+                                                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts keyword.operator.arithmetic.ts
+                                                                       ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                                                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>                            const count = Math.min(chunkSize, this.indexedVariables - i * chunkSize);
+                             ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                   ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                                           ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.object.ts
+                                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                                                ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts entity.name.function.ts
+                                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                                                    ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                                                               ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.language.this.ts
+                                                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                                                                    ^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.property.ts
+                                                                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts keyword.operator.arithmetic.ts
+                                                                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                                                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts keyword.operator.arithmetic.ts
+                                                                                           ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                                                                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                                                                                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>                            childrenArray.push(new Variable(this, this.reference, `[${start}..${start + count - 1}]`, '', null, count, null, true, start));
+                             ^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.object.ts
+                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                                           ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts entity.name.function.ts
+                                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                                                ^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.new.ts keyword.operator.new.ts
+                                                    ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.new.ts entity.name.type.ts
+                                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                                                             ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.language.this.ts
+                                                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                                                                   ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.language.this.ts
+                                                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.accessor.ts
+                                                                        ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.property.ts
+                                                                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                                                                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.template.ts punctuation.definition.string.template.begin.ts
+                                                                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.template.ts
+                                                                                     ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                                                       ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.template.ts meta.template.expression.ts variable.other.readwrite.ts
+                                                                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                                             ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.template.ts
+                                                                                               ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                                                                                                 ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.template.ts meta.template.expression.ts variable.other.readwrite.ts
+                                                                                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.template.ts meta.template.expression.ts keyword.operator.arithmetic.ts
+                                                                                                         ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.template.ts meta.template.expression.ts variable.other.readwrite.ts
+                                                                                                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.template.ts meta.template.expression.ts keyword.operator.arithmetic.ts
+                                                                                                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.template.ts meta.template.expression.ts constant.numeric.decimal.ts
+                                                                                                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                                                                                                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.template.ts
+                                                                                                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.template.ts punctuation.definition.string.template.end.ts
+                                                                                                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                                                                                                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                                                                                                        ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                                                                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                                                                                                                           ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts constant.language.null.ts
+                                                                                                                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                                                                                                                                 ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                                                                                                                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                                                                                                                                        ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts constant.language.null.ts
+                                                                                                                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                                                                                                                                              ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts constant.language.boolean.true.ts
+                                                                                                                                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                                                                                                                                                    ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                                                                                                                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                                                                                                                                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts meta.brace.round.ts
+                                                                                                                                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>                        }
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>
+>                        return childrenArray;
+                         ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                ^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>                    }
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.objectliteral.ts punctuation.definition.block.ts
+>
+>                    const start = this.getChildrenInChunks ? this.startOfVariables : undefined;
+                     ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.readwrite.ts
+                           ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                                   ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.language.this.ts
+                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.accessor.ts
+                                        ^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.property.ts
+                                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts keyword.operator.ternary.ts
+                                                              ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.language.this.ts
+                                                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.accessor.ts
+                                                                   ^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.property.ts
+                                                                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts keyword.operator.ternary.ts
+                                                                                      ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts constant.language.undefined.ts
+                                                                                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>                    const count = this.getChildrenInChunks ? this.indexedVariables : undefined;
+                     ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.readwrite.ts
+                           ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts keyword.operator.assignment.ts
+                                   ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.language.this.ts
+                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.accessor.ts
+                                        ^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.property.ts
+                                                            ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts keyword.operator.ternary.ts
+                                                              ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.language.this.ts
+                                                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.accessor.ts
+                                                                   ^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.property.ts
+                                                                                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts keyword.operator.ternary.ts
+                                                                                      ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts constant.language.undefined.ts
+                                                                                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>                    return this.fetchVariables(session, start, count, 'indexed')
+                     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.readwrite.ts
+                            ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.language.this.ts
+                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.accessor.ts
+                                 ^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts entity.name.function.ts
+                                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.brace.round.ts
+                                                ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                                                         ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                                                                ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                                                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                                                        ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts string.quoted.single.ts
+                                                                               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.brace.round.ts
+>                        .then(variables => arrays.distinct(childrenArray.concat(variables), child => child.name));
+                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.accessor.ts
+                          ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts entity.name.function.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.brace.round.ts
+                               ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.arrow.ts variable.parameter.ts
+                                         ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.arrow.ts storage.type.function.arrow.ts
+                                            ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.object.ts
+                                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.accessor.ts
+                                                   ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts entity.name.function.ts
+                                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.brace.round.ts
+                                                            ^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.object.ts
+                                                                         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.accessor.ts
+                                                                          ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts entity.name.function.ts
+                                                                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.brace.round.ts
+                                                                                 ^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.readwrite.ts
+                                                                                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.brace.round.ts
+                                                                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.separator.comma.ts
+                                                                                             ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.arrow.ts variable.parameter.ts
+                                                                                                   ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.arrow.ts storage.type.function.arrow.ts
+                                                                                                      ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.object.ts
+                                                                                                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.accessor.ts
+                                                                                                            ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts variable.other.property.ts
+                                                                                                                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.brace.round.ts
+                                                                                                                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts meta.brace.round.ts
+                                                                                                                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.terminator.statement.ts
+>                });
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts meta.objectliteral.ts punctuation.definition.block.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                   ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>            }
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>        }
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>
+>        return this.children;
+         ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts variable.other.readwrite.ts
+                ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts variable.language.this.ts
+                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts punctuation.accessor.ts
+                     ^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts variable.other.property.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts punctuation.terminator.statement.ts
+>    }
+     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts meta.block.ts meta.block.ts punctuation.definition.block.ts

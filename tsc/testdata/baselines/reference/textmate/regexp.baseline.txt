@@ -1,0 +1,113 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>var a = /(?:([a-zA-Z_$][\w$])*)/i;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.begin.ts
+          ^
+ source.ts meta.var.expr.ts string.regexp.ts
+           ^
+ source.ts meta.var.expr.ts string.regexp.ts keyword.operator.quantifier.regexp
+            ^^
+ source.ts meta.var.expr.ts string.regexp.ts
+              ^
+ source.ts meta.var.expr.ts string.regexp.ts constant.other.character-class.set.regexp
+               ^^^^^^^^
+ source.ts meta.var.expr.ts string.regexp.ts constant.other.character-class.set.regexp
+                       ^
+ source.ts meta.var.expr.ts string.regexp.ts constant.other.character-class.set.regexp
+                        ^
+ source.ts meta.var.expr.ts string.regexp.ts constant.other.character-class.set.regexp
+                         ^^
+ source.ts meta.var.expr.ts string.regexp.ts constant.other.character-class.set.regexp constant.character.character-class.regexp
+                           ^
+ source.ts meta.var.expr.ts string.regexp.ts constant.other.character-class.set.regexp
+                            ^
+ source.ts meta.var.expr.ts string.regexp.ts constant.other.character-class.set.regexp
+                             ^
+ source.ts meta.var.expr.ts string.regexp.ts
+                              ^
+ source.ts meta.var.expr.ts string.regexp.ts keyword.operator.quantifier.regexp
+                               ^
+ source.ts meta.var.expr.ts string.regexp.ts
+                                ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.end.ts
+                                 ^
+ source.ts meta.var.expr.ts string.regexp.ts keyword.other.ts
+                                  ^
+ source.ts punctuation.terminator.statement.ts
+>var x = /\s*\b(async\s+)?function\b/g;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.begin.ts
+          ^^
+ source.ts meta.var.expr.ts string.regexp.ts constant.character.character-class.regexp
+            ^
+ source.ts meta.var.expr.ts string.regexp.ts keyword.operator.quantifier.regexp
+             ^^
+ source.ts meta.var.expr.ts string.regexp.ts constant.character.character-class.regexp
+               ^^^^^^
+ source.ts meta.var.expr.ts string.regexp.ts
+                     ^^
+ source.ts meta.var.expr.ts string.regexp.ts constant.character.character-class.regexp
+                       ^
+ source.ts meta.var.expr.ts string.regexp.ts keyword.operator.quantifier.regexp
+                        ^
+ source.ts meta.var.expr.ts string.regexp.ts
+                         ^
+ source.ts meta.var.expr.ts string.regexp.ts keyword.operator.quantifier.regexp
+                          ^^^^^^^^
+ source.ts meta.var.expr.ts string.regexp.ts
+                                  ^^
+ source.ts meta.var.expr.ts string.regexp.ts constant.character.character-class.regexp
+                                    ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.end.ts
+                                     ^
+ source.ts meta.var.expr.ts string.regexp.ts keyword.other.ts
+                                      ^
+ source.ts punctuation.terminator.statement.ts
+>var d = /\s*\b(async\s+)?function\b/d;
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.begin.ts
+          ^^
+ source.ts meta.var.expr.ts string.regexp.ts constant.character.character-class.regexp
+            ^
+ source.ts meta.var.expr.ts string.regexp.ts keyword.operator.quantifier.regexp
+             ^^
+ source.ts meta.var.expr.ts string.regexp.ts constant.character.character-class.regexp
+               ^^^^^^
+ source.ts meta.var.expr.ts string.regexp.ts
+                     ^^
+ source.ts meta.var.expr.ts string.regexp.ts constant.character.character-class.regexp
+                       ^
+ source.ts meta.var.expr.ts string.regexp.ts keyword.operator.quantifier.regexp
+                        ^
+ source.ts meta.var.expr.ts string.regexp.ts
+                         ^
+ source.ts meta.var.expr.ts string.regexp.ts keyword.operator.quantifier.regexp
+                          ^^^^^^^^
+ source.ts meta.var.expr.ts string.regexp.ts
+                                  ^^
+ source.ts meta.var.expr.ts string.regexp.ts constant.character.character-class.regexp
+                                    ^
+ source.ts meta.var.expr.ts string.regexp.ts punctuation.definition.string.end.ts
+                                     ^
+ source.ts meta.var.expr.ts string.regexp.ts keyword.other.ts
+                                      ^
+ source.ts punctuation.terminator.statement.ts

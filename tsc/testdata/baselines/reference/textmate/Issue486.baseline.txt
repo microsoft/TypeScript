@@ -1,0 +1,33 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>const C = class<T> {
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+         ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^^^^^
+ source.ts meta.var.expr.ts meta.class.ts storage.type.class.ts
+                ^
+ source.ts meta.var.expr.ts meta.class.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                 ^
+ source.ts meta.var.expr.ts meta.class.ts meta.type.parameters.ts entity.name.type.ts
+                  ^
+ source.ts meta.var.expr.ts meta.class.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                    ^
+ source.ts meta.var.expr.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    private data = 0;
+     ^^^^^^^
+ source.ts meta.var.expr.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+             ^^^^
+ source.ts meta.var.expr.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                  ^
+ source.ts meta.var.expr.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                    ^
+ source.ts meta.var.expr.ts meta.class.ts meta.class.body.ts constant.numeric.decimal.ts
+                     ^
+ source.ts meta.var.expr.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.var.expr.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

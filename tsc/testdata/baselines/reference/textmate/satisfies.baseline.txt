@@ -1,0 +1,21 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let a = {} satisfies {};
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+       ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+         ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+            ^^^^^^^^^
+ source.ts meta.var.expr.ts meta.type.assertion.ts keyword.control.satisfies.ts
+                      ^
+ source.ts meta.var.expr.ts meta.type.assertion.ts meta.object.type.ts punctuation.definition.block.ts
+                       ^
+ source.ts meta.var.expr.ts meta.type.assertion.ts meta.object.type.ts punctuation.definition.block.ts
+                        ^
+ source.ts punctuation.terminator.statement.ts

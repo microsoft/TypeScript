@@ -1,0 +1,55 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>[1, 2, 3].reduce<readonly number[]>((previous) => previous, []);
+ ^
+ source.ts meta.brace.square.ts
+  ^
+ source.ts constant.numeric.decimal.ts
+   ^
+ source.ts punctuation.separator.comma.ts
+     ^
+ source.ts constant.numeric.decimal.ts
+      ^
+ source.ts punctuation.separator.comma.ts
+        ^
+ source.ts constant.numeric.decimal.ts
+         ^
+ source.ts meta.brace.square.ts
+          ^
+ source.ts punctuation.accessor.ts
+           ^^^^^^
+ source.ts entity.name.function.ts
+                 ^
+ source.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                  ^^^^^^^^
+ source.ts meta.type.parameters.ts storage.modifier.ts
+                           ^^^^^^
+ source.ts meta.type.parameters.ts support.type.primitive.ts
+                                 ^
+ source.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts
+                                  ^
+ source.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts
+                                   ^
+ source.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                    ^
+ source.ts meta.brace.round.ts
+                                     ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                      ^^^^^^^^
+ source.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                                              ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                                ^^
+ source.ts meta.arrow.ts storage.type.function.arrow.ts
+                                                   ^^^^^^^^
+ source.ts variable.other.readwrite.ts
+                                                           ^
+ source.ts punctuation.separator.comma.ts
+                                                             ^
+ source.ts meta.brace.square.ts
+                                                              ^
+ source.ts meta.brace.square.ts
+                                                               ^
+ source.ts meta.brace.round.ts
+                                                                ^
+ source.ts punctuation.terminator.statement.ts

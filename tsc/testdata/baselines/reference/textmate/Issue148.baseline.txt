@@ -1,0 +1,88 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class Test {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    constructor(
+     ^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+>        @inject private test: string,
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.decorator.ts punctuation.decorator.ts
+          ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.decorator.ts variable.other.readwrite.ts
+                 ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts storage.modifier.ts
+                         ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts variable.parameter.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                               ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.separator.parameter.ts
+>        @inject("test") private test2: string,
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.decorator.ts punctuation.decorator.ts
+          ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts meta.decorator.ts entity.name.function.ts
+                ^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts
+                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                        ^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts
+                                      ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                        ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.return.type.ts support.type.primitive.ts
+                                              ^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts
+>        @inject("test") test3: string,
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.decorator.ts punctuation.decorator.ts
+          ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.decorator.ts entity.name.function.ts
+                ^
+ source.ts meta.class.ts meta.class.body.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                  ^^^^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts
+                      ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                       ^^
+ source.ts meta.class.ts meta.class.body.ts
+                         ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                              ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                                ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                                      ^^
+ source.ts meta.class.ts meta.class.body.ts
+>        public test4: string
+         ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+                ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                       ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+>    ) { }
+     ^^
+ source.ts meta.class.ts meta.class.body.ts
+       ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

@@ -1,0 +1,108 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>/** @type {number} */
+ ^^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+     ^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+           ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.begin.jsdoc
+            ^^^^^^
+ source.ts comment.block.documentation.ts entity.name.type.instance.jsdoc
+                  ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.end.jsdoc
+                    ^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>const d1 = 42;
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+          ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+            ^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+              ^
+ source.ts punctuation.terminator.statement.ts
+>
+>/** @satisfies {number} */
+ ^^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+     ^^^^^^^^^^
+ source.ts comment.block.documentation.ts storage.type.class.jsdoc
+                ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.begin.jsdoc
+                 ^^^^^^
+ source.ts comment.block.documentation.ts entity.name.type.instance.jsdoc
+                       ^
+ source.ts comment.block.documentation.ts punctuation.definition.bracket.curly.end.jsdoc
+                         ^^
+ source.ts comment.block.documentation.ts punctuation.definition.comment.ts
+>const d2 = 42;
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+          ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+            ^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+              ^
+ source.ts punctuation.terminator.statement.ts
+>
+>const e1 = /** @type {number} */(23);
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+          ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+            ^^^
+ source.ts meta.var.expr.ts comment.block.documentation.ts punctuation.definition.comment.ts
+                ^^^^^
+ source.ts meta.var.expr.ts comment.block.documentation.ts storage.type.class.jsdoc
+                      ^
+ source.ts meta.var.expr.ts comment.block.documentation.ts punctuation.definition.bracket.curly.begin.jsdoc
+                       ^^^^^^
+ source.ts meta.var.expr.ts comment.block.documentation.ts entity.name.type.instance.jsdoc
+                             ^
+ source.ts meta.var.expr.ts comment.block.documentation.ts punctuation.definition.bracket.curly.end.jsdoc
+                               ^^
+ source.ts meta.var.expr.ts comment.block.documentation.ts punctuation.definition.comment.ts
+                                 ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                  ^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                                    ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                     ^
+ source.ts punctuation.terminator.statement.ts
+>
+>const e2 = /** @satisfies {number} */(23);
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+          ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+            ^^^
+ source.ts meta.var.expr.ts comment.block.documentation.ts punctuation.definition.comment.ts
+                ^^^^^^^^^^
+ source.ts meta.var.expr.ts comment.block.documentation.ts storage.type.class.jsdoc
+                           ^
+ source.ts meta.var.expr.ts comment.block.documentation.ts punctuation.definition.bracket.curly.begin.jsdoc
+                            ^^^^^^
+ source.ts meta.var.expr.ts comment.block.documentation.ts entity.name.type.instance.jsdoc
+                                  ^
+ source.ts meta.var.expr.ts comment.block.documentation.ts punctuation.definition.bracket.curly.end.jsdoc
+                                    ^^
+ source.ts meta.var.expr.ts comment.block.documentation.ts punctuation.definition.comment.ts
+                                      ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                       ^^
+ source.ts meta.var.expr.ts constant.numeric.decimal.ts
+                                         ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+                                          ^
+ source.ts punctuation.terminator.statement.ts
+>

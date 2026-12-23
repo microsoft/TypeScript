@@ -1,0 +1,64 @@
+Grammar: TypeScriptReact.tmLanguage.json
+-----------------------------------
+>interface Test<T> {
+ ^^^^^^^^^
+ source.tsx meta.interface.tsx storage.type.interface.tsx
+           ^^^^
+ source.tsx meta.interface.tsx entity.name.type.interface.tsx
+               ^
+ source.tsx meta.interface.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.begin.tsx
+                ^
+ source.tsx meta.interface.tsx meta.type.parameters.tsx entity.name.type.tsx
+                 ^
+ source.tsx meta.interface.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.end.tsx
+                   ^
+ source.tsx meta.interface.tsx meta.interface.body.tsx punctuation.definition.block.tsx
+>    test: T;
+     ^^^^
+ source.tsx meta.interface.tsx meta.interface.body.tsx variable.object.property.tsx
+         ^
+ source.tsx meta.interface.tsx meta.interface.body.tsx meta.return.type.tsx keyword.operator.type.annotation.tsx
+           ^
+ source.tsx meta.interface.tsx meta.interface.body.tsx meta.return.type.tsx entity.name.type.tsx
+            ^
+ source.tsx meta.interface.tsx meta.interface.body.tsx punctuation.terminator.statement.tsx
+>}
+ ^
+ source.tsx meta.interface.tsx meta.interface.body.tsx punctuation.definition.block.tsx
+>
+>interface Props {
+ ^^^^^^^^^
+ source.tsx meta.interface.tsx storage.type.interface.tsx
+           ^^^^^
+ source.tsx meta.interface.tsx entity.name.type.interface.tsx
+                 ^
+ source.tsx meta.interface.tsx meta.interface.body.tsx punctuation.definition.block.tsx
+>    prop: Test<T>;
+     ^^^^
+ source.tsx meta.interface.tsx meta.interface.body.tsx variable.object.property.tsx
+         ^
+ source.tsx meta.interface.tsx meta.interface.body.tsx meta.return.type.tsx keyword.operator.type.annotation.tsx
+           ^^^^
+ source.tsx meta.interface.tsx meta.interface.body.tsx meta.return.type.tsx entity.name.type.tsx
+               ^
+ source.tsx meta.interface.tsx meta.interface.body.tsx meta.return.type.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.begin.tsx
+                ^
+ source.tsx meta.interface.tsx meta.interface.body.tsx meta.return.type.tsx meta.type.parameters.tsx entity.name.type.tsx
+                 ^
+ source.tsx meta.interface.tsx meta.interface.body.tsx meta.return.type.tsx meta.type.parameters.tsx punctuation.definition.typeparameters.end.tsx
+                  ^
+ source.tsx meta.interface.tsx meta.interface.body.tsx punctuation.terminator.statement.tsx
+>}
+ ^
+ source.tsx meta.interface.tsx meta.interface.body.tsx punctuation.definition.block.tsx
+>
+>class Whatever {
+ ^^^^^
+ source.tsx meta.class.tsx storage.type.class.tsx
+       ^^^^^^^^
+ source.tsx meta.class.tsx entity.name.type.class.tsx
+                ^
+ source.tsx meta.class.tsx meta.class.body.tsx punctuation.definition.block.tsx
+>}
+ ^
+ source.tsx meta.class.tsx meta.class.body.tsx punctuation.definition.block.tsx

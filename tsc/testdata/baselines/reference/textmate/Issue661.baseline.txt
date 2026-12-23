@@ -1,0 +1,120 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>// breaks when '{' start in a new line behind a '('
+ ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>const foo = () => (
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+           ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+             ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+              ^
+ source.ts meta.var.expr.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                ^^
+ source.ts meta.var.expr.ts meta.arrow.ts storage.type.function.arrow.ts
+                   ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+>  {
+   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>    num: 1,
+     ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts constant.numeric.decimal.ts
+           ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>    foo: 'foo',
+     ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+           ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.quoted.single.ts punctuation.definition.string.end.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>    bar: `bar`,
+     ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.template.ts punctuation.definition.string.template.begin.ts
+           ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.template.ts
+              ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.template.ts punctuation.definition.string.template.end.ts
+               ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>    //  '=' break all following highlighting
+     ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts comment.line.double-slash.ts
+>    baz: `baz=${123}`,
+     ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts meta.object-literal.key.ts
+        ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.key-value.ts
+          ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.template.ts punctuation.definition.string.template.begin.ts
+           ^^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.template.ts
+               ^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                 ^^^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.template.ts meta.template.expression.ts constant.numeric.decimal.ts
+                    ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                     ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts string.template.ts punctuation.definition.string.template.end.ts
+                      ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.separator.comma.ts
+>  }
+   ^
+ source.ts meta.var.expr.ts meta.objectliteral.ts punctuation.definition.block.ts
+>);
+ ^
+ source.ts meta.var.expr.ts meta.brace.round.ts
+  ^
+ source.ts punctuation.terminator.statement.ts
+>
+>class TestColor extends Foo {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+                 ^^^^^^^
+ source.ts meta.class.ts meta.heritage-clause.ts storage.modifier.ts
+                         ^^^
+ source.ts meta.class.ts meta.heritage-clause.ts entity.other.inherited-class.ts
+                             ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>  public init() {}
+   ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+          ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts entity.name.function.ts
+              ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+               ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts meta.method.declaration.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

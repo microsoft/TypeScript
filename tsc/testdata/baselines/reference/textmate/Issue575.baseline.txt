@@ -1,0 +1,76 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>function runQuery() {
+ ^^^^^^^^
+ source.ts meta.function.ts storage.type.function.ts
+          ^^^^^^^^
+ source.ts meta.function.ts entity.name.function.ts
+                  ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                   ^
+ source.ts meta.function.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                     ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts
+>    const query = createQuery<[number[]], Table<Columns>>(`
+     ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts storage.type.ts
+           ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts variable.other.constant.ts
+                 ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+                   ^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts entity.name.function.ts
+                              ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                               ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts
+                                ^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.parameters.ts meta.type.tuple.ts support.type.primitive.ts
+                                      ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.parameters.ts meta.type.tuple.ts meta.type.tuple.ts meta.brace.square.ts
+                                       ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.parameters.ts meta.type.tuple.ts meta.type.tuple.ts meta.brace.square.ts
+                                        ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.parameters.ts meta.type.tuple.ts meta.brace.square.ts
+                                         ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.parameters.ts punctuation.separator.comma.ts
+                                           ^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.parameters.ts entity.name.type.ts
+                                                ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+                                                 ^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.parameters.ts meta.type.parameters.ts entity.name.type.ts
+                                                        ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.parameters.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                         ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts
+                                                          ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts
+                                                           ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts string.template.ts punctuation.definition.string.template.begin.ts
+>        some SQL here
+ ^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts string.template.ts
+>    `)
+     ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts string.template.ts punctuation.definition.string.template.end.ts
+      ^
+ source.ts meta.function.ts meta.block.ts meta.var.expr.ts meta.brace.round.ts
+>    return database.execute(query)
+     ^^^^^^
+ source.ts meta.function.ts meta.block.ts keyword.control.flow.ts
+            ^^^^^^^^
+ source.ts meta.function.ts meta.block.ts variable.other.object.ts
+                    ^
+ source.ts meta.function.ts meta.block.ts punctuation.accessor.ts
+                     ^^^^^^^
+ source.ts meta.function.ts meta.block.ts entity.name.function.ts
+                            ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+                             ^^^^^
+ source.ts meta.function.ts meta.block.ts variable.other.readwrite.ts
+                                  ^
+ source.ts meta.function.ts meta.block.ts meta.brace.round.ts
+>}
+ ^
+ source.ts meta.function.ts meta.block.ts punctuation.definition.block.ts

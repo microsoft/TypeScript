@@ -1,0 +1,84 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>function  myFunction1
+ ^^^^^^^^
+ source.ts variable.other.readwrite.ts
+           ^^^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+>  (a: string)
+   ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+    ^
+ source.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+     ^
+ source.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+       ^^^^^^
+ source.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+             ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>{
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>  var r = true;
+   ^^^
+ source.ts meta.block.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+         ^
+ source.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^^^^
+ source.ts meta.block.ts meta.var.expr.ts constant.language.boolean.true.ts
+               ^
+ source.ts meta.block.ts punctuation.terminator.statement.ts
+>  return true
+   ^^^^^^
+ source.ts meta.block.ts keyword.control.flow.ts
+          ^^^^
+ source.ts meta.block.ts constant.language.boolean.true.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>
+>function myFunction2
+ ^^^^^^^^
+ source.ts variable.other.readwrite.ts
+          ^^^^^^^^^^^
+ source.ts variable.other.readwrite.ts
+>  (a: string): boolean
+   ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+    ^
+ source.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+     ^
+ source.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+       ^^^^^^
+ source.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+             ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+              ^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts keyword.operator.type.annotation.ts
+                ^^^^^^^
+ source.ts meta.arrow.ts meta.return.type.arrow.ts support.type.primitive.ts
+>{
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>  var r = true;
+   ^^^
+ source.ts meta.block.ts meta.var.expr.ts storage.type.ts
+       ^
+ source.ts meta.block.ts meta.var.expr.ts variable.other.readwrite.ts
+         ^
+ source.ts meta.block.ts meta.var.expr.ts keyword.operator.assignment.ts
+           ^^^^
+ source.ts meta.block.ts meta.var.expr.ts constant.language.boolean.true.ts
+               ^
+ source.ts meta.block.ts punctuation.terminator.statement.ts
+>  return true
+   ^^^^^^
+ source.ts meta.block.ts keyword.control.flow.ts
+          ^^^^
+ source.ts meta.block.ts constant.language.boolean.true.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>

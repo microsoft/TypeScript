@@ -1,0 +1,42 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class A {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^
+ source.ts meta.class.ts entity.name.type.class.ts
+         ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>    public props = {} as {};
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+            ^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                  ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                    ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts punctuation.definition.block.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts meta.objectliteral.ts punctuation.definition.block.ts
+                       ^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.assertion.ts keyword.control.as.ts
+                          ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.assertion.ts meta.object.type.ts punctuation.definition.block.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.assertion.ts meta.object.type.ts punctuation.definition.block.ts
+                            ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>    public a: string;
+     ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts storage.modifier.ts
+            ^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+             ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+               ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                     ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

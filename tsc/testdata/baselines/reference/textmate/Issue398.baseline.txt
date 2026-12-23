@@ -1,0 +1,45 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let x: Array<{ name: string, fn(): any, field: string }>
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+      ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+        ^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts entity.name.type.ts
+             ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts punctuation.definition.typeparameters.begin.ts
+              ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts meta.object.type.ts punctuation.definition.block.ts
+                ^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts meta.object.type.ts variable.object.property.ts
+                    ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                      ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts meta.object.type.ts meta.return.type.ts support.type.primitive.ts
+                            ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts meta.object.type.ts punctuation.terminator.statement.ts
+                              ^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts meta.object.type.ts entity.name.function.ts
+                                ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts meta.object.type.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                                 ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts meta.object.type.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+                                  ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                    ^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts meta.object.type.ts meta.return.type.ts support.type.builtin.ts
+                                       ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts meta.object.type.ts punctuation.terminator.statement.ts
+                                         ^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts meta.object.type.ts variable.object.property.ts
+                                              ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts meta.object.type.ts meta.return.type.ts keyword.operator.type.annotation.ts
+                                                ^^^^^^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts meta.object.type.ts meta.return.type.ts support.type.primitive.ts
+                                                       ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts meta.object.type.ts punctuation.definition.block.ts
+                                                        ^
+ source.ts meta.var.expr.ts meta.type.annotation.ts meta.type.parameters.ts punctuation.definition.typeparameters.end.ts

@@ -1,0 +1,64 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>class TestClass {
+ ^^^^^
+ source.ts meta.class.ts storage.type.class.ts
+       ^^^^^^^^^
+ source.ts meta.class.ts entity.name.type.class.ts
+                 ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts
+>  veryVeryVeryVeryVeryVeryVeryVeryLongName = true;
+   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                                            ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                                              ^^^^
+ source.ts meta.class.ts meta.class.body.ts constant.language.boolean.true.ts
+                                                  ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>  veryVeryVeryVeryLongName: string;
+   ^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                           ^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                             ^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.type.annotation.ts support.type.primitive.ts
+                                   ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>
+>  test = () =>
+   ^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+        ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+          ^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+           ^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+             ^^
+ source.ts meta.class.ts meta.class.body.ts meta.arrow.ts storage.type.function.arrow.ts
+>    !this.veryVeryVeryVeryVeryVeryVeryVeryLongName ||
+ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts
+>    (!!this.veryVeryVeryVeryLongName && this.veryVeryVeryVeryLongName === 'veryVeryVeryVeryLongString');
+ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts meta.field.declaration.ts variable.object.property.ts
+                                                                       ^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.assignment.ts
+                                                                        ^^
+ source.ts meta.class.ts meta.class.body.ts keyword.operator.comparison.ts
+                                                                           ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.single.ts
+                                                                                                      ^
+ source.ts meta.class.ts meta.class.body.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                                                                                                       ^
+ source.ts meta.class.ts meta.class.body.ts meta.brace.round.ts
+                                                                                                        ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.terminator.statement.ts
+>}
+ ^
+ source.ts meta.class.ts meta.class.body.ts punctuation.definition.block.ts

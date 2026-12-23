@@ -1,0 +1,17 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>(/a/u);
+ ^
+ source.ts meta.brace.round.ts
+  ^
+ source.ts string.regexp.ts punctuation.definition.string.begin.ts
+   ^
+ source.ts string.regexp.ts
+    ^
+ source.ts string.regexp.ts punctuation.definition.string.end.ts
+     ^
+ source.ts string.regexp.ts keyword.other.ts
+      ^
+ source.ts meta.brace.round.ts
+       ^
+ source.ts punctuation.terminator.statement.ts

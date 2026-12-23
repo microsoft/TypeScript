@@ -1,0 +1,45 @@
+{
+    "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+    "grammars": [
+        {
+            "name": "typescript",
+            "camelcase": "TypeScript",
+            "scope": "source.ts",
+            "path": "typescript",
+            "external_files": [
+                "common/scanner.c"
+            ],
+            "file_types": [
+                "ts",
+                "mts",
+                "cts"
+            ],
+            "highlights": "queries/highlights.scm",
+            "locals": "queries/locals.scm",
+            "tags": "queries/tags.scm"
+        },
+        {
+            "name": "tsx",
+            "camelcase": "TSX",
+            "scope": "source.tsx",
+            "path": "tsx",
+            "external_files": [
+                "common/scanner.c"
+            ],
+            "file_types": [
+                "tsx"
+            ],
+            "highlights": [
+                "queries/highlights.scm",
+                "tsx/queries/highlights.scm"
+            ],
+            "locals": "queries/locals.scm",
+            "tags": "queries/tags.scm"
+        }
+    ],
+    "metadata": {
+        "version": "0.1.0",
+        "license": "Apache-2.0",
+        "description": "TypeScript and TSX Tree-sitter grammars"
+    }
+}

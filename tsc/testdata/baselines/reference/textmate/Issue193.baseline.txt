@@ -1,0 +1,76 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>﻿function Main_Функция(s: string)
+  ^^^^^^^^
+ source.ts variable.other.readwrite.ts
+          ^^^^^^^^^^^^^
+ source.ts
+                       ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                        ^
+ source.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                         ^
+ source.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                           ^^^^^^
+ source.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                                 ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>{
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>
+>function Функция_Main(s: string)
+ ^^^^^^^^
+ source.ts variable.other.readwrite.ts
+         ^^^^^^^^^^^^^
+ source.ts
+                      ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.begin.ts
+                       ^
+ source.ts meta.arrow.ts meta.parameters.ts variable.parameter.ts
+                        ^
+ source.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts keyword.operator.type.annotation.ts
+                          ^^^^^^
+ source.ts meta.arrow.ts meta.parameters.ts meta.type.annotation.ts support.type.primitive.ts
+                                ^
+ source.ts meta.arrow.ts meta.parameters.ts punctuation.definition.parameters.end.ts
+>{
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>}
+ ^
+ source.ts meta.block.ts punctuation.definition.block.ts
+>
+>let item = "value1";
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+          ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+            ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+             ^^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                   ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                    ^
+ source.ts punctuation.terminator.statement.ts
+>let элемент = "value2";
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+    ^^^^^^^^^
+ source.ts meta.var.expr.ts
+             ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+               ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                ^^^^^^
+ source.ts meta.var.expr.ts string.quoted.double.ts
+                      ^
+ source.ts meta.var.expr.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                       ^
+ source.ts punctuation.terminator.statement.ts

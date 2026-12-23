@@ -1,0 +1,321 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>import type T from "mod";
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+             ^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+               ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                    ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                     ^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                        ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                         ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+>import type { U, V } from "mod";
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+             ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+               ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                ^
+ source.ts meta.import.ts meta.block.ts punctuation.separator.comma.ts
+                  ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                    ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                      ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                           ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                            ^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                               ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+>import type * as types from "mod";
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+             ^
+ source.ts meta.import.ts constant.language.import-export-all.ts
+               ^^
+ source.ts meta.import.ts keyword.control.as.ts
+                  ^^^^^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+                        ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                             ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                              ^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                                 ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                  ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+>import type from "mod";
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+             ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                  ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                   ^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                      ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                       ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+>import type = require("mod");
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+             ^
+ source.ts meta.import.ts keyword.operator.assignment.ts
+               ^^^^^^^
+ source.ts meta.import.ts keyword.control.require.ts
+                      ^
+ source.ts meta.import.ts meta.brace.round.ts
+                       ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                        ^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                           ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                            ^
+ source.ts meta.import.ts meta.brace.round.ts
+                             ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+>import type T = require("mod");
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+             ^
+ source.ts meta.import.ts variable.other.readwrite.alias.ts
+               ^
+ source.ts meta.import.ts keyword.operator.assignment.ts
+                 ^^^^^^^
+ source.ts meta.import.ts keyword.control.require.ts
+                        ^
+ source.ts meta.import.ts meta.brace.round.ts
+                         ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                          ^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                             ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                              ^
+ source.ts meta.import.ts meta.brace.round.ts
+                               ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+>import { type X } from "mod";
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+          ^^^^
+ source.ts meta.import.ts meta.block.ts keyword.control.import.ts
+               ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                 ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                   ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                        ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                         ^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                            ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                             ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+>import { X, type Y} from "mod";
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+          ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+           ^
+ source.ts meta.import.ts meta.block.ts punctuation.separator.comma.ts
+             ^^^^
+ source.ts meta.import.ts meta.block.ts keyword.control.import.ts
+                  ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                   ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                     ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                          ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                           ^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                              ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                               ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+>import type { type X } from "mod"; // grammar error
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+             ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+               ^^^^
+ source.ts meta.import.ts meta.block.ts keyword.control.import.ts
+                    ^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                      ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                        ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                             ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                              ^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                                 ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                  ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+                                    ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                      ^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>import { type as foo } from "mod"; // not type-only
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+          ^^^^
+ source.ts meta.import.ts meta.block.ts keyword.control.import.ts
+               ^^
+ source.ts meta.import.ts meta.block.ts keyword.control.as.ts
+                  ^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                      ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                        ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                             ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                              ^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                                 ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                  ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+                                    ^^
+ source.ts comment.line.double-slash.ts punctuation.definition.comment.ts
+                                      ^^^^^^^^^^^^^^
+ source.ts comment.line.double-slash.ts
+>import { type type } from "mod";
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+          ^^^^
+ source.ts meta.import.ts meta.block.ts keyword.control.import.ts
+               ^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                    ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                      ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                           ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                            ^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                               ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+>import { type as as as } from "mod";
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+          ^^^^
+ source.ts meta.import.ts meta.block.ts keyword.control.import.ts
+               ^^
+ source.ts meta.import.ts meta.block.ts keyword.control.as.ts
+                  ^^
+ source.ts meta.import.ts meta.block.ts keyword.control.as.ts
+                     ^^
+ source.ts meta.import.ts meta.block.ts keyword.control.as.ts
+                        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                          ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                               ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                ^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                                   ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                    ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+>import { type type as as } from "mod";
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+          ^^^^
+ source.ts meta.import.ts meta.block.ts keyword.control.import.ts
+               ^^^^
+ source.ts meta.import.ts meta.block.ts keyword.control.import.ts
+                    ^^
+ source.ts meta.import.ts meta.block.ts keyword.control.as.ts
+                       ^^
+ source.ts meta.import.ts meta.block.ts keyword.control.as.ts
+                          ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                            ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                                 ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                  ^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                                     ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                      ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+>import { type type as type } from "mod";
+ ^^^^^^
+ source.ts meta.import.ts keyword.control.import.ts
+        ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+          ^^^^
+ source.ts meta.import.ts meta.block.ts keyword.control.import.ts
+               ^^^^
+ source.ts meta.import.ts meta.block.ts keyword.control.import.ts
+                    ^^
+ source.ts meta.import.ts meta.block.ts keyword.control.as.ts
+                       ^^^^
+ source.ts meta.import.ts meta.block.ts variable.other.readwrite.alias.ts
+                            ^
+ source.ts meta.import.ts meta.block.ts punctuation.definition.block.ts
+                              ^^^^
+ source.ts meta.import.ts keyword.control.from.ts
+                                   ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.begin.ts
+                                    ^^^
+ source.ts meta.import.ts string.quoted.double.ts
+                                       ^
+ source.ts meta.import.ts string.quoted.double.ts punctuation.definition.string.end.ts
+                                        ^
+ source.ts meta.import.ts punctuation.terminator.statement.ts
+>

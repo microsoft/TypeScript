@@ -1,0 +1,83 @@
+Grammar: TypeScript.tmLanguage.json
+-----------------------------------
+>let creditCard = 'cc';
+ ^^^
+ source.ts meta.var.expr.ts storage.type.ts
+     ^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.readwrite.ts
+                ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                  ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                   ^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+                     ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                      ^
+ source.ts punctuation.terminator.statement.ts
+>const CREDIT_CARD = 'CC';
+ ^^^^^
+ source.ts meta.var.expr.ts storage.type.ts
+       ^^^^^^^^^^^
+ source.ts meta.var.expr.ts variable.other.constant.ts
+                   ^
+ source.ts meta.var.expr.ts keyword.operator.assignment.ts
+                     ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.begin.ts
+                      ^^
+ source.ts meta.var.expr.ts string.quoted.single.ts
+                        ^
+ source.ts meta.var.expr.ts string.quoted.single.ts punctuation.definition.string.end.ts
+                         ^
+ source.ts punctuation.terminator.statement.ts
+>
+>console.log(`Payment Type: ${creditCard}`);
+ ^^^^^^^
+ source.ts variable.other.object.ts
+        ^
+ source.ts punctuation.accessor.ts
+         ^^^
+ source.ts entity.name.function.ts
+            ^
+ source.ts meta.brace.round.ts
+             ^
+ source.ts string.template.ts punctuation.definition.string.template.begin.ts
+              ^^^^^^^^^^^^^^
+ source.ts string.template.ts
+                            ^^
+ source.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                              ^^^^^^^^^^
+ source.ts string.template.ts meta.template.expression.ts variable.other.readwrite.ts
+                                        ^
+ source.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                         ^
+ source.ts string.template.ts punctuation.definition.string.template.end.ts
+                                          ^
+ source.ts meta.brace.round.ts
+                                           ^
+ source.ts punctuation.terminator.statement.ts
+>console.log(`Payment Type: ${CREDIT_CARD}`);
+ ^^^^^^^
+ source.ts variable.other.object.ts
+        ^
+ source.ts punctuation.accessor.ts
+         ^^^
+ source.ts entity.name.function.ts
+            ^
+ source.ts meta.brace.round.ts
+             ^
+ source.ts string.template.ts punctuation.definition.string.template.begin.ts
+              ^^^^^^^^^^^^^^
+ source.ts string.template.ts
+                            ^^
+ source.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.begin.ts
+                              ^^^^^^^^^^^
+ source.ts string.template.ts meta.template.expression.ts variable.other.constant.ts
+                                         ^
+ source.ts string.template.ts meta.template.expression.ts punctuation.definition.template-expression.end.ts
+                                          ^
+ source.ts string.template.ts punctuation.definition.string.template.end.ts
+                                           ^
+ source.ts meta.brace.round.ts
+                                            ^
+ source.ts punctuation.terminator.statement.ts
