@@ -1244,17 +1244,52 @@ func (c *Checker) isTypeCloselyMatchedBy(s *Type, t *Type) bool {
 
 // Create an object with properties named in the string literal type. Every property has type `any`.
 func (c *Checker) createEmptyObjectTypeFromStringLiteral(t *Type) *Type {
-	members := ast.NewSymbolTable()
-	for _, t := range t.Distributed() {
-		if t.flags&TypeFlagsStringLiteral == 0 {
-			continue
+	// The result is determined by the string literals in t and whether t
+	// includes string, so it is interned by those.
+	// Literals with the same value make one property, declared by the last of
+	// them, so each value is keyed once with the symbol of its last literal.
+	var names []string
+	symbols := make(map[string]*ast.Symbol)
+	for _, u := range t.Distributed() {
+		if u.flags&TypeFlagsStringLiteral != 0 {
+			name := getStringLiteralValue(u)
+			if _, ok := symbols[name]; !ok {
+				names = append(names, name)
+			}
+			symbols[name] = u.symbol
 		}
-		name := getStringLiteralValue(t)
-		literalProp := c.newSymbol(ast.SymbolFlagsProperty, name)
-		c.valueSymbolLinks.Get(literalProp).resolvedType = c.anyType
-		if t.symbol != nil {
-			literalProp.SetDeclarations(t.symbol.Declarations())
-			literalProp.SetValueDeclaration(t.symbol.ValueDeclaration())
+	}
+	var b keyBuilder
+	for _, name := range names {
+		b.writeInt(len(name))
+		b.writeString(name)
+		if symbol := symbols[name]; symbol != nil {
+			b.writeByte(1)
+			b.writeSymbol(symbol)
+		} else {
+			b.writeByte(0)
+		}
+	}
+	if t.flags&TypeFlagsString != 0 {
+		b.writeByte(2)
+	}
+	key := b.hash()
+	if cached := c.emptyObjectTypesFromStringLiterals[key]; cached != nil {
+		return cached
+	}
+	members := ast.NewSymbolTable()
+	for _, name := range names {
+		symbol := symbols[name]
+		propKey := stringLiteralPropertyKey{name: name, symbol: symbol}
+		literalProp := c.stringLiteralProperties[propKey]
+		if literalProp == nil {
+			literalProp = c.newSymbol(ast.SymbolFlagsProperty, name)
+			c.valueSymbolLinks.Get(literalProp).resolvedType = c.anyType
+			if symbol != nil {
+				literalProp.SetDeclarations(symbol.Declarations())
+				literalProp.SetValueDeclaration(symbol.ValueDeclaration())
+			}
+			c.stringLiteralProperties[propKey] = literalProp
 		}
 		members.Set(name, literalProp)
 	}
@@ -1262,7 +1297,14 @@ func (c *Checker) createEmptyObjectTypeFromStringLiteral(t *Type) *Type {
 	if t.flags&TypeFlagsString != 0 {
 		indexInfos = []*IndexInfo{c.newIndexInfo(c.stringType, c.emptyObjectType, false /*isReadonly*/, nil, nil)}
 	}
-	return c.newAnonymousType(nil, members, nil, nil, indexInfos)
+	result := c.newAnonymousType(nil, members, nil, nil, indexInfos)
+	c.emptyObjectTypesFromStringLiterals[key] = result
+	return result
+}
+
+type stringLiteralPropertyKey struct {
+	name   string
+	symbol *ast.Symbol
 }
 
 func (c *Checker) newInferenceContext(typeParameters []*Type, signature *Signature, flags InferenceFlags, compareTypes TypeComparer) *InferenceContext {
