@@ -210,7 +210,7 @@ func (l *LanguageService) documentationLocationMapper(feature spanmap.Feature) d
 // formatted for contentFormat. commentOnly restricts the result to the JSDoc summary, excluding the
 // @tag section.
 func getDocumentationForSymbol(getMappedLocation documentationLocationMapper, c *checker.Checker, symbol *ast.Symbol, node *ast.Node, declaration *ast.Node, contentFormat lsproto.MarkupKind, commentOnly bool) string {
-	documentation := documentationFromSignature(getMappedLocation, c, symbol, getCallOrNewExpression(node), node, contentFormat, commentOnly)
+	documentation := documentationFromSignature(getMappedLocation, c, symbol, getCallOrNewExpression(c, symbol, node), node, contentFormat, commentOnly)
 	if documentation != "" {
 		return documentation
 	}
@@ -750,7 +750,7 @@ func getQuickInfoAndDeclarationAtLocation(c *checker.Checker, symbol *ast.Symbol
 				}
 				dpw.WritePunctuation(": ")
 			}
-			if callNode := getCallOrNewExpression(node); callNode != nil {
+			if callNode := getCallOrNewExpression(c, symbol, node); callNode != nil {
 				flags := typeFormatFlags | checker.TypeFormatFlagsWriteTypeArgumentsOfSignature | checker.TypeFormatFlagsWriteArrowStyleSignature
 				if ast.IsCallExpression(callNode) {
 					flags |= checker.TypeFormatFlagsWriteCallStyleSignature
@@ -821,7 +821,7 @@ func getQuickInfoAndDeclarationAtLocation(c *checker.Checker, symbol *ast.Symbol
 				writeSignatures(signatures, "constructor ", false, symbol)
 			} else {
 				var signatures []*checker.Signature
-				if flags&ast.SymbolFlagsClass != 0 && getCallOrNewExpression(node) != nil {
+				if flags&ast.SymbolFlagsClass != 0 && getCallOrNewExpression(c, symbol, node) != nil {
 					signatures = getSignaturesAtLocation(c, symbol, checker.SignatureKindConstruct, node)
 				}
 				if len(signatures) == 1 {
@@ -1009,7 +1009,7 @@ func getSymbolAtLocationForQuickInfo(c *checker.Checker, node *ast.Node) *ast.Sy
 func getSignaturesAtLocation(c *checker.Checker, symbol *ast.Symbol, kind checker.SignatureKind, node *ast.Node) []*checker.Signature {
 	signatures := c.GetSignaturesOfType(c.RemoveMissingOrUndefinedType(c.GetTypeOfSymbol(symbol)), kind)
 	if len(signatures) > 1 || len(signatures) == 1 && len(signatures[0].TypeParameters()) != 0 {
-		if callNode := getCallOrNewExpression(node); callNode != nil {
+		if callNode := getCallOrNewExpression(c, symbol, node); callNode != nil {
 			// We have a call or new expression, return the resolved signature
 			return []*checker.Signature{c.GetResolvedSignature(callNode)}
 		}
@@ -1017,15 +1017,29 @@ func getSignaturesAtLocation(c *checker.Checker, symbol *ast.Symbol, kind checke
 	return signatures
 }
 
-func getCallOrNewExpression(node *ast.Node) *ast.Node {
+func getCallOrNewExpression(c *checker.Checker, symbol *ast.Symbol, node *ast.Node) *ast.Node {
 	if ast.IsSourceFile(node) {
 		return nil
 	}
-	if ast.IsPropertyAccessExpression(node.Parent) && node.Parent.Name() == node {
-		node = node.Parent
+	expr := node
+	if ast.IsPropertyAccessExpression(expr.Parent) && expr.Parent.Name() == expr {
+		expr = expr.Parent
 	}
-	if (ast.IsCallExpression(node.Parent) || ast.IsNewExpression(node.Parent)) && node.Parent.Expression() == node {
-		return node.Parent
+	if (ast.IsCallExpression(expr.Parent) || ast.IsNewExpression(expr.Parent)) && expr.Parent.Expression() == expr {
+		if symbol != nil {
+			target := c.GetSymbolAtLocation(expr)
+			if target == nil || (target != symbol && checker.SkipAlias(target, c) != symbol) {
+				return nil
+			}
+			kind := checker.SignatureKindCall
+			if ast.IsNewExpression(expr.Parent) || expr.Kind == ast.KindSuperKeyword {
+				kind = checker.SignatureKindConstruct
+			}
+			if len(c.GetSignaturesOfType(c.GetNonNullableType(c.GetTypeAtLocation(expr)), kind)) == 0 {
+				return nil
+			}
+		}
+		return expr.Parent
 	}
 	return nil
 }
