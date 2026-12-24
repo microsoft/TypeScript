@@ -6,10 +6,12 @@ import (
 	"io/fs"
 	"strings"
 	"unicode/utf16"
+	"unicode/utf8"
 	"unsafe"
 
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
 	"github.com/microsoft/TypeScript/tsc/internal/vfs"
+	"golang.org/x/text/encoding/unicode"
 )
 
 type Common struct {
@@ -169,6 +171,11 @@ func decodeBytes(s string) (contents string, ok bool) {
 	}
 	if len(s) >= 3 && s[0] == 0xEF && s[1] == 0xBB && s[2] == 0xBF {
 		s = s[3:]
+	}
+	if !utf8.ValidString(s) {
+		// Use the same replacement semantics as JavaScript's UTF-8 decoder.
+		contents, err := unicode.UTF8.NewDecoder().String(s)
+		return contents, err == nil
 	}
 
 	return s, true

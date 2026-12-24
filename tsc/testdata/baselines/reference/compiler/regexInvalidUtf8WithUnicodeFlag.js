@@ -1,9 +1,9 @@
 //// [tests/cases/compiler/regexInvalidUtf8WithUnicodeFlag.ts] ////
 
 //// [regexInvalidUtf8WithUnicodeFlag.ts]
-/€/u
+/ï¿½/u
 
 
 //// [regexInvalidUtf8WithUnicodeFlag.js]
 "use strict";
-/€/u;
+/ï¿½/u;
