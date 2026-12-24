@@ -1,0 +1,40 @@
+//// [tests/cases/compiler/autoAccessorNamedGetOrSetWithNewlineJs.ts] ////
+
+=== a.js ===
+class C {
+>C : C
+
+    accessor get
+>get : any
+
+    m() { return 42; }
+>m : () => number
+>42 : 42
+
+    accessor set
+>set : any
+
+    n() { return 42; }
+>n : () => number
+>42 : 42
+}
+
+const c = new C();
+>c : C
+>new C() : C
+>C : typeof C
+
+/** @type {() => number} */
+const m = c.m;
+>m : () => number
+>c.m : () => number
+>c : C
+>m : () => number
+
+/** @type {() => number} */
+const n = c.n;
+>n : () => number
+>c.n : () => number
+>c : C
+>n : () => number
+
