@@ -50,7 +50,7 @@ func getCodeActionsToFixClassIncorrectlyImplementsInterface(context context.Cont
 			return nil, err
 		}
 
-		addChanges(context, fixContext, changeTracker, importAdder, typeChecker, classDeclaration, implementedTypeNode)
+		addChanges(context, fixContext, changeTracker, importAdder, typeChecker, classDeclaration, []*checker.Type{typeChecker.GetTypeAtLocation(implementedTypeNode)})
 		changes := getChanges(changeTracker, importAdder, fixContext.SourceFile)
 		if len(changes) == 0 {
 			continue
@@ -88,9 +88,11 @@ func getAllCodeActionsToFixClassIncorrectlyImplementsInterface(context context.C
 			}
 			if seenClassDeclarations.AddIfAbsent(classDeclaration) {
 				implementsTypes := ast.GetImplementsHeritageClauseElements(classDeclaration)
+				implementedTypes := make([]*checker.Type, 0, len(implementsTypes))
 				for _, implementedTypeNode := range implementsTypes {
-					addChanges(context, fixContext, changeTracker, importAdder, typeChecker, classDeclaration, implementedTypeNode)
+					implementedTypes = append(implementedTypes, typeChecker.GetTypeAtLocation(implementedTypeNode))
 				}
+				addChanges(context, fixContext, changeTracker, importAdder, typeChecker, classDeclaration, implementedTypes)
 			}
 		}
 	}
@@ -106,27 +108,32 @@ func getAllCodeActionsToFixClassIncorrectlyImplementsInterface(context context.C
 	}, nil
 }
 
-func addChanges(context context.Context, fixContext *CodeFixContext, changeTracker *change.Tracker, importAdder autoimport.ImportAdder, typeChecker *checker.Checker, classDeclaration *ast.Node, implementedTypeNode *ast.HeritageClauseElement) {
+func addChanges(context context.Context, fixContext *CodeFixContext, changeTracker *change.Tracker, importAdder autoimport.ImportAdder, typeChecker *checker.Checker, classDeclaration *ast.Node, implementedTypes []*checker.Type) {
 	missingMemberFixer := newMissingMemberFixer(changeTracker, fixContext.Program, typeChecker, fixContext.LS.UserPreferences(), importAdder, locale.FromContext(context))
 	constructor := getConstructor(classDeclaration)
-	implementedType := typeChecker.GetTypeAtLocation(implementedTypeNode)
 	classType := typeChecker.GetTypeAtLocation(classDeclaration)
 
 	if typeChecker.GetNumberIndexType(classType) == nil {
-		member := missingMemberFixer.createIndexSignatureDeclarationFromType(classDeclaration, implementedType, typeChecker.GetNumberType())
-		if member != nil {
-			insertInterfaceMemberNode(changeTracker, fixContext.SourceFile, classDeclaration, constructor, member)
+		for _, implementedType := range implementedTypes {
+			member := missingMemberFixer.createIndexSignatureDeclarationFromType(classDeclaration, implementedType, typeChecker.GetNumberType())
+			if member != nil {
+				insertInterfaceMemberNode(changeTracker, fixContext.SourceFile, classDeclaration, constructor, member)
+				break
+			}
 		}
 	}
 
 	if typeChecker.GetStringIndexType(classType) == nil {
-		member := missingMemberFixer.createIndexSignatureDeclarationFromType(classDeclaration, implementedType, typeChecker.GetStringType())
-		if member != nil {
-			insertInterfaceMemberNode(changeTracker, fixContext.SourceFile, classDeclaration, constructor, member)
+		for _, implementedType := range implementedTypes {
+			member := missingMemberFixer.createIndexSignatureDeclarationFromType(classDeclaration, implementedType, typeChecker.GetStringType())
+			if member != nil {
+				insertInterfaceMemberNode(changeTracker, fixContext.SourceFile, classDeclaration, constructor, member)
+				break
+			}
 		}
 	}
 
-	missingMembers := getMissingMembers(typeChecker, classDeclaration, []*checker.Type{implementedType})
+	missingMembers := getMissingMembers(typeChecker, classDeclaration, implementedTypes)
 	for _, member := range missingMembers {
 		memberNodes := missingMemberFixer.createMemberFromSymbol(member, classDeclaration, fixContext.SourceFile, nil /*body*/, preserveOptionalFlagsAll, false /*abstract*/)
 		for _, memberNode := range memberNodes {
