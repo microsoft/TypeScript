@@ -1,6 +1,7 @@
 package scanner
 
 import (
+	"slices"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -209,6 +210,33 @@ func TestRegExpLiteralReplacementCharacterInClassRange(t *testing.T) {
 			for _, code := range codes {
 				assert.Assert(t, code != 1516 && code != 1517, "unexpected regex character-class diagnostic %d for %q (got %v)", code, test.text, codes)
 			}
+		})
+	}
+}
+
+func TestRegExpLiteralBackslashBeforeLineSeparator(t *testing.T) {
+	t.Parallel()
+
+	for _, separator := range []string{"\u2028", "\u2029"} {
+		t.Run(separator, func(t *testing.T) {
+			t.Parallel()
+			s := NewScanner()
+			var codes []int32
+			s.SetOnError(func(d *diagnostics.Message, start, length int, args ...any) {
+				codes = append(codes, d.Code())
+			})
+			s.SetText("const r = /\\" + separator + "/;")
+			for {
+				tok := s.Scan()
+				if tok == ast.KindSlashToken || tok == ast.KindSlashEqualsToken {
+					tok = s.ReScanSlashToken(true)
+				}
+				if tok == ast.KindEndOfFile {
+					break
+				}
+			}
+			assert.Assert(t, slices.Contains(codes, diagnostics.Unterminated_regular_expression_literal.Code()),
+				"expected unterminated regular expression diagnostic, got %v", codes)
 		})
 	}
 }
