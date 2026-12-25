@@ -1365,6 +1365,11 @@ func accessKind(node *Node) AccessKind {
 	switch parent.Kind {
 	case KindParenthesizedExpression:
 		return accessKind(parent)
+	case KindAsExpression, KindTypeAssertionExpression, KindNonNullExpression:
+		if parent.Expression() == node {
+			return accessKind(parent)
+		}
+		return AccessKindRead
 	case KindPrefixUnaryExpression:
 		operator := parent.AsPrefixUnaryExpression().Operator
 		if operator == KindPlusPlusToken || operator == KindMinusMinusToken {
