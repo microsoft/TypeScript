@@ -51,7 +51,7 @@ func (f *missingMemberFixer) createNodeBuilder() (*checker.NodeBuilder, map[*ast
 	return nodeBuilder, idToSymbol
 }
 
-func (f *missingMemberFixer) createMemberFromSymbol(symbol *ast.Symbol, enclosingDeclaration *ast.Node, sourceFile *ast.SourceFile, body *ast.FunctionBody, preserveOptional preserveOptionalFlags, abstract bool) []*ast.Node {
+func (f *missingMemberFixer) createMemberFromSymbol(symbol *ast.Symbol, enclosingDeclaration *ast.Node, sourceFile *ast.SourceFile, body *ast.FunctionBody, preserveOptional preserveOptionalFlags, abstract bool, additionalMethods ...*ast.Symbol) []*ast.Node {
 	declarations := symbol.Declarations()
 	declaration := core.FirstOrNil(declarations)
 
@@ -123,12 +123,23 @@ func (f *missingMemberFixer) createMemberFromSymbol(symbol *ast.Symbol, enclosin
 
 	case ast.KindMethodSignature, ast.KindMethodDeclaration:
 		signatures := f.getCallSignatures(t)
+		originalSignatureCount := len(signatures)
 		preserveOptional := optional && preserveOptional&preserveOptionalFlagsMethod != 0
+		if len(additionalMethods) != 0 {
+			// The first slice can be owned by the checker; append only to our copy.
+			signatures = append([]*checker.Signature(nil), signatures...)
+		}
+		for _, method := range additionalMethods {
+			methodType := f.typeChecker.GetWidenedType(f.typeChecker.GetTypeOfSymbolAtLocation(method, enclosingDeclaration))
+			signatures = f.typeChecker.AppendSignatures(signatures, f.getCallSignatures(methodType))
+			preserveOptional = preserveOptional && method.Flags()&ast.SymbolFlagsOptional != 0
+		}
+		mergedSignatures := len(signatures) != originalSignatureCount
 		if len(signatures) == 0 {
 			return nil
 		}
 
-		if len(declarations) == 1 {
+		if len(declarations) == 1 && (!mergedSignatures || len(signatures) == 1) {
 			method := f.createSignatureDeclarationFromSignature(core.FirstOrNil(signatures), ast.KindMethodDeclaration, sourceFile, enclosingDeclaration, f.createBody(body, quotePreference, signatureOnly), modifiers, declarationName, preserveOptional)
 			if method != nil {
 				nodes = append(nodes, method)
@@ -137,7 +148,7 @@ func (f *missingMemberFixer) createMemberFromSymbol(symbol *ast.Symbol, enclosin
 		}
 
 		for _, signature := range signatures {
-			if signature.Declaration() != nil && signature.Declaration().Flags&ast.NodeFlagsAmbient != 0 {
+			if !mergedSignatures && signature.Declaration() != nil && signature.Declaration().Flags&ast.NodeFlagsAmbient != 0 {
 				continue
 			}
 
@@ -151,14 +162,14 @@ func (f *missingMemberFixer) createMemberFromSymbol(symbol *ast.Symbol, enclosin
 			return nodes
 		}
 
-		if len(declarations) > len(signatures) {
+		if !mergedSignatures && len(declarations) > len(signatures) {
 			signature := f.typeChecker.GetSignatureFromDeclaration(core.LastOrNil(declarations))
 			method := f.createSignatureDeclarationFromSignature(signature, ast.KindMethodDeclaration, sourceFile, enclosingDeclaration, f.createBody(body, quotePreference, false /*signatureOnly*/), modifiers, declarationName, preserveOptional)
 			if method != nil {
 				nodes = append(nodes, method)
 			}
 		} else {
-			method := f.createSignatureDeclarationFromSignatures(signatures, declarationName, preserveOptional, modifiers, quotePreference, body, enclosingDeclaration)
+			method := f.createSignatureDeclarationFromSignatures(signatures, declarationName, preserveOptional, modifiers, quotePreference, body, enclosingDeclaration, mergedSignatures)
 			if method != nil {
 				nodes = append(nodes, method)
 			}
@@ -304,7 +315,7 @@ func (f *missingMemberFixer) createSignatureDeclarationFromSignature(signature *
 	return nil
 }
 
-func (f *missingMemberFixer) createSignatureDeclarationFromSignatures(signatures []*checker.Signature, name *ast.PropertyName, optional bool, modifiers *ast.ModifierList, quotePreference lsutil.QuotePreference, body *ast.FunctionBody, enclosingDeclaration *ast.Node) *ast.Node {
+func (f *missingMemberFixer) createSignatureDeclarationFromSignatures(signatures []*checker.Signature, name *ast.PropertyName, optional bool, modifiers *ast.ModifierList, quotePreference lsutil.QuotePreference, body *ast.FunctionBody, enclosingDeclaration *ast.Node, mergedSignatures bool) *ast.Node {
 	if len(signatures) == 0 {
 		return nil
 	}
@@ -338,7 +349,7 @@ func (f *missingMemberFixer) createSignatureDeclarationFromSignatures(signatures
 		}
 
 		var questionToken *ast.QuestionToken
-		if maxNonRestArgs >= minArgumentCount {
+		if !mergedSignatures && maxNonRestArgs >= minArgumentCount {
 			questionToken = f.changeTracker.NodeFactory.NewToken(ast.KindQuestionToken)
 		}
 
@@ -350,10 +361,17 @@ func (f *missingMemberFixer) createSignatureDeclarationFromSignatures(signatures
 	}
 
 	methodName := core.IfElse(name == nil, f.changeTracker.NodeFactory.NewIdentifier(""), createPropertyName(f.changeTracker.NodeFactory, name, quotePreference))
+	var returnType *ast.TypeNode
+	if mergedSignatures && core.Some(signatures, func(signature *checker.Signature) bool { return len(signature.TypeParameters()) != 0 }) {
+		// A type parameter declared by an overload is not in scope in the implementation.
+		returnType = f.changeTracker.NodeFactory.NewKeywordTypeNode(ast.KindUnknownKeyword)
+	} else {
+		returnType = f.getReturnTypeFromSignatures(signatures, enclosingDeclaration, nodeBuilder, idToSymbol)
+	}
 
 	return f.changeTracker.NodeFactory.NewMethodDeclaration(
 		modifiers, nil /*asteriskToken*/, methodName, core.IfElse(optional, f.changeTracker.NodeFactory.NewToken(ast.KindQuestionToken), nil),
-		nil /*typeParameters*/, parameters, f.getReturnTypeFromSignatures(signatures, enclosingDeclaration, nodeBuilder, idToSymbol),
+		nil /*typeParameters*/, parameters, returnType,
 		nil /*fullSignature*/, f.createBody(body, quotePreference, false /*signatureOnly*/),
 	)
 }
