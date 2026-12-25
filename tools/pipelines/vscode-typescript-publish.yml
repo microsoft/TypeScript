@@ -38,6 +38,9 @@ extends:
 
   parameters:
     sdl:
+      eslint:
+        enabled: false
+        justificationForDisabling: "Guardian's ESLint npm install is broken."
       sourceAnalysisPool: VSEng-MicroBuildVSStable
     pool:
       name: AzurePipelines-EO

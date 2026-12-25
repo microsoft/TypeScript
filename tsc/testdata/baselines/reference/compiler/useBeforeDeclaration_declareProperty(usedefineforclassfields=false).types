@@ -1,0 +1,139 @@
+//// [tests/cases/compiler/useBeforeDeclaration_declareProperty.ts] ////
+
+=== useBeforeDeclaration_declareProperty.ts ===
+class Base {
+>Base : Base
+
+  x: number = 0;
+>x : number
+>0 : 0
+}
+
+// Not an error -- `declare` emits nothing, so this reads the value `Base` initialized.
+class Narrowed extends Base {
+>Narrowed : Narrowed
+>Base : Base
+
+  declare x: 0 | 1;
+>x : 0 | 1
+
+  old_x = this.x;
+>old_x : 0 | 1
+>this.x : 0 | 1
+>this : this
+>x : 0 | 1
+}
+
+// The position of the `declare` field doesn't matter.
+class DeclaredAfterUse extends Base {
+>DeclaredAfterUse : DeclaredAfterUse
+>Base : Base
+
+  old_x = this.x;
+>old_x : 0 | 1
+>this.x : 0 | 1
+>this : this
+>x : 0 | 1
+
+  declare x: 0 | 1;
+>x : 0 | 1
+}
+
+// Test that it works on chains of classes
+class Middle extends Base {
+>Middle : Middle
+>Base : Base
+
+  declare x: 0 | 1;
+>x : 0 | 1
+}
+class Leaf extends Middle {
+>Leaf : Leaf
+>Middle : Middle
+
+  declare x: 0;
+>x : 0
+
+  old_x = this.x;
+>old_x : 0
+>this.x : 0
+>this : this
+>x : 0
+}
+
+// A field without `declare` is redefined as `undefined` under useDefineForClassFields.
+class Redefined extends Base {
+>Redefined : Redefined
+>Base : Base
+
+  x: number;
+>x : number
+
+  old_x = this.x;
+>old_x : number
+>this.x : number
+>this : this
+>x : number
+
+  constructor() {
+    super();
+>super() : void
+>super : typeof Base
+
+    this.x = 1;
+>this.x = 1 : 1
+>this.x : number
+>this : this
+>x : number
+>1 : 1
+  }
+}
+
+// Nothing initializes a `declare` field that no base class declares.
+class NotInherited extends Base {
+>NotInherited : NotInherited
+>Base : Base
+
+  declare y: number;
+>y : number
+
+  old_y = this.y;
+>old_y : number
+>this.y : number
+>this : this
+>y : number
+}
+
+// Interface doesn't count
+interface I {
+  x: number;
+>x : number
+}
+class J implements I {
+>J : J
+
+  declare x: number;
+>x : number
+
+  old_x = this.x;
+>old_x : number
+>this.x : number
+>this : this
+>x : number
+}
+
+// An instance property of the base class doesn't count for a static field.
+class StaticField extends Base {
+>StaticField : StaticField
+>Base : Base
+
+  declare static x: number;
+>x : number
+
+  static old_x = this.x;
+>old_x : number
+>this.x : number
+>this : typeof StaticField
+>x : number
+}
+

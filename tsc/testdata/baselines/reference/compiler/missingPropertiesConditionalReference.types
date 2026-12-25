@@ -1,0 +1,64 @@
+//// [tests/cases/compiler/missingPropertiesConditionalReference.ts] ////
+
+=== a.ts ===
+declare class Reference<T extends object> {
+>Reference : Reference<T>
+
+  private entity;
+>entity : any
+
+  constructor(entity: T);
+>entity : T
+}
+type EntityRef<T extends object> = true extends IsUnknown<PrimaryProperty<T>> ? Reference<T> : ({ [K in PrimaryProperty<T> & keyof T]: T[K] } & Reference<T>);
+>EntityRef : EntityRef<T>
+>true : true
+
+type IsUnknown<T> = T extends unknown ? (unknown extends T ? true : never) : never;
+>IsUnknown : IsUnknown<T>
+>true : true
+
+type PrimaryProperty<T> = T extends { id?: any } ? 'id' : unknown;
+>PrimaryProperty : PrimaryProperty<T>
+>id : any
+
+type Ref<T> = T extends any ? EntityRef<T & object> : never;
+>Ref : Ref<T>
+
+declare function getReference<E extends object>(name: abstract new () => E, id: string, wrapped: true): Ref<E>;
+>getReference : { <E extends object>(name: abstract new () => E, id: string, wrapped: true): Ref<E>; <E_1 extends object>(name: abstract new () => E_1, id: string, wrapped?: boolean): E_1 | Reference<E_1>; }
+>name : abstract new () => E
+>id : string
+>wrapped : true
+>true : true
+
+declare function getReference<E extends object>(name: abstract new () => E, id: string, wrapped?: boolean): E | Reference<E>;
+>getReference : { <E_1 extends object>(name: abstract new () => E_1, id: string, wrapped: true): Ref<E_1>; <E extends object>(name: abstract new () => E, id: string, wrapped?: boolean): E | Reference<E>; }
+>name : abstract new () => E
+>id : string
+>wrapped : boolean | undefined
+
+declare class Loc { a: string; b: string; c: string; d: string; e: string; f: string; id: string }
+>Loc : Loc
+>a : string
+>b : string
+>c : string
+>d : string
+>e : string
+>f : string
+>id : string
+
+declare function take(l: Loc): void;
+>take : (l: Loc) => void
+>l : Loc
+
+take(getReference("x" as any as string, Loc));
+>take(getReference("x" as any as string, Loc)) : void
+>take : (l: Loc) => void
+>getReference("x" as any as string, Loc) : { id: string; } & Reference<{ id: string; } & object>
+>getReference : { <E extends object>(name: abstract new () => E, id: string, wrapped: true): Ref<E>; <E extends object>(name: abstract new () => E, id: string, wrapped?: boolean): E | Reference<E>; }
+>"x" as any as string : string
+>"x" as any : any
+>"x" : "x"
+>Loc : typeof Loc
+

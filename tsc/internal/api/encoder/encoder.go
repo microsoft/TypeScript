@@ -68,7 +68,7 @@ const (
 )
 
 const (
-	ProtocolVersion uint8 = 9
+	ProtocolVersion uint8 = 10
 )
 
 // Source File Binary Format
@@ -157,13 +157,14 @@ const (
 // | 36-40       | uint32 | Byte offset of `moduleAugmentations` node index array         |
 // | 40-44       | uint32 | Byte offset of `ambientModuleNames` string array              |
 // | 44-48       | uint32 | Node index of `externalModuleIndicator` (0 = nil)             |
-// | 48-52       | uint32 | Index of `originalText` in the string offsets section         |
-// | 52-56       | uint32 | Byte offset of `spanMap` in structured data                    |
-// | 56-60       | uint32 | Byte offset of `supplementalSourceFileNames` in structured data |
-// | 60-64       | uint32 | Index of `canonicalSourceFileName`, or noStructuredData         |
-// | 64-68       | uint32 | Index of `contentMapper`, or noStructuredData                   |
-// | 68-72       | uint32 | Index of `virtualFileName`, or noStructuredData                 |
-// | 72-76       | uint32 | Byte offset of `diagnosticDirectives` in structured data       |
+// | 48-52       | uint32 | Node index of `commonJsModuleIndicator` (0 = nil)             |
+// | 52-56       | uint32 | Index of `originalText` in the string offsets section         |
+// | 56-60       | uint32 | Byte offset of `spanMap` in structured data                    |
+// | 60-64       | uint32 | Byte offset of `supplementalSourceFileNames` in structured data |
+// | 64-68       | uint32 | Index of `canonicalSourceFileName`, or noStructuredData         |
+// | 68-72       | uint32 | Index of `contentMapper`, or noStructuredData                   |
+// | 72-76       | uint32 | Index of `virtualFileName`, or noStructuredData                 |
+// | 76-80       | uint32 | Byte offset of `diagnosticDirectives` in structured data       |
 //
 // Structured data (variable)
 // --------------------------
@@ -254,7 +255,8 @@ const (
 //
 // If a node has fewer children than its type allows, additional data is needed to determine which properties the children
 // correspond to. The last byte of the 4-byte data field is a bitmask representing the child properties of the node type,
-// in visitor order, where `1` indicates that the child at that property is present and `0` indicates that the property is
+// in member order (which is also visitor order, except for JSDocParameterTag and JSDocPropertyTag, whose visitor order
+// depends on IsNameFirst), where `1` indicates that the child at that property is present and `0` indicates that the property is
 // nil. For example, a `MethodDeclaration` has the following child properties:
 //
 // | Property name  | Bit position |
@@ -363,6 +365,21 @@ func (t *NodeIndexTable) GetIndex(node *ast.Node) uint32 {
 	return 0
 }
 
+// visitChildrenInEncodingOrder visits the children of node in the order of its
+// child property mask bits, which is not always the order VisitEachChild uses.
+func visitChildrenInEncodingOrder(v *ast.NodeVisitor, node *ast.Node) {
+	switch node.Kind {
+	case ast.KindJSDocParameterTag, ast.KindJSDocPropertyTag:
+		tag := node.AsJSDocParameterOrPropertyTag()
+		v.VisitNode(tag.TagName)
+		v.VisitNode(tag.Name())
+		v.VisitNode(tag.TypeExpression)
+		v.Hooks.VisitNodes(tag.Comment, v)
+	default:
+		v.VisitEachChild(node)
+	}
+}
+
 // BuildNodeIndexTable walks the AST in the same order as encodeTree and builds
 // a NodeIndexTable without performing the full binary encoding. This is used to
 // eagerly create index tables for files that need node handles before getSourceFile
@@ -393,7 +410,7 @@ func BuildNodeIndexTable(sourceFile *ast.SourceFile) *NodeIndexTable {
 	visitor.Visit = func(node *ast.Node) *ast.Node {
 		nodeCount++
 		nodeTable = append(nodeTable, node)
-		visitor.VisitEachChild(node)
+		visitChildrenInEncodingOrder(visitor, node)
 		for _, jsdoc := range node.JSDoc(sourceFile) {
 			visitor.Visit(jsdoc)
 		}
@@ -405,7 +422,7 @@ func BuildNodeIndexTable(sourceFile *ast.SourceFile) *NodeIndexTable {
 	nodeCount++
 	nodeTable = append(nodeTable, rootNode)
 
-	visitor.VisitEachChild(rootNode)
+	visitChildrenInEncodingOrder(visitor, rootNode)
 	for _, jsdoc := range rootNode.JSDoc(sourceFile) {
 		visitor.Visit(jsdoc)
 	}
@@ -479,7 +496,7 @@ func encodeTree(rootNode *ast.Node, sourceFile *ast.SourceFile) ([]byte, *NodeIn
 	// Index 0 is a nil sentinel; real nodes start at index 1.
 	nodeTable := make([]*ast.Node, 1, initialNodeCount+1) // index 0 = nil sentinel
 
-	// Build a small map of nodes we need to track indices for (imports + moduleAugmentations).
+	// Build a small map of nodes referenced by SourceFile metadata.
 	// Values start at 0 and are filled in during the walk.
 	var nodeIndexMap map[*ast.Node]uint32
 	var sfExtendedDataOffset int // byte offset in extendedData where SourceFile fields start
@@ -487,6 +504,9 @@ func encodeTree(rootNode *ast.Node, sourceFile *ast.SourceFile) ([]byte, *NodeIn
 		sf := rootNode.AsSourceFile()
 		total := len(sf.Imports()) + len(sf.ModuleAugmentations)
 		if sf.ExternalModuleIndicator != nil && sf.ExternalModuleIndicator != rootNode {
+			total++
+		}
+		if sf.CommonJSModuleIndicator != nil {
 			total++
 		}
 		if total > 0 {
@@ -499,6 +519,9 @@ func encodeTree(rootNode *ast.Node, sourceFile *ast.SourceFile) ([]byte, *NodeIn
 			}
 			if sf.ExternalModuleIndicator != nil && sf.ExternalModuleIndicator != rootNode {
 				nodeIndexMap[sf.ExternalModuleIndicator] = 0
+			}
+			if sf.CommonJSModuleIndicator != nil {
+				nodeIndexMap[sf.CommonJSModuleIndicator] = 0
 			}
 		}
 	}
@@ -567,7 +590,7 @@ func encodeTree(rootNode *ast.Node, sourceFile *ast.SourceFile) ([]byte, *NodeIn
 		currentIndex := nodeCount
 		prevIndex = 0
 		parentIndex = currentIndex
-		visitor.VisitEachChild(node)
+		visitChildrenInEncodingOrder(visitor, node)
 		if sourceFile != nil {
 			for _, jsdoc := range node.JSDoc(sourceFile) {
 				visitor.Visit(jsdoc)
@@ -587,7 +610,7 @@ func encodeTree(rootNode *ast.Node, sourceFile *ast.SourceFile) ([]byte, *NodeIn
 	sfExtendedDataOffset = len(extendedData)
 	nodes = appendUint32s(nodes, uint32(rootNode.Kind), utf16(rootNode.Pos()), utf16(rootNode.End()), 0, 0, getNodeData(rootNode, strs, positionMap, &extendedData, &structuredData), uint32(rootNode.Flags))
 
-	visitor.VisitEachChild(rootNode)
+	visitChildrenInEncodingOrder(visitor, rootNode)
 	if sourceFile != nil {
 		for _, jsdoc := range rootNode.JSDoc(sourceFile) {
 			visitor.Visit(jsdoc)
@@ -620,6 +643,7 @@ func encodeTree(rootNode *ast.Node, sourceFile *ast.SourceFile) ([]byte, *NodeIn
 			}
 		}
 		binary.LittleEndian.PutUint32(extendedData[sfExtendedDataOffset+44:], externalModuleIndicatorIndex)
+		binary.LittleEndian.PutUint32(extendedData[sfExtendedDataOffset+48:], nodeIndexMap[sf.CommonJSModuleIndicator])
 	}
 
 	metadata := uint32(ProtocolVersion) << 24
@@ -711,9 +735,8 @@ func recordExtendedData_SourceFile(node *ast.Node, strs *stringTable, positionMa
 		virtualFileNameIndex = strs.add(virtualFileName.AsString(), 0, 0, 0)
 	}
 	diagnosticDirectivesOffset := encodeDiagnosticDirectives(sf.DiagnosticDirectives(), positionMap, ast.ComputePositionMap(sf.OriginalText()), structuredData)
-	// imports, moduleAugmentations, ambientModuleNames offsets are placeholders;
-	// they will be patched after the tree walk when node indices are known.
-	*extendedData = appendUint32s(*extendedData, textIndex, fileNameIndex, pathIndex, uint32(sf.LanguageVariant), uint32(sf.ScriptKind), referencedFilesOffset, typeRefDirectivesOffset, libRefDirectivesOffset, noStructuredData, noStructuredData, noStructuredData, 0, originalTextIndex, spanMapOffset, supplementalFileNamesOffset, canonicalFileNameIndex, contentMapperIndex, virtualFileNameIndex, diagnosticDirectivesOffset)
+	// Tree-dependent metadata uses placeholders patched after the walk.
+	*extendedData = appendUint32s(*extendedData, textIndex, fileNameIndex, pathIndex, uint32(sf.LanguageVariant), uint32(sf.ScriptKind), referencedFilesOffset, typeRefDirectivesOffset, libRefDirectivesOffset, noStructuredData, noStructuredData, noStructuredData, 0, 0, originalTextIndex, spanMapOffset, supplementalFileNamesOffset, canonicalFileNameIndex, contentMapperIndex, virtualFileNameIndex, diagnosticDirectivesOffset)
 }
 
 func recordExtendedData_TemplateHead(node *ast.Node, strs *stringTable, positionMap *ast.PositionMap, extendedData *[]byte, structuredData *[]byte) {

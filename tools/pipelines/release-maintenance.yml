@@ -11,31 +11,31 @@ parameters:
       - sync-branch
   - name: pr
     type: string
-    default: ''
+    default: ' '
   - name: target_branch
     type: string
-    default: ''
+    default: ' '
   - name: branch_name
     type: string
-    default: ''
+    default: ' '
   - name: package_version
     type: string
-    default: ''
+    default: ' '
   - name: core_major_minor
     type: string
-    default: ''
+    default: ' '
   - name: distinct_id
     type: string
-    default: ''
+    default: ' '
   - name: source_issue
     type: string
-    default: ''
+    default: ' '
   - name: requesting_user
     type: string
-    default: ''
+    default: ' '
   - name: status_comment
     type: string
-    default: ''
+    default: ' '
 
 name: $(Date:yyyyMMdd)$(Rev:.r) ${{ parameters.operation }}
 
@@ -47,23 +47,23 @@ variables:
   - name: OPERATION
     value: ${{ parameters.operation }}
   - name: PR
-    value: ${{ parameters.pr }}
+    value: ${{ trim(parameters.pr) }}
   - name: TARGET_BRANCH
-    value: ${{ parameters.target_branch }}
+    value: ${{ trim(parameters.target_branch) }}
   - name: BRANCH_NAME
-    value: ${{ parameters.branch_name }}
+    value: ${{ trim(parameters.branch_name) }}
   - name: PACKAGE_VERSION
-    value: ${{ parameters.package_version }}
+    value: ${{ trim(parameters.package_version) }}
   - name: CORE_MAJOR_MINOR
-    value: ${{ parameters.core_major_minor }}
+    value: ${{ trim(parameters.core_major_minor) }}
   - name: DISTINCT_ID
-    value: ${{ parameters.distinct_id }}
+    value: ${{ trim(parameters.distinct_id) }}
   - name: SOURCE_ISSUE
-    value: ${{ parameters.source_issue }}
+    value: ${{ trim(parameters.source_issue) }}
   - name: REQUESTING_USER
-    value: ${{ parameters.requesting_user }}
+    value: ${{ trim(parameters.requesting_user) }}
   - name: STATUS_COMMENT
-    value: ${{ parameters.status_comment }}
+    value: ${{ trim(parameters.status_comment) }}
 
 jobs:
   - ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/main') }}:
@@ -102,6 +102,8 @@ jobs:
               - bash: npx hereby validate --all
                 displayName: hereby validate --all
                 condition: and(succeeded(), eq(variables['ReleaseConfigChanged'], 'true'))
+                env:
+                  TMPDIR: $(Agent.TempDirectory)
 
               - bash: node "$AGENT_TEMPDIRECTORY/release-maintenance.mjs" commit
                 ${{ if eq(parameters.operation, 'sync-branch') }}:
@@ -124,8 +126,9 @@ jobs:
                   displayName: Publish ${{ parameters.operation }}
                   env:
                     GH_TOKEN: $(GH_TOKEN)
+                    TMPDIR: $(Agent.TempDirectory)
 
-                - ${{ if ne(parameters.distinct_id, '') }}:
+                - ${{ if ne(trim(parameters.distinct_id), '') }}:
                     - bash: node "$AGENT_TEMPDIRECTORY/release-maintenance.mjs" post-result
                       displayName: Post result
                       condition: not(canceled())

@@ -183,8 +183,8 @@ func (s *Snapshot) processFileChanges(
 		fileChanges = fs.expandCreatedCacheEntries(fileChanges)
 		fileChanges = s.fs.expandRealpathAliases(fileChanges)
 		fileChanges = fs.markDirtyFiles(fileChanges)
-		fileChanges = fs.convertOpenAndCloseToChanges(fileChanges, previousOpenFiles, openFiles)
 	}
+	fileChanges = fs.convertOpenAndCloseToChanges(fileChanges, previousOpenFiles, openFiles)
 	for path := range openFiles {
 		if entry, ok := fs.cacheFiles.Load(path); ok {
 			fs.deleteCacheEntry(entry)

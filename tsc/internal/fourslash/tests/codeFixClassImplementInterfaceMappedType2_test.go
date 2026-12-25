@@ -30,3 +30,59 @@ type ClickEventSupport = ListenActionable<{ Click: 'some-click-event-payload' }>
 		Index: 0,
 	})
 }
+
+func TestCodeFixClassImplementInterfaceNonIdentifierNames(t *testing.T) {
+	t.Parallel()
+	defer testutil.RecoverAndFail(t, "Panic on fourslash test")
+	const content = `// @Filename: /node_modules/dep/index.d.ts
+export type I = { [K in "c\\u0064"]: number };
+// @Filename: /a.ts
+import { I } from "dep";
+class C implements I {}`
+	f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
+	defer done()
+	f.GoToFile(t, "/a.ts")
+	f.VerifyCodeFix(t, fourslash.VerifyCodeFixOptions{
+		Description: "Implement interface 'I'",
+		NewFileContent: `import { I } from "dep";
+class C implements I {
+    "c\\u0064": number;
+}`,
+		Index: 0,
+	})
+}
+
+func TestCodeFixClassImplementInterfaceMappedNumericKeys(t *testing.T) {
+	t.Parallel()
+	defer testutil.RecoverAndFail(t, "Panic on fourslash test")
+	const content = `type I = { [K in 0 | -1]: number };
+class C implements I {}`
+	f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
+	defer done()
+	f.VerifyCodeFix(t, fourslash.VerifyCodeFixOptions{
+		Description: "Implement interface 'I'",
+		NewFileContent: `type I = { [K in 0 | -1]: number };
+class C implements I {
+    [-1]: number;
+    0: number;
+}`,
+		Index: 0,
+	})
+}
+
+func TestCodeFixClassImplementInterfaceIntersectedMappedNonIdentifier(t *testing.T) {
+	t.Parallel()
+	defer testutil.RecoverAndFail(t, "Panic on fourslash test")
+	const content = `type I = { [K in "a b"]: string | number } & { [K in "a b"]: number };
+class C implements I {}`
+	f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
+	defer done()
+	f.VerifyCodeFix(t, fourslash.VerifyCodeFixOptions{
+		Description: "Implement interface 'I'",
+		NewFileContent: `type I = { [K in "a b"]: string | number } & { [K in "a b"]: number };
+class C implements I {
+    "a b": number;
+}`,
+		Index: 0,
+	})
+}

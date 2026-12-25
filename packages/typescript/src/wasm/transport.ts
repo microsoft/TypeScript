@@ -1,4 +1,4 @@
-export { instantiateWasm, type InstantiateWasmOptions, instantiateWasmSync } from "./wasi.ts";
+export { instantiateWasm, type InstantiateWasmOptions, instantiateWasmSync, type WebAssembly } from "./wasi.ts";
 import type { FileSystemCallbacks } from "../api/fs.ts";
 import {
     configureFileSystemCallbacks,
@@ -47,7 +47,7 @@ export interface WasmTransportOptions {
     fs?: FileSystemCallbacks | undefined;
 }
 
-type TransportCallback = (name: string, payload: string) => string | PromiseLike<string>;
+export type TransportCallback = (name: string, payload: string) => string | PromiseLike<string>;
 
 const MessageType = {
     Request: 1,
@@ -85,6 +85,26 @@ type Frame = RequestFrame | CallFrame;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const fileContentDecoder = new Wtf8Decoder("utf-8", { ignoreBOM: true });
+const poisonedExports = new WeakMap<WasmReactorExports, unknown>();
+const activeTransports = new WeakMap<WasmReactorExports, Set<WasmTransport>>();
+
+function toError(error: unknown): Error {
+    if (error instanceof Error) {
+        return error;
+    }
+    let message: string;
+    try {
+        message = String(error);
+    }
+    catch {
+        message = "Unknown error";
+    }
+    return new Error(message, { cause: error });
+}
+
+function createPoisonedError(cause: unknown): Error {
+    return new Error("The TypeScript WASM reactor is unusable after an unhandled exception", { cause });
+}
 
 /**
  * API transport backed by an in-process TypeScript WebAssembly reactor.
@@ -105,25 +125,37 @@ export class WasmTransport {
     private stack: Frame[] = [];
     private started = false;
     private closed = false;
+    private poisoned = false;
 
     constructor(options: WasmTransportOptions) {
         this.exports = getReactorExports(options.instance);
+        if (poisonedExports.has(this.exports)) {
+            throw createPoisonedError(poisonedExports.get(this.exports));
+        }
         const sessionOptions = encoder.encode(JSON.stringify({
             cwd: options.cwd ?? "/",
             useCaseSensitiveFileNames: options.useCaseSensitiveFileNames,
             collectTiming: options.collectTiming,
         }));
         this.writeRequest(sessionOptions);
-        if (this.exports.create_session(sessionOptions.length) !== 0) {
+        if (this.callExport(() => this.exports.create_session(sessionOptions.length)) !== 0) {
             throw new Error(`Failed to create TypeScript WASM session: ${this.readResponseText()}`);
         }
         try {
             this.setFileSystem(options.fs);
         }
         catch (error) {
-            this.exports.close_session();
+            if (!this.isPoisoned()) {
+                this.callExport(() => this.exports.close_session());
+            }
             throw error;
         }
+        let transports = activeTransports.get(this.exports);
+        if (!transports) {
+            transports = new Set();
+            activeTransports.set(this.exports, transports);
+        }
+        transports.add(this);
     }
 
     /**
@@ -193,7 +225,7 @@ export class WasmTransport {
         const pathBytes = encoder.encode(path);
         const contentBytes = encodeWtf8(content);
         this.writeRequest(pathBytes, contentBytes);
-        if (this.exports.set_file(pathBytes.length, contentBytes.length) !== 0) {
+        if (this.callExport(() => this.exports.set_file(pathBytes.length, contentBytes.length)) !== 0) {
             throw new Error(`Failed to write ${path}: ${this.readResponseText()}`);
         }
     }
@@ -203,7 +235,7 @@ export class WasmTransport {
         this.ensureOpen();
         const pathBytes = encoder.encode(path);
         this.writeRequest(pathBytes);
-        const status = this.exports.read_file(pathBytes.length);
+        const status = this.callExport(() => this.exports.read_file(pathBytes.length));
         if (status === 2) return undefined;
         if (status !== 0) {
             throw new Error(`Failed to read ${path}: ${this.readResponseText()}`);
@@ -215,7 +247,7 @@ export class WasmTransport {
         this.ensureOpen();
         const pathBytes = encoder.encode(path);
         this.writeRequest(pathBytes);
-        if (this.exports.remove_file(pathBytes.length) !== 0) {
+        if (this.callExport(() => this.exports.remove_file(pathBytes.length)) !== 0) {
             throw new Error(`Failed to remove ${path}: ${this.readResponseText()}`);
         }
     }
@@ -224,9 +256,12 @@ export class WasmTransport {
         if (this.closed) return;
         this.closed = true;
         try {
-            this.exports.close_session();
+            if (!this.isPoisoned()) {
+                this.callExport(() => this.exports.close_session());
+            }
         }
         finally {
+            activeTransports.get(this.exports)?.delete(this);
             this.callbacks.clear();
             this.fileSystemCallbacks.clear();
             this.fs = undefined;
@@ -265,7 +300,7 @@ export class WasmTransport {
                 continue;
             }
 
-            const type = this.exports.receive_message();
+            const type = this.callExport(() => this.exports.receive_message());
             switch (type) {
                 case MessageType.Response:
                     this.settle(top, { ok: true, value: this.readResponsePayload() });
@@ -319,7 +354,14 @@ export class WasmTransport {
             return;
         }
         result.then(succeed, fail).then(() => {
-            if (this.stack.includes(frame)) this.pump();
+            if (this.stack.includes(frame)) {
+                try {
+                    this.pump();
+                }
+                catch (error) {
+                    this.abort(toError(error));
+                }
+            }
         });
     }
 
@@ -348,7 +390,7 @@ export class WasmTransport {
         }
         const callbacks = encoder.encode(JSON.stringify(configuration.arguments));
         this.writeRequest(callbacks);
-        if (this.exports.start_session(callbacks.length) !== 0) {
+        if (this.callExport(() => this.exports.start_session(callbacks.length)) !== 0) {
             throw new Error(`Failed to start TypeScript WASM session: ${this.readResponseText()}`);
         }
         this.started = true;
@@ -357,14 +399,14 @@ export class WasmTransport {
     private send(type: MessageType, method: string, payload: Uint8Array): void {
         const methodBytes = encoder.encode(method);
         this.writeRequest(methodBytes, payload);
-        if (this.exports.send_message(type, methodBytes.length, payload.length) !== 0) {
+        if (this.callExport(() => this.exports.send_message(type, methodBytes.length, payload.length)) !== 0) {
             this.abort(new Error(`TypeScript WASM transport failed: ${this.readResponseText()}`));
         }
     }
 
     private writeRequest(first: Uint8Array, second?: Uint8Array): void {
         const total = first.length + (second?.length ?? 0);
-        const requestPointer = this.exports.get_request_buffer(total) >>> 0;
+        const requestPointer = this.callExport(() => this.exports.get_request_buffer(total)) >>> 0;
         const memory = new Uint8Array(this.exports.memory.buffer);
         memory.set(first, requestPointer);
         if (second) {
@@ -377,7 +419,7 @@ export class WasmTransport {
     }
 
     private readResponseMethod(): string {
-        return decoder.decode(this.readResponseBytes().subarray(0, this.exports.response_method_len()));
+        return decoder.decode(this.readResponseBytes().subarray(0, this.callExport(() => this.exports.response_method_len())));
     }
 
     private readResponsePayloadText(): string {
@@ -385,16 +427,66 @@ export class WasmTransport {
     }
 
     private readResponsePayload(): Uint8Array {
-        return this.readResponseBytes().subarray(this.exports.response_method_len());
+        return this.readResponseBytes().subarray(this.callExport(() => this.exports.response_method_len()));
     }
 
     private readResponseBytes(): Uint8Array {
-        const length = this.exports.response_len();
+        const length = this.callExport(() => this.exports.response_len());
         if (length === 0) return new Uint8Array();
-        return new Uint8Array(this.exports.memory.buffer, this.exports.response_ptr() >>> 0, length).slice();
+        return new Uint8Array(this.exports.memory.buffer, this.callExport(() => this.exports.response_ptr()) >>> 0, length).slice();
+    }
+
+    private callExport<T>(fn: () => T): T {
+        if (this.isPoisoned()) {
+            const error = createPoisonedError(poisonedExports.get(this.exports));
+            this.poisonLocal(error);
+            throw error;
+        }
+        try {
+            return fn();
+        }
+        catch (error) {
+            this.poison(error);
+            throw error;
+        }
+    }
+
+    private isPoisoned(): boolean {
+        return this.poisoned || poisonedExports.has(this.exports);
+    }
+
+    private poison(error: unknown): void {
+        if (!poisonedExports.has(this.exports)) {
+            poisonedExports.set(this.exports, error);
+        }
+        const transports = activeTransports.get(this.exports);
+        activeTransports.delete(this.exports);
+        this.poisonLocal(error);
+        if (transports) {
+            for (const transport of transports) {
+                if (transport !== this) {
+                    transport.poisonLocal(error);
+                }
+            }
+        }
+    }
+
+    private poisonLocal(error: unknown): void {
+        activeTransports.get(this.exports)?.delete(this);
+        this.closed = true;
+        this.poisoned = true;
+        this.callbacks.clear();
+        this.fileSystemCallbacks.clear();
+        this.fs = undefined;
+        this.abort(toError(error));
     }
 
     private ensureOpen(): void {
+        if (this.isPoisoned()) {
+            const error = createPoisonedError(poisonedExports.get(this.exports));
+            this.poisonLocal(error);
+            throw error;
+        }
         if (this.closed) {
             throw new Error("The TypeScript WASM transport is closed");
         }

@@ -1,0 +1,64 @@
+canonicalTypeReferences.ts(10,8): error TS2322: Type 'Pair<U, E>' is not assignable to type 'Pair<T | null, E>'.
+  Type 'U' is not assignable to type 'T | null'.
+canonicalTypeReferences.ts(37,8): error TS2322: Type 'Box<U>' is not assignable to type 'Box<V>'.
+  Type 'U' is not assignable to type 'V'.
+    'V' could be instantiated with an arbitrary type which could be unrelated to 'U'.
+
+
+==== canonicalTypeReferences.ts (2 errors) ====
+    // https://github.com/microsoft/TypeScript/issues/65752
+    
+    interface Pair<A, B> {
+    	readonly a: A;
+    	readonly b: B;
+    }
+    
+    function f<T, U, E>(left: Pair<T, E>, right: Pair<U, E>): T | null {
+    	const ok: Pair<T | null, E> = left;
+    	const bad: Pair<T | null, E> = right; // Error
+    	      ~~~
+!!! error TS2322: Type 'Pair<U, E>' is not assignable to type 'Pair<T | null, E>'.
+!!! error TS2322:   Type 'U' is not assignable to type 'T | null'.
+!!! related TS2208 canonicalTypeReferences.ts:8:15: This type parameter might need an `extends T | null` constraint.
+    	return bad.a;
+    }
+    
+    const n: number | null = f<number, string, boolean>(
+    	{ a: 1, b: true },
+    	{ a: "not a number", b: true }
+    );
+    if (n !== null) {
+    	n.toFixed();
+    }
+    
+    function g<T, U, E>(
+    	left: Pair<T, E>,
+    	right: Pair<U, E>,
+    	pick: { (p: Pair<T | null, E>): 1; (p: unknown): 2 },
+    ): void {
+    	const two: 2 = pick(right);
+    	const one: 1 = pick(left);
+    }
+    
+    interface Box<A> {
+    	readonly a: A;
+    }
+    
+    function f2<T, U extends T, V>(u: Box<U>, v: Box<V>) {
+    	const ok: Box<T> = u;
+    	const bad: Box<V> = u; // Error
+    	      ~~~
+!!! error TS2322: Type 'Box<U>' is not assignable to type 'Box<V>'.
+!!! error TS2322:   Type 'U' is not assignable to type 'V'.
+!!! error TS2322:     'V' could be instantiated with an arbitrary type which could be unrelated to 'U'.
+    }
+    
+    interface Coll<K, V> {
+    	group(f: (key: K) => unknown): Flipped<unknown, Coll<K, V>>;
+    }
+    interface Flipped<K, V> extends Coll<K, V> {
+    	flip: Flipped<V, K>;
+    }
+    declare let a: Flipped<"x", string>;
+    let b: Flipped<"x", "y"> = a;
+    

@@ -1,0 +1,27 @@
+//// [tests/cases/compiler/constEnumObjectInSpreadArgument.ts] ////
+
+=== constEnumObjectInSpreadArgument.ts ===
+const enum E { A }
+>E : Symbol(E, Decl(constEnumObjectInSpreadArgument.ts, 0, 0))
+>A : Symbol(E.A, Decl(constEnumObjectInSpreadArgument.ts, 0, 14))
+
+declare const t: [typeof E];
+>t : Symbol(t, Decl(constEnumObjectInSpreadArgument.ts, 1, 13))
+>E : Symbol(E, Decl(constEnumObjectInSpreadArgument.ts, 0, 0))
+
+declare function f(x: unknown): void;
+>f : Symbol(f, Decl(constEnumObjectInSpreadArgument.ts, 1, 28))
+>x : Symbol(x, Decl(constEnumObjectInSpreadArgument.ts, 2, 19))
+
+f(...t);
+>f : Symbol(f, Decl(constEnumObjectInSpreadArgument.ts, 1, 28))
+>t : Symbol(t, Decl(constEnumObjectInSpreadArgument.ts, 1, 13))
+
+declare function g(...xs: unknown[]): void;
+>g : Symbol(g, Decl(constEnumObjectInSpreadArgument.ts, 3, 8))
+>xs : Symbol(xs, Decl(constEnumObjectInSpreadArgument.ts, 4, 19))
+
+g(...t);
+>g : Symbol(g, Decl(constEnumObjectInSpreadArgument.ts, 3, 8))
+>t : Symbol(t, Decl(constEnumObjectInSpreadArgument.ts, 1, 13))
+

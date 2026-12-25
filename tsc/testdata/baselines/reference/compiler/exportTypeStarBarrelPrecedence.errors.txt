@@ -1,0 +1,64 @@
+order.ts(7,10): error TS1448: 'w1' resolves to a type-only declaration and must be re-exported using a type-only re-export when 'isolatedModules' is enabled.
+order.ts(7,18): error TS1448: 'w3' resolves to a type-only declaration and must be re-exported using a type-only re-export when 'isolatedModules' is enabled.
+order.ts(7,26): error TS1448: 'w5' resolves to a type-only declaration and must be re-exported using a type-only re-export when 'isolatedModules' is enabled.
+
+
+==== values.ts (0 errors) ====
+    export const alpha = 1;
+    export class Gamma {}
+    
+==== values2.ts (0 errors) ====
+    export const omega = 3;
+    export class Psi {}
+    
+==== re-a.ts (0 errors) ====
+    export { alpha, Gamma } from "./values";
+    
+==== re-b.ts (0 errors) ====
+    export { alpha, Gamma } from "./values";
+    
+==== re-c.ts (0 errors) ====
+    export { alpha } from "./values";
+    
+==== big.ts (0 errors) ====
+    export type * from "./re-b";
+    export type * from "./values2";
+    
+==== order.ts (3 errors) ====
+    export type * from "./re-a";
+    import { alpha as w1 } from "./w1";
+    import { alpha as w2 } from "./w2";
+    import { alpha as w3 } from "./w3";
+    import { alpha as w4 } from "./w4";
+    import { alpha as w5 } from "./w5";
+    export { w1, w2, w3, w4, w5 };
+             ~~
+!!! error TS1448: 'w1' resolves to a type-only declaration and must be re-exported using a type-only re-export when 'isolatedModules' is enabled.
+!!! related TS1377 big.ts:1:1: 'w1' was exported here.
+                     ~~
+!!! error TS1448: 'w3' resolves to a type-only declaration and must be re-exported using a type-only re-export when 'isolatedModules' is enabled.
+!!! related TS1377 w3.ts:2:1: 'w3' was exported here.
+                             ~~
+!!! error TS1448: 'w5' resolves to a type-only declaration and must be re-exported using a type-only re-export when 'isolatedModules' is enabled.
+!!! related TS1377 w5.ts:1:1: 'w5' was exported here.
+    
+==== w1.ts (0 errors) ====
+    export * from "./order";
+    export * from "./big";
+    
+==== w2.ts (0 errors) ====
+    export * from "./big";
+    export * from "./order";
+    
+==== w3.ts (0 errors) ====
+    export * from "./order";
+    export type * from "./re-c";
+    
+==== w4.ts (0 errors) ====
+    export type * from "./re-c";
+    export * from "./order";
+    
+==== w5.ts (0 errors) ====
+    export type * from "./re-a";
+    export * from "./order";
+    

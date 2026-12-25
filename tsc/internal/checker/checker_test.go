@@ -12,6 +12,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/compiler"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/repo"
+	"github.com/microsoft/TypeScript/tsc/internal/scanner"
 	"github.com/microsoft/TypeScript/tsc/internal/tsoptions"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
 	"github.com/microsoft/TypeScript/tsc/internal/vfs/osvfs"
@@ -117,6 +118,67 @@ export type E = D;`,
 	defaultClause := c.GetTypeAtLocation(importClauseAt(3))
 	defaultReference := c.GetTypeAtLocation(file.Statements.Nodes[7].AsTypeAliasDeclaration().Type)
 	assert.Equal(t, defaultClause, defaultReference)
+}
+
+func TestGetTypeAtLocationOfTypeReferenceName(t *testing.T) {
+	t.Parallel()
+
+	fs := vfstest.FromMap(map[string]string{
+		"/foo.ts": `interface Foo { a: number }
+declare namespace NS { interface Bar { b: string } }
+export declare let x: Foo;
+export declare let y: NS.Bar;
+export declare class C implements NS.Bar { b: string }`,
+		"/tsconfig.json": `
+				{
+					"compilerOptions": { "strict": true, "noEmit": true },
+					"files": ["foo.ts"]
+				}
+			`,
+	}, tspath.CaseInsensitive)
+	fs = bundled.WrapFS(fs)
+
+	host := compiler.NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil)
+	parsed, errors := tsoptions.GetParsedCommandLineOfConfigFile("/tsconfig.json", &core.CompilerOptions{}, nil, tsoptions.NewDefaultParseConfigHost(fs), nil)
+	assert.Equal(t, len(errors), 0, "Expected no errors in parsed command line")
+
+	p, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
+		Config: parsed,
+		Host:   host,
+	})
+	assert.NilError(t, err)
+	p.BindSourceFiles()
+	c, done := p.GetTypeChecker(t.Context())
+	defer done()
+	file := p.GetSourceFile("/foo.ts")
+	variableTypeAt := func(index int) *ast.Node {
+		return file.Statements.Nodes[index].AsVariableStatement().DeclarationList.AsVariableDeclarationList().Declarations.Nodes[0].Type()
+	}
+
+	fooReference := variableTypeAt(2)
+	fooType := c.GetTypeAtLocation(fooReference)
+	assert.Equal(t, c.TypeToString(fooType), "Foo")
+
+	barReference := variableTypeAt(3)
+	barType := c.GetTypeAtLocation(barReference)
+	assert.Assert(t, !checker.IsTypeAny(barType))
+
+	implementsName := ast.GetHeritageClauseElementName(ast.GetImplementsHeritageClauseElements(file.Statements.Nodes[4])[0])
+
+	// Names within a type reference should get the declared type of the referenced symbol.
+	cases := []struct {
+		node     *ast.Node
+		expected *checker.Type
+	}{
+		{fooReference.AsTypeReferenceNode().TypeName, fooType},
+		{barReference.AsTypeReferenceNode().TypeName, barType},
+		{barReference.AsTypeReferenceNode().TypeName.AsQualifiedName().Right, barType},
+		{implementsName, barType},
+		{implementsName.AsQualifiedName().Right, barType},
+	}
+	for _, tc := range cases {
+		assert.Equal(t, c.GetTypeAtLocation(tc.node), tc.expected, "Unexpected type for %q", scanner.GetTextOfNode(tc.node))
+	}
 }
 
 func BenchmarkNewChecker(b *testing.B) {

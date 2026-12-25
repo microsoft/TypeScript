@@ -436,13 +436,10 @@ func FindPrecedingTokenEx(sourceFile *ast.SourceFile, position int, startNode *a
 			}
 			if nodeList != nil && len(nodeList.Nodes) > 0 {
 				nodes := nodeList.Nodes
-				index, match := core.BinarySearchUniqueFunc(nodes, func(middle int, _ *ast.Node) int {
-					// synthetic jsdoc nodes should have jsdocNode.End() <= n.Pos()
-					if nodes[middle].Flags&ast.NodeFlagsReparsed != 0 {
-						return comparisonLessThan
-					}
+				index, match := binarySearchNonReparsed(nodes, func(middle int) int {
 					if position < nodes[middle].End() {
-						if middle == 0 || position >= nodes[middle-1].End() {
+						previous := previousNonReparsed(nodes, middle)
+						if previous == nil || position >= previous.End() {
 							return comparisonEqualTo
 						}
 						return comparisonGreaterThan
@@ -525,6 +522,41 @@ func FindPrecedingTokenEx(sourceFile *ast.SourceFile, position int, startNode *a
 		panic("Expected result to be a non-whitespace token.")
 	}
 	return result
+}
+
+// binarySearchNonReparsed searches the non-reparsed nodes of a node list. Reparsed nodes are
+// materialized from JSDoc and are not positioned in order relative to their siblings.
+func binarySearchNonReparsed(nodes []*ast.Node, compare func(index int) int) (int, bool) {
+	low, high := 0, len(nodes)-1
+	for low <= high {
+		middle := int(uint(low+high) >> 1)
+		index := middle
+		for index <= high && nodes[index].Flags&ast.NodeFlagsReparsed != 0 {
+			index++
+		}
+		if index > high {
+			high = middle - 1
+			continue
+		}
+		switch cmp := compare(index); {
+		case cmp < 0:
+			low = index + 1
+		case cmp > 0:
+			high = middle - 1
+		default:
+			return index, true
+		}
+	}
+	return low, false
+}
+
+func previousNonReparsed(nodes []*ast.Node, index int) *ast.Node {
+	for i := index - 1; i >= 0; i-- {
+		if nodes[i].Flags&ast.NodeFlagsReparsed == 0 {
+			return nodes[i]
+		}
+	}
+	return nil
 }
 
 func isValidPrecedingNode(node *ast.Node, sourceFile *ast.SourceFile) bool {
@@ -703,10 +735,8 @@ func FindNextToken(previousToken *ast.Node, parent *ast.Node, file *ast.SourceFi
 		visitNodes := func(nodeList *ast.NodeList, _ *ast.NodeVisitor) *ast.NodeList {
 			if nodeList != nil && len(nodeList.Nodes) > 0 && foundNode == nil {
 				nodes := nodeList.Nodes
-				index, match := core.BinarySearchUniqueFunc(nodes, func(_ int, node *ast.Node) int {
-					if node.Flags&ast.NodeFlagsReparsed != 0 {
-						return comparisonLessThan
-					}
+				index, match := binarySearchNonReparsed(nodes, func(middle int) int {
+					node := nodes[middle]
 					if node.Pos() > previousToken.End() {
 						return comparisonGreaterThan
 					}

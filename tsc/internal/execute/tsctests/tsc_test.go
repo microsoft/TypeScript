@@ -254,6 +254,20 @@ func TestTscCommandline(t *testing.T) {
 			commandLineArgs: []string{"-p", "/home/src/workspaces/project"},
 		},
 		{
+			subScenario: "Parse -p with path to subfolder that has only declaration files and outDir",
+			files: FileMap{
+				"/home/src/workspaces/project/sub/a.d.ts":        `declare const x: number;`,
+				"/home/src/workspaces/project/sub/tsconfig.json": `{ "compilerOptions": { "outDir": "../out" } }`,
+			},
+			commandLineArgs: []string{"-p", "sub"},
+			edits: []*tscEdit{
+				{
+					caption:         "build with -b",
+					commandLineArgs: []string{"-b", "sub"},
+				},
+			},
+		},
+		{
 			subScenario: "Parse -p with empty tsconfig file",
 			files: FileMap{
 				"/home/src/workspaces/project/first.ts":      `export const a = 1`,
@@ -387,6 +401,17 @@ func TestTscMissingFiles(t *testing.T) {
 				"/home/src/workspaces/project/tsconfig.json": stringtestutil.Dedent(
 					`{
 					"files": ["./src/doesNotExist"]
+					}`,
+				),
+			},
+			commandLineArgs: []string{"-p", "./tsconfig.json"},
+		},
+		{
+			subScenario: "rooted file names in tsconfig do not exist",
+			files: FileMap{
+				"/home/src/workspaces/project/tsconfig.json": stringtestutil.Dedent(
+					`{
+					"files": ["/x/", "C:"]
 					}`,
 				),
 			},
@@ -1726,6 +1751,53 @@ func TestTscIncremental(t *testing.T) {
 					caption: "tsbuildinfo written has error",
 					edit: func(sys *TestSys) {
 						sys.prependFile("/home/src/workspaces/project/tsconfig.tsbuildinfo", "Some random string")
+					},
+				},
+			},
+		},
+		{
+			subScenario: "tsbuildinfo has tuple of wrong length",
+			files: FileMap{
+				"/home/src/workspaces/project/a.ts":          `import { b } from "./b"; export const a = b + 1;`,
+				"/home/src/workspaces/project/b.ts":          "export const b = 2;",
+				"/home/src/workspaces/project/tsconfig.json": "{}",
+			},
+			commandLineArgs: []string{"-i"},
+			edits: []*tscEdit{
+				{
+					caption: "referencedMap entry with one element",
+					edit: func(sys *TestSys) {
+						// The non incremental build has no tsbuildinfo to change
+						if !sys.forIncrementalCorrectness {
+							sys.replaceFileTextNoMiss("/home/src/workspaces/project/tsconfig.tsbuildinfo", `"referencedMap":[[3,1]]`, `"referencedMap":[[3]]`)
+						}
+					},
+				},
+				{
+					caption: "referencedMap entry with three elements",
+					edit: func(sys *TestSys) {
+						// The non incremental build has no tsbuildinfo to change
+						if !sys.forIncrementalCorrectness {
+							sys.replaceFileTextNoMiss("/home/src/workspaces/project/tsconfig.tsbuildinfo", `"referencedMap":[[3,1]]`, `"referencedMap":[[3,1,2]]`)
+						}
+					},
+				},
+				{
+					caption: "root entry with three elements",
+					edit: func(sys *TestSys) {
+						// The non incremental build has no tsbuildinfo to change
+						if !sys.forIncrementalCorrectness {
+							sys.replaceFileTextNoMiss("/home/src/workspaces/project/tsconfig.tsbuildinfo", `"root":[[2,3]]`, `"root":[[1,2,3]]`)
+						}
+					},
+				},
+				{
+					caption: "root entry with no elements",
+					edit: func(sys *TestSys) {
+						// The non incremental build has no tsbuildinfo to change
+						if !sys.forIncrementalCorrectness {
+							sys.replaceFileTextNoMiss("/home/src/workspaces/project/tsconfig.tsbuildinfo", `"root":[[2,3]]`, `"root":[[]]`)
+						}
 					},
 				},
 			},
@@ -5306,6 +5378,32 @@ func TestGenerateTrace(t *testing.T) {
 			commandLineArgs: []string{"--generateTrace", "/home/src/workspaces/project/trace", "--singleThreaded"},
 		},
 		{
+			// Display text is only computed for anonymous object types and literal types. Printing other types,
+			// such as a template literal type over a deferred conditional type, makes the checker resolve types
+			// that checking never needed.
+			subScenario: "generateTrace computes display text only for anonymous and literal types",
+			files: FileMap{
+				"/home/src/workspaces/project/tsconfig.json": stringtestutil.Dedent(`
+				{
+					"compilerOptions": {
+						"strict": true,
+						"noEmit": true
+					}
+				}`),
+				"/home/src/workspaces/project/a.ts": stringtestutil.Dedent(`
+				type Unwrap<T> = T extends infer U & { readonly brand: unknown } ? U : T;
+				export type Absolute<N extends number | bigint> = AbsoluteWorker<N extends object ? Unwrap<N> : N>;
+				type AbsoluteWorker<N extends number | bigint> = N extends bigint
+					? ` + "`${N}` extends `-${infer Magnitude extends bigint}`" + ` ? Magnitude : N
+					: ` + "`${N}` extends `-${infer Magnitude extends number}`" + ` ? Magnitude : N;
+				export type Result = Absolute<-5>;
+				export const literal = "text";
+				export const anonymous = { a: 1 };
+				`),
+			},
+			commandLineArgs: []string{"--generateTrace", "/home/src/workspaces/project/trace", "--singleThreaded"},
+		},
+		{
 			// Type ids are creation order. Each part of this project makes the checker create types while it
 			// iterates a symbol table with more than eight entries (whose iteration order varies from run to run):
 			// the infer type parameters of a conditional type in a declaration file, a namespace import whose
@@ -5514,6 +5612,29 @@ func TestTscContentMapperOptionDiagnostics(t *testing.T) {
 			}`),
 			"/home/src/workspaces/project/app.vue":                          `export const value = 1;`,
 			"/home/src/workspaces/project/node_modules/mapper/package.json": contentmappertest.PackageJSON(contentmappertest.DynamicVerbatimMapper),
+		},
+		commandLineArgs: []string{"--runExternalCode", "--pretty", "false"},
+	}).run(t, "contentMapperOptionDiagnostics")
+}
+
+func TestTscContentMapperOptionDiagnosticsFromExtendedConfig(t *testing.T) {
+	t.Parallel()
+	(&tscInput{
+		subScenario: "mapper option diagnostic from extended config in another directory",
+		files: FileMap{
+			"/home/src/workspaces/base/tsconfig.base.json": stringtestutil.Dedent(`
+			{
+				"contentMappers": [
+					{
+						"package": "mapper",
+						"extensions": [".vue"],
+						"options": { "plugins": [{ "name": 1 }] }
+					}
+				]
+			}`),
+			"/home/src/workspaces/project/tsconfig.json":            `{ "extends": "../base/tsconfig.base.json" }`,
+			"/home/src/workspaces/project/app.vue":                  `export const value = 1;`,
+			"/home/src/workspaces/node_modules/mapper/package.json": contentmappertest.PackageJSON(contentmappertest.DynamicVerbatimMapper),
 		},
 		commandLineArgs: []string{"--runExternalCode", "--pretty", "false"},
 	}).run(t, "contentMapperOptionDiagnostics")

@@ -60,16 +60,21 @@ func (m *FileMatcher) match(fileName tspath.RootedFilePath) (*Mapper, string) {
 	return fallback, longestExtension
 }
 
-// IsUnclaimed reports whether a registered extension matches but no mapper claims the file.
-func (m *FileMatcher) IsUnclaimed(fileName tspath.RootedFilePath) bool {
+// HasRegisteredExtension reports whether any mapper registers the file's extension.
+func (m *FileMatcher) HasRegisteredExtension(fileName tspath.RootedFilePath) bool {
 	if m != nil {
 		for _, mapper := range m.mappers {
 			if fileName.LongestExtension(mapper.Extensions, m.caseSensitivity) != "" {
-				return m.GetMapperForFileName(fileName) == nil
+				return true
 			}
 		}
 	}
 	return false
+}
+
+// IsUnclaimed reports whether a registered extension matches but no mapper claims the file.
+func (m *FileMatcher) IsUnclaimed(fileName tspath.RootedFilePath) bool {
+	return m.HasRegisteredExtension(fileName) && m.GetMapperForFileName(fileName) == nil
 }
 
 // RewritesForImport uses the source-relative spelling of the import, not its resolved target.

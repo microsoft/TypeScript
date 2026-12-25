@@ -184,7 +184,7 @@ const b = <Foo value=/*initializer*/ />;
 		Items: &fourslash.CompletionsExpectedItems{
 			Includes: []fourslash.CompletionsExpectedItem{
 				&lsproto.CompletionItem{
-					Label:            `"\ud800"`,
+					Label:            `"\uD800"`,
 					InsertText:       new(`{"\uD800"}`),
 					CommitCharacters: &[]string{},
 				},

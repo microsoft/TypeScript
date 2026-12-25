@@ -1,0 +1,69 @@
+//// [tests/cases/compiler/unionTooComplexConstituentOrder.ts] ////
+
+=== lib.d.ts ===
+declare class B { kind: string }
+>B : Symbol(B, Decl(lib.d.ts, --, --))
+>kind : Symbol(B.kind, Decl(lib.d.ts, --, --))
+
+declare class S<K> { s: K }
+>S : Symbol(S, Decl(lib.d.ts, --, --))
+>K : Symbol(K, Decl(lib.d.ts, --, --))
+>s : Symbol(S.s, Decl(lib.d.ts, --, --))
+>K : Symbol(K, Decl(lib.d.ts, --, --))
+
+declare class R<K> extends B { r: K }
+>R : Symbol(R, Decl(lib.d.ts, --, --))
+>K : Symbol(K, Decl(lib.d.ts, --, --))
+>B : Symbol(B, Decl(lib.d.ts, --, --))
+>r : Symbol(R.r, Decl(lib.d.ts, --, --))
+>K : Symbol(K, Decl(lib.d.ts, --, --))
+
+type D = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+>D : Symbol(D, Decl(lib.d.ts, --, --))
+
+type Ss = { [K in `${D}${D}`]: S<K> }[`${D}${D}`];
+>Ss : Symbol(Ss, Decl(lib.d.ts, --, --))
+>K : Symbol(K, Decl(lib.d.ts, --, --))
+>D : Symbol(D, Decl(lib.d.ts, --, --))
+>D : Symbol(D, Decl(lib.d.ts, --, --))
+>S : Symbol(S, Decl(lib.d.ts, --, --))
+>K : Symbol(K, Decl(lib.d.ts, --, --))
+>D : Symbol(D, Decl(lib.d.ts, --, --))
+>D : Symbol(D, Decl(lib.d.ts, --, --))
+
+type Rs = { [K in `${D}${D}${D}`]: R<K> }[`${D}${D}${D}`];
+>Rs : Symbol(Rs, Decl(lib.d.ts, --, --))
+>K : Symbol(K, Decl(lib.d.ts, --, --))
+>D : Symbol(D, Decl(lib.d.ts, --, --))
+>D : Symbol(D, Decl(lib.d.ts, --, --))
+>D : Symbol(D, Decl(lib.d.ts, --, --))
+>R : Symbol(R, Decl(lib.d.ts, --, --))
+>K : Symbol(K, Decl(lib.d.ts, --, --))
+>D : Symbol(D, Decl(lib.d.ts, --, --))
+>D : Symbol(D, Decl(lib.d.ts, --, --))
+>D : Symbol(D, Decl(lib.d.ts, --, --))
+
+=== b.ts ===
+export {};
+declare const all: B | Ss | Rs;
+>all : Symbol(all, Decl(b.ts, 1, 13))
+>B : Symbol(B, Decl(lib.d.ts, --, --))
+>Ss : Symbol(Ss, Decl(lib.d.ts, --, --))
+>Rs : Symbol(Rs, Decl(lib.d.ts, --, --))
+
+export const arr = [all, all];
+>arr : Symbol(arr, Decl(b.ts, 2, 12))
+>all : Symbol(all, Decl(b.ts, 1, 13))
+>all : Symbol(all, Decl(b.ts, 1, 13))
+
+=== a.ts ===
+export {};
+declare let w: B | Rs | Ss;
+>w : Symbol(w, Decl(a.ts, 1, 11))
+>B : Symbol(B, Decl(lib.d.ts, --, --))
+>Rs : Symbol(Rs, Decl(lib.d.ts, --, --))
+>Ss : Symbol(Ss, Decl(lib.d.ts, --, --))
+
+w;
+>w : Symbol(w, Decl(a.ts, 1, 11))
+

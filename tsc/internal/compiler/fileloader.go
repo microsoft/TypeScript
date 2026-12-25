@@ -74,12 +74,12 @@ type fileLoader struct {
 
 	// contentMapperMu guards the content-mapper bookkeeping below, which is written concurrently as
 	// content-mapped files are parsed across worker goroutines.
-	contentMapperMu           sync.Mutex
-	contentMapperFailures     map[*contentmapper.Mapper]int
-	contentMapperInitFailed   collections.Set[*contentmapper.Mapper]
-	contentMapperDiagnostics  []*ast.Diagnostic
-	moduleResolutionErrorOnce sync.Once
-	moduleResolutionError     error
+	contentMapperMu             sync.Mutex
+	contentMapperFailures       map[*contentmapper.Mapper]int
+	contentMapperUnavailableSet collections.Set[*contentmapper.Mapper]
+	contentMapperDiagnostics    []*ast.Diagnostic
+	moduleResolutionErrorOnce   sync.Once
+	moduleResolutionError       error
 }
 
 type redirectsFile struct {
@@ -195,12 +195,18 @@ func processAllProgramFiles(
 	if err := ctx.Err(); err != nil {
 		return processedFiles{}, nil, err
 	}
+	projectReferenceSources, projectReferenceExtensions := loader.projectReferences.contentMappedSources()
 	resolverOptions := module.ResolverOptions{
 		Host:            loader.projectReferences.host,
 		CompilerOptions: compilerOptions,
 		TypingsLocation: opts.TypingsLocation,
 		ProjectName:     opts.ProjectName,
-		ExtraExtensions: opts.Config.ContentMapperExtensions(),
+		ContentMappers: &module.ContentMapperResolution{
+			Extensions:                 opts.Config.ContentMapperExtensions(),
+			FileMatcher:                opts.Config.ContentMapperFileMatcher(),
+			ProjectReferenceSources:    projectReferenceSources,
+			ProjectReferenceExtensions: projectReferenceExtensions,
+		},
 	}
 	if opts.CreateModuleResolver != nil {
 		loader.resolver = opts.CreateModuleResolver(resolverOptions)
@@ -436,8 +442,9 @@ func (p *fileLoader) parseSourceFile(ctx context.Context, t *parseTask) *ast.Sou
 		PathKey:                        t.path,
 		ExternalModuleIndicatorOptions: ast.GetExternalModuleIndicatorOptions(t.normalizedFilePath, options, t.metadata),
 	}
-	if p.opts.Config.GetContentMapperForFileName(t.normalizedFilePath) != nil {
-		return p.parseContentMappedFile(parseOptions)
+	config := p.projectReferences.getContentMapperConfigForSource(t.path)
+	if mapper := config.GetContentMapperForFileName(t.normalizedFilePath); mapper != nil {
+		return p.parseContentMappedFile(parseOptions, config, mapper)
 	}
 	return p.host.GetSourceFile(parseOptions)
 }
@@ -446,14 +453,14 @@ func (p *fileLoader) parseSourceFile(ctx context.Context, t *parseTask) *ast.Sou
 // mapper, preserving the original file name and retaining the untransformed text on the
 // source file. Content mapper extensions only reach the parser when content mappers are configured.
 //
-// When initialization fails, one program diagnostic is reported and the mapper is not attempted for
-// subsequent files. Other failures produce per-file diagnostics and count toward a failure budget; after
-// maxContentMapperFailures, one program diagnostic reports that the mapper was disabled and subsequent
-// files are silently substituted with empty files. It returns nil only if the file cannot be read.
-func (p *fileLoader) parseContentMappedFile(opts ast.SourceFileParseOptions) *ast.SourceFile {
-	mapper := p.opts.Config.GetContentMapperForFileName(opts.FileName)
+// When the mapper cannot run, either because external code is not enabled or because initialization
+// fails, one program diagnostic is reported and the mapper is not attempted for subsequent files. Other
+// failures produce per-file diagnostics and count toward a failure budget; after maxContentMapperFailures,
+// one program diagnostic reports that the mapper was disabled and subsequent files are silently
+// substituted with empty files. It returns nil only if the file cannot be read.
+func (p *fileLoader) parseContentMappedFile(opts ast.SourceFileParseOptions, config *tsoptions.ParsedCommandLine, mapper *contentmapper.Mapper) *ast.SourceFile {
 	label := mapper.DiagnosticName()
-	transformIdentity := p.getContentMapperTransformIdentity(mapper)
+	transformIdentity := p.getContentMapperTransformIdentity(mapper, config.CompilerOptions())
 	if p.contentMapperUnavailable(mapper) {
 		// The mapper failed initialization or exceeded its failure budget; add the file empty without re-reporting.
 		return p.emptyContentMappedFile(opts, mapper.Identity(), transformIdentity)
@@ -461,8 +468,13 @@ func (p *fileLoader) parseContentMappedFile(opts ast.SourceFileParseOptions) *as
 	files, err := p.host.GetContentMappedSourceFiles(opts, mapper)
 	if err != nil {
 		sourceFile := p.emptyContentMappedFile(opts, mapper.Identity(), transformIdentity)
+		if errors.Is(err, contentmapper.ErrProjectUnavailable) {
+			file, loc := tsoptions.GetContentMapperDiagnosticLocation(config, mapper)
+			p.recordContentMapperUnavailable(mapper, ast.NewDiagnostic(file, loc, diagnostics.Content_mappers_require_the_runExternalCode_command_line_flag_to_be_enabled))
+			return sourceFile
+		}
 		if transformError, ok := errors.AsType[*contentmapper.TransformError](err); ok && transformError.Kind == contentmapper.TransformErrorKindInitialize {
-			p.recordContentMapperInitializationFailure(mapper, label, transformError)
+			p.recordContentMapperUnavailable(mapper, ContentMapperInitializationDiagnostic(label, transformError))
 			return sourceFile
 		}
 		if p.recordContentMapperFailure(mapper, label) {
@@ -590,13 +602,13 @@ func contentMapperMappingDiagnostic(file *ast.SourceFile, label string, problem 
 // transform could not be used, retaining the original content for diagnostics. Importers see it as an
 // empty module rather than triggering a "cannot find module" error. It is still marked as content-mapped
 // so it is excluded from emit like a successfully mapped file.
-func (p *fileLoader) getContentMapperTransformIdentity(mapper *contentmapper.Mapper) string {
+func (p *fileLoader) getContentMapperTransformIdentity(mapper *contentmapper.Mapper, options *core.CompilerOptions) string {
 	if project := p.host.ContentMapperProject(); project != nil {
 		if identity, err := project.Identity(mapper); err == nil {
 			return identity
 		}
 	}
-	return fmt.Sprintf("%x", mapper.TransformIdentity(p.opts.Config.CompilerOptions()).Bytes())
+	return fmt.Sprintf("%x", mapper.TransformIdentity(options).Bytes())
 }
 
 func (p *fileLoader) emptyContentMappedFile(opts ast.SourceFileParseOptions, mapperIdentity string, transformIdentity string) *ast.SourceFile {
@@ -649,24 +661,24 @@ func ContentMapperProjectDiagnostic(err error) *ast.Diagnostic {
 	return ast.NewCompilerDiagnostic(ContentMapperProjectErrorDiagnostic(err))
 }
 
-// contentMapperUnavailable reports whether mapper failed initialization or exceeded its failure budget.
+// contentMapperUnavailable reports whether mapper could not run or exceeded its failure budget.
 func (p *fileLoader) contentMapperUnavailable(mapper *contentmapper.Mapper) bool {
 	if mapper == nil {
 		return false
 	}
 	p.contentMapperMu.Lock()
 	defer p.contentMapperMu.Unlock()
-	return p.contentMapperInitFailed.Has(mapper) || p.contentMapperFailures[mapper] >= maxContentMapperFailures
+	return p.contentMapperUnavailableSet.Has(mapper) || p.contentMapperFailures[mapper] >= maxContentMapperFailures
 }
 
-func (p *fileLoader) recordContentMapperInitializationFailure(mapper *contentmapper.Mapper, label string, err error) {
+func (p *fileLoader) recordContentMapperUnavailable(mapper *contentmapper.Mapper, diagnostic *ast.Diagnostic) {
 	p.contentMapperMu.Lock()
 	defer p.contentMapperMu.Unlock()
-	if p.contentMapperInitFailed.Has(mapper) {
+	if p.contentMapperUnavailableSet.Has(mapper) {
 		return
 	}
-	p.contentMapperInitFailed.Add(mapper)
-	p.contentMapperDiagnostics = append(p.contentMapperDiagnostics, ContentMapperInitializationDiagnostic(label, err))
+	p.contentMapperUnavailableSet.Add(mapper)
+	p.contentMapperDiagnostics = append(p.contentMapperDiagnostics, diagnostic)
 }
 
 // recordContentMapperFailure counts a transform failure for mapper. It returns whether the failure
@@ -693,6 +705,10 @@ func (p *fileLoader) recordContentMapperFailure(mapper *contentmapper.Mapper, la
 }
 
 func (p *fileLoader) isSupportedExtension(canonicalFileName tspath.PathKey) bool {
+	if config := p.projectReferences.getContentMapperConfigForSource(canonicalFileName); config != p.opts.Config {
+		extensions := tsoptions.GetSupportedExtensionsWithJsonIfResolveJsonModule(config.CompilerOptions(), tsoptions.GetSupportedExtensions(config.CompilerOptions(), config.ContentMapperExtensions()))
+		return slices.ContainsFunc(extensions, canonicalFileName.ExtensionIsOneOf)
+	}
 	return slices.ContainsFunc(p.supportedExtensionsWithJsonIfResolveJsonModule, canonicalFileName.ExtensionIsOneOf)
 }
 

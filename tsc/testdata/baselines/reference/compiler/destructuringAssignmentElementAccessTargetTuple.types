@@ -1,0 +1,37 @@
+//// [tests/cases/compiler/destructuringAssignmentElementAccessTargetTuple.ts] ////
+
+=== destructuringAssignmentElementAccessTargetTuple.ts ===
+declare const t: [number, number];
+>t : [number, number]
+
+const o: number[] = [];
+>o : number[]
+>[] : never[]
+
+let a: number, b: number, c: number;
+>a : number
+>b : number
+>c : number
+
+[o[0], o[1], o[2]] = t;
+>[o[0], o[1], o[2]] = t : [number, number]
+>[o[0], o[1], o[2]] : [number, number, number]
+>o[0] : number
+>o : number[]
+>0 : 0
+>o[1] : number
+>o : number[]
+>1 : 1
+>o[2] : number
+>o : number[]
+>2 : 2
+>t : [number, number]
+
+[a, b, c] = t;
+>[a, b, c] = t : [number, number]
+>[a, b, c] : [number, number, number]
+>a : number
+>b : number
+>c : number
+>t : [number, number]
+

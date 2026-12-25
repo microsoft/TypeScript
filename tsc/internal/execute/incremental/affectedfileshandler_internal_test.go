@@ -33,6 +33,21 @@ func buildAndEmitTestProgram(t *testing.T, fs vfs.FS) {
 	assert.Equal(t, len(program.Emit(t.Context(), compiler.EmitOptions{}).Diagnostics), 0)
 }
 
+func TestNoEmitWithShadowedExpandoAssignment(t *testing.T) {
+	t.Parallel()
+	if !bundled.Embedded {
+		t.Skip("bundled files are not embedded")
+	}
+	fs := bundled.WrapFS(vfstest.FromMap(map[string]string{
+		"/tsconfig.json": `{"compilerOptions":{"strict":true,"noEmit":true,"incremental":true,"skipLibCheck":true}}`,
+		"/a.ts":          `export function f(m: any[]) { function r() {} for (const {r} of m) { r.uri = 1; } }`,
+	}, tspath.CaseSensitive))
+	buildAndEmitTestProgram(t, fs)
+
+	assert.NilError(t, fs.AppendFile("/a.ts", "\n// edit\n"))
+	buildAndEmitTestProgram(t, fs)
+}
+
 func TestUpdateShapeSignatureCachedResult(t *testing.T) {
 	t.Parallel()
 	if !bundled.Embedded {

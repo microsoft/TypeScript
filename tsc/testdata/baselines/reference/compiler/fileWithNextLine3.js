@@ -2,11 +2,12 @@
 
 //// [fileWithNextLine3.ts]
 // Note: there is a nextline (0x85) between the return and the 
-// 0.  It should be counted as a space and should not trigger ASI
+// 0.  NEL is not ECMAScript whitespace, so it should be reported as an invalid character
 return0; 
 
 //// [fileWithNextLine3.js]
 "use strict";
 // Note: there is a nextline (0x85) between the return and the 
-// 0.  It should be counted as a space and should not trigger ASI
-return 0;
+// 0.  NEL is not ECMAScript whitespace, so it should be reported as an invalid character
+return ;
+0;

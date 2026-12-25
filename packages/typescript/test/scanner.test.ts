@@ -29,6 +29,36 @@ test("the scanner recognizes immediate as an identifier", () => {
     assert.strictEqual(scanner.scan(), SyntaxKind.Identifier);
 });
 
+test("the scanner rejects non-whitespace Unicode separators", () => {
+    for (const skipTrivia of [false, true]) {
+        for (const character of ["\u0085", "\u200b"]) {
+            const scanner = createScanner(skipTrivia);
+            scanner.setText(`var${character}x`);
+            assert.strictEqual(scanner.scan(), SyntaxKind.VarKeyword);
+            assert.strictEqual(scanner.scan(), SyntaxKind.Unknown);
+            assert.strictEqual(scanner.getTokenStart(), 3);
+            assert.strictEqual(scanner.getTokenEnd(), 4);
+            assert.strictEqual(scanner.getTokenText(), character);
+            assert.strictEqual(scanner.scan(), SyntaxKind.Identifier);
+        }
+
+        const scanner = createScanner(skipTrivia);
+        scanner.setText("var\u200ax");
+        assert.strictEqual(scanner.scan(), SyntaxKind.VarKeyword);
+        if (skipTrivia) {
+            assert.strictEqual(scanner.scan(), SyntaxKind.Identifier);
+            assert.strictEqual(scanner.getTokenText(), "x");
+        }
+        else {
+            assert.strictEqual(scanner.scan(), SyntaxKind.WhitespaceTrivia);
+            assert.strictEqual(scanner.getTokenStart(), 3);
+            assert.strictEqual(scanner.getTokenEnd(), 4);
+            assert.strictEqual(scanner.getTokenText(), "\u200a");
+            assert.strictEqual(scanner.scan(), SyntaxKind.Identifier);
+        }
+    }
+});
+
 test("scanJsDocToken respects a range ending in a hyphen", () => {
     const text = "/** x-yy";
     const scanner = createScanner(/*skipTrivia*/ true);

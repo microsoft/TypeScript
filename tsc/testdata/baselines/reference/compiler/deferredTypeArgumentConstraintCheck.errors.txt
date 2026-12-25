@@ -1,0 +1,12 @@
+b.ts(2,22): error TS2344: Type 'number' does not satisfy the constraint 'string'.
+
+
+==== a.ts (0 errors) ====
+    const made = make();
+    
+==== b.ts (1 errors) ====
+    type Box<T extends string> = { value: T };
+    const make = (): Box<number> => ({ value: 1 }) as any;
+                         ~~~~~~
+!!! error TS2344: Type 'number' does not satisfy the constraint 'string'.
+    

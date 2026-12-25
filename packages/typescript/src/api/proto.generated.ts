@@ -114,6 +114,7 @@ export interface APIMethodInfo {
     getTargetOfType: APIMethod<GetTypePropertyParams, TypeResponse>;
     getFreshTypeOfType: APIMethod<GetTypePropertyParams, TypeResponse | null>;
     getRegularTypeOfType: APIMethod<GetTypePropertyParams, TypeResponse | null>;
+    getOriginOfType: APIMethod<GetTypePropertyParams, TypeResponse | null>;
     getTypesOfType: APIMethod<GetTypePropertyParams, TypeResponse[] | null>;
     getTypeParametersOfType: APIMethod<GetTypePropertyParams, TypeResponse[] | null>;
     getOuterTypeParametersOfType: APIMethod<GetTypePropertyParams, TypeResponse[] | null>;
@@ -131,6 +132,7 @@ export interface APIMethodInfo {
     getConstraintTypeOfMappedType: APIMethod<GetTypePropertyParams, TypeResponse>;
     getNameTypeOfMappedType: APIMethod<GetTypePropertyParams, TypeResponse | null>;
     getTemplateTypeOfMappedType: APIMethod<GetTypePropertyParams, TypeResponse>;
+    getRootOfConditionalType: APIMethod<GetTypePropertyParams, ConditionalTypeRootResponse>;
     getTypeParametersOfSignature: APIMethod<GetSignaturePropertyParams, TypeResponse[] | null>;
     getTypeArgumentsForResolvedSignature: APIMethod<GetSignaturePropertyParams, TypeResponse[]>;
     getParametersOfSignature: APIMethod<GetSignaturePropertyParams, SymbolResponse[] | null>;
@@ -197,6 +199,7 @@ export interface APIMethodInfo {
     getSignatureFromDeclaration: APIMethod<CheckerNodeParams, SignatureResponse>;
     getExportSpecifierLocalTargetSymbol: APIMethod<CheckerNodeParams, SymbolResponse | null>;
     getAliasedSymbol: APIMethod<CheckerSymbolParams, SymbolResponse>;
+    getSymbolFlags: APIMethod<GetSymbolFlagsParams, number>;
     getImmediateAliasedSymbol: APIMethod<CheckerSymbolParams, SymbolResponse | null>;
     getTargetSymbol: APIMethod<CheckerSymbolParams, SymbolResponse>;
     getMergedSymbol: APIMethod<CheckerSymbolParams, SymbolResponse>;
@@ -590,6 +593,10 @@ export interface TypeResponse {
      * strings because JSON cannot represent bigint; absent values are omitted.
      */
     value?: unknown | undefined;
+    /** UniqueESSymbolType data */
+    escapedName?: string | undefined;
+    /** UnionType data */
+    origin?: number | undefined;
     /** ObjectType / TypeReference / StringMappingType / IndexType target */
     target?: number | undefined;
     /** InterfaceType type parameters */
@@ -607,6 +614,7 @@ export interface TypeResponse {
     /** ConditionalType data */
     checkType?: number | undefined;
     extendsType?: number | undefined;
+    conditionalRootNode?: string | undefined;
     /** SubstitutionType data */
     baseType?: number | undefined;
     substConstraint?: number | undefined;
@@ -830,6 +838,15 @@ export interface GetTypePropertyParams {
     snapshot: number;
     project: number;
     objectId: number;
+}
+
+export interface ConditionalTypeRootResponse {
+    checkType: TypeResponse;
+    extendsType: TypeResponse;
+    isDistributive: boolean;
+    inferTypeParameters?: TypeResponse[] | undefined;
+    outerTypeParameters?: TypeResponse[] | undefined;
+    alias?: TypeAliasResponse | undefined;
 }
 
 /** GetSignaturePropertyParams is used for all signature sub-property endpoints. */
@@ -1108,6 +1125,13 @@ export interface CheckerSymbolParams {
     snapshot: number;
     project: number;
     symbol: SymbolReference;
+}
+
+export interface GetSymbolFlagsParams {
+    snapshot: number;
+    project: number;
+    symbol: SymbolReference;
+    excludeTypeOnlyMeanings?: boolean | undefined;
 }
 
 /** GetMemberInModuleExportsParams are parameters for getMemberInModuleExports. */
@@ -1415,6 +1439,7 @@ export interface BatchRequest {
         | "getNumberLiteralType"
         | "getNumberType"
         | "getObjectTypeOfType"
+        | "getOriginOfType"
         | "getOuterTypeParametersOfType"
         | "getParameterType"
         | "getParametersOfSignature"
@@ -1437,6 +1462,7 @@ export interface BatchRequest {
         | "getResolvedTypeReferenceDirectiveFromTypeReferenceDirective"
         | "getRestTypeOfSignature"
         | "getReturnTypeOfSignature"
+        | "getRootOfConditionalType"
         | "getRootSymbols"
         | "getSemanticDiagnostics"
         | "getShorthandAssignmentValueSymbol"
@@ -1451,6 +1477,7 @@ export interface BatchRequest {
         | "getSuggestionDiagnostics"
         | "getSymbolAtLocation"
         | "getSymbolAtPosition"
+        | "getSymbolFlags"
         | "getSymbolOfDeclaration"
         | "getSymbolOfDeclarationForChecker"
         | "getSymbolOfNode"
@@ -1629,6 +1656,7 @@ export interface BatchResponse {
         | "getNumberLiteralType"
         | "getNumberType"
         | "getObjectTypeOfType"
+        | "getOriginOfType"
         | "getOuterTypeParametersOfType"
         | "getParameterType"
         | "getParametersOfSignature"
@@ -1651,6 +1679,7 @@ export interface BatchResponse {
         | "getResolvedTypeReferenceDirectiveFromTypeReferenceDirective"
         | "getRestTypeOfSignature"
         | "getReturnTypeOfSignature"
+        | "getRootOfConditionalType"
         | "getRootSymbols"
         | "getSemanticDiagnostics"
         | "getShorthandAssignmentValueSymbol"
@@ -1665,6 +1694,7 @@ export interface BatchResponse {
         | "getSuggestionDiagnostics"
         | "getSymbolAtLocation"
         | "getSymbolAtPosition"
+        | "getSymbolFlags"
         | "getSymbolOfDeclaration"
         | "getSymbolOfDeclarationForChecker"
         | "getSymbolOfNode"
@@ -1921,6 +1951,11 @@ export interface PackageId {
     subModuleName: string;
     version: string;
     peerDependencies: string;
+}
+
+export interface TypeAliasResponse {
+    symbol: SymbolResponse;
+    typeArguments?: TypeResponse[] | undefined;
 }
 
 export interface ImportAdderAction {
@@ -2186,28 +2221,52 @@ export interface RawCompilerOptions {
     /** @deprecated Do not use outside of options parsing and validation. */
     outFile?: string | undefined;
     configFilePath?: string | undefined;
+    /** @internal */
     noDtsResolution?: boolean | undefined;
+    /** @internal */
     pathsBasePath?: string | undefined;
+    /** @internal */
     diagnostics?: boolean | undefined;
+    /** @internal */
     extendedDiagnostics?: boolean | undefined;
+    /** @internal */
     generateCpuProfile?: string | undefined;
+    /** @internal */
     generateTrace?: string | undefined;
+    /** @internal */
     listEmittedFiles?: boolean | undefined;
+    /** @internal */
     listFiles?: boolean | undefined;
+    /** @internal */
     explainFiles?: boolean | undefined;
+    /** @internal */
     listFilesOnly?: boolean | undefined;
+    /** @internal */
     noEmitForJsFiles?: boolean | undefined;
+    /** @internal */
     preserveWatchOutput?: boolean | undefined;
+    /** @internal */
     pretty?: boolean | undefined;
+    /** @internal */
     version?: boolean | undefined;
+    /** @internal */
     watch?: boolean | undefined;
+    /** @internal */
     showConfig?: boolean | undefined;
+    /** @internal */
     build?: boolean | undefined;
+    /** @internal */
     help?: boolean | undefined;
+    /** @internal */
     all?: boolean | undefined;
+    /** @internal */
     runExternalCode?: boolean | undefined;
+    /** @internal */
     pprofDir?: string | undefined;
+    /** @internal */
     singleThreaded?: boolean | undefined;
+    /** @internal */
     quiet?: boolean | undefined;
+    /** @internal */
     checkers?: number | undefined;
 }

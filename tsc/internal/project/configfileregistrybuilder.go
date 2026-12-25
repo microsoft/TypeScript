@@ -152,13 +152,7 @@ func (c *configFileRegistryBuilder) reloadIfNeeded(entry *configFileEntry, fileN
 		entry.commandLine = entry.commandLine.ReloadFileNamesOfParsedCommandLine(c.fs)
 	case PendingReloadFull:
 		logger.Log("Loading config file: " + fileName.AsString())
-		// When the workspace is trusted, enable external content mappers so a config's contentMappers pass
-		// the runExternalCode gate and register, as they would with the CLI flag.
-		var existingOptions *core.CompilerOptions
-		if c.sessionOptions.RunExternalCode {
-			existingOptions = &core.CompilerOptions{RunExternalCode: core.TSTrue}
-		}
-		entry.commandLine, _ = tsoptions.GetParsedCommandLineOfConfigFilePath(fileName, path, existingOptions, nil /*optionsRaw*/, c, c)
+		entry.commandLine, _ = tsoptions.GetParsedCommandLineOfConfigFilePath(fileName, path, nil /*existingOptions*/, nil /*optionsRaw*/, c, c)
 		c.updateExtendingConfigs(path, entry.commandLine, oldCommandLine)
 		c.updateRootFilesWatch(fileName, entry)
 		logger.Log("Finished loading config file")
@@ -799,18 +793,33 @@ func (c *configFileRegistryBuilder) IsContentMapperPackageAllowed(packageDirecto
 	if c.sessionOptions.InitialWorkspaceRoots == nil {
 		return true
 	}
+	path := packageDirectory.AsPath()
 	caseSensitivity := c.fs.CaseSensitivity()
-	if slices.ContainsFunc(c.sessionOptions.InitialWorkspaceRoots, func(root tspath.RootedDirectoryPath) bool {
-		return caseSensitivity.ContainsPath(root, packageDirectory.AsPath())
-	}) {
-		return true
-	}
-	_, nodeModulesPath, ok := tspath.RootedFilePathFromPath(packageDirectory.AsPath()).SplitAtLastComponent("node_modules")
-	if !ok {
-		return false
-	}
 	return slices.ContainsFunc(c.sessionOptions.InitialWorkspaceRoots, func(root tspath.RootedDirectoryPath) bool {
-		return caseSensitivity.ContainsPath(root, nodeModulesPath.AsPath())
+		if tspath.CaseSensitive.ContainsPath(root, path) {
+			return true
+		}
+		// If some ancestor of the package directory matches the root only when
+		// ignoring case (e.g. /a/root for root /a/Root), the two may be different
+		// directories on a case-sensitive file system. Allow the package only if
+		// that ancestor and the root have the same realpath.
+		//
+		// We compare the ancestor rather than the package directory itself so
+		// that a mapper symlinked from inside the workspace to outside it is
+		// still allowed.
+		//
+		// Realpath doesn't correct casing on every platform (e.g. macOS), so
+		// this can reject a differently-cased path to the same directory.
+		for ancestor := path; ; {
+			if caseSensitivity.ComparePaths(ancestor, root.AsPath()) == 0 {
+				return c.fs.Realpath(root.AsPath()) == c.fs.Realpath(ancestor)
+			}
+			parent := ancestor.Directory().AsPath()
+			if parent == ancestor {
+				return false
+			}
+			ancestor = parent
+		}
 	})
 }
 

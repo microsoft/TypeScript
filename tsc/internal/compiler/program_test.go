@@ -68,6 +68,27 @@ func TestProgramLoadingStopsOnCancellation(t *testing.T) {
 	assert.Equal(t, host.reads, 1)
 }
 
+func TestContentMapperConfigForSourceDoesNotDependOnProjectReferenceMode(t *testing.T) {
+	t.Parallel()
+	rootConfig := &tsoptions.ParsedCommandLine{}
+	referencedConfig := &tsoptions.ParsedCommandLine{}
+	sourcePath := tspath.PathKey("/project/lib/source.foo")
+	outputPath := tspath.PathKey("/project/lib/dist/source.d.ts")
+
+	for _, useSourceOfProjectReference := range []bool{false, true} {
+		mapper := &projectReferenceFileMapper{
+			config:                      rootConfig,
+			useSourceOfProjectReference: useSourceOfProjectReference,
+			sourceToProjectReference: map[tspath.PathKey]*tsoptions.SourceOutputAndProjectReference{
+				sourcePath: {Resolved: referencedConfig},
+			},
+		}
+
+		assert.Equal(t, mapper.getContentMapperConfigForSource(sourcePath), referencedConfig)
+		assert.Equal(t, mapper.getContentMapperConfigForSource(outputPath), rootConfig)
+	}
+}
+
 func TestProgramSharedData(t *testing.T) {
 	t.Parallel()
 	// These types use tagged or JSON payloads.
@@ -712,4 +733,35 @@ func TestUpdateProgramCommonJSFile(t *testing.T) {
 	assert.Assert(t, update("exports.a = 2;"), "editing a CommonJS file should reuse the program")
 	assert.Assert(t, update("var a = 2;") == false, "a CommonJS file becoming a script should not reuse the program")
 	assert.Assert(t, update("exports.a = 2;") == false, "a script becoming a CommonJS file should not reuse the program")
+}
+
+func TestUpdateProgramDynamicImportTemplate(t *testing.T) {
+	t.Parallel()
+	files := map[string]any{
+		"/src/tsconfig.json": `{"compilerOptions":{"module":"preserve","noLib":true}}`,
+		"/src/main.ts":       "import(`./v1`);",
+		"/src/v1.ts":         "export const version = 1;",
+		"/src/v2.ts":         "export const version = 2;",
+	}
+	fs := vfstest.FromMap(files, tspath.CaseSensitive)
+	config, diagnostics := tsoptions.GetParsedCommandLineOfConfigFile("/src/tsconfig.json", nil, nil, tsoptions.NewDefaultParseConfigHost(fs), nil)
+	assert.Equal(t, len(diagnostics), 0)
+	program, err := NewProgram(t.Context(), ProgramOptions{Config: config, Host: NewCompilerHost(fs, "/", nil, nil, nil)})
+	assert.NilError(t, err)
+
+	update := func(content string) bool {
+		files["/src/main.ts"] = content
+		host := NewCompilerHost(vfstest.FromMap(files, tspath.CaseSensitive), "/", nil, nil, nil)
+		var reused bool
+		program, _, reused, err = program.UpdateProgram(t.Context(), "/src/main.ts", host, nil, nil)
+		assert.NilError(t, err)
+		return reused
+	}
+
+	assert.Assert(t, update("void import(`./v1`);"), "an unchanged import should allow reuse")
+	assert.Assert(t, !update("void import(`./v2`);"), "a changed import should prevent reuse")
+	file := program.GetSourceFile("/src/main.ts")
+	resolved := program.GetResolvedModuleFromModuleSpecifier(file, file.Imports()[0])
+	assert.Assert(t, resolved.IsResolved())
+	assert.Equal(t, resolved.ResolvedFileName, tspath.RootedFilePathFromAbsolute("/src/v2.ts"))
 }

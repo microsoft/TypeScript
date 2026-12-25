@@ -1,0 +1,5 @@
+// === goToDefinition ===
+// === /test.js ===
+// function foo([|x|]) {
+//     const s = /** @type {string} */(/*GOTO DEF*/x) // Go-to-definition on x caused a panic
+// }

@@ -1,0 +1,90 @@
+//// [tests/cases/compiler/declarationEmitJsDefaultExportClassExpando.ts] ////
+
+=== holidays.js ===
+export default class Holidays {
+>Holidays : Symbol(Holidays, Decl(holidays.js, 0, 0))
+
+  constructor(country) {
+>country : Symbol(country, Decl(holidays.js, 1, 14))
+
+    this.country = Holidays.normalize(country)
+>this.country : Symbol(Holidays.country, Decl(holidays.js, 1, 24))
+>this : Symbol(Holidays, Decl(holidays.js, 0, 0))
+>country : Symbol(Holidays.country, Decl(holidays.js, 1, 24))
+>Holidays.normalize : Symbol(Holidays.normalize, Decl(holidays.js, 4, 1))
+>Holidays : Symbol(Holidays, Decl(holidays.js, 0, 0))
+>normalize : Symbol(Holidays.normalize, Decl(holidays.js, 4, 1))
+>country : Symbol(country, Decl(holidays.js, 1, 14))
+  }
+}
+
+Holidays.normalize = function (country) {
+>Holidays.normalize : Symbol(Holidays.normalize, Decl(holidays.js, 4, 1))
+>Holidays : Symbol(Holidays, Decl(holidays.js, 0, 0))
+>normalize : Symbol(Holidays.normalize, Decl(holidays.js, 4, 1))
+>country : Symbol(country, Decl(holidays.js, 6, 31))
+
+  return country.toUpperCase()
+>country : Symbol(country, Decl(holidays.js, 6, 31))
+}
+
+=== alias.js ===
+function helper() {}
+>helper : Symbol(helper, Decl(alias.js, 0, 0))
+
+export default class Aliased {}
+>Aliased : Symbol(Aliased, Decl(alias.js, 0, 20))
+
+Aliased.helper = helper
+>Aliased.helper : Symbol(Aliased.helper, Decl(alias.js, 2, 31))
+>Aliased : Symbol(Aliased, Decl(alias.js, 0, 20))
+>helper : Symbol(Aliased.helper, Decl(alias.js, 2, 31))
+>helper : Symbol(helper, Decl(alias.js, 0, 0))
+
+=== base.js ===
+function mixin(Base) {
+>mixin : Symbol(mixin, Decl(base.js, 0, 0))
+>Base : Symbol(Base, Decl(base.js, 0, 15))
+
+  return class extends Base {}
+>Base : Symbol(Base, Decl(base.js, 0, 15))
+}
+
+class Root {}
+>Root : Symbol(Root, Decl(base.js, 2, 1))
+
+export default class Derived extends mixin(Root) {}
+>Derived : Symbol(Derived, Decl(base.js, 4, 13))
+>mixin : Symbol(mixin, Decl(base.js, 0, 0))
+>Root : Symbol(Root, Decl(base.js, 2, 1))
+
+Derived.version = 1
+>Derived.version : Symbol(Derived.version, Decl(base.js, 6, 51))
+>Derived : Symbol(Derived, Decl(base.js, 4, 13))
+>version : Symbol(Derived.version, Decl(base.js, 6, 51))
+
+=== main.js ===
+import Holidays from "./holidays.js"
+>Holidays : Symbol(Holidays, Decl(main.js, 0, 6))
+
+import Aliased from "./alias.js"
+>Aliased : Symbol(Aliased, Decl(main.js, 1, 6))
+
+import Derived from "./base.js"
+>Derived : Symbol(Derived, Decl(main.js, 2, 6))
+
+Holidays.normalize("us")
+>Holidays.normalize : Symbol(Holidays.normalize, Decl(holidays.js, 4, 1))
+>Holidays : Symbol(Holidays, Decl(main.js, 0, 6))
+>normalize : Symbol(Holidays.normalize, Decl(holidays.js, 4, 1))
+
+Aliased.helper()
+>Aliased.helper : Symbol(Aliased.helper, Decl(alias.js, 2, 31))
+>Aliased : Symbol(Aliased, Decl(main.js, 1, 6))
+>helper : Symbol(Aliased.helper, Decl(alias.js, 2, 31))
+
+Derived.version
+>Derived.version : Symbol(Derived.version, Decl(base.js, 6, 51))
+>Derived : Symbol(Derived, Decl(main.js, 2, 6))
+>version : Symbol(Derived.version, Decl(base.js, 6, 51))
+

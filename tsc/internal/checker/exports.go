@@ -360,8 +360,8 @@ func (c *Checker) ResolveName(name string, location *ast.Node, meaning ast.Symbo
 	return c.resolveName(location, name, meaning, nil, true, excludeGlobals)
 }
 
-func (c *Checker) GetSymbolFlags(symbol *ast.Symbol) ast.SymbolFlags {
-	return c.getSymbolFlags(symbol)
+func (c *Checker) GetSymbolFlags(symbol *ast.Symbol, excludeTypeOnlyMeanings bool) ast.SymbolFlags {
+	return c.getSymbolFlagsEx(symbol, excludeTypeOnlyMeanings, false /*excludeLocalMeanings*/)
 }
 
 func (c *Checker) GetBaseTypes(t *Type) []*Type {

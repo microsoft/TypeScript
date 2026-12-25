@@ -680,11 +680,20 @@ func (l *LanguageService) createFoldingRangeFromBounds(start, end int, sourceFil
 	return l.converters.ToLSPRangeForFeature(sourceFile, core.NewTextRange(start, end), spanmap.FeatureFoldingRanges)
 }
 
+// foldingRangeKindVSImplementation is the folding range kind (VSFoldingRangeKind.Implementation)
+// that Visual Studio's "Collapse to Definitions" command collapses.
+const foldingRangeKindVSImplementation lsproto.FoldingRangeKind = "implementation"
+
 func functionSpan(ctx context.Context, node *ast.Node, body *ast.Node, sourceFile *ast.SourceFile, l *LanguageService) *lsproto.FoldingRange {
 	openToken := tryGetFunctionOpenToken(node, body, sourceFile)
 	closeToken := astnav.FindChildOfKind(body, ast.KindCloseBraceToken, sourceFile)
 	if openToken != nil && closeToken != nil {
-		return rangeBetweenTokens(ctx, openToken, closeToken, sourceFile, true /*useFullStart*/, l)
+		foldingRange := rangeBetweenTokens(ctx, openToken, closeToken, sourceFile, true /*useFullStart*/, l)
+		// Strada marks non-arrow function bodies as autoCollapse, which VS uses for "Collapse to Definitions".
+		if foldingRange != nil && node.Kind != ast.KindArrowFunction && lsproto.GetClientCapabilities(ctx).VSSupportsVisualStudioExtensions {
+			foldingRange.Kind = new(foldingRangeKindVSImplementation)
+		}
+		return foldingRange
 	}
 	return nil
 }

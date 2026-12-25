@@ -200,8 +200,8 @@ type Session struct {
 }
 
 // newContentMapperHost creates the session's shared content mapper host when the workspace is trusted and
-// a spawner is available; otherwise it returns nil, and configured content mappers are rejected by the
-// config-file gate.
+// a spawner is available; otherwise it returns nil, and programs report that configured content mappers
+// require runExternalCode.
 func newContentMapperHost(init *SessionInit) contentmapper.Host {
 	if !init.Options.RunExternalCode || init.Spawner == nil {
 		return nil
@@ -1593,14 +1593,18 @@ func (s *Session) updateContentMapperRegistrations(ctx context.Context, snapshot
 	if s.client == nil {
 		return nil
 	}
-	contentMappers := snapshot.ConfigFileRegistry.contentMappers()
-	selectors := make([]ContentMapperSelector, 0, len(snapshot.inferredProjectContentMapperExtensions)+len(contentMappers.selectors))
-	for _, extension := range snapshot.inferredProjectContentMapperExtensions {
-		selectors = append(selectors, ContentMapperSelector{Pattern: ContentMapperExtensionPattern(extension), Extension: extension})
+	var selectors []ContentMapperSelector
+	// Documents are only synchronized for content mappers that can run.
+	if s.options.RunExternalCode {
+		contentMappers := snapshot.ConfigFileRegistry.contentMappers()
+		selectors = make([]ContentMapperSelector, 0, len(snapshot.inferredProjectContentMapperExtensions)+len(contentMappers.selectors))
+		for _, extension := range snapshot.inferredProjectContentMapperExtensions {
+			selectors = append(selectors, ContentMapperSelector{Pattern: ContentMapperExtensionPattern(extension), Extension: extension})
+		}
+		selectors = append(selectors, contentMappers.selectors...)
+		slices.SortFunc(selectors, compareContentMapperSelectors)
+		selectors = slices.Compact(selectors)
 	}
-	selectors = append(selectors, contentMappers.selectors...)
-	slices.SortFunc(selectors, compareContentMapperSelectors)
-	selectors = slices.Compact(selectors)
 
 	s.contentMapperRegistrationMu.Lock()
 	defer s.contentMapperRegistrationMu.Unlock()
