@@ -231,6 +231,11 @@ func (c *Checker) WasCanceled() bool {
 	return c.wasCanceled
 }
 
+// AppendSignatures adds signatures not already present, using the same identity comparison as intersection types.
+func (c *Checker) AppendSignatures(signatures []*Signature, newSignatures []*Signature) []*Signature {
+	return c.appendSignatures(signatures, newSignatures)
+}
+
 func (c *Checker) GetSignaturesOfType(t *Type, kind SignatureKind) []*Signature {
 	return c.getSignaturesOfType(t, kind)
 }
