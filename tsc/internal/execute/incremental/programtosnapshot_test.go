@@ -1,6 +1,8 @@
 package incremental
 
 import (
+	"context"
+	"slices"
 	"testing"
 
 	"github.com/microsoft/TypeScript/tsc/internal/core"
@@ -27,6 +29,91 @@ func TestReferencedFilesIncludeSyntheticHelperImports(t *testing.T) {
 	refs := getReferencedFiles(program.program, file)
 	assert.Assert(t, refs != nil && refs.Has("/project/node_modules/tslib/index.d.ts"),
 		"expected synthetic tslib import to be referenced, got %v", refs)
+}
+
+func diagnosticCodesInFile(p *Program, fileName string) []int32 {
+	file := p.program.GetSourceFile(tspath.ToRootedFilePath(fileName, "/"))
+	if file == nil {
+		return nil
+	}
+	var codes []int32
+	for _, d := range p.GetSemanticDiagnostics(context.TODO(), file) {
+		codes = append(codes, d.Code())
+	}
+	return codes
+}
+
+func TestIncrementalInvalidationForSyntheticHelperImports(t *testing.T) {
+	t.Parallel()
+
+	t.Run("tslib", func(t *testing.T) {
+		t.Parallel()
+		files := map[string]string{
+			"/lib/lib.d.ts": deletionTestLib,
+			"/project/a.ts": "function log(target: Function) {}\n@log\nexport class A {}",
+		}
+		opts := &core.CompilerOptions{
+			Incremental:            core.TSTrue,
+			NoEmit:                 core.TSTrue,
+			ImportHelpers:          core.TSTrue,
+			ExperimentalDecorators: core.TSTrue,
+			ModuleResolution:       core.ModuleResolutionKindNode10,
+		}
+		cold := newDeletionTestProgram(t, files, []string{"a.ts"}, opts, nil)
+		assert.Assert(t, slices.Contains(diagnosticCodesInFile(cold, "/project/a.ts"), 2354))
+
+		files["/project/node_modules/tslib/package.json"] = `{"name":"tslib","version":"2.8.1","types":"index.d.ts","main":"index.js"}`
+		files["/project/node_modules/tslib/index.d.ts"] = `export declare function __decorate(decorators: any[], target: any, key?: any, desc?: any): any;`
+		installed := newDeletionTestProgram(t, files, []string{"a.ts"}, opts, cold)
+		assert.Assert(t, !slices.Contains(diagnosticCodesInFile(installed, "/project/a.ts"), 2354),
+			"installing tslib should clear the cached TS2354 diagnostic")
+
+		delete(files, "/project/node_modules/tslib/package.json")
+		delete(files, "/project/node_modules/tslib/index.d.ts")
+		removed := newDeletionTestProgram(t, files, []string{"a.ts"}, opts, installed)
+		assert.Assert(t, slices.Contains(diagnosticCodesInFile(removed, "/project/a.ts"), 2354),
+			"removing tslib should restore the TS2354 diagnostic")
+	})
+
+	t.Run("jsx runtime", func(t *testing.T) {
+		t.Parallel()
+		files := map[string]string{
+			"/lib/lib.d.ts":  deletionTestLib,
+			"/project/a.tsx": `export const el = <div />;`,
+		}
+		opts := &core.CompilerOptions{
+			Incremental:      core.TSTrue,
+			NoEmit:           core.TSTrue,
+			Jsx:              core.JsxEmitReactJSX,
+			JsxImportSource:  "preact",
+			ModuleResolution: core.ModuleResolutionKindNode10,
+		}
+		cold := newDeletionTestProgram(t, files, []string{"a.tsx"}, opts, nil)
+		assert.Assert(t, slices.Contains(diagnosticCodesInFile(cold, "/project/a.tsx"), 2875))
+
+		files["/project/node_modules/preact/package.json"] = `{"name":"preact","version":"10.0.0","types":"index.d.ts"}`
+		files["/project/node_modules/preact/index.d.ts"] = `export {};`
+		files["/project/node_modules/preact/jsx-runtime/package.json"] = `{"types":"index.d.ts","main":"index.js"}`
+		files["/project/node_modules/preact/jsx-runtime/index.d.ts"] = `export namespace JSX {
+	interface Element {}
+	interface IntrinsicElements { div: any }
+}
+export declare function jsx(type: any, props: any, key?: any): any;
+export declare function jsxs(type: any, props: any, key?: any): any;
+export declare const Fragment: any;`
+		installed := newDeletionTestProgram(t, files, []string{"a.tsx"}, opts, cold)
+		codes := diagnosticCodesInFile(installed, "/project/a.tsx")
+		assert.Assert(t, !slices.Contains(codes, 2875) && !slices.Contains(codes, 7026),
+			"installing the JSX runtime should clear the cached diagnostics, got %v", codes)
+
+		delete(files, "/project/node_modules/preact/package.json")
+		delete(files, "/project/node_modules/preact/index.d.ts")
+		delete(files, "/project/node_modules/preact/jsx-runtime/package.json")
+		delete(files, "/project/node_modules/preact/jsx-runtime/index.d.ts")
+		removed := newDeletionTestProgram(t, files, []string{"a.tsx"}, opts, installed)
+		assert.Assert(t, slices.Contains(diagnosticCodesInFile(removed, "/project/a.tsx"), 2875),
+			"removing the JSX runtime should restore TS2875")
+	})
 }
 
 func TestGlobalFileDeletionAfterNonGlobalFile(t *testing.T) {
