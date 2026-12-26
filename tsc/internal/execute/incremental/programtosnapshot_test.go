@@ -8,6 +8,27 @@ import (
 	"gotest.tools/v3/assert"
 )
 
+func TestReferencedFilesIncludeSyntheticHelperImports(t *testing.T) {
+	t.Parallel()
+	program := newDeletionTestProgram(t, map[string]string{
+		"/lib/lib.d.ts": deletionTestLib,
+		"/project/a.ts": "function log(target: Function) {}\n@log\nexport class A {}",
+		"/project/node_modules/tslib/package.json": `{"name":"tslib","version":"2.8.1","types":"index.d.ts","main":"index.js"}`,
+		"/project/node_modules/tslib/index.d.ts":   `export declare function __decorate(decorators: any[], target: any, key?: any, desc?: any): any;`,
+	}, []string{"a.ts"}, &core.CompilerOptions{
+		Incremental:            core.TSTrue,
+		NoEmit:                 core.TSTrue,
+		ImportHelpers:          core.TSTrue,
+		ExperimentalDecorators: core.TSTrue,
+		ModuleResolution:       core.ModuleResolutionKindNode10,
+	}, nil)
+	file := program.program.GetSourceFile("/project/a.ts")
+	assert.Assert(t, file != nil)
+	refs := getReferencedFiles(program.program, file)
+	assert.Assert(t, refs != nil && refs.Has("/project/node_modules/tslib/index.d.ts"),
+		"expected synthetic tslib import to be referenced, got %v", refs)
+}
+
 func TestGlobalFileDeletionAfterNonGlobalFile(t *testing.T) {
 	t.Parallel()
 	for _, globalFirst := range []bool{false, true} {

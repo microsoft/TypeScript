@@ -336,7 +336,7 @@ func addReferencedFilesFromSymbol(file *ast.SourceFile, referencedFiles *collect
 }
 
 // Get the module source file and all augmenting files from the import name node from file
-func addReferencedFilesFromImportLiteral(file *ast.SourceFile, referencedFiles *collections.Set[tspath.PathKey], checker *checker.Checker, importName *ast.LiteralLikeNode) {
+func addReferencedFilesFromImportLiteral(file *ast.SourceFile, referencedFiles *collections.Set[tspath.PathKey], checker *checker.Checker, importName *ast.Node) {
 	symbol := checker.GetSymbolAtLocation(importName)
 	addReferencedFilesFromSymbol(file, referencedFiles, symbol)
 }
@@ -360,7 +360,13 @@ func getReferencedFiles(program *compiler.Program, file *ast.SourceFile) *collec
 	checker, done := program.GetTypeCheckerForFileExclusive(context.TODO(), file)
 	defer done()
 	for _, importName := range file.Imports() {
-		addReferencedFilesFromImportLiteral(file, &referencedFiles, checker, importName)
+		addReferencedFilesFromImportLiteral(file, &referencedFiles, checker, importName.AsNode())
+	}
+	if specifier := program.GetImportHelpersImportSpecifier(file.PathKey()); specifier != nil {
+		addReferencedFilesFromImportLiteral(file, &referencedFiles, checker, specifier)
+	}
+	if _, specifier := program.GetJSXRuntimeImportSpecifier(file.PathKey()); specifier != nil {
+		addReferencedFilesFromImportLiteral(file, &referencedFiles, checker, specifier)
 	}
 
 	sourceFileDirectory := file.FileName().Directory()
