@@ -1,8 +1,10 @@
 nestedGenericArrayAssignabilityAfterErrors.ts(14,27): error TS2322: Type 'boolean' is not assignable to type 'number'.
 nestedGenericArrayAssignabilityAfterErrors.ts(17,17): error TS2322: Type 'boolean' is not assignable to type 'number'.
+nestedGenericArrayAssignabilityAfterErrors.ts(28,5): error TS2322: Type 'DataTypeTwo<number>' is not assignable to type 'DataTypeTwo<boolean>'.
+  Type 'number' is not assignable to type 'boolean'.
 
 
-==== nestedGenericArrayAssignabilityAfterErrors.ts (2 errors) ====
+==== nestedGenericArrayAssignabilityAfterErrors.ts (3 errors) ====
     // Assigning DataTypeThree<number> to DataTypeThree<boolean>, and likewise for
     // DataTypeTwo, must be reported whether or not earlier assignments errored.
     
@@ -35,4 +37,7 @@ nestedGenericArrayAssignabilityAfterErrors.ts(17,17): error TS2322: Type 'boolea
       one: [{ two: [5] }]
     };
     let t2a: DataTypeTwo<TypeB> = testingTwo;
+        ~~~
+!!! error TS2322: Type 'DataTypeTwo<number>' is not assignable to type 'DataTypeTwo<boolean>'.
+!!! error TS2322:   Type 'number' is not assignable to type 'boolean'.
     

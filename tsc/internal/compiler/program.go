@@ -394,7 +394,7 @@ func (p *Program) ReuseProgram(
 		// Content-mapped files are produced by running an external transform, which a plain reparse can't
 		// reproduce. Re-run the transform through the host; any failure (or a missing file) falls back to
 		// a full rebuild so the file loader's failure policy runs.
-		mapper := p.opts.Config.GetContentMapperForFileName(oldFile.FileName())
+		mapper := p.GetContentMapper(oldFile)
 		var err error
 		files, transformErr := newHost.GetContentMappedSourceFiles(oldFile.ParseOptions(), mapper)
 		newFile, err = files.Canonical, transformErr
@@ -496,11 +496,11 @@ func (p *Program) canReplaceFileInProgram(file1 *ast.SourceFile, file2 *ast.Sour
 		ast.IsExternalOrCommonJSModule(file1) == ast.IsExternalOrCommonJSModule(file2) &&
 		file1.UsesUriStyleNodeCoreModules == file2.UsesUriStyleNodeCoreModules &&
 		slices.EqualFunc(file1.Imports(), file2.Imports(), func(n1 *ast.Node, n2 *ast.Node) bool {
-			return equalModuleSpecifiers(n1, n2) &&
+			return equalModuleNames(n1, n2) &&
 				p.GetModeForUsageLocation(file1, n1) == p.GetModeForUsageLocation(file2, n2) &&
 				ast.IsSourcePhaseImport(n1.Parent) == ast.IsSourcePhaseImport(n2.Parent)
 		}) &&
-		slices.EqualFunc(file1.ModuleAugmentations, file2.ModuleAugmentations, equalModuleAugmentationNames) &&
+		slices.EqualFunc(file1.ModuleAugmentations, file2.ModuleAugmentations, equalModuleNames) &&
 		slices.Equal(file1.AmbientModuleNames, file2.AmbientModuleNames) &&
 		slices.EqualFunc(file1.ReferencedFiles, file2.ReferencedFiles, equalFileReferences) &&
 		slices.EqualFunc(file1.TypeReferenceDirectives, file2.TypeReferenceDirectives, equalFileReferences) &&
@@ -573,11 +573,7 @@ func (p *Program) jsxRuntimeImportSpecifier(file *ast.SourceFile) string {
 	return ast.GetJSXRuntimeImport(ast.GetJSXImplicitImportBase(optionsForFile, file), optionsForFile)
 }
 
-func equalModuleSpecifiers(n1 *ast.Node, n2 *ast.Node) bool {
-	return n1.Kind == n2.Kind && (!ast.IsStringLiteral(n1) || n1.Text() == n2.Text())
-}
-
-func equalModuleAugmentationNames(n1 *ast.Node, n2 *ast.Node) bool {
+func equalModuleNames(n1 *ast.Node, n2 *ast.Node) bool {
 	return n1.Kind == n2.Kind && n1.Text() == n2.Text()
 }
 
@@ -599,7 +595,7 @@ func (p *Program) GetContentMapper(file *ast.SourceFile) *contentmapper.Mapper {
 	if file.ContentMapper() == "" {
 		return nil
 	}
-	mapper := p.opts.Config.GetContentMapperForFileName(file.FileName())
+	mapper := p.projectReferenceFileMapper.getContentMapperConfigForSource(file.PathKey()).GetContentMapperForFileName(file.FileName())
 	if mapper != nil && mapper.Identity() == file.ContentMapper() {
 		return mapper
 	}
@@ -607,7 +603,7 @@ func (p *Program) GetContentMapper(file *ast.SourceFile) *contentmapper.Mapper {
 }
 
 func (p *Program) ContentMapperExtensionForFileName(fileName tspath.RootedFilePath) string {
-	return p.opts.Config.ContentMapperExtensionForFileName(fileName)
+	return p.projectReferenceFileMapper.getContentMapperConfigForSource(p.caseSensitivity.PathKey(fileName.AsPath())).ContentMapperExtensionForFileName(fileName)
 }
 
 func (p *Program) ContentMapperExtensionRewrites() []tspath.ExtensionRewrite {
@@ -1016,7 +1012,18 @@ func (p *Program) collectContentMapperOptionDiagnostics() {
 	}
 	optionDiagnostics := project.Diagnostics()
 	p.contentMapperOptionDiagnostics = core.Map(optionDiagnostics, func(diagnostic contentmapper.OptionDiagnostic) *ast.Diagnostic {
-		file, loc := tsoptions.GetContentMapperOptionDiagnosticLocation(p.opts.Config, diagnostic.Mapper, diagnostic.Path)
+		config := p.opts.Config
+		if p.projectReferenceFileMapper.useSourceOfProjectReference {
+			// Referenced mappers cannot report diagnostics unless their sources were parsed, which does not happen when redirected to declaration outputs.
+			p.RangeResolvedProjectReference(func(_ tspath.PathKey, ref *tsoptions.ParsedCommandLine, _ *tsoptions.ParsedCommandLine, _ int) bool {
+				if ref != nil && slices.Contains(ref.ContentMappers(), diagnostic.Mapper) {
+					config = ref
+					return false
+				}
+				return true
+			})
+		}
+		file, loc := tsoptions.GetContentMapperOptionDiagnosticLocation(config, diagnostic.Mapper, diagnostic.Path)
 		return ast.NewExternalDiagnostic(file, loc, diagnostic.Source, diagnostics.CategoryError, diagnostic.Code, diagnostic.MessageText)
 	})
 }

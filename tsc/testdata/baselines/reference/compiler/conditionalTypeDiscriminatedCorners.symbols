@@ -1,0 +1,692 @@
+//// [tests/cases/compiler/conditionalTypeDiscriminatedCorners.ts] ////
+
+=== a.ts ===
+enum NumE { A = 1, B = 2 }
+>NumE : Symbol(NumE, Decl(a.ts, 0, 0))
+>A : Symbol(NumE.A, Decl(a.ts, 0, 11))
+>B : Symbol(NumE.B, Decl(a.ts, 0, 18))
+
+enum StrE { A = 'a', B = 'b' }
+>StrE : Symbol(StrE, Decl(a.ts, 0, 26))
+>A : Symbol(StrE.A, Decl(a.ts, 1, 11))
+>B : Symbol(StrE.B, Decl(a.ts, 1, 20))
+
+declare const sym1: unique symbol;
+>sym1 : Symbol(sym1, Decl(a.ts, 2, 13))
+
+declare const sym2: unique symbol;
+>sym2 : Symbol(sym2, Decl(a.ts, 3, 13))
+
+type U1 =
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+
+  | { kind: 1; a: string }
+>kind : Symbol(kind, Decl(a.ts, 6, 5))
+>a : Symbol(a, Decl(a.ts, 6, 14))
+
+  | { kind: 2; b: string }
+>kind : Symbol(kind, Decl(a.ts, 7, 5))
+>b : Symbol(b, Decl(a.ts, 7, 14))
+
+  | { kind: NumE.A; c: string }
+>kind : Symbol(kind, Decl(a.ts, 8, 5))
+>NumE : Symbol(NumE, Decl(a.ts, 0, 0))
+>A : Symbol(NumE.A, Decl(a.ts, 0, 11))
+>c : Symbol(c, Decl(a.ts, 8, 19))
+
+  | { kind: 'a'; d: string }
+>kind : Symbol(kind, Decl(a.ts, 9, 5))
+>d : Symbol(d, Decl(a.ts, 9, 16))
+
+  | { kind: StrE.B; e: string }
+>kind : Symbol(kind, Decl(a.ts, 10, 5))
+>StrE : Symbol(StrE, Decl(a.ts, 0, 26))
+>B : Symbol(StrE.B, Decl(a.ts, 1, 20))
+>e : Symbol(e, Decl(a.ts, 10, 19))
+
+  | { kind: typeof sym1; f: string }
+>kind : Symbol(kind, Decl(a.ts, 11, 5))
+>sym1 : Symbol(sym1, Decl(a.ts, 2, 13))
+>f : Symbol(f, Decl(a.ts, 11, 24))
+
+  | { kind: true; g: string }
+>kind : Symbol(kind, Decl(a.ts, 12, 5))
+>g : Symbol(g, Decl(a.ts, 12, 17))
+
+  | { kind: null; h: string }
+>kind : Symbol(kind, Decl(a.ts, 13, 5))
+>h : Symbol(h, Decl(a.ts, 13, 17))
+
+  | { kind: undefined; i: string }
+>kind : Symbol(kind, Decl(a.ts, 14, 5))
+>i : Symbol(i, Decl(a.ts, 14, 22))
+
+  | { kind: never; j: string }
+>kind : Symbol(kind, Decl(a.ts, 15, 5))
+>j : Symbol(j, Decl(a.ts, 15, 18))
+
+  | { kind?: 'opt'; k: string }
+>kind : Symbol(kind, Decl(a.ts, 16, 5))
+>k : Symbol(k, Decl(a.ts, 16, 19))
+
+  | ({ kind: 'x' } & { l: string })
+>kind : Symbol(kind, Decl(a.ts, 17, 6))
+>l : Symbol(l, Decl(a.ts, 17, 22))
+
+  | ({ kind: 'y' } & { kind: string; m: string })
+>kind : Symbol(kind, Decl(a.ts, 18, 6))
+>kind : Symbol(kind, Decl(a.ts, 18, 22))
+>m : Symbol(m, Decl(a.ts, 18, 36))
+
+  | (string & { kind: 'branded' });
+>kind : Symbol(kind, Decl(a.ts, 19, 15))
+
+type R1 = Extract<U1, { kind: NumE.A }>;
+>R1 : Symbol(R1, Decl(a.ts, 19, 35))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 21, 23))
+>NumE : Symbol(NumE, Decl(a.ts, 0, 0))
+>A : Symbol(NumE.A, Decl(a.ts, 0, 11))
+
+type R2 = Extract<U1, { kind: 1 }>;
+>R2 : Symbol(R2, Decl(a.ts, 21, 40))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 22, 23))
+
+type R3 = Extract<U1, { kind: StrE.A }>;
+>R3 : Symbol(R3, Decl(a.ts, 22, 35))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 23, 23))
+>StrE : Symbol(StrE, Decl(a.ts, 0, 26))
+>A : Symbol(StrE.A, Decl(a.ts, 1, 11))
+
+type R4 = Extract<U1, { kind: 'b' }>;
+>R4 : Symbol(R4, Decl(a.ts, 23, 40))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 24, 23))
+
+type R5 = Extract<U1, { kind: typeof sym1 }>;
+>R5 : Symbol(R5, Decl(a.ts, 24, 37))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 25, 23))
+>sym1 : Symbol(sym1, Decl(a.ts, 2, 13))
+
+type R6 = Extract<U1, { kind: typeof sym2 }>;
+>R6 : Symbol(R6, Decl(a.ts, 25, 45))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 26, 23))
+>sym2 : Symbol(sym2, Decl(a.ts, 3, 13))
+
+type R7 = Extract<U1, { kind: boolean }>;
+>R7 : Symbol(R7, Decl(a.ts, 26, 45))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 27, 23))
+
+type R8 = Extract<U1, { kind: null }>;
+>R8 : Symbol(R8, Decl(a.ts, 27, 41))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 28, 23))
+
+type R9 = Extract<U1, { kind: undefined }>;
+>R9 : Symbol(R9, Decl(a.ts, 28, 38))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 29, 23))
+
+type R10 = Extract<U1, { kind: never }>;
+>R10 : Symbol(R10, Decl(a.ts, 29, 43))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 30, 24))
+
+type R11 = Extract<U1, { kind: 'opt' }>;
+>R11 : Symbol(R11, Decl(a.ts, 30, 40))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 31, 24))
+
+type R12 = Extract<U1, { kind?: 'opt' }>;
+>R12 : Symbol(R12, Decl(a.ts, 31, 40))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 32, 24))
+
+type R13 = Extract<U1, { kind: 'x' }>;
+>R13 : Symbol(R13, Decl(a.ts, 32, 41))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 33, 24))
+
+type R14 = Extract<U1, { kind: 'y'; m: string }>;
+>R14 : Symbol(R14, Decl(a.ts, 33, 38))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 34, 24))
+>m : Symbol(m, Decl(a.ts, 34, 35))
+
+type R15 = Extract<U1, { kind: 'branded' }>;
+>R15 : Symbol(R15, Decl(a.ts, 34, 49))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 35, 24))
+
+type R16 = Exclude<U1, { kind: 'a' | 'x' }>;
+>R16 : Symbol(R16, Decl(a.ts, 35, 44))
+>Exclude : Symbol(Exclude, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 36, 24))
+
+type R17 = Exclude<U1, { kind: string }>;
+>R17 : Symbol(R17, Decl(a.ts, 36, 44))
+>Exclude : Symbol(Exclude, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 37, 24))
+
+type R18 = Extract<U1, { kind: number }>;
+>R18 : Symbol(R18, Decl(a.ts, 37, 41))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 38, 24))
+
+type R19 = Extract<U1, { kind: 1 | 2 | 'a' | 'b' | 'x' }>;
+>R19 : Symbol(R19, Decl(a.ts, 38, 41))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 39, 24))
+
+type R20 = Extract<U1, { kind: 'a'; [k: string]: unknown }>;
+>R20 : Symbol(R20, Decl(a.ts, 39, 58))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 40, 24))
+>k : Symbol(k, Decl(a.ts, 40, 37))
+
+type R21 = Extract<U1, { d: string; kind: 'a' }>;
+>R21 : Symbol(R21, Decl(a.ts, 40, 60))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>d : Symbol(d, Decl(a.ts, 41, 24))
+>kind : Symbol(kind, Decl(a.ts, 41, 35))
+
+type Classify<T> = T extends { kind: 1 } ? 'one' : T extends { kind: 'a' } ? 'letter' : T extends { kind: true } ? 'yes' : 'other';
+>Classify : Symbol(Classify, Decl(a.ts, 41, 49))
+>T : Symbol(T, Decl(a.ts, 43, 14))
+>T : Symbol(T, Decl(a.ts, 43, 14))
+>kind : Symbol(kind, Decl(a.ts, 43, 30))
+>T : Symbol(T, Decl(a.ts, 43, 14))
+>kind : Symbol(kind, Decl(a.ts, 43, 62))
+>T : Symbol(T, Decl(a.ts, 43, 14))
+>kind : Symbol(kind, Decl(a.ts, 43, 99))
+
+type R22 = Classify<U1>;
+>R22 : Symbol(R22, Decl(a.ts, 43, 131))
+>Classify : Symbol(Classify, Decl(a.ts, 41, 49))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+
+type PickKind<T, K> = T extends { kind: K } ? T : never;
+>PickKind : Symbol(PickKind, Decl(a.ts, 44, 24))
+>T : Symbol(T, Decl(a.ts, 45, 14))
+>K : Symbol(K, Decl(a.ts, 45, 16))
+>T : Symbol(T, Decl(a.ts, 45, 14))
+>kind : Symbol(kind, Decl(a.ts, 45, 33))
+>K : Symbol(K, Decl(a.ts, 45, 16))
+>T : Symbol(T, Decl(a.ts, 45, 14))
+
+type R23 = PickKind<U1, 2>;
+>R23 : Symbol(R23, Decl(a.ts, 45, 56))
+>PickKind : Symbol(PickKind, Decl(a.ts, 44, 24))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+
+type Payload<T, K> = T extends { kind: K } ? { wrapped: T } : { other: T['kind' & keyof T] };
+>Payload : Symbol(Payload, Decl(a.ts, 46, 27))
+>T : Symbol(T, Decl(a.ts, 47, 13))
+>K : Symbol(K, Decl(a.ts, 47, 15))
+>T : Symbol(T, Decl(a.ts, 47, 13))
+>kind : Symbol(kind, Decl(a.ts, 47, 32))
+>K : Symbol(K, Decl(a.ts, 47, 15))
+>wrapped : Symbol(wrapped, Decl(a.ts, 47, 46))
+>T : Symbol(T, Decl(a.ts, 47, 13))
+>other : Symbol(other, Decl(a.ts, 47, 63))
+>T : Symbol(T, Decl(a.ts, 47, 13))
+>T : Symbol(T, Decl(a.ts, 47, 13))
+
+type R24 = Payload<U1, 'a'>;
+>R24 : Symbol(R24, Decl(a.ts, 47, 93))
+>Payload : Symbol(Payload, Decl(a.ts, 46, 27))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+
+class Priv { private p = 1; kind: 'cls' = 'cls'; }
+>Priv : Symbol(Priv, Decl(a.ts, 48, 28))
+>p : Symbol(Priv.p, Decl(a.ts, 50, 12))
+>kind : Symbol(Priv.kind, Decl(a.ts, 50, 27))
+
+class Prot { protected q = 1; kind: 'cls2' = 'cls2'; }
+>Prot : Symbol(Prot, Decl(a.ts, 50, 50))
+>q : Symbol(Prot.q, Decl(a.ts, 51, 12))
+>kind : Symbol(Prot.kind, Decl(a.ts, 51, 29))
+
+type U2 = Priv | Prot | { kind: 'cls'; p: number } | { kind: 'cls2'; q: number };
+>U2 : Symbol(U2, Decl(a.ts, 51, 54))
+>Priv : Symbol(Priv, Decl(a.ts, 48, 28))
+>Prot : Symbol(Prot, Decl(a.ts, 50, 50))
+>kind : Symbol(kind, Decl(a.ts, 52, 25))
+>p : Symbol(p, Decl(a.ts, 52, 38))
+>kind : Symbol(kind, Decl(a.ts, 52, 54))
+>q : Symbol(q, Decl(a.ts, 52, 68))
+
+type R25 = Extract<U2, Priv>;
+>R25 : Symbol(R25, Decl(a.ts, 52, 81))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U2 : Symbol(U2, Decl(a.ts, 51, 54))
+>Priv : Symbol(Priv, Decl(a.ts, 48, 28))
+
+type R26 = Extract<U2, Prot>;
+>R26 : Symbol(R26, Decl(a.ts, 53, 29))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U2 : Symbol(U2, Decl(a.ts, 51, 54))
+>Prot : Symbol(Prot, Decl(a.ts, 50, 50))
+
+type R27 = Extract<U2, { kind: 'cls' }>;
+>R27 : Symbol(R27, Decl(a.ts, 54, 29))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U2 : Symbol(U2, Decl(a.ts, 51, 54))
+>kind : Symbol(kind, Decl(a.ts, 55, 24))
+
+type Tagged<K extends string> = { kind: K; tag: true };
+>Tagged : Symbol(Tagged, Decl(a.ts, 55, 40))
+>K : Symbol(K, Decl(a.ts, 57, 12))
+>kind : Symbol(kind, Decl(a.ts, 57, 33))
+>K : Symbol(K, Decl(a.ts, 57, 12))
+>tag : Symbol(tag, Decl(a.ts, 57, 42))
+
+type U3 = Tagged<'a'> | Tagged<'b'> | { kind: 'c'; tag: true };
+>U3 : Symbol(U3, Decl(a.ts, 57, 55))
+>Tagged : Symbol(Tagged, Decl(a.ts, 55, 40))
+>Tagged : Symbol(Tagged, Decl(a.ts, 55, 40))
+>kind : Symbol(kind, Decl(a.ts, 58, 39))
+>tag : Symbol(tag, Decl(a.ts, 58, 50))
+
+type R28 = Extract<U3, Tagged<'a'>>;
+>R28 : Symbol(R28, Decl(a.ts, 58, 63))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U3 : Symbol(U3, Decl(a.ts, 57, 55))
+>Tagged : Symbol(Tagged, Decl(a.ts, 55, 40))
+
+type R29 = Extract<U3, Tagged<'c'>>;
+>R29 : Symbol(R29, Decl(a.ts, 59, 36))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U3 : Symbol(U3, Decl(a.ts, 57, 55))
+>Tagged : Symbol(Tagged, Decl(a.ts, 55, 40))
+
+type ByKind = { [K in 'a' | 'x' | 'y' | 'opt' | 'b']: Extract<U1, { kind: K }> };
+>ByKind : Symbol(ByKind, Decl(a.ts, 60, 36))
+>K : Symbol(K, Decl(a.ts, 62, 17))
+>Extract : Symbol(Extract, Decl(lib.es5.d.ts, --, --))
+>U1 : Symbol(U1, Decl(a.ts, 3, 34))
+>kind : Symbol(kind, Decl(a.ts, 62, 67))
+>K : Symbol(K, Decl(a.ts, 62, 17))
+
+declare function show<T>(x: T): void;
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>T : Symbol(T, Decl(a.ts, 64, 22))
+>x : Symbol(x, Decl(a.ts, 64, 25))
+>T : Symbol(T, Decl(a.ts, 64, 22))
+
+type Nope = { nope: true };
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>nope : Symbol(nope, Decl(a.ts, 65, 13))
+
+show<Nope>(null! as R1);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R1 : Symbol(R1, Decl(a.ts, 19, 35))
+
+show<Nope>(null! as R1['kind' & keyof R1]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R1 : Symbol(R1, Decl(a.ts, 19, 35))
+>R1 : Symbol(R1, Decl(a.ts, 19, 35))
+
+show<Nope>(null! as R2);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R2 : Symbol(R2, Decl(a.ts, 21, 40))
+
+show<Nope>(null! as R2['kind' & keyof R2]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R2 : Symbol(R2, Decl(a.ts, 21, 40))
+>R2 : Symbol(R2, Decl(a.ts, 21, 40))
+
+show<Nope>(null! as R3);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R3 : Symbol(R3, Decl(a.ts, 22, 35))
+
+show<Nope>(null! as R3['kind' & keyof R3]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R3 : Symbol(R3, Decl(a.ts, 22, 35))
+>R3 : Symbol(R3, Decl(a.ts, 22, 35))
+
+show<Nope>(null! as R4);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R4 : Symbol(R4, Decl(a.ts, 23, 40))
+
+show<Nope>(null! as R4['kind' & keyof R4]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R4 : Symbol(R4, Decl(a.ts, 23, 40))
+>R4 : Symbol(R4, Decl(a.ts, 23, 40))
+
+show<Nope>(null! as R5);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R5 : Symbol(R5, Decl(a.ts, 24, 37))
+
+show<Nope>(null! as R5['kind' & keyof R5]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R5 : Symbol(R5, Decl(a.ts, 24, 37))
+>R5 : Symbol(R5, Decl(a.ts, 24, 37))
+
+show<Nope>(null! as R6);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R6 : Symbol(R6, Decl(a.ts, 25, 45))
+
+show<Nope>(null! as R6['kind' & keyof R6]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R6 : Symbol(R6, Decl(a.ts, 25, 45))
+>R6 : Symbol(R6, Decl(a.ts, 25, 45))
+
+show<Nope>(null! as R7);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R7 : Symbol(R7, Decl(a.ts, 26, 45))
+
+show<Nope>(null! as R7['kind' & keyof R7]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R7 : Symbol(R7, Decl(a.ts, 26, 45))
+>R7 : Symbol(R7, Decl(a.ts, 26, 45))
+
+show<Nope>(null! as R8);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R8 : Symbol(R8, Decl(a.ts, 27, 41))
+
+show<Nope>(null! as R8['kind' & keyof R8]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R8 : Symbol(R8, Decl(a.ts, 27, 41))
+>R8 : Symbol(R8, Decl(a.ts, 27, 41))
+
+show<Nope>(null! as R9);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R9 : Symbol(R9, Decl(a.ts, 28, 38))
+
+show<Nope>(null! as R9['kind' & keyof R9]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R9 : Symbol(R9, Decl(a.ts, 28, 38))
+>R9 : Symbol(R9, Decl(a.ts, 28, 38))
+
+show<Nope>(null! as R10);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R10 : Symbol(R10, Decl(a.ts, 29, 43))
+
+show<Nope>(null! as R10['kind' & keyof R10]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R10 : Symbol(R10, Decl(a.ts, 29, 43))
+>R10 : Symbol(R10, Decl(a.ts, 29, 43))
+
+show<Nope>(null! as R11);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R11 : Symbol(R11, Decl(a.ts, 30, 40))
+
+show<Nope>(null! as R11['kind' & keyof R11]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R11 : Symbol(R11, Decl(a.ts, 30, 40))
+>R11 : Symbol(R11, Decl(a.ts, 30, 40))
+
+show<Nope>(null! as R12);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R12 : Symbol(R12, Decl(a.ts, 31, 40))
+
+show<Nope>(null! as R12['kind' & keyof R12]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R12 : Symbol(R12, Decl(a.ts, 31, 40))
+>R12 : Symbol(R12, Decl(a.ts, 31, 40))
+
+show<Nope>(null! as R13);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R13 : Symbol(R13, Decl(a.ts, 32, 41))
+
+show<Nope>(null! as R13['kind' & keyof R13]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R13 : Symbol(R13, Decl(a.ts, 32, 41))
+>R13 : Symbol(R13, Decl(a.ts, 32, 41))
+
+show<Nope>(null! as R14);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R14 : Symbol(R14, Decl(a.ts, 33, 38))
+
+show<Nope>(null! as R14['kind' & keyof R14]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R14 : Symbol(R14, Decl(a.ts, 33, 38))
+>R14 : Symbol(R14, Decl(a.ts, 33, 38))
+
+show<Nope>(null! as R15);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R15 : Symbol(R15, Decl(a.ts, 34, 49))
+
+show<Nope>(null! as R15['kind' & keyof R15]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R15 : Symbol(R15, Decl(a.ts, 34, 49))
+>R15 : Symbol(R15, Decl(a.ts, 34, 49))
+
+show<Nope>(null! as R16);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R16 : Symbol(R16, Decl(a.ts, 35, 44))
+
+show<Nope>(null! as R16['kind' & keyof R16]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R16 : Symbol(R16, Decl(a.ts, 35, 44))
+>R16 : Symbol(R16, Decl(a.ts, 35, 44))
+
+show<Nope>(null! as R17);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R17 : Symbol(R17, Decl(a.ts, 36, 44))
+
+show<Nope>(null! as R17['kind' & keyof R17]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R17 : Symbol(R17, Decl(a.ts, 36, 44))
+>R17 : Symbol(R17, Decl(a.ts, 36, 44))
+
+show<Nope>(null! as R18);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R18 : Symbol(R18, Decl(a.ts, 37, 41))
+
+show<Nope>(null! as R18['kind' & keyof R18]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R18 : Symbol(R18, Decl(a.ts, 37, 41))
+>R18 : Symbol(R18, Decl(a.ts, 37, 41))
+
+show<Nope>(null! as R19);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R19 : Symbol(R19, Decl(a.ts, 38, 41))
+
+show<Nope>(null! as R19['kind' & keyof R19]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R19 : Symbol(R19, Decl(a.ts, 38, 41))
+>R19 : Symbol(R19, Decl(a.ts, 38, 41))
+
+show<Nope>(null! as R20);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R20 : Symbol(R20, Decl(a.ts, 39, 58))
+
+show<Nope>(null! as R20['kind' & keyof R20]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R20 : Symbol(R20, Decl(a.ts, 39, 58))
+>R20 : Symbol(R20, Decl(a.ts, 39, 58))
+
+show<Nope>(null! as R21);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R21 : Symbol(R21, Decl(a.ts, 40, 60))
+
+show<Nope>(null! as R21['kind' & keyof R21]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R21 : Symbol(R21, Decl(a.ts, 40, 60))
+>R21 : Symbol(R21, Decl(a.ts, 40, 60))
+
+show<Nope>(null! as R22);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R22 : Symbol(R22, Decl(a.ts, 43, 131))
+
+show<Nope>(null! as R23);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R23 : Symbol(R23, Decl(a.ts, 45, 56))
+
+show<Nope>(null! as R23['kind' & keyof R23]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R23 : Symbol(R23, Decl(a.ts, 45, 56))
+>R23 : Symbol(R23, Decl(a.ts, 45, 56))
+
+show<Nope>(null! as R24);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R24 : Symbol(R24, Decl(a.ts, 47, 93))
+
+show<Nope>(null! as R24['kind' & keyof R24]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R24 : Symbol(R24, Decl(a.ts, 47, 93))
+>R24 : Symbol(R24, Decl(a.ts, 47, 93))
+
+show<Nope>(null! as R25);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R25 : Symbol(R25, Decl(a.ts, 52, 81))
+
+show<Nope>(null! as R25['kind' & keyof R25]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R25 : Symbol(R25, Decl(a.ts, 52, 81))
+>R25 : Symbol(R25, Decl(a.ts, 52, 81))
+
+show<Nope>(null! as R26);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R26 : Symbol(R26, Decl(a.ts, 53, 29))
+
+show<Nope>(null! as R26['kind' & keyof R26]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R26 : Symbol(R26, Decl(a.ts, 53, 29))
+>R26 : Symbol(R26, Decl(a.ts, 53, 29))
+
+show<Nope>(null! as R27);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R27 : Symbol(R27, Decl(a.ts, 54, 29))
+
+show<Nope>(null! as R27['kind' & keyof R27]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R27 : Symbol(R27, Decl(a.ts, 54, 29))
+>R27 : Symbol(R27, Decl(a.ts, 54, 29))
+
+show<Nope>(null! as R28);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R28 : Symbol(R28, Decl(a.ts, 58, 63))
+
+show<Nope>(null! as R28['kind' & keyof R28]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R28 : Symbol(R28, Decl(a.ts, 58, 63))
+>R28 : Symbol(R28, Decl(a.ts, 58, 63))
+
+show<Nope>(null! as R29);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R29 : Symbol(R29, Decl(a.ts, 59, 36))
+
+show<Nope>(null! as R29['kind' & keyof R29]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>R29 : Symbol(R29, Decl(a.ts, 59, 36))
+>R29 : Symbol(R29, Decl(a.ts, 59, 36))
+
+show<Nope>(null! as ByKind['a']);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>ByKind : Symbol(ByKind, Decl(a.ts, 60, 36))
+
+show<Nope>(null! as ByKind['a']['kind' & keyof ByKind['a']]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>ByKind : Symbol(ByKind, Decl(a.ts, 60, 36))
+>ByKind : Symbol(ByKind, Decl(a.ts, 60, 36))
+
+show<Nope>(null! as ByKind['x']);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>ByKind : Symbol(ByKind, Decl(a.ts, 60, 36))
+
+show<Nope>(null! as ByKind['x']['kind' & keyof ByKind['x']]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>ByKind : Symbol(ByKind, Decl(a.ts, 60, 36))
+>ByKind : Symbol(ByKind, Decl(a.ts, 60, 36))
+
+show<Nope>(null! as ByKind['opt']);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>ByKind : Symbol(ByKind, Decl(a.ts, 60, 36))
+
+show<Nope>(null! as ByKind['opt']['kind' & keyof ByKind['opt']]);
+>show : Symbol(show, Decl(a.ts, 62, 81))
+>Nope : Symbol(Nope, Decl(a.ts, 64, 37))
+>ByKind : Symbol(ByKind, Decl(a.ts, 60, 36))
+>ByKind : Symbol(ByKind, Decl(a.ts, 60, 36))
+

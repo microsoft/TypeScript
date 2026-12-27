@@ -1,0 +1,21 @@
+a.ts(3,26): error TS2540: Cannot assign to 'later' because it is a read-only property.
+a.ts(7,21): error TS2729: Property 'self' is used before its initialization.
+
+
+==== a.ts (2 errors) ====
+    class C {
+      static self: typeof C = C;
+      static value = (C.self.later = 1);
+                             ~~~~~
+!!! error TS2540: Cannot assign to 'later' because it is a read-only property.
+      static readonly later = C.value;
+    }
+    class F {
+      static nested = F.self.second;
+                        ~~~~
+!!! error TS2729: Property 'self' is used before its initialization.
+!!! related TS2728 a.ts:8:10: 'self' is declared here.
+      static self: typeof F = F;
+      static second = 1;
+    }
+    

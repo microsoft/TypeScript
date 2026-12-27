@@ -1,0 +1,46 @@
+//// [tests/cases/compiler/exportStarBarrelModuleAugmentation.ts] ////
+
+=== leaf.ts ===
+export interface Existing {}
+>Existing : Symbol(Existing, Decl(leaf.ts, 0, 0), Decl(aug.ts, 1, 26))
+
+=== barrel.ts ===
+
+export * from "./leaf";
+
+=== outer.ts ===
+
+export * from "./barrel";
+
+=== aug.ts ===
+export {};
+declare module "./outer" {
+>"./outer" : Symbol("./outer", Decl(outer.ts, 0, 0), Decl(aug.ts, 0, 10))
+
+  interface Existing {
+>Existing : Symbol(Existing, Decl(leaf.ts, 0, 0), Decl(aug.ts, 1, 26))
+
+    first: string;
+>first : Symbol(Existing.first, Decl(aug.ts, 2, 22))
+  }
+}
+declare module "./leaf" {
+>"./leaf" : Symbol("./leaf", Decl(leaf.ts, 0, 0), Decl(aug.ts, 5, 1))
+
+  interface Added {
+>Added : Symbol(Added, Decl(aug.ts, 6, 25))
+
+    value: number;
+>value : Symbol(Added.value, Decl(aug.ts, 7, 19))
+  }
+}
+
+=== consumer.ts ===
+import type { Added } from "./barrel";
+>Added : Symbol(Added, Decl(consumer.ts, 0, 13))
+
+export const item: Added = { value: 1 };
+>item : Symbol(item, Decl(consumer.ts, 1, 12))
+>Added : Symbol(Added, Decl(consumer.ts, 0, 13))
+>value : Symbol(value, Decl(consumer.ts, 1, 28))
+

@@ -1,0 +1,113 @@
+//// [tests/cases/compiler/controlCharacterLiteralTypes.ts] ////
+
+=== parser.ts ===
+declare function parse(chunks: string[]): string[];
+>parse : Symbol(parse, Decl(parser.ts, 0, 0))
+>chunks : Symbol(chunks, Decl(parser.ts, 0, 23))
+
+const cases = [
+>cases : Symbol(cases, Decl(parser.ts, 2, 5))
+
+	{chunks: ['\u{8}']},
+>chunks : Symbol(chunks, Decl(parser.ts, 3, 2))
+
+	{chunks: ['\u{8}\u{8}\u{8}']},
+>chunks : Symbol(chunks, Decl(parser.ts, 4, 2))
+
+	{chunks: ['\u{8}\u{1B}[A\u{8}']},
+>chunks : Symbol(chunks, Decl(parser.ts, 5, 2))
+
+	{chunks: ['\ttest']},
+>chunks : Symbol(chunks, Decl(parser.ts, 6, 2))
+
+	{chunks: ['\rtest']},
+>chunks : Symbol(chunks, Decl(parser.ts, 7, 2))
+
+	{chunks: ['\u{1B}[A\u{7F}\u{1B}[B']},
+>chunks : Symbol(chunks, Decl(parser.ts, 8, 2))
+
+	{chunks: ['\u{1B}[A\u{7F}\u{7F}']},
+>chunks : Symbol(chunks, Decl(parser.ts, 9, 2))
+
+	{chunks: ['abc\u{7F}']},
+>chunks : Symbol(chunks, Decl(parser.ts, 10, 2))
+
+	{chunks: ['abc\u{7F}\u{7F}\u{7F}']},
+>chunks : Symbol(chunks, Decl(parser.ts, 11, 2))
+
+	{chunks: ['ab\u{7F}cd']},
+>chunks : Symbol(chunks, Decl(parser.ts, 12, 2))
+
+	{chunks: ['\u{7F}']},
+>chunks : Symbol(chunks, Decl(parser.ts, 13, 2))
+
+	{chunks: ['\u{7F}\u{8}\u{7F}']},
+>chunks : Symbol(chunks, Decl(parser.ts, 14, 2))
+
+	{chunks: ['\u{7F}\u{7F}\u{1B}[A']},
+>chunks : Symbol(chunks, Decl(parser.ts, 15, 2))
+
+	{chunks: ['\u{7F}\u{7F}\u{7F}']},
+>chunks : Symbol(chunks, Decl(parser.ts, 16, 2))
+
+] as const;
+>const : Symbol(const)
+
+for (const testCase of cases) {
+>testCase : Symbol(testCase, Decl(parser.ts, 19, 10))
+>cases : Symbol(cases, Decl(parser.ts, 2, 5))
+
+	parse(testCase.chunks);
+>parse : Symbol(parse, Decl(parser.ts, 0, 0))
+>testCase.chunks : Symbol(chunks, Decl(parser.ts, 3, 2), Decl(parser.ts, 4, 2), Decl(parser.ts, 5, 2), Decl(parser.ts, 6, 2), Decl(parser.ts, 7, 2) ... and 9 more)
+>testCase : Symbol(testCase, Decl(parser.ts, 19, 10))
+>chunks : Symbol(chunks, Decl(parser.ts, 3, 2), Decl(parser.ts, 4, 2), Decl(parser.ts, 5, 2), Decl(parser.ts, 6, 2), Decl(parser.ts, 7, 2) ... and 9 more)
+}
+
+=== literals.ts ===
+declare const leading: "\u{7F}x" | "\u{7F}\u{0}1" | "\u{7F}\u{85}\u{2028}" | "\u{7F}é" | "\u{7F}😀" | "😀\u{7F}" | "\u{7F}\u{FFFD}";
+>leading : Symbol(leading, Decl(literals.ts, 0, 13))
+
+const one: "z" = leading;
+>one : Symbol(one, Decl(literals.ts, 1, 5))
+>leading : Symbol(leading, Decl(literals.ts, 0, 13))
+
+declare const keys: {"b\u{7F}": 2; "😀": 3};
+>keys : Symbol(keys, Decl(literals.ts, 3, 13))
+>"b\u{7F}" : Symbol("b\u{7F}", Decl(literals.ts, 3, 21))
+>"😀" : Symbol("😀", Decl(literals.ts, 3, 34))
+
+const two: "z" = keys;
+>two : Symbol(two, Decl(literals.ts, 4, 5))
+>keys : Symbol(keys, Decl(literals.ts, 3, 13))
+
+=== enums.ts ===
+const enum Keys { "\u007f" = 127, "\t" = 9 }
+>Keys : Symbol(Keys, Decl(enums.ts, 0, 0))
+>"\u007f" : Symbol(Keys["\u007f"], Decl(enums.ts, 0, 17))
+>"\t" : Symbol(Keys["\t"], Decl(enums.ts, 0, 33))
+
+const three: "z" = Keys["\u007f"];
+>three : Symbol(three, Decl(enums.ts, 1, 5))
+>Keys : Symbol(Keys, Decl(enums.ts, 0, 0))
+>"\u007f" : Symbol(Keys["\u007f"], Decl(enums.ts, 0, 17))
+
+enum Open { "\u007f" = "del", other = "o" }
+>Open : Symbol(Open, Decl(enums.ts, 1, 34))
+>"\u007f" : Symbol(Open["\u007f"], Decl(enums.ts, 2, 11))
+>other : Symbol(Open.other, Decl(enums.ts, 2, 29))
+
+const four: "z" = Open["\u007f"];
+>four : Symbol(four, Decl(enums.ts, 3, 5))
+>Open : Symbol(Open, Decl(enums.ts, 1, 34))
+>"\u007f" : Symbol(Open["\u007f"], Decl(enums.ts, 2, 11))
+
+declare const ns: { "\u007f": { inner: 1 } };
+>ns : Symbol(ns, Decl(enums.ts, 4, 13))
+>"\u007f" : Symbol("\u007f", Decl(enums.ts, 4, 19))
+>inner : Symbol(inner, Decl(enums.ts, 4, 31))
+
+const five: "z" = ns;
+>five : Symbol(five, Decl(enums.ts, 5, 5))
+>ns : Symbol(ns, Decl(enums.ts, 4, 13))
+

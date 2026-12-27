@@ -1,0 +1,37 @@
+use.ts(2,29): error TS2536: Type 'B[K]' cannot be used to index type 'Dict'.
+use.ts(3,30): error TS2344: Type 'B[K]' does not satisfy the constraint 'string'.
+  Type 'string | boolean' is not assignable to type 'string'.
+    Type 'boolean' is not assignable to type 'string'.
+use.ts(6,14): error TS2339: Property 'length' does not exist on type '"fromA" | "fromB" | boolean'.
+  Property 'length' does not exist on type 'false'.
+
+
+==== types.ts (0 errors) ====
+    type Dict = { [k: string]: Box<1> };
+    interface Box<T> { }
+    type RequireString<T extends string> = T;
+    
+==== use.ts (3 errors) ====
+    function f<K extends "a" | "b">() {
+        interface C extends Box<Dict[B[K]]> {
+                                ~~~~~~~~~~
+!!! error TS2536: Type 'B[K]' cannot be used to index type 'Dict'.
+            check: RequireString<B[K]>;
+                                 ~~~~
+!!! error TS2344: Type 'B[K]' does not satisfy the constraint 'string'.
+!!! error TS2344:   Type 'string | boolean' is not assignable to type 'string'.
+!!! error TS2344:     Type 'boolean' is not assignable to type 'string'.
+        }
+        let x!: B[K];
+        return x.length;
+                 ~~~~~~
+!!! error TS2339: Property 'length' does not exist on type '"fromA" | "fromB" | boolean'.
+!!! error TS2339:   Property 'length' does not exist on type 'false'.
+    }
+    
+==== cycle.ts (0 errors) ====
+    // @ts-expect-error
+    interface A extends B { a: "fromA"; }
+    // @ts-expect-error
+    interface B extends A { b: "fromB"; [k: string]: "fromA" | "fromB" | boolean; }
+    

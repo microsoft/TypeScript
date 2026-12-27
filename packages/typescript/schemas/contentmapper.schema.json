@@ -1,5 +1,6 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
+    "$comment": "This schema and the referenced compiler options schema are permanent backward-compatibility contracts. Non-backward-compatible changes are never allowed.",
     "title": "TypeScript content mapper protocol",
     "description": "Content mapper JSON-RPC methods and reusable parameter and result definitions. Reference individual protocol types through #/definitions/<TypeName>. Positions use the encoding selected during initialization.",
     "x-methods": {

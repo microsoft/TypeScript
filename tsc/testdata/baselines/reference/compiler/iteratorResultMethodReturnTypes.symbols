@@ -1,0 +1,56 @@
+//// [tests/cases/compiler/iteratorResultMethodReturnTypes.ts] ////
+
+=== iteratorResultMethodReturnTypes.ts ===
+interface MyIter {
+>MyIter : Symbol(MyIter, Decl(iteratorResultMethodReturnTypes.ts, 0, 0))
+
+    next(): IteratorYieldResult<string>;
+>next : Symbol(MyIter.next, Decl(iteratorResultMethodReturnTypes.ts, 0, 18))
+>IteratorYieldResult : Symbol(IteratorYieldResult, Decl(lib.es2015.iterable.d.ts, --, --))
+
+    return(): IteratorReturnResult<number>;
+>return : Symbol(MyIter.return, Decl(iteratorResultMethodReturnTypes.ts, 1, 40))
+>IteratorReturnResult : Symbol(IteratorReturnResult, Decl(lib.es2015.iterable.d.ts, --, --))
+}
+declare const it: { [Symbol.iterator](): MyIter };
+>it : Symbol(it, Decl(iteratorResultMethodReturnTypes.ts, 4, 13))
+>[Symbol.iterator] : Symbol([Symbol.iterator], Decl(iteratorResultMethodReturnTypes.ts, 4, 19))
+>Symbol.iterator : Symbol(SymbolConstructor.iterator, Decl(lib.es2015.iterable.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+>iterator : Symbol(SymbolConstructor.iterator, Decl(lib.es2015.iterable.d.ts, --, --))
+>MyIter : Symbol(MyIter, Decl(iteratorResultMethodReturnTypes.ts, 0, 0))
+
+for (const x of it) {
+>x : Symbol(x, Decl(iteratorResultMethodReturnTypes.ts, 5, 10))
+>it : Symbol(it, Decl(iteratorResultMethodReturnTypes.ts, 4, 13))
+
+    const n: number = x;
+>n : Symbol(n, Decl(iteratorResultMethodReturnTypes.ts, 6, 9))
+>x : Symbol(x, Decl(iteratorResultMethodReturnTypes.ts, 5, 10))
+}
+interface MyIter2 {
+>MyIter2 : Symbol(MyIter2, Decl(iteratorResultMethodReturnTypes.ts, 7, 1))
+
+    next(): IteratorYieldResult<string>;
+>next : Symbol(MyIter2.next, Decl(iteratorResultMethodReturnTypes.ts, 8, 19))
+>IteratorYieldResult : Symbol(IteratorYieldResult, Decl(lib.es2015.iterable.d.ts, --, --))
+}
+declare const it2: { [Symbol.iterator](): MyIter2 };
+>it2 : Symbol(it2, Decl(iteratorResultMethodReturnTypes.ts, 11, 13))
+>[Symbol.iterator] : Symbol([Symbol.iterator], Decl(iteratorResultMethodReturnTypes.ts, 11, 20))
+>Symbol.iterator : Symbol(SymbolConstructor.iterator, Decl(lib.es2015.iterable.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+>iterator : Symbol(SymbolConstructor.iterator, Decl(lib.es2015.iterable.d.ts, --, --))
+>MyIter2 : Symbol(MyIter2, Decl(iteratorResultMethodReturnTypes.ts, 7, 1))
+
+function* g() {
+>g : Symbol(g, Decl(iteratorResultMethodReturnTypes.ts, 11, 52))
+
+    const r = yield* it2;
+>r : Symbol(r, Decl(iteratorResultMethodReturnTypes.ts, 13, 9))
+>it2 : Symbol(it2, Decl(iteratorResultMethodReturnTypes.ts, 11, 13))
+
+    r.foo;
+>r : Symbol(r, Decl(iteratorResultMethodReturnTypes.ts, 13, 9))
+}
+

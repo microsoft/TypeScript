@@ -1,0 +1,52 @@
+//// [tests/cases/compiler/destructuringAssignmentElementAccessTargetGeneric.ts] ////
+
+=== destructuringAssignmentElementAccessTargetGeneric.ts ===
+function f<T extends number[]>(t: T) {
+>f : <T extends number[]>(t: T) => void
+>t : T
+
+    const o: { a: string } = { a: "" };
+>o : { a: string; }
+>a : string
+>{ a: "" } : { a: string; }
+>a : string
+>"" : ""
+
+    let s: string = "";
+>s : string
+>"" : ""
+
+    [o["a"]] = t;
+>[o["a"]] = t : T
+>[o["a"]] : [string]
+>o["a"] : string
+>o : { a: string; }
+>"a" : "a"
+>t : T
+
+    [s] = t;
+>[s] = t : T
+>[s] : [string]
+>s : string
+>t : T
+}
+function g<T extends [number, ...string[]]>(t: T) {
+>g : <T extends [number, ...string[]]>(t: T) => void
+>t : T
+
+    const o: { a: string } = { a: "" };
+>o : { a: string; }
+>a : string
+>{ a: "" } : { a: string; }
+>a : string
+>"" : ""
+
+    [, o["a"]] = t;
+>[, o["a"]] = t : T
+>[, o["a"]] : [undefined, string]
+>o["a"] : string
+>o : { a: string; }
+>"a" : "a"
+>t : T
+}
+

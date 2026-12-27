@@ -1,0 +1,455 @@
+//// [tests/cases/compiler/exportTypeStarBarrelReexports.ts] ////
+
+=== values.ts ===
+export const alpha = 1;
+>alpha : Symbol(alpha, Decl(values.ts, 0, 12))
+
+export function beta(): number {
+>beta : Symbol(beta, Decl(values.ts, 0, 23))
+
+  return 2;
+}
+export class Gamma {}
+>Gamma : Symbol(Gamma, Decl(values.ts, 3, 1))
+
+export interface Delta {
+>Delta : Symbol(Delta, Decl(values.ts, 4, 21))
+
+  d: number;
+>d : Symbol(Delta.d, Decl(values.ts, 5, 24))
+}
+
+=== values2.ts ===
+export const omega = 3;
+>omega : Symbol(omega, Decl(values2.ts, 0, 12))
+
+export class Psi {}
+>Psi : Symbol(Psi, Decl(values2.ts, 0, 23))
+
+=== extra.ts ===
+export const extraValue = 4;
+>extraValue : Symbol(extraValue, Decl(extra.ts, 0, 12))
+
+=== other.ts ===
+export const otherValue = 5;
+>otherValue : Symbol(otherValue, Decl(other.ts, 0, 12))
+
+=== re-a.ts ===
+export { alpha, Gamma } from "./values";
+>alpha : Symbol(alpha, Decl(re-a.ts, 0, 8))
+>Gamma : Symbol(Gamma, Decl(re-a.ts, 0, 15))
+
+=== re-b.ts ===
+export { alpha, Gamma } from "./values";
+>alpha : Symbol(alpha, Decl(re-b.ts, 0, 8))
+>Gamma : Symbol(Gamma, Decl(re-b.ts, 0, 15))
+
+=== consumer1.ts ===
+import { alpha, beta, Gamma, extraValue, own1 } from "./importer1";
+>alpha : Symbol(alpha, Decl(consumer1.ts, 0, 8))
+>beta : Symbol(beta, Decl(consumer1.ts, 0, 15))
+>Gamma : Symbol(Gamma, Decl(consumer1.ts, 0, 21))
+>extraValue : Symbol(extraValue, Decl(consumer1.ts, 0, 28))
+>own1 : Symbol(own1, Decl(consumer1.ts, 0, 40))
+
+import type { Delta } from "./importer1";
+>Delta : Symbol(Delta, Decl(consumer1.ts, 1, 13))
+
+import * as ns1 from "./importer1";
+>ns1 : Symbol(ns1, Decl(consumer1.ts, 2, 6))
+
+export const a1 = alpha;
+>a1 : Symbol(a1, Decl(consumer1.ts, 3, 12))
+>alpha : Symbol(alpha, Decl(consumer1.ts, 0, 8))
+
+export const b1 = beta();
+>b1 : Symbol(b1, Decl(consumer1.ts, 4, 12))
+>beta : Symbol(beta, Decl(consumer1.ts, 0, 15))
+
+export const g1 = new Gamma();
+>g1 : Symbol(g1, Decl(consumer1.ts, 5, 12))
+>Gamma : Symbol(Gamma, Decl(consumer1.ts, 0, 21))
+
+export const e1 = extraValue + own1;
+>e1 : Symbol(e1, Decl(consumer1.ts, 6, 12))
+>extraValue : Symbol(extraValue, Decl(consumer1.ts, 0, 28))
+>own1 : Symbol(own1, Decl(consumer1.ts, 0, 40))
+
+export const d1: Delta = { d: 1 };
+>d1 : Symbol(d1, Decl(consumer1.ts, 7, 12))
+>Delta : Symbol(Delta, Decl(consumer1.ts, 1, 13))
+>d : Symbol(d, Decl(consumer1.ts, 7, 26))
+
+export const n1 = ns1.alpha;
+>n1 : Symbol(n1, Decl(consumer1.ts, 8, 12))
+>ns1 : Symbol(ns1, Decl(consumer1.ts, 2, 6))
+
+export const n1b = ns1.extraValue;
+>n1b : Symbol(n1b, Decl(consumer1.ts, 9, 12))
+>ns1.extraValue : Symbol(extraValue, Decl(extra.ts, 0, 12))
+>ns1 : Symbol(ns1, Decl(consumer1.ts, 2, 6))
+>extraValue : Symbol(extraValue, Decl(extra.ts, 0, 12))
+
+=== consumer2.ts ===
+import { alpha, beta, Gamma, extraValue, otherValue } from "./importer2";
+>alpha : Symbol(alpha, Decl(consumer2.ts, 0, 8))
+>beta : Symbol(beta, Decl(consumer2.ts, 0, 15))
+>Gamma : Symbol(Gamma, Decl(consumer2.ts, 0, 21))
+>extraValue : Symbol(extraValue, Decl(consumer2.ts, 0, 28))
+>otherValue : Symbol(otherValue, Decl(consumer2.ts, 0, 40))
+
+import * as ns2 from "./importer2";
+>ns2 : Symbol(ns2, Decl(consumer2.ts, 1, 6))
+
+export const a2 = alpha;
+>a2 : Symbol(a2, Decl(consumer2.ts, 2, 12))
+>alpha : Symbol(alpha, Decl(consumer2.ts, 0, 8))
+
+export const b2 = beta;
+>b2 : Symbol(b2, Decl(consumer2.ts, 3, 12))
+>beta : Symbol(beta, Decl(consumer2.ts, 0, 15))
+
+export const g2 = Gamma;
+>g2 : Symbol(g2, Decl(consumer2.ts, 4, 12))
+>Gamma : Symbol(Gamma, Decl(consumer2.ts, 0, 21))
+
+export const e2 = extraValue + otherValue;
+>e2 : Symbol(e2, Decl(consumer2.ts, 5, 12))
+>extraValue : Symbol(extraValue, Decl(consumer2.ts, 0, 28))
+>otherValue : Symbol(otherValue, Decl(consumer2.ts, 0, 40))
+
+export const n2 = ns2.beta;
+>n2 : Symbol(n2, Decl(consumer2.ts, 6, 12))
+>ns2 : Symbol(ns2, Decl(consumer2.ts, 1, 6))
+
+=== consumer3.ts ===
+import { alpha, beta } from "./importer3";
+>alpha : Symbol(alpha, Decl(consumer3.ts, 0, 8))
+>beta : Symbol(beta, Decl(consumer3.ts, 0, 15))
+
+import { omega, Psi, Gamma } from "./importer4";
+>omega : Symbol(omega, Decl(consumer3.ts, 1, 8))
+>Psi : Symbol(Psi, Decl(consumer3.ts, 1, 15))
+>Gamma : Symbol(Gamma, Decl(consumer3.ts, 1, 20))
+
+import { omega as omega2, Psi as Psi2, alpha as alpha2, extraValue } from "./both";
+>omega : Symbol(omega, Decl(values2.ts, 0, 12))
+>omega2 : Symbol(omega2, Decl(consumer3.ts, 2, 8))
+>Psi : Symbol(Psi, Decl(values2.ts, 0, 23))
+>Psi2 : Symbol(Psi2, Decl(consumer3.ts, 2, 25))
+>alpha : Symbol(alpha, Decl(values.ts, 0, 12))
+>alpha2 : Symbol(alpha2, Decl(consumer3.ts, 2, 38))
+>extraValue : Symbol(extraValue, Decl(consumer3.ts, 2, 55))
+
+export const a3 = alpha;
+>a3 : Symbol(a3, Decl(consumer3.ts, 3, 12))
+>alpha : Symbol(alpha, Decl(consumer3.ts, 0, 8))
+
+export const b3 = beta();
+>b3 : Symbol(b3, Decl(consumer3.ts, 4, 12))
+>beta : Symbol(beta, Decl(consumer3.ts, 0, 15))
+
+export const o3 = omega;
+>o3 : Symbol(o3, Decl(consumer3.ts, 5, 12))
+>omega : Symbol(omega, Decl(consumer3.ts, 1, 8))
+
+export const p3 = new Psi();
+>p3 : Symbol(p3, Decl(consumer3.ts, 6, 12))
+>Psi : Symbol(Psi, Decl(consumer3.ts, 1, 15))
+
+export const g3 = Gamma;
+>g3 : Symbol(g3, Decl(consumer3.ts, 7, 12))
+>Gamma : Symbol(Gamma, Decl(consumer3.ts, 1, 20))
+
+export const o4 = omega2 + alpha2 + extraValue;
+>o4 : Symbol(o4, Decl(consumer3.ts, 8, 12))
+>omega2 : Symbol(omega2, Decl(consumer3.ts, 2, 8))
+>alpha2 : Symbol(alpha2, Decl(consumer3.ts, 2, 38))
+>extraValue : Symbol(extraValue, Decl(consumer3.ts, 2, 55))
+
+export const p4 = new Psi2();
+>p4 : Symbol(p4, Decl(consumer3.ts, 9, 12))
+>Psi2 : Symbol(Psi2, Decl(consumer3.ts, 2, 25))
+
+=== consumer4.ts ===
+import { alpha, Gamma } from "./dup";
+>alpha : Symbol(alpha, Decl(consumer4.ts, 0, 8))
+>Gamma : Symbol(Gamma, Decl(consumer4.ts, 0, 15))
+
+import { alpha as alpha2, Gamma as Gamma2 } from "./dup-outer";
+>alpha : Symbol(alpha, Decl(re-a.ts, 0, 8))
+>alpha2 : Symbol(alpha2, Decl(consumer4.ts, 1, 8))
+>Gamma : Symbol(Gamma, Decl(re-a.ts, 0, 15))
+>Gamma2 : Symbol(Gamma2, Decl(consumer4.ts, 1, 25))
+
+import { fromA, fromB } from "./cyc-b";
+>fromA : Symbol(fromA, Decl(consumer4.ts, 2, 8))
+>fromB : Symbol(fromB, Decl(consumer4.ts, 2, 15))
+
+import { fromA as fromA2, fromB as fromB2 } from "./cyc-a";
+>fromA : Symbol(fromA, Decl(cyc-a.ts, 1, 12))
+>fromA2 : Symbol(fromA2, Decl(consumer4.ts, 3, 8))
+>fromB : Symbol(fromB, Decl(cyc-b.ts, 1, 12))
+>fromB2 : Symbol(fromB2, Decl(consumer4.ts, 3, 25))
+
+import { legacyValue, extraValue } from "./legacy-hub";
+>legacyValue : Symbol(legacyValue, Decl(consumer4.ts, 4, 8))
+>extraValue : Symbol(extraValue, Decl(consumer4.ts, 4, 21))
+
+import type { LegacyOptions } from "./legacy-hub";
+>LegacyOptions : Symbol(LegacyOptions, Decl(consumer4.ts, 5, 13))
+
+export const a4 = alpha + alpha2;
+>a4 : Symbol(a4, Decl(consumer4.ts, 6, 12))
+>alpha : Symbol(alpha, Decl(consumer4.ts, 0, 8))
+>alpha2 : Symbol(alpha2, Decl(consumer4.ts, 1, 8))
+
+export const g4 = new Gamma();
+>g4 : Symbol(g4, Decl(consumer4.ts, 7, 12))
+>Gamma : Symbol(Gamma, Decl(consumer4.ts, 0, 15))
+
+export const g5 = Gamma2;
+>g5 : Symbol(g5, Decl(consumer4.ts, 8, 12))
+>Gamma2 : Symbol(Gamma2, Decl(consumer4.ts, 1, 25))
+
+export const c4 = fromA + fromB + fromA2 + fromB2;
+>c4 : Symbol(c4, Decl(consumer4.ts, 9, 12))
+>fromA : Symbol(fromA, Decl(consumer4.ts, 2, 8))
+>fromB : Symbol(fromB, Decl(consumer4.ts, 2, 15))
+>fromA2 : Symbol(fromA2, Decl(consumer4.ts, 3, 8))
+>fromB2 : Symbol(fromB2, Decl(consumer4.ts, 3, 25))
+
+export const l4 = legacyValue + extraValue;
+>l4 : Symbol(l4, Decl(consumer4.ts, 10, 12))
+>legacyValue : Symbol(legacyValue, Decl(consumer4.ts, 4, 8))
+>extraValue : Symbol(extraValue, Decl(consumer4.ts, 4, 21))
+
+export const o5: LegacyOptions = { on: true };
+>o5 : Symbol(o5, Decl(consumer4.ts, 11, 12))
+>LegacyOptions : Symbol(LegacyOptions, Decl(consumer4.ts, 5, 13))
+>on : Symbol(on, Decl(consumer4.ts, 11, 34))
+
+=== consumer5.ts ===
+import { extraValue as e5 } from "./hub-cancels";
+>extraValue : Symbol(extraValue, Decl(re-extra.ts, 0, 8))
+>e5 : Symbol(e5, Decl(consumer5.ts, 0, 8))
+
+import { alpha as ca, Gamma as cg } from "./cancelled-a";
+>alpha : Symbol(ca, Decl(values.ts, 0, 12))
+>ca : Symbol(ca, Decl(consumer5.ts, 1, 8))
+>Gamma : Symbol(cg, Decl(values.ts, 3, 1))
+>cg : Symbol(cg, Decl(consumer5.ts, 1, 21))
+
+import { alpha as cba, Gamma as cbg } from "./cancelled-b";
+>alpha : Symbol(alpha, Decl(re-a.ts, 0, 8))
+>cba : Symbol(cba, Decl(consumer5.ts, 2, 8))
+>Gamma : Symbol(Gamma, Decl(re-a.ts, 0, 15))
+>cbg : Symbol(cbg, Decl(consumer5.ts, 2, 22))
+
+import { extraValue as tw, Delta as TwDelta } from "./type-wrapper";
+>extraValue : Symbol(e5, Decl(extra.ts, 0, 12))
+>tw : Symbol(tw, Decl(consumer5.ts, 3, 8))
+>Delta : Symbol(TwDelta, Decl(values.ts, 4, 21))
+>TwDelta : Symbol(TwDelta, Decl(consumer5.ts, 3, 26))
+
+import { extraValue as dv } from "./diamond";
+>extraValue : Symbol(e5, Decl(extra.ts, 0, 12))
+>dv : Symbol(dv, Decl(consumer5.ts, 4, 8))
+
+import { deepValue as dm, omega as dmo } from "./diamond-mid";
+>deepValue : Symbol(dm, Decl(deep.ts, 0, 12))
+>dm : Symbol(dm, Decl(consumer5.ts, 5, 8))
+>omega : Symbol(dmo, Decl(values2.ts, 0, 12))
+>dmo : Symbol(dmo, Decl(consumer5.ts, 5, 25))
+
+import { alpha as saa, beta as sab } from "./sibling-after";
+>alpha : Symbol(ca, Decl(values.ts, 0, 12))
+>saa : Symbol(saa, Decl(consumer5.ts, 6, 8))
+>beta : Symbol(sab, Decl(values.ts, 0, 23))
+>sab : Symbol(sab, Decl(consumer5.ts, 6, 22))
+
+import { alpha as sba, beta as sbb } from "./sibling-before";
+>alpha : Symbol(ca, Decl(values.ts, 0, 12))
+>sba : Symbol(sba, Decl(consumer5.ts, 7, 8))
+>beta : Symbol(beta, Decl(re-beta.ts, 0, 8))
+>sbb : Symbol(sbb, Decl(consumer5.ts, 7, 22))
+
+export const v5 = e5 + ca + cba + dv;
+>v5 : Symbol(v5, Decl(consumer5.ts, 8, 12))
+>e5 : Symbol(e5, Decl(consumer5.ts, 0, 8))
+>ca : Symbol(ca, Decl(consumer5.ts, 1, 8))
+>cba : Symbol(cba, Decl(consumer5.ts, 2, 8))
+>dv : Symbol(dv, Decl(consumer5.ts, 4, 8))
+
+export const g5 = [new cg(), new cbg()];
+>g5 : Symbol(g5, Decl(consumer5.ts, 9, 12))
+>cg : Symbol(cg, Decl(consumer5.ts, 1, 21))
+>cbg : Symbol(cbg, Decl(consumer5.ts, 2, 22))
+
+export const t5 = tw;
+>t5 : Symbol(t5, Decl(consumer5.ts, 10, 12))
+>tw : Symbol(tw, Decl(consumer5.ts, 3, 8))
+
+export const td5: TwDelta = { d: 5 };
+>td5 : Symbol(td5, Decl(consumer5.ts, 11, 12))
+>TwDelta : Symbol(TwDelta, Decl(consumer5.ts, 3, 26))
+>d : Symbol(d, Decl(consumer5.ts, 11, 29))
+
+export const m5 = dm + dmo;
+>m5 : Symbol(m5, Decl(consumer5.ts, 12, 12))
+>dm : Symbol(dm, Decl(consumer5.ts, 5, 8))
+>dmo : Symbol(dmo, Decl(consumer5.ts, 5, 25))
+
+export const s5 = saa + sab() + sba + sbb();
+>s5 : Symbol(s5, Decl(consumer5.ts, 13, 12))
+>saa : Symbol(saa, Decl(consumer5.ts, 6, 8))
+>sab : Symbol(sab, Decl(consumer5.ts, 6, 22))
+>sba : Symbol(sba, Decl(consumer5.ts, 7, 8))
+>sbb : Symbol(sbb, Decl(consumer5.ts, 7, 22))
+
+=== hub.ts ===
+
+export type * from "./values";
+export * from "./extra";
+
+=== hub2.ts ===
+
+export type * from "./values2";
+
+=== importer1.ts ===
+export * from "./hub";
+export const own1 = 1;
+>own1 : Symbol(own1, Decl(importer1.ts, 1, 12))
+
+=== importer2.ts ===
+
+export * from "./hub";
+export * from "./other";
+
+=== importer3.ts ===
+export * from "./hub";
+export { beta } from "./values";
+>beta : Symbol(beta, Decl(importer3.ts, 1, 8))
+
+=== importer4.ts ===
+
+export * from "./hub";
+export * from "./hub2";
+
+=== both.ts ===
+
+export type * from "./values2";
+export * from "./importer2";
+export * from "./values2";
+
+=== dup.ts ===
+
+export type * from "./re-a";
+export type * from "./re-b";
+
+=== dup-outer.ts ===
+
+export * from "./dup";
+export type * from "./re-a";
+
+=== cyc-a.ts ===
+export * from "./cyc-b";
+export const fromA = 1;
+>fromA : Symbol(fromA, Decl(cyc-a.ts, 1, 12))
+
+=== cyc-b.ts ===
+export type * from "./cyc-a";
+export const fromB = 2;
+>fromB : Symbol(fromB, Decl(cyc-b.ts, 1, 12))
+
+=== legacy.d.ts ===
+declare namespace legacy {
+>legacy : Symbol(legacy, Decl(legacy.d.ts, 0, 0))
+
+  const legacyValue: number;
+>legacyValue : Symbol(legacyValue, Decl(legacy.d.ts, 1, 7))
+
+  interface LegacyOptions {
+>LegacyOptions : Symbol(LegacyOptions, Decl(legacy.d.ts, 1, 28))
+
+    on: boolean;
+>on : Symbol(LegacyOptions.on, Decl(legacy.d.ts, 2, 27))
+  }
+}
+export = legacy;
+>legacy : Symbol(legacy, Decl(legacy.d.ts, 0, 0))
+
+=== legacy-hub.ts ===
+
+export type * from "./legacy";
+export * from "./extra";
+
+=== re-extra.ts ===
+export { extraValue } from "./extra";
+>extraValue : Symbol(extraValue, Decl(re-extra.ts, 0, 8))
+
+=== hub-cancels.ts ===
+
+export type * from "./re-extra";
+export * from "./hub";
+
+=== cancelled.ts ===
+
+export type * from "./values";
+export * from "./values";
+
+=== cancelled-a.ts ===
+
+export * from "./cancelled";
+export type * from "./re-b";
+
+=== cancelled-b.ts ===
+
+export type * from "./re-a";
+export * from "./cancelled";
+
+=== type-wrapper.ts ===
+
+export type * from "./hub";
+
+=== diamond.ts ===
+
+export type * from "./extra";
+export * from "./hub";
+
+=== deep.ts ===
+export const deepValue = 6;
+>deepValue : Symbol(deepValue, Decl(deep.ts, 0, 12))
+
+=== mid.ts ===
+
+export * from "./deep";
+
+=== hub-mid.ts ===
+
+export type * from "./values2";
+export * from "./mid";
+
+=== diamond-mid.ts ===
+
+export type * from "./mid";
+export * from "./hub-mid";
+
+=== re-beta.ts ===
+export { beta } from "./values";
+>beta : Symbol(beta, Decl(re-beta.ts, 0, 8))
+
+=== beta-barrel.ts ===
+
+export * from "./re-beta";
+
+=== sibling-after.ts ===
+
+export * from "./hub";
+export * from "./beta-barrel";
+
+=== sibling-before.ts ===
+
+export * from "./beta-barrel";
+export * from "./hub";
+

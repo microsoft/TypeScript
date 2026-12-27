@@ -47,6 +47,7 @@ const semaphore_1 = require("./semaphore");
 const events_1 = require("./events");
 const ContentLength = 'Content-Length: ';
 const CRLF = '\r\n';
+const headerEncoder = new TextEncoder();
 var MessageWriter;
 (function (MessageWriter) {
     function is(value) {
@@ -138,8 +139,12 @@ class WriteableStreamMessageWriter extends AbstractMessageWriter {
     }
     async doWrite(msg, headers, data) {
         try {
-            await this.writable.write(headers.join(''), 'ascii');
-            return this.writable.write(data);
+            // Write the header and body together so each message costs one stream write.
+            const header = headerEncoder.encode(headers.join(''));
+            const message = new Uint8Array(header.byteLength + data.byteLength);
+            message.set(header);
+            message.set(data, header.byteLength);
+            await this.writable.write(message);
         }
         catch (error) {
             this.handleError(error, msg);

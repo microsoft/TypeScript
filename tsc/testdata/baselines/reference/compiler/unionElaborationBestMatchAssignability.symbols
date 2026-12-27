@@ -1,0 +1,32 @@
+//// [tests/cases/compiler/unionElaborationBestMatchAssignability.ts] ////
+
+=== unionElaborationBestMatchAssignability.ts ===
+declare const s: string;
+>s : Symbol(s, Decl(unionElaborationBestMatchAssignability.ts, 0, 13))
+
+type A = { kind: "a"; v: number; q: number };
+>A : Symbol(A, Decl(unionElaborationBestMatchAssignability.ts, 0, 24))
+>kind : Symbol(kind, Decl(unionElaborationBestMatchAssignability.ts, 1, 10))
+>v : Symbol(v, Decl(unionElaborationBestMatchAssignability.ts, 1, 21))
+>q : Symbol(q, Decl(unionElaborationBestMatchAssignability.ts, 1, 32))
+
+type B = { kind: "b"; w: number };
+>B : Symbol(B, Decl(unionElaborationBestMatchAssignability.ts, 1, 45))
+>kind : Symbol(kind, Decl(unionElaborationBestMatchAssignability.ts, 2, 10))
+>w : Symbol(w, Decl(unionElaborationBestMatchAssignability.ts, 2, 21))
+
+type C = { kind: string; v: string };
+>C : Symbol(C, Decl(unionElaborationBestMatchAssignability.ts, 2, 34))
+>kind : Symbol(kind, Decl(unionElaborationBestMatchAssignability.ts, 3, 10))
+>v : Symbol(v, Decl(unionElaborationBestMatchAssignability.ts, 3, 24))
+
+const x: A | B | C = { kind: s, v: 1, q: 1 };
+>x : Symbol(x, Decl(unionElaborationBestMatchAssignability.ts, 4, 5))
+>A : Symbol(A, Decl(unionElaborationBestMatchAssignability.ts, 0, 24))
+>B : Symbol(B, Decl(unionElaborationBestMatchAssignability.ts, 1, 45))
+>C : Symbol(C, Decl(unionElaborationBestMatchAssignability.ts, 2, 34))
+>kind : Symbol(kind, Decl(unionElaborationBestMatchAssignability.ts, 4, 22))
+>s : Symbol(s, Decl(unionElaborationBestMatchAssignability.ts, 0, 13))
+>v : Symbol(v, Decl(unionElaborationBestMatchAssignability.ts, 4, 31))
+>q : Symbol(q, Decl(unionElaborationBestMatchAssignability.ts, 4, 37))
+

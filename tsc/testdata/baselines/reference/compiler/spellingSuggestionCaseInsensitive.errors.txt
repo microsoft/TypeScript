@@ -1,0 +1,9 @@
+a.ts(2,1): error TS2304: Cannot find name 'İ'.
+
+
+==== a.ts (1 errors) ====
+    declare const i: number;
+    İ;
+    ~
+!!! error TS2304: Cannot find name 'İ'.
+    

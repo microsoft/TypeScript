@@ -1,0 +1,97 @@
+//// [tests/cases/compiler/mappedTupleSetElement.ts] ////
+
+=== a.ts ===
+type SetAt<T, K extends keyof T, V> = { [P in keyof T]: P extends K ? V : T[P] };
+>SetAt : SetAt<T, K, V>
+
+type SetWide<T, K extends string, V> = { [P in keyof T]: P extends `${K}` ? V : T[P] };
+>SetWide : SetWide<T, K, V>
+
+type SetSelf<T, V> = { [P in keyof T]: P extends Exclude<P, "0"> ? V : T[P] };
+>SetSelf : SetSelf<T, V>
+
+type Pair = [string, number];
+>Pair : Pair
+
+declare const s1: SetAt<Pair, "1", boolean>;
+>s1 : [string, boolean]
+
+const a: [string, boolean] = s1;
+>a : [string, boolean]
+>s1 : [string, boolean]
+
+const b: [boolean, number] = s1;
+>b : [boolean, number]
+>s1 : [string, boolean]
+
+declare const s0: SetAt<readonly [string, number], "0", boolean>;
+>s0 : readonly [boolean, number]
+
+const c: never = s0;
+>c : never
+>s0 : readonly [boolean, number]
+
+declare const sLen: SetAt<Pair, "length", boolean>;
+>sLen : [string, number]
+
+const d: never = sLen;
+>d : never
+>sLen : [string, number]
+
+declare const sUnion: SetAt<Pair, "0" | "1", boolean>;
+>sUnion : [boolean, boolean]
+
+const e: never = sUnion;
+>e : never
+>sUnion : [boolean, boolean]
+
+declare const sNum: SetAt<Pair, 1, boolean>;
+>sNum : [string, number]
+
+const f: never = sNum;
+>f : never
+>sNum : [string, number]
+
+declare const sOpt: SetAt<[string, number?], "0", boolean>;
+>sOpt : [boolean, (number | undefined)?]
+
+const g: never = sOpt;
+>g : never
+>sOpt : [boolean, (number | undefined)?]
+
+declare const sWide: SetWide<Pair, "1", boolean>;
+>sWide : [string, boolean]
+
+const h: never = sWide;
+>h : never
+>sWide : [string, boolean]
+
+declare const sSelf: SetSelf<Pair, boolean>;
+>sSelf : [string, boolean]
+
+const i: never = sSelf;
+>i : never
+>sSelf : [string, boolean]
+
+declare const sOut: SetWide<Pair, "7", boolean>;
+>sOut : [string, number]
+
+const j: never = sOut;
+>j : never
+>sOut : [string, number]
+
+declare const sNested: SetAt<[[string], { a: number }], "0", boolean>;
+>sNested : [boolean, { a: number; }]
+>a : number
+
+const k: never = sNested;
+>k : never
+>sNested : [boolean, { a: number; }]
+
+declare const sErr: SetAt<[string, Array], "0", boolean>;
+>sErr : any
+
+const l: never = sErr;
+>l : never
+>sErr : any
+

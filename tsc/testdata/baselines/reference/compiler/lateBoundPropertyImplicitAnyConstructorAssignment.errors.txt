@@ -1,0 +1,15 @@
+lateBoundPropertyImplicitAnyConstructorAssignment.ts(3,3): error TS7008: Member '[k]' implicitly has an 'any' type.
+
+
+==== lateBoundPropertyImplicitAnyConstructorAssignment.ts (1 errors) ====
+    declare const k: "foo";
+    class C {
+      [k];
+      ~~~
+!!! error TS7008: Member '[k]' implicitly has an 'any' type.
+      constructor() { this.foo = "x"; }
+    }
+    const c = new C();
+    const s: number = c.foo;
+    const s2: number = c[k];
+    

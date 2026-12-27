@@ -1,0 +1,23 @@
+//// [tests/cases/compiler/missingSemicolonHintLineSeparator.ts] ////
+
+=== missingSemicolonHintLineSeparator.ts ===
+declare const f: number;
+>f : number
+
+f
+>f (1) : any
+>f : number
+
+(1);
+>1 : 1
+
+declare const g: number;
+>g : number
+
+g
+>g(1) : any
+>g : number
+
+(1);
+>1 : 1
+

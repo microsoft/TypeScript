@@ -1,0 +1,43 @@
+//// [tests/cases/compiler/jsConstructorPropertyDiagnostics.ts] ////
+
+=== a.js ===
+export class Declaration {
+>Declaration : Declaration
+
+  constructor() {
+    this.onlyUndefined = undefined;
+>this.onlyUndefined = undefined : undefined
+>this.onlyUndefined : any
+>this : this
+>onlyUndefined : any
+>undefined : undefined
+  }
+}
+
+export const Expression = class {
+>Expression : typeof Expression
+>class {  constructor() {    this.onlyNull = null;  }} : typeof Expression
+
+  constructor() {
+    this.onlyNull = null;
+>this.onlyNull = null : null
+>this.onlyNull : any
+>this : this
+>onlyNull : any
+  }
+};
+
+export class Annotated {
+>Annotated : Annotated
+
+  constructor() {
+    /** @type {number | undefined} */
+    this.value = undefined;
+>this.value = undefined : undefined
+>this.value : number | undefined
+>this : this
+>value : number | undefined
+>undefined : undefined
+  }
+}
+

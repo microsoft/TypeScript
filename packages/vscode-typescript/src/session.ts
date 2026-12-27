@@ -117,7 +117,7 @@ export class SessionManager implements vscode.Disposable {
         }));
     }
 
-    private handleLanguageServerInitialized(exe: ExeInfo): void {
+    private handleLanguageServerInitialized(exe: ExeInfo, token: vscode.CancellationToken): void {
         this.sdk = createTypeScriptSDK(
             exe.version,
             exe.apiPackageJsonPath,
@@ -126,6 +126,7 @@ export class SessionManager implements vscode.Disposable {
                 const client = this.currentSession?.client;
                 return !!client?.isInitialized && isSameTypeScriptInstallation(client.getCurrentExe(), exe);
             },
+            token,
         );
         this.languageServerInitialized.fire(this.sdk);
         void this.syncContentMapperContributions();
@@ -166,7 +167,7 @@ export class SessionManager implements vscode.Disposable {
         const session = new Session(
             context,
             this.outputChannel,
-            exe => this.handleLanguageServerInitialized(exe),
+            (exe, token) => this.handleLanguageServerInitialized(exe, token),
             this.telemetryReporter,
             this.lspMiddleware,
         );
@@ -284,15 +285,15 @@ class Session implements vscode.Disposable {
     constructor(
         context: vscode.ExtensionContext,
         outputChannel: vscode.LogOutputChannel,
-        private readonly onLanguageServerInitialized: (exe: ExeInfo) => void,
+        private readonly onLanguageServerInitialized: (exe: ExeInfo, token: vscode.CancellationToken) => void,
         telemetryReporter: TelemetryReporter,
         lspMiddleware: LspMiddlewareRegistry,
     ) {
         this.client = new Client(
             outputChannel,
-            exe => {
+            (exe, token) => {
                 this.projectStatus?.onLanguageServerInitialized();
-                this.onLanguageServerInitialized(exe);
+                this.onLanguageServerInitialized(exe, token);
             },
             telemetryReporter,
             lspMiddleware,

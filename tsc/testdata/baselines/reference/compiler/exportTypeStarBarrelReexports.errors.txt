@@ -1,0 +1,301 @@
+consumer1.ts(4,19): error TS1362: 'alpha' cannot be used as a value because it was exported using 'export type'.
+consumer1.ts(5,19): error TS1362: 'beta' cannot be used as a value because it was exported using 'export type'.
+consumer1.ts(6,23): error TS1362: 'Gamma' cannot be used as a value because it was exported using 'export type'.
+consumer1.ts(9,23): error TS2339: Property 'alpha' does not exist on type 'typeof import("importer1")'.
+consumer2.ts(3,19): error TS1362: 'alpha' cannot be used as a value because it was exported using 'export type'.
+consumer2.ts(4,19): error TS1362: 'beta' cannot be used as a value because it was exported using 'export type'.
+consumer2.ts(5,19): error TS1362: 'Gamma' cannot be used as a value because it was exported using 'export type'.
+consumer2.ts(7,23): error TS2339: Property 'beta' does not exist on type 'typeof import("importer2")'.
+consumer3.ts(4,19): error TS1362: 'alpha' cannot be used as a value because it was exported using 'export type'.
+consumer3.ts(6,19): error TS1362: 'omega' cannot be used as a value because it was exported using 'export type'.
+consumer3.ts(7,23): error TS1362: 'Psi' cannot be used as a value because it was exported using 'export type'.
+consumer3.ts(8,19): error TS1362: 'Gamma' cannot be used as a value because it was exported using 'export type'.
+consumer3.ts(9,28): error TS1362: 'alpha2' cannot be used as a value because it was exported using 'export type'.
+consumer4.ts(5,10): error TS2305: Module '"./legacy-hub"' has no exported member 'legacyValue'.
+consumer4.ts(6,15): error TS2305: Module '"./legacy-hub"' has no exported member 'LegacyOptions'.
+consumer4.ts(7,19): error TS1362: 'alpha' cannot be used as a value because it was exported using 'export type'.
+consumer4.ts(7,27): error TS1362: 'alpha2' cannot be used as a value because it was exported using 'export type'.
+consumer4.ts(8,23): error TS1362: 'Gamma' cannot be used as a value because it was exported using 'export type'.
+consumer4.ts(9,19): error TS1362: 'Gamma2' cannot be used as a value because it was exported using 'export type'.
+consumer4.ts(10,19): error TS1362: 'fromA' cannot be used as a value because it was exported using 'export type'.
+consumer5.ts(11,19): error TS1362: 'tw' cannot be used as a value because it was exported using 'export type'.
+consumer5.ts(13,19): error TS1362: 'dm' cannot be used as a value because it was exported using 'export type'.
+consumer5.ts(13,24): error TS1362: 'dmo' cannot be used as a value because it was exported using 'export type'.
+consumer5.ts(14,19): error TS1362: 'saa' cannot be used as a value because it was exported using 'export type'.
+consumer5.ts(14,33): error TS1362: 'sba' cannot be used as a value because it was exported using 'export type'.
+legacy-hub.ts(1,20): error TS2498: Module '"legacy"' uses 'export =' and cannot be used with 'export *'.
+
+
+==== values.ts (0 errors) ====
+    export const alpha = 1;
+    export function beta(): number {
+      return 2;
+    }
+    export class Gamma {}
+    export interface Delta {
+      d: number;
+    }
+    
+==== values2.ts (0 errors) ====
+    export const omega = 3;
+    export class Psi {}
+    
+==== extra.ts (0 errors) ====
+    export const extraValue = 4;
+    
+==== other.ts (0 errors) ====
+    export const otherValue = 5;
+    
+==== re-a.ts (0 errors) ====
+    export { alpha, Gamma } from "./values";
+    
+==== re-b.ts (0 errors) ====
+    export { alpha, Gamma } from "./values";
+    
+==== consumer1.ts (4 errors) ====
+    import { alpha, beta, Gamma, extraValue, own1 } from "./importer1";
+    import type { Delta } from "./importer1";
+    import * as ns1 from "./importer1";
+    export const a1 = alpha;
+                      ~~~~~
+!!! error TS1362: 'alpha' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 hub.ts:1:1: 'alpha' was exported here.
+    export const b1 = beta();
+                      ~~~~
+!!! error TS1362: 'beta' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 hub.ts:1:1: 'beta' was exported here.
+    export const g1 = new Gamma();
+                          ~~~~~
+!!! error TS1362: 'Gamma' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 hub.ts:1:1: 'Gamma' was exported here.
+    export const e1 = extraValue + own1;
+    export const d1: Delta = { d: 1 };
+    export const n1 = ns1.alpha;
+                          ~~~~~
+!!! error TS2339: Property 'alpha' does not exist on type 'typeof import("importer1")'.
+    export const n1b = ns1.extraValue;
+    
+==== consumer2.ts (4 errors) ====
+    import { alpha, beta, Gamma, extraValue, otherValue } from "./importer2";
+    import * as ns2 from "./importer2";
+    export const a2 = alpha;
+                      ~~~~~
+!!! error TS1362: 'alpha' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 hub.ts:1:1: 'alpha' was exported here.
+    export const b2 = beta;
+                      ~~~~
+!!! error TS1362: 'beta' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 hub.ts:1:1: 'beta' was exported here.
+    export const g2 = Gamma;
+                      ~~~~~
+!!! error TS1362: 'Gamma' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 hub.ts:1:1: 'Gamma' was exported here.
+    export const e2 = extraValue + otherValue;
+    export const n2 = ns2.beta;
+                          ~~~~
+!!! error TS2339: Property 'beta' does not exist on type 'typeof import("importer2")'.
+    
+==== consumer3.ts (5 errors) ====
+    import { alpha, beta } from "./importer3";
+    import { omega, Psi, Gamma } from "./importer4";
+    import { omega as omega2, Psi as Psi2, alpha as alpha2, extraValue } from "./both";
+    export const a3 = alpha;
+                      ~~~~~
+!!! error TS1362: 'alpha' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 hub.ts:1:1: 'alpha' was exported here.
+    export const b3 = beta();
+    export const o3 = omega;
+                      ~~~~~
+!!! error TS1362: 'omega' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 hub2.ts:1:1: 'omega' was exported here.
+    export const p3 = new Psi();
+                          ~~~
+!!! error TS1362: 'Psi' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 hub2.ts:1:1: 'Psi' was exported here.
+    export const g3 = Gamma;
+                      ~~~~~
+!!! error TS1362: 'Gamma' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 hub.ts:1:1: 'Gamma' was exported here.
+    export const o4 = omega2 + alpha2 + extraValue;
+                               ~~~~~~
+!!! error TS1362: 'alpha2' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 hub.ts:1:1: 'alpha2' was exported here.
+    export const p4 = new Psi2();
+    
+==== consumer4.ts (7 errors) ====
+    import { alpha, Gamma } from "./dup";
+    import { alpha as alpha2, Gamma as Gamma2 } from "./dup-outer";
+    import { fromA, fromB } from "./cyc-b";
+    import { fromA as fromA2, fromB as fromB2 } from "./cyc-a";
+    import { legacyValue, extraValue } from "./legacy-hub";
+             ~~~~~~~~~~~
+!!! error TS2305: Module '"./legacy-hub"' has no exported member 'legacyValue'.
+    import type { LegacyOptions } from "./legacy-hub";
+                  ~~~~~~~~~~~~~
+!!! error TS2305: Module '"./legacy-hub"' has no exported member 'LegacyOptions'.
+    export const a4 = alpha + alpha2;
+                      ~~~~~
+!!! error TS1362: 'alpha' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 dup.ts:2:1: 'alpha' was exported here.
+                              ~~~~~~
+!!! error TS1362: 'alpha2' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 dup.ts:2:1: 'alpha2' was exported here.
+    export const g4 = new Gamma();
+                          ~~~~~
+!!! error TS1362: 'Gamma' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 dup.ts:2:1: 'Gamma' was exported here.
+    export const g5 = Gamma2;
+                      ~~~~~~
+!!! error TS1362: 'Gamma2' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 dup.ts:2:1: 'Gamma2' was exported here.
+    export const c4 = fromA + fromB + fromA2 + fromB2;
+                      ~~~~~
+!!! error TS1362: 'fromA' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 cyc-b.ts:1:1: 'fromA' was exported here.
+    export const l4 = legacyValue + extraValue;
+    export const o5: LegacyOptions = { on: true };
+    
+==== consumer5.ts (5 errors) ====
+    import { extraValue as e5 } from "./hub-cancels";
+    import { alpha as ca, Gamma as cg } from "./cancelled-a";
+    import { alpha as cba, Gamma as cbg } from "./cancelled-b";
+    import { extraValue as tw, Delta as TwDelta } from "./type-wrapper";
+    import { extraValue as dv } from "./diamond";
+    import { deepValue as dm, omega as dmo } from "./diamond-mid";
+    import { alpha as saa, beta as sab } from "./sibling-after";
+    import { alpha as sba, beta as sbb } from "./sibling-before";
+    export const v5 = e5 + ca + cba + dv;
+    export const g5 = [new cg(), new cbg()];
+    export const t5 = tw;
+                      ~~
+!!! error TS1362: 'tw' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 type-wrapper.ts:1:1: 'tw' was exported here.
+    export const td5: TwDelta = { d: 5 };
+    export const m5 = dm + dmo;
+                      ~~
+!!! error TS1362: 'dm' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 diamond-mid.ts:1:1: 'dm' was exported here.
+                           ~~~
+!!! error TS1362: 'dmo' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 hub-mid.ts:1:1: 'dmo' was exported here.
+    export const s5 = saa + sab() + sba + sbb();
+                      ~~~
+!!! error TS1362: 'saa' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 hub.ts:1:1: 'saa' was exported here.
+                                    ~~~
+!!! error TS1362: 'sba' cannot be used as a value because it was exported using 'export type'.
+!!! related TS1377 hub.ts:1:1: 'sba' was exported here.
+    
+==== hub.ts (0 errors) ====
+    export type * from "./values";
+    export * from "./extra";
+    
+==== hub2.ts (0 errors) ====
+    export type * from "./values2";
+    
+==== importer1.ts (0 errors) ====
+    export * from "./hub";
+    export const own1 = 1;
+    
+==== importer2.ts (0 errors) ====
+    export * from "./hub";
+    export * from "./other";
+    
+==== importer3.ts (0 errors) ====
+    export * from "./hub";
+    export { beta } from "./values";
+    
+==== importer4.ts (0 errors) ====
+    export * from "./hub";
+    export * from "./hub2";
+    
+==== both.ts (0 errors) ====
+    export type * from "./values2";
+    export * from "./importer2";
+    export * from "./values2";
+    
+==== dup.ts (0 errors) ====
+    export type * from "./re-a";
+    export type * from "./re-b";
+    
+==== dup-outer.ts (0 errors) ====
+    export * from "./dup";
+    export type * from "./re-a";
+    
+==== cyc-a.ts (0 errors) ====
+    export * from "./cyc-b";
+    export const fromA = 1;
+    
+==== cyc-b.ts (0 errors) ====
+    export type * from "./cyc-a";
+    export const fromB = 2;
+    
+==== legacy.d.ts (0 errors) ====
+    declare namespace legacy {
+      const legacyValue: number;
+      interface LegacyOptions {
+        on: boolean;
+      }
+    }
+    export = legacy;
+    
+==== legacy-hub.ts (1 errors) ====
+    export type * from "./legacy";
+                       ~~~~~~~~~~
+!!! error TS2498: Module '"legacy"' uses 'export =' and cannot be used with 'export *'.
+    export * from "./extra";
+    
+==== re-extra.ts (0 errors) ====
+    export { extraValue } from "./extra";
+    
+==== hub-cancels.ts (0 errors) ====
+    export type * from "./re-extra";
+    export * from "./hub";
+    
+==== cancelled.ts (0 errors) ====
+    export type * from "./values";
+    export * from "./values";
+    
+==== cancelled-a.ts (0 errors) ====
+    export * from "./cancelled";
+    export type * from "./re-b";
+    
+==== cancelled-b.ts (0 errors) ====
+    export type * from "./re-a";
+    export * from "./cancelled";
+    
+==== type-wrapper.ts (0 errors) ====
+    export type * from "./hub";
+    
+==== diamond.ts (0 errors) ====
+    export type * from "./extra";
+    export * from "./hub";
+    
+==== deep.ts (0 errors) ====
+    export const deepValue = 6;
+    
+==== mid.ts (0 errors) ====
+    export * from "./deep";
+    
+==== hub-mid.ts (0 errors) ====
+    export type * from "./values2";
+    export * from "./mid";
+    
+==== diamond-mid.ts (0 errors) ====
+    export type * from "./mid";
+    export * from "./hub-mid";
+    
+==== re-beta.ts (0 errors) ====
+    export { beta } from "./values";
+    
+==== beta-barrel.ts (0 errors) ====
+    export * from "./re-beta";
+    
+==== sibling-after.ts (0 errors) ====
+    export * from "./hub";
+    export * from "./beta-barrel";
+    
+==== sibling-before.ts (0 errors) ====
+    export * from "./beta-barrel";
+    export * from "./hub";
+    
