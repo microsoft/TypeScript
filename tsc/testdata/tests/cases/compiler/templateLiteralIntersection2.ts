@@ -26,3 +26,11 @@ withinAs("a");
 withinAs("ab");
 withinAs("aba");
 withinAs("abavvvva");
+
+type T1 = "true" | `${true & { brand: 1 }}`;
+const a: T1 = "true";
+
+type T2<T extends boolean> = `${T & { length: number }}`;
+const b: T2<true> = "true";
+const c: T2<false> = "false";
+const d: T2<false> = "true";

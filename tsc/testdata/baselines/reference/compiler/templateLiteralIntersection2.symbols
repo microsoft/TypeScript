@@ -56,3 +56,29 @@ withinAs("aba");
 withinAs("abavvvva");
 >withinAs : Symbol(withinAs, Decl(templateLiteralIntersection2.ts, 14, 30))
 
+type T1 = "true" | `${true & { brand: 1 }}`;
+>T1 : Symbol(T1, Decl(templateLiteralIntersection2.ts, 23, 21))
+>brand : Symbol(brand, Decl(templateLiteralIntersection2.ts, 25, 30))
+
+const a: T1 = "true";
+>a : Symbol(a, Decl(templateLiteralIntersection2.ts, 26, 5))
+>T1 : Symbol(T1, Decl(templateLiteralIntersection2.ts, 23, 21))
+
+type T2<T extends boolean> = `${T & { length: number }}`;
+>T2 : Symbol(T2, Decl(templateLiteralIntersection2.ts, 26, 21))
+>T : Symbol(T, Decl(templateLiteralIntersection2.ts, 28, 8))
+>T : Symbol(T, Decl(templateLiteralIntersection2.ts, 28, 8))
+>length : Symbol(length, Decl(templateLiteralIntersection2.ts, 28, 37))
+
+const b: T2<true> = "true";
+>b : Symbol(b, Decl(templateLiteralIntersection2.ts, 29, 5))
+>T2 : Symbol(T2, Decl(templateLiteralIntersection2.ts, 26, 21))
+
+const c: T2<false> = "false";
+>c : Symbol(c, Decl(templateLiteralIntersection2.ts, 30, 5))
+>T2 : Symbol(T2, Decl(templateLiteralIntersection2.ts, 26, 21))
+
+const d: T2<false> = "true";
+>d : Symbol(d, Decl(templateLiteralIntersection2.ts, 31, 5))
+>T2 : Symbol(T2, Decl(templateLiteralIntersection2.ts, 26, 21))
+
