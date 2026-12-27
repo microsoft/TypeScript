@@ -808,10 +808,17 @@ func (b *NodeBuilderImpl) createAccessFromSymbolChain(chain []*ast.Symbol, index
 		if name != nil && ast.IsComputedPropertyName(name) && ast.IsEntityName(name.Expression()) {
 			lhs := b.createAccessFromSymbolChain(chain, index-1, stopper, overrideTypeArguments)
 			if ast.IsEntityName(lhs) {
-				return b.f.NewIndexedAccessTypeNode(
-					b.f.NewParenthesizedTypeNode(b.f.NewTypeQueryNode(lhs, nil)),
-					b.f.NewTypeQueryNode(name.Expression(), nil),
-				)
+				// The key expression belongs to the declaration's file, so it can't be reused here.
+				// Resolve its symbol and build a fresh, tracked reference instead.
+				keySymbol := b.ch.resolveEntityName(name.Expression(), ast.SymbolFlagsValue, true /*ignoreErrors*/, false /*dontResolveAlias*/, nil)
+				if keySymbol != nil {
+					if keyType := b.symbolToTypeNode(keySymbol, ast.SymbolFlagsValue, nil); keyType != nil {
+						return b.f.NewIndexedAccessTypeNode(
+							b.f.NewParenthesizedTypeNode(b.f.NewTypeQueryNode(lhs, nil)),
+							keyType,
+						)
+					}
+				}
 			}
 			return lhs
 		}
