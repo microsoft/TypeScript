@@ -1,0 +1,21 @@
+//// [tests/cases/compiler/templateLiteralUnionBaseCycle.ts] ////
+
+=== index.ts ===
+type U<T> = "a" | `${string & T}`;
+>U : Symbol(U, Decl(index.ts, 0, 0))
+>T : Symbol(T, Decl(index.ts, 0, 7))
+>T : Symbol(T, Decl(index.ts, 0, 7))
+
+interface B extends Box<U<B>> { x: number; }
+>B : Symbol(B, Decl(index.ts, 0, 34))
+>Box : Symbol(Box, Decl(index.ts, 1, 44))
+>U : Symbol(U, Decl(index.ts, 0, 0))
+>B : Symbol(B, Decl(index.ts, 0, 34))
+>x : Symbol(B.x, Decl(index.ts, 1, 31))
+
+interface Box<T> { v: T; }
+>Box : Symbol(Box, Decl(index.ts, 1, 44))
+>T : Symbol(T, Decl(index.ts, 2, 14))
+>v : Symbol(Box.v, Decl(index.ts, 2, 18))
+>T : Symbol(T, Decl(index.ts, 2, 14))
+

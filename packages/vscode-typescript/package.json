@@ -6,7 +6,7 @@
     "description": "%description%",
     "icon": "logo.png",
     "private": true,
-    "version": "1.0.2",
+    "version": "1.1.0",
     "type": "commonjs",
     "l10n": "./l10n",
     "repository": {
@@ -417,7 +417,6 @@
     "devDependencies": {
         "@typescript/typescript": "7.1.0",
         "@types/vscode": "~1.125.0",
-        "@typescript/bundled-typescript": "npm:typescript@7.0.2",
         "@vscode/vsce": "4.1.1",
         "@vscode/wasm-wasi": "^1.0.2",
         "esbuild": "^0.28.2"

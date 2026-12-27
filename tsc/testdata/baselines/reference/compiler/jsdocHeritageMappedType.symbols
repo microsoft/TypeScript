@@ -1,0 +1,43 @@
+//// [tests/cases/compiler/jsdocHeritageMappedType.ts] ////
+
+=== a.js ===
+/** @template T */
+class Base {}
+>Base : Symbol(Base, Decl(a.js, 0, 0))
+
+/** @extends {Base<{ [K in string]: K }>} */
+class ExtendsMapped extends Base {}
+>ExtendsMapped : Symbol(ExtendsMapped, Decl(a.js, 1, 13))
+>Base : Symbol(Base, Decl(a.js, 0, 0))
+
+/** @augments {Base<{ [K in string]: K }>} */
+class AugmentsMapped extends Base {}
+>AugmentsMapped : Symbol(AugmentsMapped, Decl(a.js, 4, 35))
+>Base : Symbol(Base, Decl(a.js, 0, 0))
+
+/** @typedef {{ open: (value: number) => void, close: () => void }} Events */
+
+/** @extends {Base<{ [K in keyof Events]: Parameters<Events[K]> }>} */
+class ExtendsKeyof extends Base {}
+>ExtendsKeyof : Symbol(ExtendsKeyof, Decl(a.js, 7, 36))
+>Base : Symbol(Base, Decl(a.js, 0, 0))
+
+/** @augments {Base<{ [K in keyof Events]: Parameters<Events[K]> }>} */
+class AugmentsKeyof extends Base {}
+>AugmentsKeyof : Symbol(AugmentsKeyof, Decl(a.js, 12, 34))
+>Base : Symbol(Base, Decl(a.js, 0, 0))
+
+/** @extends {Base<{ [K in "first" | "second" as `get${K}`]?: K }>} */
+class RenamedKeys extends Base {}
+>RenamedKeys : Symbol(RenamedKeys, Decl(a.js, 15, 35))
+>Base : Symbol(Base, Decl(a.js, 0, 0))
+
+/** @extends {Base<{ [K in string]: { [P in K]: P } }>} */
+class NestedMapped extends Base {}
+>NestedMapped : Symbol(NestedMapped, Decl(a.js, 18, 33))
+>Base : Symbol(Base, Decl(a.js, 0, 0))
+
+/** @type {{ [K in string]: K }} */
+let value = {};
+>value : Symbol(value, Decl(a.js, 24, 3))
+

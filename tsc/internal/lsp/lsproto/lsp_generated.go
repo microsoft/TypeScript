@@ -8809,6 +8809,9 @@ type InitializationOptions struct {
 	// RunExternalCode allows configured content mappers to launch external plugin processes. The client should set this only for trusted workspaces. It mirrors the --runExternalCode CLI flag.
 	RunExternalCode *bool `json:"runExternalCode,omitzero"`
 
+	// If set, replaces a bare `node` command in a content mapper's `exec`.
+	NodeExecutablePath *string `json:"nodeExecutablePath,omitzero"`
+
 	// The level at which we track flaky diagnostics, if at all.
 	TrackFlakyDiagnostics *DiagnosticFlakeLogLevel `json:"trackFlakyDiagnostics,omitzero"`
 }

@@ -406,6 +406,10 @@ func (l *LanguageService) getCompletionsAtPosition(
 	triggerCharacter *string,
 	includeSymbols bool,
 ) (*CompletionList, error) {
+	if position < 0 || position > len(file.Text()) {
+		return nil, nil
+	}
+
 	_, previousToken := getRelevantTokens(position, file)
 	if triggerCharacter != nil && !IsInString(file, position, previousToken) && !isValidTrigger(file, *triggerCharacter, previousToken, position) {
 		return nil, nil
@@ -1989,6 +1993,13 @@ func (l *LanguageService) getCompletionEntriesFromSymbols(
 			continue
 		}
 
+		// Non-identifier names require rewriting a property access to an element access (e.g. `ns["a b"]`).
+		// Without a property access to rewrite (such as in a qualified type name), the name cannot be inserted.
+		if needsConvertPropertyAccess && data.propertyAccessToConvert == nil && !originIsThisTypeNode(origin) &&
+			(data.completionKind == CompletionKindPropertyAccess || data.completionKind == CompletionKindGlobal) {
+			continue
+		}
+
 		// When in a value location in a JS file, ignore symbols that definitely seem to be type-only.
 		if !data.isTypeOnlyLocation && ast.IsSourceFileJS(file) && symbolAppearsToBeTypeOnly(symbol, typeChecker) {
 			continue
@@ -3169,7 +3180,7 @@ func shouldIncludeSymbol(
 
 	allFlags = allFlags | symbolOrigin.CombinedLocalAndExportSymbolFlags()
 	if symbol.Flags()&ast.SymbolFlagsAlias != 0 {
-		allFlags = allFlags | typeChecker.GetSymbolFlags(symbol)
+		allFlags = allFlags | typeChecker.GetSymbolFlags(symbol, false /*excludeTypeOnlyMeanings*/)
 	}
 
 	// import m = /**/ <-- It can only access namespace (if typing import = x. this would get member symbols and not namespace)
@@ -3214,8 +3225,9 @@ func getCompletionEntryDisplayNameForSymbol(
 	}
 
 	variant := core.IfElse(isJsxIdentifierExpected, core.LanguageVariantJSX, core.LanguageVariantStandard)
-	// name is a valid identifier or private identifier text
+	// name is a valid identifier, JSX namespaced name, or private identifier text
 	if scanner.IsIdentifierText(name, variant) ||
+		isJsxIdentifierExpected && isJsxNamespacedName(name) ||
 		symbol.ValueDeclaration() != nil && ast.IsPrivateIdentifierClassElementDeclaration(symbol.ValueDeclaration()) {
 		return name, false
 	}
@@ -3245,6 +3257,11 @@ func getCompletionEntryDisplayNameForSymbol(
 	default:
 		panic(fmt.Sprintf("Unexpected completion kind: %v", completionKind))
 	}
+}
+
+func isJsxNamespacedName(name string) bool {
+	ns, local, ok := strings.Cut(name, ":")
+	return ok && scanner.IsIdentifierText(ns, core.LanguageVariantJSX) && scanner.IsIdentifierText(local, core.LanguageVariantJSX)
 }
 
 // !!! refactor symbolOriginInfo so that we can tell the difference between flags and the kind of data it has

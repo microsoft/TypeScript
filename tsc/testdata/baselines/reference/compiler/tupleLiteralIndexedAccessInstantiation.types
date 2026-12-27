@@ -1,0 +1,141 @@
+//// [tests/cases/compiler/tupleLiteralIndexedAccessInstantiation.ts] ////
+
+=== a.ts ===
+type Nested<T extends readonly unknown[]> = {
+>Nested : Nested<T>
+
+  first: T[0];
+>first : T[0]
+
+  second: T[1];
+>second : T[1]
+
+  len: T["length"];
+>len : T["length"]
+
+  third: T[2];
+>third : T[2]
+
+  str1: T["1"];
+>str1 : T["1"]
+
+  padded: T["01"];
+>padded : T["01"]
+
+};
+
+type Get<T extends readonly unknown[], K extends keyof T> = { v: T[keyof T & K] };
+>Get : Get<T, K>
+>v : T[keyof T & K]
+
+declare const fixed: Nested<[string, number]>;
+>fixed : Nested<[string, number]>
+
+const a: number = fixed.first;
+>a : number
+>fixed.first : string
+>fixed : Nested<[string, number]>
+>first : string
+
+const b: string = fixed.second;
+>b : string
+>fixed.second : number
+>fixed : Nested<[string, number]>
+>second : number
+
+const c: 3 = fixed.len;
+>c : 3
+>fixed.len : 2
+>fixed : Nested<[string, number]>
+>len : 2
+
+const d: never = fixed.third;
+>d : never
+>fixed.third : undefined
+>fixed : Nested<[string, number]>
+>third : undefined
+
+const e: string = fixed.str1;
+>e : string
+>fixed.str1 : number
+>fixed : Nested<[string, number]>
+>str1 : number
+
+const f: never = fixed.padded;
+>f : never
+>fixed.padded : unknown
+>fixed : Nested<[string, number]>
+>padded : unknown
+
+declare const g0: Get<[string, number], "0">;
+>g0 : Get<[string, number], "0">
+
+declare const g1: Get<[string, number], 1>;
+>g1 : Get<[string, number], 1>
+
+declare const gl: Get<[string, number], "length">;
+>gl : Get<[string, number], "length">
+
+const g: number = g0.v;
+>g : number
+>g0.v : string
+>g0 : Get<[string, number], "0">
+>v : string
+
+const h: string = g1.v;
+>h : string
+>g1.v : number
+>g1 : Get<[string, number], 1>
+>v : number
+
+const i: 3 = gl.v;
+>i : 3
+>gl.v : 2
+>gl : Get<[string, number], "length">
+>v : 2
+
+declare const opt: Nested<[string, number?]>;
+>opt : Nested<[string, (number | undefined)?]>
+
+const j: number = opt.second;
+>j : number
+>opt.second : number | undefined
+>opt : Nested<[string, (number | undefined)?]>
+>second : number | undefined
+
+const k: 3 = opt.len;
+>k : 3
+>opt.len : 1 | 2
+>opt : Nested<[string, (number | undefined)?]>
+>len : 1 | 2
+
+declare const rest: Nested<[string, ...number[]]>;
+>rest : Nested<[string, ...number[]]>
+
+const l: string = rest.second;
+>l : string
+>rest.second : number
+>rest : Nested<[string, ...number[]]>
+>second : number
+
+const m: 3 = rest.len;
+>m : 3
+>rest.len : number
+>rest : Nested<[string, ...number[]]>
+>len : number
+
+declare const ro: Nested<readonly [boolean, bigint]>;
+>ro : Nested<readonly [boolean, bigint]>
+
+const n: string = ro.second;
+>n : string
+>ro.second : bigint
+>ro : Nested<readonly [boolean, bigint]>
+>second : bigint
+
+const o: 1 = ro.len;
+>o : 1
+>ro.len : 2
+>ro : Nested<readonly [boolean, bigint]>
+>len : 2
+

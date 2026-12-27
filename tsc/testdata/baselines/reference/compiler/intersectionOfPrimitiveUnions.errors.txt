@@ -1,0 +1,134 @@
+a.ts(1,7): error TS2322: Type '"zzz"' is not assignable to type '"b" | "d" | 1 | 2'.
+a.ts(2,7): error TS2322: Type '"zzz"' is not assignable to type '"a" | "c" | 1 | 3'.
+a.ts(3,7): error TS2322: Type '"zzz"' is not assignable to type '1 | 2n | true'.
+a.ts(4,7): error TS2322: Type '"zzz"' is not assignable to type '"b" | "c" | 1 | 2'.
+a.ts(6,7): error TS2322: Type '"zzz"' is not assignable to type 'never'.
+a.ts(10,7): error TS2322: Type '"zzz"' is not assignable to type '"q" | E.A | E.C'.
+a.ts(11,7): error TS2322: Type '"zzz"' is not assignable to type '1 | S'.
+a.ts(12,7): error TS2322: Type '"zzz"' is not assignable to type '"k" | E.B'.
+a.ts(16,7): error TS2322: Type '"zzz"' is not assignable to type '"k" | unique symbol | unique symbol'.
+a.ts(23,7): error TS2375: Type '{ a: "x" | undefined; }' is not assignable to type '{ a?: "x"; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'a' are incompatible.
+    Type '"x" | undefined' is not assignable to type '"x"'.
+      Type 'undefined' is not assignable to type '"x"'.
+a.ts(24,7): error TS2375: Type '{ a: ("x" | undefined) & M; }' is not assignable to type '{ a?: "x"; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'a' are incompatible.
+    Type '"x" | undefined' is not assignable to type '"x"'.
+      Type 'undefined' is not assignable to type '"x"'.
+a.ts(25,7): error TS2375: Type '{ a: M & typeof p.b; }' is not assignable to type '{ a?: "x"; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'a' are incompatible.
+    Type '"x" | undefined' is not assignable to type '"x"'.
+      Type 'undefined' is not assignable to type '"x"'.
+a.ts(26,7): error TS2375: Type '{ a: M & ("x" | undefined) & ("x" | "y" | undefined); }' is not assignable to type '{ a?: "x"; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'a' are incompatible.
+    Type '"x" | undefined' is not assignable to type '"x"'.
+      Type 'undefined' is not assignable to type '"x"'.
+a.ts(27,7): error TS2322: Type '"zzz"' is not assignable to type '1'.
+a.ts(31,7): error TS2322: Type 'string' is not assignable to type 'number'.
+  Type 'string' is not assignable to type 'number'.
+a.ts(32,7): error TS2322: Type 'string' is not assignable to type 'number'.
+  Type 'string' is not assignable to type 'number'.
+a.ts(38,7): error TS2322: Type '"zzz"' is not assignable to type '"005" | "015" | "025" | "035" | "045" | "055" | "065" | "075" | "085" | "095" | "105" | "115" | "125" | "135" | "145" | "155" | "165" | "175" | "185" | "195" | "205" | "215" | "225" | ... 76 more ... | "995"'.
+a.ts(39,7): error TS2322: Type '"zzz"' is not assignable to type '"101" | "103" | "105" | "107" | "109" | "111" | "113" | "115" | "117" | "119" | "121" | "123" | "125" | "127" | "129" | "131" | "133" | "135" | "137" | "139" | "141" | "143" | "145" | ... 76 more ... | "299"'.
+a.ts(40,7): error TS2322: Type '"zzz"' is not assignable to type '"900" | "901" | "902" | "903" | "904" | "905" | "906" | "907" | "908" | "909" | "910" | "911" | "912" | "913" | "914" | "915" | "916" | "917" | "918" | "919" | "920" | "921" | "922" | ... 76 more ... | "999"'.
+a.ts(42,7): error TS2322: Type 'false' is not assignable to type 'true'.
+
+
+==== a.ts (20 errors) ====
+    const mixed1: ("b" | "d" | number) & (string | 1 | 2) = "zzz";
+          ~~~~~~
+!!! error TS2322: Type '"zzz"' is not assignable to type '"b" | "d" | 1 | 2'.
+    const mixed2: (1 | 3 | string) & (number | "a" | "c") = "zzz";
+          ~~~~~~
+!!! error TS2322: Type '"zzz"' is not assignable to type '"a" | "c" | 1 | 3'.
+    const mixed3: (2n | 1 | "x" | boolean) & (bigint | number | true) = "zzz";
+          ~~~~~~
+!!! error TS2322: Type '"zzz"' is not assignable to type '1 | 2n | true'.
+    const three: ("a" | "b" | "c" | 1 | 2) & (string | 1 | 2 | 3) & ("c" | "b" | number) = "zzz";
+          ~~~~~
+!!! error TS2322: Type '"zzz"' is not assignable to type '"b" | "c" | 1 | 2'.
+    
+    const disjoint: ("a" | "b") & (1 | 2) = "zzz";
+          ~~~~~~~~
+!!! error TS2322: Type '"zzz"' is not assignable to type 'never'.
+    
+    enum E { A, B, C }
+    enum S { X = "x", Y = "y" }
+    const enums1: (E.C | E.A | string) & (number | "q") = "zzz";
+          ~~~~~~
+!!! error TS2322: Type '"zzz"' is not assignable to type '"q" | E.A | E.C'.
+    const enums2: (S.Y | S.X | 1) & (string | number) = "zzz";
+          ~~~~~~
+!!! error TS2322: Type '"zzz"' is not assignable to type '1 | S'.
+    const enums3: (E.B | "k") & (E | "k" | "m") = "zzz";
+          ~~~~~~
+!!! error TS2322: Type '"zzz"' is not assignable to type '"k" | E.B'.
+    
+    declare const s1: unique symbol;
+    declare const s2: unique symbol;
+    const symbols: (typeof s2 | typeof s1 | "k") & (symbol | "k" | "q") = "zzz";
+          ~~~~~~~
+!!! error TS2322: Type '"zzz"' is not assignable to type '"k" | unique symbol | unique symbol'.
+    
+    type P = { a?: "x" | "y"; b?: "x" | "z" };
+    declare const p: P;
+    type M = typeof p.a;
+    declare function id<T>(x: T): T;
+    const missing1 = id<M & ("x" | undefined)>(undefined);
+    const missing2: { a?: "x" } = { a: missing1 };
+          ~~~~~~~~
+!!! error TS2375: Type '{ a: "x" | undefined; }' is not assignable to type '{ a?: "x"; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+!!! error TS2375:   Types of property 'a' are incompatible.
+!!! error TS2375:     Type '"x" | undefined' is not assignable to type '"x"'.
+!!! error TS2375:       Type 'undefined' is not assignable to type '"x"'.
+    const missing3: { a?: "x" } = { a: undefined as ("x" | undefined) & M };
+          ~~~~~~~~
+!!! error TS2375: Type '{ a: ("x" | undefined) & M; }' is not assignable to type '{ a?: "x"; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+!!! error TS2375:   Types of property 'a' are incompatible.
+!!! error TS2375:     Type '"x" | undefined' is not assignable to type '"x"'.
+!!! error TS2375:       Type 'undefined' is not assignable to type '"x"'.
+    const missing4: { a?: "x" } = { a: undefined as M & typeof p.b };
+          ~~~~~~~~
+!!! error TS2375: Type '{ a: M & typeof p.b; }' is not assignable to type '{ a?: "x"; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+!!! error TS2375:   Types of property 'a' are incompatible.
+!!! error TS2375:     Type '"x" | undefined' is not assignable to type '"x"'.
+!!! error TS2375:       Type 'undefined' is not assignable to type '"x"'.
+    const missing5: { a?: "x" } = { a: undefined as M & ("x" | undefined) & ("x" | "y" | undefined) };
+          ~~~~~~~~
+!!! error TS2375: Type '{ a: M & ("x" | undefined) & ("x" | "y" | undefined); }' is not assignable to type '{ a?: "x"; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+!!! error TS2375:   Types of property 'a' are incompatible.
+!!! error TS2375:     Type '"x" | undefined' is not assignable to type '"x"'.
+!!! error TS2375:       Type 'undefined' is not assignable to type '"x"'.
+    const missing6: (undefined | 1) & (number | null) = "zzz";
+          ~~~~~~~~
+!!! error TS2322: Type '"zzz"' is not assignable to type '1'.
+    declare const left: { a: "x" | "y"; b: "x" | "y" };
+    declare const right: { a?: M & ("x" | undefined); b?: ("x" | undefined) & M };
+    const spread = { ...left, ...right };
+    const spreadA: number = spread.a;
+          ~~~~~~~
+!!! error TS2322: Type 'string' is not assignable to type 'number'.
+!!! error TS2322:   Type 'string' is not assignable to type 'number'.
+    const spreadB: number = spread.b;
+          ~~~~~~~
+!!! error TS2322: Type 'string' is not assignable to type 'number'.
+!!! error TS2322:   Type 'string' is not assignable to type 'number'.
+    
+    type D = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+    type K3 = `${D}${D}${D}`;
+    type K3Five = `${D}${D}5`;
+    type K3Odd = `${D}${D}${"1" | "3" | "5" | "7" | "9"}`;
+    const large1: K3 & (K3Five | 7 | "x") = "zzz";
+          ~~~~~~
+!!! error TS2322: Type '"zzz"' is not assignable to type '"005" | "015" | "025" | "035" | "045" | "055" | "065" | "075" | "085" | "095" | "105" | "115" | "125" | "135" | "145" | "155" | "165" | "175" | "185" | "195" | "205" | "215" | "225" | ... 76 more ... | "995"'.
+    const large2: (K3 | 1) & (K3Odd | number) & (`${"1" | "2"}${D}${D}` | 2) = "zzz";
+          ~~~~~~
+!!! error TS2322: Type '"zzz"' is not assignable to type '"101" | "103" | "105" | "107" | "109" | "111" | "113" | "115" | "117" | "119" | "121" | "123" | "125" | "127" | "129" | "131" | "133" | "135" | "137" | "139" | "141" | "143" | "145" | ... 76 more ... | "299"'.
+    const large3: (K3 | 1) & (string | 2) & (`9${D}${D}` | number) = "zzz";
+          ~~~~~~
+!!! error TS2322: Type '"zzz"' is not assignable to type '"900" | "901" | "902" | "903" | "904" | "905" | "906" | "907" | "908" | "909" | "910" | "911" | "912" | "913" | "914" | "915" | "916" | "917" | "918" | "919" | "920" | "921" | "922" | ... 76 more ... | "999"'.
+    type BigOk = K3 & K3Odd extends K3Odd ? (K3Odd extends K3 & K3Odd ? true : false) : false;
+    const bigOk: BigOk = false;
+          ~~~~~
+!!! error TS2322: Type 'false' is not assignable to type 'true'.
+    

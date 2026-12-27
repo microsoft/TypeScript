@@ -1,0 +1,161 @@
+//// [tests/cases/compiler/tupleLiteralIndexedAccessInstantiation.ts] ////
+
+=== a.ts ===
+type Nested<T extends readonly unknown[]> = {
+>Nested : Symbol(Nested, Decl(a.ts, 0, 0))
+>T : Symbol(T, Decl(a.ts, 0, 12))
+
+  first: T[0];
+>first : Symbol(first, Decl(a.ts, 0, 45))
+>T : Symbol(T, Decl(a.ts, 0, 12))
+
+  second: T[1];
+>second : Symbol(second, Decl(a.ts, 1, 14))
+>T : Symbol(T, Decl(a.ts, 0, 12))
+
+  len: T["length"];
+>len : Symbol(len, Decl(a.ts, 2, 15))
+>T : Symbol(T, Decl(a.ts, 0, 12))
+
+  third: T[2];
+>third : Symbol(third, Decl(a.ts, 3, 19))
+>T : Symbol(T, Decl(a.ts, 0, 12))
+
+  str1: T["1"];
+>str1 : Symbol(str1, Decl(a.ts, 4, 14))
+>T : Symbol(T, Decl(a.ts, 0, 12))
+
+  padded: T["01"];
+>padded : Symbol(padded, Decl(a.ts, 5, 15))
+>T : Symbol(T, Decl(a.ts, 0, 12))
+
+};
+
+type Get<T extends readonly unknown[], K extends keyof T> = { v: T[keyof T & K] };
+>Get : Symbol(Get, Decl(a.ts, 7, 2))
+>T : Symbol(T, Decl(a.ts, 9, 9))
+>K : Symbol(K, Decl(a.ts, 9, 38))
+>T : Symbol(T, Decl(a.ts, 9, 9))
+>v : Symbol(v, Decl(a.ts, 9, 61))
+>T : Symbol(T, Decl(a.ts, 9, 9))
+>T : Symbol(T, Decl(a.ts, 9, 9))
+>K : Symbol(K, Decl(a.ts, 9, 38))
+
+declare const fixed: Nested<[string, number]>;
+>fixed : Symbol(fixed, Decl(a.ts, 11, 13))
+>Nested : Symbol(Nested, Decl(a.ts, 0, 0))
+
+const a: number = fixed.first;
+>a : Symbol(a, Decl(a.ts, 12, 5))
+>fixed.first : Symbol(first, Decl(a.ts, 0, 45))
+>fixed : Symbol(fixed, Decl(a.ts, 11, 13))
+>first : Symbol(first, Decl(a.ts, 0, 45))
+
+const b: string = fixed.second;
+>b : Symbol(b, Decl(a.ts, 13, 5))
+>fixed.second : Symbol(second, Decl(a.ts, 1, 14))
+>fixed : Symbol(fixed, Decl(a.ts, 11, 13))
+>second : Symbol(second, Decl(a.ts, 1, 14))
+
+const c: 3 = fixed.len;
+>c : Symbol(c, Decl(a.ts, 14, 5))
+>fixed.len : Symbol(len, Decl(a.ts, 2, 15))
+>fixed : Symbol(fixed, Decl(a.ts, 11, 13))
+>len : Symbol(len, Decl(a.ts, 2, 15))
+
+const d: never = fixed.third;
+>d : Symbol(d, Decl(a.ts, 15, 5))
+>fixed.third : Symbol(third, Decl(a.ts, 3, 19))
+>fixed : Symbol(fixed, Decl(a.ts, 11, 13))
+>third : Symbol(third, Decl(a.ts, 3, 19))
+
+const e: string = fixed.str1;
+>e : Symbol(e, Decl(a.ts, 16, 5))
+>fixed.str1 : Symbol(str1, Decl(a.ts, 4, 14))
+>fixed : Symbol(fixed, Decl(a.ts, 11, 13))
+>str1 : Symbol(str1, Decl(a.ts, 4, 14))
+
+const f: never = fixed.padded;
+>f : Symbol(f, Decl(a.ts, 17, 5))
+>fixed.padded : Symbol(padded, Decl(a.ts, 5, 15))
+>fixed : Symbol(fixed, Decl(a.ts, 11, 13))
+>padded : Symbol(padded, Decl(a.ts, 5, 15))
+
+declare const g0: Get<[string, number], "0">;
+>g0 : Symbol(g0, Decl(a.ts, 19, 13))
+>Get : Symbol(Get, Decl(a.ts, 7, 2))
+
+declare const g1: Get<[string, number], 1>;
+>g1 : Symbol(g1, Decl(a.ts, 20, 13))
+>Get : Symbol(Get, Decl(a.ts, 7, 2))
+
+declare const gl: Get<[string, number], "length">;
+>gl : Symbol(gl, Decl(a.ts, 21, 13))
+>Get : Symbol(Get, Decl(a.ts, 7, 2))
+
+const g: number = g0.v;
+>g : Symbol(g, Decl(a.ts, 22, 5))
+>g0.v : Symbol(v, Decl(a.ts, 9, 61))
+>g0 : Symbol(g0, Decl(a.ts, 19, 13))
+>v : Symbol(v, Decl(a.ts, 9, 61))
+
+const h: string = g1.v;
+>h : Symbol(h, Decl(a.ts, 23, 5))
+>g1.v : Symbol(v, Decl(a.ts, 9, 61))
+>g1 : Symbol(g1, Decl(a.ts, 20, 13))
+>v : Symbol(v, Decl(a.ts, 9, 61))
+
+const i: 3 = gl.v;
+>i : Symbol(i, Decl(a.ts, 24, 5))
+>gl.v : Symbol(v, Decl(a.ts, 9, 61))
+>gl : Symbol(gl, Decl(a.ts, 21, 13))
+>v : Symbol(v, Decl(a.ts, 9, 61))
+
+declare const opt: Nested<[string, number?]>;
+>opt : Symbol(opt, Decl(a.ts, 26, 13))
+>Nested : Symbol(Nested, Decl(a.ts, 0, 0))
+
+const j: number = opt.second;
+>j : Symbol(j, Decl(a.ts, 27, 5))
+>opt.second : Symbol(second, Decl(a.ts, 1, 14))
+>opt : Symbol(opt, Decl(a.ts, 26, 13))
+>second : Symbol(second, Decl(a.ts, 1, 14))
+
+const k: 3 = opt.len;
+>k : Symbol(k, Decl(a.ts, 28, 5))
+>opt.len : Symbol(len, Decl(a.ts, 2, 15))
+>opt : Symbol(opt, Decl(a.ts, 26, 13))
+>len : Symbol(len, Decl(a.ts, 2, 15))
+
+declare const rest: Nested<[string, ...number[]]>;
+>rest : Symbol(rest, Decl(a.ts, 30, 13))
+>Nested : Symbol(Nested, Decl(a.ts, 0, 0))
+
+const l: string = rest.second;
+>l : Symbol(l, Decl(a.ts, 31, 5))
+>rest.second : Symbol(second, Decl(a.ts, 1, 14))
+>rest : Symbol(rest, Decl(a.ts, 30, 13))
+>second : Symbol(second, Decl(a.ts, 1, 14))
+
+const m: 3 = rest.len;
+>m : Symbol(m, Decl(a.ts, 32, 5))
+>rest.len : Symbol(len, Decl(a.ts, 2, 15))
+>rest : Symbol(rest, Decl(a.ts, 30, 13))
+>len : Symbol(len, Decl(a.ts, 2, 15))
+
+declare const ro: Nested<readonly [boolean, bigint]>;
+>ro : Symbol(ro, Decl(a.ts, 34, 13))
+>Nested : Symbol(Nested, Decl(a.ts, 0, 0))
+
+const n: string = ro.second;
+>n : Symbol(n, Decl(a.ts, 35, 5))
+>ro.second : Symbol(second, Decl(a.ts, 1, 14))
+>ro : Symbol(ro, Decl(a.ts, 34, 13))
+>second : Symbol(second, Decl(a.ts, 1, 14))
+
+const o: 1 = ro.len;
+>o : Symbol(o, Decl(a.ts, 36, 5))
+>ro.len : Symbol(len, Decl(a.ts, 2, 15))
+>ro : Symbol(ro, Decl(a.ts, 34, 13))
+>len : Symbol(len, Decl(a.ts, 2, 15))
+

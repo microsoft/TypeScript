@@ -115,6 +115,7 @@ const { values: rawOptions } = parseArgs({
         forRelease: { type: "boolean" },
         respectGoEnv: { type: "boolean" },
         vscodeTypescriptRelease: { type: "boolean" },
+        typeScriptVersion: { type: "string" },
         prBuild: { type: "boolean" },
         platform: { type: "string" },
 
@@ -796,6 +797,8 @@ export const generateAPIDiff = task({
 
 const vendorJsonrpcDir = "packages/typescript/vendor/vscode-jsonrpc";
 const vendorJsonrpcSrc = "node_modules/vscode-jsonrpc";
+// Applied to the vendored copy after it is copied from the installed package.
+const vendorJsonrpcPatch = "packages/typescript/patches/vscode-jsonrpc.patch";
 // Files copied verbatim from the installed vscode-jsonrpc package into the
 // vendored copy. Only the runtime files needed by the API's vscode-jsonrpc
 // import (lib + typings + package.json) plus license/readme are vendored.
@@ -808,7 +811,7 @@ async function runGenerateVendor() {
     if (!fs.existsSync(src)) {
         throw new Error(`${vendorJsonrpcSrc} is not installed; run \`npm ci\` first.`);
     }
-    const manifest = new GeneratedFile(path.join(dest, "package.json"), [__filename, path.join(src, "package.json")]);
+    const manifest = new GeneratedFile(path.join(dest, "package.json"), [__filename, path.join(src, "package.json"), path.join(__dirname, vendorJsonrpcPatch)]);
     if (manifest.isCurrent(!!options.force)) {
         return;
     }
@@ -818,12 +821,13 @@ async function runGenerateVendor() {
     for (const file of vendorJsonrpcFiles) {
         await cpRecursive(path.join(src, file), path.join(dest, file));
     }
+    await run("git", ["apply", `--directory=${vendorJsonrpcDir}`, vendorJsonrpcPatch], { cwd: __dirname });
     manifest.markCurrent();
 }
 
 export const generateVendor = task({
     name: "generate:vendor",
-    description: "Updates the vendored copy of vscode-jsonrpc from node_modules. Pass --force to regenerate unchanged files.",
+    description: "Updates the vendored copy of vscode-jsonrpc from node_modules and applies local patches. Pass --force to regenerate unchanged files.",
     outputs: [vendorJsonrpcDir],
     run: runGenerateVendor,
 });
@@ -2035,7 +2039,10 @@ const builtVsix = path.resolve("./built/vsix");
 const typeScriptReleaseInfoPath = path.resolve("./built/typescript-release-info.json");
 const builtPublishedPlatformPackages = path.resolve("./built/published-platform-packages");
 const builtSignTmp = path.resolve("./built/sign-tmp");
-const publishedTypeScriptAliasPackageName = "@typescript/bundled-typescript";
+const bundledTypeScriptManifestPath = path.join(extensionDir, "bundled-typescript.json");
+const bundledTypeScriptReleaseRepo = "microsoft/TypeScript";
+const bundledTypeScriptReleaseBaseUrl = `https://github.com/${bundledTypeScriptReleaseRepo}/releases/download`;
+const sha256DigestPattern = /^sha256:([0-9a-f]{64})$/;
 const releasePackageEnv = { COREPACK_ENABLE_STRICT: "0" };
 
 const getVscodeTypeScriptExtensionPackageJson = memoize(() => JSON.parse(fs.readFileSync(path.join(extensionDir, "package.json"), "utf8")));
@@ -3239,59 +3246,153 @@ export const packVsixExtensions = task({
 /** @type {Map<string, Promise<string>>} */
 const publishedPlatformPackageDirs = new Map();
 
-const getPublishedTypeScriptPackageDir = memoize(() => {
-    const candidates = [
-        path.join(extensionDir, "node_modules", publishedTypeScriptAliasPackageName),
-        path.join(__dirname, "node_modules", publishedTypeScriptAliasPackageName),
-    ];
+/** @type {Promise<string> | undefined} */
+let publishedTypeScriptPackageDirPromise;
 
-    for (const candidate of candidates) {
-        if (fs.existsSync(path.join(candidate, "package.json"))) {
-            return candidate;
+/**
+ * @typedef {{ version: string; tarballs: Record<string, string> }} BundledTypeScriptManifest
+ */
+
+/** @type {() => BundledTypeScriptManifest} */
+const getBundledTypeScriptManifest = memoize(() => {
+    /** @type {unknown} */
+    const raw = JSON.parse(fs.readFileSync(bundledTypeScriptManifestPath, "utf8"));
+    if (!raw || typeof raw !== "object") {
+        throw new Error(`${bundledTypeScriptManifestPath} must contain a JSON object.`);
+    }
+    const { version, tarballs } = /** @type {{ version?: unknown; tarballs?: unknown }} */ (raw);
+    if (typeof version !== "string" || !stableThreeComponentVersionPattern.test(version)) {
+        throw new Error(`${bundledTypeScriptManifestPath} must contain a stable three-component version, got ${JSON.stringify(version)}.`);
+    }
+    if (!tarballs || typeof tarballs !== "object" || Array.isArray(tarballs)) {
+        throw new Error(`${bundledTypeScriptManifestPath} must contain a tarballs map.`);
+    }
+    /** @type {Record<string, string>} */
+    const validatedTarballs = {};
+    for (const [filename, digest] of Object.entries(tarballs)) {
+        if (typeof digest !== "string" || !sha256DigestPattern.test(digest)) {
+            throw new Error(`${bundledTypeScriptManifestPath} has an invalid sha256 digest for ${filename}: ${JSON.stringify(digest)}.`);
         }
+        validatedTarballs[filename] = digest;
     }
-
-    throw new Error(`Could not find ${publishedTypeScriptAliasPackageName}; run npm install first.`);
-});
-
-const getPublishedTypeScriptPackageJson = memoize(() => {
-    const packageJson = JSON.parse(fs.readFileSync(path.join(getPublishedTypeScriptPackageDir(), "package.json"), "utf8"));
-    if (packageJson.name !== "typescript") {
-        throw new Error(`${publishedTypeScriptAliasPackageName} should alias the typescript package, but found ${packageJson.name}.`);
-    }
-    if (!packageJson.version || typeof packageJson.version !== "string") {
-        throw new Error(`${publishedTypeScriptAliasPackageName} package.json did not contain a version.`);
-    }
-    if (!packageJson.optionalDependencies || typeof packageJson.optionalDependencies !== "object") {
-        throw new Error(`${publishedTypeScriptAliasPackageName} package.json did not contain platform optionalDependencies.`);
-    }
-    return packageJson;
+    return { version, tarballs: validatedTarballs };
 });
 
 function getPublishedTypeScriptVersion() {
-    const version = getPublishedTypeScriptPackageJson().version;
-    if (releaseVscodeTypescript && !stableThreeComponentVersionPattern.test(version)) {
-        throw new Error(`vscode-typescript releases require a stable three-component TypeScript version, got ${version}.`);
-    }
-    return version;
+    return getBundledTypeScriptManifest().version;
+}
+
+function getExpectedBundledTypeScriptTarballNames() {
+    const vsixPlatforms = platforms.filter(({ vsix }) => vsix);
+    return [
+        "typescript.tgz",
+        ...vsixPlatforms.map(({ os, arch }) => `typescript-${os}-${arch}.tgz`).sort(),
+    ];
 }
 
 function checkPublishedPlatformPackagesForVsix() {
     if (!options.forRelease) {
         throw new Error("usePublishedPlatformPackagesForVsix requires forRelease");
     }
-    getPublishedTypeScriptVersion();
+    const manifest = getBundledTypeScriptManifest();
+    for (const filename of getExpectedBundledTypeScriptTarballNames()) {
+        if (!manifest.tarballs[filename]) {
+            throw new Error(`${bundledTypeScriptManifestPath} is missing a sha256 digest for ${filename}.`);
+        }
+    }
 }
 
-const getPackageLock = memoize(() => JSON.parse(fs.readFileSync(path.join(__dirname, "package-lock.json"), "utf8")));
+/**
+ * @param {string} url
+ */
+async function fetchWithRetry(url) {
+    const maxAttempts = 4;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        const response = await fetch(url);
+        if (response.ok) {
+            return response;
+        }
+        const retryable = response.status === 429 || response.status >= 500;
+        if (!retryable || attempt === maxAttempts) {
+            throw new Error(`Failed to fetch ${url}: ${response.status} ${response.statusText}.`);
+        }
+        const retryAfter = Number(response.headers.get("retry-after"));
+        const delayMs = Number.isFinite(retryAfter) && retryAfter > 0
+            ? retryAfter * 1000
+            : 1000 * 2 ** (attempt - 1);
+        console.log(`Retrying ${url} in ${delayMs}ms after HTTP ${response.status}.`);
+        await new Promise(resolve => setTimeout(resolve, delayMs));
+    }
+    throw new Error(`Failed to fetch ${url}.`);
+}
+
+/**
+ * @param {string} filename
+ * @param {string} dest
+ * @returns {Promise<string>}
+ */
+async function downloadAndExtractBundledTypeScriptTarball(filename, dest) {
+    const manifest = getBundledTypeScriptManifest();
+    const expectedDigest = manifest.tarballs[filename];
+    if (!expectedDigest) {
+        throw new Error(`${bundledTypeScriptManifestPath} does not contain a digest for ${filename}.`);
+    }
+    const match = sha256DigestPattern.exec(expectedDigest);
+    assert(match);
+    const expectedHash = Buffer.from(match[1], "hex");
+
+    const url = `${bundledTypeScriptReleaseBaseUrl}/v${manifest.version}/${filename}`;
+    console.log(`Fetching bundled TypeScript tarball ${url}.`);
+    const response = await fetchWithRetry(url);
+    const tarball = Buffer.from(await response.arrayBuffer());
+    const actualHash = crypto.createHash("sha256").update(tarball).digest();
+    if (actualHash.length !== expectedHash.length || !crypto.timingSafeEqual(actualHash, expectedHash)) {
+        throw new Error(`SHA-256 verification failed for ${filename}: expected sha256:${expectedHash.toString("hex")}, got sha256:${actualHash.toString("hex")}.`);
+    }
+
+    const tarballDestination = path.join(builtPublishedPlatformPackages, "tarballs");
+    await fs.promises.mkdir(tarballDestination, { recursive: true });
+    const tarballPath = path.join(tarballDestination, filename);
+    await fs.promises.writeFile(tarballPath, tarball);
+
+    await fs.promises.mkdir(dest, { recursive: true });
+    await tar.x({ file: tarballPath, cwd: dest, strip: 1 });
+    return dest;
+}
+
+function getPublishedTypeScriptPackageDir() {
+    if (!publishedTypeScriptPackageDirPromise) {
+        publishedTypeScriptPackageDirPromise = (async () => {
+            const dest = path.join(builtPublishedPlatformPackages, "node_modules", "typescript");
+            const packageJsonPath = path.join(dest, "package.json");
+            if (!fs.existsSync(packageJsonPath)) {
+                await downloadAndExtractBundledTypeScriptTarball("typescript.tgz", dest);
+            }
+            const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf8"));
+            const expectedVersion = getPublishedTypeScriptVersion();
+            if (packageJson.name !== "typescript") {
+                throw new Error(`Expected typescript.tgz to contain package "typescript", but found ${JSON.stringify(packageJson.name)}.`);
+            }
+            if (packageJson.version !== expectedVersion) {
+                throw new Error(`Expected typescript.tgz to have version ${expectedVersion}, but found ${JSON.stringify(packageJson.version)}.`);
+            }
+            if (!packageJson.optionalDependencies || typeof packageJson.optionalDependencies !== "object") {
+                throw new Error("typescript.tgz package.json did not contain platform optionalDependencies.");
+            }
+            return dest;
+        })();
+    }
+    return publishedTypeScriptPackageDirPromise;
+}
 
 /**
  * @param {string} npmPackageName
+ * @param {string} npmTarball
  */
-async function getPublishedPlatformPackageDir(npmPackageName) {
+async function getPublishedPlatformPackageDir(npmPackageName, npmTarball) {
     let promise = publishedPlatformPackageDirs.get(npmPackageName);
     if (!promise) {
-        promise = getPublishedPlatformPackageDirWorker(npmPackageName);
+        promise = getPublishedPlatformPackageDirWorker(npmPackageName, npmTarball);
         publishedPlatformPackageDirs.set(npmPackageName, promise);
     }
     return promise;
@@ -3299,51 +3400,30 @@ async function getPublishedPlatformPackageDir(npmPackageName) {
 
 /**
  * @param {string} npmPackageName
+ * @param {string} npmTarball
  */
-async function getPublishedPlatformPackageDirWorker(npmPackageName) {
+async function getPublishedPlatformPackageDirWorker(npmPackageName, npmTarball) {
     const dest = path.join(builtPublishedPlatformPackages, "node_modules", ...npmPackageName.split("/"));
     const lib = path.join(dest, "lib");
     if (fs.existsSync(lib)) {
         return dest;
     }
 
-    await fs.promises.mkdir(dest, { recursive: true });
-
-    const tarballDestination = path.join(builtPublishedPlatformPackages, "tarballs");
-    await fs.promises.mkdir(tarballDestination, { recursive: true });
-
-    const version = getPublishedTypeScriptPackageJson().optionalDependencies[npmPackageName];
-    if (!version || typeof version !== "string") {
-        throw new Error(`${publishedTypeScriptAliasPackageName} does not depend on ${npmPackageName}.`);
+    const publishedTypeScriptDir = await getPublishedTypeScriptPackageDir();
+    const publishedTypeScriptPackageJson = JSON.parse(fs.readFileSync(path.join(publishedTypeScriptDir, "package.json"), "utf8"));
+    const expectedVersion = getPublishedTypeScriptVersion();
+    const version = publishedTypeScriptPackageJson.optionalDependencies[npmPackageName];
+    if (version !== expectedVersion) {
+        throw new Error(`typescript@${expectedVersion} expected optionalDependency ${npmPackageName}@${expectedVersion}, got ${JSON.stringify(version)}.`);
     }
 
-    const lockEntry = getPackageLock().packages[`node_modules/${npmPackageName}`];
-    if (!lockEntry) {
-        throw new Error(`package-lock.json does not contain ${npmPackageName}; run npm install.`);
-    }
-    if (lockEntry.version !== version) {
-        throw new Error(`package-lock.json has ${npmPackageName}@${lockEntry.version}, but ${publishedTypeScriptAliasPackageName} depends on ${version}.`);
-    }
-    if (!lockEntry.integrity || typeof lockEntry.integrity !== "string") {
-        throw new Error(`package-lock.json entry for ${npmPackageName}@${version} does not contain an integrity hash.`);
-    }
+    const filename = path.basename(npmTarball);
+    await downloadAndExtractBundledTypeScriptTarball(filename, dest);
 
-    const { stdout } = await runOutput("npm", [
-        "pack",
-        `${npmPackageName}@${version}`,
-        "--ignore-scripts",
-        "--json",
-        "--pack-destination",
-        tarballDestination,
-    ], { env: releasePackageEnv });
-    /** @type {{ filename: string; integrity: string }[]} */
-    const [packed] = JSON.parse(stdout);
-    if (packed.integrity !== lockEntry.integrity) {
-        throw new Error(`Integrity check failed for ${npmPackageName}@${version}.`);
+    const packageJson = JSON.parse(fs.readFileSync(path.join(dest, "package.json"), "utf8"));
+    if (packageJson.name !== npmPackageName || packageJson.version !== expectedVersion) {
+        throw new Error(`Expected ${filename} to contain ${npmPackageName}@${expectedVersion}, but found ${packageJson.name}@${packageJson.version}.`);
     }
-    const tarballPath = path.join(tarballDestination, packed.filename);
-    await tar.x({ file: tarballPath, cwd: dest, strip: 1 });
-
     if (!fs.existsSync(lib)) {
         throw new Error(`Published platform package ${npmPackageName}@${version} did not contain a lib directory.`);
     }
@@ -3351,11 +3431,38 @@ async function getPublishedPlatformPackageDirWorker(npmPackageName) {
     return dest;
 }
 
+export const updateBundledTypeScript = task({
+    name: "vscode-typescript:update-bundled-typescript",
+    description: "Updates packages/vscode-typescript/bundled-typescript.json from a GitHub Release tag (--typeScriptVersion <major.minor.patch>).",
+    run: async () => {
+        const version = options.typeScriptVersion;
+        if (typeof version !== "string" || !stableThreeComponentVersionPattern.test(version)) {
+            throw new Error("Pass --typeScriptVersion <major.minor.patch> with a stable three-component TypeScript version.");
+        }
+        const filenames = getExpectedBundledTypeScriptTarballNames();
+        const entries = await Promise.all(filenames.map(async filename => {
+            const url = `${bundledTypeScriptReleaseBaseUrl}/v${version}/${filename}`;
+            const response = await fetchWithRetry(url);
+            const bytes = Buffer.from(await response.arrayBuffer());
+            const digest = `sha256:${crypto.createHash("sha256").update(bytes).digest("hex")}`;
+            return /** @type {const} */ ([filename, digest]);
+        }));
+
+        const manifest = {
+            version,
+            tarballs: Object.fromEntries(entries),
+        };
+        await fs.promises.writeFile(bundledTypeScriptManifestPath, JSON.stringify(manifest, undefined, 4) + "\n");
+        console.log(`Updated ${path.relative(__dirname, bundledTypeScriptManifestPath)} to TypeScript ${version}.`);
+    },
+});
+
 async function runPackVsixExtensions() {
     await rimraf(builtVsix);
     await fs.promises.mkdir(builtVsix, { recursive: true });
     if (usePublishedPlatformPackagesForVsix) {
         checkPublishedPlatformPackagesForVsix();
+        publishedTypeScriptPackageDirPromise = undefined;
         publishedPlatformPackageDirs.clear();
         await rimraf(builtPublishedPlatformPackages);
     }
@@ -3425,8 +3532,8 @@ async function runPackVsixExtensions() {
             const embeddedTypeScriptDir = path.join(nodeModules, "typescript");
 
             if (usePublishedPlatformPackagesForVsix) {
-                await cpRecursive(await getPublishedPlatformPackageDir(npmPackageName), embeddedPlatformPackageDir);
-                await cpRecursive(getPublishedTypeScriptPackageDir(), embeddedTypeScriptDir, p => !p.endsWith("/node_modules"));
+                await cpRecursive(await getPublishedPlatformPackageDir(npmPackageName, npmTarball), embeddedPlatformPackageDir);
+                await cpRecursive(await getPublishedTypeScriptPackageDir(), embeddedTypeScriptDir, p => !p.endsWith("/node_modules"));
             }
             else {
                 await fs.promises.mkdir(embeddedPlatformPackageDir, { recursive: true });

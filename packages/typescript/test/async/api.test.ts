@@ -680,11 +680,10 @@ describe("API", { concurrency }, () => {
         assert.equal(await api.getTsBuildInfoEmitOutputFilePath({}), undefined);
         assert.equal(await api.getTsBuildInfoEmitOutputFilePath({ tsBuildInfoFile: "cache/build.tsbuildinfo" }), undefined);
         assert.equal(await api.getTsBuildInfoEmitOutputFilePath({ incremental: true }), undefined);
-        assert.equal(
-            await api.getTsBuildInfoEmitOutputFilePath({ build: true, configFilePath: "tsconfig.json" }),
-            "/workspace/project/tsconfig.tsbuildinfo",
-        );
-        assert.equal(await api.getTsBuildInfoEmitOutputFilePath({ build: false, configFilePath: "tsconfig.json" }), undefined);
+        const buildOptions = { build: true, configFilePath: "tsconfig.json" };
+        assert.equal(await api.getTsBuildInfoEmitOutputFilePath(buildOptions), "/workspace/project/tsconfig.tsbuildinfo");
+        const nonBuildOptions = { build: false, configFilePath: "tsconfig.json" };
+        assert.equal(await api.getTsBuildInfoEmitOutputFilePath(nonBuildOptions), undefined);
         assert.equal(
             await api.getTsBuildInfoEmitOutputFilePath({ incremental: true, configFilePath: "/config/tsconfig.json", outDir: "dist" }),
             "/workspace/project/dist/tsconfig.tsbuildinfo",
@@ -2364,6 +2363,55 @@ describe("BuildOrchestrator", () => {
         }]);
     });
 
+    test("runs content mappers when the API allows external code", {
+        skip: process.env.TS_API_TEST_WASM ? "WASM cannot spawn external content mapper processes" : false,
+    }, async t => {
+        const directory = mkdtempSync(join(tmpdir(), "ts-build-content-mapper-"));
+        t.after(() => rmSync(directory, { recursive: true, force: true }));
+        const mapperDirectory = join(directory, "node_modules", "mapper");
+        mkdirSync(mapperDirectory, { recursive: true });
+        const mapperScript = `
+            import { createMessageConnection } from ${JSON.stringify(new URL("../../vendor/vscode-jsonrpc/lib/node/main.js", import.meta.url).href)};
+            const connection = createMessageConnection(process.stdin, process.stdout);
+            connection.onRequest("initialize", () => ({ positionEncoding: "utf-8", diagnosticSource: "mapper" }));
+            connection.onRequest("openProject", () => ({}));
+            connection.onRequest("closeProject", () => null);
+            connection.onRequest("transform", ({ content }) => ({
+                text: "export {};",
+                extension: ".ts",
+                supplemental: [{ text: content, extension: ".ts" }],
+            }));
+            connection.listen();
+        `;
+        writeFileSync(
+            join(mapperDirectory, "package.json"),
+            JSON.stringify({
+                name: "mapper",
+                version: "1.0.0",
+                typescript: { contentMapper: { exec: [process.execPath, "--input-type=module", "--eval", mapperScript] } },
+            }),
+        );
+        writeFileSync(
+            join(directory, "tsconfig.json"),
+            JSON.stringify({
+                compilerOptions: { noEmit: true, incremental: true },
+                files: ["app.box", "main.ts"],
+                contentMappers: [{ package: "mapper", extensions: [".box"] }],
+            }),
+        );
+        writeFileSync(join(directory, "app.box"), "declare const supplementalValue: number;");
+        writeFileSync(join(directory, "main.ts"), "const value: string = supplementalValue;");
+        await using api = new API({ cwd: directory, runExternalCode: true });
+        const expected = [[2322, "Type 'number' is not assignable to type 'string'."]];
+        for (let i = 0; i < 2; i++) {
+            // @ts-ignore -- Internal API exercised by source tests.
+            await using orchestrator = await api.createBuildOrchestrator(["tsconfig.json"], {});
+            const response = await orchestrator.build();
+            assert.deepEqual(response.diagnostics?.map((diagnostic: { code: number; text: string; }) => [diagnostic.code, diagnostic.text]), expected);
+            assert.ok(existsSync(join(directory, "tsconfig.tsbuildinfo")));
+        }
+    });
+
     test("returns build response information after clean", async () => {
         const { api: disposableApi } = spawnAPIWithFS({ ...files });
         await using api = disposableApi;
@@ -3028,6 +3076,18 @@ describe("LanguageService - imports", { concurrency }, () => {
 });
 
 describe("LanguageService - getCompletionsAtPosition", { concurrency }, () => {
+    test("returns undefined for a position after EOF", async () => {
+        await using api = spawnAPI({
+            "/tsconfig.json": "{}",
+            "/src/main.ts": "",
+        });
+
+        const snapshot = await api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const completions = await project.languageService.getCompletionsAtPosition("/src/main.ts", 1);
+        assert.equal(completions, undefined);
+    });
+
     test("returns member completions after a dot", async () => {
         const src = `\nconst obj = { name: "hello", age: 42 };\nobj.\n`;
         await using api = spawnAPI({
@@ -8863,6 +8923,28 @@ describe("Checker - getAliasedSymbol", { concurrency }, () => {
         assert.ok(aliased, "Should resolve the aliased symbol");
         assert.equal(aliased.name, "foo");
         assert.ok(!(aliased.flags & SymbolFlags.Alias), "Target should not be an alias");
+    });
+});
+
+describe("Checker - getSymbolFlags", { concurrency }, () => {
+    test("includes alias target flags unless type-only meanings are excluded", async () => {
+        const main = `import { Foo as ValueAlias, type Foo as TypeAlias } from "./foo";`;
+        await using api = spawnAPI({
+            "/tsconfig.json": JSON.stringify({ compilerOptions: { strict: true } }),
+            "/src/foo.ts": `export class Foo {}`,
+            "/src/main.ts": main,
+        });
+
+        const snapshot = await api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const { checker } = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const valueAlias = await checker.getSymbolAtPosition("/src/main.ts", main.indexOf("ValueAlias"));
+        const typeAlias = await checker.getSymbolAtPosition("/src/main.ts", main.indexOf("TypeAlias"));
+        assert.ok(valueAlias);
+        assert.ok(typeAlias);
+        assert.equal(await checker.getSymbolFlags(valueAlias, /*excludeTypeOnlyMeanings*/ true), SymbolFlags.Alias | SymbolFlags.Class);
+        assert.equal(await checker.getSymbolFlags(typeAlias), SymbolFlags.Alias | SymbolFlags.Class);
+        assert.equal(await checker.getSymbolFlags(typeAlias, /*excludeTypeOnlyMeanings*/ false), SymbolFlags.Alias | SymbolFlags.Class);
+        assert.equal(await checker.getSymbolFlags(typeAlias, /*excludeTypeOnlyMeanings*/ true), SymbolFlags.Alias);
     });
 });
 

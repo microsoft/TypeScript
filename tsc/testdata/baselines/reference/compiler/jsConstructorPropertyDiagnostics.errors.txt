@@ -1,0 +1,28 @@
+a.js(3,5): error TS7008: Member 'onlyUndefined' implicitly has an 'any' type.
+a.js(9,5): error TS7008: Member 'onlyNull' implicitly has an 'any' type.
+
+
+==== a.js (2 errors) ====
+    export class Declaration {
+      constructor() {
+        this.onlyUndefined = undefined;
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS7008: Member 'onlyUndefined' implicitly has an 'any' type.
+      }
+    }
+    
+    export const Expression = class {
+      constructor() {
+        this.onlyNull = null;
+        ~~~~~~~~~~~~~~~~~~~~
+!!! error TS7008: Member 'onlyNull' implicitly has an 'any' type.
+      }
+    };
+    
+    export class Annotated {
+      constructor() {
+        /** @type {number | undefined} */
+        this.value = undefined;
+      }
+    }
+    

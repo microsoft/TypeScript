@@ -1,0 +1,8 @@
+//// [tests/cases/compiler/spellingSuggestionCaseInsensitive.ts] ////
+
+=== a.ts ===
+declare const i: number;
+>i : Symbol(i, Decl(a.ts, 0, 13))
+
+İ;
+

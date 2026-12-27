@@ -1,0 +1,13 @@
+index.ts(2,11): error TS2310: Type 'B' recursively references itself as a base type.
+index.ts(2,11): error TS5115: Instantiations of the following types appear infinitely circular: 'Box', 'U'.
+
+
+==== index.ts (2 errors) ====
+    type U<T> = "a" | `${string & T}`;
+    interface B extends Box<U<B>> { x: number; }
+              ~
+!!! error TS2310: Type 'B' recursively references itself as a base type.
+              ~
+!!! error TS5115: Instantiations of the following types appear infinitely circular: 'Box', 'U'.
+    interface Box<T> { v: T; }
+    

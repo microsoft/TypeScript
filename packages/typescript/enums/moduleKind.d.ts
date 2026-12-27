@@ -3,8 +3,11 @@
 export declare enum ModuleKind {
     None = 0,
     CommonJS = 1,
+    /** @deprecated */
     AMD = 2,
+    /** @deprecated */
     UMD = 3,
+    /** @deprecated */
     System = 4,
     ES2015 = 5,
     ES2020 = 6,

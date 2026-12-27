@@ -1,0 +1,90 @@
+//// [tests/cases/compiler/uniqueSymbolTruncatedTypeOrder.ts] ////
+
+=== a.ts ===
+const o = {
+>o : { apppppppppppppppppppppppppppppppppppp: number; [Symbol.iterator]: number; [Symbol.asyncIterator]: number; [Symbol.hasInstance]: number; [Symbol.isConcatSpreadable]: number; [Symbol.match]: number; [Symbol.replace]: number; [Symbol.search]: number; [Symbol.species]: number; [Symbol.split]: number; [Symbol.toPrimitive]: number; [Symbol.toStringTag]: number; [Symbol.unscopables]: number; b: number; c: number; d: number; e: number; }
+>{  apppppppppppppppppppppppppppppppppppp: 1,  [Symbol.iterator]: 1, [Symbol.asyncIterator]: 1, [Symbol.hasInstance]: 1, [Symbol.isConcatSpreadable]: 1,  [Symbol.match]: 1, [Symbol.replace]: 1, [Symbol.search]: 1, [Symbol.species]: 1, [Symbol.split]: 1,  [Symbol.toPrimitive]: 1, [Symbol.toStringTag]: 1, [Symbol.unscopables]: 1, b: 1, c: 1, d: 1, e: 1,} : { apppppppppppppppppppppppppppppppppppp: number; [Symbol.iterator]: number; [Symbol.asyncIterator]: number; [Symbol.hasInstance]: number; [Symbol.isConcatSpreadable]: number; [Symbol.match]: number; [Symbol.replace]: number; [Symbol.search]: number; [Symbol.species]: number; [Symbol.split]: number; [Symbol.toPrimitive]: number; [Symbol.toStringTag]: number; [Symbol.unscopables]: number; b: number; c: number; d: number; e: number; }
+
+  apppppppppppppppppppppppppppppppppppp: 1,
+>apppppppppppppppppppppppppppppppppppp : number
+>1 : 1
+
+  [Symbol.iterator]: 1, [Symbol.asyncIterator]: 1, [Symbol.hasInstance]: 1, [Symbol.isConcatSpreadable]: 1,
+>[Symbol.iterator] : number
+>Symbol.iterator : unique symbol
+>Symbol : SymbolConstructor
+>iterator : unique symbol
+>1 : 1
+>[Symbol.asyncIterator] : number
+>Symbol.asyncIterator : unique symbol
+>Symbol : SymbolConstructor
+>asyncIterator : unique symbol
+>1 : 1
+>[Symbol.hasInstance] : number
+>Symbol.hasInstance : unique symbol
+>Symbol : SymbolConstructor
+>hasInstance : unique symbol
+>1 : 1
+>[Symbol.isConcatSpreadable] : number
+>Symbol.isConcatSpreadable : unique symbol
+>Symbol : SymbolConstructor
+>isConcatSpreadable : unique symbol
+>1 : 1
+
+  [Symbol.match]: 1, [Symbol.replace]: 1, [Symbol.search]: 1, [Symbol.species]: 1, [Symbol.split]: 1,
+>[Symbol.match] : number
+>Symbol.match : unique symbol
+>Symbol : SymbolConstructor
+>match : unique symbol
+>1 : 1
+>[Symbol.replace] : number
+>Symbol.replace : unique symbol
+>Symbol : SymbolConstructor
+>replace : unique symbol
+>1 : 1
+>[Symbol.search] : number
+>Symbol.search : unique symbol
+>Symbol : SymbolConstructor
+>search : unique symbol
+>1 : 1
+>[Symbol.species] : number
+>Symbol.species : unique symbol
+>Symbol : SymbolConstructor
+>species : unique symbol
+>1 : 1
+>[Symbol.split] : number
+>Symbol.split : unique symbol
+>Symbol : SymbolConstructor
+>split : unique symbol
+>1 : 1
+
+  [Symbol.toPrimitive]: 1, [Symbol.toStringTag]: 1, [Symbol.unscopables]: 1, b: 1, c: 1, d: 1, e: 1,
+>[Symbol.toPrimitive] : number
+>Symbol.toPrimitive : unique symbol
+>Symbol : SymbolConstructor
+>toPrimitive : unique symbol
+>1 : 1
+>[Symbol.toStringTag] : number
+>Symbol.toStringTag : unique symbol
+>Symbol : SymbolConstructor
+>toStringTag : unique symbol
+>1 : 1
+>[Symbol.unscopables] : number
+>Symbol.unscopables : unique symbol
+>Symbol : SymbolConstructor
+>unscopables : unique symbol
+>1 : 1
+>b : number
+>1 : 1
+>c : number
+>1 : 1
+>d : number
+>1 : 1
+>e : number
+>1 : 1
+
+};
+const n: number = o;
+>n : number
+>o : { apppppppppppppppppppppppppppppppppppp: number; [Symbol.iterator]: number; [Symbol.asyncIterator]: number; [Symbol.hasInstance]: number; [Symbol.isConcatSpreadable]: number; [Symbol.match]: number; [Symbol.replace]: number; [Symbol.search]: number; [Symbol.species]: number; [Symbol.split]: number; [Symbol.toPrimitive]: number; [Symbol.toStringTag]: number; [Symbol.unscopables]: number; b: number; c: number; d: number; e: number; }
+

@@ -123,6 +123,38 @@ func TestDiscoverTypings(t *testing.T) {
 		})
 	})
 
+	t.Run("should not use cached locations for typings that were not inferred", func(t *testing.T) {
+		t.Parallel()
+		logger := logging.NewLogTree("DiscoverTypings")
+		files := map[string]string{
+			"/home/src/projects/project/app.ts":    "",
+			"/home/src/projects/project/node.d.ts": "",
+		}
+		fs := vfstest.FromMap(files, tspath.CaseInsensitive /*caseSensitivity*/)
+		cache := collections.SyncMap[string, *ata.CachedTyping]{}
+		version := semver.MustParse("1.3.0")
+		cache.Store("node", &ata.CachedTyping{
+			TypingsLocation: "/home/src/projects/project/node.d.ts",
+			Version:         &version,
+		})
+		cachedTypingPaths, newTypingNames, _ := ata.DiscoverTypings(
+			fs,
+			logger,
+			&ata.TypingsInfo{
+				CompilerOptions: &core.CompilerOptions{},
+				TypeAcquisition: &core.TypeAcquisition{Enable: core.TSTrue},
+			},
+			[]tspath.RootedFilePath{"/home/src/projects/project/app.ts"},
+			"/home/src/projects/project",
+			&cache,
+			map[string]map[string]string{
+				"node": projecttestutil.TypesRegistryConfig(),
+			},
+		)
+		assert.Assert(t, cachedTypingPaths == nil)
+		assert.Assert(t, len(newTypingNames) == 0)
+	})
+
 	t.Run("should gracefully handle packages that have been removed from the types-registry", func(t *testing.T) {
 		t.Parallel()
 		logger := logging.NewLogTree("DiscoverTypings")

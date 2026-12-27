@@ -1,0 +1,20 @@
+a.ts(11,9): error TS2322: Type 'string' is not assignable to type 'Wrap<never, U>'.
+
+
+==== a.ts (1 errors) ====
+    type Pass<T, U> = any extends U ? { [K in keyof T]: T[K] } : any;
+    
+    function f<U>() {
+      const x: Pass<never, U> = "str";
+      return x;
+    }
+    
+    type Wrap<T, U> = U[] extends U ? { [K in keyof T]: T[K] } : U[];
+    
+    function g<U>() {
+      const y: Wrap<never, U> = "str";
+            ~
+!!! error TS2322: Type 'string' is not assignable to type 'Wrap<never, U>'.
+      return y;
+    }
+    

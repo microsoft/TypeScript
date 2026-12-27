@@ -12,6 +12,11 @@ export interface Event<T> {
     (listener: (event: T) => unknown, thisArgs?: unknown, disposables?: Disposable[] | undefined): Disposable;
 }
 
+export interface CancellationToken {
+    readonly isCancellationRequested: boolean;
+    readonly onCancellationRequested: Event<unknown>;
+}
+
 /** The URI properties used when launching a content mapper. */
 export interface ContentMapperUri {
     readonly scheme: string;
@@ -77,6 +82,11 @@ export interface TypeScriptSDK extends TypeScriptModuleLoader {
     readonly version: string;
     /** The matching API package manifest; undefined for a bare executable without a companion package. */
     readonly packageJsonPath: string | undefined;
+    /**
+     * Cancelled when this language server initialization is superseded by a restart,
+     * stopped, or when the TypeScript extension is disposed.
+     */
+    readonly token: CancellationToken;
     /**
      * Whether an initialized language server currently uses this installation.
      * False while stopped or restarting; true again after a same-installation restart.
