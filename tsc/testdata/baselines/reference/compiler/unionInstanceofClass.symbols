@@ -1,0 +1,33 @@
+//// [tests/cases/compiler/unionInstanceofClass.ts] ////
+
+=== unionInstanceofClass.ts ===
+// https://github.com/microsoft/TypeScript/issues/65735
+
+interface I { a: string }
+>I : Symbol(I, Decl(unionInstanceofClass.ts, 0, 0))
+>a : Symbol(I.a, Decl(unionInstanceofClass.ts, 2, 13))
+
+class C implements I { a = "" }
+>C : Symbol(C, Decl(unionInstanceofClass.ts, 2, 25))
+>I : Symbol(I, Decl(unionInstanceofClass.ts, 0, 0))
+>a : Symbol(C.a, Decl(unionInstanceofClass.ts, 3, 22))
+
+function f<T>(x: T | I): T {
+>f : Symbol(f, Decl(unionInstanceofClass.ts, 3, 31))
+>T : Symbol(T, Decl(unionInstanceofClass.ts, 5, 11))
+>x : Symbol(x, Decl(unionInstanceofClass.ts, 5, 14))
+>T : Symbol(T, Decl(unionInstanceofClass.ts, 5, 11))
+>I : Symbol(I, Decl(unionInstanceofClass.ts, 0, 0))
+>T : Symbol(T, Decl(unionInstanceofClass.ts, 5, 11))
+
+    if (x instanceof C) {
+>x : Symbol(x, Decl(unionInstanceofClass.ts, 5, 14))
+>C : Symbol(C, Decl(unionInstanceofClass.ts, 2, 25))
+
+        return x;  // Error
+>x : Symbol(x, Decl(unionInstanceofClass.ts, 5, 14))
+    }
+    throw Error();
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+}
+

@@ -1,0 +1,69 @@
+//// [tests/cases/compiler/destructuringAssignmentPropertyTargetGenericSource.ts] ////
+
+=== destructuringAssignmentPropertyTargetGenericSource.ts ===
+function f<T extends string | number>(obj: (string | number | boolean)[], t: T, a: { b: string | number }) {
+>f : Symbol(f, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 0, 0))
+>T : Symbol(T, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 0, 11))
+>obj : Symbol(obj, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 0, 38))
+>t : Symbol(t, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 0, 73))
+>T : Symbol(T, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 0, 11))
+>a : Symbol(a, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 0, 79))
+>b : Symbol(b, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 0, 84))
+
+    obj[0] = t as T;
+>obj : Symbol(obj, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 0, 38))
+>t : Symbol(t, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 0, 73))
+>T : Symbol(T, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 0, 11))
+
+    [a.b] = obj;
+>a.b : Symbol(b, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 0, 84))
+>a : Symbol(a, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 0, 79))
+>b : Symbol(b, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 0, 84))
+>obj : Symbol(obj, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 0, 38))
+}
+
+function g<T extends string | number>(obj: (string | number | boolean)[], t: T) {
+>g : Symbol(g, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 3, 1))
+>T : Symbol(T, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 5, 11))
+>obj : Symbol(obj, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 5, 38))
+>t : Symbol(t, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 5, 73))
+>T : Symbol(T, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 5, 11))
+
+    obj[0] = t as T;
+>obj : Symbol(obj, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 5, 38))
+>t : Symbol(t, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 5, 73))
+>T : Symbol(T, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 5, 11))
+
+    let [x] = obj;
+>x : Symbol(x, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 7, 9))
+>obj : Symbol(obj, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 5, 38))
+
+    x = true;
+>x : Symbol(x, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 7, 9))
+}
+
+function h<T extends string | number>(obj: { p: string | number | boolean }, t: T, a: { b: string | number }) {
+>h : Symbol(h, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 9, 1))
+>T : Symbol(T, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 11, 11))
+>obj : Symbol(obj, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 11, 38))
+>p : Symbol(p, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 11, 44))
+>t : Symbol(t, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 11, 76))
+>T : Symbol(T, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 11, 11))
+>a : Symbol(a, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 11, 82))
+>b : Symbol(b, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 11, 87))
+
+    obj.p = t as T;
+>obj.p : Symbol(p, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 11, 44))
+>obj : Symbol(obj, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 11, 38))
+>p : Symbol(p, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 11, 44))
+>t : Symbol(t, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 11, 76))
+>T : Symbol(T, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 11, 11))
+
+    ({ p: a.b } = obj);
+>p : Symbol(p, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 13, 6))
+>a.b : Symbol(b, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 11, 87))
+>a : Symbol(a, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 11, 82))
+>b : Symbol(b, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 11, 87))
+>obj : Symbol(obj, Decl(destructuringAssignmentPropertyTargetGenericSource.ts, 11, 38))
+}
+

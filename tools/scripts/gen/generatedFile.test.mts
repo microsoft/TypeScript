@@ -138,9 +138,18 @@ test("generated files share input fingerprints and refresh changed inputs", cont
         syncBuiltinESMExports();
     });
     const inputReads = () => reads.mock.calls.filter(call => call.arguments[0] === input).length;
+    const statSync = fs.statSync;
+    const old = BigInt(Date.now() - 60_000) * 1_000_000n;
+    const oldStats = context.mock.method(fs, "statSync", (file: string, options?: fs.StatSyncOptions) => {
+        const stats = statSync(file, options)!;
+        return file === input ? Object.assign(Object.create(stats), { mtimeNs: old, ctimeNs: old }) : stats;
+    });
+    syncBuiltinESMExports();
     const first = new GeneratedFile(output, [input], cache);
     new GeneratedFile(path.join(directory, "other.ts"), [input], cache);
     assert.equal(inputReads(), 1);
+    oldStats.mock.restore();
+    syncBuiltinESMExports();
     first.write("generated");
     first.markCurrent();
     const timestamp = fs.statSync(input);
@@ -242,6 +251,33 @@ test("fingerprint cache scopes can overlap", context => {
         disableSecond();
         disableFirst();
     }
+});
+
+test("file fingerprints reuse hashes only for files modified before the racy window", context => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), "typescript-fingerprint-"));
+    context.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+    const input = path.join(directory, "input.ts");
+    fs.writeFileSync(input, "first");
+    let stats = fs.statSync(input, { bigint: true });
+    const statSync = context.mock.method(fs, "statSync", () => stats);
+    const reads = context.mock.method(fs, "readFileSync");
+    syncBuiltinESMExports();
+    context.after(() => {
+        statSync.mock.restore();
+        reads.mock.restore();
+        syncBuiltinESMExports();
+    });
+
+    const recent = getFileFingerprint(input);
+    fs.writeFileSync(input, "other");
+    assert.notEqual(getFileFingerprint(input), recent);
+
+    const old = BigInt(Date.now() - 60_000) * 1_000_000n;
+    stats = Object.assign(Object.create(stats), { mtimeNs: old, ctimeNs: old });
+    getFileFingerprint(input);
+    reads.mock.resetCalls();
+    assert.equal(getFileFingerprint(input), getFileFingerprint(input));
+    assert.equal(reads.mock.callCount(), 0);
 });
 
 test("changing inputs during generation does not mark stale output current", context => {

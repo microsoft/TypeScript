@@ -9,6 +9,7 @@ import (
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/collections"
+	"github.com/microsoft/TypeScript/tsc/internal/contentmapper"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/packagejson"
 	"github.com/microsoft/TypeScript/tsc/internal/testutil"
@@ -52,7 +53,7 @@ func TestExtraExtensionResolution(t *testing.T) {
 			resolver := NewResolver(ResolverOptions{
 				Host:            host,
 				CompilerOptions: &core.CompilerOptions{ModuleResolution: core.ModuleResolutionKindBundler},
-				ExtraExtensions: []string{".toml", ".part.toml"},
+				ContentMappers:  &ContentMapperResolution{Extensions: []string{".toml", ".part.toml"}},
 			})
 			for _, rebound := range []*DefaultResolver{resolver, resolver.GetResolutionData().Clone().NewResolver(host)} {
 				mapped, _, err := rebound.ResolveModuleName("./blob.toml", "/project/main.ts", core.ModuleKindESNext, nil)
@@ -102,10 +103,53 @@ func TestExtraExtensionTypeReferenceDirectives(t *testing.T) {
 		resolver := NewResolver(ResolverOptions{
 			Host:            host,
 			CompilerOptions: &core.CompilerOptions{TypeRoots: test.typeRoots},
-			ExtraExtensions: []string{".box"},
+			ContentMappers:  &ContentMapperResolution{Extensions: []string{".box"}},
 		})
 		result, _ := resolver.ResolveTypeReferenceDirective(test.name, "/project/main.ts", core.ModuleKindNone, nil)
 		assert.Equal(t, result.ResolvedFileName, test.expected, test.name)
+	}
+}
+
+func TestExtraExtensionIncludeModuleSuffixes(t *testing.T) {
+	t.Parallel()
+	for _, test := range []struct {
+		name     string
+		include  []string
+		expected tspath.RootedFilePath
+		mapped   bool
+	}{
+		{"unfiltered", nil, "/project/blob.native.toml", true},
+		{"excluded native suffix", []string{"blob.toml"}, "/project/blob.toml", true},
+		{"excluded all sources", []string{}, "/project/blob.d.toml.native.ts", false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			fs := vfstest.FromMap(map[string]string{
+				"/project/blob.native.toml":      "",
+				"/project/blob.toml":             "",
+				"/project/blob.d.toml.native.ts": "",
+			}, tspath.CaseSensitive)
+			host := &resolutionTestInputs{fs: fs, cwd: "/project"}
+			resolver := NewResolver(ResolverOptions{
+				Host: host,
+				CompilerOptions: &core.CompilerOptions{
+					ModuleResolution: core.ModuleResolutionKindBundler,
+					ModuleSuffixes:   []string{".native", ""},
+				},
+				ContentMappers: &ContentMapperResolution{
+					Extensions: []string{".toml"},
+					FileMatcher: contentmapper.NewFileMatcher([]*contentmapper.Mapper{{
+						Extensions: []string{".toml"}, Include: test.include,
+					}}, "/project", fs.CaseSensitivity()),
+				},
+			})
+			for _, rebound := range []*DefaultResolver{resolver, resolver.GetResolutionData().Clone().NewResolver(host)} {
+				result, _, err := rebound.ResolveModuleName("./blob.toml", "/project/main.ts", core.ModuleKindESNext, nil)
+				assert.NilError(t, err)
+				assert.Equal(t, result.ResolvedFileName, test.expected)
+				assert.Equal(t, result.ResolvedUsingExtraExtensions, test.mapped)
+			}
+		})
 	}
 }
 
@@ -120,7 +164,7 @@ func TestExtraExtensionModuleFromTypeRoots(t *testing.T) {
 			ModuleResolution: core.ModuleResolutionKindBundler,
 			TypeRoots:        []tspath.RootedDirectoryPath{"/project/types"},
 		},
-		ExtraExtensions: []string{".box"},
+		ContentMappers: &ContentMapperResolution{Extensions: []string{".box"}},
 	})
 	result, _, err := resolver.ResolveModuleName("data.box", "/project/main.ts", core.ModuleKindESNext, nil)
 	assert.NilError(t, err)
@@ -153,7 +197,7 @@ func TestExtraExtensionModuleSuffixes(t *testing.T) {
 					ModuleResolution: core.ModuleResolutionKindBundler,
 					ModuleSuffixes:   []string{".native", ""},
 				},
-				ExtraExtensions: []string{".toml"},
+				ContentMappers: &ContentMapperResolution{Extensions: []string{".toml"}},
 			})
 			result, _, err := resolver.ResolveModuleName("./blob.toml", "/project/main.ts", core.ModuleKindESNext, nil)
 			assert.NilError(t, err)
@@ -204,7 +248,7 @@ func TestCompoundExtraExtensionModuleSuffixes(t *testing.T) {
 					ModuleResolution: core.ModuleResolutionKindBundler,
 					ModuleSuffixes:   test.suffixes,
 				},
-				ExtraExtensions: []string{".toml", ".part.toml"},
+				ContentMappers: &ContentMapperResolution{Extensions: []string{".toml", ".part.toml"}},
 			})
 			result, _, err := resolver.ResolveModuleName("./blob.part.toml", "/project/main.ts", core.ModuleKindESNext, nil)
 			assert.NilError(t, err)
@@ -738,6 +782,57 @@ func TestResolveDynamicDottedDirectory(t *testing.T) {
 	}
 }
 
+func TestResolveDynamicTypeRoot(t *testing.T) {
+	t.Parallel()
+
+	// In a type root under a dynamic URI, the file encoding and the directory
+	// encoding of the name differ. The file encoding keeps ".d.ts" outside the
+	// escape. The directory lookup uses the directory encoding.
+	const (
+		sourceFile          = "^/~ts-uri~/custom/ts-nul-authority/a.ts"
+		typeRoot            = "^/~ts-uri~/custom/ts-nul-authority/types"
+		name                = "~ts-uri-escape~thing.d.ts"
+		fileTargetFile      = typeRoot + "/~ts-uri-escape~7e74732d7572692d6573636170657e7468696e67~.d.ts"
+		directoryTargetFile = typeRoot + "/~ts-uri-escape~7e74732d7572692d6573636170657e7468696e672e642e7473~/index.d.ts"
+	)
+	for _, test := range []struct {
+		name       string
+		targetFile tspath.RootedFilePath
+		module     bool
+	}{
+		{name: "type reference to directory", targetFile: directoryTargetFile},
+		{name: "type reference to file", targetFile: fileTargetFile},
+		{name: "module to directory", targetFile: directoryTargetFile, module: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			fs := vfstest.FromMap(map[string]string{
+				sourceFile:                 "",
+				test.targetFile.AsString(): "declare const value: number;",
+			}, tspath.CaseSensitive)
+			host := &resolutionTestInputs{fs: fs, cwd: "^/~ts-uri~/custom/ts-nul-authority/"}
+			opts := &core.CompilerOptions{
+				ModuleResolution: core.ModuleResolutionKindBundler,
+				TypeRoots:        []tspath.RootedDirectoryPath{typeRoot},
+			}
+
+			resolver := NewResolver(ResolverOptions{Host: host, CompilerOptions: opts})
+			var resolvedFileName tspath.RootedFilePath
+			if test.module {
+				// The module lookup falls back to the type roots.
+				resolved, _, _ := resolver.ResolveModuleName(name, sourceFile, core.ModuleKindCommonJS, nil)
+				resolvedFileName = resolved.ResolvedFileName
+			} else {
+				resolved, _ := resolver.ResolveTypeReferenceDirective(name, sourceFile, core.ResolutionModeNone, nil)
+				resolvedFileName = resolved.ResolvedFileName
+			}
+			if resolvedFileName != test.targetFile {
+				t.Errorf("resolved file = %q, expected %q", resolvedFileName, test.targetFile)
+			}
+		})
+	}
+}
+
 func TestResolvedModuleCarriesCaseInsensitivePath(t *testing.T) {
 	t.Parallel()
 
@@ -793,6 +888,40 @@ func TestResolvedTypeReferenceDirectiveCarriesPath(t *testing.T) {
 	if resolved.ResolvedPath != expected {
 		t.Errorf("resolved path = %q, expected %q", resolved.ResolvedPath, expected)
 	}
+}
+
+func TestEntrypointWithCompoundContentMapperExtension(t *testing.T) {
+	t.Parallel()
+
+	const packageDir = "/project/node_modules/pkg"
+	fs := vfstest.FromMap(map[string]string{
+		packageDir + "/package.json":        `{"exports":"./blob.part.toml"}`,
+		packageDir + "/blob.part.toml":      "",
+		packageDir + "/blob.part.d.toml.ts": "",
+		packageDir + "/blob.d.part.toml.ts": "",
+	}, tspath.CaseSensitive)
+	extensions := []string{".toml", ".part.toml"}
+	resolver := NewResolver(ResolverOptions{
+		Host:            &resolutionTestInputs{fs: fs, cwd: "/project"},
+		CompilerOptions: &core.CompilerOptions{ModuleResolution: core.ModuleResolutionKindBundler},
+		ContentMappers: &ContentMapperResolution{
+			Extensions: extensions,
+			FileMatcher: contentmapper.NewFileMatcher([]*contentmapper.Mapper{{
+				Extensions: extensions, Include: []string{},
+			}}, "/project", fs.CaseSensitivity()),
+		},
+	})
+
+	const expected = tspath.RootedFilePath(packageDir + "/blob.d.part.toml.ts")
+	resolved, _, err := resolver.ResolveModuleName("pkg", "/project/main.ts", core.ModuleKindESNext, nil)
+	assert.NilError(t, err)
+	assert.Equal(t, resolved.ResolvedFileName, expected)
+
+	packageJson := resolver.GetPackageScopeForPath(packageDir)
+	assert.Assert(t, packageJson != nil)
+	entrypoints := resolver.GetEntrypointsFromPackageJsonInfo(packageJson, "pkg", false)
+	assert.Equal(t, len(entrypoints), 1)
+	assert.Equal(t, entrypoints[0].ResolvedFileName, expected)
 }
 
 func TestResolvedEntrypointCarriesPath(t *testing.T) {

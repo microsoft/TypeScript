@@ -69,7 +69,7 @@ func (r *TranspileBaselineRunner) runTest(t *testing.T, fileName string) {
 	extension := tspath.GetAnyExtensionFromPath(fileName, nil, tspath.CaseSensitive)
 	baseName := tspath.GetBaseFileName(fileName)
 	justName := strings.TrimSuffix(baseName, extension)
-	units := makeUnitsFromTest(content, baseName).testUnitData
+	units := makeUnitsFromTest(content, baseName, nil).testUnitData
 
 	for _, configuration := range configurations {
 		configuredName := justName

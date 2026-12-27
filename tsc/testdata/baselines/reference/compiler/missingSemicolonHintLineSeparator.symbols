@@ -1,0 +1,18 @@
+//// [tests/cases/compiler/missingSemicolonHintLineSeparator.ts] ////
+
+=== missingSemicolonHintLineSeparator.ts ===
+declare const f: number;
+>f : Symbol(f, Decl(missingSemicolonHintLineSeparator.ts, 0, 13))
+
+f
+>f : Symbol(f, Decl(missingSemicolonHintLineSeparator.ts, 0, 13))
+
+(1);
+declare const g: number;
+>g : Symbol(g, Decl(missingSemicolonHintLineSeparator.ts, 3, 13))
+
+g
+>g : Symbol(g, Decl(missingSemicolonHintLineSeparator.ts, 3, 13))
+
+(1);
+

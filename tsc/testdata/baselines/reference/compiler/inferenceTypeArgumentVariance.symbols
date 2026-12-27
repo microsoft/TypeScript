@@ -1,0 +1,74 @@
+//// [tests/cases/compiler/inferenceTypeArgumentVariance.ts] ////
+
+=== a.ts ===
+type LetterMap = { A: string, B: number }
+>LetterMap : Symbol(LetterMap, Decl(a.ts, 0, 0))
+>A : Symbol(A, Decl(a.ts, 0, 18))
+>B : Symbol(B, Decl(a.ts, 0, 29))
+
+type LetterCaller<K extends keyof LetterMap> = { [P in K]: { letter: Record<P, LetterMap[P]>, caller: (x: Record<P, LetterMap[P]>) => void } }[K];
+>LetterCaller : Symbol(LetterCaller, Decl(a.ts, 0, 41))
+>K : Symbol(K, Decl(a.ts, 1, 18))
+>LetterMap : Symbol(LetterMap, Decl(a.ts, 0, 0))
+>P : Symbol(P, Decl(a.ts, 1, 50))
+>K : Symbol(K, Decl(a.ts, 1, 18))
+>letter : Symbol(letter, Decl(a.ts, 1, 60))
+>Record : Symbol(Record, Decl(lib.es5.d.ts, --, --))
+>P : Symbol(P, Decl(a.ts, 1, 50))
+>LetterMap : Symbol(LetterMap, Decl(a.ts, 0, 0))
+>P : Symbol(P, Decl(a.ts, 1, 50))
+>caller : Symbol(caller, Decl(a.ts, 1, 93))
+>x : Symbol(x, Decl(a.ts, 1, 103))
+>Record : Symbol(Record, Decl(lib.es5.d.ts, --, --))
+>P : Symbol(P, Decl(a.ts, 1, 50))
+>LetterMap : Symbol(LetterMap, Decl(a.ts, 0, 0))
+>P : Symbol(P, Decl(a.ts, 1, 50))
+>K : Symbol(K, Decl(a.ts, 1, 18))
+
+function call<K extends keyof LetterMap>({ letter, caller }: LetterCaller<K>): void {
+>call : Symbol(call, Decl(a.ts, 1, 146))
+>K : Symbol(K, Decl(a.ts, 3, 14))
+>LetterMap : Symbol(LetterMap, Decl(a.ts, 0, 0))
+>letter : Symbol(letter, Decl(a.ts, 3, 42))
+>caller : Symbol(caller, Decl(a.ts, 3, 50))
+>LetterCaller : Symbol(LetterCaller, Decl(a.ts, 0, 41))
+>K : Symbol(K, Decl(a.ts, 3, 14))
+
+  caller(letter);
+>caller : Symbol(caller, Decl(a.ts, 3, 50))
+>letter : Symbol(letter, Decl(a.ts, 3, 42))
+}
+
+type A = { A: string };
+>A : Symbol(A, Decl(a.ts, 5, 1))
+>A : Symbol(A, Decl(a.ts, 7, 10))
+
+type B = { B: number };
+>B : Symbol(B, Decl(a.ts, 7, 23))
+>B : Symbol(B, Decl(a.ts, 8, 10))
+
+type ACaller = (a: A) => void;
+>ACaller : Symbol(ACaller, Decl(a.ts, 8, 23))
+>a : Symbol(a, Decl(a.ts, 9, 16))
+>A : Symbol(A, Decl(a.ts, 5, 1))
+
+type BCaller = (b: B) => void;
+>BCaller : Symbol(BCaller, Decl(a.ts, 9, 30))
+>b : Symbol(b, Decl(a.ts, 10, 16))
+>B : Symbol(B, Decl(a.ts, 7, 23))
+
+declare const xx: { letter: A, caller: ACaller } | { letter: B, caller: BCaller };
+>xx : Symbol(xx, Decl(a.ts, 12, 13))
+>letter : Symbol(letter, Decl(a.ts, 12, 19))
+>A : Symbol(A, Decl(a.ts, 5, 1))
+>caller : Symbol(caller, Decl(a.ts, 12, 30))
+>ACaller : Symbol(ACaller, Decl(a.ts, 8, 23))
+>letter : Symbol(letter, Decl(a.ts, 12, 52))
+>B : Symbol(B, Decl(a.ts, 7, 23))
+>caller : Symbol(caller, Decl(a.ts, 12, 63))
+>BCaller : Symbol(BCaller, Decl(a.ts, 9, 30))
+
+call(xx);
+>call : Symbol(call, Decl(a.ts, 1, 146))
+>xx : Symbol(xx, Decl(a.ts, 12, 13))
+

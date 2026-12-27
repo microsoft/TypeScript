@@ -4,9 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        🔍 Please [search thoroughly in GitHub](https://github.com/Microsoft/TypeScript/search?type=Issues) or by the query `site:github.com/microsoft/TypeScript <your keywords>` in your favorite search engine before reporting a new bug as most bugs are very likely to find precedents.
-
-        Please fill in each section completely. Thank you!
+        If you are filling in this template using (or as) AI, you must instead use the [AI-Assisted Report form](https://github.com/microsoft/TypeScript/issues/new?template=agent.yml).
   - type: textarea
     id: search_terms
     attributes:

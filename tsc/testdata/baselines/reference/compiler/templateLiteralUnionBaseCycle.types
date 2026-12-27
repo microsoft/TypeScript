@@ -1,0 +1,12 @@
+//// [tests/cases/compiler/templateLiteralUnionBaseCycle.ts] ////
+
+=== index.ts ===
+type U<T> = "a" | `${string & T}`;
+>U : U<T>
+
+interface B extends Box<U<B>> { x: number; }
+>x : number
+
+interface Box<T> { v: T; }
+>v : T
+

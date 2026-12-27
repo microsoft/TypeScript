@@ -1,0 +1,138 @@
+//// [tests/cases/compiler/useBeforeDeclaration_declareProperty.ts] ////
+
+=== useBeforeDeclaration_declareProperty.ts ===
+class Base {
+>Base : Symbol(Base, Decl(useBeforeDeclaration_declareProperty.ts, 0, 0))
+
+  x: number = 0;
+>x : Symbol(Base.x, Decl(useBeforeDeclaration_declareProperty.ts, 0, 12))
+}
+
+// Not an error -- `declare` emits nothing, so this reads the value `Base` initialized.
+class Narrowed extends Base {
+>Narrowed : Symbol(Narrowed, Decl(useBeforeDeclaration_declareProperty.ts, 2, 1))
+>Base : Symbol(Base, Decl(useBeforeDeclaration_declareProperty.ts, 0, 0))
+
+  declare x: 0 | 1;
+>x : Symbol(Narrowed.x, Decl(useBeforeDeclaration_declareProperty.ts, 5, 29))
+
+  old_x = this.x;
+>old_x : Symbol(Narrowed.old_x, Decl(useBeforeDeclaration_declareProperty.ts, 6, 19))
+>this.x : Symbol(Narrowed.x, Decl(useBeforeDeclaration_declareProperty.ts, 5, 29))
+>this : Symbol(Narrowed, Decl(useBeforeDeclaration_declareProperty.ts, 2, 1))
+>x : Symbol(Narrowed.x, Decl(useBeforeDeclaration_declareProperty.ts, 5, 29))
+}
+
+// The position of the `declare` field doesn't matter.
+class DeclaredAfterUse extends Base {
+>DeclaredAfterUse : Symbol(DeclaredAfterUse, Decl(useBeforeDeclaration_declareProperty.ts, 8, 1))
+>Base : Symbol(Base, Decl(useBeforeDeclaration_declareProperty.ts, 0, 0))
+
+  old_x = this.x;
+>old_x : Symbol(DeclaredAfterUse.old_x, Decl(useBeforeDeclaration_declareProperty.ts, 11, 37))
+>this.x : Symbol(DeclaredAfterUse.x, Decl(useBeforeDeclaration_declareProperty.ts, 12, 17))
+>this : Symbol(DeclaredAfterUse, Decl(useBeforeDeclaration_declareProperty.ts, 8, 1))
+>x : Symbol(DeclaredAfterUse.x, Decl(useBeforeDeclaration_declareProperty.ts, 12, 17))
+
+  declare x: 0 | 1;
+>x : Symbol(DeclaredAfterUse.x, Decl(useBeforeDeclaration_declareProperty.ts, 12, 17))
+}
+
+// Test that it works on chains of classes
+class Middle extends Base {
+>Middle : Symbol(Middle, Decl(useBeforeDeclaration_declareProperty.ts, 14, 1))
+>Base : Symbol(Base, Decl(useBeforeDeclaration_declareProperty.ts, 0, 0))
+
+  declare x: 0 | 1;
+>x : Symbol(Middle.x, Decl(useBeforeDeclaration_declareProperty.ts, 17, 27))
+}
+class Leaf extends Middle {
+>Leaf : Symbol(Leaf, Decl(useBeforeDeclaration_declareProperty.ts, 19, 1))
+>Middle : Symbol(Middle, Decl(useBeforeDeclaration_declareProperty.ts, 14, 1))
+
+  declare x: 0;
+>x : Symbol(Leaf.x, Decl(useBeforeDeclaration_declareProperty.ts, 20, 27))
+
+  old_x = this.x;
+>old_x : Symbol(Leaf.old_x, Decl(useBeforeDeclaration_declareProperty.ts, 21, 15))
+>this.x : Symbol(Leaf.x, Decl(useBeforeDeclaration_declareProperty.ts, 20, 27))
+>this : Symbol(Leaf, Decl(useBeforeDeclaration_declareProperty.ts, 19, 1))
+>x : Symbol(Leaf.x, Decl(useBeforeDeclaration_declareProperty.ts, 20, 27))
+}
+
+// A field without `declare` is redefined as `undefined` under useDefineForClassFields.
+class Redefined extends Base {
+>Redefined : Symbol(Redefined, Decl(useBeforeDeclaration_declareProperty.ts, 23, 1))
+>Base : Symbol(Base, Decl(useBeforeDeclaration_declareProperty.ts, 0, 0))
+
+  x: number;
+>x : Symbol(Redefined.x, Decl(useBeforeDeclaration_declareProperty.ts, 26, 30))
+
+  old_x = this.x;
+>old_x : Symbol(Redefined.old_x, Decl(useBeforeDeclaration_declareProperty.ts, 27, 12))
+>this.x : Symbol(Redefined.x, Decl(useBeforeDeclaration_declareProperty.ts, 26, 30))
+>this : Symbol(Redefined, Decl(useBeforeDeclaration_declareProperty.ts, 23, 1))
+>x : Symbol(Redefined.x, Decl(useBeforeDeclaration_declareProperty.ts, 26, 30))
+
+  constructor() {
+    super();
+>super : Symbol(Base, Decl(useBeforeDeclaration_declareProperty.ts, 0, 0))
+
+    this.x = 1;
+>this.x : Symbol(Redefined.x, Decl(useBeforeDeclaration_declareProperty.ts, 26, 30))
+>this : Symbol(Redefined, Decl(useBeforeDeclaration_declareProperty.ts, 23, 1))
+>x : Symbol(Redefined.x, Decl(useBeforeDeclaration_declareProperty.ts, 26, 30))
+  }
+}
+
+// Nothing initializes a `declare` field that no base class declares.
+class NotInherited extends Base {
+>NotInherited : Symbol(NotInherited, Decl(useBeforeDeclaration_declareProperty.ts, 33, 1))
+>Base : Symbol(Base, Decl(useBeforeDeclaration_declareProperty.ts, 0, 0))
+
+  declare y: number;
+>y : Symbol(NotInherited.y, Decl(useBeforeDeclaration_declareProperty.ts, 36, 33))
+
+  old_y = this.y;
+>old_y : Symbol(NotInherited.old_y, Decl(useBeforeDeclaration_declareProperty.ts, 37, 20))
+>this.y : Symbol(NotInherited.y, Decl(useBeforeDeclaration_declareProperty.ts, 36, 33))
+>this : Symbol(NotInherited, Decl(useBeforeDeclaration_declareProperty.ts, 33, 1))
+>y : Symbol(NotInherited.y, Decl(useBeforeDeclaration_declareProperty.ts, 36, 33))
+}
+
+// Interface doesn't count
+interface I {
+>I : Symbol(I, Decl(useBeforeDeclaration_declareProperty.ts, 39, 1))
+
+  x: number;
+>x : Symbol(I.x, Decl(useBeforeDeclaration_declareProperty.ts, 42, 13))
+}
+class J implements I {
+>J : Symbol(J, Decl(useBeforeDeclaration_declareProperty.ts, 44, 1))
+>I : Symbol(I, Decl(useBeforeDeclaration_declareProperty.ts, 39, 1))
+
+  declare x: number;
+>x : Symbol(J.x, Decl(useBeforeDeclaration_declareProperty.ts, 45, 22))
+
+  old_x = this.x;
+>old_x : Symbol(J.old_x, Decl(useBeforeDeclaration_declareProperty.ts, 46, 20))
+>this.x : Symbol(J.x, Decl(useBeforeDeclaration_declareProperty.ts, 45, 22))
+>this : Symbol(J, Decl(useBeforeDeclaration_declareProperty.ts, 44, 1))
+>x : Symbol(J.x, Decl(useBeforeDeclaration_declareProperty.ts, 45, 22))
+}
+
+// An instance property of the base class doesn't count for a static field.
+class StaticField extends Base {
+>StaticField : Symbol(StaticField, Decl(useBeforeDeclaration_declareProperty.ts, 48, 1))
+>Base : Symbol(Base, Decl(useBeforeDeclaration_declareProperty.ts, 0, 0))
+
+  declare static x: number;
+>x : Symbol(StaticField.x, Decl(useBeforeDeclaration_declareProperty.ts, 51, 32))
+
+  static old_x = this.x;
+>old_x : Symbol(StaticField.old_x, Decl(useBeforeDeclaration_declareProperty.ts, 52, 27))
+>this.x : Symbol(StaticField.x, Decl(useBeforeDeclaration_declareProperty.ts, 51, 32))
+>this : Symbol(StaticField, Decl(useBeforeDeclaration_declareProperty.ts, 48, 1))
+>x : Symbol(StaticField.x, Decl(useBeforeDeclaration_declareProperty.ts, 51, 32))
+}
+

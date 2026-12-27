@@ -1,0 +1,89 @@
+//// [tests/cases/compiler/exportTypeStarBarrelPrecedence.ts] ////
+
+=== values.ts ===
+export const alpha = 1;
+>alpha : Symbol(alpha, Decl(values.ts, 0, 12))
+
+export class Gamma {}
+>Gamma : Symbol(Gamma, Decl(values.ts, 0, 23))
+
+=== values2.ts ===
+export const omega = 3;
+>omega : Symbol(omega, Decl(values2.ts, 0, 12))
+
+export class Psi {}
+>Psi : Symbol(Psi, Decl(values2.ts, 0, 23))
+
+=== re-a.ts ===
+export { alpha, Gamma } from "./values";
+>alpha : Symbol(alpha, Decl(re-a.ts, 0, 8))
+>Gamma : Symbol(Gamma, Decl(re-a.ts, 0, 15))
+
+=== re-b.ts ===
+export { alpha, Gamma } from "./values";
+>alpha : Symbol(alpha, Decl(re-b.ts, 0, 8))
+>Gamma : Symbol(Gamma, Decl(re-b.ts, 0, 15))
+
+=== re-c.ts ===
+export { alpha } from "./values";
+>alpha : Symbol(alpha, Decl(re-c.ts, 0, 8))
+
+=== big.ts ===
+
+export type * from "./re-b";
+export type * from "./values2";
+
+=== order.ts ===
+export type * from "./re-a";
+import { alpha as w1 } from "./w1";
+>alpha : Symbol(alpha, Decl(re-a.ts, 0, 8))
+>w1 : Symbol(w1, Decl(order.ts, 1, 8))
+
+import { alpha as w2 } from "./w2";
+>alpha : Symbol(alpha, Decl(re-b.ts, 0, 8))
+>w2 : Symbol(w2, Decl(order.ts, 2, 8))
+
+import { alpha as w3 } from "./w3";
+>alpha : Symbol(alpha, Decl(re-a.ts, 0, 8))
+>w3 : Symbol(w3, Decl(order.ts, 3, 8))
+
+import { alpha as w4 } from "./w4";
+>alpha : Symbol(alpha, Decl(re-c.ts, 0, 8))
+>w4 : Symbol(w4, Decl(order.ts, 4, 8))
+
+import { alpha as w5 } from "./w5";
+>alpha : Symbol(alpha, Decl(re-a.ts, 0, 8))
+>w5 : Symbol(w5, Decl(order.ts, 5, 8))
+
+export { w1, w2, w3, w4, w5 };
+>w1 : Symbol(w1, Decl(order.ts, 6, 8))
+>w2 : Symbol(w2, Decl(order.ts, 6, 12))
+>w3 : Symbol(w3, Decl(order.ts, 6, 16))
+>w4 : Symbol(w4, Decl(order.ts, 6, 20))
+>w5 : Symbol(w5, Decl(order.ts, 6, 24))
+
+=== w1.ts ===
+
+export * from "./order";
+export * from "./big";
+
+=== w2.ts ===
+
+export * from "./big";
+export * from "./order";
+
+=== w3.ts ===
+
+export * from "./order";
+export type * from "./re-c";
+
+=== w4.ts ===
+
+export type * from "./re-c";
+export * from "./order";
+
+=== w5.ts ===
+
+export type * from "./re-a";
+export * from "./order";
+

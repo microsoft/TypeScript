@@ -1,0 +1,25 @@
+//// [tests/cases/compiler/bindingElementInitializerComputedNameDeclarationEmit.ts] ////
+
+=== bindingElementInitializerComputedNameDeclarationEmit.ts ===
+function make() {
+>make : () => ({ a }: { a?: object; }) => object
+
+  const k = "x";
+>k : "x"
+>"x" : "x"
+
+  return function ({ a = { [k]: 1 } }: { a?: object }) { return a; };
+>function ({ a = { [k]: 1 } }: { a?: object }) { return a; } : ({ a }: { a?: object; }) => object
+>a : object
+>{ [k]: 1 } : { x: number; }
+>[k] : number
+>k : "x"
+>1 : 1
+>a : object | undefined
+>a : object
+}
+export const fn = make();
+>fn : ({ a }: { a?: object; }) => object
+>make() : ({ a }: { a?: object; }) => object
+>make : () => ({ a }: { a?: object; }) => object
+

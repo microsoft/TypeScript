@@ -1,0 +1,74 @@
+//// [tests/cases/compiler/declarationEmitCommonjsRequireNestedBinding.ts] ////
+
+=== main.js ===
+const { plain, object: { value }, array: [head] } = require("./data");
+>plain : 1
+>object : any
+>value : string
+>array : any
+>head : boolean
+>require("./data") : typeof import("./data")
+>require : any
+>"./data" : "./data"
+
+const { object: { value: other } } = require("./data");
+>object : any
+>value : any
+>other : string
+>require("./data") : typeof import("./data")
+>require : any
+>"./data" : "./data"
+
+exports.plain = plain;
+>exports.plain = plain : 1
+>exports.plain : 1
+>exports : typeof import("./main")
+>plain : 1
+>plain : 1
+
+exports.value = value;
+>exports.value = value : string
+>exports.value : string
+>exports : typeof import("./main")
+>value : string
+>value : string
+
+exports.head = head;
+>exports.head = head : boolean
+>exports.head : boolean
+>exports : typeof import("./main")
+>head : boolean
+>head : boolean
+
+exports.other = other;
+>exports.other = other : string
+>exports.other : string
+>exports : typeof import("./main")
+>other : string
+>other : string
+
+=== data.js ===
+exports.plain = 1;
+>exports.plain = 1 : 1
+>exports.plain : 1
+>exports : typeof import("./data")
+>plain : 1
+>1 : 1
+
+exports.object = { value: "first" };
+>exports.object = { value: "first" } : { value: string; }
+>exports.object : { value: string; }
+>exports : typeof import("./data")
+>object : { value: string; }
+>{ value: "first" } : { value: string; }
+>value : string
+>"first" : "first"
+
+exports.array = [true];
+>exports.array = [true] : boolean[]
+>exports.array : boolean[]
+>exports : typeof import("./data")
+>array : boolean[]
+>[true] : boolean[]
+>true : true
+

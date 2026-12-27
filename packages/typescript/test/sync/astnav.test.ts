@@ -6,16 +6,16 @@
 // Source: test/async/astnav.test.ts
 // Regenerate: npm run generate (from packages/typescript)
 //
+import type {
+    Node,
+    SourceFile,
+} from "@typescript/typescript/ast";
 import {
     findNextToken,
     findPrecedingToken,
     formatSyntaxKind,
     getTokenAtPosition,
     getTouchingPropertyName,
-} from "@typescript/typescript/ast";
-import type {
-    Node,
-    SourceFile,
 } from "@typescript/typescript/ast";
 import { API } from "@typescript/typescript/sync";
 import assert from "node:assert";
@@ -76,8 +76,9 @@ function toTokenInfo(node: Node): { kind: string; pos: number; end: number; } {
 // Test configuration
 // ---------------------------------------------------------------------------
 
-const repoRoot = resolve(import.meta.dirname!, "..", "..", "..", "..");
-const testFile = resolve(repoRoot, "tsc/testdata/fixtures/services/mapCode.ts");
+const repoRoot = resolve(import.meta.dirname, "..", "..", "..", "..");
+const fixtureDir = resolve(repoRoot, "tsc/testdata/fixtures/services");
+const fixtureFiles = ["mapCode.ts", "jsxReactTestSuite.tsx", "jsdocInJs.js"];
 const baselineDir = resolve(repoRoot, "tsc/testdata/baselines/reference/astnav");
 
 // ---------------------------------------------------------------------------
@@ -85,111 +86,116 @@ const baselineDir = resolve(repoRoot, "tsc/testdata/baselines/reference/astnav")
 // ---------------------------------------------------------------------------
 
 describe("astnav", { concurrency: areTestsFiltered() }, () => {
-    let fileText: string;
+    for (const fixtureFile of fixtureFiles) {
+        describe(fixtureFile, () => {
+            let fileText: string;
 
-    try {
-        fileText = readFileSync(testFile, "utf-8");
-    }
-    catch {
-        console.log("Skipping astnav tests: compiler fixtures not available");
-        fileText = "";
-    }
-
-    if (!fileText) return;
-
-    // Use the Go API to parse the file — the resulting SourceFile is already
-    // in our SyntaxKind/NodeFlags enum space with correct JSDoc structure.
-    let api: API;
-    let sourceFile: SourceFile;
-
-    before(() => {
-        api = new API({
-            cwd: fileURLToPath(new URL("../../../../", import.meta.url).toString()),
-            fs: createVirtualFileSystem({
-                "/tsconfig.json": JSON.stringify({ files: ["/src/testFile.ts"] }),
-                "/src/testFile.ts": fileText,
-            }),
-        });
-
-        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
-        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
-        const sf = project.program.getSourceFile("/src/testFile.ts");
-        assert.ok(sf, "Failed to get source file from API");
-        sourceFile = sf;
-    });
-
-    after(() => {
-        api.close();
-    });
-
-    const testCases = [
-        {
-            name: "getTokenAtPosition",
-            baselineFile: "GetTokenAtPosition.mapCode.ts.baseline.json",
-            fn: (sf: SourceFile, pos: number) => getTokenAtPosition(sf, pos) as Node | undefined,
-        },
-        {
-            name: "getTouchingPropertyName",
-            baselineFile: "GetTouchingPropertyName.mapCode.ts.baseline.json",
-            fn: (sf: SourceFile, pos: number) => getTouchingPropertyName(sf, pos) as Node | undefined,
-        },
-        {
-            name: "findPrecedingToken",
-            baselineFile: "FindPrecedingToken.mapCode.ts.baseline.json",
-            fn: (sf: SourceFile, pos: number) => findPrecedingToken(sf, pos),
-        },
-        {
-            name: "findNextToken",
-            baselineFile: "FindNextToken.mapCode.ts.baseline.json",
-            fn: (sf: SourceFile, pos: number) => findNextToken(getTokenAtPosition(sf, pos), sf, sf),
-        },
-    ];
-
-    for (const tc of testCases) {
-        test(tc.name, () => {
-            const baselinePath = resolve(baselineDir, tc.baselineFile);
-            const runs: TokenRun[] = JSON.parse(readFileSync(baselinePath, "utf-8"));
-            const expected = expandBaseline(runs);
-
-            const failures: string[] = [];
-
-            for (let pos = 0; pos < fileText.length; pos++) {
-                const node = tc.fn(sourceFile, pos);
-                const goExpected = expected.get(pos);
-
-                if (!goExpected) continue;
-
-                if (node === undefined) {
-                    failures.push(
-                        `  pos ${pos}: expected ${goExpected.kind} [${goExpected.pos}, ${goExpected.end}), got undefined`,
-                    );
-                    if (failures.length >= 50) {
-                        failures.push("  ... (truncated, too many failures)");
-                        break;
-                    }
-                    continue;
-                }
-
-                const result = toTokenInfo(node);
-                if (result.kind !== goExpected.kind || result.pos !== goExpected.pos || result.end !== goExpected.end) {
-                    failures.push(
-                        `  pos ${pos}: expected ${goExpected.kind} [${goExpected.pos}, ${goExpected.end}), ` +
-                            `got ${result.kind} [${result.pos}, ${result.end})`,
-                    );
-                    if (failures.length >= 50) {
-                        failures.push("  ... (truncated, too many failures)");
-                        break;
-                    }
-                }
+            try {
+                fileText = readFileSync(resolve(fixtureDir, fixtureFile), "utf-8");
+            }
+            catch {
+                console.log("Skipping astnav tests: compiler fixtures not available");
+                fileText = "";
             }
 
-            console.log(`  ${tc.name}: checked ${fileText.length} positions`);
+            if (!fileText) return;
 
-            if (failures.length > 0) {
-                assert.fail(
-                    `${tc.name}: ${failures.length} position(s) differ from Go baseline:\n` +
-                        failures.join("\n"),
-                );
+            // Use the Go API to parse the file — the resulting SourceFile is already
+            // in our SyntaxKind/NodeFlags enum space with correct JSDoc structure.
+            const sourcePath = `/src/${fixtureFile}`;
+            let api: API;
+            let sourceFile: SourceFile;
+
+            before(() => {
+                api = new API({
+                    cwd: fileURLToPath(new URL("../../../../", import.meta.url).toString()),
+                    fs: createVirtualFileSystem({
+                        "/tsconfig.json": JSON.stringify({ compilerOptions: { allowJs: true }, files: [sourcePath] }),
+                        [sourcePath]: fileText,
+                    }),
+                });
+
+                const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+                const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+                const sf = project.program.getSourceFile(sourcePath);
+                assert.ok(sf, "Failed to get source file from API");
+                sourceFile = sf;
+            });
+
+            after(() => {
+                api.close();
+            });
+
+            const testCases = [
+                {
+                    name: "getTokenAtPosition",
+                    baselineFile: `GetTokenAtPosition.${fixtureFile}.baseline.json`,
+                    fn: (sf: SourceFile, pos: number) => getTokenAtPosition(sf, pos) as Node | undefined,
+                },
+                {
+                    name: "getTouchingPropertyName",
+                    baselineFile: `GetTouchingPropertyName.${fixtureFile}.baseline.json`,
+                    fn: (sf: SourceFile, pos: number) => getTouchingPropertyName(sf, pos) as Node | undefined,
+                },
+                {
+                    name: "findPrecedingToken",
+                    baselineFile: `FindPrecedingToken.${fixtureFile}.baseline.json`,
+                    fn: (sf: SourceFile, pos: number) => findPrecedingToken(sf, pos),
+                },
+                {
+                    name: "findNextToken",
+                    baselineFile: `FindNextToken.${fixtureFile}.baseline.json`,
+                    fn: (sf: SourceFile, pos: number) => findNextToken(getTokenAtPosition(sf, pos), sf, sf),
+                },
+            ];
+
+            for (const tc of testCases) {
+                test(tc.name, () => {
+                    const baselinePath = resolve(baselineDir, tc.baselineFile);
+                    const runs: TokenRun[] = JSON.parse(readFileSync(baselinePath, "utf-8"));
+                    const expected = expandBaseline(runs);
+
+                    const failures: string[] = [];
+
+                    for (let pos = 0; pos < fileText.length; pos++) {
+                        const node = tc.fn(sourceFile, pos);
+                        const goExpected = expected.get(pos);
+
+                        if (!goExpected) continue;
+
+                        if (node === undefined) {
+                            failures.push(
+                                `  pos ${pos}: expected ${goExpected.kind} [${goExpected.pos}, ${goExpected.end}), got undefined`,
+                            );
+                            if (failures.length >= 50) {
+                                failures.push("  ... (truncated, too many failures)");
+                                break;
+                            }
+                            continue;
+                        }
+
+                        const result = toTokenInfo(node);
+                        if (result.kind !== goExpected.kind || result.pos !== goExpected.pos || result.end !== goExpected.end) {
+                            failures.push(
+                                `  pos ${pos}: expected ${goExpected.kind} [${goExpected.pos}, ${goExpected.end}), ` +
+                                    `got ${result.kind} [${result.pos}, ${result.end})`,
+                            );
+                            if (failures.length >= 50) {
+                                failures.push("  ... (truncated, too many failures)");
+                                break;
+                            }
+                        }
+                    }
+
+                    console.log(`  ${tc.name}: checked ${fileText.length} positions`);
+
+                    if (failures.length > 0) {
+                        assert.fail(
+                            `${tc.name}: ${failures.length} position(s) differ from Go baseline:\n` +
+                                failures.join("\n"),
+                        );
+                    }
+                });
             }
         });
     }

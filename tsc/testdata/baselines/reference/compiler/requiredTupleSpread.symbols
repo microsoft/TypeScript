@@ -1,0 +1,55 @@
+//// [tests/cases/compiler/requiredTupleSpread.ts] ////
+
+=== a.ts ===
+declare function append<T extends readonly unknown[]>(tail: T): [prefix?: 0, ...T];
+>append : Symbol(append, Decl(a.ts, 0, 0))
+>T : Symbol(T, Decl(a.ts, 0, 24))
+>tail : Symbol(tail, Decl(a.ts, 0, 54))
+>T : Symbol(T, Decl(a.ts, 0, 24))
+>T : Symbol(T, Decl(a.ts, 0, 24))
+
+declare const required: [middle: 1, last: 2];
+>required : Symbol(required, Decl(a.ts, 1, 13))
+
+declare const optional: [middle: 1, last?: 2];
+>optional : Symbol(optional, Decl(a.ts, 2, 13))
+
+const withRequired = append(required);
+>withRequired : Symbol(withRequired, Decl(a.ts, 4, 5))
+>append : Symbol(append, Decl(a.ts, 0, 0))
+>required : Symbol(required, Decl(a.ts, 1, 13))
+
+const withOptional = append(optional);
+>withOptional : Symbol(withOptional, Decl(a.ts, 5, 5))
+>append : Symbol(append, Decl(a.ts, 0, 0))
+>optional : Symbol(optional, Decl(a.ts, 2, 13))
+
+const withEmpty = append([] as const);
+>withEmpty : Symbol(withEmpty, Decl(a.ts, 6, 5))
+>append : Symbol(append, Decl(a.ts, 0, 0))
+>const : Symbol(const)
+
+const acceptRequired: [0 | undefined, 1, 2] = withRequired;
+>acceptRequired : Symbol(acceptRequired, Decl(a.ts, 8, 5))
+>withRequired : Symbol(withRequired, Decl(a.ts, 4, 5))
+
+const acceptOptional: [0 | undefined, 1, 2?] = withOptional;
+>acceptOptional : Symbol(acceptOptional, Decl(a.ts, 9, 5))
+>withOptional : Symbol(withOptional, Decl(a.ts, 5, 5))
+
+const acceptEmpty: [0?] = withEmpty;
+>acceptEmpty : Symbol(acceptEmpty, Decl(a.ts, 10, 5))
+>withEmpty : Symbol(withEmpty, Decl(a.ts, 6, 5))
+
+const showRequired: never = withRequired;
+>showRequired : Symbol(showRequired, Decl(a.ts, 11, 5))
+>withRequired : Symbol(withRequired, Decl(a.ts, 4, 5))
+
+const showOptional: never = withOptional;
+>showOptional : Symbol(showOptional, Decl(a.ts, 12, 5))
+>withOptional : Symbol(withOptional, Decl(a.ts, 5, 5))
+
+const showEmpty: never = withEmpty;
+>showEmpty : Symbol(showEmpty, Decl(a.ts, 13, 5))
+>withEmpty : Symbol(withEmpty, Decl(a.ts, 6, 5))
+

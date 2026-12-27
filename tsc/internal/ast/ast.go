@@ -3113,7 +3113,16 @@ func forEachChild_JSDocParameterOrPropertyTag(node *JSDocParameterOrPropertyTag,
 }
 
 func visitEachChild_JSDocParameterOrPropertyTag(node *JSDocParameterOrPropertyTag, v *NodeVisitor) *Node {
-	return v.Factory.UpdateJSDocParameterOrPropertyTag(node, requiredChild(node.TagName, v.visitNode(node.TagName)), requiredChild(node.name, v.visitNode(node.name)), node.IsBracketed, v.visitNode(node.TypeExpression), node.IsNameFirst, v.visitNodes(node.Comment))
+	tagName := v.visitNode(node.TagName)
+	var name, typeExpression *Node
+	if node.IsNameFirst {
+		name = v.visitNode(node.name)
+		typeExpression = v.visitNode(node.TypeExpression)
+	} else {
+		typeExpression = v.visitNode(node.TypeExpression)
+		name = v.visitNode(node.name)
+	}
+	return v.Factory.UpdateJSDocParameterOrPropertyTag(node, requiredChild(node.TagName, tagName), requiredChild(node.name, name), node.IsBracketed, typeExpression, node.IsNameFirst, v.visitNodes(node.Comment))
 }
 
 func (f *NodeFactory) ReleaseArenas() {

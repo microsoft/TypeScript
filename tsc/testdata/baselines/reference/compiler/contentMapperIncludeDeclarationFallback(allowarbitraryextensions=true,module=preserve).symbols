@@ -1,0 +1,76 @@
+//// [tests/cases/compiler/contentMapperIncludeDeclarationFallback.ts] ////
+
+=== /src/local.svelte ===
+const __VERSION = "1.0.0";
+>__VERSION : Symbol(__VERSION, Decl(local.svelte, 0, 5))
+
+export default "mapped" as const;
+>const : Symbol(const)
+
+=== /src/local.d.svelte.ts ===
+declare const value: "not mapped";
+>value : Symbol(value, Decl(local.d.svelte.ts, 0, 13))
+
+export default value;
+>value : Symbol(value, Decl(local.d.svelte.ts, 0, 13))
+
+=== /src/main.ts ===
+import { Foo, Bar } from "pkg";
+>Foo : Symbol(Foo, Decl(main.ts, 0, 8))
+>Bar : Symbol(Bar, Decl(main.ts, 0, 13))
+
+import local from "./local.svelte";
+>local : Symbol(local, Decl(main.ts, 1, 6))
+
+import Baz from "../shared/Baz.svelte";
+>Baz : Symbol(Baz, Decl(main.ts, 2, 6))
+
+import NoDeclaration from "../shared/NoDeclaration.svelte";
+>NoDeclaration : Symbol(NoDeclaration, Decl(main.ts, 3, 6))
+
+const foo: "declaration" = Foo;
+>foo : Symbol(foo, Decl(main.ts, 4, 5))
+>Foo : Symbol(Foo, Decl(main.ts, 0, 8))
+
+const bar: "legacy declaration" = Bar;
+>bar : Symbol(bar, Decl(main.ts, 5, 5))
+>Bar : Symbol(Bar, Decl(main.ts, 0, 13))
+
+const mapped: "mapped" = local;
+>mapped : Symbol(mapped, Decl(main.ts, 6, 5))
+>local : Symbol(local, Decl(main.ts, 1, 6))
+
+const baz: "shared declaration" = Baz;
+>baz : Symbol(baz, Decl(main.ts, 7, 5))
+>Baz : Symbol(Baz, Decl(main.ts, 2, 6))
+
+=== /node_modules/pkg/index.d.ts ===
+export { default as Foo } from "./Foo.svelte";
+>default : Symbol(default, Decl(Foo.d.svelte.ts, 0, 35))
+>Foo : Symbol(Foo, Decl(index.d.ts, 0, 8))
+
+export { default as Bar } from "./Bar.svelte";
+>default : Symbol(default, Decl(Bar.svelte.d.ts, 0, 42))
+>Bar : Symbol(Bar, Decl(index.d.ts, 1, 8))
+
+=== /node_modules/pkg/Foo.d.svelte.ts ===
+declare const value: "declaration";
+>value : Symbol(value, Decl(Foo.d.svelte.ts, 0, 13))
+
+export default value;
+>value : Symbol(value, Decl(Foo.d.svelte.ts, 0, 13))
+
+=== /node_modules/pkg/Bar.svelte.d.ts ===
+declare const value: "legacy declaration";
+>value : Symbol(value, Decl(Bar.svelte.d.ts, 0, 13))
+
+export default value;
+>value : Symbol(value, Decl(Bar.svelte.d.ts, 0, 13))
+
+=== /shared/Baz.d.svelte.ts ===
+declare const value: "shared declaration";
+>value : Symbol(value, Decl(Baz.d.svelte.ts, 0, 13))
+
+export default value;
+>value : Symbol(value, Decl(Baz.d.svelte.ts, 0, 13))
+

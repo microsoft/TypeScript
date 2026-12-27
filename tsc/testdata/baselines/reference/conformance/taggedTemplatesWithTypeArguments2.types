@@ -92,9 +92,27 @@ class SomeDerived<T> extends SomeBase<number, string, T> {
     constructor() {
         super<number, string, T> `hello world`;
 >super<number, string, T> `hello world` : any
->super<number, string, T> : any
+>super : any
 >super : SomeBase<number, string, T>
 > : any
 >`hello world` : "hello world"
+
+        super<T> `x`.foo;
+>super<T> `x`.foo : any
+>super<T> `x` : any
+>super : any
+>super : SomeBase<number, string, T>
+> : any
+>`x` : "x"
+>foo : any
+
+        super<T> `a``b`;
+>super<T> `a``b` : any
+>super<T> `a` : any
+>super : any
+>super : SomeBase<number, string, T>
+> : any
+>`a` : "a"
+>`b` : "b"
     }
 }

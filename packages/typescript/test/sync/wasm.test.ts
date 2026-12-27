@@ -152,8 +152,10 @@ describe("API over WebAssembly", () => {
                 }
                 const output = await readFile(stdoutPath, "utf8");
                 assert.strictEqual(exitCode, 0, `tsc -p ${project} failed:\n${output}`);
+                const outputFiles = output.trim().split("\n");
+                outputFiles.sort();
                 assert.deepStrictEqual(
-                    output.trim().split("\n").sort(),
+                    outputFiles,
                     [`${project}/index.ts`, `${project}/node_modules/pkg/index.d.ts`],
                 );
             }
@@ -191,7 +193,7 @@ describe("API over WebAssembly", () => {
             stdio: ["pipe", "pipe", "pipe"],
         });
         t.after(() => {
-            if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+            if (child.exitCode == undefined && child.signalCode == undefined) child.kill("SIGKILL");
         });
         let stdout = Buffer.alloc(0);
         let stderr = "";
@@ -210,14 +212,15 @@ describe("API over WebAssembly", () => {
                 if (stdout.length < bodyStart + length) return;
                 const message = JSON.parse(stdout.subarray(bodyStart, bodyStart + length).toString());
                 stdout = stdout.subarray(bodyStart + length);
-                if (!("method" in message)) responses.add(message.id);
-                else if ("id" in message) send({ id: message.id, result: null });
+                if (!message.method) responses.add(message.id);
+                // eslint-disable-next-line no-restricted-syntax -- JSON-RPC responses require a result.
+                else if (message.id != undefined) send({ id: message.id, result: null });
             }
         });
         child.stderr.setEncoding("utf8");
         child.stderr.on("data", chunk => stderr += chunk);
         const waitForResponse = async (id: number) => {
-            while (!responses.has(id) && child.exitCode === null && !t.signal.aborted) {
+            while (!responses.has(id) && child.exitCode == undefined && !t.signal.aborted) {
                 await new Promise(resolve => setTimeout(resolve, 10));
             }
             assert.ok(responses.has(id), `no response to request ${id}\n${stderr}`);
@@ -229,9 +232,12 @@ describe("API over WebAssembly", () => {
             id: 1,
             method: "initialize",
             params: {
+                // eslint-disable-next-line no-restricted-syntax -- LSP permits a null process ID.
                 processId: null,
                 capabilities: {},
+                // eslint-disable-next-line no-restricted-syntax -- LSP requires null for an absent root URI.
                 rootUri: null,
+                // eslint-disable-next-line no-restricted-syntax -- Null means no workspace folders are configured.
                 workspaceFolders: null,
             },
         });
@@ -241,6 +247,7 @@ describe("API over WebAssembly", () => {
         send({ id: 2, method: "shutdown" });
         await waitForResponse(2);
         child.stdin.end();
+        // eslint-disable-next-line no-restricted-syntax -- Node reports a null exit code when a process is killed by a signal.
         const exitCode = child.exitCode ?? await new Promise<number | null>(resolve => child.once("exit", resolve));
         assert.strictEqual(exitCode, 0, stderr);
     });
@@ -273,7 +280,7 @@ describe("API over WebAssembly", () => {
             stdio: ["pipe", "pipe", "pipe"],
         });
         t.after(() => {
-            if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+            if (child.exitCode == undefined && child.signalCode == undefined) child.kill("SIGKILL");
         });
         let stderr = "";
         child.stderr.setEncoding("utf8");
@@ -281,6 +288,7 @@ describe("API over WebAssembly", () => {
 
         await new Promise(resolve => setTimeout(resolve, 250));
         child.stdin.end();
+        // eslint-disable-next-line no-restricted-syntax -- Node reports a null exit code when a process is killed by a signal.
         const exitCode = child.exitCode ?? await new Promise<number | null>(resolve => child.once("exit", resolve));
         assert.strictEqual(exitCode, 0, stderr);
     });
@@ -364,5 +372,152 @@ describe("API over WebAssembly", () => {
         const second = new SyncAPI({ transport: secondTransport });
         assert.strictEqual(secondTransport.requestSync("echo", "recreated"), "recreated");
         second.close();
+    });
+
+    test("poisons transport and reactor instance when an export throws", async () => {
+        const makeMockInstance = (onReceive: () => number) => {
+            const memory = { buffer: new ArrayBuffer(1024) };
+            const calls: string[] = [];
+            const response = new TextEncoder().encode("cb{}");
+            new Uint8Array(memory.buffer).set(response, 512);
+            const instance = {
+                exports: {
+                    memory,
+                    create_session() {
+                        calls.push("create_session");
+                        return 0;
+                    },
+                    start_session() {
+                        calls.push("start_session");
+                        return 0;
+                    },
+                    close_session() {
+                        calls.push("close_session");
+                    },
+                    get_request_buffer() {
+                        return 0;
+                    },
+                    send_message() {
+                        calls.push("send_message");
+                        return 0;
+                    },
+                    receive_message() {
+                        calls.push("receive_message");
+                        return onReceive();
+                    },
+                    set_file() {
+                        calls.push("set_file");
+                        return 0;
+                    },
+                    read_file() {
+                        calls.push("read_file");
+                        return 2;
+                    },
+                    remove_file() {
+                        calls.push("remove_file");
+                        return 0;
+                    },
+                    response_ptr() {
+                        return 512;
+                    },
+                    response_len() {
+                        return response.length;
+                    },
+                    response_method_len() {
+                        return 2;
+                    },
+                },
+            };
+            return { instance, calls };
+        };
+
+        // Synchronous request: export throws RangeError (e.g. stack overflow)
+        const syncError = new RangeError("Maximum call stack size exceeded");
+        const syncMock = makeMockInstance(() => {
+            throw syncError;
+        });
+        const syncTransport = new WasmTransport({ instance: syncMock.instance });
+        assert.throws(() => syncTransport.requestSync("echo", "hi"), error => error === syncError);
+
+        const callsAfterThrow = syncMock.calls.length;
+        assert.throws(
+            () => syncTransport.requestSync("echo", "again"),
+            error => error instanceof Error && /unusable after an unhandled exception/.test(error.message) && error.cause === syncError,
+        );
+        syncTransport.close();
+        assert.throws(
+            () => new WasmTransport({ instance: syncMock.instance }),
+            error => error instanceof Error && /unusable after an unhandled exception/.test(error.message) && error.cause === syncError,
+        );
+        assert.strictEqual(syncMock.calls.length, callsAfterThrow);
+
+        // Async callback continuation: second receive_message throws
+        const asyncError = new RangeError("Maximum call stack size exceeded");
+        let receiveCount = 0;
+        const asyncMock = makeMockInstance(() => {
+            receiveCount++;
+            if (receiveCount === 1) return 6; // MessageType.Call
+            throw asyncError;
+        });
+        const asyncTransport = new WasmTransport({ instance: asyncMock.instance });
+        asyncTransport.registerCallback("cb", async () => "ok");
+        await assert.rejects(
+            () => Promise.resolve(asyncTransport.request("echo", "hi")),
+            error => error === asyncError,
+        );
+        const asyncCallsAfterThrow = asyncMock.calls.length;
+        asyncTransport.close();
+        assert.strictEqual(asyncMock.calls.length, asyncCallsAfterThrow);
+
+        // Async callback continuation: pump() throws outside callExport() (thenable.then throws)
+        const thenableError = new Error("broken thenable");
+        let thenableReceiveCount = 0;
+        const thenableMock = makeMockInstance(() => {
+            thenableReceiveCount++;
+            if (thenableReceiveCount <= 2) return 6; // MessageType.Call
+            return 0;
+        });
+        const thenableTransport = new WasmTransport({ instance: thenableMock.instance });
+        let callbackCount = 0;
+        thenableTransport.registerCallback("cb", () => {
+            callbackCount++;
+            if (callbackCount === 1) return Promise.resolve("ok");
+            return {
+                then() {
+                    throw thenableError;
+                },
+            };
+        });
+        await assert.rejects(
+            () => Promise.resolve(thenableTransport.request("echo", "hi")),
+            error => error === thenableError,
+        );
+        thenableTransport.close();
+
+        // Second transport constructor traps on an active instance: existing transport's
+        // pending request rejects with the original error and never re-enters exports
+        const sharedError = new RangeError("constructor trap");
+        const sharedMock = makeMockInstance(() => 6); // MessageType.Call
+        const existingTransport = new WasmTransport({ instance: sharedMock.instance });
+        existingTransport.registerCallback("cb", () => new Promise(() => {}));
+        const pendingRequest = Promise.resolve(existingTransport.request("echo", "pending"));
+
+        const origCreateSession = sharedMock.instance.exports.create_session;
+        sharedMock.instance.exports.create_session = () => {
+            sharedMock.calls.push("create_session");
+            throw sharedError;
+        };
+        assert.throws(() => new WasmTransport({ instance: sharedMock.instance }), error => error === sharedError);
+        sharedMock.instance.exports.create_session = origCreateSession;
+
+        await assert.rejects(() => pendingRequest, error => error === sharedError);
+
+        const sharedCallsAfterThrow = sharedMock.calls.length;
+        assert.throws(
+            () => existingTransport.requestSync("echo", "again"),
+            error => error instanceof Error && /unusable after an unhandled exception/.test(error.message) && error.cause === sharedError,
+        );
+        existingTransport.close();
+        assert.strictEqual(sharedMock.calls.length, sharedCallsAfterThrow);
     });
 });

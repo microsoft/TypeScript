@@ -403,11 +403,14 @@ func (s *Session) moduleResolverForRequest(ctx context.Context, id ModuleResolve
 		options := module.ResolverOptions{
 			Host:            sd.snapshot,
 			CompilerOptions: data.compilerOptions,
-			ExtraExtensions: sd.snapshot.ContentMapperExtensions(),
+			ContentMappers:  &module.ContentMapperResolution{Extensions: sd.snapshot.ContentMapperExtensions()},
 		}
 		if configPath := data.compilerOptions.ConfigFilePath; configPath != "" {
 			if config := sd.snapshot.ConfigFileRegistry.GetConfig(s.caseSensitivity().PathKey(configPath.AsPath())); config != nil {
-				options.ExtraExtensions = config.ContentMapperExtensions()
+				options.ContentMappers = &module.ContentMapperResolution{
+					Extensions:  config.ContentMapperExtensions(),
+					FileMatcher: config.ContentMapperFileMatcher(),
+				}
 			}
 		}
 		resolver = module.NewResolver(options)

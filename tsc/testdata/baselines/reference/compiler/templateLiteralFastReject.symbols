@@ -1,0 +1,276 @@
+//// [tests/cases/compiler/templateLiteralFastReject.ts] ////
+
+=== templateLiteralFastReject.ts ===
+// Prefix, suffix, and middle spans
+type PrefixSuffix = `pre-${string}-suf`;
+>PrefixSuffix : Symbol(PrefixSuffix, Decl(templateLiteralFastReject.ts, 0, 0))
+
+const ps1: PrefixSuffix = "pre-ok-suf";
+>ps1 : Symbol(ps1, Decl(templateLiteralFastReject.ts, 2, 5))
+>PrefixSuffix : Symbol(PrefixSuffix, Decl(templateLiteralFastReject.ts, 0, 0))
+
+const ps2: PrefixSuffix = "pre--suf";
+>ps2 : Symbol(ps2, Decl(templateLiteralFastReject.ts, 3, 5))
+>PrefixSuffix : Symbol(PrefixSuffix, Decl(templateLiteralFastReject.ts, 0, 0))
+
+const ps3: PrefixSuffix = "bad-ok-suf"; // error
+>ps3 : Symbol(ps3, Decl(templateLiteralFastReject.ts, 4, 5))
+>PrefixSuffix : Symbol(PrefixSuffix, Decl(templateLiteralFastReject.ts, 0, 0))
+
+const ps4: PrefixSuffix = "pre-ok-bad"; // error
+>ps4 : Symbol(ps4, Decl(templateLiteralFastReject.ts, 5, 5))
+>PrefixSuffix : Symbol(PrefixSuffix, Decl(templateLiteralFastReject.ts, 0, 0))
+
+// Shorter than prefix + suffix
+type OverlapEnds = `ab${string}ba`;
+>OverlapEnds : Symbol(OverlapEnds, Decl(templateLiteralFastReject.ts, 5, 39))
+
+const oe1: OverlapEnds = "abba";
+>oe1 : Symbol(oe1, Decl(templateLiteralFastReject.ts, 9, 5))
+>OverlapEnds : Symbol(OverlapEnds, Decl(templateLiteralFastReject.ts, 5, 39))
+
+const oe2: OverlapEnds = "abxba";
+>oe2 : Symbol(oe2, Decl(templateLiteralFastReject.ts, 10, 5))
+>OverlapEnds : Symbol(OverlapEnds, Decl(templateLiteralFastReject.ts, 5, 39))
+
+const oe3: OverlapEnds = "aba"; // error
+>oe3 : Symbol(oe3, Decl(templateLiteralFastReject.ts, 11, 5))
+>OverlapEnds : Symbol(OverlapEnds, Decl(templateLiteralFastReject.ts, 5, 39))
+
+const oe4: OverlapEnds = "ab"; // error
+>oe4 : Symbol(oe4, Decl(templateLiteralFastReject.ts, 12, 5))
+>OverlapEnds : Symbol(OverlapEnds, Decl(templateLiteralFastReject.ts, 5, 39))
+
+// Multiple middle spans: matching, missing, out-of-order, and overlapping
+type MultiMid = `a${string}b${string}c${string}d`;
+>MultiMid : Symbol(MultiMid, Decl(templateLiteralFastReject.ts, 12, 30))
+
+const mm1: MultiMid = "abcd";
+>mm1 : Symbol(mm1, Decl(templateLiteralFastReject.ts, 16, 5))
+>MultiMid : Symbol(MultiMid, Decl(templateLiteralFastReject.ts, 12, 30))
+
+const mm2: MultiMid = "a1b2c3d";
+>mm2 : Symbol(mm2, Decl(templateLiteralFastReject.ts, 17, 5))
+>MultiMid : Symbol(MultiMid, Decl(templateLiteralFastReject.ts, 12, 30))
+
+const mm3: MultiMid = "acbd"; // error: out of order
+>mm3 : Symbol(mm3, Decl(templateLiteralFastReject.ts, 18, 5))
+>MultiMid : Symbol(MultiMid, Decl(templateLiteralFastReject.ts, 12, 30))
+
+const mm4: MultiMid = "abd"; // error: missing middle span
+>mm4 : Symbol(mm4, Decl(templateLiteralFastReject.ts, 19, 5))
+>MultiMid : Symbol(MultiMid, Decl(templateLiteralFastReject.ts, 12, 30))
+
+const mm5: MultiMid = "acd"; // error: missing middle span
+>mm5 : Symbol(mm5, Decl(templateLiteralFastReject.ts, 20, 5))
+>MultiMid : Symbol(MultiMid, Decl(templateLiteralFastReject.ts, 12, 30))
+
+type OverlapMid = `${string}ab${string}bc${string}`;
+>OverlapMid : Symbol(OverlapMid, Decl(templateLiteralFastReject.ts, 20, 28))
+
+const om1: OverlapMid = "abbc";
+>om1 : Symbol(om1, Decl(templateLiteralFastReject.ts, 23, 5))
+>OverlapMid : Symbol(OverlapMid, Decl(templateLiteralFastReject.ts, 20, 28))
+
+const om2: OverlapMid = "xab1bcy";
+>om2 : Symbol(om2, Decl(templateLiteralFastReject.ts, 24, 5))
+>OverlapMid : Symbol(OverlapMid, Decl(templateLiteralFastReject.ts, 20, 28))
+
+const om3: OverlapMid = "abc"; // error: overlapping middle spans cannot share 'b'
+>om3 : Symbol(om3, Decl(templateLiteralFastReject.ts, 25, 5))
+>OverlapMid : Symbol(OverlapMid, Decl(templateLiteralFastReject.ts, 20, 28))
+
+type OrderMid = `a${string}b${string}c`;
+>OrderMid : Symbol(OrderMid, Decl(templateLiteralFastReject.ts, 25, 30))
+
+const ord1: OrderMid = "abc";
+>ord1 : Symbol(ord1, Decl(templateLiteralFastReject.ts, 28, 5))
+>OrderMid : Symbol(OrderMid, Decl(templateLiteralFastReject.ts, 25, 30))
+
+const ord2: OrderMid = "acb"; // error
+>ord2 : Symbol(ord2, Decl(templateLiteralFastReject.ts, 29, 5))
+>OrderMid : Symbol(OrderMid, Decl(templateLiteralFastReject.ts, 25, 30))
+
+// Empty middle spans
+type EmptyMid = `a${string}${string}b`;
+>EmptyMid : Symbol(EmptyMid, Decl(templateLiteralFastReject.ts, 29, 29))
+
+const em1: EmptyMid = "axb";
+>em1 : Symbol(em1, Decl(templateLiteralFastReject.ts, 33, 5))
+>EmptyMid : Symbol(EmptyMid, Decl(templateLiteralFastReject.ts, 29, 29))
+
+const em2: EmptyMid = "ab"; // error: empty middle span needs at least one char
+>em2 : Symbol(em2, Decl(templateLiteralFastReject.ts, 34, 5))
+>EmptyMid : Symbol(EmptyMid, Decl(templateLiteralFastReject.ts, 29, 29))
+
+type EmptyAndNonEmptyMid = `a${string}${string}x${string}b`;
+>EmptyAndNonEmptyMid : Symbol(EmptyAndNonEmptyMid, Decl(templateLiteralFastReject.ts, 34, 27))
+
+const enm1: EmptyAndNonEmptyMid = "a1xb";
+>enm1 : Symbol(enm1, Decl(templateLiteralFastReject.ts, 37, 5))
+>EmptyAndNonEmptyMid : Symbol(EmptyAndNonEmptyMid, Decl(templateLiteralFastReject.ts, 34, 27))
+
+const enm2: EmptyAndNonEmptyMid = "axb"; // error
+>enm2 : Symbol(enm2, Decl(templateLiteralFastReject.ts, 38, 5))
+>EmptyAndNonEmptyMid : Symbol(EmptyAndNonEmptyMid, Decl(templateLiteralFastReject.ts, 34, 27))
+
+const enm3: EmptyAndNonEmptyMid = "a1b"; // error
+>enm3 : Symbol(enm3, Decl(templateLiteralFastReject.ts, 39, 5))
+>EmptyAndNonEmptyMid : Symbol(EmptyAndNonEmptyMid, Decl(templateLiteralFastReject.ts, 34, 27))
+
+// Concrete template literal sources: assignable relation
+declare const tFooNum: `foo-${number}`;
+>tFooNum : Symbol(tFooNum, Decl(templateLiteralFastReject.ts, 42, 13))
+
+declare const tBarNum: `bar-${number}`;
+>tBarNum : Symbol(tBarNum, Decl(templateLiteralFastReject.ts, 43, 13))
+
+declare const tFooNumEnd: `foo-${number}-end`;
+>tFooNumEnd : Symbol(tFooNumEnd, Decl(templateLiteralFastReject.ts, 44, 13))
+
+declare const tFooNumBadEnd: `foo-${number}-bad`;
+>tFooNumBadEnd : Symbol(tFooNumBadEnd, Decl(templateLiteralFastReject.ts, 45, 13))
+
+const assign1: `foo-${string}` = tFooNum;
+>assign1 : Symbol(assign1, Decl(templateLiteralFastReject.ts, 47, 5))
+>tFooNum : Symbol(tFooNum, Decl(templateLiteralFastReject.ts, 42, 13))
+
+const assign2: `foo-${string}` = tBarNum; // error
+>assign2 : Symbol(assign2, Decl(templateLiteralFastReject.ts, 48, 5))
+>tBarNum : Symbol(tBarNum, Decl(templateLiteralFastReject.ts, 43, 13))
+
+const assign3: `foo-${string}-end` = tFooNumEnd;
+>assign3 : Symbol(assign3, Decl(templateLiteralFastReject.ts, 49, 5))
+>tFooNumEnd : Symbol(tFooNumEnd, Decl(templateLiteralFastReject.ts, 44, 13))
+
+const assign4: `foo-${string}-end` = tFooNumBadEnd; // error
+>assign4 : Symbol(assign4, Decl(templateLiteralFastReject.ts, 50, 5))
+>tFooNumBadEnd : Symbol(tFooNumBadEnd, Decl(templateLiteralFastReject.ts, 45, 13))
+
+const assign5: `foo-${string}-end` = tFooNum; // error
+>assign5 : Symbol(assign5, Decl(templateLiteralFastReject.ts, 51, 5))
+>tFooNum : Symbol(tFooNum, Decl(templateLiteralFastReject.ts, 42, 13))
+
+// Concrete template literal sources: comparable relation (=== and switch)
+declare const tA: `a-${number}`;
+>tA : Symbol(tA, Decl(templateLiteralFastReject.ts, 54, 13))
+
+declare const tAB: `a-b-${number}`;
+>tAB : Symbol(tAB, Decl(templateLiteralFastReject.ts, 55, 13))
+
+declare const tB: `b-${number}`;
+>tB : Symbol(tB, Decl(templateLiteralFastReject.ts, 56, 13))
+
+declare const tEndX: `${number}-x`;
+>tEndX : Symbol(tEndX, Decl(templateLiteralFastReject.ts, 57, 13))
+
+declare const tEndY: `${number}-y`;
+>tEndY : Symbol(tEndY, Decl(templateLiteralFastReject.ts, 58, 13))
+
+const cmp1 = tA === tAB; // ok: prefixes overlap ("a-" vs "a-b-")
+>cmp1 : Symbol(cmp1, Decl(templateLiteralFastReject.ts, 60, 5))
+>tA : Symbol(tA, Decl(templateLiteralFastReject.ts, 54, 13))
+>tAB : Symbol(tAB, Decl(templateLiteralFastReject.ts, 55, 13))
+
+const cmp2 = tA === tB; // error: prefixes disagree
+>cmp2 : Symbol(cmp2, Decl(templateLiteralFastReject.ts, 61, 5))
+>tA : Symbol(tA, Decl(templateLiteralFastReject.ts, 54, 13))
+>tB : Symbol(tB, Decl(templateLiteralFastReject.ts, 56, 13))
+
+const cmp3 = tEndX === tEndY; // error: suffixes disagree
+>cmp3 : Symbol(cmp3, Decl(templateLiteralFastReject.ts, 62, 5))
+>tEndX : Symbol(tEndX, Decl(templateLiteralFastReject.ts, 57, 13))
+>tEndY : Symbol(tEndY, Decl(templateLiteralFastReject.ts, 58, 13))
+
+const cmp4 = tA === tEndX; // ok: empty prefix/suffix on opposite ends
+>cmp4 : Symbol(cmp4, Decl(templateLiteralFastReject.ts, 63, 5))
+>tA : Symbol(tA, Decl(templateLiteralFastReject.ts, 54, 13))
+>tEndX : Symbol(tEndX, Decl(templateLiteralFastReject.ts, 57, 13))
+
+function switchTemplate(x: `foo-${number}`) {
+>switchTemplate : Symbol(switchTemplate, Decl(templateLiteralFastReject.ts, 63, 26))
+>x : Symbol(x, Decl(templateLiteralFastReject.ts, 65, 24))
+
+    switch (x) {
+>x : Symbol(x, Decl(templateLiteralFastReject.ts, 65, 24))
+
+        case tFooNumEnd:
+>tFooNumEnd : Symbol(tFooNumEnd, Decl(templateLiteralFastReject.ts, 44, 13))
+
+            break;
+        case tBarNum: // error
+>tBarNum : Symbol(tBarNum, Decl(templateLiteralFastReject.ts, 43, 13))
+
+            break;
+    }
+}
+
+// Generic template literal sources must not be fast-rejected
+function genericSource<T extends `foo-${string}`>(x: T) {
+>genericSource : Symbol(genericSource, Decl(templateLiteralFastReject.ts, 72, 1))
+>T : Symbol(T, Decl(templateLiteralFastReject.ts, 75, 23))
+>x : Symbol(x, Decl(templateLiteralFastReject.ts, 75, 50))
+>T : Symbol(T, Decl(templateLiteralFastReject.ts, 75, 23))
+
+    const a: `foo-${string}` = x;
+>a : Symbol(a, Decl(templateLiteralFastReject.ts, 76, 9))
+>x : Symbol(x, Decl(templateLiteralFastReject.ts, 75, 50))
+
+    const b: `bar-${string}` = x; // error
+>b : Symbol(b, Decl(templateLiteralFastReject.ts, 77, 9))
+>x : Symbol(x, Decl(templateLiteralFastReject.ts, 75, 50))
+
+    const c: `${T}-end` = `${x}-end`;
+>c : Symbol(c, Decl(templateLiteralFastReject.ts, 78, 9))
+>T : Symbol(T, Decl(templateLiteralFastReject.ts, 75, 23))
+>x : Symbol(x, Decl(templateLiteralFastReject.ts, 75, 50))
+
+    const d: `${string}-end` = c;
+>d : Symbol(d, Decl(templateLiteralFastReject.ts, 79, 9))
+>c : Symbol(c, Decl(templateLiteralFastReject.ts, 78, 9))
+
+    const e: `bar-${string}-end` = c; // error
+>e : Symbol(e, Decl(templateLiteralFastReject.ts, 80, 9))
+>c : Symbol(c, Decl(templateLiteralFastReject.ts, 78, 9))
+}
+
+type Wrap<T extends string | number> = { v: `a-${T}` };
+>Wrap : Symbol(Wrap, Decl(templateLiteralFastReject.ts, 81, 1))
+>T : Symbol(T, Decl(templateLiteralFastReject.ts, 83, 10))
+>v : Symbol(v, Decl(templateLiteralFastReject.ts, 83, 40))
+>T : Symbol(T, Decl(templateLiteralFastReject.ts, 83, 10))
+
+declare let wNum: Wrap<number>;
+>wNum : Symbol(wNum, Decl(templateLiteralFastReject.ts, 84, 11))
+>Wrap : Symbol(Wrap, Decl(templateLiteralFastReject.ts, 81, 1))
+
+declare let wStr: Wrap<string>;
+>wStr : Symbol(wStr, Decl(templateLiteralFastReject.ts, 85, 11))
+>Wrap : Symbol(Wrap, Decl(templateLiteralFastReject.ts, 81, 1))
+
+wStr = wNum;
+>wStr : Symbol(wStr, Decl(templateLiteralFastReject.ts, 85, 11))
+>wNum : Symbol(wNum, Decl(templateLiteralFastReject.ts, 84, 11))
+
+function genericVariance<T extends string>(x: `${T}-a`, y: `${T}-b`) {
+>genericVariance : Symbol(genericVariance, Decl(templateLiteralFastReject.ts, 86, 12))
+>T : Symbol(T, Decl(templateLiteralFastReject.ts, 88, 25))
+>x : Symbol(x, Decl(templateLiteralFastReject.ts, 88, 43))
+>T : Symbol(T, Decl(templateLiteralFastReject.ts, 88, 25))
+>y : Symbol(y, Decl(templateLiteralFastReject.ts, 88, 55))
+>T : Symbol(T, Decl(templateLiteralFastReject.ts, 88, 25))
+
+    const ok: `${string}-a` = x;
+>ok : Symbol(ok, Decl(templateLiteralFastReject.ts, 89, 9))
+>x : Symbol(x, Decl(templateLiteralFastReject.ts, 88, 43))
+
+    const err: `${string}-b` = x; // error
+>err : Symbol(err, Decl(templateLiteralFastReject.ts, 90, 9))
+>x : Symbol(x, Decl(templateLiteralFastReject.ts, 88, 43))
+
+    const cmp = x === y; // error
+>cmp : Symbol(cmp, Decl(templateLiteralFastReject.ts, 91, 9))
+>x : Symbol(x, Decl(templateLiteralFastReject.ts, 88, 43))
+>y : Symbol(y, Decl(templateLiteralFastReject.ts, 88, 55))
+}
+

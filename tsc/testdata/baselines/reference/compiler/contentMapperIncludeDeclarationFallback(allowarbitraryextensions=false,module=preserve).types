@@ -1,0 +1,71 @@
+//// [tests/cases/compiler/contentMapperIncludeDeclarationFallback.ts] ////
+
+=== /src/local.svelte ===
+const __VERSION = "1.0.0";
+>__VERSION : "1.0.0"
+>"1.0.0" : "1.0.0"
+
+export default "mapped" as const;
+>"mapped" as const : "mapped"
+>"mapped" : "mapped"
+
+=== /src/local.d.svelte.ts ===
+declare const value: "not mapped";
+>value : "not mapped"
+
+export default value;
+>value : "not mapped"
+
+=== /src/main.ts ===
+import { Foo, Bar } from "pkg";
+>Foo : "declaration"
+>Bar : "legacy declaration"
+
+import local from "./local.svelte";
+>local : "mapped"
+
+import Baz from "../shared/Baz.svelte";
+>Baz : any
+
+import NoDeclaration from "../shared/NoDeclaration.svelte";
+>NoDeclaration : any
+
+const foo: "declaration" = Foo;
+>foo : "declaration"
+>Foo : "declaration"
+
+const bar: "legacy declaration" = Bar;
+>bar : "legacy declaration"
+>Bar : "legacy declaration"
+
+const mapped: "mapped" = local;
+>mapped : "mapped"
+>local : "mapped"
+
+const baz: "shared declaration" = Baz;
+>baz : "shared declaration"
+>Baz : any
+
+=== /node_modules/pkg/index.d.ts ===
+export { default as Foo } from "./Foo.svelte";
+>default : "declaration"
+>Foo : "declaration"
+
+export { default as Bar } from "./Bar.svelte";
+>default : "legacy declaration"
+>Bar : "legacy declaration"
+
+=== /node_modules/pkg/Foo.d.svelte.ts ===
+declare const value: "declaration";
+>value : "declaration"
+
+export default value;
+>value : "declaration"
+
+=== /node_modules/pkg/Bar.svelte.d.ts ===
+declare const value: "legacy declaration";
+>value : "legacy declaration"
+
+export default value;
+>value : "legacy declaration"
+

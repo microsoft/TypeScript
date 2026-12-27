@@ -8,7 +8,13 @@ export interface Disposable {
 }
 
 export interface Event<T> {
+    // eslint-disable-next-line @typescript-eslint/prefer-function-type -- Preserve declaration merging for this exported interface.
     (listener: (event: T) => unknown, thisArgs?: unknown, disposables?: Disposable[] | undefined): Disposable;
+}
+
+export interface CancellationToken {
+    readonly isCancellationRequested: boolean;
+    readonly onCancellationRequested: Event<unknown>;
 }
 
 /** The URI properties used when launching a content mapper. */
@@ -42,7 +48,9 @@ export type DeepReadonly<T> = unknown extends T ? unknown : T extends object ? {
 
 export type LspMiddlewareResult<M extends LspMiddlewareMethod> = LspMiddlewareRequests[M]["result"];
 
-export type LspMiddlewareContext<M extends LspMiddlewareMethod> = { readonly params: DeepReadonly<LspMiddlewareRequests[M]["params"]>; };
+export interface LspMiddlewareContext<M extends LspMiddlewareMethod> {
+    readonly params: DeepReadonly<LspMiddlewareRequests[M]["params"]>;
+}
 
 export type LspMiddlewareTransformer<M extends LspMiddlewareMethod> = (
     result: LspMiddlewareResult<M>,
@@ -74,6 +82,11 @@ export interface TypeScriptSDK extends TypeScriptModuleLoader {
     readonly version: string;
     /** The matching API package manifest; undefined for a bare executable without a companion package. */
     readonly packageJsonPath: string | undefined;
+    /**
+     * Cancelled when this language server initialization is superseded by a restart,
+     * stopped, or when the TypeScript extension is disposed.
+     */
+    readonly token: CancellationToken;
     /**
      * Whether an initialized language server currently uses this installation.
      * False while stopped or restarting; true again after a same-installation restart.

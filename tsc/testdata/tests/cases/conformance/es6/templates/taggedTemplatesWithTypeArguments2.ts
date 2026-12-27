@@ -38,5 +38,7 @@ class SomeBase<A, B, C> {
 class SomeDerived<T> extends SomeBase<number, string, T> {
     constructor() {
         super<number, string, T> `hello world`;
+        super<T> `x`.foo;
+        super<T> `a``b`;
     }
 }

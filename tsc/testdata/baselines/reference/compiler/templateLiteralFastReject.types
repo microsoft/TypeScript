@@ -1,0 +1,273 @@
+//// [tests/cases/compiler/templateLiteralFastReject.ts] ////
+
+=== templateLiteralFastReject.ts ===
+// Prefix, suffix, and middle spans
+type PrefixSuffix = `pre-${string}-suf`;
+>PrefixSuffix : `pre-${string}-suf`
+
+const ps1: PrefixSuffix = "pre-ok-suf";
+>ps1 : `pre-${string}-suf`
+>"pre-ok-suf" : "pre-ok-suf"
+
+const ps2: PrefixSuffix = "pre--suf";
+>ps2 : `pre-${string}-suf`
+>"pre--suf" : "pre--suf"
+
+const ps3: PrefixSuffix = "bad-ok-suf"; // error
+>ps3 : `pre-${string}-suf`
+>"bad-ok-suf" : "bad-ok-suf"
+
+const ps4: PrefixSuffix = "pre-ok-bad"; // error
+>ps4 : `pre-${string}-suf`
+>"pre-ok-bad" : "pre-ok-bad"
+
+// Shorter than prefix + suffix
+type OverlapEnds = `ab${string}ba`;
+>OverlapEnds : `ab${string}ba`
+
+const oe1: OverlapEnds = "abba";
+>oe1 : `ab${string}ba`
+>"abba" : "abba"
+
+const oe2: OverlapEnds = "abxba";
+>oe2 : `ab${string}ba`
+>"abxba" : "abxba"
+
+const oe3: OverlapEnds = "aba"; // error
+>oe3 : `ab${string}ba`
+>"aba" : "aba"
+
+const oe4: OverlapEnds = "ab"; // error
+>oe4 : `ab${string}ba`
+>"ab" : "ab"
+
+// Multiple middle spans: matching, missing, out-of-order, and overlapping
+type MultiMid = `a${string}b${string}c${string}d`;
+>MultiMid : `a${string}b${string}c${string}d`
+
+const mm1: MultiMid = "abcd";
+>mm1 : `a${string}b${string}c${string}d`
+>"abcd" : "abcd"
+
+const mm2: MultiMid = "a1b2c3d";
+>mm2 : `a${string}b${string}c${string}d`
+>"a1b2c3d" : "a1b2c3d"
+
+const mm3: MultiMid = "acbd"; // error: out of order
+>mm3 : `a${string}b${string}c${string}d`
+>"acbd" : "acbd"
+
+const mm4: MultiMid = "abd"; // error: missing middle span
+>mm4 : `a${string}b${string}c${string}d`
+>"abd" : "abd"
+
+const mm5: MultiMid = "acd"; // error: missing middle span
+>mm5 : `a${string}b${string}c${string}d`
+>"acd" : "acd"
+
+type OverlapMid = `${string}ab${string}bc${string}`;
+>OverlapMid : `${string}ab${string}bc${string}`
+
+const om1: OverlapMid = "abbc";
+>om1 : `${string}ab${string}bc${string}`
+>"abbc" : "abbc"
+
+const om2: OverlapMid = "xab1bcy";
+>om2 : `${string}ab${string}bc${string}`
+>"xab1bcy" : "xab1bcy"
+
+const om3: OverlapMid = "abc"; // error: overlapping middle spans cannot share 'b'
+>om3 : `${string}ab${string}bc${string}`
+>"abc" : "abc"
+
+type OrderMid = `a${string}b${string}c`;
+>OrderMid : `a${string}b${string}c`
+
+const ord1: OrderMid = "abc";
+>ord1 : `a${string}b${string}c`
+>"abc" : "abc"
+
+const ord2: OrderMid = "acb"; // error
+>ord2 : `a${string}b${string}c`
+>"acb" : "acb"
+
+// Empty middle spans
+type EmptyMid = `a${string}${string}b`;
+>EmptyMid : `a${string}${string}b`
+
+const em1: EmptyMid = "axb";
+>em1 : `a${string}${string}b`
+>"axb" : "axb"
+
+const em2: EmptyMid = "ab"; // error: empty middle span needs at least one char
+>em2 : `a${string}${string}b`
+>"ab" : "ab"
+
+type EmptyAndNonEmptyMid = `a${string}${string}x${string}b`;
+>EmptyAndNonEmptyMid : `a${string}${string}x${string}b`
+
+const enm1: EmptyAndNonEmptyMid = "a1xb";
+>enm1 : `a${string}${string}x${string}b`
+>"a1xb" : "a1xb"
+
+const enm2: EmptyAndNonEmptyMid = "axb"; // error
+>enm2 : `a${string}${string}x${string}b`
+>"axb" : "axb"
+
+const enm3: EmptyAndNonEmptyMid = "a1b"; // error
+>enm3 : `a${string}${string}x${string}b`
+>"a1b" : "a1b"
+
+// Concrete template literal sources: assignable relation
+declare const tFooNum: `foo-${number}`;
+>tFooNum : `foo-${number}`
+
+declare const tBarNum: `bar-${number}`;
+>tBarNum : `bar-${number}`
+
+declare const tFooNumEnd: `foo-${number}-end`;
+>tFooNumEnd : `foo-${number}-end`
+
+declare const tFooNumBadEnd: `foo-${number}-bad`;
+>tFooNumBadEnd : `foo-${number}-bad`
+
+const assign1: `foo-${string}` = tFooNum;
+>assign1 : `foo-${string}`
+>tFooNum : `foo-${number}`
+
+const assign2: `foo-${string}` = tBarNum; // error
+>assign2 : `foo-${string}`
+>tBarNum : `bar-${number}`
+
+const assign3: `foo-${string}-end` = tFooNumEnd;
+>assign3 : `foo-${string}-end`
+>tFooNumEnd : `foo-${number}-end`
+
+const assign4: `foo-${string}-end` = tFooNumBadEnd; // error
+>assign4 : `foo-${string}-end`
+>tFooNumBadEnd : `foo-${number}-bad`
+
+const assign5: `foo-${string}-end` = tFooNum; // error
+>assign5 : `foo-${string}-end`
+>tFooNum : `foo-${number}`
+
+// Concrete template literal sources: comparable relation (=== and switch)
+declare const tA: `a-${number}`;
+>tA : `a-${number}`
+
+declare const tAB: `a-b-${number}`;
+>tAB : `a-b-${number}`
+
+declare const tB: `b-${number}`;
+>tB : `b-${number}`
+
+declare const tEndX: `${number}-x`;
+>tEndX : `${number}-x`
+
+declare const tEndY: `${number}-y`;
+>tEndY : `${number}-y`
+
+const cmp1 = tA === tAB; // ok: prefixes overlap ("a-" vs "a-b-")
+>cmp1 : boolean
+>tA === tAB : boolean
+>tA : `a-${number}`
+>tAB : `a-b-${number}`
+
+const cmp2 = tA === tB; // error: prefixes disagree
+>cmp2 : boolean
+>tA === tB : boolean
+>tA : `a-${number}`
+>tB : `b-${number}`
+
+const cmp3 = tEndX === tEndY; // error: suffixes disagree
+>cmp3 : boolean
+>tEndX === tEndY : boolean
+>tEndX : `${number}-x`
+>tEndY : `${number}-y`
+
+const cmp4 = tA === tEndX; // ok: empty prefix/suffix on opposite ends
+>cmp4 : boolean
+>tA === tEndX : boolean
+>tA : `a-${number}`
+>tEndX : `${number}-x`
+
+function switchTemplate(x: `foo-${number}`) {
+>switchTemplate : (x: `foo-${number}`) => void
+>x : `foo-${number}`
+
+    switch (x) {
+>x : `foo-${number}`
+
+        case tFooNumEnd:
+>tFooNumEnd : `foo-${number}-end`
+
+            break;
+        case tBarNum: // error
+>tBarNum : `bar-${number}`
+
+            break;
+    }
+}
+
+// Generic template literal sources must not be fast-rejected
+function genericSource<T extends `foo-${string}`>(x: T) {
+>genericSource : <T extends `foo-${string}`>(x: T) => void
+>x : T
+
+    const a: `foo-${string}` = x;
+>a : `foo-${string}`
+>x : T
+
+    const b: `bar-${string}` = x; // error
+>b : `bar-${string}`
+>x : T
+
+    const c: `${T}-end` = `${x}-end`;
+>c : `${T}-end`
+>`${x}-end` : `${T}-end`
+>x : T
+
+    const d: `${string}-end` = c;
+>d : `${string}-end`
+>c : `${T}-end`
+
+    const e: `bar-${string}-end` = c; // error
+>e : `bar-${string}-end`
+>c : `${T}-end`
+}
+
+type Wrap<T extends string | number> = { v: `a-${T}` };
+>Wrap : Wrap<T>
+>v : `a-${T}`
+
+declare let wNum: Wrap<number>;
+>wNum : Wrap<number>
+
+declare let wStr: Wrap<string>;
+>wStr : Wrap<string>
+
+wStr = wNum;
+>wStr = wNum : Wrap<number>
+>wStr : Wrap<string>
+>wNum : Wrap<number>
+
+function genericVariance<T extends string>(x: `${T}-a`, y: `${T}-b`) {
+>genericVariance : <T extends string>(x: `${T}-a`, y: `${T}-b`) => void
+>x : `${T}-a`
+>y : `${T}-b`
+
+    const ok: `${string}-a` = x;
+>ok : `${string}-a`
+>x : `${T}-a`
+
+    const err: `${string}-b` = x; // error
+>err : `${string}-b`
+>x : `${T}-a`
+
+    const cmp = x === y; // error
+>cmp : boolean
+>x === y : boolean
+>x : `${T}-a`
+>y : `${T}-b`
+}
+

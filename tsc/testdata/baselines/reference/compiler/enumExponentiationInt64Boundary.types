@@ -1,0 +1,56 @@
+//// [tests/cases/compiler/enumExponentiationInt64Boundary.ts] ////
+
+=== enumExponentiationInt64Boundary.ts ===
+enum Pow {
+>Pow : Pow
+
+    TwoTo63Pow1 = (2 ** 63) ** 1,
+>TwoTo63Pow1 : Pow.TwoTo63Pow1
+>(2 ** 63) ** 1 : number
+>(2 ** 63) : number
+>2 ** 63 : number
+>2 : 2
+>63 : 63
+>1 : 1
+
+    TwoTo63Pow2 = (2 ** 63) ** 2,
+>TwoTo63Pow2 : Pow.TwoTo63Pow2
+>(2 ** 63) ** 2 : number
+>(2 ** 63) : number
+>2 ** 63 : number
+>2 : 2
+>63 : 63
+>2 : 2
+
+    TwoTo63Pow3 = (2 ** 63) ** 3,
+>TwoTo63Pow3 : Pow.TwoTo63Pow3
+>(2 ** 63) ** 3 : number
+>(2 ** 63) : number
+>2 ** 63 : number
+>2 : 2
+>63 : 63
+>3 : 3
+
+    NegativeTwoTo63Pow3 = (-(2 ** 63)) ** 3,
+>NegativeTwoTo63Pow3 : Pow.NegativeTwoTo63Pow3
+>(-(2 ** 63)) ** 3 : number
+>(-(2 ** 63)) : number
+>-(2 ** 63) : number
+>(2 ** 63) : number
+>2 ** 63 : number
+>2 : 2
+>63 : 63
+>3 : 3
+
+    BelowTwoTo63 = (2 ** 63 - 1024) ** 1,
+>BelowTwoTo63 : Pow.BelowTwoTo63
+>(2 ** 63 - 1024) ** 1 : number
+>(2 ** 63 - 1024) : number
+>2 ** 63 - 1024 : number
+>2 ** 63 : number
+>2 : 2
+>63 : 63
+>1024 : 1024
+>1 : 1
+}
+

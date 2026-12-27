@@ -305,7 +305,7 @@ func (e *symbolExtractor) createExport(symbol *ast.Symbol, moduleID ModuleID, mo
 
 			parent := targetSymbol.Parent()
 			if checker := checkerLease.TryChecker(); checker != nil {
-				export.Flags = checker.GetSymbolFlags(targetSymbol)
+				export.Flags = checker.GetSymbolFlags(targetSymbol, false /*excludeTypeOnlyMeanings*/)
 				export.IsTypeOnly = checker.GetTypeOnlyAliasDeclaration(symbol) != nil
 				parent = checker.GetMergedSymbol(parent)
 			} else {

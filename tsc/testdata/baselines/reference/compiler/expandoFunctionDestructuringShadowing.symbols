@@ -1,0 +1,101 @@
+//// [tests/cases/compiler/expandoFunctionDestructuringShadowing.ts] ////
+
+=== expandoFunctionDestructuringShadowing.ts ===
+export function objectLoop(m: any[]) {
+>objectLoop : Symbol(objectLoop, Decl(expandoFunctionDestructuringShadowing.ts, 0, 0))
+>m : Symbol(m, Decl(expandoFunctionDestructuringShadowing.ts, 0, 27))
+
+    function r() {}
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 0, 38))
+
+    for (const { r } of m) {
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 2, 16))
+>m : Symbol(m, Decl(expandoFunctionDestructuringShadowing.ts, 0, 27))
+
+        r.uri = 1;
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 2, 16))
+    }
+    return r;
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 0, 38))
+}
+
+export function arrayLoop(m: any[][]) {
+>arrayLoop : Symbol(arrayLoop, Decl(expandoFunctionDestructuringShadowing.ts, 6, 1))
+>m : Symbol(m, Decl(expandoFunctionDestructuringShadowing.ts, 8, 26))
+
+    async function r() {}
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 8, 39))
+
+    for (const [k, r] of m) {
+>k : Symbol(k, Decl(expandoFunctionDestructuringShadowing.ts, 10, 16))
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 10, 18))
+>m : Symbol(m, Decl(expandoFunctionDestructuringShadowing.ts, 8, 26))
+
+        r.uri = 1;
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 10, 18))
+    }
+    return r;
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 8, 39))
+}
+
+export function nestedBlock(m: any) {
+>nestedBlock : Symbol(nestedBlock, Decl(expandoFunctionDestructuringShadowing.ts, 14, 1))
+>m : Symbol(m, Decl(expandoFunctionDestructuringShadowing.ts, 16, 28))
+
+    const r = () => {};
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 17, 9))
+    {
+        const { r } = m;
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 19, 15))
+>m : Symbol(m, Decl(expandoFunctionDestructuringShadowing.ts, 16, 28))
+        {
+            r.uri = 1;
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 19, 15))
+        }
+    }
+    return r;
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 17, 9))
+}
+
+export function r() {}
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 25, 1))
+
+for (const { r } of [] as any[]) {
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 28, 12))
+
+    r.uri = 1;
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 28, 12))
+}
+{
+    r.real = 1;
+>r.real : Symbol(r.real, Decl(expandoFunctionDestructuringShadowing.ts, 31, 1))
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 25, 1))
+>real : Symbol(r.real, Decl(expandoFunctionDestructuringShadowing.ts, 31, 1))
+}
+{
+    type r = number;
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 34, 1))
+    {
+        r.typeOnly = 1;
+>r.typeOnly : Symbol(r.typeOnly, Decl(expandoFunctionDestructuringShadowing.ts, 36, 5))
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 25, 1))
+>typeOnly : Symbol(r.typeOnly, Decl(expandoFunctionDestructuringShadowing.ts, 36, 5))
+    }
+}
+
+export function nestedExpando() {
+>nestedExpando : Symbol(nestedExpando, Decl(expandoFunctionDestructuringShadowing.ts, 39, 1))
+    {
+        const r = () => {};
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 43, 13))
+        {
+            r.uri = 1;
+>r.uri : Symbol(r.uri, Decl(expandoFunctionDestructuringShadowing.ts, 44, 9))
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 43, 13))
+>uri : Symbol(r.uri, Decl(expandoFunctionDestructuringShadowing.ts, 44, 9))
+        }
+        return r;
+>r : Symbol(r, Decl(expandoFunctionDestructuringShadowing.ts, 43, 13))
+    }
+}
+

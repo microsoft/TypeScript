@@ -156,82 +156,84 @@ export class SyncRpcChannel {
         const { spawn } = process.getBuiltinModule("node:child_process");
         const isWindows = process.platform === "win32";
 
-        if (isWindows) {
-            // On Windows, libuv pipe handles don't expose POSIX fds, so
-            // readSync/writeSync can't be used on stdio pipes. Instead,
-            // we create a Windows named pipe path, pass it to the child
-            // via --pipe, and open it with fs.openSync which returns a
-            // real C-runtime fd backed by a proper HANDLE.
-            const pipePath = createPipePath();
-            this.child = spawn(exe, [...args, "--pipe", pipePath], {
+        const pipePath = isWindows ? createPipePath() : undefined;
+        this.child = pipePath !== undefined
+            ? spawn(exe, [...args, "--pipe", pipePath], {
                 stdio: ["ignore", "ignore", "inherit"],
                 windowsHide: true,
-            });
-
-            // Retry openSync until the child creates the named pipe.
-            let fd: number | undefined;
-            for (let i = 0; i < 500; i++) {
-                try {
-                    fd = this.fs.openSync(pipePath, "r+");
-                    break;
-                }
-                catch {
-                    if (this.child.exitCode !== null) {
-                        throw new Error(
-                            `Child process exited with code ${this.child.exitCode} before pipe was ready`,
-                        );
-                    }
-                    sleep(10);
-                }
-            }
-            if (fd === undefined) {
-                this.child.kill();
-                throw new Error("SyncRpcChannel: timed out connecting to named pipe");
-            }
-            this.readFd = fd;
-            this.writeFd = fd;
-            this.pipeFd = fd;
-        }
-        else {
-            // POSIX: use stdio pipe file descriptors directly.
-            this.child = spawn(exe, args, {
+            })
+            : spawn(exe, args, {
                 stdio: ["pipe", "pipe", "inherit"],
             });
 
-            const stdout = this.child.stdout! as StdoutWithHandle;
-            const stdin = this.child.stdin! as StdinWithHandle;
+        try {
+            if (pipePath !== undefined) {
+                // On Windows, libuv pipe handles don't expose POSIX fds, so
+                // readSync/writeSync can't be used on stdio pipes. Instead,
+                // we create a Windows named pipe path, pass it to the child
+                // via --pipe, and open it with fs.openSync which returns a
+                // real C-runtime fd backed by a proper HANDLE.
+                // Retry openSync until the child creates the named pipe.
+                let fd: number | undefined;
+                for (let i = 0; i < 500; i++) {
+                    try {
+                        fd = this.fs.openSync(pipePath, "r+");
+                        break;
+                    }
+                    catch {
+                        if (this.child.exitCode != undefined) {
+                            throw new Error(
+                                `Child process exited with code ${this.child.exitCode} before pipe was ready`,
+                            );
+                        }
+                        sleep(10);
+                    }
+                }
+                if (fd === undefined) {
+                    throw new Error("SyncRpcChannel: timed out connecting to named pipe");
+                }
+                this.readFd = fd;
+                this.writeFd = fd;
+                this.pipeFd = fd;
+            }
+            else {
+                // POSIX: use stdio pipe file descriptors directly.
+                const stdout = this.child.stdout! as StdoutWithHandle;
+                const stdin = this.child.stdin! as StdinWithHandle;
 
-            this.readFd = stdout._handle.fd;
-            this.writeFd = stdin._handle.fd;
+                this.readFd = stdout._handle.fd;
+                this.writeFd = stdin._handle.fd;
 
-            if (typeof this.readFd !== "number" || this.readFd < 0 || typeof this.writeFd !== "number" || this.writeFd < 0) {
-                stdout.destroy();
-                stdin.destroy();
-                this.child.kill();
-                throw new Error(
-                    "SyncRpcChannel: could not obtain pipe file descriptors.",
-                );
+                if (typeof this.readFd !== "number" || this.readFd < 0 || typeof this.writeFd !== "number" || this.writeFd < 0) {
+                    throw new Error(
+                        "SyncRpcChannel: could not obtain pipe file descriptors.",
+                    );
+                }
+
+                // Set the pipe handles to blocking mode. Under node --test's
+                // process isolation, pipes are created in non-blocking mode
+                // (for the IPC channel). This causes readSync/writeSync to get
+                // EAGAIN, requiring costly 1ms sleeps per retry. Setting
+                // blocking mode ensures readSync blocks properly until data
+                // arrives, matching the behavior of the native libsyncrpc.
+                stdout._handle.setBlocking?.(true);
+                stdin._handle.setBlocking?.(true);
+
+                // Prevent Node's event-loop from reading stdout or keeping the
+                // process alive – we will use fs.readSync exclusively.
+                stdout.pause();
+                stdout.unref();
+                stdin.unref();
             }
 
-            // Set the pipe handles to blocking mode. Under node --test's
-            // process isolation, pipes are created in non-blocking mode
-            // (for the IPC channel). This causes readSync/writeSync to get
-            // EAGAIN, requiring costly 1ms sleeps per retry. Setting
-            // blocking mode ensures readSync blocks properly until data
-            // arrives, matching the behavior of the native libsyncrpc.
-            stdout._handle.setBlocking?.(true);
-            stdin._handle.setBlocking?.(true);
-
-            // Prevent Node's event-loop from reading stdout or keeping the
-            // process alive – we will use fs.readSync exclusively.
-            stdout.pause();
-            stdout.unref();
-            stdin.unref();
+            // Track for auto-cleanup on process exit.
+            trackChild(process, this.child);
+            this.child.unref();
         }
-
-        // Track for auto-cleanup on process exit.
-        trackChild(process, this.child);
-        this.child.unref();
+        catch (error) {
+            this.close();
+            throw error;
+        }
     }
 
     // ── Public API ──────────────────────────────────────────────────
@@ -276,6 +278,8 @@ export class SyncRpcChannel {
             // and no longer prevent the event loop from draining.
             this.child.stdout?.destroy();
             this.child.stdin?.destroy();
+            // Keep the event loop alive until Node reaps the child, even in a worker.
+            this.child.ref();
             this.child.kill();
             this.readFd = -1;
             this.writeFd = -1;
@@ -432,13 +436,13 @@ export class SyncRpcChannel {
                 if (payloadIsString) {
                     // Encode string directly into write buffer — avoids
                     // Buffer.from(string, 'utf-8') allocation entirely.
-                    this.writeBuf.write(payload as string, off, payloadLen, "utf-8");
+                    this.writeBuf.write(payload, off, payloadLen, "utf-8");
                 }
                 else if (payload instanceof Buffer) {
                     (payload as Buffer).copy(this.writeBuf, off);
                 }
                 else {
-                    this.writeBuf.set(payload as Uint8Array, off);
+                    this.writeBuf.set(payload, off);
                 }
             }
             this.writeAllBuf(this.writeBuf, totalSize);
@@ -457,10 +461,10 @@ export class SyncRpcChannel {
                 if (payloadIsString) {
                     // Large string: must allocate (can't stream-encode
                     // across multiple writeSync calls).
-                    this.writeAllBuf(Buffer.from(payload as string, "utf-8"));
+                    this.writeAllBuf(Buffer.from(payload, "utf-8"));
                 }
                 else {
-                    this.writeAllBuf(payload as Buffer | Uint8Array);
+                    this.writeAllBuf(payload);
                 }
             }
         }
@@ -533,7 +537,7 @@ export class SyncRpcChannel {
     private eofError(): Error {
         const code = this.child.exitCode;
         const signal = this.child.signalCode;
-        const detail = signal ? `killed by signal ${signal}` : code !== null ? `exited with code ${code}` : "unknown reason";
+        const detail = signal ? `killed by signal ${signal}` : code != undefined ? `exited with code ${code}` : "unknown reason";
         return new Error(`Unexpected EOF while reading from child process (${detail})`);
     }
 
@@ -571,7 +575,7 @@ export class SyncRpcChannel {
         this.readBufLen = 0;
         for (;;) {
             try {
-                const n = this.fs.readSync(this.readFd, this.readBuf, 0, this.readBuf.length, null);
+                const n = this.fs.readSync(this.readFd, this.readBuf);
                 if (n === 0) {
                     throw this.eofError();
                 }
@@ -579,7 +583,7 @@ export class SyncRpcChannel {
                 return;
             }
             catch (e: unknown) {
-                if (e instanceof Error && ("code" in e) && ((e as NodeJS.ErrnoException).code === "EAGAIN" || (e as NodeJS.ErrnoException).code === "EWOULDBLOCK")) {
+                if (e instanceof Error && ((e as NodeJS.ErrnoException).code === "EAGAIN" || (e as NodeJS.ErrnoException).code === "EWOULDBLOCK")) {
                     sleep(1);
                     continue;
                 }
@@ -609,14 +613,14 @@ export class SyncRpcChannel {
                 // Remaining data is larger than read buffer; read directly
                 // into the target to avoid unnecessary copying.
                 try {
-                    const n = this.fs.readSync(this.readFd, buffer, pos, length - pos, null);
+                    const n = this.fs.readSync(this.readFd, buffer, { offset: pos, length: length - pos });
                     if (n === 0) {
                         throw this.eofError();
                     }
                     pos += n;
                 }
                 catch (e: unknown) {
-                    if (e instanceof Error && ("code" in e) && ((e as NodeJS.ErrnoException).code === "EAGAIN" || (e as NodeJS.ErrnoException).code === "EWOULDBLOCK")) {
+                    if (e instanceof Error && ((e as NodeJS.ErrnoException).code === "EAGAIN" || (e as NodeJS.ErrnoException).code === "EWOULDBLOCK")) {
                         sleep(1);
                         continue;
                     }
@@ -643,7 +647,7 @@ export class SyncRpcChannel {
                 pos += n;
             }
             catch (e: unknown) {
-                if (e instanceof Error && ("code" in e) && ((e as NodeJS.ErrnoException).code === "EAGAIN" || (e as NodeJS.ErrnoException).code === "EWOULDBLOCK")) {
+                if (e instanceof Error && ((e as NodeJS.ErrnoException).code === "EAGAIN" || (e as NodeJS.ErrnoException).code === "EWOULDBLOCK")) {
                     sleep(1);
                     continue;
                 }

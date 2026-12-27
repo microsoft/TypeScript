@@ -1,0 +1,20 @@
+//// [tests/cases/compiler/bindingElementInitializerComputedNameDeclarationEmit.ts] ////
+
+=== bindingElementInitializerComputedNameDeclarationEmit.ts ===
+function make() {
+>make : Symbol(make, Decl(bindingElementInitializerComputedNameDeclarationEmit.ts, 0, 0))
+
+  const k = "x";
+>k : Symbol(k, Decl(bindingElementInitializerComputedNameDeclarationEmit.ts, 1, 7))
+
+  return function ({ a = { [k]: 1 } }: { a?: object }) { return a; };
+>a : Symbol(a, Decl(bindingElementInitializerComputedNameDeclarationEmit.ts, 2, 20))
+>[k] : Symbol([k], Decl(bindingElementInitializerComputedNameDeclarationEmit.ts, 2, 26))
+>k : Symbol(k, Decl(bindingElementInitializerComputedNameDeclarationEmit.ts, 1, 7))
+>a : Symbol(a, Decl(bindingElementInitializerComputedNameDeclarationEmit.ts, 2, 40))
+>a : Symbol(a, Decl(bindingElementInitializerComputedNameDeclarationEmit.ts, 2, 20))
+}
+export const fn = make();
+>fn : Symbol(fn, Decl(bindingElementInitializerComputedNameDeclarationEmit.ts, 4, 12))
+>make : Symbol(make, Decl(bindingElementInitializerComputedNameDeclarationEmit.ts, 0, 0))
+

@@ -1,6 +1,7 @@
 package ast_test
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
@@ -73,6 +74,50 @@ func TestVisitEachChildElision(t *testing.T) {
 	assert.Assert(t, visitor.VisitEachChild(node).AsReturnStatement().Expression == nil)
 	block := factory.NewBlock(factory.NewNodeList([]*ast.Node{node}), false)
 	assert.Equal(t, len(visitor.VisitEachChild(block).AsBlock().Statements.Nodes), 0)
+}
+
+func TestVisitEachChildEmbeddedStatementHook(t *testing.T) {
+	t.Parallel()
+	factory := ast.NewNodeFactory(ast.NodeFactoryHooks{})
+	thenStatement := factory.NewEmptyStatement()
+	node := factory.NewIfStatement(factory.NewIdentifier("x"), thenStatement, nil)
+	visitor := ast.NewNodeVisitor(func(node *ast.Node) *ast.Node { return node }, factory, ast.NodeVisitorHooks{
+		VisitNode: func(node *ast.Node, v *ast.NodeVisitor) *ast.Node { return v.VisitNode(node) },
+	})
+	visited := visitor.VisitEachChild(node).AsIfStatement()
+	assert.Assert(t, visited.ThenStatement == thenStatement)
+	assert.Assert(t, visited.ElseStatement == nil)
+
+	node = factory.NewIfStatement(factory.NewIdentifier("x"), thenStatement, factory.NewEmptyStatement())
+	visitor.Hooks.VisitNode = func(node *ast.Node, v *ast.NodeVisitor) *ast.Node {
+		if node.Kind == ast.KindEmptyStatement && node != thenStatement {
+			return nil
+		}
+		return v.VisitNode(node)
+	}
+	assert.Assert(t, visitor.VisitEachChild(node).AsIfStatement().ElseStatement == nil)
+}
+
+func TestVisitEachChildJSDocParameterTagOrder(t *testing.T) {
+	t.Parallel()
+	factory := ast.NewNodeFactory(ast.NodeFactoryHooks{})
+	for _, isNameFirst := range []bool{false, true} {
+		tagName := factory.NewIdentifier("param")
+		name := factory.NewIdentifier("x")
+		typeExpression := factory.NewJSDocTypeExpression(factory.NewKeywordTypeNode(ast.KindStringKeyword))
+		tag := factory.NewJSDocParameterOrPropertyTag(ast.KindJSDocParameterTag, tagName, name, false, typeExpression, isNameFirst, nil)
+		var forEachChildOrder []*ast.Node
+		tag.ForEachChild(func(child *ast.Node) bool {
+			forEachChildOrder = append(forEachChildOrder, child)
+			return false
+		})
+		expected := []*ast.Node{tagName, typeExpression, name}
+		if isNameFirst {
+			expected = []*ast.Node{tagName, name, typeExpression}
+		}
+		assert.Assert(t, slices.Equal(forEachChildOrder, expected))
+		assert.Assert(t, slices.Equal(getChildren(tag), expected))
+	}
 }
 
 func TestDeepCloneNodeSanityCheck(t *testing.T) {

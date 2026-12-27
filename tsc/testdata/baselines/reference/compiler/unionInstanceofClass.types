@@ -1,0 +1,30 @@
+//// [tests/cases/compiler/unionInstanceofClass.ts] ////
+
+=== unionInstanceofClass.ts ===
+// https://github.com/microsoft/TypeScript/issues/65735
+
+interface I { a: string }
+>a : string
+
+class C implements I { a = "" }
+>C : C
+>a : string
+>"" : ""
+
+function f<T>(x: T | I): T {
+>f : <T>(x: T | I) => T
+>x : T | I
+
+    if (x instanceof C) {
+>x instanceof C : boolean
+>x : T | I
+>C : typeof C
+
+        return x;  // Error
+>x : C
+    }
+    throw Error();
+>Error() : Error
+>Error : ErrorConstructor
+}
+

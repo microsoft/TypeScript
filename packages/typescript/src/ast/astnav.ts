@@ -2,6 +2,7 @@ import { NodeFlags } from "../../enums/nodeFlags.js";
 import { SyntaxKind } from "../../enums/syntaxKind.js";
 import type { TokenSyntaxKind } from "./ast.generated.ts";
 import type {
+    JsxText,
     Node,
     NodeArray,
     SourceFile,
@@ -411,7 +412,7 @@ function findPrecedingTokenImpl(sourceFile: SourceFile, position: number, startN
 
         if (foundChild !== undefined) {
             const start = getTokenPosOfNode(foundChild, sourceFile, /*includeJSDoc*/ true);
-            if (start >= position) {
+            if (start >= position || !isValidPrecedingNode(foundChild, sourceFile)) {
                 if (position >= foundChild.pos) {
                     // We are in the leading trivia of foundChild. Check for JSDoc nodes of n
                     // preceding foundChild, mirroring Go's findPrecedingToken logic.
@@ -453,7 +454,7 @@ function findRightmostValidToken(sourceFile: SourceFile, endPos: number, contain
     }
 
     const find = (n: Node, endPos: number): Node | undefined => {
-        if (isTokenKind(n.kind) && n.kind !== SyntaxKind.EndOfFile) {
+        if (isTokenKind(n.kind) && !isWhitespaceOnlyJsxText(n)) {
             return n;
         }
 
@@ -521,12 +522,15 @@ function findRightmostValidToken(sourceFile: SourceFile, endPos: number, contain
                     let lastToken: Node | undefined;
                     while (pos < targetEnd) {
                         const tokenStart = scanner.getTokenStart();
-                        if (tokenStart >= position) break;
+                        if (tokenStart >= targetEnd) break;
                         const tokenFullStart = scanner.getTokenFullStart();
                         const tokenEnd = scanner.getTokenEnd();
                         const token = scanner.getToken();
                         const flags = scanner.getTokenFlags();
-                        lastToken = getOrCreateToken(sourceFile, token, tokenFullStart, tokenEnd, n, flags);
+                        const scannedToken = getOrCreateToken(sourceFile, token, tokenFullStart, tokenEnd, n, flags);
+                        if (!isWhitespaceOnlyJsxText(scannedToken)) {
+                            lastToken = scannedToken;
+                        }
                         pos = tokenEnd;
                         scanner.scan();
                     }
@@ -556,11 +560,15 @@ function findRightmostValidToken(sourceFile: SourceFile, endPos: number, contain
 
 function isValidPrecedingNode(node: Node, sourceFile: SourceFile): boolean {
     if (node.kind === SyntaxKind.EndOfFile) {
-        return false;
+        return !!node.jsDoc?.length;
     }
     const start = getTokenPosOfNode(node, sourceFile);
     const width = node.end - start;
-    return width > 0;
+    return width > 0 && !isWhitespaceOnlyJsxText(node);
+}
+
+function isWhitespaceOnlyJsxText(node: Node): boolean {
+    return node.kind === SyntaxKind.JsxText && (node as JsxText).containsOnlyTriviaWhiteSpaces;
 }
 
 function shouldSkipChild(node: Node): boolean {
@@ -798,7 +806,7 @@ function createSyntaxListNode(nodes: NodeArray<Node>, parent: Node, sourceFile: 
     list.pos = nodes.pos;
     list.end = nodes.end;
     list.parent = parent;
-    return list as Node;
+    return list;
 }
 
 export function getFirstToken(node: Node, sourceFile: SourceFile = node.getSourceFile()): Node | undefined {
@@ -886,20 +894,25 @@ function binarySearchForPrecedingToken(nodes: NodeArray<Node>, position: number)
     let result = -1;
     while (lo <= hi) {
         const mid = (lo + hi) >>> 1;
-        const node = nodes[mid];
-        if (node.flags & NodeFlags.Reparsed) {
-            lo = mid + 1;
+        // Reparsed nodes are materialized from JSDoc and are not ordered relative to their
+        // siblings, so compare against the next non-reparsed node instead.
+        let index = mid;
+        while (index <= hi && nodes[index].flags & NodeFlags.Reparsed) index++;
+        if (index > hi) {
+            hi = mid - 1;
             continue;
         }
-        if (position < node.end) {
-            if (mid === 0 || position >= nodes[mid - 1].end) {
-                result = mid;
+        if (position < nodes[index].end) {
+            let previous = index - 1;
+            while (previous >= 0 && nodes[previous].flags & NodeFlags.Reparsed) previous--;
+            if (previous < 0 || position >= nodes[previous].end) {
+                result = index;
                 break;
             }
             hi = mid - 1;
         }
         else {
-            lo = mid + 1;
+            lo = index + 1;
         }
     }
     return result;

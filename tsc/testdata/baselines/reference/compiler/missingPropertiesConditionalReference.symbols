@@ -1,0 +1,91 @@
+//// [tests/cases/compiler/missingPropertiesConditionalReference.ts] ////
+
+=== a.ts ===
+declare class Reference<T extends object> {
+>Reference : Symbol(Reference, Decl(a.ts, 0, 0))
+>T : Symbol(T, Decl(a.ts, 0, 24))
+
+  private entity;
+>entity : Symbol(Reference.entity, Decl(a.ts, 0, 43))
+
+  constructor(entity: T);
+>entity : Symbol(entity, Decl(a.ts, 2, 14))
+>T : Symbol(T, Decl(a.ts, 0, 24))
+}
+type EntityRef<T extends object> = true extends IsUnknown<PrimaryProperty<T>> ? Reference<T> : ({ [K in PrimaryProperty<T> & keyof T]: T[K] } & Reference<T>);
+>EntityRef : Symbol(EntityRef, Decl(a.ts, 3, 1))
+>T : Symbol(T, Decl(a.ts, 4, 15))
+>IsUnknown : Symbol(IsUnknown, Decl(a.ts, 4, 158))
+>PrimaryProperty : Symbol(PrimaryProperty, Decl(a.ts, 5, 83))
+>T : Symbol(T, Decl(a.ts, 4, 15))
+>Reference : Symbol(Reference, Decl(a.ts, 0, 0))
+>T : Symbol(T, Decl(a.ts, 4, 15))
+>K : Symbol(K, Decl(a.ts, 4, 99))
+>PrimaryProperty : Symbol(PrimaryProperty, Decl(a.ts, 5, 83))
+>T : Symbol(T, Decl(a.ts, 4, 15))
+>T : Symbol(T, Decl(a.ts, 4, 15))
+>T : Symbol(T, Decl(a.ts, 4, 15))
+>K : Symbol(K, Decl(a.ts, 4, 99))
+>Reference : Symbol(Reference, Decl(a.ts, 0, 0))
+>T : Symbol(T, Decl(a.ts, 4, 15))
+
+type IsUnknown<T> = T extends unknown ? (unknown extends T ? true : never) : never;
+>IsUnknown : Symbol(IsUnknown, Decl(a.ts, 4, 158))
+>T : Symbol(T, Decl(a.ts, 5, 15))
+>T : Symbol(T, Decl(a.ts, 5, 15))
+>T : Symbol(T, Decl(a.ts, 5, 15))
+
+type PrimaryProperty<T> = T extends { id?: any } ? 'id' : unknown;
+>PrimaryProperty : Symbol(PrimaryProperty, Decl(a.ts, 5, 83))
+>T : Symbol(T, Decl(a.ts, 6, 21))
+>T : Symbol(T, Decl(a.ts, 6, 21))
+>id : Symbol(id, Decl(a.ts, 6, 37))
+
+type Ref<T> = T extends any ? EntityRef<T & object> : never;
+>Ref : Symbol(Ref, Decl(a.ts, 6, 66))
+>T : Symbol(T, Decl(a.ts, 7, 9))
+>T : Symbol(T, Decl(a.ts, 7, 9))
+>EntityRef : Symbol(EntityRef, Decl(a.ts, 3, 1))
+>T : Symbol(T, Decl(a.ts, 7, 9))
+
+declare function getReference<E extends object>(name: abstract new () => E, id: string, wrapped: true): Ref<E>;
+>getReference : Symbol(getReference, Decl(a.ts, 7, 60), Decl(a.ts, 8, 111))
+>E : Symbol(E, Decl(a.ts, 8, 30))
+>name : Symbol(name, Decl(a.ts, 8, 48))
+>E : Symbol(E, Decl(a.ts, 8, 30))
+>id : Symbol(id, Decl(a.ts, 8, 75))
+>wrapped : Symbol(wrapped, Decl(a.ts, 8, 87))
+>Ref : Symbol(Ref, Decl(a.ts, 6, 66))
+>E : Symbol(E, Decl(a.ts, 8, 30))
+
+declare function getReference<E extends object>(name: abstract new () => E, id: string, wrapped?: boolean): E | Reference<E>;
+>getReference : Symbol(getReference, Decl(a.ts, 7, 60), Decl(a.ts, 8, 111))
+>E : Symbol(E, Decl(a.ts, 9, 30))
+>name : Symbol(name, Decl(a.ts, 9, 48))
+>E : Symbol(E, Decl(a.ts, 9, 30))
+>id : Symbol(id, Decl(a.ts, 9, 75))
+>wrapped : Symbol(wrapped, Decl(a.ts, 9, 87))
+>E : Symbol(E, Decl(a.ts, 9, 30))
+>Reference : Symbol(Reference, Decl(a.ts, 0, 0))
+>E : Symbol(E, Decl(a.ts, 9, 30))
+
+declare class Loc { a: string; b: string; c: string; d: string; e: string; f: string; id: string }
+>Loc : Symbol(Loc, Decl(a.ts, 9, 125))
+>a : Symbol(Loc.a, Decl(a.ts, 10, 19))
+>b : Symbol(Loc.b, Decl(a.ts, 10, 30))
+>c : Symbol(Loc.c, Decl(a.ts, 10, 41))
+>d : Symbol(Loc.d, Decl(a.ts, 10, 52))
+>e : Symbol(Loc.e, Decl(a.ts, 10, 63))
+>f : Symbol(Loc.f, Decl(a.ts, 10, 74))
+>id : Symbol(Loc.id, Decl(a.ts, 10, 85))
+
+declare function take(l: Loc): void;
+>take : Symbol(take, Decl(a.ts, 10, 98))
+>l : Symbol(l, Decl(a.ts, 11, 22))
+>Loc : Symbol(Loc, Decl(a.ts, 9, 125))
+
+take(getReference("x" as any as string, Loc));
+>take : Symbol(take, Decl(a.ts, 10, 98))
+>getReference : Symbol(getReference, Decl(a.ts, 7, 60), Decl(a.ts, 8, 111))
+>Loc : Symbol(Loc, Decl(a.ts, 9, 125))
+

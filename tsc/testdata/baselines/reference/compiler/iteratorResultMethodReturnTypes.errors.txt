@@ -1,0 +1,23 @@
+iteratorResultMethodReturnTypes.ts(7,11): error TS2322: Type 'string' is not assignable to type 'number'.
+
+
+==== iteratorResultMethodReturnTypes.ts (1 errors) ====
+    interface MyIter {
+        next(): IteratorYieldResult<string>;
+        return(): IteratorReturnResult<number>;
+    }
+    declare const it: { [Symbol.iterator](): MyIter };
+    for (const x of it) {
+        const n: number = x;
+              ~
+!!! error TS2322: Type 'string' is not assignable to type 'number'.
+    }
+    interface MyIter2 {
+        next(): IteratorYieldResult<string>;
+    }
+    declare const it2: { [Symbol.iterator](): MyIter2 };
+    function* g() {
+        const r = yield* it2;
+        r.foo;
+    }
+    

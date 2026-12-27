@@ -212,6 +212,60 @@ func TestShowConfig(t *testing.T) {
 			},
 			commandLineArgs: []string{"-p", "tsconfig.json", "--showConfig"},
 		},
+		{
+			subScenario: "Show TSConfig with unknown compiler option in config",
+			files: FileMap{
+				"/home/src/workspaces/project/a.ts": `export const a = 1;`,
+				"/home/src/workspaces/project/tsconfig.json": stringtestutil.Dedent(`
+				{
+					"compilerOptions": {
+						"strict": true,
+						"nonsense": true
+					}
+				}`),
+			},
+			commandLineArgs: []string{"-p", "tsconfig.json", "--showConfig"},
+		},
+		{
+			subScenario: "Show TSConfig with incorrect compiler option value in config",
+			files: FileMap{
+				"/home/src/workspaces/project/a.ts": `export const a = 1;`,
+				"/home/src/workspaces/project/tsconfig.json": stringtestutil.Dedent(`
+				{
+					"compilerOptions": {
+						"module": "zzz"
+					}
+				}`),
+			},
+			commandLineArgs: []string{"-p", "tsconfig.json", "--showConfig"},
+		},
+		{
+			subScenario: "Show TSConfig with incorrect compiler option type in config",
+			files: FileMap{
+				"/home/src/workspaces/project/a.ts": `export const a = 1;`,
+				"/home/src/workspaces/project/tsconfig.json": stringtestutil.Dedent(`
+				{
+					"compilerOptions": {
+						"strict": "yes"
+					}
+				}`),
+			},
+			commandLineArgs: []string{"-p", "tsconfig.json", "--showConfig"},
+		},
+		{
+			subScenario: "Show TSConfig with missing extended config",
+			files: FileMap{
+				"/home/src/workspaces/project/a.ts": `export const a = 1;`,
+				"/home/src/workspaces/project/tsconfig.json": stringtestutil.Dedent(`
+				{
+					"extends": "./missing.json",
+					"compilerOptions": {
+						"strict": true
+					}
+				}`),
+			},
+			commandLineArgs: []string{"-p", "tsconfig.json", "--showConfig"},
+		},
 	}
 
 	for _, value := range []string{"true", "false"} {

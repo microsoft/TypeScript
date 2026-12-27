@@ -1,0 +1,27 @@
+a.ts(12,7): error TS2322: Type '[prefix: 0 | undefined, middle: 1, last: 2]' is not assignable to type 'never'.
+a.ts(13,7): error TS2322: Type '[prefix: 0 | undefined, middle: 1, last?: 2 | undefined]' is not assignable to type 'never'.
+a.ts(14,7): error TS2322: Type '[prefix?: 0 | undefined]' is not assignable to type 'never'.
+
+
+==== a.ts (3 errors) ====
+    declare function append<T extends readonly unknown[]>(tail: T): [prefix?: 0, ...T];
+    declare const required: [middle: 1, last: 2];
+    declare const optional: [middle: 1, last?: 2];
+    
+    const withRequired = append(required);
+    const withOptional = append(optional);
+    const withEmpty = append([] as const);
+    
+    const acceptRequired: [0 | undefined, 1, 2] = withRequired;
+    const acceptOptional: [0 | undefined, 1, 2?] = withOptional;
+    const acceptEmpty: [0?] = withEmpty;
+    const showRequired: never = withRequired;
+          ~~~~~~~~~~~~
+!!! error TS2322: Type '[prefix: 0 | undefined, middle: 1, last: 2]' is not assignable to type 'never'.
+    const showOptional: never = withOptional;
+          ~~~~~~~~~~~~
+!!! error TS2322: Type '[prefix: 0 | undefined, middle: 1, last?: 2 | undefined]' is not assignable to type 'never'.
+    const showEmpty: never = withEmpty;
+          ~~~~~~~~~
+!!! error TS2322: Type '[prefix?: 0 | undefined]' is not assignable to type 'never'.
+    

@@ -720,12 +720,24 @@ func (b *NodeBuilderImpl) symbolToTypeNode(symbol *ast.Symbol, mask ast.SymbolFl
 			return b.f.NewImportTypeNode(isTypeOf, lit, attributes, nonRootParts, typeParameterNodes)
 		}
 
-		splitNode := getTopmostIndexedAccessType(nonRootParts.AsIndexedAccessTypeNode())
-		qualifier := splitNode.ObjectType.AsTypeReferenceNode().TypeName
-		return b.f.NewIndexedAccessTypeNode(
-			b.f.NewImportTypeNode(isTypeOf, lit, attributes, qualifier, typeParameterNodes),
-			splitNode.IndexType,
-		)
+		var rebuild func(node *ast.Node) *ast.Node
+		rebuild = func(node *ast.Node) *ast.Node {
+			indexedAccess := node.AsIndexedAccessTypeNode()
+			var objectType *ast.Node
+			switch {
+			case ast.IsIndexedAccessTypeNode(indexedAccess.ObjectType):
+				objectType = rebuild(indexedAccess.ObjectType)
+			case ast.IsParenthesizedTypeNode(indexedAccess.ObjectType):
+				// (typeof A.B)[...] becomes typeof import("...").A.B[...]
+				qualifier := indexedAccess.ObjectType.Type().AsTypeQueryNode().ExprName
+				objectType = b.f.NewImportTypeNode(true /*isTypeOf*/, lit, attributes, qualifier, typeParameterNodes)
+			default:
+				qualifier := indexedAccess.ObjectType.AsTypeReferenceNode().TypeName
+				objectType = b.f.NewImportTypeNode(isTypeOf, lit, attributes, qualifier, typeParameterNodes)
+			}
+			return b.f.NewIndexedAccessTypeNode(objectType, indexedAccess.IndexType)
+		}
+		return rebuild(nonRootParts)
 
 	}
 
@@ -738,13 +750,6 @@ func (b *NodeBuilderImpl) symbolToTypeNode(symbol *ast.Symbol, mask ast.SymbolFl
 		return b.f.NewTypeQueryNode(entityName, typeArguments)
 	}
 	return b.f.NewTypeReferenceNode(entityName, typeArguments)
-}
-
-func getTopmostIndexedAccessType(node *ast.IndexedAccessTypeNode) *ast.IndexedAccessTypeNode {
-	if ast.IsIndexedAccessTypeNode(node.ObjectType) {
-		return getTopmostIndexedAccessType(node.ObjectType.AsIndexedAccessTypeNode())
-	}
-	return node
 }
 
 func (b *NodeBuilderImpl) createAccessFromSymbolChain(chain []*ast.Symbol, index int, stopper int, overrideTypeArguments *ast.NodeList) *ast.Node {
@@ -791,6 +796,7 @@ func (b *NodeBuilderImpl) createAccessFromSymbolChain(chain []*ast.Symbol, index
 		}
 	}
 
+	exportName := symbolName
 	if len(symbolName) == 0 {
 		var name *ast.Node
 		for _, d := range symbol.Declarations() {
@@ -810,6 +816,7 @@ func (b *NodeBuilderImpl) createAccessFromSymbolChain(chain []*ast.Symbol, index
 			return lhs
 		}
 		symbolName = b.getNameOfSymbolAsWritten(symbol)
+		exportName = symbol.Name()
 	}
 	b.ctx.approximateLength += len(symbolName) + 1
 
@@ -830,11 +837,24 @@ func (b *NodeBuilderImpl) createAccessFromSymbolChain(chain []*ast.Symbol, index
 		)
 	}
 
+	if index > stopper && !scanner.IsIdentifierText(exportName, core.LanguageVariantStandard) {
+		// Type names can't reference exports with string literal names, so these
+		// chains reach a value, as in (typeof ns)["a b"]
+		lhs := b.createAccessFromSymbolChain(chain, index-1, stopper, overrideTypeArguments)
+		if !ast.IsIndexedAccessTypeNode(lhs) {
+			lhs = b.f.NewParenthesizedTypeNode(b.f.NewTypeQueryNode(lhs, nil))
+		}
+		return b.f.NewIndexedAccessTypeNode(lhs, b.f.NewLiteralTypeNode(b.newStringLiteral(exportName)))
+	}
+
 	identifier := b.newIdentifier(symbolName, symbol)
 	b.e.AddEmitFlags(identifier, printer.EFNoAsciiEscaping)
 
 	if index > stopper {
 		lhs := b.createAccessFromSymbolChain(chain, index-1, stopper, overrideTypeArguments)
+		if ast.IsIndexedAccessTypeNode(lhs) {
+			return b.f.NewIndexedAccessTypeNode(lhs, b.f.NewLiteralTypeNode(b.newStringLiteral(exportName)))
+		}
 		if b.ctx.flags&nodebuilder.FlagsUseInstantiationExpressions != 0 && index < len(chain)-1 && typeParameterNodes != nil && len(typeParameterNodes.Nodes) != 0 {
 			b.e.SetDisplayTypeArguments(identifier, typeParameterNodes)
 		}
@@ -1711,7 +1731,7 @@ func (b *NodeBuilderImpl) symbolToTypeParameterDeclarations(symbol *ast.Symbol) 
 
 func (b *NodeBuilderImpl) typeParametersToTypeParameterDeclarations(symbol *ast.Symbol) []*ast.Node {
 	targetSymbol := b.ch.getTargetSymbol(symbol)
-	if targetSymbol.Flags()&(ast.SymbolFlagsClass|ast.SymbolFlagsInterface|ast.SymbolFlagsAlias) != 0 {
+	if targetSymbol.Flags()&(ast.SymbolFlagsClass|ast.SymbolFlagsInterface|ast.SymbolFlagsTypeAlias) != 0 {
 		var results []*ast.Node
 		params := b.ch.getLocalTypeParametersOfClassOrInterfaceOrTypeAlias(symbol)
 		for _, param := range params {

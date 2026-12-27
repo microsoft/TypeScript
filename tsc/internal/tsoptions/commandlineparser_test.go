@@ -157,6 +157,86 @@ func TestResponseFileParsing(t *testing.T) {
 		assert.Equal(t, parsed.CompilerOptions().PprofDir, tspath.RootedDirectoryPath(""))
 		assert.Equal(t, parsed.CompilerOptions().OutDir, tspath.RootedDirectoryPath("/project/dist"))
 	})
+
+	t.Run("runExternalCode rejected in response file", func(t *testing.T) {
+		t.Parallel()
+		for _, tc := range []struct {
+			name      string
+			content   string
+			strict    bool
+			fileNames []tspath.RootedFilePath
+		}{
+			{name: "bare flag", content: "--runExternalCode"},
+			{name: "single dash case-insensitive", content: "-RUNEXTERNALCODE"},
+			{name: "explicit true", content: "--runExternalCode true --strict", strict: true},
+			{name: "explicit false", content: "--runExternalCode false --strict", strict: true},
+			{name: "explicit null", content: "--runExternalCode null --strict", strict: true},
+			{name: "followed by filename", content: "--runExternalCode index.ts", fileNames: []tspath.RootedFilePath{"/project/index.ts"}},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				t.Parallel()
+				fs := tsoptionstest.NewVFS(map[string]string{
+					"/project/.flags.ts": tc.content,
+				}, tspath.CaseSensitive)
+				parsed := tsoptions.ParseCommandLine([]string{"@.flags.ts"}, fs, "/project")
+				assert.Equal(t, len(parsed.Errors), 1)
+				assert.Equal(t, parsed.Errors[0].Code(), diagnostics.Option_0_can_only_be_specified_on_command_line.Code())
+				assert.Equal(t, parsed.CompilerOptions().RunExternalCode, core.TSUnknown)
+				assert.Equal(t, parsed.CompilerOptions().Strict.IsTrue(), tc.strict)
+				if tc.fileNames == nil {
+					assert.Equal(t, len(parsed.FileNames()), 0)
+				} else {
+					assert.DeepEqual(t, parsed.FileNames(), tc.fileNames)
+				}
+			})
+		}
+	})
+
+	t.Run("runExternalCode rejected in nested response file", func(t *testing.T) {
+		t.Parallel()
+		fs := tsoptionstest.NewVFS(map[string]string{
+			"/project/a.txt": "@b.txt",
+			"/project/b.txt": "--runExternalCode",
+		}, tspath.CaseSensitive)
+		parsed := tsoptions.ParseCommandLine([]string{"@a.txt"}, fs, "/project")
+		assert.Equal(t, len(parsed.Errors), 1)
+		assert.Equal(t, parsed.Errors[0].Code(), diagnostics.Option_0_can_only_be_specified_on_command_line.Code())
+		assert.Equal(t, parsed.CompilerOptions().RunExternalCode, core.TSUnknown)
+	})
+
+	t.Run("runExternalCode rejected in build mode response file", func(t *testing.T) {
+		t.Parallel()
+		fs := tsoptionstest.NewVFS(map[string]string{
+			"/project/.flags": "--runExternalCode",
+		}, tspath.CaseSensitive)
+		parsed := tsoptions.ParseBuildCommandLine([]string{"-b", "@.flags"}, fs, "/project")
+		assert.Equal(t, len(parsed.Errors), 1)
+		assert.Equal(t, parsed.Errors[0].Code(), diagnostics.Option_0_can_only_be_specified_on_command_line.Code())
+		assert.Equal(t, parsed.CompilerOptions.RunExternalCode, core.TSUnknown)
+	})
+
+	t.Run("runExternalCode allowed on command line alongside response file", func(t *testing.T) {
+		t.Parallel()
+		fs := tsoptionstest.NewVFS(map[string]string{
+			"/project/args.txt":  "--strict",
+			"/project/build.txt": "--verbose",
+		}, tspath.CaseSensitive)
+
+		for _, args := range [][]string{
+			{"--runExternalCode", "@args.txt"},
+			{"@args.txt", "--runExternalCode"},
+		} {
+			parsed := tsoptions.ParseCommandLine(args, fs, "/project")
+			assert.Equal(t, len(parsed.Errors), 0)
+			assert.Assert(t, parsed.CompilerOptions().RunExternalCode.IsTrue())
+			assert.Assert(t, parsed.CompilerOptions().Strict.IsTrue())
+		}
+
+		build := tsoptions.ParseBuildCommandLine([]string{"-b", "--runExternalCode", "@build.txt"}, fs, "/project")
+		assert.Equal(t, len(build.Errors), 0)
+		assert.Assert(t, build.CompilerOptions.RunExternalCode.IsTrue())
+		assert.Assert(t, build.BuildOptions.Verbose.IsTrue())
+	})
 }
 
 func TestParseCommandLineTypeRootsRelativePath(t *testing.T) {
