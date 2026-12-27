@@ -1,0 +1,45 @@
+//// [tests/cases/compiler/nestedPropertyAccessDeclarationOrder.ts] ////
+
+=== a.ts ===
+class C {
+>C : Symbol(C, Decl(a.ts, 0, 0))
+
+  static self: typeof C = C;
+>self : Symbol(C.self, Decl(a.ts, 0, 9))
+>C : Symbol(C, Decl(a.ts, 0, 0))
+>C : Symbol(C, Decl(a.ts, 0, 0))
+
+  static value = (C.self.later = 1);
+>value : Symbol(C.value, Decl(a.ts, 1, 28))
+>C.self.later : Symbol(C.later, Decl(a.ts, 2, 36))
+>C.self : Symbol(C.self, Decl(a.ts, 0, 9))
+>C : Symbol(C, Decl(a.ts, 0, 0))
+>self : Symbol(C.self, Decl(a.ts, 0, 9))
+>later : Symbol(C.later, Decl(a.ts, 2, 36))
+
+  static readonly later = C.value;
+>later : Symbol(C.later, Decl(a.ts, 2, 36))
+>C.value : Symbol(C.value, Decl(a.ts, 1, 28))
+>C : Symbol(C, Decl(a.ts, 0, 0))
+>value : Symbol(C.value, Decl(a.ts, 1, 28))
+}
+class F {
+>F : Symbol(F, Decl(a.ts, 4, 1))
+
+  static nested = F.self.second;
+>nested : Symbol(F.nested, Decl(a.ts, 5, 9))
+>F.self.second : Symbol(F.second, Decl(a.ts, 7, 28))
+>F.self : Symbol(F.self, Decl(a.ts, 6, 32))
+>F : Symbol(F, Decl(a.ts, 4, 1))
+>self : Symbol(F.self, Decl(a.ts, 6, 32))
+>second : Symbol(F.second, Decl(a.ts, 7, 28))
+
+  static self: typeof F = F;
+>self : Symbol(F.self, Decl(a.ts, 6, 32))
+>F : Symbol(F, Decl(a.ts, 4, 1))
+>F : Symbol(F, Decl(a.ts, 4, 1))
+
+  static second = 1;
+>second : Symbol(F.second, Decl(a.ts, 7, 28))
+}
+

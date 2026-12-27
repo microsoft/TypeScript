@@ -1,0 +1,50 @@
+//// [tests/cases/compiler/iteratorResultMethodReturnTypes.ts] ////
+
+=== iteratorResultMethodReturnTypes.ts ===
+interface MyIter {
+    next(): IteratorYieldResult<string>;
+>next : () => IteratorYieldResult<string>
+
+    return(): IteratorReturnResult<number>;
+>return : () => IteratorReturnResult<number>
+}
+declare const it: { [Symbol.iterator](): MyIter };
+>it : { [Symbol.iterator](): MyIter; }
+>[Symbol.iterator] : () => MyIter
+>Symbol.iterator : unique symbol
+>Symbol : SymbolConstructor
+>iterator : unique symbol
+
+for (const x of it) {
+>x : string
+>it : { [Symbol.iterator](): MyIter; }
+
+    const n: number = x;
+>n : number
+>x : string
+}
+interface MyIter2 {
+    next(): IteratorYieldResult<string>;
+>next : () => IteratorYieldResult<string>
+}
+declare const it2: { [Symbol.iterator](): MyIter2 };
+>it2 : { [Symbol.iterator](): MyIter2; }
+>[Symbol.iterator] : () => MyIter2
+>Symbol.iterator : unique symbol
+>Symbol : SymbolConstructor
+>iterator : unique symbol
+
+function* g() {
+>g : () => Generator<string, void, unknown>
+
+    const r = yield* it2;
+>r : any
+>yield* it2 : any
+>it2 : { [Symbol.iterator](): MyIter2; }
+
+    r.foo;
+>r.foo : any
+>r : any
+>foo : any
+}
+

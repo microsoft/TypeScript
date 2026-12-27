@@ -1,0 +1,63 @@
+enums.ts(2,7): error TS2322: Type '(typeof Keys)[""]' is not assignable to type '"z"'.
+enums.ts(4,7): error TS2322: Type '(typeof Open)[""]' is not assignable to type '"z"'.
+enums.ts(6,7): error TS2322: Type '{ "": { inner: 1; }; }' is not assignable to type '"z"'.
+literals.ts(2,7): error TS2322: Type '"\x001" | "x" | "\u0085\u2028" | "é" | "�" | "😀" | "😀"' is not assignable to type '"z"'.
+  Type '"\x001"' is not assignable to type '"z"'.
+literals.ts(5,7): error TS2322: Type '{ "b": 2; "\uD83D\uDE00": 3; }' is not assignable to type '"z"'.
+parser.ts(21,8): error TS2345: Argument of type 'readonly ["\b"] | readonly ["\b\b\b"] | readonly ["\b\u001B[A\b"] | readonly ["\ttest"] | readonly ["\rtest"] | readonly ["\u001B[A\u001B[B"] | readonly ["\u001B[A"] | readonly ["abc"] | readonly ["abc"] | readonly ["abcd"] | readonly [""] | readonly ["\b"] | readonly ["\u001B[A"] | readonly [""]' is not assignable to parameter of type 'string[]'.
+  The type 'readonly ["\b"]' is 'readonly' and cannot be assigned to the mutable type 'string[]'.
+
+
+==== parser.ts (1 errors) ====
+    declare function parse(chunks: string[]): string[];
+    
+    const cases = [
+    	{chunks: ['\u{8}']},
+    	{chunks: ['\u{8}\u{8}\u{8}']},
+    	{chunks: ['\u{8}\u{1B}[A\u{8}']},
+    	{chunks: ['\ttest']},
+    	{chunks: ['\rtest']},
+    	{chunks: ['\u{1B}[A\u{7F}\u{1B}[B']},
+    	{chunks: ['\u{1B}[A\u{7F}\u{7F}']},
+    	{chunks: ['abc\u{7F}']},
+    	{chunks: ['abc\u{7F}\u{7F}\u{7F}']},
+    	{chunks: ['ab\u{7F}cd']},
+    	{chunks: ['\u{7F}']},
+    	{chunks: ['\u{7F}\u{8}\u{7F}']},
+    	{chunks: ['\u{7F}\u{7F}\u{1B}[A']},
+    	{chunks: ['\u{7F}\u{7F}\u{7F}']},
+    ] as const;
+    
+    for (const testCase of cases) {
+    	parse(testCase.chunks);
+    	      ~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type 'readonly ["\b"] | readonly ["\b\b\b"] | readonly ["\b\u001B[A\b"] | readonly ["\ttest"] | readonly ["\rtest"] | readonly ["\u001B[A\u001B[B"] | readonly ["\u001B[A"] | readonly ["abc"] | readonly ["abc"] | readonly ["abcd"] | readonly [""] | readonly ["\b"] | readonly ["\u001B[A"] | readonly [""]' is not assignable to parameter of type 'string[]'.
+!!! error TS2345:   The type 'readonly ["\b"]' is 'readonly' and cannot be assigned to the mutable type 'string[]'.
+    }
+    
+==== literals.ts (2 errors) ====
+    declare const leading: "\u{7F}x" | "\u{7F}\u{0}1" | "\u{7F}\u{85}\u{2028}" | "\u{7F}é" | "\u{7F}😀" | "😀\u{7F}" | "\u{7F}\u{FFFD}";
+    const one: "z" = leading;
+          ~~~
+!!! error TS2322: Type '"\x001" | "x" | "\u0085\u2028" | "é" | "�" | "😀" | "😀"' is not assignable to type '"z"'.
+!!! error TS2322:   Type '"\x001"' is not assignable to type '"z"'.
+    
+    declare const keys: {"b\u{7F}": 2; "😀": 3};
+    const two: "z" = keys;
+          ~~~
+!!! error TS2322: Type '{ "b": 2; "\uD83D\uDE00": 3; }' is not assignable to type '"z"'.
+    
+==== enums.ts (3 errors) ====
+    const enum Keys { "\u007f" = 127, "\t" = 9 }
+    const three: "z" = Keys["\u007f"];
+          ~~~~~
+!!! error TS2322: Type '(typeof Keys)[""]' is not assignable to type '"z"'.
+    enum Open { "\u007f" = "del", other = "o" }
+    const four: "z" = Open["\u007f"];
+          ~~~~
+!!! error TS2322: Type '(typeof Open)[""]' is not assignable to type '"z"'.
+    declare const ns: { "\u007f": { inner: 1 } };
+    const five: "z" = ns;
+          ~~~~
+!!! error TS2322: Type '{ "": { inner: 1; }; }' is not assignable to type '"z"'.
+    

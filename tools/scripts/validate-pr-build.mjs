@@ -96,7 +96,7 @@ for (const [index, filename] of tarballs.entries()) {
         assert(allowedManifestFields.has(field), `${filename}: unexpected package.json field ${field}`);
     }
     if (name === mainName) {
-        assert.deepEqual(manifest.bin, { tsc: "./bin/tsc" }, `${filename}: unexpected bin`);
+        assert.deepEqual(manifest.bin, { tsc: "./bin/tsc.js" }, `${filename}: unexpected bin`);
     }
     else {
         assert.equal(manifest.bin, undefined, `${filename}: must not declare bin`);

@@ -393,7 +393,8 @@ function createMessageConnection(messageReader, messageWriter, _logger, options)
         if (maxParallelism !== -1 && inFlight >= maxParallelism) {
             return;
         }
-        timer = (0, ral_1.default)().timer.setImmediate(async () => {
+        timer = true;
+        queueMicrotask(async () => {
             timer = undefined;
             if (messageQueue.size === 0) {
                 return;

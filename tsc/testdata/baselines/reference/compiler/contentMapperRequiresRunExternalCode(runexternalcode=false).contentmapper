@@ -1,0 +1,8 @@
+//// [/widget.box] (ScriptKind: ScriptKindTS, ContentMapper: [.box])
+--- Original ---
+export const count: number = 1;
+--- Transformed ---
+
+=== Diagnostics ===
+
+<no content>

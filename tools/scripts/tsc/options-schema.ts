@@ -20,7 +20,9 @@ export interface JSONSchema {
     required?: string[];
     items?: JSONSchema;
     anyOf?: JSONSchema[];
+    oneOf?: JSONSchema[];
     allOf?: JSONSchema[];
+    const?: number;
     enum?: string[];
     enumDescriptions?: string[];
     pattern?: string;

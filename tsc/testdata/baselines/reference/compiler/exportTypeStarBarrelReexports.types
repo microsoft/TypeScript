@@ -1,0 +1,494 @@
+//// [tests/cases/compiler/exportTypeStarBarrelReexports.ts] ////
+
+=== values.ts ===
+export const alpha = 1;
+>alpha : 1
+>1 : 1
+
+export function beta(): number {
+>beta : () => number
+
+  return 2;
+>2 : 2
+}
+export class Gamma {}
+>Gamma : Gamma
+
+export interface Delta {
+  d: number;
+>d : number
+}
+
+=== values2.ts ===
+export const omega = 3;
+>omega : 3
+>3 : 3
+
+export class Psi {}
+>Psi : Psi
+
+=== extra.ts ===
+export const extraValue = 4;
+>extraValue : 4
+>4 : 4
+
+=== other.ts ===
+export const otherValue = 5;
+>otherValue : 5
+>5 : 5
+
+=== re-a.ts ===
+export { alpha, Gamma } from "./values";
+>alpha : 1
+>Gamma : typeof import("./values").Gamma
+
+=== re-b.ts ===
+export { alpha, Gamma } from "./values";
+>alpha : 1
+>Gamma : typeof import("./values").Gamma
+
+=== consumer1.ts ===
+import { alpha, beta, Gamma, extraValue, own1 } from "./importer1";
+>alpha : 1
+>beta : () => number
+>Gamma : typeof Gamma
+>extraValue : 4
+>own1 : 1
+
+import type { Delta } from "./importer1";
+>Delta : Delta
+
+import * as ns1 from "./importer1";
+>ns1 : typeof ns1
+
+export const a1 = alpha;
+>a1 : 1
+>alpha : 1
+
+export const b1 = beta();
+>b1 : number
+>beta() : number
+>beta : () => number
+
+export const g1 = new Gamma();
+>g1 : Gamma
+>new Gamma() : Gamma
+>Gamma : typeof Gamma
+
+export const e1 = extraValue + own1;
+>e1 : number
+>extraValue + own1 : number
+>extraValue : 4
+>own1 : 1
+
+export const d1: Delta = { d: 1 };
+>d1 : Delta
+>{ d: 1 } : { d: number; }
+>d : number
+>1 : 1
+
+export const n1 = ns1.alpha;
+>n1 : any
+>ns1.alpha : any
+>ns1 : typeof ns1
+>alpha : any
+
+export const n1b = ns1.extraValue;
+>n1b : 4
+>ns1.extraValue : 4
+>ns1 : typeof ns1
+>extraValue : 4
+
+=== consumer2.ts ===
+import { alpha, beta, Gamma, extraValue, otherValue } from "./importer2";
+>alpha : 1
+>beta : () => number
+>Gamma : typeof Gamma
+>extraValue : 4
+>otherValue : 5
+
+import * as ns2 from "./importer2";
+>ns2 : typeof ns2
+
+export const a2 = alpha;
+>a2 : 1
+>alpha : 1
+
+export const b2 = beta;
+>b2 : () => number
+>beta : () => number
+
+export const g2 = Gamma;
+>g2 : typeof Gamma
+>Gamma : typeof Gamma
+
+export const e2 = extraValue + otherValue;
+>e2 : number
+>extraValue + otherValue : number
+>extraValue : 4
+>otherValue : 5
+
+export const n2 = ns2.beta;
+>n2 : any
+>ns2.beta : any
+>ns2 : typeof ns2
+>beta : any
+
+=== consumer3.ts ===
+import { alpha, beta } from "./importer3";
+>alpha : 1
+>beta : () => number
+
+import { omega, Psi, Gamma } from "./importer4";
+>omega : 3
+>Psi : typeof Psi
+>Gamma : typeof Gamma
+
+import { omega as omega2, Psi as Psi2, alpha as alpha2, extraValue } from "./both";
+>omega : 3
+>omega2 : 3
+>Psi : typeof Psi
+>Psi2 : typeof Psi
+>alpha : 1
+>alpha2 : 1
+>extraValue : 4
+
+export const a3 = alpha;
+>a3 : 1
+>alpha : 1
+
+export const b3 = beta();
+>b3 : number
+>beta() : number
+>beta : () => number
+
+export const o3 = omega;
+>o3 : 3
+>omega : 3
+
+export const p3 = new Psi();
+>p3 : Psi
+>new Psi() : Psi
+>Psi : typeof Psi
+
+export const g3 = Gamma;
+>g3 : typeof Gamma
+>Gamma : typeof Gamma
+
+export const o4 = omega2 + alpha2 + extraValue;
+>o4 : number
+>omega2 + alpha2 + extraValue : number
+>omega2 + alpha2 : number
+>omega2 : 3
+>alpha2 : 1
+>extraValue : 4
+
+export const p4 = new Psi2();
+>p4 : Psi
+>new Psi2() : Psi
+>Psi2 : typeof Psi
+
+=== consumer4.ts ===
+import { alpha, Gamma } from "./dup";
+>alpha : 1
+>Gamma : typeof Gamma
+
+import { alpha as alpha2, Gamma as Gamma2 } from "./dup-outer";
+>alpha : 1
+>alpha2 : 1
+>Gamma : typeof Gamma
+>Gamma2 : typeof Gamma
+
+import { fromA, fromB } from "./cyc-b";
+>fromA : 1
+>fromB : 2
+
+import { fromA as fromA2, fromB as fromB2 } from "./cyc-a";
+>fromA : 1
+>fromA2 : 1
+>fromB : 2
+>fromB2 : 2
+
+import { legacyValue, extraValue } from "./legacy-hub";
+>legacyValue : any
+>extraValue : 4
+
+import type { LegacyOptions } from "./legacy-hub";
+>LegacyOptions : any
+
+export const a4 = alpha + alpha2;
+>a4 : number
+>alpha + alpha2 : number
+>alpha : 1
+>alpha2 : 1
+
+export const g4 = new Gamma();
+>g4 : Gamma
+>new Gamma() : Gamma
+>Gamma : typeof Gamma
+
+export const g5 = Gamma2;
+>g5 : typeof Gamma
+>Gamma2 : typeof Gamma
+
+export const c4 = fromA + fromB + fromA2 + fromB2;
+>c4 : number
+>fromA + fromB + fromA2 + fromB2 : number
+>fromA + fromB + fromA2 : number
+>fromA + fromB : number
+>fromA : 1
+>fromB : 2
+>fromA2 : 1
+>fromB2 : 2
+
+export const l4 = legacyValue + extraValue;
+>l4 : any
+>legacyValue + extraValue : any
+>legacyValue : any
+>extraValue : 4
+
+export const o5: LegacyOptions = { on: true };
+>o5 : LegacyOptions
+>{ on: true } : { on: boolean; }
+>on : boolean
+>true : true
+
+=== consumer5.ts ===
+import { extraValue as e5 } from "./hub-cancels";
+>extraValue : 4
+>e5 : 4
+
+import { alpha as ca, Gamma as cg } from "./cancelled-a";
+>alpha : 1
+>ca : 1
+>Gamma : typeof cg
+>cg : typeof cg
+
+import { alpha as cba, Gamma as cbg } from "./cancelled-b";
+>alpha : 1
+>cba : 1
+>Gamma : typeof cg
+>cbg : typeof cg
+
+import { extraValue as tw, Delta as TwDelta } from "./type-wrapper";
+>extraValue : 4
+>tw : 4
+>Delta : any
+>TwDelta : any
+
+import { extraValue as dv } from "./diamond";
+>extraValue : 4
+>dv : 4
+
+import { deepValue as dm, omega as dmo } from "./diamond-mid";
+>deepValue : 6
+>dm : 6
+>omega : 3
+>dmo : 3
+
+import { alpha as saa, beta as sab } from "./sibling-after";
+>alpha : 1
+>saa : 1
+>beta : () => number
+>sab : () => number
+
+import { alpha as sba, beta as sbb } from "./sibling-before";
+>alpha : 1
+>sba : 1
+>beta : () => number
+>sbb : () => number
+
+export const v5 = e5 + ca + cba + dv;
+>v5 : number
+>e5 + ca + cba + dv : number
+>e5 + ca + cba : number
+>e5 + ca : number
+>e5 : 4
+>ca : 1
+>cba : 1
+>dv : 4
+
+export const g5 = [new cg(), new cbg()];
+>g5 : cg[]
+>[new cg(), new cbg()] : cg[]
+>new cg() : cg
+>cg : typeof cg
+>new cbg() : cg
+>cbg : typeof cg
+
+export const t5 = tw;
+>t5 : 4
+>tw : 4
+
+export const td5: TwDelta = { d: 5 };
+>td5 : TwDelta
+>{ d: 5 } : { d: number; }
+>d : number
+>5 : 5
+
+export const m5 = dm + dmo;
+>m5 : number
+>dm + dmo : number
+>dm : 6
+>dmo : 3
+
+export const s5 = saa + sab() + sba + sbb();
+>s5 : number
+>saa + sab() + sba + sbb() : number
+>saa + sab() + sba : number
+>saa + sab() : number
+>saa : 1
+>sab() : number
+>sab : () => number
+>sba : 1
+>sbb() : number
+>sbb : () => number
+
+=== hub.ts ===
+
+export type * from "./values";
+export * from "./extra";
+
+=== hub2.ts ===
+
+export type * from "./values2";
+
+=== importer1.ts ===
+export * from "./hub";
+export const own1 = 1;
+>own1 : 1
+>1 : 1
+
+=== importer2.ts ===
+
+export * from "./hub";
+export * from "./other";
+
+=== importer3.ts ===
+export * from "./hub";
+export { beta } from "./values";
+>beta : () => number
+
+=== importer4.ts ===
+
+export * from "./hub";
+export * from "./hub2";
+
+=== both.ts ===
+
+export type * from "./values2";
+export * from "./importer2";
+export * from "./values2";
+
+=== dup.ts ===
+
+export type * from "./re-a";
+export type * from "./re-b";
+
+=== dup-outer.ts ===
+
+export * from "./dup";
+export type * from "./re-a";
+
+=== cyc-a.ts ===
+export * from "./cyc-b";
+export const fromA = 1;
+>fromA : 1
+>1 : 1
+
+=== cyc-b.ts ===
+export type * from "./cyc-a";
+export const fromB = 2;
+>fromB : 2
+>2 : 2
+
+=== legacy.d.ts ===
+declare namespace legacy {
+>legacy : typeof legacy
+
+  const legacyValue: number;
+>legacyValue : number
+
+  interface LegacyOptions {
+    on: boolean;
+>on : boolean
+  }
+}
+export = legacy;
+>legacy : typeof legacy
+
+=== legacy-hub.ts ===
+
+export type * from "./legacy";
+export * from "./extra";
+
+=== re-extra.ts ===
+export { extraValue } from "./extra";
+>extraValue : 4
+
+=== hub-cancels.ts ===
+
+export type * from "./re-extra";
+export * from "./hub";
+
+=== cancelled.ts ===
+
+export type * from "./values";
+export * from "./values";
+
+=== cancelled-a.ts ===
+
+export * from "./cancelled";
+export type * from "./re-b";
+
+=== cancelled-b.ts ===
+
+export type * from "./re-a";
+export * from "./cancelled";
+
+=== type-wrapper.ts ===
+
+export type * from "./hub";
+
+=== diamond.ts ===
+
+export type * from "./extra";
+export * from "./hub";
+
+=== deep.ts ===
+export const deepValue = 6;
+>deepValue : 6
+>6 : 6
+
+=== mid.ts ===
+
+export * from "./deep";
+
+=== hub-mid.ts ===
+
+export type * from "./values2";
+export * from "./mid";
+
+=== diamond-mid.ts ===
+
+export type * from "./mid";
+export * from "./hub-mid";
+
+=== re-beta.ts ===
+export { beta } from "./values";
+>beta : () => number
+
+=== beta-barrel.ts ===
+
+export * from "./re-beta";
+
+=== sibling-after.ts ===
+
+export * from "./hub";
+export * from "./beta-barrel";
+
+=== sibling-before.ts ===
+
+export * from "./beta-barrel";
+export * from "./hub";
+

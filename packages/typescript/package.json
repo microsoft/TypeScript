@@ -34,12 +34,13 @@
         "vendor"
     ],
     "bin": {
-        "tsc": "./bin/tsc"
+        "tsc": "./bin/tsc.js"
     },
     "exports": {
         "./package.json": "./package.json",
         "./schemas/tsconfig.schema.json": "./schemas/tsconfig.schema.json",
         "./schemas/jsconfig.schema.json": "./schemas/jsconfig.schema.json",
+        "./schemas/compileroptions.schema.json": "./schemas/compileroptions.schema.json",
         "./schemas/contentmapper.schema.json": "./schemas/contentmapper.schema.json",
         ".": "./lib/version.cjs",
         "./vscode": {

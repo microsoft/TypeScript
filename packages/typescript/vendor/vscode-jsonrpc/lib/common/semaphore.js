@@ -34,7 +34,7 @@ class Semaphore {
         if (this._waiting.length === 0 || this._active === this._capacity) {
             return;
         }
-        (0, ral_1.default)().timer.setImmediate(() => this.doRunNext());
+        queueMicrotask(() => this.doRunNext());
     }
     doRunNext() {
         if (this._waiting.length === 0 || this._active === this._capacity) {

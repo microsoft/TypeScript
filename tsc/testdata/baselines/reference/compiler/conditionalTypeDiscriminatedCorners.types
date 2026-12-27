@@ -1,0 +1,643 @@
+//// [tests/cases/compiler/conditionalTypeDiscriminatedCorners.ts] ////
+
+=== a.ts ===
+enum NumE { A = 1, B = 2 }
+>NumE : NumE
+>A : NumE.A
+>1 : 1
+>B : NumE.B
+>2 : 2
+
+enum StrE { A = 'a', B = 'b' }
+>StrE : StrE
+>A : StrE.A
+>'a' : "a"
+>B : StrE.B
+>'b' : "b"
+
+declare const sym1: unique symbol;
+>sym1 : unique symbol
+
+declare const sym2: unique symbol;
+>sym2 : unique symbol
+
+type U1 =
+>U1 : U1
+
+  | { kind: 1; a: string }
+>kind : 1
+>a : string
+
+  | { kind: 2; b: string }
+>kind : 2
+>b : string
+
+  | { kind: NumE.A; c: string }
+>kind : NumE.A
+>NumE : any
+>c : string
+
+  | { kind: 'a'; d: string }
+>kind : "a"
+>d : string
+
+  | { kind: StrE.B; e: string }
+>kind : StrE.B
+>StrE : any
+>e : string
+
+  | { kind: typeof sym1; f: string }
+>kind : unique symbol
+>sym1 : unique symbol
+>f : string
+
+  | { kind: true; g: string }
+>kind : true
+>true : true
+>g : string
+
+  | { kind: null; h: string }
+>kind : null
+>h : string
+
+  | { kind: undefined; i: string }
+>kind : undefined
+>i : string
+
+  | { kind: never; j: string }
+>kind : never
+>j : string
+
+  | { kind?: 'opt'; k: string }
+>kind : "opt" | undefined
+>k : string
+
+  | ({ kind: 'x' } & { l: string })
+>kind : "x"
+>l : string
+
+  | ({ kind: 'y' } & { kind: string; m: string })
+>kind : "y"
+>kind : string
+>m : string
+
+  | (string & { kind: 'branded' });
+>kind : "branded"
+
+type R1 = Extract<U1, { kind: NumE.A }>;
+>R1 : R1
+>kind : NumE.A
+>NumE : any
+
+type R2 = Extract<U1, { kind: 1 }>;
+>R2 : R2
+>kind : 1
+
+type R3 = Extract<U1, { kind: StrE.A }>;
+>R3 : { kind: never; j: string; }
+>kind : StrE.A
+>StrE : any
+
+type R4 = Extract<U1, { kind: 'b' }>;
+>R4 : R4
+>kind : "b"
+
+type R5 = Extract<U1, { kind: typeof sym1 }>;
+>R5 : R5
+>kind : unique symbol
+>sym1 : unique symbol
+
+type R6 = Extract<U1, { kind: typeof sym2 }>;
+>R6 : { kind: never; j: string; }
+>kind : unique symbol
+>sym2 : unique symbol
+
+type R7 = Extract<U1, { kind: boolean }>;
+>R7 : R7
+>kind : boolean
+
+type R8 = Extract<U1, { kind: null }>;
+>R8 : R8
+>kind : null
+
+type R9 = Extract<U1, { kind: undefined }>;
+>R9 : R9
+>kind : undefined
+
+type R10 = Extract<U1, { kind: never }>;
+>R10 : { kind: never; j: string; }
+>kind : never
+
+type R11 = Extract<U1, { kind: 'opt' }>;
+>R11 : { kind: never; j: string; }
+>kind : "opt"
+
+type R12 = Extract<U1, { kind?: 'opt' }>;
+>R12 : R12
+>kind : "opt" | undefined
+
+type R13 = Extract<U1, { kind: 'x' }>;
+>R13 : R13
+>kind : "x"
+
+type R14 = Extract<U1, { kind: 'y'; m: string }>;
+>R14 : { kind: 'y'; } & { kind: string; m: string; }
+>kind : "y"
+>m : string
+
+type R15 = Extract<U1, { kind: 'branded' }>;
+>R15 : R15
+>kind : "branded"
+
+type R16 = Exclude<U1, { kind: 'a' | 'x' }>;
+>R16 : R16
+>kind : "a" | "x"
+
+type R17 = Exclude<U1, { kind: string }>;
+>R17 : R17
+>kind : string
+
+type R18 = Extract<U1, { kind: number }>;
+>R18 : R18
+>kind : number
+
+type R19 = Extract<U1, { kind: 1 | 2 | 'a' | 'b' | 'x' }>;
+>R19 : R19
+>kind : "a" | "b" | "x" | 1 | 2
+
+type R20 = Extract<U1, { kind: 'a'; [k: string]: unknown }>;
+>R20 : R20
+>kind : "a"
+>k : string
+
+type R21 = Extract<U1, { d: string; kind: 'a' }>;
+>R21 : { kind: 'a'; d: string; }
+>d : string
+>kind : "a"
+
+type Classify<T> = T extends { kind: 1 } ? 'one' : T extends { kind: 'a' } ? 'letter' : T extends { kind: true } ? 'yes' : 'other';
+>Classify : Classify<T>
+>kind : 1
+>kind : "a"
+>kind : true
+>true : true
+
+type R22 = Classify<U1>;
+>R22 : R22
+
+type PickKind<T, K> = T extends { kind: K } ? T : never;
+>PickKind : PickKind<T, K>
+>kind : K
+
+type R23 = PickKind<U1, 2>;
+>R23 : R23
+
+type Payload<T, K> = T extends { kind: K } ? { wrapped: T } : { other: T['kind' & keyof T] };
+>Payload : Payload<T, K>
+>kind : K
+>wrapped : T
+>other : T["kind" & keyof T]
+
+type R24 = Payload<U1, 'a'>;
+>R24 : R24
+
+class Priv { private p = 1; kind: 'cls' = 'cls'; }
+>Priv : Priv
+>p : number
+>1 : 1
+>kind : "cls"
+>'cls' : "cls"
+
+class Prot { protected q = 1; kind: 'cls2' = 'cls2'; }
+>Prot : Prot
+>q : number
+>1 : 1
+>kind : "cls2"
+>'cls2' : "cls2"
+
+type U2 = Priv | Prot | { kind: 'cls'; p: number } | { kind: 'cls2'; q: number };
+>U2 : U2
+>kind : "cls"
+>p : number
+>kind : "cls2"
+>q : number
+
+type R25 = Extract<U2, Priv>;
+>R25 : Priv
+
+type R26 = Extract<U2, Prot>;
+>R26 : Prot
+
+type R27 = Extract<U2, { kind: 'cls' }>;
+>R27 : R27
+>kind : "cls"
+
+type Tagged<K extends string> = { kind: K; tag: true };
+>Tagged : Tagged<K>
+>kind : K
+>tag : true
+>true : true
+
+type U3 = Tagged<'a'> | Tagged<'b'> | { kind: 'c'; tag: true };
+>U3 : U3
+>kind : "c"
+>tag : true
+>true : true
+
+type R28 = Extract<U3, Tagged<'a'>>;
+>R28 : Tagged<"a">
+
+type R29 = Extract<U3, Tagged<'c'>>;
+>R29 : { kind: 'c'; tag: true; }
+
+type ByKind = { [K in 'a' | 'x' | 'y' | 'opt' | 'b']: Extract<U1, { kind: K }> };
+>ByKind : ByKind
+>kind : K
+
+declare function show<T>(x: T): void;
+>show : <T>(x: T) => void
+>x : T
+
+type Nope = { nope: true };
+>Nope : Nope
+>nope : true
+>true : true
+
+show<Nope>(null! as R1);
+>show<Nope>(null! as R1) : void
+>show : <T>(x: T) => void
+>null! as R1 : R1
+>null! : never
+
+show<Nope>(null! as R1['kind' & keyof R1]);
+>show<Nope>(null! as R1['kind' & keyof R1]) : void
+>show : <T>(x: T) => void
+>null! as R1['kind' & keyof R1] : 1 | NumE.A
+>null! : never
+
+show<Nope>(null! as R2);
+>show<Nope>(null! as R2) : void
+>show : <T>(x: T) => void
+>null! as R2 : R2
+>null! : never
+
+show<Nope>(null! as R2['kind' & keyof R2]);
+>show<Nope>(null! as R2['kind' & keyof R2]) : void
+>show : <T>(x: T) => void
+>null! as R2['kind' & keyof R2] : 1 | NumE.A
+>null! : never
+
+show<Nope>(null! as R3);
+>show<Nope>(null! as R3) : void
+>show : <T>(x: T) => void
+>null! as R3 : { kind: never; j: string; }
+>null! : never
+
+show<Nope>(null! as R3['kind' & keyof R3]);
+>show<Nope>(null! as R3['kind' & keyof R3]) : void
+>show : <T>(x: T) => void
+>null! as R3['kind' & keyof R3] : never
+>null! : never
+
+show<Nope>(null! as R4);
+>show<Nope>(null! as R4) : void
+>show : <T>(x: T) => void
+>null! as R4 : R4
+>null! : never
+
+show<Nope>(null! as R4['kind' & keyof R4]);
+>show<Nope>(null! as R4['kind' & keyof R4]) : void
+>show : <T>(x: T) => void
+>null! as R4['kind' & keyof R4] : StrE.B
+>null! : never
+
+show<Nope>(null! as R5);
+>show<Nope>(null! as R5) : void
+>show : <T>(x: T) => void
+>null! as R5 : R5
+>null! : never
+
+show<Nope>(null! as R5['kind' & keyof R5]);
+>show<Nope>(null! as R5['kind' & keyof R5]) : void
+>show : <T>(x: T) => void
+>null! as R5['kind' & keyof R5] : unique symbol
+>null! : never
+
+show<Nope>(null! as R6);
+>show<Nope>(null! as R6) : void
+>show : <T>(x: T) => void
+>null! as R6 : { kind: never; j: string; }
+>null! : never
+
+show<Nope>(null! as R6['kind' & keyof R6]);
+>show<Nope>(null! as R6['kind' & keyof R6]) : void
+>show : <T>(x: T) => void
+>null! as R6['kind' & keyof R6] : never
+>null! : never
+
+show<Nope>(null! as R7);
+>show<Nope>(null! as R7) : void
+>show : <T>(x: T) => void
+>null! as R7 : R7
+>null! : never
+
+show<Nope>(null! as R7['kind' & keyof R7]);
+>show<Nope>(null! as R7['kind' & keyof R7]) : void
+>show : <T>(x: T) => void
+>null! as R7['kind' & keyof R7] : true
+>null! : never
+
+show<Nope>(null! as R8);
+>show<Nope>(null! as R8) : void
+>show : <T>(x: T) => void
+>null! as R8 : R8
+>null! : never
+
+show<Nope>(null! as R8['kind' & keyof R8]);
+>show<Nope>(null! as R8['kind' & keyof R8]) : void
+>show : <T>(x: T) => void
+>null! as R8['kind' & keyof R8] : null
+>null! : never
+
+show<Nope>(null! as R9);
+>show<Nope>(null! as R9) : void
+>show : <T>(x: T) => void
+>null! as R9 : R9
+>null! : never
+
+show<Nope>(null! as R9['kind' & keyof R9]);
+>show<Nope>(null! as R9['kind' & keyof R9]) : void
+>show : <T>(x: T) => void
+>null! as R9['kind' & keyof R9] : undefined
+>null! : never
+
+show<Nope>(null! as R10);
+>show<Nope>(null! as R10) : void
+>show : <T>(x: T) => void
+>null! as R10 : { kind: never; j: string; }
+>null! : never
+
+show<Nope>(null! as R10['kind' & keyof R10]);
+>show<Nope>(null! as R10['kind' & keyof R10]) : void
+>show : <T>(x: T) => void
+>null! as R10['kind' & keyof R10] : never
+>null! : never
+
+show<Nope>(null! as R11);
+>show<Nope>(null! as R11) : void
+>show : <T>(x: T) => void
+>null! as R11 : { kind: never; j: string; }
+>null! : never
+
+show<Nope>(null! as R11['kind' & keyof R11]);
+>show<Nope>(null! as R11['kind' & keyof R11]) : void
+>show : <T>(x: T) => void
+>null! as R11['kind' & keyof R11] : never
+>null! : never
+
+show<Nope>(null! as R12);
+>show<Nope>(null! as R12) : void
+>show : <T>(x: T) => void
+>null! as R12 : R12
+>null! : never
+
+show<Nope>(null! as R12['kind' & keyof R12]);
+>show<Nope>(null! as R12['kind' & keyof R12]) : void
+>show : <T>(x: T) => void
+>null! as R12['kind' & keyof R12] : "opt" | undefined
+>null! : never
+
+show<Nope>(null! as R13);
+>show<Nope>(null! as R13) : void
+>show : <T>(x: T) => void
+>null! as R13 : R13
+>null! : never
+
+show<Nope>(null! as R13['kind' & keyof R13]);
+>show<Nope>(null! as R13['kind' & keyof R13]) : void
+>show : <T>(x: T) => void
+>null! as R13['kind' & keyof R13] : "x"
+>null! : never
+
+show<Nope>(null! as R14);
+>show<Nope>(null! as R14) : void
+>show : <T>(x: T) => void
+>null! as R14 : { kind: 'y'; } & { kind: string; m: string; }
+>null! : never
+
+show<Nope>(null! as R14['kind' & keyof R14]);
+>show<Nope>(null! as R14['kind' & keyof R14]) : void
+>show : <T>(x: T) => void
+>null! as R14['kind' & keyof R14] : "y"
+>null! : never
+
+show<Nope>(null! as R15);
+>show<Nope>(null! as R15) : void
+>show : <T>(x: T) => void
+>null! as R15 : R15
+>null! : never
+
+show<Nope>(null! as R15['kind' & keyof R15]);
+>show<Nope>(null! as R15['kind' & keyof R15]) : void
+>show : <T>(x: T) => void
+>null! as R15['kind' & keyof R15] : "branded"
+>null! : never
+
+show<Nope>(null! as R16);
+>show<Nope>(null! as R16) : void
+>show : <T>(x: T) => void
+>null! as R16 : R16
+>null! : never
+
+show<Nope>(null! as R16['kind' & keyof R16]);
+>show<Nope>(null! as R16['kind' & keyof R16]) : void
+>show : <T>(x: T) => void
+>null! as R16['kind' & keyof R16] : "branded" | "opt" | "y" | 1 | 2 | true | unique symbol | NumE.A | StrE.B | null | undefined
+>null! : never
+
+show<Nope>(null! as R17);
+>show<Nope>(null! as R17) : void
+>show : <T>(x: T) => void
+>null! as R17 : R17
+>null! : never
+
+show<Nope>(null! as R17['kind' & keyof R17]);
+>show<Nope>(null! as R17['kind' & keyof R17]) : void
+>show : <T>(x: T) => void
+>null! as R17['kind' & keyof R17] : "opt" | 1 | 2 | true | unique symbol | NumE.A | null | undefined
+>null! : never
+
+show<Nope>(null! as R18);
+>show<Nope>(null! as R18) : void
+>show : <T>(x: T) => void
+>null! as R18 : R18
+>null! : never
+
+show<Nope>(null! as R18['kind' & keyof R18]);
+>show<Nope>(null! as R18['kind' & keyof R18]) : void
+>show : <T>(x: T) => void
+>null! as R18['kind' & keyof R18] : 1 | 2 | NumE.A
+>null! : never
+
+show<Nope>(null! as R19);
+>show<Nope>(null! as R19) : void
+>show : <T>(x: T) => void
+>null! as R19 : R19
+>null! : never
+
+show<Nope>(null! as R19['kind' & keyof R19]);
+>show<Nope>(null! as R19['kind' & keyof R19]) : void
+>show : <T>(x: T) => void
+>null! as R19['kind' & keyof R19] : "a" | "x" | 1 | 2 | NumE.A | StrE.B
+>null! : never
+
+show<Nope>(null! as R20);
+>show<Nope>(null! as R20) : void
+>show : <T>(x: T) => void
+>null! as R20 : R20
+>null! : never
+
+show<Nope>(null! as R20['kind' & keyof R20]);
+>show<Nope>(null! as R20['kind' & keyof R20]) : void
+>show : <T>(x: T) => void
+>null! as R20['kind' & keyof R20] : "a"
+>null! : never
+
+show<Nope>(null! as R21);
+>show<Nope>(null! as R21) : void
+>show : <T>(x: T) => void
+>null! as R21 : { kind: 'a'; d: string; }
+>null! : never
+
+show<Nope>(null! as R21['kind' & keyof R21]);
+>show<Nope>(null! as R21['kind' & keyof R21]) : void
+>show : <T>(x: T) => void
+>null! as R21['kind' & keyof R21] : "a"
+>null! : never
+
+show<Nope>(null! as R22);
+>show<Nope>(null! as R22) : void
+>show : <T>(x: T) => void
+>null! as R22 : R22
+>null! : never
+
+show<Nope>(null! as R23);
+>show<Nope>(null! as R23) : void
+>show : <T>(x: T) => void
+>null! as R23 : R23
+>null! : never
+
+show<Nope>(null! as R23['kind' & keyof R23]);
+>show<Nope>(null! as R23['kind' & keyof R23]) : void
+>show : <T>(x: T) => void
+>null! as R23['kind' & keyof R23] : 2
+>null! : never
+
+show<Nope>(null! as R24);
+>show<Nope>(null! as R24) : void
+>show : <T>(x: T) => void
+>null! as R24 : R24
+>null! : never
+
+show<Nope>(null! as R24['kind' & keyof R24]);
+>show<Nope>(null! as R24['kind' & keyof R24]) : void
+>show : <T>(x: T) => void
+>null! as R24['kind' & keyof R24] : never
+>null! : never
+
+show<Nope>(null! as R25);
+>show<Nope>(null! as R25) : void
+>show : <T>(x: T) => void
+>null! as R25 : Priv
+>null! : never
+
+show<Nope>(null! as R25['kind' & keyof R25]);
+>show<Nope>(null! as R25['kind' & keyof R25]) : void
+>show : <T>(x: T) => void
+>null! as R25['kind' & keyof R25] : "cls"
+>null! : never
+
+show<Nope>(null! as R26);
+>show<Nope>(null! as R26) : void
+>show : <T>(x: T) => void
+>null! as R26 : Prot
+>null! : never
+
+show<Nope>(null! as R26['kind' & keyof R26]);
+>show<Nope>(null! as R26['kind' & keyof R26]) : void
+>show : <T>(x: T) => void
+>null! as R26['kind' & keyof R26] : "cls2"
+>null! : never
+
+show<Nope>(null! as R27);
+>show<Nope>(null! as R27) : void
+>show : <T>(x: T) => void
+>null! as R27 : R27
+>null! : never
+
+show<Nope>(null! as R27['kind' & keyof R27]);
+>show<Nope>(null! as R27['kind' & keyof R27]) : void
+>show : <T>(x: T) => void
+>null! as R27['kind' & keyof R27] : "cls"
+>null! : never
+
+show<Nope>(null! as R28);
+>show<Nope>(null! as R28) : void
+>show : <T>(x: T) => void
+>null! as R28 : Tagged<"a">
+>null! : never
+
+show<Nope>(null! as R28['kind' & keyof R28]);
+>show<Nope>(null! as R28['kind' & keyof R28]) : void
+>show : <T>(x: T) => void
+>null! as R28['kind' & keyof R28] : "a"
+>null! : never
+
+show<Nope>(null! as R29);
+>show<Nope>(null! as R29) : void
+>show : <T>(x: T) => void
+>null! as R29 : { kind: 'c'; tag: true; }
+>null! : never
+
+show<Nope>(null! as R29['kind' & keyof R29]);
+>show<Nope>(null! as R29['kind' & keyof R29]) : void
+>show : <T>(x: T) => void
+>null! as R29['kind' & keyof R29] : "c"
+>null! : never
+
+show<Nope>(null! as ByKind['a']);
+>show<Nope>(null! as ByKind['a']) : void
+>show : <T>(x: T) => void
+>null! as ByKind['a'] : { kind: 'a'; d: string; } | { kind: never; j: string; }
+>null! : never
+
+show<Nope>(null! as ByKind['a']['kind' & keyof ByKind['a']]);
+>show<Nope>(null! as ByKind['a']['kind' & keyof ByKind['a']]) : void
+>show : <T>(x: T) => void
+>null! as ByKind['a']['kind' & keyof ByKind['a']] : "a"
+>null! : never
+
+show<Nope>(null! as ByKind['x']);
+>show<Nope>(null! as ByKind['x']) : void
+>show : <T>(x: T) => void
+>null! as ByKind['x'] : { kind: never; j: string; } | ({ kind: 'x'; } & { l: string; })
+>null! : never
+
+show<Nope>(null! as ByKind['x']['kind' & keyof ByKind['x']]);
+>show<Nope>(null! as ByKind['x']['kind' & keyof ByKind['x']]) : void
+>show : <T>(x: T) => void
+>null! as ByKind['x']['kind' & keyof ByKind['x']] : "x"
+>null! : never
+
+show<Nope>(null! as ByKind['opt']);
+>show<Nope>(null! as ByKind['opt']) : void
+>show : <T>(x: T) => void
+>null! as ByKind['opt'] : { kind: never; j: string; }
+>null! : never
+
+show<Nope>(null! as ByKind['opt']['kind' & keyof ByKind['opt']]);
+>show<Nope>(null! as ByKind['opt']['kind' & keyof ByKind['opt']]) : void
+>show : <T>(x: T) => void
+>null! as ByKind['opt']['kind' & keyof ByKind['opt']] : never
+>null! : never
+

@@ -580,6 +580,20 @@ func CompareTypes(t1, t2 *Type) int {
 		if c := t1.checker.compareSymbols(t1.symbol, t2.symbol); c != 0 {
 			return c
 		}
+		if t1.objectFlags&ObjectFlagsMarkerType != 0 && t2.objectFlags&ObjectFlagsMarkerType != 0 {
+			x1 := int(t1.AsTypeParameter().markerTypeIndex)
+			x2 := int(t2.AsTypeParameter().markerTypeIndex)
+			if c := t1.checker.compareSymbols(t1.checker.markerTypeSymbols[x1], t2.checker.markerTypeSymbols[x2]); c != 0 {
+				return c
+			}
+			return x1 - x2
+		}
+		if t1.objectFlags&ObjectFlagsMarkerType != 0 && t2.objectFlags&ObjectFlagsMarkerType == 0 {
+			return 1
+		}
+		if t1.objectFlags&ObjectFlagsMarkerType == 0 && t2.objectFlags&ObjectFlagsMarkerType != 0 {
+			return -1
+		}
 	case t1.flags&TypeFlagsIndex != 0:
 		if c := CompareTypes(t1.AsIndexType().target, t2.AsIndexType().target); c != 0 {
 			return c

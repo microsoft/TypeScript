@@ -2,7 +2,9 @@
 
 export declare enum ModuleResolutionKind {
     Unknown = 0,
+    /** @deprecated */
     Classic = 1,
+    /** @deprecated */
     Node10 = 2,
     Node16 = 3,
     NodeNext = 99,

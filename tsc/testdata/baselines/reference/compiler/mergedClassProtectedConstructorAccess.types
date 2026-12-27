@@ -1,0 +1,18 @@
+//// [tests/cases/compiler/mergedClassProtectedConstructorAccess.ts] ////
+
+=== a.ts ===
+class A { protected constructor() {} }
+>A : A
+
+=== b.ts ===
+interface A { x: number }
+>x : number
+
+=== c.ts ===
+class B extends A { f() { return new A(); } }
+>B : B
+>A : A
+>f : () => any
+>new A() : A
+>A : typeof A
+

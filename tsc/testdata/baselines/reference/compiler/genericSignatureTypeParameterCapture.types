@@ -1,0 +1,141 @@
+//// [tests/cases/compiler/genericSignatureTypeParameterCapture.ts] ////
+
+=== genericSignatureTypeParameterCapture.ts ===
+// Relating generic signatures must keep the type parameters of different signatures distinct.
+
+namespace returnsOuter {
+>returnsOuter : typeof returnsOuter
+
+    // The h of X<M> returns the M of the enclosing h.
+    interface X<T> {
+        h<M>(a: M, b: T): [X<M>, T];
+>h : <M>(a: M, b: T) => [X<M>, T]
+>a : M
+>b : T
+    }
+    interface Y<T> {
+        h<M>(a: M, b: T): [Y<M>, M | string];
+>h : <M>(a: M, b: T) => [Y<M>, M | string]
+>a : M
+>b : T
+    }
+    declare let x: X<string>;
+>x : X<string>
+
+    const y: Y<string> = x; // Error
+>y : Y<string>
+>x : X<string>
+}
+
+namespace sourceReturnsOuter {
+>sourceReturnsOuter : typeof sourceReturnsOuter
+
+    // The source's inner returns the T of outer, the target's inner returns its own T.
+    interface SourceOuter<Tag> {
+        outer<T>(value: T, tag: Tag): SourceInner<T, Tag>;
+>outer : <T>(value: T, tag: Tag) => SourceInner<T, Tag>
+>value : T
+>tag : Tag
+    }
+    interface TargetOuter<Tag> {
+        outer<T>(value: T, tag: Tag): TargetInner<T, Tag>;
+>outer : <T>(value: T, tag: Tag) => TargetInner<T, Tag>
+>value : T
+>tag : Tag
+    }
+    interface SourceInner<A, Tag> {
+        inner<T>(value: T, tag: Tag): A;
+>inner : <T>(value: T, tag: Tag) => A
+>value : T
+>tag : Tag
+    }
+    interface TargetInner<A, Tag> {
+        inner<T>(value: T, tag: Tag): T;
+>inner : <T>(value: T, tag: Tag) => T
+>value : T
+>tag : Tag
+    }
+    declare let source: SourceOuter<0>;
+>source : SourceOuter<0>
+
+    const target: TargetOuter<0> = source; // Error
+>target : TargetOuter<0>
+>source : SourceOuter<0>
+}
+
+namespace boundByOuter {
+>boundByOuter : typeof boundByOuter
+
+    // Bound is constrained to the T of outer, and the source's inner returns Bound.
+    interface SourceOuter<Tag> {
+        outer<T>(value: T, tag: Tag): SourceMiddle<T, Tag>;
+>outer : <T>(value: T, tag: Tag) => SourceMiddle<T, Tag>
+>value : T
+>tag : Tag
+    }
+    interface TargetOuter<Tag> {
+        outer<T>(value: T, tag: Tag): TargetMiddle<T, Tag>;
+>outer : <T>(value: T, tag: Tag) => TargetMiddle<T, Tag>
+>value : T
+>tag : Tag
+    }
+    interface SourceMiddle<A, Tag> {
+        middle<Bound extends A>(value: Bound, tag: Tag): SourceInner<Bound, Tag>;
+>middle : <Bound extends A>(value: Bound, tag: Tag) => SourceInner<Bound, Tag>
+>value : Bound
+>tag : Tag
+    }
+    interface TargetMiddle<A, Tag> {
+        middle<Bound extends A>(value: Bound, tag: Tag): TargetInner<Bound, Tag>;
+>middle : <Bound extends A>(value: Bound, tag: Tag) => TargetInner<Bound, Tag>
+>value : Bound
+>tag : Tag
+    }
+    interface SourceInner<A, Tag> {
+        inner<T>(value: T, captured: A, tag: Tag): A;
+>inner : <T>(value: T, captured: A, tag: Tag) => A
+>value : T
+>captured : A
+>tag : Tag
+    }
+    interface TargetInner<A, Tag> {
+        inner<T>(value: T, captured: A, tag: Tag): T;
+>inner : <T>(value: T, captured: A, tag: Tag) => T
+>value : T
+>captured : A
+>tag : Tag
+    }
+    declare let source: SourceOuter<0>;
+>source : SourceOuter<0>
+
+    const target: TargetOuter<0> = source; // Error
+>target : TargetOuter<0>
+>source : SourceOuter<0>
+}
+
+namespace boundBySibling {
+>boundBySibling : typeof boundBySibling
+
+    // B is constrained to A in both signatures.
+    interface Source<K> {
+        backward<A, B extends A>(value: A, sub: B, key: K): B;
+>backward : <A, B extends A>(value: A, sub: B, key: K) => B
+>value : A
+>sub : B
+>key : K
+    }
+    interface Target<K> {
+        backward<A, B extends A>(value: A, sub: B, key: K): A;
+>backward : <A, B extends A>(value: A, sub: B, key: K) => A
+>value : A
+>sub : B
+>key : K
+    }
+    declare let source: Source<0>;
+>source : Source<0>
+
+    const target: Target<0> = source;
+>target : Target<0>
+>source : Source<0>
+}
+

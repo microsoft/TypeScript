@@ -1,0 +1,16 @@
+constEnumObjectInSpreadArgument.ts(4,3): error TS2475: 'const' enums can only be used in property or index access expressions or the right hand side of an import declaration or export assignment or type query.
+constEnumObjectInSpreadArgument.ts(6,3): error TS2475: 'const' enums can only be used in property or index access expressions or the right hand side of an import declaration or export assignment or type query.
+
+
+==== constEnumObjectInSpreadArgument.ts (2 errors) ====
+    const enum E { A }
+    declare const t: [typeof E];
+    declare function f(x: unknown): void;
+    f(...t);
+      ~~~~
+!!! error TS2475: 'const' enums can only be used in property or index access expressions or the right hand side of an import declaration or export assignment or type query.
+    declare function g(...xs: unknown[]): void;
+    g(...t);
+      ~~~~
+!!! error TS2475: 'const' enums can only be used in property or index access expressions or the right hand side of an import declaration or export assignment or type query.
+    

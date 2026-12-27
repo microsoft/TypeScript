@@ -57,7 +57,7 @@
         "tools/scripts/lsp/*.json",
         "tools/scripts/lsp/metaModelSchema.mts",
         // Needs to be LF to have a working shebang.
-        "packages/typescript/bin/tsc",
+        "packages/typescript/bin/tsc.js",
         "tsc/internal/diagnostics/diagnosticMessages.generated.json",
         "tsc/internal/diagnostics/loc/*.generated.json",
         "packages/typescript/dist/**",

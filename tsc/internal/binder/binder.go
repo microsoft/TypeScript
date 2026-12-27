@@ -1081,9 +1081,6 @@ func (b *Binder) bindCommonJSTypeExports(moduleSymbol *ast.Symbol) {
 func (b *Binder) bindDeferredExpandoAssignment(node *ast.Node) {
 	parent := getParentOfPropertyAssignment(node)
 	symbol := b.lookupEntity(parent, b.blockScopeContainer)
-	if symbol == nil {
-		symbol = b.lookupEntity(parent, b.container)
-	}
 	if symbol = getInitializerSymbol(symbol); symbol != nil {
 		if ast.HasDynamicName(node) {
 			b.bindAnonymousDeclaration(node, ast.SymbolFlagsProperty|ast.SymbolFlagsAssignment, ast.InternalSymbolNameComputed)
@@ -1315,13 +1312,20 @@ func (b *Binder) lookupEntity(node *ast.Node, container *ast.Node) *ast.Symbol {
 }
 
 func (b *Binder) lookupName(name string, container *ast.Node) *ast.Symbol {
-	if localsContainer := container.LocalsContainerData(); localsContainer != nil {
-		if local := localsContainer.Locals.Get(name); local != nil {
-			return core.OrElse(local.ExportSymbol(), local)
+	for ; container != nil; container = container.Parent {
+		if localsContainer := container.LocalsContainerData(); localsContainer != nil {
+			if local := localsContainer.Locals.Get(name); local != nil && local.Flags()&(ast.SymbolFlagsValue|ast.SymbolFlagsExportValue|ast.SymbolFlagsAlias) != 0 {
+				return core.OrElse(local.ExportSymbol(), local)
+			}
 		}
-	}
-	if declaration := container.DeclarationData(); declaration != nil && declaration.Symbol != nil {
-		return declaration.Symbol.Exports().Get(name)
+		if declaration := container.DeclarationData(); declaration != nil && declaration.Symbol != nil {
+			if symbol := declaration.Symbol.Exports().Get(name); symbol != nil {
+				return symbol
+			}
+		}
+		if container == b.container {
+			break
+		}
 	}
 	return nil
 }

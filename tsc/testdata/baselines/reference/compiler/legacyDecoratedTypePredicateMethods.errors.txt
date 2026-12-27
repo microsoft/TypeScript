@@ -1,0 +1,43 @@
+a.ts(21,11): error TS2322: Type 'string' is not assignable to type 'number'.
+a.ts(25,7): error TS2322: Type 'string' is not assignable to type 'number'.
+a.ts(28,5): error TS1206: Decorators are not valid here.
+
+
+==== a.ts (3 errors) ====
+    function decorate(..._args: any[]): void {}
+    
+    @decorate
+    class Guards {
+        @decorate
+        isString(@decorate value: unknown): value is string {
+            return typeof value === "string";
+        }
+    
+        @decorate
+        assertString(value: unknown): asserts value is string {
+            if (typeof value !== "string") throw new Error("Expected string");
+        }
+    }
+    
+    const guards: Guards = new Guards();
+    declare let value: unknown;
+    
+    if (guards.isString(value)) {
+        value.toUpperCase();
+        const bad: number = value;
+              ~~~
+!!! error TS2322: Type 'string' is not assignable to type 'number'.
+    }
+    guards.assertString(value);
+    value.toUpperCase();
+    const bad: number = value;
+          ~~~
+!!! error TS2322: Type 'string' is not assignable to type 'number'.
+    
+    class Invalid {
+        @decorate
+        ~
+!!! error TS1206: Decorators are not valid here.
+        constructor() {}
+    }
+    

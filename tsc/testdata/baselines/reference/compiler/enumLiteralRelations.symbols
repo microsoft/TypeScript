@@ -1,0 +1,366 @@
+//// [tests/cases/compiler/enumLiteralRelations.ts] ////
+
+=== main.ts ===
+enum N { A = 0, B = 1, AliasA = 0, Negative = -2 }
+>N : Symbol(N, Decl(main.ts, 0, 0))
+>A : Symbol(N.A, Decl(main.ts, 0, 8))
+>B : Symbol(N.B, Decl(main.ts, 0, 15))
+>AliasA : Symbol(N.AliasA, Decl(main.ts, 0, 22))
+>Negative : Symbol(N.Negative, Decl(main.ts, 0, 34))
+
+enum M { A = 0, B = 2, Negative = -2 }
+>M : Symbol(M, Decl(main.ts, 0, 50))
+>A : Symbol(M.A, Decl(main.ts, 1, 8))
+>B : Symbol(M.B, Decl(main.ts, 1, 15))
+>Negative : Symbol(M.Negative, Decl(main.ts, 1, 22))
+
+enum S { A = "a", B = "b", AliasA = "a" }
+>S : Symbol(S, Decl(main.ts, 1, 38))
+>A : Symbol(S.A, Decl(main.ts, 2, 8))
+>B : Symbol(S.B, Decl(main.ts, 2, 17))
+>AliasA : Symbol(S.AliasA, Decl(main.ts, 2, 26))
+
+enum T { A = "a", B = "c" }
+>T : Symbol(T, Decl(main.ts, 2, 41))
+>A : Symbol(T.A, Decl(main.ts, 3, 8))
+>B : Symbol(T.B, Decl(main.ts, 3, 17))
+
+declare const n: N;
+>n : Symbol(n, Decl(main.ts, 4, 13))
+>N : Symbol(N, Decl(main.ts, 0, 0))
+
+declare const m: M;
+>m : Symbol(m, Decl(main.ts, 5, 13))
+>M : Symbol(M, Decl(main.ts, 0, 50))
+
+declare const s: S;
+>s : Symbol(s, Decl(main.ts, 6, 13))
+>S : Symbol(S, Decl(main.ts, 1, 38))
+
+declare const t: T;
+>t : Symbol(t, Decl(main.ts, 7, 13))
+>T : Symbol(T, Decl(main.ts, 2, 41))
+
+declare const na: N.A;
+>na : Symbol(na, Decl(main.ts, 8, 13))
+>N : Symbol(N, Decl(main.ts, 0, 0))
+>A : Symbol(N.A, Decl(main.ts, 0, 8))
+
+declare const nb: N.B;
+>nb : Symbol(nb, Decl(main.ts, 9, 13))
+>N : Symbol(N, Decl(main.ts, 0, 0))
+>B : Symbol(N.B, Decl(main.ts, 0, 15))
+
+declare const sa: S.A;
+>sa : Symbol(sa, Decl(main.ts, 10, 13))
+>S : Symbol(S, Decl(main.ts, 1, 38))
+>A : Symbol(S.A, Decl(main.ts, 2, 8))
+
+declare const sb: S.B;
+>sb : Symbol(sb, Decl(main.ts, 11, 13))
+>S : Symbol(S, Decl(main.ts, 1, 38))
+>B : Symbol(S.B, Decl(main.ts, 2, 17))
+
+if (na === nb) { const x: never = na; }
+>na : Symbol(na, Decl(main.ts, 8, 13))
+>nb : Symbol(nb, Decl(main.ts, 9, 13))
+>x : Symbol(x, Decl(main.ts, 12, 22))
+>na : Symbol(na, Decl(main.ts, 8, 13))
+
+if (sa === sb) { const x: never = sa; }
+>sa : Symbol(sa, Decl(main.ts, 10, 13))
+>sb : Symbol(sb, Decl(main.ts, 11, 13))
+>x : Symbol(x, Decl(main.ts, 13, 22))
+>sa : Symbol(sa, Decl(main.ts, 10, 13))
+
+if (n === m) { const x = n; }
+>n : Symbol(n, Decl(main.ts, 4, 13))
+>m : Symbol(m, Decl(main.ts, 5, 13))
+>x : Symbol(x, Decl(main.ts, 14, 20))
+>n : Symbol(n, Decl(main.ts, 4, 13))
+
+if (s === t) { const x = s; }
+>s : Symbol(s, Decl(main.ts, 6, 13))
+>t : Symbol(t, Decl(main.ts, 7, 13))
+>x : Symbol(x, Decl(main.ts, 15, 20))
+>s : Symbol(s, Decl(main.ts, 6, 13))
+
+if (n === N.A || n === N.AliasA) { const x: N.A = n; }
+>n : Symbol(n, Decl(main.ts, 4, 13))
+>N.A : Symbol(N.A, Decl(main.ts, 0, 8))
+>N : Symbol(N, Decl(main.ts, 0, 0))
+>A : Symbol(N.A, Decl(main.ts, 0, 8))
+>n : Symbol(n, Decl(main.ts, 4, 13))
+>N.AliasA : Symbol(N.AliasA, Decl(main.ts, 0, 22))
+>N : Symbol(N, Decl(main.ts, 0, 0))
+>AliasA : Symbol(N.AliasA, Decl(main.ts, 0, 22))
+>x : Symbol(x, Decl(main.ts, 16, 40))
+>N : Symbol(N, Decl(main.ts, 0, 0))
+>A : Symbol(N.A, Decl(main.ts, 0, 8))
+>n : Symbol(n, Decl(main.ts, 4, 13))
+
+if (s === S.A || s === S.AliasA) { const x: S.A = s; }
+>s : Symbol(s, Decl(main.ts, 6, 13))
+>S.A : Symbol(S.A, Decl(main.ts, 2, 8))
+>S : Symbol(S, Decl(main.ts, 1, 38))
+>A : Symbol(S.A, Decl(main.ts, 2, 8))
+>s : Symbol(s, Decl(main.ts, 6, 13))
+>S.AliasA : Symbol(S.AliasA, Decl(main.ts, 2, 26))
+>S : Symbol(S, Decl(main.ts, 1, 38))
+>AliasA : Symbol(S.AliasA, Decl(main.ts, 2, 26))
+>x : Symbol(x, Decl(main.ts, 17, 40))
+>S : Symbol(S, Decl(main.ts, 1, 38))
+>A : Symbol(S.A, Decl(main.ts, 2, 8))
+>s : Symbol(s, Decl(main.ts, 6, 13))
+
+const n1: N.A = N.AliasA;
+>n1 : Symbol(n1, Decl(main.ts, 18, 5))
+>N : Symbol(N, Decl(main.ts, 0, 0))
+>A : Symbol(N.A, Decl(main.ts, 0, 8))
+>N.AliasA : Symbol(N.AliasA, Decl(main.ts, 0, 22))
+>N : Symbol(N, Decl(main.ts, 0, 0))
+>AliasA : Symbol(N.AliasA, Decl(main.ts, 0, 22))
+
+const n2: N.A = N.B;
+>n2 : Symbol(n2, Decl(main.ts, 19, 5))
+>N : Symbol(N, Decl(main.ts, 0, 0))
+>A : Symbol(N.A, Decl(main.ts, 0, 8))
+>N.B : Symbol(N.B, Decl(main.ts, 0, 15))
+>N : Symbol(N, Decl(main.ts, 0, 0))
+>B : Symbol(N.B, Decl(main.ts, 0, 15))
+
+const s1: S.A = S.AliasA;
+>s1 : Symbol(s1, Decl(main.ts, 20, 5))
+>S : Symbol(S, Decl(main.ts, 1, 38))
+>A : Symbol(S.A, Decl(main.ts, 2, 8))
+>S.AliasA : Symbol(S.AliasA, Decl(main.ts, 2, 26))
+>S : Symbol(S, Decl(main.ts, 1, 38))
+>AliasA : Symbol(S.AliasA, Decl(main.ts, 2, 26))
+
+const s2: S.A = S.B;
+>s2 : Symbol(s2, Decl(main.ts, 21, 5))
+>S : Symbol(S, Decl(main.ts, 1, 38))
+>A : Symbol(S.A, Decl(main.ts, 2, 8))
+>S.B : Symbol(S.B, Decl(main.ts, 2, 17))
+>S : Symbol(S, Decl(main.ts, 1, 38))
+>B : Symbol(S.B, Decl(main.ts, 2, 17))
+
+const n3: N.A = M.A;
+>n3 : Symbol(n3, Decl(main.ts, 22, 5))
+>N : Symbol(N, Decl(main.ts, 0, 0))
+>A : Symbol(N.A, Decl(main.ts, 0, 8))
+>M.A : Symbol(M.A, Decl(main.ts, 1, 8))
+>M : Symbol(M, Decl(main.ts, 0, 50))
+>A : Symbol(M.A, Decl(main.ts, 1, 8))
+
+const s3: S.A = T.A;
+>s3 : Symbol(s3, Decl(main.ts, 23, 5))
+>S : Symbol(S, Decl(main.ts, 1, 38))
+>A : Symbol(S.A, Decl(main.ts, 2, 8))
+>T.A : Symbol(T.A, Decl(main.ts, 3, 8))
+>T : Symbol(T, Decl(main.ts, 2, 41))
+>A : Symbol(T.A, Decl(main.ts, 3, 8))
+
+namespace L { export enum E { A = 0, B = 1 } }
+>L : Symbol(L, Decl(main.ts, 23, 20))
+>E : Symbol(E, Decl(main.ts, 24, 13))
+>A : Symbol(E.A, Decl(main.ts, 24, 29))
+>B : Symbol(E.B, Decl(main.ts, 24, 36))
+
+namespace R { export enum E { A = 0, B = 1, C = 2 } }
+>R : Symbol(R, Decl(main.ts, 24, 46))
+>E : Symbol(E, Decl(main.ts, 25, 13))
+>A : Symbol(E.A, Decl(main.ts, 25, 29))
+>B : Symbol(E.B, Decl(main.ts, 25, 36))
+>C : Symbol(E.C, Decl(main.ts, 25, 43))
+
+namespace W { export enum E { A = 0, B = 3 } }
+>W : Symbol(W, Decl(main.ts, 25, 53))
+>E : Symbol(E, Decl(main.ts, 26, 13))
+>A : Symbol(E.A, Decl(main.ts, 26, 29))
+>B : Symbol(E.B, Decl(main.ts, 26, 36))
+
+declare const l: L.E.A;
+>l : Symbol(l, Decl(main.ts, 27, 13))
+>L : Symbol(L, Decl(main.ts, 23, 20))
+>E : Symbol(L.E, Decl(main.ts, 24, 13))
+>A : Symbol(L.E.A, Decl(main.ts, 24, 29))
+
+declare const r: R.E.A;
+>r : Symbol(r, Decl(main.ts, 28, 13))
+>R : Symbol(R, Decl(main.ts, 24, 46))
+>E : Symbol(R.E, Decl(main.ts, 25, 13))
+>A : Symbol(R.E.A, Decl(main.ts, 25, 29))
+
+declare const w: W.E.A;
+>w : Symbol(w, Decl(main.ts, 29, 13))
+>W : Symbol(W, Decl(main.ts, 25, 53))
+>E : Symbol(W.E, Decl(main.ts, 26, 13))
+>A : Symbol(W.E.A, Decl(main.ts, 26, 29))
+
+if (l === r) { const x = l; }
+>l : Symbol(l, Decl(main.ts, 27, 13))
+>r : Symbol(r, Decl(main.ts, 28, 13))
+>x : Symbol(x, Decl(main.ts, 30, 20))
+>l : Symbol(l, Decl(main.ts, 27, 13))
+
+if (l === w) { const x = l; }
+>l : Symbol(l, Decl(main.ts, 27, 13))
+>w : Symbol(w, Decl(main.ts, 29, 13))
+>x : Symbol(x, Decl(main.ts, 31, 20))
+>l : Symbol(l, Decl(main.ts, 27, 13))
+
+const lr: R.E.A = l;
+>lr : Symbol(lr, Decl(main.ts, 32, 5))
+>R : Symbol(R, Decl(main.ts, 24, 46))
+>E : Symbol(R.E, Decl(main.ts, 25, 13))
+>A : Symbol(R.E.A, Decl(main.ts, 25, 29))
+>l : Symbol(l, Decl(main.ts, 27, 13))
+
+const rl: L.E.A = r;
+>rl : Symbol(rl, Decl(main.ts, 33, 5))
+>L : Symbol(L, Decl(main.ts, 23, 20))
+>E : Symbol(L.E, Decl(main.ts, 24, 13))
+>A : Symbol(L.E.A, Decl(main.ts, 24, 29))
+>r : Symbol(r, Decl(main.ts, 28, 13))
+
+const lw: W.E.A = l;
+>lw : Symbol(lw, Decl(main.ts, 34, 5))
+>W : Symbol(W, Decl(main.ts, 25, 53))
+>E : Symbol(W.E, Decl(main.ts, 26, 13))
+>A : Symbol(W.E.A, Decl(main.ts, 26, 29))
+>l : Symbol(l, Decl(main.ts, 27, 13))
+
+declare enum Ambient { A, B }
+>Ambient : Symbol(Ambient, Decl(main.ts, 34, 20))
+>A : Symbol(Ambient.A, Decl(main.ts, 35, 22))
+>B : Symbol(Ambient.B, Decl(main.ts, 35, 25))
+
+enum Computed { A = Math.random(), B = Math.random() }
+>Computed : Symbol(Computed, Decl(main.ts, 35, 29))
+>A : Symbol(Computed.A, Decl(main.ts, 36, 15))
+>Math.random : Symbol(Math.random, Decl(lib.es5.d.ts, --, --))
+>Math : Symbol(Math, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2025.float16.d.ts, --, --) ... and 1 more)
+>random : Symbol(Math.random, Decl(lib.es5.d.ts, --, --))
+>B : Symbol(Computed.B, Decl(main.ts, 36, 34))
+>Math.random : Symbol(Math.random, Decl(lib.es5.d.ts, --, --))
+>Math : Symbol(Math, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2025.float16.d.ts, --, --) ... and 1 more)
+>random : Symbol(Math.random, Decl(lib.es5.d.ts, --, --))
+
+declare const ambient: Ambient;
+>ambient : Symbol(ambient, Decl(main.ts, 37, 13))
+>Ambient : Symbol(Ambient, Decl(main.ts, 34, 20))
+
+declare const computed: Computed;
+>computed : Symbol(computed, Decl(main.ts, 38, 13))
+>Computed : Symbol(Computed, Decl(main.ts, 35, 29))
+
+if (ambient === computed) { const x = ambient; }
+>ambient : Symbol(ambient, Decl(main.ts, 37, 13))
+>computed : Symbol(computed, Decl(main.ts, 38, 13))
+>x : Symbol(x, Decl(main.ts, 39, 33))
+>ambient : Symbol(ambient, Decl(main.ts, 37, 13))
+
+if (computed === Computed.A) { const x: Computed.A = computed; }
+>computed : Symbol(computed, Decl(main.ts, 38, 13))
+>Computed.A : Symbol(Computed.A, Decl(main.ts, 36, 15))
+>Computed : Symbol(Computed, Decl(main.ts, 35, 29))
+>A : Symbol(Computed.A, Decl(main.ts, 36, 15))
+>x : Symbol(x, Decl(main.ts, 40, 36))
+>Computed : Symbol(Computed, Decl(main.ts, 35, 29))
+>A : Symbol(Computed.A, Decl(main.ts, 36, 15))
+>computed : Symbol(computed, Decl(main.ts, 38, 13))
+
+type A = N.A extends N.B ? true : false;
+>A : Symbol(A, Decl(main.ts, 40, 64))
+>N : Symbol(N, Decl(main.ts, 0, 0))
+>A : Symbol(N.A, Decl(main.ts, 0, 8))
+>N : Symbol(N, Decl(main.ts, 0, 0))
+>B : Symbol(N.B, Decl(main.ts, 0, 15))
+
+type B = N.A extends N.AliasA ? true : false;
+>B : Symbol(B, Decl(main.ts, 41, 40))
+>N : Symbol(N, Decl(main.ts, 0, 0))
+>A : Symbol(N.A, Decl(main.ts, 0, 8))
+>N : Symbol(N, Decl(main.ts, 0, 0))
+>AliasA : Symbol(N.AliasA, Decl(main.ts, 0, 22))
+
+type C = S.A extends S.B ? true : false;
+>C : Symbol(C, Decl(main.ts, 42, 45))
+>S : Symbol(S, Decl(main.ts, 1, 38))
+>A : Symbol(S.A, Decl(main.ts, 2, 8))
+>S : Symbol(S, Decl(main.ts, 1, 38))
+>B : Symbol(S.B, Decl(main.ts, 2, 17))
+
+const a: A = false;
+>a : Symbol(a, Decl(main.ts, 44, 5))
+>A : Symbol(A, Decl(main.ts, 40, 64))
+
+const b: B = true;
+>b : Symbol(b, Decl(main.ts, 45, 5))
+>B : Symbol(B, Decl(main.ts, 41, 40))
+
+const c: C = false;
+>c : Symbol(c, Decl(main.ts, 46, 5))
+>C : Symbol(C, Decl(main.ts, 42, 45))
+
+enum Edge { NaNValue = 0 / 0, InfinityValue = 1 / 0, Zero = 0, MinusZero = -0 }
+>Edge : Symbol(Edge, Decl(main.ts, 46, 19))
+>NaNValue : Symbol(Edge.NaNValue, Decl(main.ts, 47, 11))
+>InfinityValue : Symbol(Edge.InfinityValue, Decl(main.ts, 47, 29))
+>Zero : Symbol(Edge.Zero, Decl(main.ts, 47, 52))
+>MinusZero : Symbol(Edge.MinusZero, Decl(main.ts, 47, 62))
+
+declare const edge: Edge;
+>edge : Symbol(edge, Decl(main.ts, 48, 13))
+>Edge : Symbol(Edge, Decl(main.ts, 46, 19))
+
+declare const nan: Edge.NaNValue;
+>nan : Symbol(nan, Decl(main.ts, 49, 13))
+>Edge : Symbol(Edge, Decl(main.ts, 46, 19))
+>NaNValue : Symbol(Edge.NaNValue, Decl(main.ts, 47, 11))
+
+if (nan === Edge.NaNValue) { const x: Edge.NaNValue = nan; }
+>nan : Symbol(nan, Decl(main.ts, 49, 13))
+>Edge.NaNValue : Symbol(Edge.NaNValue, Decl(main.ts, 47, 11))
+>Edge : Symbol(Edge, Decl(main.ts, 46, 19))
+>NaNValue : Symbol(Edge.NaNValue, Decl(main.ts, 47, 11))
+>x : Symbol(x, Decl(main.ts, 50, 34))
+>Edge : Symbol(Edge, Decl(main.ts, 46, 19))
+>NaNValue : Symbol(Edge.NaNValue, Decl(main.ts, 47, 11))
+>nan : Symbol(nan, Decl(main.ts, 49, 13))
+
+if (edge === Edge.NaNValue) { const x: Edge.NaNValue = edge; }
+>edge : Symbol(edge, Decl(main.ts, 48, 13))
+>Edge.NaNValue : Symbol(Edge.NaNValue, Decl(main.ts, 47, 11))
+>Edge : Symbol(Edge, Decl(main.ts, 46, 19))
+>NaNValue : Symbol(Edge.NaNValue, Decl(main.ts, 47, 11))
+>x : Symbol(x, Decl(main.ts, 51, 35))
+>Edge : Symbol(Edge, Decl(main.ts, 46, 19))
+>NaNValue : Symbol(Edge.NaNValue, Decl(main.ts, 47, 11))
+>edge : Symbol(edge, Decl(main.ts, 48, 13))
+
+if (edge === Edge.InfinityValue) { const x: Edge.InfinityValue = edge; }
+>edge : Symbol(edge, Decl(main.ts, 48, 13))
+>Edge.InfinityValue : Symbol(Edge.InfinityValue, Decl(main.ts, 47, 29))
+>Edge : Symbol(Edge, Decl(main.ts, 46, 19))
+>InfinityValue : Symbol(Edge.InfinityValue, Decl(main.ts, 47, 29))
+>x : Symbol(x, Decl(main.ts, 52, 40))
+>Edge : Symbol(Edge, Decl(main.ts, 46, 19))
+>InfinityValue : Symbol(Edge.InfinityValue, Decl(main.ts, 47, 29))
+>edge : Symbol(edge, Decl(main.ts, 48, 13))
+
+if (edge === Edge.Zero || edge === Edge.MinusZero) { const x: Edge.Zero = edge; }
+>edge : Symbol(edge, Decl(main.ts, 48, 13))
+>Edge.Zero : Symbol(Edge.Zero, Decl(main.ts, 47, 52))
+>Edge : Symbol(Edge, Decl(main.ts, 46, 19))
+>Zero : Symbol(Edge.Zero, Decl(main.ts, 47, 52))
+>edge : Symbol(edge, Decl(main.ts, 48, 13))
+>Edge.MinusZero : Symbol(Edge.MinusZero, Decl(main.ts, 47, 62))
+>Edge : Symbol(Edge, Decl(main.ts, 46, 19))
+>MinusZero : Symbol(Edge.MinusZero, Decl(main.ts, 47, 62))
+>x : Symbol(x, Decl(main.ts, 53, 58))
+>Edge : Symbol(Edge, Decl(main.ts, 46, 19))
+>Zero : Symbol(Edge.Zero, Decl(main.ts, 47, 52))
+>edge : Symbol(edge, Decl(main.ts, 48, 13))
+

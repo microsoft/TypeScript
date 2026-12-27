@@ -1,0 +1,58 @@
+//// [tests/cases/compiler/jsdocHeritageMappedTypeErrors.ts] ////
+
+=== a.js ===
+/** @template T */
+class Base {
+>Base : Base<T>
+
+    /** @param {T} value */
+    constructor(value) {
+>value : T
+
+        this.value = value;
+>this.value = value : T
+>this.value : any
+>this : this
+>value : any
+>value : T
+    }
+}
+
+/** @extends {Base<{ [K in "key"]: K }>} */
+class ExtendsMapped extends Base {}
+>ExtendsMapped : ExtendsMapped
+>Base : Base<{ key: "key"; }>
+
+/** @augments {Base<{ [K in "key"]: K }>} */
+class AugmentsMapped extends Base {}
+>AugmentsMapped : AugmentsMapped
+>Base : Base<{ key: "key"; }>
+
+new ExtendsMapped({ key: "key" });
+>new ExtendsMapped({ key: "key" }) : ExtendsMapped
+>ExtendsMapped : typeof ExtendsMapped
+>{ key: "key" } : { key: "key"; }
+>key : "key"
+>"key" : "key"
+
+new AugmentsMapped({ key: "key" });
+>new AugmentsMapped({ key: "key" }) : AugmentsMapped
+>AugmentsMapped : typeof AugmentsMapped
+>{ key: "key" } : { key: "key"; }
+>key : "key"
+>"key" : "key"
+
+new ExtendsMapped({ key: 123 });
+>new ExtendsMapped({ key: 123 }) : ExtendsMapped
+>ExtendsMapped : typeof ExtendsMapped
+>{ key: 123 } : { key: number; }
+>key : number
+>123 : 123
+
+new AugmentsMapped({ key: 123 });
+>new AugmentsMapped({ key: 123 }) : AugmentsMapped
+>AugmentsMapped : typeof AugmentsMapped
+>{ key: 123 } : { key: number; }
+>key : number
+>123 : 123
+

@@ -315,3 +315,26 @@ export const existing = 2;
 `),
 	})
 }
+
+func TestContentMapperJSDocTypeAutoImport(t *testing.T) {
+	t.Parallel()
+	defer testutil.RecoverAndFail(t, "Panic on fourslash test")
+	f, done := newContentMapperFourslash(t, `// @Filename: /dep.ts
+export interface Snippet {}
+
+// @Filename: /app.box
+// @box-extension: .js
+/** @type {Snippet/**/} */
+let value;
+`, contentmappertest.TransformingMapper, ".box")
+	defer done()
+
+	f.VerifyApplyCodeActionFromCompletion(t, new(""), &fourslash.ApplyCodeActionFromCompletionOptions{
+		Name:   "Snippet",
+		Source: "./dep",
+		NewFileContent: new(`// @box-extension: .js
+/** @type {import("./dep").Snippet} */
+let value;
+`),
+	})
+}

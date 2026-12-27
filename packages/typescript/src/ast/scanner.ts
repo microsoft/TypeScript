@@ -408,9 +408,8 @@ export function isWhiteSpaceSingleLine(ch: number): boolean {
         ch === CharacterCodes.verticalTab ||
         ch === CharacterCodes.formFeed ||
         ch === CharacterCodes.nonBreakingSpace ||
-        ch === CharacterCodes.nextLine ||
         ch === CharacterCodes.ogham ||
-        ch >= CharacterCodes.enQuad && ch <= CharacterCodes.zeroWidthSpace ||
+        ch >= CharacterCodes.enQuad && ch <= CharacterCodes.hairSpace ||
         ch === CharacterCodes.narrowNoBreakSpace ||
         ch === CharacterCodes.mathematicalSpace ||
         ch === CharacterCodes.ideographicSpace ||
@@ -1582,7 +1581,6 @@ export function createScanner(
                 case CharacterCodes.punctuationSpace:
                 case CharacterCodes.thinSpace:
                 case CharacterCodes.hairSpace:
-                case CharacterCodes.zeroWidthSpace:
                 case CharacterCodes.narrowNoBreakSpace:
                 case CharacterCodes.mathematicalSpace:
                 case CharacterCodes.ideographicSpace:

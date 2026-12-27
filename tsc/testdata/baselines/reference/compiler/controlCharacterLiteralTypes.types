@@ -1,0 +1,163 @@
+//// [tests/cases/compiler/controlCharacterLiteralTypes.ts] ////
+
+=== parser.ts ===
+declare function parse(chunks: string[]): string[];
+>parse : (chunks: string[]) => string[]
+>chunks : string[]
+
+const cases = [
+>cases : readonly [{ readonly chunks: readonly ['\b']; }, { readonly chunks: readonly ['\b\b\b']; }, { readonly chunks: readonly ['\b\u001B[A\b']; }, { readonly chunks: readonly ['\ttest']; }, { readonly chunks: readonly ['\rtest']; }, { readonly chunks: readonly ['\u001B[A\u001B[B']; }, { readonly chunks: readonly ['\u001B[A']; }, { readonly chunks: readonly ['abc']; }, { readonly chunks: readonly ['abc']; }, { readonly chunks: readonly ['abcd']; }, { readonly chunks: readonly ['']; }, { readonly chunks: readonly ['\b']; }, { readonly chunks: readonly ['\u001B[A']; }, { readonly chunks: readonly ['']; }]
+>[	{chunks: ['\u{8}']},	{chunks: ['\u{8}\u{8}\u{8}']},	{chunks: ['\u{8}\u{1B}[A\u{8}']},	{chunks: ['\ttest']},	{chunks: ['\rtest']},	{chunks: ['\u{1B}[A\u{7F}\u{1B}[B']},	{chunks: ['\u{1B}[A\u{7F}\u{7F}']},	{chunks: ['abc\u{7F}']},	{chunks: ['abc\u{7F}\u{7F}\u{7F}']},	{chunks: ['ab\u{7F}cd']},	{chunks: ['\u{7F}']},	{chunks: ['\u{7F}\u{8}\u{7F}']},	{chunks: ['\u{7F}\u{7F}\u{1B}[A']},	{chunks: ['\u{7F}\u{7F}\u{7F}']},] as const : readonly [{ readonly chunks: readonly ["\b"]; }, { readonly chunks: readonly ["\b\b\b"]; }, { readonly chunks: readonly ["\b\u001B[A\b"]; }, { readonly chunks: readonly ["\ttest"]; }, { readonly chunks: readonly ["\rtest"]; }, { readonly chunks: readonly ["\u001B[A\u001B[B"]; }, { readonly chunks: readonly ["\u001B[A"]; }, { readonly chunks: readonly ["abc"]; }, { readonly chunks: readonly ["abc"]; }, { readonly chunks: readonly ["abcd"]; }, { readonly chunks: readonly [""]; }, { readonly chunks: readonly ["\b"]; }, { readonly chunks: readonly ["\u001B[A"]; }, { readonly chunks: readonly [""]; }]
+>[	{chunks: ['\u{8}']},	{chunks: ['\u{8}\u{8}\u{8}']},	{chunks: ['\u{8}\u{1B}[A\u{8}']},	{chunks: ['\ttest']},	{chunks: ['\rtest']},	{chunks: ['\u{1B}[A\u{7F}\u{1B}[B']},	{chunks: ['\u{1B}[A\u{7F}\u{7F}']},	{chunks: ['abc\u{7F}']},	{chunks: ['abc\u{7F}\u{7F}\u{7F}']},	{chunks: ['ab\u{7F}cd']},	{chunks: ['\u{7F}']},	{chunks: ['\u{7F}\u{8}\u{7F}']},	{chunks: ['\u{7F}\u{7F}\u{1B}[A']},	{chunks: ['\u{7F}\u{7F}\u{7F}']},] : readonly [{ readonly chunks: readonly ["\b"]; }, { readonly chunks: readonly ["\b\b\b"]; }, { readonly chunks: readonly ["\b\u001B[A\b"]; }, { readonly chunks: readonly ["\ttest"]; }, { readonly chunks: readonly ["\rtest"]; }, { readonly chunks: readonly ["\u001B[A\u001B[B"]; }, { readonly chunks: readonly ["\u001B[A"]; }, { readonly chunks: readonly ["abc"]; }, { readonly chunks: readonly ["abc"]; }, { readonly chunks: readonly ["abcd"]; }, { readonly chunks: readonly [""]; }, { readonly chunks: readonly ["\b"]; }, { readonly chunks: readonly ["\u001B[A"]; }, { readonly chunks: readonly [""]; }]
+
+	{chunks: ['\u{8}']},
+>{chunks: ['\u{8}']} : { readonly chunks: readonly ["\b"]; }
+>chunks : readonly ["\b"]
+>['\u{8}'] : readonly ["\b"]
+>'\u{8}' : "\b"
+
+	{chunks: ['\u{8}\u{8}\u{8}']},
+>{chunks: ['\u{8}\u{8}\u{8}']} : { readonly chunks: readonly ["\b\b\b"]; }
+>chunks : readonly ["\b\b\b"]
+>['\u{8}\u{8}\u{8}'] : readonly ["\b\b\b"]
+>'\u{8}\u{8}\u{8}' : "\b\b\b"
+
+	{chunks: ['\u{8}\u{1B}[A\u{8}']},
+>{chunks: ['\u{8}\u{1B}[A\u{8}']} : { readonly chunks: readonly ["\b\u001B[A\b"]; }
+>chunks : readonly ["\b\u001B[A\b"]
+>['\u{8}\u{1B}[A\u{8}'] : readonly ["\b\u001B[A\b"]
+>'\u{8}\u{1B}[A\u{8}' : "\b\u001B[A\b"
+
+	{chunks: ['\ttest']},
+>{chunks: ['\ttest']} : { readonly chunks: readonly ["\ttest"]; }
+>chunks : readonly ["\ttest"]
+>['\ttest'] : readonly ["\ttest"]
+>'\ttest' : "\ttest"
+
+	{chunks: ['\rtest']},
+>{chunks: ['\rtest']} : { readonly chunks: readonly ["\rtest"]; }
+>chunks : readonly ["\rtest"]
+>['\rtest'] : readonly ["\rtest"]
+>'\rtest' : "\rtest"
+
+	{chunks: ['\u{1B}[A\u{7F}\u{1B}[B']},
+>{chunks: ['\u{1B}[A\u{7F}\u{1B}[B']} : { readonly chunks: readonly ["\u001B[A\u001B[B"]; }
+>chunks : readonly ["\u001B[A\u001B[B"]
+>['\u{1B}[A\u{7F}\u{1B}[B'] : readonly ["\u001B[A\u001B[B"]
+>'\u{1B}[A\u{7F}\u{1B}[B' : "\u001B[A\u001B[B"
+
+	{chunks: ['\u{1B}[A\u{7F}\u{7F}']},
+>{chunks: ['\u{1B}[A\u{7F}\u{7F}']} : { readonly chunks: readonly ["\u001B[A"]; }
+>chunks : readonly ["\u001B[A"]
+>['\u{1B}[A\u{7F}\u{7F}'] : readonly ["\u001B[A"]
+>'\u{1B}[A\u{7F}\u{7F}' : "\u001B[A"
+
+	{chunks: ['abc\u{7F}']},
+>{chunks: ['abc\u{7F}']} : { readonly chunks: readonly ["abc"]; }
+>chunks : readonly ["abc"]
+>['abc\u{7F}'] : readonly ["abc"]
+>'abc\u{7F}' : "abc"
+
+	{chunks: ['abc\u{7F}\u{7F}\u{7F}']},
+>{chunks: ['abc\u{7F}\u{7F}\u{7F}']} : { readonly chunks: readonly ["abc"]; }
+>chunks : readonly ["abc"]
+>['abc\u{7F}\u{7F}\u{7F}'] : readonly ["abc"]
+>'abc\u{7F}\u{7F}\u{7F}' : "abc"
+
+	{chunks: ['ab\u{7F}cd']},
+>{chunks: ['ab\u{7F}cd']} : { readonly chunks: readonly ["abcd"]; }
+>chunks : readonly ["abcd"]
+>['ab\u{7F}cd'] : readonly ["abcd"]
+>'ab\u{7F}cd' : "abcd"
+
+	{chunks: ['\u{7F}']},
+>{chunks: ['\u{7F}']} : { readonly chunks: readonly [""]; }
+>chunks : readonly [""]
+>['\u{7F}'] : readonly [""]
+>'\u{7F}' : ""
+
+	{chunks: ['\u{7F}\u{8}\u{7F}']},
+>{chunks: ['\u{7F}\u{8}\u{7F}']} : { readonly chunks: readonly ["\b"]; }
+>chunks : readonly ["\b"]
+>['\u{7F}\u{8}\u{7F}'] : readonly ["\b"]
+>'\u{7F}\u{8}\u{7F}' : "\b"
+
+	{chunks: ['\u{7F}\u{7F}\u{1B}[A']},
+>{chunks: ['\u{7F}\u{7F}\u{1B}[A']} : { readonly chunks: readonly ["\u001B[A"]; }
+>chunks : readonly ["\u001B[A"]
+>['\u{7F}\u{7F}\u{1B}[A'] : readonly ["\u001B[A"]
+>'\u{7F}\u{7F}\u{1B}[A' : "\u001B[A"
+
+	{chunks: ['\u{7F}\u{7F}\u{7F}']},
+>{chunks: ['\u{7F}\u{7F}\u{7F}']} : { readonly chunks: readonly [""]; }
+>chunks : readonly [""]
+>['\u{7F}\u{7F}\u{7F}'] : readonly [""]
+>'\u{7F}\u{7F}\u{7F}' : ""
+
+] as const;
+
+for (const testCase of cases) {
+>testCase : { readonly chunks: readonly ['\b']; } | { readonly chunks: readonly ['\b\b\b']; } | { readonly chunks: readonly ['\b\u001B[A\b']; } | { readonly chunks: readonly ['\ttest']; } | { readonly chunks: readonly ['\rtest']; } | { readonly chunks: readonly ['\u001B[A\u001B[B']; } | { readonly chunks: readonly ['\u001B[A']; } | { readonly chunks: readonly ['abc']; } | { readonly chunks: readonly ['abc']; } | { readonly chunks: readonly ['abcd']; } | { readonly chunks: readonly ['']; } | { readonly chunks: readonly ['\b']; } | { readonly chunks: readonly ['\u001B[A']; } | { readonly chunks: readonly ['']; }
+>cases : readonly [{ readonly chunks: readonly ['\b']; }, { readonly chunks: readonly ['\b\b\b']; }, { readonly chunks: readonly ['\b\u001B[A\b']; }, { readonly chunks: readonly ['\ttest']; }, { readonly chunks: readonly ['\rtest']; }, { readonly chunks: readonly ['\u001B[A\u001B[B']; }, { readonly chunks: readonly ['\u001B[A']; }, { readonly chunks: readonly ['abc']; }, { readonly chunks: readonly ['abc']; }, { readonly chunks: readonly ['abcd']; }, { readonly chunks: readonly ['']; }, { readonly chunks: readonly ['\b']; }, { readonly chunks: readonly ['\u001B[A']; }, { readonly chunks: readonly ['']; }]
+
+	parse(testCase.chunks);
+>parse(testCase.chunks) : string[]
+>parse : (chunks: string[]) => string[]
+>testCase.chunks : readonly ["\b"] | readonly ["\b\b\b"] | readonly ["\b\u001B[A\b"] | readonly ["\ttest"] | readonly ["\rtest"] | readonly ["\u001B[A\u001B[B"] | readonly ["\u001B[A"] | readonly ["abc"] | readonly ["abc"] | readonly ["abcd"] | readonly [""] | readonly ["\b"] | readonly ["\u001B[A"] | readonly [""]
+>testCase : { readonly chunks: readonly ['\b']; } | { readonly chunks: readonly ['\b\b\b']; } | { readonly chunks: readonly ['\b\u001B[A\b']; } | { readonly chunks: readonly ['\ttest']; } | { readonly chunks: readonly ['\rtest']; } | { readonly chunks: readonly ['\u001B[A\u001B[B']; } | { readonly chunks: readonly ['\u001B[A']; } | { readonly chunks: readonly ['abc']; } | { readonly chunks: readonly ['abc']; } | { readonly chunks: readonly ['abcd']; } | { readonly chunks: readonly ['']; } | { readonly chunks: readonly ['\b']; } | { readonly chunks: readonly ['\u001B[A']; } | { readonly chunks: readonly ['']; }
+>chunks : readonly ["\b"] | readonly ["\b\b\b"] | readonly ["\b\u001B[A\b"] | readonly ["\ttest"] | readonly ["\rtest"] | readonly ["\u001B[A\u001B[B"] | readonly ["\u001B[A"] | readonly ["abc"] | readonly ["abc"] | readonly ["abcd"] | readonly [""] | readonly ["\b"] | readonly ["\u001B[A"] | readonly [""]
+}
+
+=== literals.ts ===
+declare const leading: "\u{7F}x" | "\u{7F}\u{0}1" | "\u{7F}\u{85}\u{2028}" | "\u{7F}é" | "\u{7F}😀" | "😀\u{7F}" | "\u{7F}\u{FFFD}";
+>leading : "\x001" | "x" | "\u0085\u2028" | "é" | "�" | "😀" | "😀"
+
+const one: "z" = leading;
+>one : "z"
+>leading : "\x001" | "x" | "\u0085\u2028" | "é" | "�" | "😀" | "😀"
+
+declare const keys: {"b\u{7F}": 2; "😀": 3};
+>keys : { "b": 2; "\uD83D\uDE00": 3; }
+>"b\u{7F}" : 2
+>"😀" : 3
+
+const two: "z" = keys;
+>two : "z"
+>keys : { "b": 2; "\uD83D\uDE00": 3; }
+
+=== enums.ts ===
+const enum Keys { "\u007f" = 127, "\t" = 9 }
+>Keys : Keys
+>"\u007f" : (typeof Keys)[""]
+>127 : 127
+>"\t" : (typeof Keys)["\t"]
+>9 : 9
+
+const three: "z" = Keys["\u007f"];
+>three : "z"
+>Keys["\u007f"] : (typeof Keys)[""]
+>Keys : typeof Keys
+>"\u007f" : ""
+
+enum Open { "\u007f" = "del", other = "o" }
+>Open : Open
+>"\u007f" : (typeof Open)[""]
+>"del" : "del"
+>other : Open.other
+>"o" : "o"
+
+const four: "z" = Open["\u007f"];
+>four : "z"
+>Open["\u007f"] : (typeof Open)[""]
+>Open : typeof Open
+>"\u007f" : ""
+
+declare const ns: { "\u007f": { inner: 1 } };
+>ns : { "": { inner: 1; }; }
+>"\u007f" : { inner: 1; }
+>inner : 1
+
+const five: "z" = ns;
+>five : "z"
+>ns : { "": { inner: 1; }; }
+

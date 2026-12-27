@@ -1,0 +1,33 @@
+/main.ts(1,26): error TS6305: Output file '/lib/dist/greet.d.foo.ts' has not been built from source file '/lib/greet.foo'.
+
+
+==== /tsconfig.json (0 errors) ====
+    {
+        "compilerOptions": { "module": "preserve", "moduleResolution": "bundler", "types": [] },
+        "files": ["main.ts"],
+        "references": [{ "path": "./lib" }]
+    }
+    
+==== /main.ts (1 errors) ====
+    import { greeting } from "lib/greet.foo";
+                             ~~~~~~~~~~~~~~~
+!!! error TS6305: Output file '/lib/dist/greet.d.foo.ts' has not been built from source file '/lib/greet.foo'.
+    export const message: string = greeting;
+    
+==== /lib/package.json (0 errors) ====
+    { "name": "lib", "version": "1.0.0" }
+    
+==== /lib/tsconfig.json (0 errors) ====
+    {
+        "compilerOptions": { "composite": true, "module": "preserve", "moduleResolution": "bundler", "outDir": "./dist" },
+        "contentMappers": [{ "package": "mapper", "extensions": [".foo"] }],
+        "include": ["*.foo"]
+    }
+    
+==== /lib/greet.foo (0 errors) ====
+    export const greeting = "hello";
+    
+==== /node_modules/mapper/package.json (0 errors) ====
+    { "name": "mapper", "version": "1.0.0", "typescript": { "contentMapper": { "exec": ["mapper"] } } }
+    
+    

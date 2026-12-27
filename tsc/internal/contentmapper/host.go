@@ -298,7 +298,7 @@ type Host interface {
 	// Timings returns a cumulative snapshot of mapper process and protocol activity.
 	Timings() Timings
 	// Project returns a retained project-scoped view for spec. Equivalent specs share underlying mapper
-	// configuration state; the caller must close the returned Project.
+	// configuration state; the caller must close the returned Project. It returns nil if the host is closed.
 	Project(spec ProjectSpec) Project
 	// Acquire retains the processes for the given mapper identities until the returned lease is released.
 	// Acquiring a mapper does not start its process; processes remain lazy until Transform is called.

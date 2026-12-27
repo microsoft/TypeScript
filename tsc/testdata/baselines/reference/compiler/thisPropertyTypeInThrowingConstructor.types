@@ -1,0 +1,22 @@
+//// [tests/cases/compiler/thisPropertyTypeInThrowingConstructor.ts] ////
+
+=== thisPropertyTypeInThrowingConstructor.ts ===
+class C {
+>C : C
+
+    x;
+>x : any
+
+    constructor() {
+        throw new Error();
+>new Error() : Error
+>Error : ErrorConstructor
+    }
+}
+const c: string = new C().x;
+>c : string
+>new C().x : any
+>new C() : C
+>C : typeof C
+>x : any
+

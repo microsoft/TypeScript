@@ -992,9 +992,8 @@ func (s *Scanner) Scan() ast.Kind {
 			if stringutil.IsWhiteSpaceSingleLine(ch) {
 				s.pos += size
 
-				// If we get here and it's not 0x0085 (nextLine), then we're handling non-ASCII whitespace.
 				// Handle skipTrivia like we do in the space case above.
-				if ch == 0x0085 || s.skipTrivia {
+				if s.skipTrivia {
 					continue
 				}
 

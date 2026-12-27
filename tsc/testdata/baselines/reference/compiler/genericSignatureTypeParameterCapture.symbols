@@ -1,0 +1,279 @@
+//// [tests/cases/compiler/genericSignatureTypeParameterCapture.ts] ////
+
+=== genericSignatureTypeParameterCapture.ts ===
+// Relating generic signatures must keep the type parameters of different signatures distinct.
+
+namespace returnsOuter {
+>returnsOuter : Symbol(returnsOuter, Decl(genericSignatureTypeParameterCapture.ts, 0, 0))
+
+    // The h of X<M> returns the M of the enclosing h.
+    interface X<T> {
+>X : Symbol(X, Decl(genericSignatureTypeParameterCapture.ts, 2, 24))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 4, 16))
+
+        h<M>(a: M, b: T): [X<M>, T];
+>h : Symbol(X.h, Decl(genericSignatureTypeParameterCapture.ts, 4, 20))
+>M : Symbol(M, Decl(genericSignatureTypeParameterCapture.ts, 5, 10))
+>a : Symbol(a, Decl(genericSignatureTypeParameterCapture.ts, 5, 13))
+>M : Symbol(M, Decl(genericSignatureTypeParameterCapture.ts, 5, 10))
+>b : Symbol(b, Decl(genericSignatureTypeParameterCapture.ts, 5, 18))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 4, 16))
+>X : Symbol(X, Decl(genericSignatureTypeParameterCapture.ts, 2, 24))
+>M : Symbol(M, Decl(genericSignatureTypeParameterCapture.ts, 5, 10))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 4, 16))
+    }
+    interface Y<T> {
+>Y : Symbol(Y, Decl(genericSignatureTypeParameterCapture.ts, 6, 5))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 7, 16))
+
+        h<M>(a: M, b: T): [Y<M>, M | string];
+>h : Symbol(Y.h, Decl(genericSignatureTypeParameterCapture.ts, 7, 20))
+>M : Symbol(M, Decl(genericSignatureTypeParameterCapture.ts, 8, 10))
+>a : Symbol(a, Decl(genericSignatureTypeParameterCapture.ts, 8, 13))
+>M : Symbol(M, Decl(genericSignatureTypeParameterCapture.ts, 8, 10))
+>b : Symbol(b, Decl(genericSignatureTypeParameterCapture.ts, 8, 18))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 7, 16))
+>Y : Symbol(Y, Decl(genericSignatureTypeParameterCapture.ts, 6, 5))
+>M : Symbol(M, Decl(genericSignatureTypeParameterCapture.ts, 8, 10))
+>M : Symbol(M, Decl(genericSignatureTypeParameterCapture.ts, 8, 10))
+    }
+    declare let x: X<string>;
+>x : Symbol(x, Decl(genericSignatureTypeParameterCapture.ts, 10, 15))
+>X : Symbol(X, Decl(genericSignatureTypeParameterCapture.ts, 2, 24))
+
+    const y: Y<string> = x; // Error
+>y : Symbol(y, Decl(genericSignatureTypeParameterCapture.ts, 11, 9))
+>Y : Symbol(Y, Decl(genericSignatureTypeParameterCapture.ts, 6, 5))
+>x : Symbol(x, Decl(genericSignatureTypeParameterCapture.ts, 10, 15))
+}
+
+namespace sourceReturnsOuter {
+>sourceReturnsOuter : Symbol(sourceReturnsOuter, Decl(genericSignatureTypeParameterCapture.ts, 12, 1))
+
+    // The source's inner returns the T of outer, the target's inner returns its own T.
+    interface SourceOuter<Tag> {
+>SourceOuter : Symbol(SourceOuter, Decl(genericSignatureTypeParameterCapture.ts, 14, 30))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 16, 26))
+
+        outer<T>(value: T, tag: Tag): SourceInner<T, Tag>;
+>outer : Symbol(SourceOuter.outer, Decl(genericSignatureTypeParameterCapture.ts, 16, 32))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 17, 14))
+>value : Symbol(value, Decl(genericSignatureTypeParameterCapture.ts, 17, 17))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 17, 14))
+>tag : Symbol(tag, Decl(genericSignatureTypeParameterCapture.ts, 17, 26))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 16, 26))
+>SourceInner : Symbol(SourceInner, Decl(genericSignatureTypeParameterCapture.ts, 21, 5))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 17, 14))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 16, 26))
+    }
+    interface TargetOuter<Tag> {
+>TargetOuter : Symbol(TargetOuter, Decl(genericSignatureTypeParameterCapture.ts, 18, 5))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 19, 26))
+
+        outer<T>(value: T, tag: Tag): TargetInner<T, Tag>;
+>outer : Symbol(TargetOuter.outer, Decl(genericSignatureTypeParameterCapture.ts, 19, 32))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 20, 14))
+>value : Symbol(value, Decl(genericSignatureTypeParameterCapture.ts, 20, 17))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 20, 14))
+>tag : Symbol(tag, Decl(genericSignatureTypeParameterCapture.ts, 20, 26))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 19, 26))
+>TargetInner : Symbol(TargetInner, Decl(genericSignatureTypeParameterCapture.ts, 24, 5))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 20, 14))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 19, 26))
+    }
+    interface SourceInner<A, Tag> {
+>SourceInner : Symbol(SourceInner, Decl(genericSignatureTypeParameterCapture.ts, 21, 5))
+>A : Symbol(A, Decl(genericSignatureTypeParameterCapture.ts, 22, 26))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 22, 28))
+
+        inner<T>(value: T, tag: Tag): A;
+>inner : Symbol(SourceInner.inner, Decl(genericSignatureTypeParameterCapture.ts, 22, 35))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 23, 14))
+>value : Symbol(value, Decl(genericSignatureTypeParameterCapture.ts, 23, 17))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 23, 14))
+>tag : Symbol(tag, Decl(genericSignatureTypeParameterCapture.ts, 23, 26))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 22, 28))
+>A : Symbol(A, Decl(genericSignatureTypeParameterCapture.ts, 22, 26))
+    }
+    interface TargetInner<A, Tag> {
+>TargetInner : Symbol(TargetInner, Decl(genericSignatureTypeParameterCapture.ts, 24, 5))
+>A : Symbol(A, Decl(genericSignatureTypeParameterCapture.ts, 25, 26))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 25, 28))
+
+        inner<T>(value: T, tag: Tag): T;
+>inner : Symbol(TargetInner.inner, Decl(genericSignatureTypeParameterCapture.ts, 25, 35))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 26, 14))
+>value : Symbol(value, Decl(genericSignatureTypeParameterCapture.ts, 26, 17))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 26, 14))
+>tag : Symbol(tag, Decl(genericSignatureTypeParameterCapture.ts, 26, 26))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 25, 28))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 26, 14))
+    }
+    declare let source: SourceOuter<0>;
+>source : Symbol(source, Decl(genericSignatureTypeParameterCapture.ts, 28, 15))
+>SourceOuter : Symbol(SourceOuter, Decl(genericSignatureTypeParameterCapture.ts, 14, 30))
+
+    const target: TargetOuter<0> = source; // Error
+>target : Symbol(target, Decl(genericSignatureTypeParameterCapture.ts, 29, 9))
+>TargetOuter : Symbol(TargetOuter, Decl(genericSignatureTypeParameterCapture.ts, 18, 5))
+>source : Symbol(source, Decl(genericSignatureTypeParameterCapture.ts, 28, 15))
+}
+
+namespace boundByOuter {
+>boundByOuter : Symbol(boundByOuter, Decl(genericSignatureTypeParameterCapture.ts, 30, 1))
+
+    // Bound is constrained to the T of outer, and the source's inner returns Bound.
+    interface SourceOuter<Tag> {
+>SourceOuter : Symbol(SourceOuter, Decl(genericSignatureTypeParameterCapture.ts, 32, 24))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 34, 26))
+
+        outer<T>(value: T, tag: Tag): SourceMiddle<T, Tag>;
+>outer : Symbol(SourceOuter.outer, Decl(genericSignatureTypeParameterCapture.ts, 34, 32))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 35, 14))
+>value : Symbol(value, Decl(genericSignatureTypeParameterCapture.ts, 35, 17))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 35, 14))
+>tag : Symbol(tag, Decl(genericSignatureTypeParameterCapture.ts, 35, 26))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 34, 26))
+>SourceMiddle : Symbol(SourceMiddle, Decl(genericSignatureTypeParameterCapture.ts, 39, 5))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 35, 14))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 34, 26))
+    }
+    interface TargetOuter<Tag> {
+>TargetOuter : Symbol(TargetOuter, Decl(genericSignatureTypeParameterCapture.ts, 36, 5))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 37, 26))
+
+        outer<T>(value: T, tag: Tag): TargetMiddle<T, Tag>;
+>outer : Symbol(TargetOuter.outer, Decl(genericSignatureTypeParameterCapture.ts, 37, 32))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 38, 14))
+>value : Symbol(value, Decl(genericSignatureTypeParameterCapture.ts, 38, 17))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 38, 14))
+>tag : Symbol(tag, Decl(genericSignatureTypeParameterCapture.ts, 38, 26))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 37, 26))
+>TargetMiddle : Symbol(TargetMiddle, Decl(genericSignatureTypeParameterCapture.ts, 42, 5))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 38, 14))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 37, 26))
+    }
+    interface SourceMiddle<A, Tag> {
+>SourceMiddle : Symbol(SourceMiddle, Decl(genericSignatureTypeParameterCapture.ts, 39, 5))
+>A : Symbol(A, Decl(genericSignatureTypeParameterCapture.ts, 40, 27))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 40, 29))
+
+        middle<Bound extends A>(value: Bound, tag: Tag): SourceInner<Bound, Tag>;
+>middle : Symbol(SourceMiddle.middle, Decl(genericSignatureTypeParameterCapture.ts, 40, 36))
+>Bound : Symbol(Bound, Decl(genericSignatureTypeParameterCapture.ts, 41, 15))
+>A : Symbol(A, Decl(genericSignatureTypeParameterCapture.ts, 40, 27))
+>value : Symbol(value, Decl(genericSignatureTypeParameterCapture.ts, 41, 32))
+>Bound : Symbol(Bound, Decl(genericSignatureTypeParameterCapture.ts, 41, 15))
+>tag : Symbol(tag, Decl(genericSignatureTypeParameterCapture.ts, 41, 45))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 40, 29))
+>SourceInner : Symbol(SourceInner, Decl(genericSignatureTypeParameterCapture.ts, 45, 5))
+>Bound : Symbol(Bound, Decl(genericSignatureTypeParameterCapture.ts, 41, 15))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 40, 29))
+    }
+    interface TargetMiddle<A, Tag> {
+>TargetMiddle : Symbol(TargetMiddle, Decl(genericSignatureTypeParameterCapture.ts, 42, 5))
+>A : Symbol(A, Decl(genericSignatureTypeParameterCapture.ts, 43, 27))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 43, 29))
+
+        middle<Bound extends A>(value: Bound, tag: Tag): TargetInner<Bound, Tag>;
+>middle : Symbol(TargetMiddle.middle, Decl(genericSignatureTypeParameterCapture.ts, 43, 36))
+>Bound : Symbol(Bound, Decl(genericSignatureTypeParameterCapture.ts, 44, 15))
+>A : Symbol(A, Decl(genericSignatureTypeParameterCapture.ts, 43, 27))
+>value : Symbol(value, Decl(genericSignatureTypeParameterCapture.ts, 44, 32))
+>Bound : Symbol(Bound, Decl(genericSignatureTypeParameterCapture.ts, 44, 15))
+>tag : Symbol(tag, Decl(genericSignatureTypeParameterCapture.ts, 44, 45))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 43, 29))
+>TargetInner : Symbol(TargetInner, Decl(genericSignatureTypeParameterCapture.ts, 48, 5))
+>Bound : Symbol(Bound, Decl(genericSignatureTypeParameterCapture.ts, 44, 15))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 43, 29))
+    }
+    interface SourceInner<A, Tag> {
+>SourceInner : Symbol(SourceInner, Decl(genericSignatureTypeParameterCapture.ts, 45, 5))
+>A : Symbol(A, Decl(genericSignatureTypeParameterCapture.ts, 46, 26))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 46, 28))
+
+        inner<T>(value: T, captured: A, tag: Tag): A;
+>inner : Symbol(SourceInner.inner, Decl(genericSignatureTypeParameterCapture.ts, 46, 35))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 47, 14))
+>value : Symbol(value, Decl(genericSignatureTypeParameterCapture.ts, 47, 17))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 47, 14))
+>captured : Symbol(captured, Decl(genericSignatureTypeParameterCapture.ts, 47, 26))
+>A : Symbol(A, Decl(genericSignatureTypeParameterCapture.ts, 46, 26))
+>tag : Symbol(tag, Decl(genericSignatureTypeParameterCapture.ts, 47, 39))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 46, 28))
+>A : Symbol(A, Decl(genericSignatureTypeParameterCapture.ts, 46, 26))
+    }
+    interface TargetInner<A, Tag> {
+>TargetInner : Symbol(TargetInner, Decl(genericSignatureTypeParameterCapture.ts, 48, 5))
+>A : Symbol(A, Decl(genericSignatureTypeParameterCapture.ts, 49, 26))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 49, 28))
+
+        inner<T>(value: T, captured: A, tag: Tag): T;
+>inner : Symbol(TargetInner.inner, Decl(genericSignatureTypeParameterCapture.ts, 49, 35))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 50, 14))
+>value : Symbol(value, Decl(genericSignatureTypeParameterCapture.ts, 50, 17))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 50, 14))
+>captured : Symbol(captured, Decl(genericSignatureTypeParameterCapture.ts, 50, 26))
+>A : Symbol(A, Decl(genericSignatureTypeParameterCapture.ts, 49, 26))
+>tag : Symbol(tag, Decl(genericSignatureTypeParameterCapture.ts, 50, 39))
+>Tag : Symbol(Tag, Decl(genericSignatureTypeParameterCapture.ts, 49, 28))
+>T : Symbol(T, Decl(genericSignatureTypeParameterCapture.ts, 50, 14))
+    }
+    declare let source: SourceOuter<0>;
+>source : Symbol(source, Decl(genericSignatureTypeParameterCapture.ts, 52, 15))
+>SourceOuter : Symbol(SourceOuter, Decl(genericSignatureTypeParameterCapture.ts, 32, 24))
+
+    const target: TargetOuter<0> = source; // Error
+>target : Symbol(target, Decl(genericSignatureTypeParameterCapture.ts, 53, 9))
+>TargetOuter : Symbol(TargetOuter, Decl(genericSignatureTypeParameterCapture.ts, 36, 5))
+>source : Symbol(source, Decl(genericSignatureTypeParameterCapture.ts, 52, 15))
+}
+
+namespace boundBySibling {
+>boundBySibling : Symbol(boundBySibling, Decl(genericSignatureTypeParameterCapture.ts, 54, 1))
+
+    // B is constrained to A in both signatures.
+    interface Source<K> {
+>Source : Symbol(Source, Decl(genericSignatureTypeParameterCapture.ts, 56, 26))
+>K : Symbol(K, Decl(genericSignatureTypeParameterCapture.ts, 58, 21))
+
+        backward<A, B extends A>(value: A, sub: B, key: K): B;
+>backward : Symbol(Source.backward, Decl(genericSignatureTypeParameterCapture.ts, 58, 25))
+>A : Symbol(A, Decl(genericSignatureTypeParameterCapture.ts, 59, 17))
+>B : Symbol(B, Decl(genericSignatureTypeParameterCapture.ts, 59, 19))
+>A : Symbol(A, Decl(genericSignatureTypeParameterCapture.ts, 59, 17))
+>value : Symbol(value, Decl(genericSignatureTypeParameterCapture.ts, 59, 33))
+>A : Symbol(A, Decl(genericSignatureTypeParameterCapture.ts, 59, 17))
+>sub : Symbol(sub, Decl(genericSignatureTypeParameterCapture.ts, 59, 42))
+>B : Symbol(B, Decl(genericSignatureTypeParameterCapture.ts, 59, 19))
+>key : Symbol(key, Decl(genericSignatureTypeParameterCapture.ts, 59, 50))
+>K : Symbol(K, Decl(genericSignatureTypeParameterCapture.ts, 58, 21))
+>B : Symbol(B, Decl(genericSignatureTypeParameterCapture.ts, 59, 19))
+    }
+    interface Target<K> {
+>Target : Symbol(Target, Decl(genericSignatureTypeParameterCapture.ts, 60, 5))
+>K : Symbol(K, Decl(genericSignatureTypeParameterCapture.ts, 61, 21))
+
+        backward<A, B extends A>(value: A, sub: B, key: K): A;
+>backward : Symbol(Target.backward, Decl(genericSignatureTypeParameterCapture.ts, 61, 25))
+>A : Symbol(A, Decl(genericSignatureTypeParameterCapture.ts, 62, 17))
+>B : Symbol(B, Decl(genericSignatureTypeParameterCapture.ts, 62, 19))
+>A : Symbol(A, Decl(genericSignatureTypeParameterCapture.ts, 62, 17))
+>value : Symbol(value, Decl(genericSignatureTypeParameterCapture.ts, 62, 33))
+>A : Symbol(A, Decl(genericSignatureTypeParameterCapture.ts, 62, 17))
+>sub : Symbol(sub, Decl(genericSignatureTypeParameterCapture.ts, 62, 42))
+>B : Symbol(B, Decl(genericSignatureTypeParameterCapture.ts, 62, 19))
+>key : Symbol(key, Decl(genericSignatureTypeParameterCapture.ts, 62, 50))
+>K : Symbol(K, Decl(genericSignatureTypeParameterCapture.ts, 61, 21))
+>A : Symbol(A, Decl(genericSignatureTypeParameterCapture.ts, 62, 17))
+    }
+    declare let source: Source<0>;
+>source : Symbol(source, Decl(genericSignatureTypeParameterCapture.ts, 64, 15))
+>Source : Symbol(Source, Decl(genericSignatureTypeParameterCapture.ts, 56, 26))
+
+    const target: Target<0> = source;
+>target : Symbol(target, Decl(genericSignatureTypeParameterCapture.ts, 65, 9))
+>Target : Symbol(Target, Decl(genericSignatureTypeParameterCapture.ts, 60, 5))
+>source : Symbol(source, Decl(genericSignatureTypeParameterCapture.ts, 64, 15))
+}
+

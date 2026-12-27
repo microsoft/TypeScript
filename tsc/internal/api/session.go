@@ -1214,6 +1214,8 @@ func (s *Session) HandleRequest(ctx context.Context, method string, params json.
 		return s.handleGetExportSpecifierLocalTargetSymbol(ctx, parsed.(*CheckerNodeParams))
 	case string(MethodGetAliasedSymbol):
 		return s.handleGetAliasedSymbol(ctx, parsed.(*CheckerSymbolParams))
+	case string(MethodGetSymbolFlags):
+		return s.handleGetSymbolFlags(ctx, parsed.(*GetSymbolFlagsParams))
 	case string(MethodGetImmediateAliasedSymbol):
 		return s.handleGetImmediateAliasedSymbol(ctx, parsed.(*CheckerSymbolParams))
 	case string(MethodGetTargetSymbol):
@@ -1975,6 +1977,10 @@ func (s *Session) handleCreateBuildOrchestrator(ctx context.Context, params *Cre
 	if params.BuildOptions != nil {
 		command.BuildOptions = params.BuildOptions
 	}
+	if command.CompilerOptions.RunExternalCode.IsUnknown() && s.snapshotHost.RunExternalCode() {
+		// As with snapshots, configured content mappers may run when the session allows external code.
+		command.CompilerOptions.RunExternalCode = core.TSTrue
+	}
 	orchestrator := build.NewOrchestrator(build.Options{
 		Sys:     buildSys,
 		Command: command,
@@ -2090,7 +2096,14 @@ func (s *apiBuildSystem) GetEnvironmentVariable(name string) (string, bool) {
 }
 
 func (s *apiBuildSystem) Spawn(command []string, dir string, stderr io.Writer) (io.ReadWriteCloser, error) {
-	return nil, errors.New("spawning processes is not supported by the API build orchestrator")
+	if !s.session.snapshotHost.RunExternalCode() {
+		return nil, errors.New("the API session does not allow running external code")
+	}
+	spawner := s.session.snapshotHost.ContentMapperSpawner()
+	if spawner == nil {
+		return nil, errors.New("spawning processes is not supported by the API session")
+	}
+	return spawner.Spawn(command, dir, stderr)
 }
 func (s *apiBuildSystem) Now() time.Time            { return time.Now() }
 func (s *apiBuildSystem) SinceStart() time.Duration { return time.Since(s.start) }
@@ -5434,6 +5447,21 @@ func (s *Session) handleGetAliasedSymbol(ctx context.Context, params *CheckerSym
 	}
 
 	return setup.newSymbolResponse(setup.checker.GetAliasedSymbol(symbol)), nil
+}
+
+func (s *Session) handleGetSymbolFlags(ctx context.Context, params *GetSymbolFlagsParams) (uint32, error) {
+	setup, err := s.setupChecker(ctx, params.Snapshot, params.Project)
+	if err != nil {
+		return 0, err
+	}
+	defer setup.done()
+
+	symbol, err := setup.resolveSymbolHandle(params.Symbol)
+	if err != nil {
+		return 0, err
+	}
+
+	return uint32(setup.checker.GetSymbolFlags(symbol, params.ExcludeTypeOnlyMeanings)), nil
 }
 
 // handleGetFullyQualifiedName returns the fully qualified name of a symbol
