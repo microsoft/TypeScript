@@ -666,6 +666,62 @@ import "https://esm.sh/preact#main";`
 	t.Run("DidChangeWatchedFiles", func(t *testing.T) {
 		t.Parallel()
 
+		t.Run("rename config file with error", func(t *testing.T) {
+			t.Parallel()
+			const (
+				jsconfigPath = "/home/projects/TS/p1/src/jsconfig.json"
+				tsconfigPath = "/home/projects/TS/p1/src/tsconfig.json"
+				aPath        = "/home/projects/TS/p1/src/a.js"
+				bPath        = "/home/projects/TS/p1/src/b.js"
+				config       = `{ "compilerOptions": { "checkJs": true, "baseUrl": "." } }`
+
+				jsconfigURI = lsproto.DocumentUri("file://" + jsconfigPath)
+				tsconfigURI = lsproto.DocumentUri("file://" + tsconfigPath)
+				aURI        = lsproto.DocumentUri("file://" + aPath)
+				bURI        = lsproto.DocumentUri("file://" + bPath)
+			)
+			files := map[string]any{
+				jsconfigPath: config,
+				aPath:        "export const a = 1;",
+				bPath:        "export const b = 1;",
+			}
+			ctx := context.Background()
+			session, utils := projecttestutil.Setup(files)
+
+			settle := func() {
+				_, err := session.GetLanguageService(ctx, aURI)
+				assert.NilError(t, err)
+				session.WaitForBackgroundTasks()
+			}
+
+			session.DidOpenFile(ctx, aURI, 1, files[aPath].(string), lsproto.LanguageKindJavaScript)
+			session.DidOpenFile(ctx, bURI, 1, files[bPath].(string), lsproto.LanguageKindJavaScript)
+			settle()
+
+			calls := filterDiagnosticsByURI(utils.Client().PublishDiagnosticsCalls(), jsconfigURI, 0)
+			assert.Assert(t, len(calls) > 0, "expected a publish for jsconfig.json")
+			assert.Assert(t, len(calls[len(calls)-1].Params.Diagnostics) > 0, "expected the baseUrl error")
+			before := len(utils.Client().PublishDiagnosticsCalls())
+
+			assert.NilError(t, utils.FS().Remove(jsconfigPath))
+			assert.NilError(t, utils.FS().WriteFile(tsconfigPath, config))
+			session.DidChangeWatchedFiles(ctx, []*lsproto.FileEvent{
+				{Uri: jsconfigURI, Type: lsproto.FileChangeTypeDeleted},
+				{Uri: tsconfigURI, Type: lsproto.FileChangeTypeCreated},
+			})
+			settle()
+
+			session.DidChangeFile(ctx, aURI, 2, []lsproto.TextDocumentContentChangePartialOrWholeDocument{{
+				WholeDocument: &lsproto.TextDocumentContentChangeWholeDocument{Text: "export const a = 12;"},
+			}})
+			settle()
+
+			after := filterDiagnosticsByURI(utils.Client().PublishDiagnosticsCalls(), jsconfigURI, before)
+			assert.Assert(t, len(after) > 0, "expected a clearing publish")
+			for _, call := range after {
+				assert.Equal(t, len(call.Params.Diagnostics), 0)
+			}
+		})
 		t.Run("change open file", func(t *testing.T) {
 			t.Parallel()
 			files := maps.Clone(defaultFiles)

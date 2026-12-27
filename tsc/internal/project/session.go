@@ -1962,6 +1962,9 @@ func (s *Session) publishProgramDiagnostics(oldSnapshot *Snapshot, newSnapshot *
 		oldProject, _ := oldProjects.Get(projectID)
 		newHasOpenFiles := newOpenProjects.Has(configuredID)
 		oldHasOpenFiles := oldOpenProjects.Has(configuredID)
+		if newHasOpenFiles && newSnapshot.fs.GetFile(newProject.configFileName) == nil {
+			continue
+		}
 		if newHasOpenFiles && !oldHasOpenFiles &&
 			(newProject == oldProject || !shouldPublishProgramDiagnostics(newProject, newSnapshot.ID())) {
 			// Project reopened without a program update
