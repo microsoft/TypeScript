@@ -1615,7 +1615,7 @@ func (p *Program) verifyProjectReferences() {
 					createDiagnosticForReference(parent, index, diagnostics.Referenced_project_0_must_have_setting_composite_Colon_true, ref.Path)
 				}
 				if refOptions.NoEmit.IsTrue() {
-					createDiagnosticForReference(parent, index, diagnostics.Referenced_project_0_may_not_disable_emit, ref.Path)
+					createDiagnosticForReference(parent, index, diagnostics.Cannot_reference_project_0_because_noEmit_is_enabled_in_its_configuration_or_on_the_command_line, ref.Path)
 				}
 			}
 		}

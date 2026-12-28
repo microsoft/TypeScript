@@ -13,7 +13,7 @@ export const x = 1;
 tsc --build --noEmit app
 ExitStatus:: DiagnosticsPresent_OutputsGenerated
 Output::
-[96mapp/tsconfig.json[0m:[93m1[0m:[93m17[0m - [91merror[0m[90m TS6310: [0mReferenced project '/home/src/workspaces/solution/lib' may not disable emit.
+[96mapp/tsconfig.json[0m:[93m1[0m:[93m17[0m - [91merror[0m[90m TS6310: [0mCannot reference project '/home/src/workspaces/solution/lib' because 'noEmit' is enabled in its configuration or on the command line.
 
 [7m1[0m {"references": [{"path": "../lib"}]}
 [7m [0m [91m                ~~~~~~~~~~~~~~~~~~[0m

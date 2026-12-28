@@ -5854,7 +5854,7 @@
         "category": "Error",
         "code": 6307
     },
-    "Referenced project '{0}' may not disable emit.": {
+    "Cannot reference project '{0}' because 'noEmit' is enabled in its configuration or on the command line.": {
         "category": "Error",
         "code": 6310
     },
