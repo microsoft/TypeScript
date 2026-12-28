@@ -187,6 +187,10 @@ func (f *flattener) createDefaultValueCheck(value *ast.Expression, defaultValue 
 }
 
 func (f *flattener) createDestructuringPropertyAccess(value *ast.Node, propertyName *ast.Node) *ast.Node {
+	if propertyName == nil {
+		// Invalid object destructuring, such as a method, has no property name.
+		return value
+	}
 	if ast.IsComputedPropertyName(propertyName) {
 		argumentExpression := f.ensureIdentifier(f.tx.Visitor().VisitNode(propertyName.Expression()), false, propertyName.Loc)
 		return f.tx.Factory().NewElementAccessExpression(value, nil, argumentExpression, ast.NodeFlagsNone)
@@ -340,7 +344,7 @@ func (f *flattener) flattenObjectBindingOrAssignmentPattern(parent *ast.Node, pa
 			if f.level >= FlattenLevelObjectRest &&
 				element.SubtreeFacts()&(ast.SubtreeContainsRestOrSpread|ast.SubtreeContainsObjectRestOrSpread) == 0 &&
 				ast.GetTargetOfBindingOrAssignmentElement(element).SubtreeFacts()&(ast.SubtreeContainsRestOrSpread|ast.SubtreeContainsObjectRestOrSpread) == 0 &&
-				!ast.IsComputedPropertyName(propertyName) {
+				(propertyName == nil || !ast.IsComputedPropertyName(propertyName)) {
 				bindingElements = append(bindingElements, f.tx.Visitor().VisitNode(element))
 			} else {
 				if len(bindingElements) > 0 {
