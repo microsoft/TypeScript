@@ -81,8 +81,7 @@ declare const console: { log(msg: any): void; };
 {"pid":1,"tid":2,"ph":"E","cat":"check","ts":20,"name":"checkSourceFile","args":{"checkerId":0,"path":"/home/src/workspaces/project/main.ts"}},
 {"pid":1,"tid":1,"ph":"E","cat":"check","ts":21,"name":"checkSourceFiles"},
 {"pid":1,"tid":1,"ph":"B","cat":"emit","ts":22,"name":"emit"},
-{"pid":1,"tid":1,"ph":"E","cat":"emit","ts":23,"name":"emit"},
-{"pid":1,"tid":2,"ph":"I","cat":"checkTypes","ts":24,"name":"checkCrossProductUnion_DepthLimit","s":"g","args":{"checkerId":0,"size":1000000}}
+{"pid":1,"tid":1,"ph":"E","cat":"emit","ts":23,"name":"emit"}
 ]
 
 //// [/home/src/workspaces/project/trace/types_0.json] *new* 
