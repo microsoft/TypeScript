@@ -1457,7 +1457,7 @@
     "Output_file_0_has_not_been_built_from_source_file_1_6305": "Output file '{0}' has not been built from source file '{1}'.",
     "Referenced_project_0_must_have_setting_composite_Colon_true_6306": "Referenced project '{0}' must have setting \"composite\": true.",
     "File_0_is_not_listed_within_the_file_list_of_project_1_Projects_must_list_all_files_or_use_an_includ_6307": "File '{0}' is not listed within the file list of project '{1}'. Projects must list all files or use an 'include' pattern.",
-    "Referenced_project_0_may_not_disable_emit_6310": "Referenced project '{0}' may not disable emit.",
+    "Cannot_reference_project_0_because_noEmit_is_enabled_in_its_configuration_or_on_the_command_line_6310": "Cannot reference project '{0}' because 'noEmit' is enabled in its configuration or on the command line.",
     "Project_0_is_out_of_date_because_output_1_is_older_than_input_2_6350": "Project '{0}' is out of date because output '{1}' is older than input '{2}'",
     "Project_0_is_up_to_date_because_newest_input_1_is_older_than_output_2_6351": "Project '{0}' is up to date because newest input '{1}' is older than output '{2}'",
     "Project_0_is_out_of_date_because_output_file_1_does_not_exist_6352": "Project '{0}' is out of date because output file '{1}' does not exist",

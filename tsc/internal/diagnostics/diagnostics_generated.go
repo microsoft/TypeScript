@@ -2918,7 +2918,7 @@ var Referenced_project_0_must_have_setting_composite_Colon_true = &Message{code:
 
 var File_0_is_not_listed_within_the_file_list_of_project_1_Projects_must_list_all_files_or_use_an_include_pattern = &Message{code: 6307, category: CategoryError, key: "File_0_is_not_listed_within_the_file_list_of_project_1_Projects_must_list_all_files_or_use_an_includ_6307", text: "File '{0}' is not listed within the file list of project '{1}'. Projects must list all files or use an 'include' pattern."}
 
-var Referenced_project_0_may_not_disable_emit = &Message{code: 6310, category: CategoryError, key: "Referenced_project_0_may_not_disable_emit_6310", text: "Referenced project '{0}' may not disable emit."}
+var Cannot_reference_project_0_because_noEmit_is_enabled_in_its_configuration_or_on_the_command_line = &Message{code: 6310, category: CategoryError, key: "Cannot_reference_project_0_because_noEmit_is_enabled_in_its_configuration_or_on_the_command_line_6310", text: "Cannot reference project '{0}' because 'noEmit' is enabled in its configuration or on the command line."}
 
 var Project_0_is_out_of_date_because_output_1_is_older_than_input_2 = &Message{code: 6350, category: CategoryMessage, key: "Project_0_is_out_of_date_because_output_1_is_older_than_input_2_6350", text: "Project '{0}' is out of date because output '{1}' is older than input '{2}'"}
 
@@ -5955,7 +5955,7 @@ var allMessages = [...]**Message{
 	&Output_file_0_has_not_been_built_from_source_file_1,
 	&Referenced_project_0_must_have_setting_composite_Colon_true,
 	&File_0_is_not_listed_within_the_file_list_of_project_1_Projects_must_list_all_files_or_use_an_include_pattern,
-	&Referenced_project_0_may_not_disable_emit,
+	&Cannot_reference_project_0_because_noEmit_is_enabled_in_its_configuration_or_on_the_command_line,
 	&Project_0_is_out_of_date_because_output_1_is_older_than_input_2,
 	&Project_0_is_up_to_date_because_newest_input_1_is_older_than_output_2,
 	&Project_0_is_out_of_date_because_output_file_1_does_not_exist,

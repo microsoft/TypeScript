@@ -5342,6 +5342,17 @@ func TestBuildSolutionProject(t *testing.T) {
 	t.Parallel()
 	testCases := []*tscInput{
 		{
+			subScenario: "noEmit on the command line overrides the referenced project setting",
+			files: FileMap{
+				"/home/src/workspaces/solution/lib/tsconfig.json": `{"compilerOptions": {"composite": true, "noEmit": false}}`,
+				"/home/src/workspaces/solution/lib/index.ts":      "export const x = 1;",
+				"/home/src/workspaces/solution/app/tsconfig.json": `{"references": [{"path": "../lib"}]}`,
+				"/home/src/workspaces/solution/app/index.ts":      `import { x } from "../lib";`,
+			},
+			cwd:             "/home/src/workspaces/solution",
+			commandLineArgs: []string{"--build", "--noEmit", "app"},
+		},
+		{
 			subScenario: "verify that subsequent builds after initial build doesnt build anything",
 			files: FileMap{
 				"/home/src/workspaces/solution/src/folder/index.ts": `export const x = 10;`,
