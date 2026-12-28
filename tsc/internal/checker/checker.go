@@ -27019,10 +27019,10 @@ func (c *Checker) removeSubtypes(types []*Type, hasObjectTypes bool) []*Type {
 						// same ratio of checks per element. If the estimated number of remaining type checks is
 						// greater than 1M we deem the union type too complex to represent. This for example
 						// caps union types at 1000 unique object types.
-						estimatedCount := (count / (length - i)) * length
+						estimatedCount := float64(count) / float64(length-i) * float64(length)
 						if estimatedCount > 1000000 {
 							if tr := c.tracer; tr != nil {
-								tr.Instant(tracing.PhaseCheckTypes, "removeSubtypes_DepthLimit", map[string]any{"estimatedCount": estimatedCount})
+								tr.Instant(tracing.PhaseCheckTypes, "removeSubtypes_DepthLimit", map[string]any{"estimatedCount": int(estimatedCount)})
 							}
 							c.error(c.currentNode, diagnostics.Expression_produces_a_union_type_that_is_too_complex_to_represent)
 							return nil
