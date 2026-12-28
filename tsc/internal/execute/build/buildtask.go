@@ -18,6 +18,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/diagnostics"
 	"github.com/microsoft/TypeScript/tsc/internal/execute/incremental"
 	"github.com/microsoft/TypeScript/tsc/internal/execute/tsc"
+	"github.com/microsoft/TypeScript/tsc/internal/tracing"
 	"github.com/microsoft/TypeScript/tsc/internal/tsoptions"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
 )
@@ -51,10 +52,12 @@ type taskResult struct {
 	program            *incremental.Program
 	buildKind          buildKind
 	filesToDelete      []tspath.RootedFilePath
+	traceLegend        []tracing.TraceRecord
 }
 
 type BuildTask struct {
 	config     tspath.RootedFilePath
+	number     int // position in the build order, starting at 1
 	path       tspath.PathKey
 	resolved   *tsoptions.ParsedCommandLine
 	upStream   []*upstreamTask
@@ -146,6 +149,9 @@ func (t *BuildTask) report(orchestrator *Orchestrator, configPath tspath.PathKey
 		buildResult.Statistics.TimestampUpdates++
 	}
 	buildResult.FilesToDelete = append(buildResult.FilesToDelete, t.result.filesToDelete...)
+	if len(t.result.traceLegend) > 0 {
+		buildResult.addTraceLegend(t.resolved.CompilerOptions().GenerateTrace, t.result.traceLegend)
+	}
 	t.result = nil
 }
 
@@ -241,6 +247,30 @@ func (t *BuildTask) updateDownstream(orchestrator *Orchestrator, path tspath.Pat
 	}
 }
 
+func (t *BuildTask) startTracing(orchestrator *Orchestrator) *tracing.Tracing {
+	traceDir := t.resolved.CompilerOptions().GenerateTrace
+	// Like without --build, there's no trace in watch mode.
+	if traceDir == "" || orchestrator.opts.Command.CompilerOptions.Watch.IsTrue() {
+		return nil
+	}
+	tr, err := tracing.StartBuildTracing(orchestrator.opts.Sys.FS(), traceDir, t.config.AsString(), orchestrator.opts.Testing != nil, t.number)
+	if err != nil {
+		fmt.Fprintf(&t.result.builder, "Warning: Failed to start tracing: %v\n", err)
+	}
+	return tr
+}
+
+func (t *BuildTask) stopTracing(tr *tracing.Tracing) {
+	if tr == nil {
+		return
+	}
+	if err := tr.StopTracing(); err != nil {
+		fmt.Fprintf(&t.result.builder, "Warning: Failed to stop tracing: %v\n", err)
+		return
+	}
+	t.result.traceLegend = tr.Legend()
+}
+
 func (t *BuildTask) compileAndEmit(ctx context.Context, orchestrator *Orchestrator, path tspath.PathKey) {
 	t.errors = nil
 	if orchestrator.opts.Command.BuildOptions.Verbose.IsTrue() {
@@ -269,12 +299,15 @@ func (t *BuildTask) compileAndEmit(ctx context.Context, orchestrator *Orchestrat
 		oldProgram = incremental.ReadBuildInfoProgram(t.resolved, orchestrator.host, compilerHost)
 	}
 	compileTimes.BuildInfoReadTime = orchestrator.opts.Sys.Now().Sub(buildInfoReadStart)
+	tr := t.startTracing(orchestrator)
 	parseStart := orchestrator.opts.Sys.Now()
 	program, programErr := compiler.NewProgram(ctx, compiler.ProgramOptions{
-		Config: t.resolved,
-		Host:   compilerHost,
+		Config:  t.resolved,
+		Host:    compilerHost,
+		Tracing: tr,
 	})
 	if programErr != nil {
+		t.stopTracing(tr)
 		t.result.exitStatus = tsc.ExitStatusCancelled
 		return
 	}
@@ -297,7 +330,9 @@ func (t *BuildTask) compileAndEmit(ctx context.Context, orchestrator *Orchestrat
 		CompileTimes:       &compileTimes,
 		Testing:            orchestrator.opts.Testing,
 		TestingMTimesCache: orchestrator.host.mTimes,
+		Tracing:            tr,
 	})
+	t.stopTracing(tr)
 	t.result.exitStatus = result.Status
 	t.result.statistics = statistics
 	if ctx.Err() != nil {
