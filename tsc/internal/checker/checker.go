@@ -27022,7 +27022,7 @@ func (c *Checker) removeSubtypes(types []*Type, hasObjectTypes bool) []*Type {
 						estimatedCount := (count / (length - i)) * length
 						if estimatedCount > 1000000 {
 							if tr := c.tracer; tr != nil {
-								tr.Instant(tracing.PhaseCheckTypes, "removeSubtypes_DepthLimit", map[string]any{"estimatedCount": estimatedCount})
+								tr.Instant(tracing.PhaseCheckTypes, "removeSubtypes_DepthLimit", map[string]any{"typeIds": getTypeIds(types), "estimatedCount": estimatedCount})
 							}
 							c.error(c.currentNode, diagnostics.Expression_produces_a_union_type_that_is_too_complex_to_represent)
 							return nil
@@ -27724,11 +27724,15 @@ func compareTypeIds(t1, t2 *Type) int {
 	return int(t1.id) - int(t2.id)
 }
 
+func getTypeIds(types []*Type) []TypeId {
+	return core.Map(types, (*Type).Id)
+}
+
 func (c *Checker) checkCrossProductUnion(types []*Type) bool {
 	size := c.getCrossProductUnionSize(types)
 	if size >= 100_000 {
 		if tr := c.tracer; tr != nil {
-			tr.Instant(tracing.PhaseCheckTypes, "checkCrossProductUnion_DepthLimit", map[string]any{"size": size})
+			tr.Instant(tracing.PhaseCheckTypes, "checkCrossProductUnion_DepthLimit", map[string]any{"typeIds": getTypeIds(types), "size": size})
 		}
 		c.error(c.currentNode, diagnostics.Expression_produces_a_union_type_that_is_too_complex_to_represent)
 		return false
