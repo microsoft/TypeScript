@@ -85,7 +85,7 @@ func (uri DocumentUri) Path() tspath.RootedPath {
 
 	scheme, path, ok := strings.Cut(string(uri), ":")
 	if !ok {
-		panic(fmt.Sprintf("invalid URI: %s", uri))
+		return "" // No scheme; callers should skip such URIs instead of crashing.
 	}
 	var suffix string
 	if suffixStart := strings.IndexAny(path, "?#"); suffixStart != -1 {
