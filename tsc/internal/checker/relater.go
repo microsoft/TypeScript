@@ -3284,7 +3284,7 @@ func (r *Relater) recursiveTypeRelatedTo(source *Type, target *Type, reportError
 	var result Ternary
 	if r.expandingFlags == ExpandingFlagsBoth {
 		if tr := r.c.tracer; tr != nil {
-			tr.Instant(tracing.PhaseCheckTypes, "recursiveTypeRelatedTo_DepthLimit", map[string]any{"sourceId": source.id, "targetId": target.id, "depth": len(r.sourceStack), "targetDepth": len(r.targetStack)})
+			tr.Instant(tracing.PhaseCheckTypes, "recursiveTypeRelatedTo_DepthLimit", map[string]any{"sourceId": source.id, "sourceIdStack": getTypeIds(r.sourceStack), "targetId": target.id, "targetIdStack": getTypeIds(r.targetStack), "depth": len(r.sourceStack), "targetDepth": len(r.targetStack)})
 		}
 		result = TernaryMaybe
 	} else {

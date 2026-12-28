@@ -5487,6 +5487,29 @@ func TestGenerateTrace(t *testing.T) {
 			},
 			commandLineArgs: []string{"--generateTrace", "/home/src/workspaces/project/trace", "--singleThreaded"},
 		},
+		{
+			subScenario: "generateTrace records the types that hit a limit",
+			files: FileMap{
+				"/home/src/workspaces/project/tsconfig.json": stringtestutil.Dedent(`
+				{
+					"compilerOptions": {
+						"strict": true,
+						"noEmit": true
+					}
+				}`),
+				"/home/src/workspaces/project/crossProduct.ts": stringtestutil.Dedent(`
+				type D = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+				export type T = ` + "`${D}${D}${D}${D}${D}${D}`" + `;
+				`),
+				"/home/src/workspaces/project/recursive.ts": stringtestutil.Dedent(`
+				interface A<T> { x: A<{ v: T }>; y: T }
+				interface B<T> { x: B<{ v: T }>; y: T }
+				declare const a: A<string>;
+				export const b: B<string> = a;
+				`),
+			},
+			commandLineArgs: []string{"--generateTrace", "/home/src/workspaces/project/trace", "--singleThreaded"},
+		},
 	}
 
 	for _, c := range cases {
