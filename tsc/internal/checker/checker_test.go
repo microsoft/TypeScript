@@ -3,6 +3,7 @@ package checker_test
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -11,8 +12,10 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/checker"
 	"github.com/microsoft/TypeScript/tsc/internal/compiler"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
+	"github.com/microsoft/TypeScript/tsc/internal/json"
 	"github.com/microsoft/TypeScript/tsc/internal/repo"
 	"github.com/microsoft/TypeScript/tsc/internal/scanner"
+	"github.com/microsoft/TypeScript/tsc/internal/tracing"
 	"github.com/microsoft/TypeScript/tsc/internal/tsoptions"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
 	"github.com/microsoft/TypeScript/tsc/internal/vfs/osvfs"
@@ -275,4 +278,45 @@ export type Initial = Box<"first">;
 	assert.Equal(t, c.GetTypeAtLocation(file.Statements.Nodes[1].AsTypeAliasDeclaration().Type), initial)
 	assert.Equal(t, c.TypeToString(initial), "Initial")
 	assert.Equal(t, len(c.GetDiagnostics(t.Context(), file)), 0)
+}
+
+func TestTraceRelationOverflowDepth(t *testing.T) {
+	t.Parallel()
+
+	fs := bundled.WrapFS(vfstest.FromMap(map[string]string{
+		"/a.ts": `type Digits = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7";
+type T1 = ` + "`${Digits}${Digits}${Digits}${Digits}`" + ` | undefined;
+type T2 = { a: string } | { b: number };
+declare let x: { p: T1 | null };
+declare let y: { p: T1 & T2 };
+x = y;`,
+		"/tsconfig.json": `{ "compilerOptions": { "strict": true }, "files": ["a.ts"] }`,
+	}, tspath.CaseSensitive))
+	tr, err := tracing.StartTracing(fs, "/trace", "", true /*deterministic*/)
+	assert.NilError(t, err)
+	config, errors := tsoptions.GetParsedCommandLineOfConfigFile("/tsconfig.json", &core.CompilerOptions{}, nil, tsoptions.NewDefaultParseConfigHost(fs), nil)
+	assert.Equal(t, len(errors), 0)
+	p, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
+		Config:  config,
+		Host:    compiler.NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil),
+		Tracing: tr,
+	})
+	assert.NilError(t, err)
+	p.GetSemanticDiagnostics(t.Context(), p.GetSourceFile("/a.ts"))
+	assert.NilError(t, tr.StopTracing())
+
+	traceText, ok := fs.ReadFile("/trace/trace.json")
+	assert.Assert(t, ok)
+	type traceEvent struct {
+		Name string         `json:"name"`
+		Args map[string]any `json:"args"`
+	}
+	var events []traceEvent
+	assert.NilError(t, json.Unmarshal([]byte(traceText), &events))
+	index := slices.IndexFunc(events, func(e traceEvent) bool {
+		return e.Name == "checkTypeRelatedTo_DepthLimit"
+	})
+	assert.Assert(t, index >= 0)
+	assert.Assert(t, events[index].Args["depth"].(float64) > 0)
+	assert.Assert(t, events[index].Args["targetDepth"].(float64) > 0)
 }

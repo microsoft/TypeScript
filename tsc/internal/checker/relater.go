@@ -395,7 +395,7 @@ func (c *Checker) checkTypeRelatedToEx(
 		id, _ := getRelationKey(source, target, IntersectionStateNone, relation == c.identityRelation, false /*ignoreConstraints*/)
 		relation.set(id, RelationComparisonResultFailed|RelationComparisonResultComplexityOverflow)
 		if tr := c.tracer; tr != nil {
-			tr.Instant(tracing.PhaseCheckTypes, "checkTypeRelatedTo_DepthLimit", map[string]any{"sourceId": source.id, "targetId": target.id, "depth": len(r.sourceStack), "targetDepth": len(r.targetStack)})
+			tr.Instant(tracing.PhaseCheckTypes, "checkTypeRelatedTo_DepthLimit", map[string]any{"sourceId": source.id, "targetId": target.id, "depth": r.sourceDepth, "targetDepth": r.targetDepth})
 		}
 		if errorNode == nil {
 			errorNode = c.currentNode
@@ -3242,6 +3242,8 @@ func (r *Relater) recursiveTypeRelatedTo(source *Type, target *Type, reportError
 	}
 	if r.relationCount <= 0 {
 		r.overflow = true
+		r.sourceDepth = len(r.sourceStack)
+		r.targetDepth = len(r.targetStack)
 		return TernaryFalse
 	}
 	// If source and target are already being compared, consider them related with assumptions
