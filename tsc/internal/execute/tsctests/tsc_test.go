@@ -5487,6 +5487,29 @@ func TestGenerateTrace(t *testing.T) {
 			},
 			commandLineArgs: []string{"--generateTrace", "/home/src/workspaces/project/trace", "--singleThreaded"},
 		},
+		{
+			// Printing the type of x hits a limit that checking the project never does.
+			subScenario: "generateTrace does not trace writing the types file",
+			files: FileMap{
+				"/home/src/workspaces/project/tsconfig.json": stringtestutil.Dedent(`
+				{
+					"compilerOptions": {
+						"strict": true,
+						"noEmit": true,
+						"skipLibCheck": true
+					}
+				}`),
+				"/home/src/workspaces/project/digits.d.ts": stringtestutil.Dedent(`
+				type D = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+				export declare const z: { x: ` + "`${D}${D}${D}${D}${D}${D}`" + ` };
+				`),
+				"/home/src/workspaces/project/main.ts": stringtestutil.Dedent(`
+				import { z } from "./digits";
+				export const q = z;
+				`),
+			},
+			commandLineArgs: []string{"--generateTrace", "/home/src/workspaces/project/trace", "--singleThreaded"},
+		},
 	}
 
 	for _, c := range cases {
