@@ -75,6 +75,7 @@ func NewServer(opts *ServerOptions) *Server {
 		outgoingQueue:         newDynamicQueue[*lsproto.Message](),
 		pendingClientRequests: make(map[jsonrpc.ID]pendingClientRequest),
 		pendingServerRequests: make(map[jsonrpc.ID]chan *lsproto.ResponseMessage),
+		documentConfigs:       make(map[lsproto.DocumentUri]*documentConfigState),
 		cwd:                   opts.Cwd,
 		fs:                    opts.FS,
 		defaultLibraryPath:    opts.DefaultLibraryPath,
@@ -190,6 +191,8 @@ type Server struct {
 	pendingClientRequestsMu sync.Mutex
 	pendingServerRequests   map[jsonrpc.ID]chan *lsproto.ResponseMessage
 	pendingServerRequestsMu sync.Mutex
+	// User preferences per file
+	documentConfigs map[lsproto.DocumentUri]*documentConfigState
 
 	cwd                tspath.RootedDirectoryPath
 	fs                 vfs.FS
@@ -257,6 +260,34 @@ type Server struct {
 	startWatchdog func(parentPID int)
 
 	flakeLogging lsproto.DiagnosticFlakeLogLevel
+}
+
+type documentConfigState struct {
+	preferences *lsutil.UserPreferences
+	done        chan struct{}
+}
+
+func (s *documentConfigState) wait(ctx context.Context) (*lsutil.UserPreferences, error) {
+	if s == nil {
+		return nil, nil
+	}
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case <-s.done:
+		return s.preferences, nil
+	}
+}
+
+func (s *documentConfigState) applyUserPreferences(ctx context.Context, languageService *ls.LanguageService) (*lsutil.UserPreferences, error) {
+	preferences, err := s.wait(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if preferences != nil {
+		languageService.SetUserPreferences(*preferences)
+	}
+	return preferences, nil
 }
 
 type apiSessionState struct {
@@ -858,7 +889,7 @@ func (s *Server) SetLocale(localeString string) {
 	s.localeMu.Unlock()
 }
 
-func (s *Server) RequestConfiguration(ctx context.Context) (lsutil.UserPreferences, error) {
+func (s *Server) RequestConfiguration(ctx context.Context, scopeUri *lsproto.URI) (lsutil.UserPreferences, error) {
 	caps := lsproto.GetClientCapabilities(ctx)
 	if !caps.Workspace.Configuration {
 		if opts := s.initializationOptions; opts.UserPreferences != nil {
@@ -877,16 +908,20 @@ func (s *Server) RequestConfiguration(ctx context.Context) (lsutil.UserPreferenc
 	configs, err := s.sendClientRequest(ctx, lsproto.WorkspaceConfigurationInfo, &lsproto.ConfigurationParams{
 		Items: []*lsproto.ConfigurationItem{
 			{
-				Section: new("js/ts"),
+				ScopeUri: scopeUri,
+				Section:  new("js/ts"),
 			},
 			{
-				Section: new("typescript"),
+				ScopeUri: scopeUri,
+				Section:  new("typescript"),
 			},
 			{
-				Section: new("javascript"),
+				ScopeUri: scopeUri,
+				Section:  new("javascript"),
 			},
 			{
-				Section: new("editor"),
+				ScopeUri: scopeUri,
+				Section:  new("editor"),
 			},
 		},
 	})
@@ -914,6 +949,33 @@ func (s *Server) RequestConfiguration(ctx context.Context) (lsutil.UserPreferenc
 		configMap["editor"],
 	)
 	return lsutil.ParseUserPreferences(configMap), nil
+}
+
+func (s *Server) getOrRequestDocumentConfig(uri lsproto.DocumentUri) *documentConfigState {
+	if state, ok := s.documentConfigs[uri]; ok {
+		return state
+	}
+	return s.requestDocumentConfig(uri)
+}
+
+func (s *Server) requestDocumentConfig(uri lsproto.DocumentUri) *documentConfigState {
+	if !s.clientCapabilities.Workspace.Configuration {
+		return nil
+	}
+	state := &documentConfigState{done: make(chan struct{})}
+	s.documentConfigs[uri] = state
+	ctx := lsproto.WithClientCapabilities(s.backgroundCtx, &s.clientCapabilities)
+	go func() {
+		defer close(state.done)
+		scopeUri := lsproto.URI(uri)
+		preferences, err := s.RequestConfiguration(ctx, &scopeUri)
+		if err != nil {
+			s.logger.Errorf("failed to request configuration for %s: %v", uri, err)
+			return
+		}
+		state.preferences = &preferences
+	}()
+	return state
 }
 
 func (s *Server) Run(ctx context.Context) error {
@@ -1422,12 +1484,16 @@ func (handlers handlerMap) registerLanguageServiceDocumentRequestHandler[Req lsp
 		if err != nil {
 			return nil, err
 		}
+		state := s.getOrRequestDocumentConfig(params.TextDocumentURI())
 		ls, err := s.session.GetLanguageService(ctx, params.TextDocumentURI())
 		if err != nil {
 			return nil, err
 		}
 		return func() error {
 			defer s.recover(req)
+			if _, prefsErr := state.applyUserPreferences(ctx, ls); prefsErr != nil {
+				return prefsErr
+			}
 			resp, lsErr := fn(s, ctx, ls, params)
 			// After any language service request, check if new global diagnostics were
 			// discovered during checking and push updated tsconfig diagnostics if so.
@@ -1449,9 +1515,13 @@ func (handlers handlerMap) registerLanguageServiceWithAutoImportsRequestHandler[
 		if err != nil {
 			return nil, err
 		}
+		state := s.getOrRequestDocumentConfig(params.TextDocumentURI())
 		return s.session.WithLanguageServiceAndSnapshot(ctx, params.TextDocumentURI(), func(languageService *ls.LanguageService, snapshot *project.Snapshot) (func() error, error) {
 			return func() error {
 				defer s.recover(req)
+				if _, prefsErr := state.applyUserPreferences(ctx, languageService); prefsErr != nil {
+					return prefsErr
+				}
 				resp, lsErr := fn(s, ctx, languageService, params)
 				if errors.Is(lsErr, ls.ErrNeedsAutoImports) {
 					languageService, lsErr = s.session.GetLanguageServiceWithAutoImports(ctx, snapshot, params.TextDocumentURI())
@@ -1460,6 +1530,9 @@ func (handlers handlerMap) registerLanguageServiceWithAutoImportsRequestHandler[
 					}
 					if ctx.Err() != nil {
 						return ctx.Err()
+					}
+					if _, prefsErr := state.applyUserPreferences(ctx, languageService); prefsErr != nil {
+						return prefsErr
 					}
 					resp, lsErr = fn(s, ctx, languageService, params)
 					if errors.Is(lsErr, ls.ErrNeedsAutoImports) {
@@ -1541,6 +1614,22 @@ func (c *crossProjectOrchestrator) GetProjectsLoadingProjectTree(ctx context.Con
 			}
 		})
 	}
+}
+
+type renameOrchestrator struct {
+	ls.CrossProjectOrchestrator
+	state *documentConfigState
+}
+
+func (o *renameOrchestrator) GetLanguageServiceForProjectWithFile(ctx context.Context, p ls.Project, uri lsproto.DocumentUri) *ls.LanguageService {
+	languageService := o.CrossProjectOrchestrator.GetLanguageServiceForProjectWithFile(ctx, p, uri)
+	if languageService == nil {
+		return nil
+	}
+	if _, err := o.state.applyUserPreferences(ctx, languageService); err != nil {
+		return nil
+	}
+	return languageService
 }
 
 func (s *Server) getLanguageServiceAndCrossProjectOrchestrator(ctx context.Context, uri lsproto.DocumentUri, req *lsproto.RequestMessage) (*ls.LanguageService, ls.CrossProjectOrchestrator, error) {
@@ -1849,7 +1938,7 @@ func (s *Server) handleInitialized(ctx context.Context, params *lsproto.Initiali
 		ParseCache:          s.parseCache,
 	})
 
-	userPreferences, err := s.RequestConfiguration(ctx)
+	userPreferences, err := s.RequestConfiguration(ctx, nil)
 	if err != nil {
 		return err
 	}
@@ -1917,16 +2006,25 @@ func getInitialWorkspaceRoots(params *lsproto.InitializeParams) []tspath.RootedD
 }
 
 func (s *Server) handleDidChangeWorkspaceConfiguration(ctx context.Context, params *lsproto.DidChangeConfigurationParams) error {
-	if params.Settings == nil {
-		return nil
-	} else if settings, ok := params.Settings.(map[string]any); ok {
+	clear(s.documentConfigs)
+	if settings, ok := params.Settings.(map[string]any); ok {
 		s.session.Configure(lsutil.ParseUserPreferences(settings))
+	}
+	s.session.ScheduleDiagnosticsRefresh()
+	if err := s.RefreshInlayHints(ctx); err != nil {
+		return err
+	}
+	if err := s.RefreshCodeLens(ctx); err != nil {
+		return err
 	}
 	return nil
 }
 
 func (s *Server) handleDidOpen(ctx context.Context, params *lsproto.DidOpenTextDocumentParams) error {
 	s.session.DidOpenFile(ctx, params.TextDocument.Uri, params.TextDocument.Version, params.TextDocument.Text, params.TextDocument.LanguageId)
+	// The client may not be able to apply the correct language-specific settings to a closed document,
+	// so discard any configuration received while it was closed.
+	delete(s.documentConfigs, params.TextDocument.Uri)
 	return nil
 }
 
@@ -1942,6 +2040,7 @@ func (s *Server) handleDidSave(ctx context.Context, params *lsproto.DidSaveTextD
 
 func (s *Server) handleDidClose(ctx context.Context, params *lsproto.DidCloseTextDocumentParams) error {
 	s.session.DidCloseFile(ctx, params.TextDocument.Uri)
+	delete(s.documentConfigs, params.TextDocument.Uri)
 	return nil
 }
 
@@ -2041,8 +2140,12 @@ func (s *Server) handlePrepareRename(ctx context.Context, languageService *ls.La
 }
 
 func (s *Server) handleRename(ctx context.Context, params *lsproto.RenameParams, req *lsproto.RequestMessage) (lsproto.RenameResponse, error) {
+	state := s.getOrRequestDocumentConfig(params.TextDocument.Uri)
 	defaultLs, orchestrator, err := s.getLanguageServiceAndCrossProjectOrchestrator(ctx, params.TextDocument.Uri, req)
 	if err != nil {
+		return lsproto.RenameResponse{}, err
+	}
+	if _, err = state.applyUserPreferences(ctx, defaultLs); err != nil {
 		return lsproto.RenameResponse{}, err
 	}
 	info := defaultLs.GetRenameInfo(ctx, params.NewName, params.TextDocument.Uri, params.Position)
@@ -2074,7 +2177,7 @@ func (s *Server) handleRename(ctx context.Context, params *lsproto.RenameParams,
 		return s.handleWillRenameFilesWorker(ctx, renameFilesParams, req, true /*sendRenameFile*/)
 	}
 
-	return defaultLs.ProvideRename(ctx, params, orchestrator)
+	return defaultLs.ProvideRename(ctx, params, &renameOrchestrator{orchestrator, state})
 }
 
 func (s *Server) handleWillRenameFiles(ctx context.Context, params *lsproto.RenameFilesParams, msg *lsproto.RequestMessage) (lsproto.WillRenameFilesResponse, error) {
@@ -2250,11 +2353,15 @@ func (s *Server) handleCompletionItemResolve(ctx context.Context, params *lsprot
 	} else {
 		uri = lsconv.FileNameToDocumentURI(fileName)
 	}
+	state := s.getOrRequestDocumentConfig(uri)
 	languageService, err := s.session.GetLanguageService(ctx, uri)
 	if err != nil {
 		return nil, err
 	}
 	defer s.recover(reqMsg)
+	if _, err = state.applyUserPreferences(ctx, languageService); err != nil {
+		return nil, err
+	}
 	return languageService.ResolveCompletionItem(ctx, params, data, fileName)
 }
 

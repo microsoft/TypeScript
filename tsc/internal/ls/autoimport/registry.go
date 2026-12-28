@@ -19,6 +19,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/ls/lsutil"
 	"github.com/microsoft/TypeScript/tsc/internal/lsp/lsproto"
 	"github.com/microsoft/TypeScript/tsc/internal/module"
+	"github.com/microsoft/TypeScript/tsc/internal/modulespecifiers"
 	"github.com/microsoft/TypeScript/tsc/internal/packagejson"
 	"github.com/microsoft/TypeScript/tsc/internal/project/dirty"
 	"github.com/microsoft/TypeScript/tsc/internal/project/logging"
@@ -324,6 +325,22 @@ func (d *directory) Clone() *directory {
 	}
 }
 
+type specifierCacheEntry struct {
+	mu          sync.Mutex
+	preferences modulespecifiers.UserPreferences
+	specifiers  *collections.SyncMap[tspath.PathKey, tspath.ModuleSpecifier]
+}
+
+func (e *specifierCacheEntry) getSpecifiers(preferences modulespecifiers.UserPreferences) *collections.SyncMap[tspath.PathKey, tspath.ModuleSpecifier] {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.specifiers == nil || !e.preferences.Equal(preferences) {
+		e.preferences = preferences
+		e.specifiers = &collections.SyncMap[tspath.PathKey, tspath.ModuleSpecifier]{}
+	}
+	return e.specifiers
+}
+
 type Registry struct {
 	caseSensitivity tspath.CaseSensitivity
 	userPreferences lsutil.UserPreferences
@@ -339,7 +356,7 @@ type Registry struct {
 	entrypoints map[tspath.PathKey][]*module.ResolvedEntrypoint
 
 	// specifierCache maps from importing file to target file to specifier.
-	specifierCache map[tspath.PathKey]*collections.SyncMap[tspath.PathKey, tspath.ModuleSpecifier]
+	specifierCache map[tspath.PathKey]*specifierCacheEntry
 }
 
 func NewRegistry(caseSensitivity tspath.CaseSensitivity, preferences lsutil.UserPreferences) *Registry {
@@ -397,9 +414,6 @@ func (r *Registry) Clone(ctx context.Context, change RegistryChange, host Regist
 	builder := newRegistryBuilder(r, host, currentDirectory)
 	if change.UserPreferences != nil {
 		builder.userPreferences = *change.UserPreferences
-		if !builder.userPreferences.ModuleSpecifierPreferences().Equal(r.userPreferences.ModuleSpecifierPreferences()) {
-			builder.specifierCache.Clear()
-		}
 	}
 	builder.updateBucketAndDirectoryExistence(change, logger)
 	builder.markBucketsDirty(change, logger)
@@ -515,7 +529,7 @@ type registryBuilder struct {
 	directories     *dirty.Map[tspath.PathKey, *directory]
 	nodeModules     *dirty.Map[tspath.PathKey, *RegistryBucket]
 	projects        *dirty.Map[ProjectID, *RegistryBucket]
-	specifierCache  *dirty.MapBuilder[tspath.PathKey, *collections.SyncMap[tspath.PathKey, tspath.ModuleSpecifier], *collections.SyncMap[tspath.PathKey, tspath.ModuleSpecifier]]
+	specifierCache  *dirty.MapBuilder[tspath.PathKey, *specifierCacheEntry, *specifierCacheEntry]
 	resolverOptions module.ResolverOptions
 
 	uniquePackageCount int
@@ -582,7 +596,7 @@ func (b *registryBuilder) updateBucketAndDirectoryExistence(change RegistryChang
 		addNeededDirectories(path, fileName)
 
 		if !b.specifierCache.Has(path) {
-			b.specifierCache.Set(path, &collections.SyncMap[tspath.PathKey, tspath.ModuleSpecifier]{})
+			b.specifierCache.Set(path, &specifierCacheEntry{})
 		}
 	}
 
@@ -592,7 +606,7 @@ func (b *registryBuilder) updateBucketAndDirectoryExistence(change RegistryChang
 			neededProjects[projectID] = struct{}{}
 		}
 		if !b.specifierCache.Has(change.RequestedFile) {
-			b.specifierCache.Set(change.RequestedFile, &collections.SyncMap[tspath.PathKey, tspath.ModuleSpecifier]{})
+			b.specifierCache.Set(change.RequestedFile, &specifierCacheEntry{})
 		}
 	}
 
