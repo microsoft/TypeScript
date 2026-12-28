@@ -121,6 +121,7 @@ function getInspectedConfiguration(
         const explicitValue = inspection.workspaceFolderLanguageValue
             ?? inspection.workspaceLanguageValue
             ?? inspection.globalLanguageValue
+            ?? inspection.defaultLanguageValue
             ?? inspection.workspaceFolderValue
             ?? inspection.workspaceValue
             ?? inspection.globalValue;
