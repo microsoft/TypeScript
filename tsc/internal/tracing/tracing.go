@@ -1,6 +1,7 @@
 package tracing
 
 import (
+	"errors"
 	"fmt"
 	"maps"
 	"math"
@@ -438,35 +439,47 @@ func (tr *Tracing) NewTypeTracer(checkerIndex int) Tracer {
 	return tracer
 }
 
+// closeTrace writes the rest of the trace file. Events after this are ignored.
+func (tr *Tracing) closeTrace() error {
+	tr.mu.Lock()
+	defer tr.mu.Unlock()
+
+	if !tr.traceStarted.Load() {
+		return nil
+	}
+	tr.traceStarted.Store(false)
+	defer tr.traceContent.Reset()
+
+	// Surface any buffered flush failure before attempting the final write.
+	if tr.flushErr != nil {
+		return tr.flushErr
+	}
+	// Flush any remaining buffered content and close the JSON array.
+	if err := tr.fs.AppendFile(tr.tracePath, tr.traceContent.String()+"\n]\n"); err != nil {
+		return fmt.Errorf("failed to write trace file: %w", err)
+	}
+	return nil
+}
+
 // StopTracing finalizes the tracing session and writes all output files
 func (tr *Tracing) StopTracing() error {
-	// Dump types from all tracers BEFORE acquiring the lock, because
-	// DumpTypes → buildTypeDescriptor → Display() → TypeToString can
-	// re-enter the checker which calls Push/Pop (which need tr.mu).
+	// Close the trace BEFORE dumping types, because DumpTypes → buildTypeDescriptor →
+	// Display() → TypeToString can re-enter the checker. That work isn't part of the
+	// compilation, so its events must not be recorded.
+	traceErr := tr.closeTrace()
+
+	// Dump types without holding the lock, since the checker may call Push/Pop (which need tr.mu).
 	for _, tracer := range tr.tracers {
 		if err := tracer.DumpTypes(); err != nil {
-			return fmt.Errorf("failed to dump types for checker %d: %w", tracer.checkerIndex, err)
+			return errors.Join(traceErr, fmt.Errorf("failed to dump types for checker %d: %w", tracer.checkerIndex, err))
 		}
+	}
+	if traceErr != nil {
+		return traceErr
 	}
 
 	tr.mu.Lock()
 	defer tr.mu.Unlock()
-
-	// Close the trace file(s)
-	if tr.traceStarted.Load() {
-		// Surface any buffered flush failure before attempting the final write.
-		if tr.flushErr != nil {
-			tr.traceContent.Reset()
-			tr.traceStarted.Store(false)
-			return tr.flushErr
-		}
-		// Flush any remaining buffered content and close the JSON array.
-		if err := tr.fs.AppendFile(tr.tracePath, tr.traceContent.String()+"\n]\n"); err != nil {
-			return fmt.Errorf("failed to write trace file: %w", err)
-		}
-		tr.traceContent.Reset()
-		tr.traceStarted.Store(false)
-	}
 
 	// Sort legend entries by typesPath for deterministic output
 	slices.SortFunc(tr.legend, func(a, b TraceRecord) int {
