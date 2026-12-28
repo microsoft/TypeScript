@@ -1412,14 +1412,14 @@ var handlers = sync.OnceValue(func() handlerMap {
 
 	handlers.registerMultiProjectReferenceRequestHandler(lsproto.TextDocumentReferencesInfo, (*ls.LanguageService).ProvideReferences)
 	handlers.registerMultiProjectReferenceRequestHandler(lsproto.TextDocumentVSReferencesInfo, (*ls.LanguageService).ProvideVSReferences)
-	handlers.registerRequestHandler(lsproto.TextDocumentRenameInfo, (*Server).handleRename)
+	handlers.registerAsyncRequestHandler(lsproto.TextDocumentRenameInfo, (*Server).handleRename)
 	handlers.registerMultiProjectReferenceRequestHandler(lsproto.TextDocumentImplementationInfo, (*ls.LanguageService).ProvideImplementations)
 
 	handlers.registerRequestHandler(lsproto.CallHierarchyIncomingCallsInfo, (*Server).handleCallHierarchyIncomingCalls)
 	handlers.registerRequestHandler(lsproto.CallHierarchyOutgoingCallsInfo, (*Server).handleCallHierarchyOutgoingCalls)
 
 	handlers.registerRequestHandler(lsproto.WorkspaceSymbolInfo, (*Server).handleWorkspaceSymbol)
-	handlers.registerRequestHandler(lsproto.CompletionItemResolveInfo, (*Server).handleCompletionItemResolve)
+	handlers.registerAsyncRequestHandler(lsproto.CompletionItemResolveInfo, (*Server).handleCompletionItemResolve)
 	handlers.registerRequestHandler(lsproto.CodeLensResolveInfo, (*Server).handleCodeLensResolve)
 	handlers.registerLanguageServiceDocumentRequestHandler(lsproto.TextDocumentSemanticTokensFullInfo, (*Server).handleSemanticTokensFull)
 	handlers.registerLanguageServiceDocumentRequestHandler(lsproto.TextDocumentSemanticTokensRangeInfo, (*Server).handleSemanticTokensRange)
@@ -1475,6 +1475,37 @@ func (handlers handlerMap) registerRequestHandler[Req, Resp any](
 			return nil, ctx.Err()
 		}
 		return nil, s.sendResult(req.ID, resp)
+	}
+}
+
+func (handlers handlerMap) registerAsyncRequestHandler[Req, Resp any](
+	info lsproto.RequestInfo[Req, Resp],
+	fn func(*Server, context.Context, Req, *lsproto.RequestMessage) (func() (Resp, error), error),
+) {
+	handlers[info.Method] = func(s *Server, ctx context.Context, req *lsproto.RequestMessage) (func() error, error) {
+		if s.session == nil {
+			return nil, lsproto.ErrorCodeServerNotInitialized
+		}
+
+		params, err := req.UnmarshalParams[Req]()
+		if err != nil {
+			return nil, err
+		}
+		doAsyncWork, err := fn(s, ctx, params, req)
+		if err != nil {
+			return nil, err
+		}
+		return func() error {
+			defer s.recover(req)
+			resp, asyncWorkErr := doAsyncWork()
+			if asyncWorkErr != nil {
+				return asyncWorkErr
+			}
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			return s.sendResult(req.ID, resp)
+		}, nil
 	}
 }
 
@@ -2139,45 +2170,47 @@ func (s *Server) handlePrepareRename(ctx context.Context, languageService *ls.La
 	}, nil
 }
 
-func (s *Server) handleRename(ctx context.Context, params *lsproto.RenameParams, req *lsproto.RequestMessage) (lsproto.RenameResponse, error) {
+func (s *Server) handleRename(ctx context.Context, params *lsproto.RenameParams, req *lsproto.RequestMessage) (func() (lsproto.RenameResponse, error), error) {
 	state := s.getOrRequestDocumentConfig(params.TextDocument.Uri)
 	defaultLs, orchestrator, err := s.getLanguageServiceAndCrossProjectOrchestrator(ctx, params.TextDocument.Uri, req)
 	if err != nil {
-		return lsproto.RenameResponse{}, err
+		return nil, err
 	}
-	if _, err = state.applyUserPreferences(ctx, defaultLs); err != nil {
-		return lsproto.RenameResponse{}, err
-	}
-	info := defaultLs.GetRenameInfo(ctx, params.NewName, params.TextDocument.Uri, params.Position)
-	if info.CanRename && info.FileToRename != "" {
-		// We send a `willRenameFiles` request if the client allows;
-		// otherwise we directly compute the edits for renaming the file.
-		if ls.ClientSupportsWillRenameFiles(ctx) {
-			documentChanges := []lsproto.TextDocumentEditOrCreateFileOrRenameFileOrDeleteFile{
-				{
-					RenameFile: &lsproto.RenameFile{
-						Kind:   lsproto.StringLiteralRename{},
-						OldUri: lsconv.PathToDocumentURI(info.FileToRename),
-						NewUri: lsconv.PathToDocumentURI(info.NewFileName),
+	return func() (lsproto.RenameResponse, error) {
+		if _, prefsErr := state.applyUserPreferences(ctx, defaultLs); prefsErr != nil {
+			return lsproto.RenameResponse{}, prefsErr
+		}
+		info := defaultLs.GetRenameInfo(ctx, params.NewName, params.TextDocument.Uri, params.Position)
+		if info.CanRename && info.FileToRename != "" {
+			// We send a `willRenameFiles` request if the client allows;
+			// otherwise we directly compute the edits for renaming the file.
+			if ls.ClientSupportsWillRenameFiles(ctx) {
+				documentChanges := []lsproto.TextDocumentEditOrCreateFileOrRenameFileOrDeleteFile{
+					{
+						RenameFile: &lsproto.RenameFile{
+							Kind:   lsproto.StringLiteralRename{},
+							OldUri: lsconv.PathToDocumentURI(info.FileToRename),
+							NewUri: lsconv.PathToDocumentURI(info.NewFileName),
+						},
 					},
-				},
+				}
+				return lsproto.WorkspaceEditOrNull{
+					WorkspaceEdit: &lsproto.WorkspaceEdit{
+						DocumentChanges: &documentChanges,
+					},
+				}, nil
 			}
-			return lsproto.WorkspaceEditOrNull{
-				WorkspaceEdit: &lsproto.WorkspaceEdit{
-					DocumentChanges: &documentChanges,
-				},
-			}, nil
+			renameFilesParams := &lsproto.RenameFilesParams{
+				Files: []*lsproto.FileRename{{
+					OldUri: lsconv.PathToDocumentURI(info.FileToRename),
+					NewUri: lsconv.PathToDocumentURI(info.NewFileName),
+				}},
+			}
+			return s.handleWillRenameFilesWorker(ctx, renameFilesParams, req, true /*sendRenameFile*/)
 		}
-		renameFilesParams := &lsproto.RenameFilesParams{
-			Files: []*lsproto.FileRename{{
-				OldUri: lsconv.PathToDocumentURI(info.FileToRename),
-				NewUri: lsconv.PathToDocumentURI(info.NewFileName),
-			}},
-		}
-		return s.handleWillRenameFilesWorker(ctx, renameFilesParams, req, true /*sendRenameFile*/)
-	}
 
-	return defaultLs.ProvideRename(ctx, params, &renameOrchestrator{orchestrator, state})
+		return defaultLs.ProvideRename(ctx, params, &renameOrchestrator{orchestrator, state})
+	}, nil
 }
 
 func (s *Server) handleWillRenameFiles(ctx context.Context, params *lsproto.RenameFilesParams, msg *lsproto.RequestMessage) (lsproto.WillRenameFilesResponse, error) {
@@ -2335,7 +2368,7 @@ func (s *Server) handleCompletion(ctx context.Context, languageService *ls.Langu
 	)
 }
 
-func (s *Server) handleCompletionItemResolve(ctx context.Context, params *lsproto.CompletionItem, reqMsg *lsproto.RequestMessage) (lsproto.CompletionResolveResponse, error) {
+func (s *Server) handleCompletionItemResolve(ctx context.Context, params *lsproto.CompletionItem, _ *lsproto.RequestMessage) (func() (lsproto.CompletionResolveResponse, error), error) {
 	data := params.Data
 	if data == nil {
 		return nil, errors.New("completion item data is nil")
@@ -2358,11 +2391,12 @@ func (s *Server) handleCompletionItemResolve(ctx context.Context, params *lsprot
 	if err != nil {
 		return nil, err
 	}
-	defer s.recover(reqMsg)
-	if _, err = state.applyUserPreferences(ctx, languageService); err != nil {
-		return nil, err
-	}
-	return languageService.ResolveCompletionItem(ctx, params, data, fileName)
+	return func() (lsproto.CompletionResolveResponse, error) {
+		if _, prefsErr := state.applyUserPreferences(ctx, languageService); prefsErr != nil {
+			return nil, prefsErr
+		}
+		return languageService.ResolveCompletionItem(ctx, params, data, fileName)
+	}, nil
 }
 
 func (s *Server) handleDocumentFormat(ctx context.Context, ls *ls.LanguageService, params *lsproto.DocumentFormattingParams) (lsproto.DocumentFormattingResponse, error) {
