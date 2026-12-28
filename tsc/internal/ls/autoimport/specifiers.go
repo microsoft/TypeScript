@@ -56,7 +56,7 @@ func (v *View) GetModuleSpecifier(
 		}
 	}
 
-	cache := v.registry.specifierCache[v.importingFilePath]
+	cache := v.registry.specifierCache[v.importingFilePath].getSpecifiers(userPreferences)
 	if export.PackageName == "" {
 		if specifier, ok := cache.Load(export.Path); ok {
 			if specifier == "" {

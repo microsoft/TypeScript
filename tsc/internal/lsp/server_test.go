@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/microsoft/TypeScript/tsc/internal/bundled"
+	"github.com/microsoft/TypeScript/tsc/internal/json"
 	"github.com/microsoft/TypeScript/tsc/internal/jsonrpc"
 	"github.com/microsoft/TypeScript/tsc/internal/lsp/lsproto"
 	"github.com/microsoft/TypeScript/tsc/internal/project"
@@ -247,5 +248,74 @@ func TestWriteLoopRecoversFromUnserializableResponse(t *testing.T) {
 	}
 	if !sawGood {
 		t.Errorf("did not receive the subsequent well-formed response (write loop likely died)")
+	}
+}
+
+func TestDispatchDoesNotWaitForDocumentConfiguration(t *testing.T) {
+	t.Parallel()
+
+	if !bundled.Embedded {
+		t.Skip("bundled files are not embedded")
+	}
+
+	requests := map[lsproto.Method]any{
+		lsproto.MethodTextDocumentRename: &lsproto.RenameParams{
+			TextDocument: lsproto.TextDocumentIdentifier{Uri: "file:///test/index.ts"},
+			Position:     lsproto.Position{Line: 0, Character: 6},
+			NewName:      "y",
+		},
+		lsproto.MethodCompletionItemResolve: &lsproto.CompletionItem{
+			Label: "x",
+			Data:  &lsproto.CompletionItemData{FileName: "/test/index.ts", Name: "x"},
+		},
+	}
+
+	for method, params := range requests {
+		t.Run(string(method), func(t *testing.T) {
+			t.Parallel()
+
+			fs := bundled.WrapFS(vfstest.FromMap(map[string]string{
+				"/test/tsconfig.json": "{}",
+				"/test/index.ts":      "const x = 1;",
+			}, tspath.CaseInsensitive))
+			// Nothing reads the outgoing queue, so the configuration request is never answered.
+			server := NewServer(&ServerOptions{
+				In:                 shutdownTestReader{},
+				Out:                shutdownTestWriter{},
+				Err:                io.Discard,
+				Cwd:                "/test",
+				FS:                 fs,
+				DefaultLibraryPath: bundled.LibPath(),
+			})
+			server.backgroundCtx = t.Context()
+			server.clientCapabilities.Workspace.Configuration = true
+			server.session = project.NewSession(&project.SessionInit{
+				BackgroundCtx: t.Context(),
+				Options: &project.SessionOptions{
+					CurrentDirectory:   "/test",
+					DefaultLibraryPath: bundled.LibPath(),
+					PositionEncoding:   lsproto.PositionEncodingKindUTF8,
+				},
+				FS:     fs,
+				Logger: server.logger,
+			})
+			defer server.session.Close()
+			server.session.DidOpenFile(t.Context(), "file:///test/index.ts", 1, "const x = 1;", lsproto.LanguageKindTypeScript)
+
+			rawParams, err := json.Marshal(params)
+			assert.NilError(t, err)
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			doAsyncWork, err := server.handleRequestOrNotification(ctx, &lsproto.RequestMessage{
+				ID:     lsproto.NewID(lsproto.IntegerOrString{Integer: new(int32(1))}),
+				Method: method,
+				Params: json.Value(rawParams),
+			})
+			assert.NilError(t, err)
+			assert.Assert(t, doAsyncWork != nil)
+
+			cancel()
+			assert.ErrorIs(t, doAsyncWork(), context.Canceled)
+		})
 	}
 }

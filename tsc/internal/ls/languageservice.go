@@ -46,6 +46,10 @@ func (l *LanguageService) UserPreferences() lsutil.UserPreferences {
 	return l.activeConfig
 }
 
+func (l *LanguageService) SetUserPreferences(preferences lsutil.UserPreferences) {
+	l.activeConfig = preferences
+}
+
 func (l *LanguageService) FormatOptions() lsutil.FormatCodeSettings {
 	return l.activeConfig.FormatCodeSettings
 }
@@ -95,7 +99,10 @@ func (l *LanguageService) getPreparedAutoImportView(fromFile *ast.SourceFile, ty
 	if canonical := fromFile.CanonicalSourceFile(); canonical != nil {
 		registryFile = canonical
 	}
-	if !registry.IsPreparedForImportingFile(registryFile.FileName(), l.projectID, l.UserPreferences()) {
+	// !!! the registry is built with the workspace preferences, so autoImportFileExcludePatterns and
+	// autoImportEntrypointDirectorySearch set for this file are ignored
+	workspacePreferences := l.host.GetPreferences(registryFile.FileName().AsString())
+	if !registry.IsPreparedForImportingFile(registryFile.FileName(), l.projectID, workspacePreferences) {
 		return nil, ErrNeedsAutoImports
 	}
 
