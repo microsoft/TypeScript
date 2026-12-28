@@ -642,3 +642,17 @@ func TestParseBuildCommandLine(t *testing.T) {
 		testCase.createSubScenario("parseBuildOptions").assertBuildParseResultWithTsBaseline(t, nil)
 	}
 }
+
+func TestParseBuildCommandLineRelativePaths(t *testing.T) {
+	t.Parallel()
+
+	parsed := tsoptions.ParseBuildCommandLine(
+		[]string{"--generateTrace", "trace", "--pprofDir", "../profile"},
+		osvfs.FS(),
+		tspath.RootedDirectoryPathFromAbsolute("/home/project"),
+	)
+
+	assert.Equal(t, len(parsed.Errors), 0)
+	assert.Equal(t, parsed.CompilerOptions.GenerateTrace.AsString(), "/home/project/trace")
+	assert.Equal(t, parsed.CompilerOptions.PprofDir.AsString(), "/home/profile")
+}
