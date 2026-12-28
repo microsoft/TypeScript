@@ -176,6 +176,10 @@ func StartTracing(fs vfs.FS, traceDir tspath.RootedDirectoryPath, configFilePath
 	tr.traceContent.WriteString(",\n")
 	tr.writeEvent(traceEvent{PID: 1, TID: mainThreadID, PH: "M", Cat: "disabled-by-default-devtools.timeline", TS: metaTs, Name: "TracingStartedInBrowser"})
 
+	if err := tr.removeStaleTypesFiles(); err != nil {
+		return nil, fmt.Errorf("failed to remove types files of an earlier trace: %w", err)
+	}
+
 	// Truncate any existing trace file with the header so subsequent AppendFile
 	// calls extend a clean file.
 	if err := tr.fs.WriteFile(tr.tracePath, tr.traceContent.String()); err != nil {
@@ -184,6 +188,25 @@ func StartTracing(fs vfs.FS, traceDir tspath.RootedDirectoryPath, configFilePath
 	tr.traceContent.Reset()
 
 	return tr, nil
+}
+
+func typesFileName(checkerIndex int) string {
+	return fmt.Sprintf("types_%d.json", checkerIndex)
+}
+
+// removeStaleTypesFiles removes the types files of an earlier trace in the same directory,
+// which may have used more checkers than this one.
+func (tr *Tracing) removeStaleTypesFiles() error {
+	for _, name := range tr.fs.GetAccessibleEntries(tr.traceDir).Files {
+		index, err := strconv.Atoi(strings.TrimSuffix(strings.TrimPrefix(name, "types_"), ".json"))
+		if err != nil || index < 0 || name != typesFileName(index) {
+			continue
+		}
+		if err := tr.fs.Remove(tspath.RootedPath(tr.traceDir.ResolveFile(name))); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // timestamp returns the current timestamp in microseconds.
@@ -421,7 +444,7 @@ func (tr *Tracing) NewTypeTracer(checkerIndex int) Tracer {
 	tr.mu.Lock()
 	defer tr.mu.Unlock()
 
-	typesPath := tr.traceDir.ResolveFile(fmt.Sprintf("types_%d.json", checkerIndex))
+	typesPath := tr.traceDir.ResolveFile(typesFileName(checkerIndex))
 	tracer := &typeTracer{
 		fs:           tr.fs,
 		checkerIndex: checkerIndex,
