@@ -5487,6 +5487,34 @@ func TestGenerateTrace(t *testing.T) {
 			},
 			commandLineArgs: []string{"--generateTrace", "/home/src/workspaces/project/trace", "--singleThreaded"},
 		},
+		{
+			subScenario: "generateTrace with build writes a trace for every project",
+			files: FileMap{
+				"/home/src/workspaces/solution/tsconfig.json": stringtestutil.Dedent(`
+				{
+					"files": [],
+					"references": [{ "path": "app" }]
+				}`),
+				"/home/src/workspaces/solution/lib/tsconfig.json": stringtestutil.Dedent(`
+				{
+					"compilerOptions": { "composite": true },
+					"files": ["lib.ts"]
+				}`),
+				"/home/src/workspaces/solution/lib/lib.ts": `export const lib = { a: 1 };`,
+				"/home/src/workspaces/solution/app/tsconfig.json": stringtestutil.Dedent(`
+				{
+					"compilerOptions": { "composite": true },
+					"files": ["app.ts"],
+					"references": [{ "path": "../lib" }]
+				}`),
+				"/home/src/workspaces/solution/app/app.ts": stringtestutil.Dedent(`
+				import { lib } from "../lib/lib";
+				export const app = lib;
+				`),
+			},
+			cwd:             "/home/src/workspaces/solution",
+			commandLineArgs: []string{"--build", "--generateTrace", "/home/src/workspaces/solution/trace", "--singleThreaded"},
+		},
 	}
 
 	for _, c := range cases {

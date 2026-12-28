@@ -19,6 +19,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/execute/tsc"
 	"github.com/microsoft/TypeScript/tsc/internal/execute/watchmanager"
 	"github.com/microsoft/TypeScript/tsc/internal/fswatch"
+	"github.com/microsoft/TypeScript/tsc/internal/tracing"
 	"github.com/microsoft/TypeScript/tsc/internal/tsoptions"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
 	"github.com/microsoft/TypeScript/tsc/internal/vfs/cachedvfs"
@@ -34,6 +35,19 @@ type OrchestratorResult struct {
 	Errors        []*ast.Diagnostic
 	Statistics    tsc.Statistics
 	FilesToDelete []tspath.RootedFilePath
+	traceLegends  collections.OrderedMap[tspath.RootedDirectoryPath, []tracing.TraceRecord]
+}
+
+func (b *OrchestratorResult) addTraceLegend(traceDir tspath.RootedDirectoryPath, legend []tracing.TraceRecord) {
+	b.traceLegends.Set(traceDir, append(b.traceLegends.GetOrZero(traceDir), legend...))
+}
+
+func (b *OrchestratorResult) writeTraceLegends(o *Orchestrator) {
+	for traceDir, legend := range b.traceLegends.Entries() {
+		if err := tracing.WriteLegend(o.opts.Sys.FS(), traceDir, legend); err != nil {
+			fmt.Fprintf(o.opts.Sys.Writer(), "Warning: Failed to stop tracing: %v\n", err)
+		}
+	}
 }
 
 func (b *OrchestratorResult) report(o *Orchestrator) {
@@ -266,6 +280,7 @@ func (o *Orchestrator) setupBuildTask(
 		task.built = make(chan struct{})
 		task.done = make(chan struct{})
 		o.order = append(o.order, task)
+		task.number = len(o.order)
 	}
 	if o.opts.Command.CompilerOptions.Watch.IsTrue() && downStream != nil {
 		task.downStream = append(task.downStream, downStream)
@@ -1003,6 +1018,7 @@ func (o *Orchestrator) buildOrCleanOrder(ctx context.Context, order []*BuildTask
 			o.buildOrCleanProject(ctx, task, path)
 		})
 		<-reported
+		buildResult.writeTraceLegends(o)
 	} else {
 		// Circularity errors prevent any project from being built
 		buildResult.Result.Status = tsc.ExitStatusProjectReferenceCycle_OutputsSkipped

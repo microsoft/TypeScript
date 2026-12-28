@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"maps"
 	"math"
+	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -93,8 +94,6 @@ type traceEvent struct {
 // duration crosses a 10ms sampling boundary.
 const sampleInterval = 10 * time.Millisecond
 
-const traceFileName = "trace.json"
-
 const (
 	mainThreadID           = 1
 	firstSyntheticThreadID = 2
@@ -115,6 +114,7 @@ type Tracing struct {
 	traceDir         tspath.RootedDirectoryPath
 	tracePath        tspath.RootedFilePath
 	configFilePath   string
+	buildSuffix      string // when tracing a project of a build, makes its file names unique
 	legend           []TraceRecord
 	tracers          []*typeTracer
 	traceContent     strings.Builder
@@ -150,11 +150,27 @@ const (
 // When deterministic is true, timestamps use a monotonic counter instead of
 // real wall-clock time, producing stable output for test baselines.
 func StartTracing(fs vfs.FS, traceDir tspath.RootedDirectoryPath, configFilePath string, deterministic bool) (*Tracing, error) {
+	return startTracing(fs, traceDir, configFilePath, deterministic, "" /*buildSuffix*/)
+}
+
+// StartBuildTracing creates a tracing session for one project of a build. Projects can be built
+// at the same time, so each has its own files. They share a legend, which the caller has to write
+// with WriteLegend.
+func StartBuildTracing(fs vfs.FS, traceDir tspath.RootedDirectoryPath, configFilePath string, deterministic bool, projectNumber int) (*Tracing, error) {
+	pid := os.Getpid() //nolint:forbidigo
+	if deterministic {
+		pid = 1
+	}
+	return startTracing(fs, traceDir, configFilePath, deterministic, fmt.Sprintf(".%d-%d", pid, projectNumber))
+}
+
+func startTracing(fs vfs.FS, traceDir tspath.RootedDirectoryPath, configFilePath string, deterministic bool, buildSuffix string) (*Tracing, error) {
 	tr := &Tracing{
 		fs:             fs,
 		traceDir:       traceDir,
-		tracePath:      traceDir.ResolveFile(traceFileName),
+		tracePath:      traceDir.ResolveFile(fmt.Sprintf("trace%s.json", buildSuffix)),
 		configFilePath: configFilePath,
+		buildSuffix:    buildSuffix,
 		legend:         []TraceRecord{},
 		tracers:        []*typeTracer{},
 		threadIDs:      make(map[traceThreadKey]int),
@@ -421,7 +437,7 @@ func (tr *Tracing) NewTypeTracer(checkerIndex int) Tracer {
 	tr.mu.Lock()
 	defer tr.mu.Unlock()
 
-	typesPath := tr.traceDir.ResolveFile(fmt.Sprintf("types_%d.json", checkerIndex))
+	typesPath := tr.traceDir.ResolveFile(fmt.Sprintf("types%s_%d.json", tr.buildSuffix, checkerIndex))
 	tracer := &typeTracer{
 		fs:           tr.fs,
 		checkerIndex: checkerIndex,
@@ -473,16 +489,26 @@ func (tr *Tracing) StopTracing() error {
 		return strings.Compare(a.TypesPath, b.TypesPath)
 	})
 
-	// Write the legend file
-	legendPath := tr.traceDir.ResolveFile("legend.json")
-	legendData, err := json.MarshalIndent(tr.legend, "", "  ")
+	if tr.buildSuffix != "" {
+		return nil
+	}
+	return WriteLegend(tr.fs, tr.traceDir, tr.legend)
+}
+
+// Legend returns the files that belong to this session. Only valid after StopTracing.
+func (tr *Tracing) Legend() []TraceRecord {
+	return tr.legend
+}
+
+// WriteLegend writes the legend file, which lists the files of every session in the directory.
+func WriteLegend(fs vfs.FS, traceDir tspath.RootedDirectoryPath, legend []TraceRecord) error {
+	legendData, err := json.MarshalIndent(legend, "", "  ")
 	if err != nil {
 		return fmt.Errorf("failed to marshal legend file: %w", err)
 	}
-	if err := tr.fs.WriteFile(legendPath, string(legendData)); err != nil {
+	if err := fs.WriteFile(traceDir.ResolveFile("legend.json"), string(legendData)); err != nil {
 		return fmt.Errorf("failed to write legend file: %w", err)
 	}
-
 	return nil
 }
 
