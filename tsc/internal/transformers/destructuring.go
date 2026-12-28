@@ -340,6 +340,11 @@ func (f *flattener) flattenObjectBindingOrAssignmentPattern(parent *ast.Node, pa
 	var computedTempVariables []*ast.Node
 	for i, element := range elements {
 		if ast.GetRestIndicatorOfBindingOrAssignmentElement(element) == nil {
+			// A method or other invalid element has no assignment target.
+			// Skip it before reading the target or property name.
+			if ast.GetTargetOfBindingOrAssignmentElement(element) == nil {
+				continue
+			}
 			propertyName := ast.TryGetPropertyNameOfBindingOrAssignmentElement(element)
 			if f.level >= FlattenLevelObjectRest &&
 				element.SubtreeFacts()&(ast.SubtreeContainsRestOrSpread|ast.SubtreeContainsObjectRestOrSpread) == 0 &&
@@ -352,7 +357,7 @@ func (f *flattener) flattenObjectBindingOrAssignmentPattern(parent *ast.Node, pa
 					bindingElements = nil
 				}
 				rhsValue := f.createDestructuringPropertyAccess(value, propertyName)
-				if ast.IsComputedPropertyName(propertyName) {
+				if propertyName != nil && ast.IsComputedPropertyName(propertyName) {
 					computedTempVariables = append(computedTempVariables, rhsValue.AsElementAccessExpression().ArgumentExpression)
 				}
 				f.flattenBindingOrAssignmentElement(element, rhsValue, element.Loc, false)
