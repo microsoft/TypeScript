@@ -379,26 +379,6 @@ function withLongPathPrefix(exePath: string): string {
     return exePath;
 }
 
-export function getLanguageForUri(uri: vscode.Uri): string | undefined {
-    const ext = path.posix.extname(uri.path);
-    switch (ext) {
-        case ".ts":
-        case ".mts":
-        case ".cts":
-            return "typescript";
-        case ".js":
-        case ".mjs":
-        case ".cjs":
-            return "javascript";
-        case ".tsx":
-            return "typescriptreact";
-        case ".jsx":
-            return "javascriptreact";
-        default:
-            return undefined;
-    }
-}
-
 /**
  * Read a setting following the standard `js/ts > [typescript|javascript]` precedence:
  * the unified `js/ts.<key>` setting wins if explicitly set at any scope, otherwise

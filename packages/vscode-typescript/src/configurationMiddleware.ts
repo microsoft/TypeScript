@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 
 import type { ConfigurationMiddleware } from "vscode-languageclient";
 import type { MessageSignature } from "vscode-languageserver-protocol";
+import { getLanguageForUri } from "./languageForUri";
 
 /**
  * Configuration middleware for the TypeScript language server.
@@ -32,7 +33,7 @@ const configAliases = [
 ] as const;
 
 /**
- * Build a single merged configuration object from all config sections.
+ * Build a single merged configuration object from config sections.
  *
  * For each key, the value is chosen with this precedence (highest first):
  *   1. js/ts explicit  2. typescript explicit  3. javascript explicit
@@ -41,9 +42,9 @@ const configAliases = [
  * This ensures user-set values always win, and declared-but-unset settings
  * still get their default with the right section precedence.
  */
-function getMergedConfiguration(resource: vscode.Uri | undefined): Record<string, any> {
-    const configs = configSections.map(section => getInspectedConfiguration(section, resource));
-    const legacyNativePreviewConfig = getInspectedConfiguration("typescript.native-preview", resource);
+function getMergedConfiguration(scope: vscode.ConfigurationScope | undefined): Record<string, any> {
+    const configs = getConfigSectionsToMerge(scope).map(section => getInspectedConfiguration(section, scope));
+    const legacyNativePreviewConfig = getInspectedConfiguration("typescript.native-preview", scope);
 
     // Defaults: javascript < typescript < js/ts
     let defaults: Record<string, any> = Object.create(null);
@@ -79,6 +80,17 @@ function getMergedConfiguration(resource: vscode.Uri | undefined): Record<string
     return deepMerge(defaults, explicit);
 }
 
+function getConfigSectionsToMerge(scope: vscode.ConfigurationScope | undefined): string[] {
+    const languageId = scope && "languageId" in scope ? scope.languageId : undefined;
+    if (languageId === "javascript" || languageId === "javascriptreact") {
+        return ["js/ts", "javascript"];
+    }
+    if (languageId === "typescript" || languageId === "typescriptreact") {
+        return ["js/ts", "typescript"];
+    }
+    return configSections;
+}
+
 /**
  * Given a configuration section name (e.g., "typescript"), use vscode's
  * inspect API to collect both explicitly-set values and default values,
@@ -86,9 +98,9 @@ function getMergedConfiguration(resource: vscode.Uri | undefined): Record<string
  */
 function getInspectedConfiguration(
     section: string,
-    resource: vscode.Uri | undefined,
+    scope: vscode.ConfigurationScope | undefined,
 ): { explicit: Record<string, any> | null; defaults: Record<string, any> | null; } {
-    const config = vscode.workspace.getConfiguration(section, resource);
+    const config = vscode.workspace.getConfiguration(section, scope);
     // Use Object.create(null) so these objects have no prototype to pollute.
     const explicit: Record<string, any> = Object.create(null);
     const defaults: Record<string, any> = Object.create(null);
@@ -105,12 +117,12 @@ function getInspectedConfiguration(
 
         // Pick the most specific explicitly-set value.
         // Language-specific overrides (e.g. [typescript]) take precedence
-        // over non-language values at the same scope.
+        // over non-language values.
         const explicitValue = inspection.workspaceFolderLanguageValue
-            ?? inspection.workspaceFolderValue
             ?? inspection.workspaceLanguageValue
-            ?? inspection.workspaceValue
             ?? inspection.globalLanguageValue
+            ?? inspection.workspaceFolderValue
+            ?? inspection.workspaceValue
             ?? inspection.globalValue;
 
         if (explicitValue !== undefined) {
@@ -248,23 +260,33 @@ function toJSONObject(obj: any): any {
     return obj;
 }
 
+function getConfigurationScope(uri: vscode.Uri): vscode.ConfigurationScope {
+    const document = vscode.workspace.textDocuments.find(document => document.uri.toString() === uri.toString());
+    if (document) {
+        return document;
+    }
+    const languageId = getLanguageForUri(uri);
+    return languageId ? { uri, languageId } : uri;
+}
+
 const configSectionsSet: ReadonlySet<string> = new Set<string>(configSections);
 
 /**
  * Intercepts workspace/configuration requests. For items requesting one of
  * the JS/TS config sections, returns the merged explicit configuration
- * (js/ts > typescript > javascript). For any other section, delegates to
- * the default handler via `next`.
+ * (js/ts > typescript > javascript). For `editor`, returns the settings of
+ * the requested file. For any other section, delegates to the default
+ * handler via `next`.
  */
 export const configurationMiddleware: ConfigurationMiddleware = {
     async configuration(params, token, next) {
-        const hasNonJsTs = params.items.some(
-            item => item.section === undefined || !configSectionsSet.has(item.section),
+        const hasUnknownSection = params.items.some(
+            item => item.section === undefined || (item.section !== "editor" && !configSectionsSet.has(item.section)),
         );
 
-        // If all items are JS/TS sections, no need to call next.
+        // If all sections are known, no need to call next.
         let defaultResults: any[] | undefined;
-        if (hasNonJsTs) {
+        if (hasUnknownSection) {
             const res = await next(params, token);
             if (Array.isArray(res)) {
                 defaultResults = res;
@@ -277,16 +299,21 @@ export const configurationMiddleware: ConfigurationMiddleware = {
             const key = resource?.toString() ?? "";
             let cached = mergedCache.get(key);
             if (cached === undefined) {
-                cached = getMergedConfiguration(resource);
+                const scope = resource ? getConfigurationScope(resource) : undefined;
+                cached = getMergedConfiguration(scope);
                 mergedCache.set(key, cached);
             }
             return cached;
         }
 
         const result: any[] = params.items.map((item, i) => {
+            const resource = item.scopeUri ? vscode.Uri.parse(item.scopeUri) : undefined;
             if (item.section !== undefined && configSectionsSet.has(item.section)) {
-                const resource = item.scopeUri ? vscode.Uri.parse(item.scopeUri) : undefined;
                 return getMergedCached(resource);
+            }
+            if (item.section === "editor") {
+                const scope = resource ? getConfigurationScope(resource) : undefined;
+                return toJSONObject(vscode.workspace.getConfiguration(undefined, scope).get("editor"));
             }
             return defaultResults?.[i] ?? null;
         });

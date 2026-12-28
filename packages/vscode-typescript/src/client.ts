@@ -30,6 +30,7 @@ import { registerMultiDocumentHighlightFeature } from "./languageFeatures/docume
 import { registerHoverFeature } from "./languageFeatures/hover";
 import { registerOnAutoInsertFeature } from "./languageFeatures/onAutoInsert";
 import { registerSourceDefinitionFeature } from "./languageFeatures/sourceDefinition";
+import { getLanguageForUri } from "./languageForUri";
 import type { LspMiddlewareRegistry } from "./lspMiddleware";
 import * as tr from "./telemetryReporting";
 import { isSameTypeScriptInstallation } from "./tsdkPackage";
@@ -41,7 +42,6 @@ import {
     languageClientName,
     readConfigWithLegacyFallback,
 } from "./util";
-import { getLanguageForUri } from "./util";
 
 // Registration IDs the server uses for content mapper capabilities all share this prefix (see
 // RegisterContentMapperExtensions in internal/lsp/server.go). The extension watches for these dynamic
