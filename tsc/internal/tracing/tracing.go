@@ -755,7 +755,7 @@ func getLocation(node *ast.Node) *Location {
 	endLine, endChar := scanner.GetECMALineAndUTF16CharacterOfPosition(file, node.End())
 
 	return &Location{
-		Path: tspath.CaseInsensitive.PathKey(tspath.RootedPath(file.FileName())).AsString(),
+		Path: file.FileName().AsString(),
 		Start: &LineAndChar{
 			Line:      startLine + 1,
 			Character: int(startChar) + 1,
