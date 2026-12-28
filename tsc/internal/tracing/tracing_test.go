@@ -2,6 +2,7 @@ package tracing
 
 import (
 	"io/fs"
+	"slices"
 	"testing"
 	"testing/fstest"
 
@@ -195,4 +196,29 @@ func assertDurationEventsAreWellNestedByThread(t *testing.T, events []traceEvent
 	for tid, stack := range stacks {
 		assert.Assert(t, len(stack) == 0, "thread %d has %d unterminated events", tid, len(stack))
 	}
+}
+
+func TestStartTracingRemovesStaleTypesFiles(t *testing.T) {
+	t.Parallel()
+
+	fsys := vfstest.FromMap(map[string]string{
+		"/trace/types_0.json":      "[]",
+		"/trace/types_12.json":     "[]",
+		"/trace/types.json":        "[]",
+		"/trace/types_x.json":      "[]",
+		"/trace/types_01.json":     "[]",
+		"/trace/types_1.json.bak":  "[]",
+		"/trace/types_2.json/a.ts": "",
+		"/trace/sub/types_1.json":  "[]",
+	}, tspath.CaseSensitive)
+
+	_, err := StartTracing(fsys, "/trace", "", true /*deterministic*/)
+	assert.NilError(t, err)
+
+	entries := fsys.GetAccessibleEntries("/trace")
+	slices.Sort(entries.Files)
+	slices.Sort(entries.Directories)
+	assert.DeepEqual(t, entries.Files, []string{"trace.json", "types.json", "types_01.json", "types_1.json.bak", "types_x.json"})
+	assert.DeepEqual(t, entries.Directories, []string{"sub", "types_2.json"})
+	assert.Assert(t, fsys.FileExists("/trace/sub/types_1.json"))
 }
