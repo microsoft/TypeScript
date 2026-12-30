@@ -1,0 +1,51 @@
+//// [tests/cases/conformance/types/intersection/intersectionWithAnyBooleanNull.ts] ////
+
+=== intersectionWithAnyBooleanNull.ts ===
+// `any & boolean & null` should reduce to `never` under strictNullChecks,
+// like `any & true & null`, `any & boolean & undefined`, `any & string &
+// null`, and `boolean & null` already do (#66120).
+type AnyBoolNull = any & boolean & null;
+>AnyBoolNull : Symbol(AnyBoolNull, Decl(intersectionWithAnyBooleanNull.ts, 0, 0))
+
+type AnyTrueNull = any & true & null;
+>AnyTrueNull : Symbol(AnyTrueNull, Decl(intersectionWithAnyBooleanNull.ts, 3, 40))
+
+type AnyBoolUndefined = any & boolean & undefined;
+>AnyBoolUndefined : Symbol(AnyBoolUndefined, Decl(intersectionWithAnyBooleanNull.ts, 4, 37))
+
+type AnyStringNull = any & string & null;
+>AnyStringNull : Symbol(AnyStringNull, Decl(intersectionWithAnyBooleanNull.ts, 5, 50))
+
+type BoolNull = boolean & null;
+>BoolNull : Symbol(BoolNull, Decl(intersectionWithAnyBooleanNull.ts, 6, 41))
+
+type AssertNever<Value extends never> = Value;
+>AssertNever : Symbol(AssertNever, Decl(intersectionWithAnyBooleanNull.ts, 7, 31))
+>Value : Symbol(Value, Decl(intersectionWithAnyBooleanNull.ts, 9, 17))
+>Value : Symbol(Value, Decl(intersectionWithAnyBooleanNull.ts, 9, 17))
+
+type CheckAnyBoolNull = AssertNever<AnyBoolNull>;
+>CheckAnyBoolNull : Symbol(CheckAnyBoolNull, Decl(intersectionWithAnyBooleanNull.ts, 9, 46))
+>AssertNever : Symbol(AssertNever, Decl(intersectionWithAnyBooleanNull.ts, 7, 31))
+>AnyBoolNull : Symbol(AnyBoolNull, Decl(intersectionWithAnyBooleanNull.ts, 0, 0))
+
+type CheckAnyTrueNull = AssertNever<AnyTrueNull>;
+>CheckAnyTrueNull : Symbol(CheckAnyTrueNull, Decl(intersectionWithAnyBooleanNull.ts, 10, 49))
+>AssertNever : Symbol(AssertNever, Decl(intersectionWithAnyBooleanNull.ts, 7, 31))
+>AnyTrueNull : Symbol(AnyTrueNull, Decl(intersectionWithAnyBooleanNull.ts, 3, 40))
+
+type CheckAnyBoolUndefined = AssertNever<AnyBoolUndefined>;
+>CheckAnyBoolUndefined : Symbol(CheckAnyBoolUndefined, Decl(intersectionWithAnyBooleanNull.ts, 11, 49))
+>AssertNever : Symbol(AssertNever, Decl(intersectionWithAnyBooleanNull.ts, 7, 31))
+>AnyBoolUndefined : Symbol(AnyBoolUndefined, Decl(intersectionWithAnyBooleanNull.ts, 4, 37))
+
+type CheckAnyStringNull = AssertNever<AnyStringNull>;
+>CheckAnyStringNull : Symbol(CheckAnyStringNull, Decl(intersectionWithAnyBooleanNull.ts, 12, 59))
+>AssertNever : Symbol(AssertNever, Decl(intersectionWithAnyBooleanNull.ts, 7, 31))
+>AnyStringNull : Symbol(AnyStringNull, Decl(intersectionWithAnyBooleanNull.ts, 5, 50))
+
+type CheckBoolNull = AssertNever<BoolNull>;
+>CheckBoolNull : Symbol(CheckBoolNull, Decl(intersectionWithAnyBooleanNull.ts, 13, 53))
+>AssertNever : Symbol(AssertNever, Decl(intersectionWithAnyBooleanNull.ts, 7, 31))
+>BoolNull : Symbol(BoolNull, Decl(intersectionWithAnyBooleanNull.ts, 6, 41))
+

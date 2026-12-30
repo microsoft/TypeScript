@@ -1,0 +1,40 @@
+//// [tests/cases/conformance/types/intersection/intersectionWithAnyBooleanNull.ts] ////
+
+=== intersectionWithAnyBooleanNull.ts ===
+// `any & boolean & null` should reduce to `never` under strictNullChecks,
+// like `any & true & null`, `any & boolean & undefined`, `any & string &
+// null`, and `boolean & null` already do (#66120).
+type AnyBoolNull = any & boolean & null;
+>AnyBoolNull : never
+
+type AnyTrueNull = any & true & null;
+>AnyTrueNull : never
+>true : true
+
+type AnyBoolUndefined = any & boolean & undefined;
+>AnyBoolUndefined : never
+
+type AnyStringNull = any & string & null;
+>AnyStringNull : never
+
+type BoolNull = boolean & null;
+>BoolNull : never
+
+type AssertNever<Value extends never> = Value;
+>AssertNever : Value
+
+type CheckAnyBoolNull = AssertNever<AnyBoolNull>;
+>CheckAnyBoolNull : never
+
+type CheckAnyTrueNull = AssertNever<AnyTrueNull>;
+>CheckAnyTrueNull : never
+
+type CheckAnyBoolUndefined = AssertNever<AnyBoolUndefined>;
+>CheckAnyBoolUndefined : never
+
+type CheckAnyStringNull = AssertNever<AnyStringNull>;
+>CheckAnyStringNull : never
+
+type CheckBoolNull = AssertNever<BoolNull>;
+>CheckBoolNull : never
+
