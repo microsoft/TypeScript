@@ -174,7 +174,18 @@ a < import("m", options) > (c);
 >(c) : any
 >c : any
 
-// Relational expressions must preserve the outer argument list (#60874).
+// A '>' inside a nested expression cannot close the outer type argument list (#60874).
+console.log(a < b, c > (d & e));
+>console.log(a < b, c > (d & e)) : void
+>console.log : (...data: any[]) => void
+>console : Console
+>log : (...data: any[]) => void
+>a < b, c > (d & e) : any
+>a : any
+>d & e : number
+>d : any
+>e : any
+
 console.log(a < b, (c > (d & e)));
 >console.log(a < b, (c > (d & e))) : void
 >console.log : (...data: any[]) => void
@@ -554,7 +565,18 @@ a < import("m", options) > (c);
 >(c) : any
 >c : any
 
-// Relational expressions must preserve the outer argument list (#60874).
+// A '>' inside a nested expression cannot close the outer type argument list (#60874).
+console.log(a < b, c > (d & e));
+>console.log(a < b, c > (d & e)) : void
+>console.log : (...data: any[]) => void
+>console : Console
+>log : (...data: any[]) => void
+>a < b, c > (d & e) : any
+>a : any
+>d & e : number
+>d : any
+>e : any
+
 console.log(a < b, (c > (d & e)));
 >console.log(a < b, (c > (d & e))) : void
 >console.log : (...data: any[]) => void

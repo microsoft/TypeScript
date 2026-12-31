@@ -28,7 +28,8 @@ a < new B > (c);
 a < keyof [b > (c)];
 a < import("m", options) > (c);
 
-// Relational expressions must preserve the outer argument list (#60874).
+// A '>' inside a nested expression cannot close the outer type argument list (#60874).
+console.log(a < b, c > (d & e));
 console.log(a < b, (c > (d & e)));
 console.log(a < b, (((c > (d & e)))));
 f(a < b, [c > (d)]);
@@ -88,7 +89,8 @@ a < new B > (c);
 a < keyof [b > (c)];
 a < import("m", options) > (c);
 
-// Relational expressions must preserve the outer argument list (#60874).
+// A '>' inside a nested expression cannot close the outer type argument list (#60874).
+console.log(a < b, c > (d & e));
 console.log(a < b, (c > (d & e)));
 console.log(a < b, (((c > (d & e)))));
 f(a < b, [c > (d)]);
@@ -138,7 +140,8 @@ a < { b: c > (d) };
 a < new B > (c);
 a < keyof[b > (c)];
 a < import("m", options) > (c);
-// Relational expressions must preserve the outer argument list (#60874).
+// A '>' inside a nested expression cannot close the outer type argument list (#60874).
+console.log(a(d & e));
 console.log(a < b, (c > (d & e)));
 console.log(a < b, (((c > (d & e)))));
 f(a < b, [c > (d)]);
@@ -185,7 +188,8 @@ a < { b: c > (d) };
 a < new B > (c);
 a < keyof[b > (c)];
 a < import("m", options) > (c);
-// Relational expressions must preserve the outer argument list (#60874).
+// A '>' inside a nested expression cannot close the outer type argument list (#60874).
+console.log(a(d & e));
 console.log(a < b, (c > (d & e)));
 console.log(a < b, (((c > (d & e)))));
 f(a < b, [c > (d)]);
