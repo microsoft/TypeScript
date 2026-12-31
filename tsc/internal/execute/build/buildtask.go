@@ -309,6 +309,32 @@ func (t *BuildTask) compileAndEmit(ctx context.Context, orchestrator *Orchestrat
 		// Update time stamps for rest of the outputs
 		t.updateTimeStamps(ctx, orchestrator, result.EmitResult.EmittedFiles, diagnostics.Updating_unchanged_output_timestamps_of_project_0)
 	}
+	if orchestrator.opts.Command.BuildOptions.Dry.IsTrue() == false {
+		// Stamp the build info with the time this build started reading inputs,
+		// rather than when it was written, if a file was saved while the build
+		// was running. Such a file has an mtime newer than this stamp, so the
+		// next up-to-date check hash-checks it instead of trusting file times
+		// alone (the output above reflects the pre-save content). See #66130.
+		buildInfoPath := t.resolved.GetBuildInfoFileName()
+		if slices.Contains(result.EmitResult.EmittedFiles, buildInfoPath) {
+			changedDuringBuild := false
+			for _, inputFile := range t.resolved.FileNames() {
+				if incremental.GetMTime(orchestrator.host, inputFile).After(buildInfoReadStart) {
+					changedDuringBuild = true
+					break
+				}
+			}
+			if changedDuringBuild {
+				_ = orchestrator.host.SetMTime(buildInfoPath, buildInfoReadStart)
+				orchestrator.host.storeMTime(buildInfoPath, buildInfoReadStart)
+				t.buildInfoEntryMu.Lock()
+				if t.buildInfoEntry != nil {
+					t.buildInfoEntry.mTime = buildInfoReadStart
+				}
+				t.buildInfoEntryMu.Unlock()
+			}
+		}
+	}
 	if ctx.Err() != nil {
 		t.result.exitStatus = tsc.ExitStatusCancelled
 		return

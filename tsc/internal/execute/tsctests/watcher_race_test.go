@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"testing/synctest"
 
@@ -14,6 +15,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/fswatch"
 	"github.com/microsoft/TypeScript/tsc/internal/tsoptions"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
+	"github.com/microsoft/TypeScript/tsc/internal/vfs"
 	"gotest.tools/v3/assert"
 )
 
@@ -124,6 +126,84 @@ func TestBuildWatchSkipsReconciliationAfterCancellation(t *testing.T) {
 			assert.Assert(t, !strings.Contains(sys.currentWrite.String(), "Watching for file changes."))
 		})
 	}
+}
+
+// mutatingBuildFS simulates a file being saved while a build is running:
+// the first read of the target file after arming returns the pre-save
+// content (which is what the build compiles), and the save is applied to
+// the underlying FS immediately afterwards.
+type mutatingBuildFS struct {
+	vfs.FS
+	target  tspath.RootedFilePath
+	write   func()
+	armed   atomic.Bool
+	mutated atomic.Bool
+	once    sync.Once
+}
+
+func (f *mutatingBuildFS) ReadFile(path tspath.RootedFilePath) (string, bool) {
+	content, ok := f.FS.ReadFile(path)
+	if f.armed.Load() && path == f.target {
+		f.once.Do(func() {
+			f.write()
+			f.mutated.Store(true)
+		})
+	}
+	return content, ok
+}
+
+type mutatingBuildSystem struct {
+	*TestSys
+	fs vfs.FS
+}
+
+func (s *mutatingBuildSystem) FS() vfs.FS {
+	return s.fs
+}
+
+func TestBuildWatchPicksUpFileSavedDuringBuild(t *testing.T) {
+	t.Parallel()
+	const config = "/home/src/workspaces/project/tsconfig.json"
+	const aPath = "/home/src/workspaces/project/a.ts"
+	const bPath = "/home/src/workspaces/project/b.ts"
+	sys := newTestSys(&tscInput{
+		files: FileMap{
+			config: `{"compilerOptions":{"composite":true,"outDir":"out"},"include":["*.ts"]}`,
+			aPath:  `export const a = 1;`,
+			bPath:  `export const n: number = 1;`,
+		},
+	}, false)
+	fs := &mutatingBuildFS{
+		FS:     sys.FS(),
+		target: tspath.RootedFilePath(bPath),
+		write: func() {
+			sys.writeFileNoError(bPath, `export const n: number = "wrong";`)
+		},
+	}
+	wrapped := &mutatingBuildSystem{TestSys: sys, fs: fs}
+	orchestrator := build.NewOrchestrator(build.Options{
+		Sys:     wrapped,
+		Command: tsoptions.ParseBuildCommandLine([]string{"--watch"}, wrapped.FS(), sys.GetCurrentDirectory()),
+		Testing: sys,
+	})
+	result := orchestrator.Build(t.Context(), "")
+	assert.Equal(t, result.Result.Status, tsc.ExitStatusSuccess)
+	assert.Assert(t, result.Result.Watcher != nil)
+
+	// Trigger a rebuild by changing a.ts, and save b.ts (with a type error)
+	// while that build is running, after b.ts has been read.
+	sys.writeFileNoError(aPath, "export const a = 1; // changed\n")
+	fs.armed.Store(true)
+	sys.mockWatchBackend.SendEvents([]fswatch.Event{{Kind: fswatch.EventUpdate, Path: aPath}})
+	sys.clearOutput()
+	orchestrator.DoCycle(t.Context())
+	assert.Assert(t, fs.mutated.Load(), "expected b.ts to be saved during the build")
+
+	// A fresh build must report the error in b.ts instead of trusting the
+	// build info written after the save happened.
+	sys.clearOutput()
+	execute.CommandLine(t.Context(), sys, []string{"--build"}, sys)
+	assert.Assert(t, strings.Contains(sys.currentWrite.String(), "TS2322"), "expected TS2322 in output, got:\n%s", sys.currentWrite.String())
 }
 
 // TestWatcherConcurrentDoCycle calls DoCycle from multiple goroutines
