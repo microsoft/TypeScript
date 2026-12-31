@@ -850,6 +850,7 @@ type Checker struct {
 	lastFlowNode                                *ast.FlowNode
 	lastFlowNodeReachable                       bool
 	flowNodeReachable                           map[*ast.FlowNode]bool
+	exhaustiveComputeDepth                      int
 	flowNodePostSuper                           map[*ast.FlowNode]bool
 	renamedBindingElementsInTypes               []*ast.Node
 	contextualInfos                             []ContextualInfo
@@ -10457,7 +10458,11 @@ func (c *Checker) contextuallyCheckFunctionExpressionOrObjectLiteralMethod(node 
 				// resolvedReturnType is cached indefinitely, so the return type here has to be computed without CheckModeSkipContextSensitive;
 				// otherwise anyFunctionType could leak as part of the computed (and cached) return type.
 				returnType := c.getReturnTypeFromBody(node, checkMode&^CheckModeSkipContextSensitive)
-				if signature.resolvedReturnType == nil {
+				// ...unless this check was reentered from an exhaustive-switch
+				// computation (via contextual instantiation while resolving the
+				// discriminant), where the implicit-return answer is still
+				// provisional: caching it would poison the signature. See #66123.
+				if signature.resolvedReturnType == nil && c.exhaustiveComputeDepth == 0 {
 					signature.resolvedReturnType = returnType
 				}
 			}
@@ -20772,8 +20777,15 @@ func (c *Checker) getReturnTypeOfSignature(sig *Signature) *Type {
 		}
 		t = c.anyType
 	}
+	// Do not cache a return type computed reentrantly while an
+	// exhaustive-switch computation is in progress: its implicit-return
+	// answer may rest on a transient circularity result. See #66123.
 	if sig.resolvedReturnType == nil {
-		sig.resolvedReturnType = t
+		if c.exhaustiveComputeDepth == 0 {
+			sig.resolvedReturnType = t
+		} else {
+			return t
+		}
 	}
 	return sig.resolvedReturnType
 }

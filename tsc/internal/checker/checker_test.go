@@ -276,3 +276,37 @@ export type Initial = Box<"first">;
 	assert.Equal(t, c.TypeToString(initial), "Initial")
 	assert.Equal(t, len(c.GetDiagnostics(t.Context(), file)), 0)
 }
+
+func TestGetReturnTypeOfSignatureQueryOrder(t *testing.T) {
+	t.Parallel()
+	for _, askTypeFirst := range []bool{false, true} {
+		name := "return type first"
+		if askTypeFirst {
+			name = "type at location first"
+		}
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			fs := vfstest.FromMap(map[string]string{
+				"/a.ts":          "[0 as 0].map(x => { switch (x) { case 0: return 0 } })",
+				"/tsconfig.json": `{"compilerOptions": {"strict": true}, "files": ["a.ts"]}`,
+			}, tspath.CaseInsensitive)
+			fs = bundled.WrapFS(fs)
+			host := compiler.NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil)
+			parsed, errors := tsoptions.GetParsedCommandLineOfConfigFile("/tsconfig.json", &core.CompilerOptions{}, nil, tsoptions.NewDefaultParseConfigHost(fs), nil)
+			assert.Equal(t, len(errors), 0, "Expected no errors in parsed command line")
+			p, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{Config: parsed, Host: host})
+			assert.NilError(t, err)
+			p.BindSourceFiles()
+			c, done := p.GetTypeChecker(t.Context())
+			defer done()
+			file := p.GetSourceFile("/a.ts")
+			arrow := file.Statements.Nodes[0].Expression().AsCallExpression().Arguments.Nodes[0]
+			if askTypeFirst {
+				_ = c.GetTypeAtLocation(arrow)
+			}
+			sig := c.GetSignatureFromDeclaration(arrow)
+			assert.Assert(t, sig != nil)
+			assert.Equal(t, c.TypeToString(c.GetReturnTypeOfSignature(sig)), "number")
+		})
+	}
+}
