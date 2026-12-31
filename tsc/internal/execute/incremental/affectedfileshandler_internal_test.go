@@ -113,3 +113,59 @@ func TestCollectFilesAffectedByChangedDefaultLibrary(t *testing.T) {
 	assert.Assert(t, result.Has(program.program.GetSourceFile("/a.ts")))
 	assert.Assert(t, !result.Has(lib))
 }
+
+// Simulates a build where a re-exported type becomes a class. The barrels' d.ts
+// output is unchanged (a pure re-export barrel emits the same d.ts regardless of
+// whether the re-exported symbol is a type or a value), so their shape signatures
+// do not change and the regular signature invalidation cannot queue them. Their js
+// emit must still be queued, or the emitted barrels go stale and the program
+// breaks at runtime (https://github.com/microsoft/TypeScript/issues/65962).
+func TestDtsMayChangeQueuesReexportOfChangedValueSymbol(t *testing.T) {
+	t.Parallel()
+	if !bundled.Embedded {
+		t.Skip("bundled files are not embedded")
+	}
+	fs := bundled.WrapFS(vfstest.FromMap(map[string]string{
+		"/tsconfig.json": `{"compilerOptions":{"incremental":true,"module":"nodenext","target":"es2022","skipLibCheck":true}}`,
+		"/ge.ts":         `export type GT = { a: number };`,
+		"/he.ts":         "import { GT } from \"./ge\";\nexport { GT };",
+		"/cr.ts":         "import { GT } from \"./he\";\nexport { GT };",
+	}, tspath.CaseSensitive))
+	// First build: GT is a type, so the barrels emit no runtime exports.
+	buildAndEmitTestProgram(t, fs)
+
+	// GT becomes a class and the program is rebuilt.
+	assert.NilError(t, fs.WriteFile("/ge.ts", `export class GT { a = 1; }`))
+	program := buildTestProgram(t, fs)
+	h := affectedFilesHandler{ctx: t.Context(), program: program}
+	ge := program.program.GetSourceFile("/ge.ts")
+	he := program.program.GetSourceFile("/he.ts")
+	cr := program.program.GetSourceFile("/cr.ts")
+
+	// Seed the signature cache so the barrels' shape signatures are considered
+	// unchanged, as they are when the previous build's d.ts emit is identical.
+	for _, file := range []*ast.SourceFile{he, cr} {
+		info, _ := program.snapshot.fileInfos.Load(file.PathKey())
+		h.updatedSignatures.Store(file.PathKey(), &updatedSignature{signature: info.signature})
+	}
+
+	// Mirror collectAllAffectedFiles: collect the affected files, then handle the
+	// dts may change of each of them, then commit the snapshot updates.
+	wg := core.NewWorkGroup(1)
+	var affected collections.SyncSet[*ast.SourceFile]
+	wg.Queue(func() { h.collectFilesAffectedBy(ge.PathKey(), wg, &affected) })
+	wg.RunAndWait()
+	affected.Range(func(file *ast.SourceFile) bool {
+		dtsMayChange := h.getDtsMayChange(file.PathKey(), GetFileEmitKind(program.snapshot.options))
+		h.handleDtsMayChangeOfAffectedFile(dtsMayChange, file)
+		return true
+	})
+	h.updateSnapshot()
+
+	kind, ok := program.snapshot.affectedFilesPendingEmit.Load(he.PathKey())
+	assert.Assert(t, ok, "he.ts must be queued for emit when its re-exported symbol became a value")
+	assert.Assert(t, (kind&FileEmitKindAllJs) != 0, "he.ts js emit must be invalidated, not just its dts")
+	kind, ok = program.snapshot.affectedFilesPendingEmit.Load(cr.PathKey())
+	assert.Assert(t, ok, "cr.ts, which re-exports he.ts's re-export, must be queued for emit too")
+	assert.Assert(t, (kind&FileEmitKindAllJs) != 0, "cr.ts js emit must be invalidated, not just its dts")
+}

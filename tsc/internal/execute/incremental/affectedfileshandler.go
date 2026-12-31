@@ -258,6 +258,27 @@ func (h *affectedFilesHandler) handleDtsMayChangeOfAffectedFile(dtsMayChange dts
 		done()
 	}
 
+	// A file that re-exports a value symbol declared in the affected file emits that
+	// re-export differently depending on whether the symbol is a value or type only,
+	// even though its d.ts output is identical in both cases. The d.ts signature of
+	// the re-exporting file cannot detect such a change, so queue a full emit for
+	// these files explicitly, like the const enum case above.
+	if affectedFile.Symbol != nil {
+		if typeChecker == nil {
+			typeChecker, done = h.program.program.GetTypeCheckerForFileExclusive(h.ctx, affectedFile)
+		}
+		for reexportingPath, reexportingFile := range h.forEachFileReferencedBy(affectedFile, func(*ast.SourceFile, tspath.PathKey) (bool, bool) {
+			return true, false
+		}) {
+			if reexportsValueSymbolFrom(reexportingFile, affectedFile, typeChecker) {
+				dtsMayChange.addFileToAffectedFilesPendingEmit(reexportingPath, GetFileEmitKind(h.program.snapshot.options))
+			}
+		}
+	}
+	if done != nil {
+		done()
+	}
+
 	// Go through files that reference affected file and handle dts emit and semantic diagnostics for them and their references
 	for fileReferencingChangedFile := range h.program.snapshot.referencedMap.getReferencedBy(affectedFile.PathKey()) {
 		if h.handleDtsMayChangeOfGlobalScope(dtsMayChange, fileReferencingChangedFile, invalidateJsFiles) {
@@ -330,6 +351,27 @@ func (h *affectedFilesHandler) handleDtsMayChangeOf(dtsMayChange dtsMayChange, p
 	} else if h.program.snapshot.options.GetEmitDeclarations() {
 		dtsMayChange.addFileToAffectedFilesPendingEmit(path, core.IfElse(h.program.snapshot.options.DeclarationMap.IsTrue(), FileEmitKindAllDts, FileEmitKindDts))
 	}
+}
+
+// reexportsValueSymbolFrom reports whether file has an export that resolves to a
+// value symbol declared in affectedFile. The JS emit of such an export depends on
+// the value-ness of the re-exported symbol, which the d.ts signature cannot capture.
+func reexportsValueSymbolFrom(file *ast.SourceFile, affectedFile *ast.SourceFile, typeChecker *checker.Checker) bool {
+	if file == nil || file.Symbol == nil {
+		return false
+	}
+	for _, exported := range file.Symbol.Exports().All() {
+		aliased := checker.SkipAlias(exported, typeChecker)
+		if aliased == exported || (aliased.Flags()&ast.SymbolFlagsValue) == 0 {
+			continue
+		}
+		if slices.ContainsFunc(aliased.Declarations(), func(d *ast.Node) bool {
+			return ast.GetSourceFileOfNode(d) == affectedFile
+		}) {
+			return true
+		}
+	}
+	return false
 }
 
 func (h *affectedFilesHandler) updateSnapshot() {
