@@ -1,0 +1,18 @@
+index.ts(1,8): error TS2440: Import declaration conflicts with local declaration of 'a'.
+index.ts(1,15): error TS2395: Individual declarations in merged declaration 'a' must be all exported or all local.
+index.ts(2,14): error TS2395: Individual declarations in merged declaration 'a' must be all exported or all local.
+
+
+==== index.ts (3 errors) ====
+    import source a from "./a.wasm";
+           ~~~~~~~~
+!!! error TS2440: Import declaration conflicts with local declaration of 'a'.
+                  ~
+!!! error TS2395: Individual declarations in merged declaration 'a' must be all exported or all local.
+    export const a = 1;
+                 ~
+!!! error TS2395: Individual declarations in merged declaration 'a' must be all exported or all local.
+    
+    import source b from "./b.wasm";
+    export type b = typeof b;
+    
