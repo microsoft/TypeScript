@@ -25,10 +25,14 @@ func TestDidChangeWatchedFilesSkipsSchemelessURI(t *testing.T) {
 			"include": ["src"]
 		}`,
 		"/project/src/index.ts": `export const x = 1;`,
+		"/project/src/main.ts":  `import "./index";`,
 	}
 	session, utils := projecttestutil.Setup(files)
-	session.DidOpenFile(context.Background(), "file:///project/src/index.ts", 1, files["/project/src/index.ts"].(string), lsproto.LanguageKindTypeScript)
+	session.DidOpenFile(context.Background(), "file:///project/src/main.ts", 1, files["/project/src/main.ts"].(string), lsproto.LanguageKindTypeScript)
 
+	_, err := session.GetLanguageService(context.Background(), "file:///project/src/main.ts")
+	assert.NilError(t, err)
+	assert.Equal(t, session.Snapshot().GetFile("/project/src/index.ts").Content(), "export const x = 1;")
 	assert.NilError(t, utils.FS().WriteFile("/project/src/index.ts", "export const x = 2;"))
 
 	// The first entry has no scheme, so its path cannot be resolved. It must be skipped
@@ -38,7 +42,7 @@ func TestDidChangeWatchedFilesSkipsSchemelessURI(t *testing.T) {
 		{Uri: "file:///project/src/index.ts", Type: lsproto.FileChangeTypeChanged},
 	})
 
-	_, err := session.GetLanguageService(context.Background(), "file:///project/src/index.ts")
+	_, err = session.GetLanguageService(context.Background(), "file:///project/src/main.ts")
 	assert.NilError(t, err)
 	assert.Equal(t, session.Snapshot().GetFile("/project/src/index.ts").Content(), "export const x = 2;")
 }
