@@ -216,16 +216,31 @@ func (t *BuildTask) updateDownstream(orchestrator *Orchestrator, path tspath.Pat
 	for _, downStream := range t.downStream {
 		downStream.downStreamUpdateMu.Lock()
 		if downStream.status != nil {
+			changedDtsFile := t.result.program.HasChangedDtsFile()
+			if !changedDtsFile {
+				// This project's .d.ts text may be unchanged while its public
+				// surface changed through a re-export of a transitive upstream's
+				// changed .d.ts (see #66133); treat that as a change too when it
+				// happened after the downstream project was last emitted.
+				var oldestOutputTime time.Time
+				if inputOutput := downStream.status.inputOutputFileAndTime(); inputOutput != nil {
+					oldestOutputTime = inputOutput.output.time
+				} else if downStream.buildInfoEntry != nil {
+					oldestOutputTime = downStream.buildInfoEntry.mTime
+				}
+				transitiveDtsTime := t.getLatestChangedDtsMTimeTransitive(orchestrator)
+				changedDtsFile = !transitiveDtsTime.IsZero() && (oldestOutputTime.IsZero() || transitiveDtsTime.After(oldestOutputTime))
+			}
 			switch downStream.status.kind {
 			case upToDateStatusTypeUpToDate:
-				if !t.result.program.HasChangedDtsFile() {
+				if !changedDtsFile {
 					downStream.status = &upToDateStatus{kind: upToDateStatusTypeUpToDateWithUpstreamTypes, data: downStream.status.data}
 					break
 				}
 				fallthrough
 			case upToDateStatusTypeUpToDateWithUpstreamTypes,
 				upToDateStatusTypeUpToDateWithInputFileText:
-				if t.result.program.HasChangedDtsFile() {
+				if changedDtsFile {
 					downStream.status = &upToDateStatus{kind: upToDateStatusTypeInputFileNewer, data: &inputOutputName{t.config.AsPath(), downStream.status.oldestOutputFileName()}}
 				}
 			case upToDateStatusTypeUpstreamErrors:
@@ -646,7 +661,7 @@ func (t *BuildTask) getUpToDateStatus(ctx context.Context, orchestrator *Orchest
 
 		// If the upstream project has only change .d.ts files, and we've built
 		// *after* those files, then we're "pseudo up to date" and eligible for a fast rebuild
-		newestDtsChangeTime := upstream.task.getLatestChangedDtsMTime(orchestrator)
+		newestDtsChangeTime := upstream.task.getLatestChangedDtsMTimeTransitive(orchestrator)
 		if !newestDtsChangeTime.IsZero() && newestDtsChangeTime.Before(oldestOutputFileAndTime.time) {
 			refDtsUnchanged = true
 			continue
@@ -1035,6 +1050,35 @@ func (t *BuildTask) getLatestChangedDtsMTime(orchestrator *Orchestrator) time.Ti
 	)
 	t.buildInfoEntry.dtsTime = &dtsTime
 	return dtsTime
+}
+
+// getLatestChangedDtsMTimeTransitive returns the newest changed-.d.ts time
+// over this task and its transitive upstreams. A project can re-export a
+// symbol from a referenced project (`export { x } from "../p0/a.js"`); its
+// emitted .d.ts text then does not change when the referenced project's
+// types change, so its own LatestChangedDtsFile does not move even though
+// its public surface did. Downstream projects must therefore also consider
+// transitive upstreams' changed .d.ts files. See #66133.
+func (t *BuildTask) getLatestChangedDtsMTimeTransitive(orchestrator *Orchestrator) time.Time {
+	latest := time.Time{}
+	seen := map[*BuildTask]bool{t: true}
+	stack := []*BuildTask{t}
+	for len(stack) != 0 {
+		current := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		if current.buildInfoEntry != nil {
+			if dtsTime := current.getLatestChangedDtsMTime(orchestrator); dtsTime.After(latest) {
+				latest = dtsTime
+			}
+		}
+		for _, upstream := range current.upStream {
+			if !seen[upstream.task] {
+				seen[upstream.task] = true
+				stack = append(stack, upstream.task)
+			}
+		}
+	}
+	return latest
 }
 
 func (t *BuildTask) storeOutputTimeStamp(orchestrator *Orchestrator) bool {

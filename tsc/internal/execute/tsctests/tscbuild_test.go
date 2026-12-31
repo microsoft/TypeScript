@@ -5595,3 +5595,57 @@ func TestBuildProjectReferenceRedirectWithMultipleSubProjects(t *testing.T) {
 		test.run(t, "projectReferenceRedirect")
 	}
 }
+
+// https://github.com/microsoft/TypeScript/issues/66133
+// p2 references p1, which only re-exports a symbol from p0. When the type of
+// the re-exported symbol changes in p0, p1's emitted .d.ts text does not
+// change, but p2 must still be rebuilt and report the resulting error.
+func TestBuildWatchIndirectReferenceTypeChange(t *testing.T) {
+	t.Parallel()
+	projectConfig := func(references string) string {
+		return stringtestutil.Dedent(`
+			{
+				"compilerOptions": {
+					"composite": true,
+					"types": [],
+					"module": "nodenext",
+					"declaration": true,
+					"outDir": "dist"
+				},
+				` + references + `
+			}`)
+	}
+	test := &tscInput{
+		subScenario: "type change in indirectly referenced project is picked up in watch mode",
+		files: FileMap{
+			"/home/src/workspaces/project/p0/tsconfig.json": projectConfig(""),
+			"/home/src/workspaces/project/p0/a.ts":           "export const x: number = 1;",
+			"/home/src/workspaces/project/p1/tsconfig.json": projectConfig(stringtestutil.Dedent(`
+				"references": [{ "path": "../p0" }]`)),
+			"/home/src/workspaces/project/p1/a.ts":           `export { x } from "../p0/a.js";`,
+			"/home/src/workspaces/project/p2/tsconfig.json": projectConfig(stringtestutil.Dedent(`
+				"references": [{ "path": "../p1" }]`)),
+			"/home/src/workspaces/project/p2/a.ts": stringtestutil.Dedent(`
+				import { x } from "../p1/a.js";
+				export const n: number = x;`),
+		},
+		cwd:             "/home/src/workspaces/project",
+		commandLineArgs: []string{"-b", "p2", "-w", "--verbose"},
+		edits: []*tscEdit{
+			noChange,
+			{
+				caption: "change x in p0 from number to string",
+				edit: func(sys *TestSys) {
+					sys.writeFileNoError("/home/src/workspaces/project/p0/a.ts", `export const x: string = "";`)
+				},
+			},
+			{
+				caption: "change x in p0 back to number",
+				edit: func(sys *TestSys) {
+					sys.writeFileNoError("/home/src/workspaces/project/p0/a.ts", "export const x: number = 1;")
+				},
+			},
+		},
+	}
+	test.run(t, "indirect-reference")
+}
