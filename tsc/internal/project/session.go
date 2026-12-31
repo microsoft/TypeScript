@@ -427,6 +427,11 @@ func (s *Session) DidChangeWatchedFiles(ctx context.Context, changes []*lsproto.
 	configFileRegistry := snapshot.ConfigFileRegistry
 	contentMapperExtensions, contentMapperWatchedFiles := snapshot.contentMapperWatchState()
 	for _, change := range changes {
+		if !strings.Contains(string(change.Uri), ":") {
+			// A URI without a scheme has no path we can resolve; skip it so the rest of the
+			// notification is still processed instead of panicking in DocumentUri.Path.
+			continue
+		}
 		var kind FileChangeKind
 		switch change.Type {
 		case lsproto.FileChangeTypeCreated:
