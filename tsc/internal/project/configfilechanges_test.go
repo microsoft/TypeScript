@@ -7,6 +7,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/bundled"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/lsp/lsproto"
+	"github.com/microsoft/TypeScript/tsc/internal/project"
 	"github.com/microsoft/TypeScript/tsc/internal/testutil/projecttestutil"
 	"gotest.tools/v3/assert"
 )
@@ -196,5 +197,44 @@ func TestConfigFileChanges(t *testing.T) {
 		ls, err := session.GetLanguageService(context.Background(), lsproto.DocumentUri("file:///src/index.ts"))
 		assert.NilError(t, err)
 		assert.Equal(t, ls.GetProgram().Options().Strict, core.TSTrue)
+	})
+
+	t.Run("config change followed by edit in same flush uses new config", func(t *testing.T) {
+		t.Parallel()
+		baseFiles := map[string]any{
+			"/tsconfig.json": `{ "compilerOptions": { "strict": true, "noEmit": true, "baseUrl": "." }, "include": ["src"] }`,
+			"/src/a.ts":      "export const a: number = 1;\n",
+		}
+		session, utils := projecttestutil.Setup(baseFiles)
+		ctx := context.Background()
+		uri := lsproto.DocumentUri("file:///src/a.ts")
+		session.DidOpenFile(ctx, uri, 1, baseFiles["/src/a.ts"].(string), lsproto.LanguageKindTypeScript)
+		_, err := session.GetLanguageService(ctx, uri)
+		assert.NilError(t, err)
+		assert.Equal(t, len(session.Snapshot().GetDefaultProject(uri).GetProjectDiagnostics(ctx)), 1)
+
+		// Simulate `git switch`: tsconfig loses baseUrl, a.ts gains a line, and
+		// the editor reloads the open file and reports watched-file changes.
+		assert.NilError(t, utils.FS().WriteFile("/tsconfig.json", `{ "compilerOptions": { "strict": true, "noEmit": true }, "include": ["src"] }`))
+		assert.NilError(t, utils.FS().WriteFile("/src/a.ts", "export const a: number = 1;\nexport const b: number = 2;\n"))
+		session.DidChangeFile(ctx, uri, 2, []lsproto.TextDocumentContentChangePartialOrWholeDocument{
+			{WholeDocument: &lsproto.TextDocumentContentChangeWholeDocument{Text: "export const a: number = 1;\nexport const b: number = 2;\n"}},
+		})
+		session.DidChangeWatchedFiles(ctx, []*lsproto.FileEvent{
+			{Uri: uri, Type: lsproto.FileChangeTypeChanged},
+			{Uri: lsproto.DocumentUri("file:///tsconfig.json"), Type: lsproto.FileChangeTypeChanged},
+		})
+		// Typing right after, before the debounced snapshot update fires.
+		session.DidChangeFile(ctx, uri, 3, []lsproto.TextDocumentContentChangePartialOrWholeDocument{
+			{WholeDocument: &lsproto.TextDocumentContentChangeWholeDocument{Text: "export const a: number = 1;\nexport const b: number = 2;\n// e\n"}},
+		})
+
+		_, err = session.GetLanguageService(ctx, uri)
+		assert.NilError(t, err)
+		assert.Equal(t, len(session.Snapshot().GetDefaultProject(uri).GetProjectDiagnostics(ctx)), 0)
+		// The config change recreated the program in this snapshot; a later
+		// incremental update in the same snapshot must not downgrade the
+		// update kind to Cloned, or tsconfig diagnostics won't be published.
+		assert.Assert(t, session.Snapshot().GetDefaultProject(uri).ProgramUpdateKind != project.ProgramUpdateKindCloned)
 	})
 }

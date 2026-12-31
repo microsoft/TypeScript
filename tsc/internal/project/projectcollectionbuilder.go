@@ -1648,7 +1648,14 @@ func (b *ProjectCollectionBuilder) updateProgram(entry dirty.Value[*Project], lo
 				}
 				project.Program = result.Program
 				project.checkerPool = result.Program.GetCheckerPool().(*checkerPool)
-				project.ProgramUpdateKind = result.UpdateKind
+				// A second update in the same snapshot can only clone the
+				// program an earlier update in this snapshot just created.
+				// Preserve the stronger update kind in that case so consumers
+				// keying off it (diagnostics publishing, cache cleanup) still
+				// see that the program changed structurally in this snapshot.
+				if result.UpdateKind != ProgramUpdateKindCloned || project.ProgramLastUpdate != b.newSnapshotID || project.ProgramUpdateKind == ProgramUpdateKindCloned {
+					project.ProgramUpdateKind = result.UpdateKind
+				}
 				project.ProgramLastUpdate = b.newSnapshotID
 				if result.UpdateKind == ProgramUpdateKindCloned {
 					project.host.sourceFS.seenFiles = oldHost.sourceFS.seenFiles
