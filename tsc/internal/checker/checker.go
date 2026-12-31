@@ -7204,6 +7204,9 @@ func (c *Checker) getDeclarationSpaces(node *ast.Declaration) DeclarationSpaces 
 		// The below options all declare an Alias, which is allowed to merge with other values within the importing module.
 		fallthrough
 	case ast.KindImportEqualsDeclaration, ast.KindNamespaceImport, ast.KindImportClause:
+		if ast.IsImportClause(node) && node.AsImportClause().PhaseModifier == ast.KindSourceKeyword {
+			return DeclarationSpacesExportValue
+		}
 		result := DeclarationSpacesNone
 		target := c.resolveAlias(c.getSymbolOfDeclaration(node))
 		for _, d := range target.Declarations() {

@@ -1,0 +1,16 @@
+//// [tests/cases/conformance/importSource/importSource22.ts] ////
+
+=== index.ts ===
+import source a from "./a.wasm";
+>a : Symbol(a, Decl(index.ts, 0, 6), Decl(index.ts, 1, 12))
+
+export const a = 1;
+>a : Symbol(a, Decl(index.ts, 1, 12))
+
+import source b from "./b.wasm";
+>b : Symbol(b, Decl(index.ts, 3, 6), Decl(index.ts, 3, 32))
+
+export type b = typeof b;
+>b : Symbol(b, Decl(index.ts, 3, 32))
+>b : Symbol(b, Decl(index.ts, 3, 6), Decl(index.ts, 3, 32))
+

@@ -1,0 +1,17 @@
+//// [tests/cases/conformance/importSource/importSource22.ts] ////
+
+=== index.ts ===
+import source a from "./a.wasm";
+>a : AbstractModuleSource
+
+export const a = 1;
+>a : 1
+>1 : 1
+
+import source b from "./b.wasm";
+>b : AbstractModuleSource
+
+export type b = typeof b;
+>b : AbstractModuleSource
+>b : AbstractModuleSource
+
