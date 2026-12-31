@@ -1,0 +1,41 @@
+//// [tests/cases/compiler/conflictMarkerDiff3Trivia4.tsx] ////
+
+=== conflictMarkerDiff3Trivia4.tsx ===
+declare namespace JSX {
+>JSX : Symbol(JSX, Decl(conflictMarkerDiff3Trivia4.tsx, 0, 0))
+
+    interface Element {
+>Element : Symbol(Element, Decl(conflictMarkerDiff3Trivia4.tsx, 0, 23))
+
+        __jsxElement: true;
+>__jsxElement : Symbol(Element.__jsxElement, Decl(conflictMarkerDiff3Trivia4.tsx, 1, 23))
+    }
+    interface IntrinsicElements {
+>IntrinsicElements : Symbol(IntrinsicElements, Decl(conflictMarkerDiff3Trivia4.tsx, 3, 5))
+
+        div: { children?: string };
+>div : Symbol(IntrinsicElements.div, Decl(conflictMarkerDiff3Trivia4.tsx, 4, 33))
+>children : Symbol(children, Decl(conflictMarkerDiff3Trivia4.tsx, 5, 14))
+    }
+}
+
+const selectedElement = <div>
+>selectedElement : Symbol(selectedElement, Decl(conflictMarkerDiff3Trivia4.tsx, 9, 5))
+>div : Symbol(JSX.IntrinsicElements.div, Decl(conflictMarkerDiff3Trivia4.tsx, 4, 33))
+
+<<<<<<< HEAD
+selected
+</div>;
+>div : Symbol(JSX.IntrinsicElements.div, Decl(conflictMarkerDiff3Trivia4.tsx, 4, 33))
+
+const selectedValue = 1;
+>selectedValue : Symbol(selectedValue, Decl(conflictMarkerDiff3Trivia4.tsx, 13, 5))
+
+||||||| merged common ancestors
+const discarded = <div>base</div>;
+=======
+const discarded = <div>theirs</div>;
+>>>>>>> Branch-a
+const shared = 2;
+>shared : Symbol(shared, Decl(conflictMarkerDiff3Trivia4.tsx, 19, 5))
+

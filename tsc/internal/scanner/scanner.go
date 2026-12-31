@@ -1303,6 +1303,33 @@ func (s *Scanner) ScanJsxTokenEx(allowMultilineJsxText bool) ast.Kind {
 	s.fullStartPos = s.pos
 	s.tokenStart = s.pos
 	ch := s.char()
+
+	// Before scanning the next JSX token, skip any conflict marker trivia.
+	if isConflictMarkerChar(ch) && isConflictMarkerTrivia(s.text, s.pos) {
+		if !s.skipTrivia {
+			s.pos = scanConflictMarkerTrivia(s.text, s.pos, s.errorAt)
+			s.token = ast.KindConflictMarkerTrivia
+			return s.token
+		}
+		for {
+			s.pos = scanConflictMarkerTrivia(s.text, s.pos, s.errorAt)
+			// Consume the line break ending the marker line so it does not
+			// become part of the JSX text.
+			if lineBreak, size := s.charAndSize(); size > 0 && stringutil.IsLineBreak(lineBreak) {
+				s.pos += size
+				if lineBreak == '\r' && s.charAt(0) == '\n' {
+					s.pos++
+				}
+			}
+			if !isConflictMarkerChar(s.char()) || !isConflictMarkerTrivia(s.text, s.pos) {
+				break
+			}
+		}
+		s.fullStartPos = s.pos
+		s.tokenStart = s.pos
+		ch = s.char()
+	}
+
 	switch {
 	case ch < 0:
 		s.token = ast.KindEndOfFile
@@ -1328,11 +1355,9 @@ func (s *Scanner) ScanJsxTokenEx(allowMultilineJsxText bool) ast.Kind {
 				break
 			}
 			if ch == '<' {
-				if isConflictMarkerTrivia(s.text, s.pos) {
-					s.pos = scanConflictMarkerTrivia(s.text, s.pos, s.errorAt)
-					s.token = ast.KindConflictMarkerTrivia
-					return s.token
-				}
+				break
+			}
+			if isConflictMarkerChar(ch) && isConflictMarkerTrivia(s.text, s.pos) {
 				break
 			}
 			if ch == '>' {
@@ -2455,6 +2480,15 @@ var (
 	mergeConflictMarkerLength      = len("<<<<<<<")
 	maxAsciiCharacter         byte = 127
 )
+
+func isConflictMarkerChar(ch rune) bool {
+	switch ch {
+	case '<', '>', '=', '|':
+		return true
+	default:
+		return false
+	}
+}
 
 func isConflictMarkerTrivia(text string, pos int) bool {
 	if pos < 0 {

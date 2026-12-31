@@ -1,0 +1,36 @@
+//// [tests/cases/compiler/conflictMarkerDiff3Trivia3.tsx] ////
+
+=== conflictMarkerDiff3Trivia3.tsx ===
+declare namespace JSX {
+>JSX : Symbol(JSX, Decl(conflictMarkerDiff3Trivia3.tsx, 0, 0))
+
+    interface Element {
+>Element : Symbol(Element, Decl(conflictMarkerDiff3Trivia3.tsx, 0, 23))
+
+        __jsxElement: true;
+>__jsxElement : Symbol(Element.__jsxElement, Decl(conflictMarkerDiff3Trivia3.tsx, 1, 23))
+    }
+    interface IntrinsicElements {
+>IntrinsicElements : Symbol(IntrinsicElements, Decl(conflictMarkerDiff3Trivia3.tsx, 3, 5))
+
+        div: { children?: string };
+>div : Symbol(IntrinsicElements.div, Decl(conflictMarkerDiff3Trivia3.tsx, 4, 33))
+>children : Symbol(children, Decl(conflictMarkerDiff3Trivia3.tsx, 5, 14))
+    }
+}
+
+const x =
+>x : Symbol(x, Decl(conflictMarkerDiff3Trivia3.tsx, 9, 5))
+
+<<<<<<< HEAD
+<div>left
+>div : Symbol(JSX.IntrinsicElements.div, Decl(conflictMarkerDiff3Trivia3.tsx, 4, 33))
+
+||||||| merged common ancestors
+<div>base
+=======
+<div>theirs
+>>>>>>> Branch-a
+</div>;
+>div : Symbol(JSX.IntrinsicElements.div, Decl(conflictMarkerDiff3Trivia3.tsx, 4, 33))
+

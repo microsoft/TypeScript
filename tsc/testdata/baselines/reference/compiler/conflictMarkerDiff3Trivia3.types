@@ -1,0 +1,32 @@
+//// [tests/cases/compiler/conflictMarkerDiff3Trivia3.tsx] ////
+
+=== conflictMarkerDiff3Trivia3.tsx ===
+declare namespace JSX {
+    interface Element {
+        __jsxElement: true;
+>__jsxElement : true
+>true : true
+    }
+    interface IntrinsicElements {
+        div: { children?: string };
+>div : { children?: string; }
+>children : string | undefined
+    }
+}
+
+const x =
+>x : JSX.Element
+
+<<<<<<< HEAD
+<div>left
+><div>left||||||| merged common ancestors<div>base=======<div>theirs>>>>>>> Branch-a</div> : JSX.Element
+>div : any
+
+||||||| merged common ancestors
+<div>base
+=======
+<div>theirs
+>>>>>>> Branch-a
+</div>;
+>div : any
+
