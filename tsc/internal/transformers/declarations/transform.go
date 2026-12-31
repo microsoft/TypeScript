@@ -2848,6 +2848,22 @@ func (tx *DeclarationTransformer) transformExpandoAssignment(node *ast.BinaryExp
 		return
 	}
 
+	// A UMD global (`export as namespace`) from another file can merge with
+	// a local declaration of the same name in this file; the resolver then
+	// returns the other file's SourceFile (which has no parent) as the
+	// referenced declaration. Use the local value declaration as the host.
+	if declaration.Parent == nil {
+		for _, candidate := range tx.resolver.GetReferencedValueDeclarations(ns) {
+			if candidate.Parent == nil || ast.GetSourceFileOfNode(candidate) != ast.GetSourceFileOfNode(ns) {
+				continue
+			}
+			if candidate.Kind == ast.KindFunctionDeclaration || candidate.Kind == ast.KindVariableDeclaration || candidate.Kind == ast.KindClassDeclaration || candidate.Kind == ast.KindEnumDeclaration || candidate.Kind == ast.KindModuleDeclaration {
+				declaration = candidate
+				break
+			}
+		}
+	}
+
 	if tx.shouldStripInternal(declaration) {
 		return
 	}
@@ -2977,14 +2993,26 @@ func (tx *DeclarationTransformer) addExportModifierToExpandoMembers(hostId ast.N
 	}
 }
 
+// expandoHostRoot returns the containing statement of a variable
+// declaration, or the declaration itself for other declarations. The
+// parent chain is evaluated lazily: declarations such as a UMD global's
+// SourceFile have no parent, and the previous eager
+// declaration.Parent.Parent evaluation panicked on them.
+func expandoHostRoot(declaration *ast.Declaration) *ast.Node {
+	if ast.IsVariableDeclaration(declaration) && declaration.Parent != nil && declaration.Parent.Parent != nil {
+		return declaration.Parent.Parent
+	}
+	return declaration
+}
+
 func (tx *DeclarationTransformer) getExpandoHostId(declaration *ast.Declaration) ast.NodeId {
-	root := core.IfElse(ast.IsVariableDeclaration(declaration), declaration.Parent.Parent, declaration)
+	root := expandoHostRoot(declaration)
 	id := ast.GetNodeId(tx.EmitContext().MostOriginal(root))
 	return id
 }
 
 func (tx *DeclarationTransformer) transformExpandoHost(name *ast.Node, declaration *ast.Declaration) {
-	root := core.IfElse(ast.IsVariableDeclaration(declaration), declaration.Parent.Parent, declaration)
+	root := expandoHostRoot(declaration)
 	id := tx.getExpandoHostId(declaration)
 
 	if _, ok := tx.expandoHosts[id]; ok {

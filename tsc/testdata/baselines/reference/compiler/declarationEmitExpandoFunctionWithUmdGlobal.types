@@ -1,0 +1,18 @@
+//// [tests/cases/compiler/declarationEmitExpandoFunctionWithUmdGlobal.ts] ////
+
+=== types.d.ts ===
+export {};
+export as namespace foo;
+>foo : typeof import("./types")
+
+=== foo.ts ===
+function foo() {}
+>foo : typeof import("./types")
+
+foo.extra = 1;
+>foo.extra = 1 : 1
+>foo.extra : number
+>foo : typeof import("./types")
+>extra : number
+>1 : 1
+
