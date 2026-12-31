@@ -1953,13 +1953,21 @@ func (c *Checker) isExhaustiveSwitchStatement(node *ast.Node) bool {
 	if links.exhaustiveState == ExhaustiveStateUnknown {
 		// Indicate resolution is in process
 		links.exhaustiveState = ExhaustiveStateComputing
+		c.exhaustiveComputeDepth++
 		isExhaustive := c.computeExhaustiveSwitchStatement(node)
+		c.exhaustiveComputeDepth--
 		if links.exhaustiveState == ExhaustiveStateComputing {
 			links.exhaustiveState = core.IfElse(isExhaustive, ExhaustiveStateTrue, ExhaustiveStateFalse)
 		}
 	} else if links.exhaustiveState == ExhaustiveStateComputing {
-		// Resolve circularity to false
-		links.exhaustiveState = ExhaustiveStateFalse
+		// Circularity: computing the discriminant type can reenter here (e.g.
+		// via contextual signature instantiation during return type
+		// inference). Answer optimistically for this call only: the outer
+		// computation caches the definitive result, and flow-cache writes
+		// and resolvedReturnType caching are suppressed while it runs
+		// (exhaustiveComputeDepth), so the provisional answer cannot poison
+		// canonical state. See #66123.
+		return true
 	}
 	return links.exhaustiveState == ExhaustiveStateTrue
 }
@@ -2532,8 +2540,10 @@ func (c *Checker) isReachableFlowNode(flow *ast.FlowNode) bool {
 	f := c.getFlowState()
 	result := c.isReachableFlowNodeWorker(f, flow, false /*noCacheCheck*/)
 	c.putFlowState(f)
-	c.lastFlowNode = flow
-	c.lastFlowNodeReachable = result
+	if c.exhaustiveComputeDepth == 0 {
+		c.lastFlowNode = flow
+		c.lastFlowNodeReachable = result
+	}
 	return result
 }
 
@@ -2549,7 +2559,12 @@ func (c *Checker) isReachableFlowNodeWorker(f *FlowState, flow *ast.FlowNode, no
 					return reachable
 				}
 				reachable := c.isReachableFlowNodeWorker(f, flow, true /*noCacheCheck*/)
-				c.flowNodeReachable[flow] = reachable
+				// Reachability computed while an exhaustive-switch computation
+				// is in progress may depend on transient circularity answers;
+				// do not let it poison the shared cache. See #66123.
+				if c.exhaustiveComputeDepth == 0 {
+					c.flowNodeReachable[flow] = reachable
+				}
 				return reachable
 			}
 			noCacheCheck = false
@@ -2635,7 +2650,9 @@ func (c *Checker) isPostSuperFlowNodeWorker(f *FlowState, flow *ast.FlowNode, no
 					return postSuper
 				}
 				postSuper := c.isPostSuperFlowNodeWorker(f, flow, true /*noCacheCheck*/)
-				c.flowNodePostSuper[flow] = postSuper
+				if c.exhaustiveComputeDepth == 0 {
+					c.flowNodePostSuper[flow] = postSuper
+				}
 				return postSuper
 			}
 			noCacheCheck = false
