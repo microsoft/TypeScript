@@ -6,4 +6,5 @@ const x = <div>
 
 //// [conflictMarkerTrivia3.js]
 "use strict";
-const x = <div></>;
+const x = <div>
+</>;

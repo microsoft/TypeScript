@@ -149,6 +149,111 @@ func TestConflictMarkerLineStart(t *testing.T) {
 	}
 }
 
+func TestScanJsxTokenConflictMarkerTrivia(t *testing.T) {
+	t.Parallel()
+
+	const text = "before\n" +
+		"<<<<<<< HEAD\n" +
+		"selected\n" +
+		"||||||| base\n" +
+		"discarded\n" +
+		"=======\n" +
+		"other\n" +
+		">>>>>>> branch\n" +
+		"after"
+
+	openingPos := strings.Index(text, "<<<<<<< HEAD")
+	basePos := strings.Index(text, "||||||| base")
+	separatorPos := strings.Index(text, "=======\n")
+	closingPos := strings.Index(text, ">>>>>>> branch")
+
+	tests := []struct {
+		name string
+		pos  int
+		end  int
+	}{
+		{
+			name: "opening marker",
+			pos:  openingPos,
+			end:  openingPos + len("<<<<<<< HEAD"),
+		},
+		{
+			name: "intermediate marker",
+			pos:  basePos,
+			end:  separatorPos,
+		},
+		{
+			name: "separator marker",
+			pos:  separatorPos,
+			end:  closingPos,
+		},
+		{
+			name: "closing marker",
+			pos:  closingPos,
+			end:  closingPos + len(">>>>>>> branch"),
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			s := NewScanner()
+			s.SetSkipTrivia(false)
+			var codes []int32
+			s.SetOnError(func(d *diagnostics.Message, start, length int, args ...any) {
+				codes = append(codes, d.Code())
+			})
+			s.SetText(text)
+			s.ResetTokenState(test.pos)
+
+			assert.Equal(t, s.ScanJsxTokenEx(true /*allowMultilineJsxText*/), ast.KindConflictMarkerTrivia)
+			assert.Equal(t, s.TokenFullStart(), test.pos)
+			assert.Equal(t, s.TokenStart(), test.pos)
+			assert.Equal(t, s.TokenEnd(), test.end)
+			assert.DeepEqual(t, codes, []int32{diagnostics.Merge_conflict_marker_encountered.Code()})
+		})
+	}
+}
+
+func TestScanJsxTokenConflictMarkerLineBreaks(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name      string
+		lineBreak string
+	}{
+		{name: "line feed", lineBreak: "\n"},
+		{name: "CRLF", lineBreak: "\r\n"},
+		{name: "line separator", lineBreak: "\u2028"},
+		{name: "paragraph separator", lineBreak: "\u2029"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			text := "before" + test.lineBreak +
+				"<<<<<<< HEAD" + test.lineBreak +
+				"selected" + test.lineBreak +
+				"=======" + test.lineBreak +
+				"other" + test.lineBreak +
+				">>>>>>> branch" + test.lineBreak +
+				"after"
+
+			s := NewScanner()
+			s.SetText(text)
+
+			assert.Equal(t, s.ScanJsxTokenEx(true /*allowMultilineJsxText*/), ast.KindJsxText)
+			assert.Equal(t, s.TokenValue(), "before"+test.lineBreak)
+
+			assert.Equal(t, s.ScanJsxTokenEx(true /*allowMultilineJsxText*/), ast.KindJsxText)
+			assert.Equal(t, s.TokenValue(), "selected"+test.lineBreak)
+
+			assert.Equal(t, s.ScanJsxTokenEx(true /*allowMultilineJsxText*/), ast.KindJsxText)
+			assert.Equal(t, s.TokenValue(), "after")
+		})
+	}
+}
+
 func TestLookupKeywordMatchesKeywordMap(t *testing.T) {
 	t.Parallel()
 	for text, kind := range textToKeyword {

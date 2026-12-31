@@ -1,18 +1,20 @@
 conflictMarkerTrivia3.tsx(1,11): error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
 conflictMarkerTrivia3.tsx(1,11): error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
-conflictMarkerTrivia3.tsx(1,16): error TS1005: '</' expected.
+conflictMarkerTrivia3.tsx(1,12): error TS17008: JSX element 'div' has no corresponding closing tag.
 conflictMarkerTrivia3.tsx(2,1): error TS1185: Merge conflict marker encountered.
+conflictMarkerTrivia3.tsx(2,13): error TS1005: '</' expected.
 
 
-==== conflictMarkerTrivia3.tsx (4 errors) ====
+==== conflictMarkerTrivia3.tsx (5 errors) ====
     const x = <div>
               ~~~~~
 !!! error TS7026: JSX element implicitly has type 'any' because no interface 'JSX.IntrinsicElements' exists.
               ~~~~~
 !!! error TS17004: Cannot use JSX unless the '--jsx' flag is provided.
-                   
+               ~~~
+!!! error TS17008: JSX element 'div' has no corresponding closing tag.
     <<<<<<< HEAD
-    ~~~~~~~~~~~~
-!!! error TS1005: '</' expected.
     ~~~~~~~
 !!! error TS1185: Merge conflict marker encountered.
+                
+!!! error TS1005: '</' expected.
