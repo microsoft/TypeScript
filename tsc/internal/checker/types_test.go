@@ -194,6 +194,62 @@ func newCompositeTestChecker() (*Checker, []*Type) {
 	return c, types
 }
 
+func newTestNamedUnion(c *Checker, count int) *Type {
+	members := make([]*Type, count)
+	for i := range members {
+		members[i] = c.newObjectType(ObjectFlagsInterface, nil)
+	}
+	named := c.newUnionType(ObjectFlagsNone, members)
+	named.alias = &TypeAlias{symbol: c.newSymbol(ast.SymbolFlagsTypeAlias, "Named")}
+	return named
+}
+
+func TestWideNamedUnionOrigin(t *testing.T) {
+	t.Parallel()
+	c, _ := newCompositeTestChecker()
+	for _, count := range []int{127, 128, 1024} {
+		named := newTestNamedUnion(c, count)
+		members := slices.Clone(named.Types())
+		inputs := []*Type{named, members[0], members[count-1]}
+		assert.Equal(t, c.getUnionType(inputs), named)
+
+		// Exercise both sides of the limit on unmatched constituents.
+		for i := range 9 {
+			inputs = append(inputs, c.newObjectType(ObjectFlagsInterface, nil))
+			union := c.getUnionType(inputs)
+			assert.Assert(t, slices.Equal(union.Types(), slices.Concat(members, inputs[3:])))
+			origin := union.AsUnionType().origin
+			assert.Assert(t, origin != nil)
+			assert.Equal(t, len(origin.Types()), i+2)
+			assert.Assert(t, slices.Contains(origin.Types(), named))
+			for _, extra := range inputs[3:] {
+				assert.Assert(t, slices.Contains(origin.Types(), extra))
+			}
+		}
+		assert.Assert(t, slices.Equal(named.Types(), members))
+	}
+}
+
+func BenchmarkWideNamedUnion(b *testing.B) {
+	for _, count := range []int{32, 128, 1024} {
+		for _, extras := range []int{0, 1, 9} {
+			b.Run(strconv.Itoa(count)+"/extra="+strconv.Itoa(extras), func(b *testing.B) {
+				c, _ := newCompositeTestChecker()
+				named := newTestNamedUnion(c, count)
+				// Use three or more inputs to bypass the two-type union cache.
+				inputs := []*Type{named, named.Types()[0], named.Types()[count-1]}
+				for range extras {
+					inputs = append(inputs, c.newObjectType(ObjectFlagsInterface, nil))
+				}
+				b.ReportAllocs()
+				for b.Loop() {
+					c.getUnionType(inputs)
+				}
+			})
+		}
+	}
+}
+
 func TestCompositeTypeOwnsConstituents(t *testing.T) {
 	t.Parallel()
 	c, types := newCompositeTestChecker()
