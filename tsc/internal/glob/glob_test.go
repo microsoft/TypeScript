@@ -44,6 +44,11 @@ func TestMatch(t *testing.T) {
 		{"a/", "a/", true},
 		{"a/", "a///", true},
 		{"*/", "b/", true},
+		{"foo*{,bar}", "foo", true},
+		{"foo*{,bar}", "foox", true},
+		{"foo*{,bar}", "foobar", true},
+		{"foo*{bar,baz}", "foo", false},
+		{"foo*{bar,baz}", "fooqux", false},
 	} {
 		t.Run(tt.pattern+"_"+tt.input, func(t *testing.T) {
 			t.Parallel()
