@@ -56,8 +56,13 @@ func (v *View) GetModuleSpecifier(
 		}
 	}
 
+	// The specifier cache is only seeded for open files and the file
+	// auto-imports were prepared for. Completions can be requested for
+	// other files in the project, in which case there is no cache entry
+	// for the importing file: skip caching instead of dereferencing a
+	// nil cache. See #66111.
 	cache := v.registry.specifierCache[v.importingFilePath]
-	if export.PackageName == "" {
+	if export.PackageName == "" && cache != nil {
 		if specifier, ok := cache.Load(export.Path); ok {
 			if specifier == "" {
 				return "", modulespecifiers.ResultKindNone
@@ -82,9 +87,13 @@ func (v *View) GetModuleSpecifier(
 		if specifier.Contains("/node_modules/") {
 			continue
 		}
-		cache.Store(export.Path, specifier)
+		if cache != nil {
+			cache.Store(export.Path, specifier)
+		}
 		return specifier, kind
 	}
-	cache.Store(export.Path, "")
+	if cache != nil {
+		cache.Store(export.Path, "")
+	}
 	return "", modulespecifiers.ResultKindNone
 }

@@ -548,3 +548,58 @@ func TestCompletionWithSymbolsAndExistingImportDoesNotDeadlock(t *testing.T) {
 		t.Fatal("expected auto-import completion for someValue")
 	})
 }
+
+// Preparing auto-imports for a different file than the one queried must
+// not panic; completions for the queried file should still include
+// auto-imports. See https://github.com/microsoft/TypeScript/issues/66111.
+func TestCompletionWithSymbolsPreparedForDifferentFile(t *testing.T) {
+	t.Parallel()
+	if !bundled.Embedded {
+		t.Skip("bundled files are not embedded")
+	}
+
+	const configFileName = "/home/projects/p/tsconfig.json"
+	const mathFileName = "/home/projects/p/math.ts"
+	const mainFileName = "/home/projects/p/main.ts"
+	projectSession, _ := projecttestutil.Setup(map[string]any{
+		configFileName: `{}`,
+		mathFileName:   "export const total = 1;",
+		mainFileName:   "",
+	})
+	defer projectSession.Close()
+
+	session := NewLSPSession(projectSession, nil)
+	defer session.Close()
+
+	snapshotResp, err := session.handleCreateSnapshot(t.Context(), &CreateSnapshotParams{
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			OpenProjects: []DocumentIdentifier{{FileName: configFileName}},
+		},
+		PrepareAutoImports: &DocumentIdentifier{FileName: mathFileName},
+		UserPreferences: &lsutil.UserPreferences{
+			IncludeCompletionsForModuleExports: core.TSTrue,
+		},
+	})
+	assert.NilError(t, err)
+	proj, err := session.handleGetDefaultProjectForFile(t.Context(), &GetDefaultProjectForFileParams{
+		Snapshot: snapshotResp.Snapshot,
+		File:     DocumentIdentifier{FileName: mainFileName},
+	})
+	assert.NilError(t, err)
+
+	completions, err := session.handleGetCompletionsAtPosition(t.Context(), &GetCompletionsAtPositionParams{
+		Snapshot:      snapshotResp.Snapshot,
+		Project:       proj.Handle,
+		File:          DocumentIdentifier{FileName: mainFileName},
+		Position:      0,
+		IncludeSymbol: true,
+	})
+	assert.NilError(t, err)
+	assert.Assert(t, completions != nil)
+	for _, entry := range completions.Entries {
+		if entry.Name == "total" {
+			return
+		}
+	}
+	t.Fatal("expected auto-import completion for total")
+}
