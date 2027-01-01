@@ -1,6 +1,7 @@
 package incremental
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
@@ -112,4 +113,124 @@ func TestCollectFilesAffectedByChangedDefaultLibrary(t *testing.T) {
 	assert.Assert(t, h.hasAllFilesExcludingDefaultLibraryFile.Load())
 	assert.Assert(t, result.Has(program.program.GetSourceFile("/a.ts")))
 	assert.Assert(t, !result.Has(lib))
+}
+
+// A re-export barrel has the same d.ts output regardless of whether the
+// re-exported symbol is a type or a value. Even when its shape signature is
+// unchanged, the barrel's JS emit must be queued in both directions.
+func TestDtsMayChangeQueuesReexportOfChangedValueSymbol(t *testing.T) {
+	t.Parallel()
+	if !bundled.Embedded {
+		t.Skip("bundled files are not embedded")
+	}
+	const typeDecl = `export type GT = { a: number };`
+	const classDecl = `export class GT { a = 1; }`
+	for _, direction := range []struct {
+		name, before, after string
+	}{
+		{"type to value", typeDecl, classDecl},
+		{"value to type", classDecl, typeDecl},
+	} {
+		for _, declarations := range []bool{false, true} {
+			t.Run(direction.name+core.IfElse(declarations, " with declarations", " without declarations"), func(t *testing.T) {
+				t.Parallel()
+				config := `{"compilerOptions":{"incremental":true,"module":"nodenext","target":"es2022","skipLibCheck":true,` + core.IfElse(declarations, `"declaration":true,"declarationMap":true`, `"declaration":false`) + `}}`
+				fs := bundled.WrapFS(vfstest.FromMap(map[string]string{
+					"/tsconfig.json": config,
+					"/ge.ts":         direction.before,
+					"/he.ts":         `import { GT } from "./ge"; export { GT };`,
+					"/cr.ts":         `import { GT } from "./he"; export { GT };`,
+				}, tspath.CaseSensitive))
+				buildAndEmitTestProgram(t, fs)
+				assert.NilError(t, fs.WriteFile("/ge.ts", direction.after))
+				program := buildTestProgram(t, fs)
+				h := affectedFilesHandler{ctx: t.Context(), program: program}
+				ge := program.program.GetSourceFile("/ge.ts")
+				he := program.program.GetSourceFile("/he.ts")
+				cr := program.program.GetSourceFile("/cr.ts")
+
+				// Simulate unchanged d.ts signatures for both re-exporting files.
+				for _, file := range []*ast.SourceFile{he, cr} {
+					info, _ := program.snapshot.fileInfos.Load(file.PathKey())
+					h.updatedSignatures.Store(file.PathKey(), &updatedSignature{signature: info.signature})
+				}
+
+				wg := core.NewWorkGroup(1)
+				var affected collections.SyncSet[*ast.SourceFile]
+				wg.Queue(func() { h.collectFilesAffectedBy(ge.PathKey(), wg, &affected) })
+				wg.RunAndWait()
+				affected.Range(func(file *ast.SourceFile) bool {
+					dtsMayChange := h.getDtsMayChange(file.PathKey(), GetFileEmitKind(program.snapshot.options))
+					h.handleDtsMayChangeOfAffectedFile(dtsMayChange, file)
+					return true
+				})
+				h.updateSnapshot()
+
+				for _, file := range []*ast.SourceFile{he, cr} {
+					kind, ok := program.snapshot.affectedFilesPendingEmit.Load(file.PathKey())
+					assert.Assert(t, ok, "%s must be queued for emit", file.FileName().AsString())
+					assert.Equal(t, kind, GetFileEmitKind(program.snapshot.options), "%s must retain all pending emit flags", file.FileName().AsString())
+				}
+			})
+		}
+	}
+}
+
+func TestDtsMayChangeAccumulatesPendingEmit(t *testing.T) {
+	t.Parallel()
+	const path tspath.PathKey = "/barrel.ts"
+	pending := dtsMayChange{}
+	pending.addFileToAffectedFilesPendingEmit(path, FileEmitKindJs|FileEmitKindJsMap)
+	pending.addFileToAffectedFilesPendingEmit(path, FileEmitKindAllDts)
+	assert.Equal(t, pending[path], FileEmitKindJs|FileEmitKindJsMap|FileEmitKindAllDts)
+}
+
+// Check the emitted files rather than only the snapshot's pending flags.
+func TestIncrementalReexportTypeValueTransitions(t *testing.T) {
+	t.Parallel()
+	if !bundled.Embedded {
+		t.Skip("bundled files are not embedded")
+	}
+	const typeDecl = `export type GT = { a: number };`
+	const classDecl = `export class GT { a = 1; }`
+	for _, moduleType := range []string{"commonjs", "module"} {
+		for _, declaration := range []bool{false, true} {
+			t.Run(moduleType+core.IfElse(declaration, " with declarations", " without declarations"), func(t *testing.T) {
+				t.Parallel()
+				files := map[string]string{
+					"/tsconfig.json": `{"compilerOptions":{"incremental":true,"checkers":1,"module":"nodenext","target":"es2022","skipLibCheck":true,"declaration":` + core.IfElse(declaration, "true", "false") + `,"outDir":"out"}}`,
+					"/package.json":  `{"type":"` + moduleType + `"}`,
+					"/ge.ts":         typeDecl,
+					"/gx.ts":         strings.ReplaceAll(typeDecl, "GT", "Other"),
+					"/he.ts":         `import { GT } from "./ge.js"; import { Other } from "./gx.js"; export { GT, Other };`,
+					"/cr.ts":         `import { GT, Other } from "./he.js"; export { GT, Other };`,
+				}
+				fs := bundled.WrapFS(vfstest.FromMap(files, tspath.CaseSensitive))
+				buildAndEmitTestProgram(t, fs)
+				// Establish computed shape signatures before changing the export.
+				for _, path := range []string{"/ge.ts", "/gx.ts", "/he.ts", "/cr.ts"} {
+					files[path] += "\n// comment-only edit\n"
+					assert.NilError(t, fs.WriteFile(tspath.RootedFilePathFromAbsolute(path), files[path]))
+				}
+				buildAndEmitTestProgram(t, fs)
+				for _, source := range []string{classDecl, typeDecl} {
+					files["/ge.ts"] = source
+					assert.NilError(t, fs.WriteFile("/ge.ts", source))
+					files["/gx.ts"] = strings.ReplaceAll(source, "GT", "Other")
+					assert.NilError(t, fs.WriteFile("/gx.ts", files["/gx.ts"]))
+					buildAndEmitTestProgram(t, fs)
+					clean := bundled.WrapFS(vfstest.FromMap(files, tspath.CaseSensitive))
+					buildAndEmitTestProgram(t, clean)
+					for _, path := range []string{"/out/ge.js", "/out/gx.js", "/out/he.js", "/out/cr.js"} {
+						fileName := tspath.RootedFilePathFromAbsolute(path)
+						actual, ok := fs.ReadFile(fileName)
+						assert.Assert(t, ok, "%s must be emitted", path)
+						expected, ok := clean.ReadFile(fileName)
+						assert.Assert(t, ok, "%s must be emitted by a clean build", path)
+						assert.Equal(t, actual, expected, "%s incremental output differs from clean build after %s", path, source)
+					}
+				}
+			})
+		}
+	}
 }
