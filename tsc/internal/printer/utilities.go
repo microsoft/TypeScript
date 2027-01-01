@@ -710,7 +710,15 @@ func isASCIIWordCharacter(ch rune) bool {
 }
 
 func makeIdentifierFromModuleName(moduleName string) string {
-	moduleName = tspath.GetBaseFileName(moduleName)
+	baseName := tspath.GetBaseFileName(moduleName)
+	if baseName == "" && moduleName != "" && !strings.HasSuffix(moduleName, "/") {
+		// GetBaseFileName treats a URL authority (e.g. "https://example.com") as
+		// a root and returns nothing. Module specifiers still need a name.
+		if index := strings.LastIndex(moduleName, "/"); index >= 0 {
+			baseName = moduleName[index+1:]
+		}
+	}
+	moduleName = baseName
 	var builder strings.Builder
 	start := 0
 	pos := 0
