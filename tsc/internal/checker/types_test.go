@@ -230,7 +230,7 @@ func TestWideNamedUnionOrigin(t *testing.T) {
 	}
 }
 
-func TestRemoveNamedUnionTypes(t *testing.T) {
+func TestTryRemoveNamedUnion(t *testing.T) {
 	t.Parallel()
 	c, primitives := newCompositeTestChecker()
 	named := newTestNamedUnion(c, 128)
@@ -240,7 +240,7 @@ func TestRemoveNamedUnionTypes(t *testing.T) {
 		slices.Concat(members[:64], primitives, members[64:]),
 		slices.Concat(members[:2], members[1:]),
 		slices.Concat(members[:126], members[127:], primitives),
-		slices.Concat(primitives, members[1:], members[:1]),
+		slices.Concat(members[:126], members[127:], members[126:127]),
 	} {
 		before := slices.Clone(types)
 		var want []*Type
@@ -249,10 +249,16 @@ func TestRemoveNamedUnionTypes(t *testing.T) {
 				want = append(want, typ)
 			}
 		}
-		assert.Assert(t, slices.Equal(removeNamedUnionTypes(types, []*Type{named}), want))
+		got, ok := tryRemoveNamedUnion(types, []*Type{named})
+		assert.Assert(t, ok)
+		assert.Assert(t, slices.Equal(got, want))
 		assert.Assert(t, slices.Equal(types, before))
 		assert.Assert(t, slices.Equal(named.Types(), members))
 	}
+	// Dropping the first member prevents the cursor from catching up.
+	// Fall back even if a nonmember has already been appended.
+	got, ok := tryRemoveNamedUnion(slices.Concat(primitives, members[1:]), []*Type{named})
+	assert.Assert(t, !ok && got == nil)
 }
 
 func BenchmarkWideNamedUnion(b *testing.B) {

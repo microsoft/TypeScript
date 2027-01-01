@@ -26730,7 +26730,23 @@ func (c *Checker) getUnionTypeWorker(types []*Type, unionReduction UnionReductio
 	}
 	if origin == nil && includes&TypeFlagsUnion != 0 {
 		namedUnions := c.addNamedUnions(nil, types)
-		reducedTypes := removeNamedUnionTypes(typeSet, namedUnions)
+		var reducedTypes []*Type
+		if remaining, ok := tryRemoveNamedUnion(typeSet, namedUnions); ok {
+			reducedTypes = remaining
+		} else {
+			// CompareTypes only returns 0 for identical types, so membership is a pointer lookup.
+			var namedTypes collections.Set[*Type]
+			for _, u := range namedUnions {
+				for _, t := range u.Types() {
+					namedTypes.Add(t)
+				}
+			}
+			for _, t := range typeSet {
+				if !namedTypes.Has(t) {
+					reducedTypes = append(reducedTypes, t)
+				}
+			}
+		}
 		if alias == nil && len(namedUnions) == 1 && len(reducedTypes) == 0 {
 			return namedUnions[0]
 		}
@@ -26858,7 +26874,11 @@ func (c *Checker) addNamedUnions(namedUnions []*Type, types []*Type) []*Type {
 // the same order in typeSet. Match those by identity without building a set.
 // A mismatch can also mean a constituent was removed during reduction, so
 // check the entire original list and bound the number of linear searches.
-func tryRemoveNamedUnion(typeSet, members []*Type) ([]*Type, bool) {
+func tryRemoveNamedUnion(typeSet, namedUnions []*Type) ([]*Type, bool) {
+	if len(namedUnions) != 1 {
+		return nil, false
+	}
+	members := namedUnions[0].Types()
 	const maxSearches = 8
 	if len(members) < 128 || len(typeSet) > len(members)+maxSearches {
 		return nil, false
@@ -26879,28 +26899,6 @@ func tryRemoveNamedUnion(typeSet, members []*Type) ([]*Type, bool) {
 		}
 	}
 	return reduced, true
-}
-
-func removeNamedUnionTypes(typeSet, namedUnions []*Type) []*Type {
-	if len(namedUnions) == 1 {
-		if reduced, ok := tryRemoveNamedUnion(typeSet, namedUnions[0].Types()); ok {
-			return reduced
-		}
-	}
-	// CompareTypes only returns 0 for identical types, so membership is a pointer lookup.
-	var namedTypes collections.Set[*Type]
-	for _, u := range namedUnions {
-		for _, t := range u.Types() {
-			namedTypes.Add(t)
-		}
-	}
-	var reducedTypes []*Type
-	for _, t := range typeSet {
-		if !namedTypes.Has(t) {
-			reducedTypes = append(reducedTypes, t)
-		}
-	}
-	return reducedTypes
 }
 
 func (c *Checker) removeRedundantLiteralTypes(types []*Type, includes TypeFlags, reduceVoidUndefined bool) []*Type {
