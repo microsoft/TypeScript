@@ -904,7 +904,7 @@ func (b *NodeBuilderImpl) createExpressionFromSymbolChain(chain []*ast.Symbol, i
 		return identifier
 	}
 
-	if startsWithSquareBracket(symbolName) {
+	if startsWithSquareBracket(symbolName) && len(symbolName) >= 2 {
 		symbolName = symbolName[1 : len(symbolName)-1]
 	}
 
