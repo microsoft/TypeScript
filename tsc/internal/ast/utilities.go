@@ -1704,7 +1704,7 @@ func IsAmbientModuleSymbolName(s string) bool {
 // Ambient module symbols are either of the form `"modulename"` or `InternalSymbolNamePrefix + "\"modulename\"pattern@nodeId"`;
 // see `getDeclarationName`.
 func TryGetAmbientModuleNameFromSymbolName(s string) (string, bool) {
-	if strings.HasPrefix(s, "\"") && strings.HasSuffix(s, "\"") {
+	if len(s) >= 2 && strings.HasPrefix(s, "\"") && strings.HasSuffix(s, "\"") {
 		return s[1 : len(s)-1], true
 	}
 
