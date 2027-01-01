@@ -891,6 +891,24 @@ func (b *NodeBuilderImpl) createExpressionFromSymbolChain(chain []*ast.Symbol, i
 		return b.newStringLiteral(specifierResult.specifier.AsString())
 	}
 
+	if index > 0 && startsWithSingleOrDoubleQuote(symbolName) {
+		// A quoted name that is a valid identifier (for example a quoted
+		// enum member such as `"QuoteKey"`) can be emitted as a property
+		// access. The element-access form (`keys["QuoteKey"]`) is not a
+		// valid computed property name in a type literal (TS1170), while
+		// the equivalent property access is. See #66108.
+		literalText := stringutil.UnquoteString(symbolName)
+		if canUsePropertyAccess(literalText) {
+			identifier := b.newIdentifier(literalText, symbol)
+			b.e.AddEmitFlags(identifier, printer.EFNoAsciiEscaping)
+			b.ctx.approximateLength += 1 + len(literalText)
+			b.setDisplayTypeArgumentsIfAny(identifier, typeParameterNodes)
+			result := b.f.NewPropertyAccessExpression(b.createExpressionFromSymbolChain(chain, index-1), nil, identifier, ast.NodeFlagsNone)
+			b.e.AddEmitFlags(result, printer.EFNoIndentation)
+			return result
+		}
+	}
+
 	if index == 0 || canUsePropertyAccess(symbolName) {
 		identifier := b.newIdentifier(symbolName, symbol)
 		b.e.AddEmitFlags(identifier, printer.EFNoAsciiEscaping)

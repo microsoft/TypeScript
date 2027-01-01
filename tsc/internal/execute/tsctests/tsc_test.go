@@ -1105,6 +1105,34 @@ func TestTscDeclarationEmit(t *testing.T) {
 			cwd:             "/user/username/projects/myproject",
 			commandLineArgs: []string{"-p", "pkg3", "--explainFiles"},
 		},
+		{
+			// https://github.com/microsoft/TypeScript/issues/66108
+			subScenario: "when computed property names use quoted enum members",
+			files: FileMap{
+				"/home/src/workspaces/project/tsconfig.json": stringtestutil.Dedent(`
+					{
+						"compilerOptions": {
+							"declaration": true,
+							"emitDeclarationOnly": true,
+							"target": "es2022",
+							"module": "esnext",
+						},
+						"files": ["./repro.ts"],
+					}`),
+				"/home/src/workspaces/project/repro.ts": stringtestutil.Dedent(`
+					export enum keys {
+						KEY,
+						"QuoteKey",
+					}
+
+					export const user = {
+						[keys.KEY]: 0,
+						[keys.QuoteKey]: "1",
+					};`),
+			},
+			cwd:             "/home/src/workspaces/project",
+			commandLineArgs: []string{"--p", "tsconfig.json"},
+		},
 	}
 
 	for _, test := range testCases {
