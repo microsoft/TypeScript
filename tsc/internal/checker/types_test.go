@@ -230,6 +230,31 @@ func TestWideNamedUnionOrigin(t *testing.T) {
 	}
 }
 
+func TestRemoveNamedUnionTypes(t *testing.T) {
+	t.Parallel()
+	c, primitives := newCompositeTestChecker()
+	named := newTestNamedUnion(c, 128)
+	members := slices.Clone(named.Types())
+	for _, types := range [][]*Type{
+		slices.Concat(primitives, members),
+		slices.Concat(members[:64], primitives, members[64:]),
+		slices.Concat(members[:2], members[1:]),
+		slices.Concat(members[:126], members[127:], primitives),
+		slices.Concat(primitives, members[1:], members[:1]),
+	} {
+		before := slices.Clone(types)
+		var want []*Type
+		for _, typ := range types {
+			if !slices.Contains(members, typ) {
+				want = append(want, typ)
+			}
+		}
+		assert.Assert(t, slices.Equal(removeNamedUnionTypes(types, []*Type{named}), want))
+		assert.Assert(t, slices.Equal(types, before))
+		assert.Assert(t, slices.Equal(named.Types(), members))
+	}
+}
+
 func BenchmarkWideNamedUnion(b *testing.B) {
 	for _, count := range []int{32, 128, 1024} {
 		for _, extras := range []int{0, 1, 9} {
