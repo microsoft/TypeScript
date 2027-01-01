@@ -287,7 +287,7 @@ func match(elems []element, input string) (ok bool) {
 			// Backtracking: advance characters until remaining subpattern elements
 			// match.
 			matched := false
-			for i := range len(segInput) {
+			for i := 0; i <= len(segInput); i++ {
 				if match(segElems, segInput[i:]) {
 					matched = true
 					break
