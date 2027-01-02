@@ -1019,7 +1019,10 @@ func (r *resolutionState) loadModuleFromTargetExportOrImport(extensions extensio
 				if r.importsInProgress == nil {
 					r.importsInProgress = make(map[string]bool)
 				}
-				if r.importsInProgress[lookupKey] {
+				// A repeating lookup is a cycle. The depth bound also stops
+				// expanding targets (e.g. "#a/*": "#a/x/*"), whose lookup
+				// grows on every hop and so never repeats.
+				if r.importsInProgress[lookupKey] || len(r.importsInProgress) >= 100 {
 					return continueSearching()
 				}
 				r.importsInProgress[lookupKey] = true

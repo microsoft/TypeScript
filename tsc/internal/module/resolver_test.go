@@ -970,7 +970,7 @@ func TestPackageJsonImportsCycleDoesNotRecurseForever(t *testing.T) {
 	t.Parallel()
 
 	fs := vfstest.FromMap(map[string]string{
-		"/Repo/package.json": `{"name":"p","type":"module","imports":{"#a":"#a","#b":"#c","#c":"#b"}}`,
+		"/Repo/package.json": `{"name":"p","type":"module","imports":{"#a":"#a","#b":"#c","#c":"#b","#d/*":"#d/x/*"}}`,
 		"/Repo/a.ts":         "",
 	}, tspath.CaseInsensitive)
 	host := &resolutionTestInputs{fs: fs, cwd: "/Repo"}
@@ -981,8 +981,8 @@ func TestPackageJsonImportsCycleDoesNotRecurseForever(t *testing.T) {
 	}
 	resolver := NewResolver(ResolverOptions{Host: host, CompilerOptions: opts})
 
-	for _, name := range []string{"#a", "#b"} {
-		resolved, _, _ := resolver.ResolveModuleName(name, tspath.RootedFilePath("/Repo/a.ts"), core.ModuleKindNodeNext, nil)
+	for _, name := range []string{"#a", "#b", "#d/z"} {
+		resolved, _, _ := resolver.ResolveModuleName(name, tspath.RootedFilePath("/Repo/a.ts"), core.ResolutionModeESM, nil)
 		if resolved.IsResolved() {
 			t.Errorf("%q unexpectedly resolved", name)
 		}
