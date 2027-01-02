@@ -276,3 +276,51 @@ export type Initial = Box<"first">;
 	assert.Equal(t, c.TypeToString(initial), "Initial")
 	assert.Equal(t, len(c.GetDiagnostics(t.Context(), file)), 0)
 }
+
+// Regression test for #66122: `this['value']` in the type of a class member
+// must be instantiated through the intersection receiver so that calling
+// with a value outside the narrowed literal type is an error, for the
+// alias, interface, and inline forms alike.
+func TestThisIndexedAccessInstantiationRegression66122(t *testing.T) {
+	t.Parallel()
+	content := "declare function inlined<T extends string>(props: { value: T }): void\n" +
+		"type PropsType<T> = { value: T }\n" +
+		"declare function namedType<T extends string>(props: PropsType<T>): void\n" +
+		"interface PropsInterface<T> { value: T }\n" +
+		"declare function namedInterface<T extends string>(props: PropsInterface<T>): void\n" +
+		"class Foo {\n" +
+		"  declare value: string\n" +
+		"  declare namedType: typeof namedType<this['value']>\n" +
+		"  declare namedInterface: typeof namedInterface<this['value']>\n" +
+		"  declare inlined: typeof inlined<this['value']>\n" +
+		"}\n" +
+		"declare const english: Foo & { value: 'en' }\n" +
+		"english.namedType({ value: 'en' })\n" +
+		"english.namedInterface({ value: 'en' })\n" +
+		"english.inlined({ value: 'en' })\n" +
+		"english.namedType({ value: 'fr' })\n" +
+		"english.namedInterface({ value: 'fr' })\n" +
+		"english.inlined({ value: 'fr' })\n"
+	fs := vfstest.FromMap(map[string]string{
+		"/a.ts":          content,
+		"/tsconfig.json": `{"compilerOptions": {"strict": true}, "files": ["a.ts"]}`,
+	}, tspath.CaseInsensitive)
+	fs = bundled.WrapFS(fs)
+	host := compiler.NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil)
+	parsed, errors := tsoptions.GetParsedCommandLineOfConfigFile("/tsconfig.json", &core.CompilerOptions{}, nil, tsoptions.NewDefaultParseConfigHost(fs), nil)
+	assert.Equal(t, len(errors), 0, "Expected no errors in parsed command line")
+	p, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{Config: parsed, Host: host})
+	assert.NilError(t, err)
+	p.BindSourceFiles()
+	c, done := p.GetTypeChecker(t.Context())
+	defer done()
+	file := p.GetSourceFile("/a.ts")
+	var2322 := 0
+	for _, d := range c.GetDiagnostics(t.Context(), file) {
+		if d.Code() == 2322 {
+			var2322++
+		}
+	}
+	// Only the three 'fr' calls error; the three 'en' calls are accepted.
+	assert.Equal(t, var2322, 3)
+}
