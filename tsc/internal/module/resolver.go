@@ -281,6 +281,8 @@ type resolutionState struct {
 	// unclaimedCandidate is the first existing file skipped because its content mapper
 	// extension is outside every mapper's include.
 	unclaimedCandidate tspath.RootedFilePath
+	// importsInProgress guards against cyclic package.json "imports" targets.
+	importsInProgress map[string]bool
 }
 
 func newResolutionState(
@@ -1013,6 +1015,18 @@ func (r *resolutionState) loadModuleFromTargetExportOrImport(extensions extensio
 					combinedLookup = strings.ReplaceAll(targetString, "*", subpath)
 				}
 				scopeContainingDirectory := tspath.EnsureTrailingDirectorySeparator(scope.PackageDirectory.AsDirectoryPath().AsString())
+				lookupKey := scopeContainingDirectory + "\x00" + combinedLookup
+				if r.importsInProgress == nil {
+					r.importsInProgress = make(map[string]bool)
+				}
+				// A repeating lookup is a cycle. The depth bound also stops
+				// expanding targets (e.g. "#a/*": "#a/x/*"), whose lookup
+				// grows on every hop and so never repeats.
+				if r.importsInProgress[lookupKey] || len(r.importsInProgress) >= 100 {
+					return continueSearching()
+				}
+				r.importsInProgress[lookupKey] = true
+				defer delete(r.importsInProgress, lookupKey)
 				if r.tracer != nil {
 					r.tracer.write(diagnostics.Using_0_subpath_1_with_target_2, "imports", key, combinedLookup)
 					r.tracer.write(diagnostics.Resolving_module_0_from_1, combinedLookup, scopeContainingDirectory)
