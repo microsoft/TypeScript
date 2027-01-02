@@ -891,6 +891,24 @@ func (b *NodeBuilderImpl) createExpressionFromSymbolChain(chain []*ast.Symbol, i
 		return b.newStringLiteral(specifierResult.specifier.AsString())
 	}
 
+	if index > 0 && startsWithSingleOrDoubleQuote(symbolName) {
+		// A quoted name that is a valid identifier (for example a quoted
+		// enum member such as `"QuoteKey"`) can be emitted as a property
+		// access. The element-access form (`keys["QuoteKey"]`) is not a
+		// valid computed property name in a type literal (TS1170), while
+		// the equivalent property access is. See #66108.
+		literalText, decoded := decodeQuotedSymbolName(symbolName)
+		if decoded && !strings.HasPrefix(literalText, "#") && canUsePropertyAccess(literalText) {
+			identifier := b.newIdentifier(literalText, symbol)
+			b.e.AddEmitFlags(identifier, printer.EFNoAsciiEscaping)
+			b.ctx.approximateLength += 1 + len(literalText)
+			b.setDisplayTypeArgumentsIfAny(identifier, typeParameterNodes)
+			result := b.f.NewPropertyAccessExpression(b.createExpressionFromSymbolChain(chain, index-1), nil, identifier, ast.NodeFlagsNone)
+			b.e.AddEmitFlags(result, printer.EFNoIndentation)
+			return result
+		}
+	}
+
 	if index == 0 || canUsePropertyAccess(symbolName) {
 		identifier := b.newIdentifier(symbolName, symbol)
 		b.e.AddEmitFlags(identifier, printer.EFNoAsciiEscaping)
@@ -927,6 +945,108 @@ func (b *NodeBuilderImpl) createExpressionFromSymbolChain(chain []*ast.Symbol, i
 	}
 	b.ctx.approximateLength += 2 // []
 	return b.f.NewElementAccessExpression(b.createExpressionFromSymbolChain(chain, index-1), nil, expression, ast.NodeFlagsNone)
+}
+
+// decodeQuotedSymbolName decodes JavaScript string escapes in a quoted
+// symbol name (for example a quoted enum member written as "\u0041") so
+// the decoded text can be checked as an identifier. Unlike
+// stringutil.UnquoteString -- which replicates the naive strada unquote
+// that drops backslashes without decoding escapes -- this fully decodes
+// \\, \', \", \n, \r, \t, \b, \f, \v, \0, \xXX, \uXXXX and \u{...} escapes.
+// It reports false for malformed escapes or a trailing lone backslash.
+func decodeQuotedSymbolName(quoted string) (string, bool) {
+	inner := stringutil.StripQuotes(quoted)
+	var builder strings.Builder
+	builder.Grow(len(inner))
+	for i := 0; i < len(inner); {
+		c := inner[i]
+		if c != '\\' {
+			builder.WriteByte(c)
+			i++
+			continue
+		}
+		i++
+		if i >= len(inner) {
+			return "", false
+		}
+		switch inner[i] {
+		case 'n':
+			builder.WriteByte('\n')
+			i++
+		case 'r':
+			builder.WriteByte('\r')
+			i++
+		case 't':
+			builder.WriteByte('\t')
+			i++
+		case 'b':
+			builder.WriteByte('\b')
+			i++
+		case 'f':
+			builder.WriteByte('\f')
+			i++
+		case 'v':
+			builder.WriteByte('\v')
+			i++
+		case '0':
+			builder.WriteByte(0)
+			i++
+		case 'x':
+			code, ok := parseHexEscape(inner, i+1, 2)
+			if !ok {
+				return "", false
+			}
+			builder.WriteRune(rune(code))
+			i += 3
+		case 'u':
+			if i+1 < len(inner) && inner[i+1] == '{' {
+				end := strings.IndexByte(inner[i+2:], '}')
+				if end < 0 {
+					return "", false
+				}
+				code, ok := parseHexEscape(inner, i+2, end)
+				if !ok || code > 0x10FFFF {
+					return "", false
+				}
+				builder.WriteRune(rune(code))
+				i += 2 + end + 1
+			} else {
+				code, ok := parseHexEscape(inner, i+1, 4)
+				if !ok {
+					return "", false
+				}
+				builder.WriteRune(rune(code))
+				i += 5
+			}
+		default:
+			builder.WriteByte(inner[i])
+			i++
+		}
+	}
+	return builder.String(), true
+}
+
+func parseHexEscape(s string, start int, digits int) (int, bool) {
+	if start+digits > len(s) {
+		return 0, false
+	}
+	code := 0
+	for j := 0; j < digits; j++ {
+		c := s[start+j]
+		var digit int
+		switch {
+		case c >= '0' && c <= '9':
+			digit = int(c - '0')
+		case c >= 'a' && c <= 'f':
+			digit = int(c-'a') + 10
+		case c >= 'A' && c <= 'F':
+			digit = int(c-'A') + 10
+		default:
+			return 0, false
+		}
+		code = code*16 + digit
+	}
+	return code, true
 }
 
 func canUsePropertyAccess(name string) bool {
