@@ -310,8 +310,12 @@ func TryDecodeDynamicURIPathSegment(segment string) (string, bool) {
 	if err != nil || !utf8.Valid(decoded) {
 		return "", false
 	}
-	if base, suffix, ok := strings.Cut(string(decoded), "\x00"); ok {
-		return base + extension + suffix, true
+	// Only the NUL immediately before a '?' or '#' separates the suffix. A NUL in
+	// the URI base itself must be preserved so distinct URIs don't collide.
+	for i, b := range decoded {
+		if b == 0 && i+1 < len(decoded) && (decoded[i+1] == '?' || decoded[i+1] == '#') {
+			return string(decoded[:i]) + extension + string(decoded[i+1:]), true
+		}
 	}
 	return string(decoded) + extension, true
 }

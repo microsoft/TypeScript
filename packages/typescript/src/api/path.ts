@@ -940,7 +940,10 @@ function decodeDynamicURIPathSegment(segment: string): string {
     }
     try {
         const decoded = decodeURIComponent(encoded.replace(/../g, value => `%${value}`));
-        const suffix = decoded.indexOf("\0");
+        // The suffix separator is the NUL immediately before a '?' or '#'. A NUL
+        // can also appear in the URI base (e.g. in the authority), which must be
+        // preserved so distinct URIs don't collide on round-trip.
+        const suffix = decoded.search(/\0[?#]/);
         return suffix === -1
             ? decoded + extension
             : decoded.substring(0, suffix) + extension + decoded.substring(suffix + 1);

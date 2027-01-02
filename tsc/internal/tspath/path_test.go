@@ -1,6 +1,7 @@
 package tspath
 
 import (
+	"encoding/hex"
 	"fmt"
 	"regexp"
 	"strings"
@@ -8,6 +9,24 @@ import (
 
 	"gotest.tools/v3/assert"
 )
+
+func TestTryDecodeDynamicURIPathSegmentPreservesNulInBase(t *testing.T) {
+	t.Parallel()
+
+	for _, test := range []struct {
+		decoded string
+		want    string
+	}{
+		{"a\x00b.ts\x00?rev=1", "a\x00b.ts.x?rev=1"},
+		{"a\x00b.ts\x00#frag", "a\x00b.ts.x#frag"},
+		{"a\x00b.ts", "a\x00b.ts.x"},
+	} {
+		segment := dynamicURIPathSegmentEscapePrefix + hex.EncodeToString([]byte(test.decoded)) + "~.x"
+		got, ok := TryDecodeDynamicURIPathSegment(segment)
+		assert.Assert(t, ok)
+		assert.Equal(t, got, test.want)
+	}
+}
 
 func TestNormalizeSlashes(t *testing.T) {
 	t.Parallel()
