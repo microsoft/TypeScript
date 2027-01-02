@@ -30755,7 +30755,7 @@ func (c *Checker) getContextuallyTypedParameterType(parameter *ast.Node) *Type {
 	if callTarget := fn.Parent; callTarget != nil && ast.IsCallLikeExpression(callTarget) {
 		args := c.getEffectiveCallArguments(callTarget)
 		if argIndex := slices.Index(args, fn); argIndex >= 0 {
-			if sig := c.getContextualCallSignature(c.getTypeOfExpression(callTarget.Expression()), callTarget); sig != nil {
+			if sig := c.getContextualCallSignature(c.getTypeOfExpression(callTarget.Expression()), fn); sig != nil {
 				if contextualType := c.tryGetTypeAtPosition(sig, argIndex); contextualType != nil {
 					if cs := c.getContextualCallSignature(contextualType, fn); cs != nil {
 						index := slices.Index(fn.Parameters(), parameter) - core.IfElse(ast.GetThisParameter(fn) != nil, 1, 0)

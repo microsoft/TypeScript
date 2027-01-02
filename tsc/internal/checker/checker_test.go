@@ -319,7 +319,7 @@ func TestComputedPropertyNameInCallbackQueryOrder(t *testing.T) {
 				// inference is still in flight, but once `count` is checked
 				// (populating the inference caches), `names` must converge to
 				// `string[]` instead of staying permanently poisoned as `any[]`.
-				_ = c.GetTypeAtLocation(namesDecl.Name())
+				assert.Equal(t, c.TypeToString(c.GetTypeAtLocation(namesDecl.Name())), "string[]")
 				assert.Equal(t, c.TypeToString(c.GetTypeAtLocation(countDecl.Name())), "number")
 				assert.Equal(t, c.TypeToString(c.GetTypeAtLocation(namesDecl.Name())), "string[]")
 			}
