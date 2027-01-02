@@ -148,7 +148,7 @@ test("non-file URIs round-trip through normalized file names", () => {
             "custom:~ts-uri-spec~666f6f~/file.ts?x=1",
             String.raw`custom:folder/../~ts-uri~/café\file.ts`,
             "custom:a\u0000b.ts?rev=1",
-            String.raw`custom:a\b\u0000c.ts`,
+            "custom:a\\b\u0000c.ts",
             "custom:a\\b.tsc",
             "custom:name.ts\\",
             "custom:name..ts",
