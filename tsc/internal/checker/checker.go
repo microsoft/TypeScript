@@ -17066,14 +17066,19 @@ func (c *Checker) getTypeOfVariableOrParameterOrProperty(symbol *ast.Symbol) *Ty
 		// to preserve this type. In fact, we need to _prefer_ that type, but it won't
 		// be assigned until contextual typing is complete, so we need to defer in
 		// cases where contextual typing may take place.
-		// Do not cache the result if a circularity error was reported while
-		// computing it: the result may be a provisional `errorType` from a
-		// re-entrant resolution of this (or a dependent) symbol, and caching
-		// it would poison later lookups (e.g. declaration emit in incremental
-		// builds). The outer computation still returns its own result.
-		// See #66112.
-		if links.resolvedType == nil && c.circularityErrorCount == circularityErrorsBefore && !c.isParameterOfContextSensitiveSignature(symbol) {
-			links.resolvedType = t
+		if links.resolvedType == nil && !c.isParameterOfContextSensitiveSignature(symbol) {
+			// Do not cache the result if a circularity error was reported
+			// while computing it in a noCheck build: the result may be the
+			// provisional circularity fallback from a re-entrant resolution
+			// of this (or a dependent) symbol, and caching it would poison
+			// later lookups (e.g. declaration emit in incremental builds).
+			// Deferring lets a later lookup recover the real type from the
+			// initializer's cached type when that type is structured. In
+			// checking builds the fallback result is definitive (it comes
+			// with a diagnostic), so it is cached as on main. See #66112.
+			if c.circularityErrorCount == circularityErrorsBefore || !c.compilerOptions.NoCheck.IsTrue() || !c.initializerCachedTypeIsStructured(symbol) {
+				links.resolvedType = t
+			}
 		}
 		return t
 	}
@@ -17092,6 +17097,26 @@ func (c *Checker) isParameterOfContextSensitiveSignature(symbol *ast.Symbol) boo
 		return c.isContextSensitiveFunctionOrObjectLiteralMethod(decl.Parent)
 	}
 	return false
+}
+
+// initializerCachedTypeIsStructured reports whether the cached type of the
+// symbol's initializer expression is an object type. Used to decide whether
+// a deferred (uncached) variable type can be recovered from the initializer
+// cache on a later lookup in noCheck builds. See #66112.
+func (c *Checker) initializerCachedTypeIsStructured(symbol *ast.Symbol) bool {
+	declaration := symbol.ValueDeclaration()
+	if declaration == nil {
+		return false
+	}
+	initializer := declaration.Initializer()
+	if initializer == nil {
+		return false
+	}
+	initType := c.typeNodeLinks.Get(initializer).resolvedType
+	// Not yet computed (re-entrant lookup while the initializer is still
+	// being checked): defer caching so the outer computation can cache
+	// the definitive type instead.
+	return initType == nil || initType.flags&TypeFlagsObject != 0
 }
 
 func (c *Checker) getTypeOfVariableOrParameterOrPropertyWorker(symbol *ast.Symbol) *Type {

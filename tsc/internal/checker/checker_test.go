@@ -15,6 +15,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/scanner"
 	"github.com/microsoft/TypeScript/tsc/internal/tsoptions"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
+	"github.com/microsoft/TypeScript/tsc/internal/vfs"
 	"github.com/microsoft/TypeScript/tsc/internal/vfs/osvfs"
 	"github.com/microsoft/TypeScript/tsc/internal/vfs/vfstest"
 	"gotest.tools/v3/assert"
@@ -304,4 +305,77 @@ func TestSelfReferentialVariableTypeNotPoisonedByCircularity(t *testing.T) {
 	arg := newExpr.Arguments.Nodes[0].AsPropertyAccessExpression()
 	_ = c.GetTypeAtLocation(arg.Expression.AsNode())
 	assert.Equal(t, c.TypeToString(c.GetTypeAtLocation(objDecl.Name())), "{ a: A; c: number; }")
+}
+
+// Two-file variant of #66112: querying the self-reference inside the
+// initializer must not poison declaration emit for the imported binding
+// in noCheck builds (incremental and non-incremental alike).
+func TestSelfReferentialVariableDeclarationEmitNotPoisoned(t *testing.T) {
+	t.Parallel()
+	for _, incremental := range []bool{false, true} {
+		name := "non-incremental noCheck"
+		if incremental {
+			name = "incremental noCheck"
+		}
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			bContent := "declare class A { constructor(x: unknown) }\n" +
+				"export const box = { a: new A(box.c), c: 1 };\n"
+			aContent := "import { box } from \"./b.js\";\nexport const again = box;\n"
+			makeFS := func(extra map[string]string) vfs.FS {
+				files := map[string]string{
+					"/a.ts": aContent,
+					"/b.ts": bContent,
+					"/tsconfig.json": fmt.Sprintf(`{
+						"compilerOptions": {
+							"strict": true,
+							"noCheck": true,
+							"declaration": true,
+							"incremental": %t,
+							"module": "commonjs",
+							"target": "es2020"
+						},
+						"files": ["a.ts", "b.ts"]
+					}`, incremental),
+				}
+				for path, text := range extra {
+					files[path] = text
+				}
+				return bundled.WrapFS(vfstest.FromMap(files, tspath.CaseInsensitive))
+			}
+			run := func(fs vfs.FS) map[string]string {
+				host := compiler.NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil)
+				parsed, errors := tsoptions.GetParsedCommandLineOfConfigFile("/tsconfig.json", &core.CompilerOptions{}, nil, tsoptions.NewDefaultParseConfigHost(fs), nil)
+				assert.Equal(t, len(errors), 0, "Expected no errors in parsed command line")
+				p, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{Config: parsed, Host: host})
+				assert.NilError(t, err)
+				p.BindSourceFiles()
+				c, done := p.GetTypeChecker(t.Context())
+				defer done()
+				// Query the self-reference inside the initializer first.
+				bFile := p.GetSourceFile("/b.ts")
+				boxDecl := bFile.Statements.Nodes[1].AsVariableStatement().DeclarationList.AsVariableDeclarationList().Declarations.Nodes[0]
+				init := boxDecl.Initializer().AsObjectLiteralExpression()
+				arg := init.Properties.Nodes[0].AsPropertyAssignment().Initializer.AsNewExpression().Arguments.Nodes[0].AsPropertyAccessExpression()
+				_ = c.GetTypeAtLocation(arg.Expression.AsNode())
+				outputs := map[string]string{}
+				result := p.Emit(t.Context(), compiler.EmitOptions{
+					WriteFile: func(fileName tspath.RootedFilePath, text string, data *compiler.WriteFileData) error {
+						outputs[fileName.AsString()] = text
+						return nil
+					},
+				})
+				assert.Assert(t, result != nil)
+				return outputs
+			}
+			outputs := run(makeFS(nil))
+			if incremental {
+				outputs = run(makeFS(outputs))
+			}
+			bDecl, ok := outputs["/b.d.ts"]
+			assert.Assert(t, ok, "expected /b.d.ts in emit outputs, got %v", outputs)
+			assert.Assert(t, strings.Contains(bDecl, "box: {"), "expected structured type for box in declaration output, got: %s", bDecl)
+			assert.Assert(t, !strings.Contains(bDecl, "box: any"), "box declaration must not collapse to any, got: %s", bDecl)
+		})
+	}
 }
