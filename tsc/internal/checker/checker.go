@@ -630,6 +630,7 @@ type Checker struct {
 	exactOptionalPropertyTypes                  bool
 	canCollectSymbolAliasAccessibilityData      bool
 	wasCanceled                                 bool
+	circularityErrorCount                       int
 	arrayVariances                              []VarianceFlags
 	globals                                     ast.SymbolTable
 	evaluate                                    evaluator.Evaluator
@@ -17055,6 +17056,7 @@ func (c *Checker) getWriteTypeOfInstantiatedSymbol(symbol *ast.Symbol) *Type {
 func (c *Checker) getTypeOfVariableOrParameterOrProperty(symbol *ast.Symbol) *Type {
 	links := c.valueSymbolLinks.Get(symbol)
 	if links.resolvedType == nil {
+		circularityErrorsBefore := c.circularityErrorCount
 		t := c.getTypeOfVariableOrParameterOrPropertyWorker(symbol)
 		if t == nil {
 			panic("Unexpected nil type")
@@ -17064,7 +17066,13 @@ func (c *Checker) getTypeOfVariableOrParameterOrProperty(symbol *ast.Symbol) *Ty
 		// to preserve this type. In fact, we need to _prefer_ that type, but it won't
 		// be assigned until contextual typing is complete, so we need to defer in
 		// cases where contextual typing may take place.
-		if links.resolvedType == nil && !c.isParameterOfContextSensitiveSignature(symbol) {
+		// Do not cache the result if a circularity error was reported while
+		// computing it: the result may be a provisional `errorType` from a
+		// re-entrant resolution of this (or a dependent) symbol, and caching
+		// it would poison later lookups (e.g. declaration emit in incremental
+		// builds). The outer computation still returns its own result.
+		// See #66112.
+		if links.resolvedType == nil && c.circularityErrorCount == circularityErrorsBefore && !c.isParameterOfContextSensitiveSignature(symbol) {
 			links.resolvedType = t
 		}
 		return t
@@ -19356,6 +19364,7 @@ func (c *Checker) typeResolutionHasProperty(r *TypeResolution) bool {
 }
 
 func (c *Checker) reportCircularityError(symbol *ast.Symbol) *Type {
+	c.circularityErrorCount++
 	declaration := symbol.ValueDeclaration()
 	// Check if variable has type annotation that circularly references the variable itself
 	if declaration != nil {

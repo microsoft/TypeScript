@@ -276,3 +276,32 @@ export type Initial = Box<"first">;
 	assert.Equal(t, c.TypeToString(initial), "Initial")
 	assert.Equal(t, len(c.GetDiagnostics(t.Context(), file)), 0)
 }
+
+func TestSelfReferentialVariableTypeNotPoisonedByCircularity(t *testing.T) {
+	t.Parallel()
+	content := "declare class A { constructor(x: unknown) }\n" +
+		"export const obj = { a: new A(obj.c), c: 1 };\n"
+	fs := vfstest.FromMap(map[string]string{
+		"/a.ts":          content,
+		"/tsconfig.json": `{"compilerOptions": {"strict": true, "noCheck": true}, "files": ["a.ts"]}`,
+	}, tspath.CaseInsensitive)
+	fs = bundled.WrapFS(fs)
+	host := compiler.NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil)
+	parsed, errors := tsoptions.GetParsedCommandLineOfConfigFile("/tsconfig.json", &core.CompilerOptions{}, nil, tsoptions.NewDefaultParseConfigHost(fs), nil)
+	assert.Equal(t, len(errors), 0, "Expected no errors in parsed command line")
+	p, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{Config: parsed, Host: host})
+	assert.NilError(t, err)
+	p.BindSourceFiles()
+	c, done := p.GetTypeChecker(t.Context())
+	defer done()
+	file := p.GetSourceFile("/a.ts")
+	objDecl := file.Statements.Nodes[1].AsVariableStatement().DeclarationList.AsVariableDeclarationList().Declarations.Nodes[0]
+	// Query the self-reference inside the initializer first: resolving it
+	// re-enters resolution of `obj` and reports circularity. That must not
+	// poison the cached type of `obj` itself.
+	init := objDecl.Initializer().AsObjectLiteralExpression()
+	newExpr := init.Properties.Nodes[0].AsPropertyAssignment().Initializer.AsNewExpression()
+	arg := newExpr.Arguments.Nodes[0].AsPropertyAccessExpression()
+	_ = c.GetTypeAtLocation(arg.Expression.AsNode())
+	assert.Equal(t, c.TypeToString(c.GetTypeAtLocation(objDecl.Name())), "{ a: A; c: number; }")
+}
