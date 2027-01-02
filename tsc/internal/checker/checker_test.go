@@ -276,3 +276,53 @@ export type Initial = Box<"first">;
 	assert.Equal(t, c.TypeToString(initial), "Initial")
 	assert.Equal(t, len(c.GetDiagnostics(t.Context(), file)), 0)
 }
+
+func TestComputedPropertyNameInCallbackQueryOrder(t *testing.T) {
+	t.Parallel()
+	for _, askCountFirst := range []bool{false, true} {
+		name := "names type first"
+		if askCountFirst {
+			name = "count type first"
+		}
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			content := "declare function withKey<T>(callback: (key: 'name') => T): T;\n" +
+				"declare const users: { name: string }[];\n" +
+				"const count = withKey(key => {\n" +
+				"    const names = users.map(({ [key]: name }) => name);\n" +
+				"    return names.length;\n" +
+				"});\n"
+			fs := vfstest.FromMap(map[string]string{
+				"/a.ts":          content,
+				"/tsconfig.json": `{"compilerOptions": {"strict": true}, "files": ["a.ts"]}`,
+			}, tspath.CaseInsensitive)
+			fs = bundled.WrapFS(fs)
+			host := compiler.NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil)
+			parsed, errors := tsoptions.GetParsedCommandLineOfConfigFile("/tsconfig.json", &core.CompilerOptions{}, nil, tsoptions.NewDefaultParseConfigHost(fs), nil)
+			assert.Equal(t, len(errors), 0, "Expected no errors in parsed command line")
+			p, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{Config: parsed, Host: host})
+			assert.NilError(t, err)
+			p.BindSourceFiles()
+			c, done := p.GetTypeChecker(t.Context())
+			defer done()
+			file := p.GetSourceFile("/a.ts")
+			countDecl := file.Statements.Nodes[2].AsVariableStatement().DeclarationList.AsVariableDeclarationList().Declarations.Nodes[0]
+			call := countDecl.Initializer().AsCallExpression()
+			arrow := call.Arguments.Nodes[0]
+			block := arrow.Body()
+			namesDecl := block.AsBlock().Statements.Nodes[0].AsVariableStatement().DeclarationList.AsVariableDeclarationList().Declarations.Nodes[0]
+			if askCountFirst {
+				_ = c.GetTypeAtLocation(countDecl.Name())
+				assert.Equal(t, c.TypeToString(c.GetTypeAtLocation(namesDecl.Name())), "string[]")
+			} else {
+				// Querying `names` first may observe a provisional type while
+				// inference is still in flight, but once `count` is checked
+				// (populating the inference caches), `names` must converge to
+				// `string[]` instead of staying permanently poisoned as `any[]`.
+				_ = c.GetTypeAtLocation(namesDecl.Name())
+				assert.Equal(t, c.TypeToString(c.GetTypeAtLocation(countDecl.Name())), "number")
+				assert.Equal(t, c.TypeToString(c.GetTypeAtLocation(namesDecl.Name())), "string[]")
+			}
+		})
+	}
+}

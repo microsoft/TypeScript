@@ -7746,7 +7746,16 @@ func (c *Checker) checkExpressionCachedEx(node *ast.Node, checkMode CheckMode) *
 		saveFlowTypeCache := c.flowTypeCache
 		c.flowLoopStack = nil
 		c.flowTypeCache = nil
-		links.resolvedType = c.checkExpressionEx(node, checkMode)
+		computed := c.checkExpressionEx(node, checkMode)
+		if c.isProvisionalAnyType(computed) && c.containsContextSensitiveFunction(node) {
+			// Provisional result from inference still in flight (see
+			// isProvisionalAnyType): return it without caching so a later
+			// query recomputes once contextual types are assigned.
+			c.flowTypeCache = saveFlowTypeCache
+			c.flowLoopStack = saveFlowLoopStack
+			return computed
+		}
+		links.resolvedType = computed
 		c.flowTypeCache = saveFlowTypeCache
 		c.flowLoopStack = saveFlowLoopStack
 	}
@@ -8668,14 +8677,6 @@ func (c *Checker) getResolvedSignature(node *ast.Node, candidatesOutArray *[]*Si
 	// When CheckMode.SkipGenericFunctions is set we use resolvingSignature to indicate that call
 	// resolution should be deferred.
 	if result != c.resolvingSignature {
-		// if the signature resolution originated on a node that itself depends on the contextual type
-		// then it's possible that the resolved signature might not be the same as the one that would be computed in source order
-		// since resolving such signature leads to resolving the potential outer signature, its arguments and thus the very same signature
-		// it's possible that this inner resolution sets the resolvedSignature first.
-		// In such a case we ignore the local result and reuse the correct one that was cached.
-		if links.resolvedSignature != c.resolvingSignature {
-			result = links.resolvedSignature
-		}
 		// If signature resolution originated in control flow type analysis (for example to compute the
 		// assigned type in a flow assignment) we don't cache the result as it may be based on temporary
 		// types from the control flow analysis.
@@ -10458,7 +10459,12 @@ func (c *Checker) contextuallyCheckFunctionExpressionOrObjectLiteralMethod(node 
 				// otherwise anyFunctionType could leak as part of the computed (and cached) return type.
 				returnType := c.getReturnTypeFromBody(node, checkMode&^CheckModeSkipContextSensitive)
 				if signature.resolvedReturnType == nil {
-					signature.resolvedReturnType = returnType
+					// Do not cache a provisional `any`/`error` return type computed
+					// while contextual types are not yet assigned (see the same
+					// guard in getReturnTypeOfSignature). See #66116.
+					if !(returnType == c.anyType || returnType == c.errorType) || !c.isContextSensitiveFunctionLikeDeclaration(node) {
+						signature.resolvedReturnType = returnType
+					}
 				}
 			}
 			c.checkSignatureDeclaration(node)
@@ -10610,6 +10616,15 @@ func (c *Checker) isAritySmaller(signature *Signature, target *ast.Node) bool {
 }
 
 func (c *Checker) assignContextualParameterTypes(sig *Signature, context *Signature) {
+	if context == c.resolvingSignature {
+		// The contextual signature is the placeholder used while the
+		// containing call is still resolving (e.g. during inference
+		// fixing). Assigning parameter types from it would cache `any`
+		// for parameters whose contextual types are not yet known.
+		// Leave them unassigned so they can be assigned correctly once
+		// resolution completes. See #66116.
+		return
+	}
 	if len(context.TypeParameters()) != 0 {
 		if len(sig.TypeParameters()) != 0 {
 			// This signature has already has a contextual inference performed and cached on it
@@ -10696,6 +10711,13 @@ func (c *Checker) assignBindingElementTypes(pattern *ast.Node, parentType *Type)
 		if name != nil {
 			t := c.getBindingElementTypeFromParentType(element, parentType, false /*noTupleBoundsCheck*/)
 			if ast.IsIdentifier(name) {
+				// If the element's computed name is still being computed
+				// (circular), the derived type is provisional: leave the
+				// binding element unassigned so it is recomputed once the
+				// computed name resolves. See #66116.
+				if propName := element.PropertyNameOrName(); propName != nil && ast.IsComputedPropertyName(propName) && c.getLiteralTypeFromPropertyName(propName) == c.circularConstraintType {
+					continue
+				}
 				c.valueSymbolLinks.Get(c.getSymbolOfDeclaration(element)).resolvedType = t
 			} else {
 				c.assignBindingElementTypes(name, t)
@@ -17065,7 +17087,16 @@ func (c *Checker) getTypeOfVariableOrParameterOrProperty(symbol *ast.Symbol) *Ty
 		// be assigned until contextual typing is complete, so we need to defer in
 		// cases where contextual typing may take place.
 		if links.resolvedType == nil && !c.isParameterOfContextSensitiveSignature(symbol) {
-			links.resolvedType = t
+			// Do not cache a provisional `any`-derived type inferred from an
+			// initializer containing a context-sensitive function whose
+			// contextual types may not be assigned yet (e.g. queried
+			// out of order via getTypeAtLocation). Recomputation after
+			// contextual typing lands yields the real type. See #66116.
+			decl := symbol.ValueDeclaration()
+			hasInitializer := decl != nil && (ast.IsVariableDeclaration(decl) || ast.IsParameterDeclaration(decl) || ast.IsPropertyDeclaration(decl) || ast.IsBindingElement(decl)) && decl.Initializer() != nil
+			if !(c.isProvisionalAnyType(t) && hasInitializer && c.containsContextSensitiveFunction(decl.Initializer())) {
+				links.resolvedType = t
+			}
 		}
 		return t
 	}
@@ -20773,6 +20804,15 @@ func (c *Checker) getReturnTypeOfSignature(sig *Signature) *Type {
 		t = c.anyType
 	}
 	if sig.resolvedReturnType == nil {
+		// Do not cache a provisional `any`/`error` return type computed for
+		// a context-sensitive signature while its contextual types are not
+		// yet assigned (e.g. during inference fixing for the containing
+		// call). Caching it would poison the signature permanently;
+		// recomputing after contextual assignment yields the real type.
+		// See #66116.
+		if (t == c.anyType || t == c.errorType) && sig.declaration != nil && c.isContextSensitiveFunctionLikeDeclaration(sig.declaration) {
+			return t
+		}
 		sig.resolvedReturnType = t
 	}
 	return sig.resolvedReturnType
@@ -27878,6 +27918,68 @@ func isInvalidComputedPropertyName(node *ast.Node) bool {
 		!ast.IsAccessor(node.Parent)
 }
 
+// ensureContextualTypesForComputedNameParameters contextually checks any
+// context-sensitive function whose parameters are referenced by expr, so
+// parameter types used in a computed property name are assigned before
+// the name is evaluated. Without this, an out-of-order query (e.g.
+// getTypeAtLocation on a destructured binding inside a callback) can
+// observe an unassigned parameter as `any` and poison dependent caches.
+// See #66116.
+func (c *Checker) ensureContextualTypesForComputedNameParameters(expr *ast.Node) {
+	var visit func(*ast.Node) bool
+	visit = func(node *ast.Node) bool {
+		if node.Kind == ast.KindIdentifier {
+			if symbol := c.getSymbolAtLocation(node, true /*ignoreErrors*/); symbol != nil {
+				if decl := symbol.ValueDeclaration(); decl != nil {
+					if ast.IsBindingElement(decl) {
+						decl = ast.WalkUpBindingElementsAndPatterns(decl)
+					}
+					if decl != nil && ast.IsParameterDeclaration(decl) {
+						if fn := ast.GetContainingFunction(decl); fn != nil && c.isContextSensitiveFunctionOrObjectLiteralMethod(fn) {
+							c.contextuallyCheckFunctionExpressionOrObjectLiteralMethod(fn, CheckModeNormal)
+						}
+					}
+				}
+			}
+			return false
+		}
+		return node.ForEachChild(visit)
+	}
+	visit(expr)
+}
+
+// isProvisionalAnyType reports whether t is `any`/`error`, or an array of
+// those — typically produced while inference is still in flight (e.g. from
+// a context-sensitive callback whose parameters are not yet assigned).
+// Such types must not be cached, since they may be replaced by the real
+// type once contextual typing lands. See #66116.
+func (c *Checker) isProvisionalAnyType(t *Type) bool {
+	if t == c.anyType || t == c.errorType {
+		return true
+	}
+	if c.isArrayType(t) {
+		elem := c.getElementTypeOfArrayType(t)
+		return elem == c.anyType || elem == c.errorType
+	}
+	return false
+}
+
+// containsContextSensitiveFunction reports whether node contains a
+// context-sensitive function-like node.
+func (c *Checker) containsContextSensitiveFunction(node *ast.Node) bool {
+	found := false
+	var visit func(*ast.Node) bool
+	visit = func(n *ast.Node) bool {
+		if ast.IsFunctionLike(n) && c.isContextSensitiveFunctionOrObjectLiteralMethod(n) {
+			found = true
+			return true
+		}
+		return n.ForEachChild(visit)
+	}
+	visit(node)
+	return found
+}
+
 func (c *Checker) checkComputedPropertyName(node *ast.Node) *Type {
 	links := c.typeNodeLinks.Get(node)
 	if links.resolvedType == nil {
@@ -27886,14 +27988,26 @@ func (c *Checker) checkComputedPropertyName(node *ast.Node) *Type {
 			links.resolvedType = c.errorType
 			return links.resolvedType
 		}
-		links.resolvedType = c.getRegularTypeOfLiteralType(c.checkExpression(node.Expression()))
+		c.ensureContextualTypesForComputedNameParameters(node.Expression())
+		resolvedType := c.getRegularTypeOfLiteralType(c.checkExpression(node.Expression()))
 		// This will allow types number, string, symbol or any. It will also allow enums, the unknown
 		// type, and any union of these types (like string | number).
-		if links.resolvedType.flags&TypeFlagsNullable != 0 ||
-			!c.isTypeAssignableToKind(links.resolvedType, TypeFlagsStringLike|TypeFlagsNumberLike|TypeFlagsESSymbolLike) &&
-				!c.isTypeAssignableTo(links.resolvedType, c.stringNumberSymbolType) {
+		if resolvedType.flags&TypeFlagsNullable != 0 ||
+			!c.isTypeAssignableToKind(resolvedType, TypeFlagsStringLike|TypeFlagsNumberLike|TypeFlagsESSymbolLike) &&
+				!c.isTypeAssignableTo(resolvedType, c.stringNumberSymbolType) {
 			c.error(node, diagnostics.A_computed_property_name_must_be_of_type_string_number_symbol_or_any)
 		}
+		// Do not cache an `any` result: it may come from a context-sensitive
+		// parameter whose contextual type has not been assigned yet when
+		// this is first queried out of order. Recompute on the next call
+		// instead; once contextual typing lands, the real type is cached.
+		// `any` passes the check above, so no error is re-reported. See #66116.
+		if resolvedType != c.anyType {
+			links.resolvedType = resolvedType
+		} else {
+			links.resolvedType = nil
+		}
+		return resolvedType
 	}
 	return links.resolvedType
 }
@@ -30627,7 +30741,32 @@ func (c *Checker) getContextuallyTypedParameterType(parameter *ast.Node) *Type {
 		if hasDotDotDotToken(parameter) && core.LastOrNil(fn.Parameters()) == parameter {
 			return c.getRestTypeAtPosition(contextualSignature, index, false)
 		}
-		return c.tryGetTypeAtPosition(contextualSignature, index)
+		if t := c.tryGetTypeAtPosition(contextualSignature, index); t != nil {
+			return t
+		}
+	}
+	// If the containing call is currently being resolved (e.g. we are
+	// computing a return type during inference fixing for an argument
+	// of that call), getContextualSignature above returns the
+	// resolvingSignature placeholder, which has no parameter types.
+	// Compute the contextual signature directly from the call target's
+	// signatures instead; the relevant parameter types do not depend
+	// on the inferences being fixed. See #66116.
+	if callTarget := fn.Parent; callTarget != nil && ast.IsCallLikeExpression(callTarget) {
+		args := c.getEffectiveCallArguments(callTarget)
+		if argIndex := slices.Index(args, fn); argIndex >= 0 {
+			if sig := c.getContextualCallSignature(c.getTypeOfExpression(callTarget.Expression()), callTarget); sig != nil {
+				if contextualType := c.tryGetTypeAtPosition(sig, argIndex); contextualType != nil {
+					if cs := c.getContextualCallSignature(contextualType, fn); cs != nil {
+						index := slices.Index(fn.Parameters(), parameter) - core.IfElse(ast.GetThisParameter(fn) != nil, 1, 0)
+						if hasDotDotDotToken(parameter) && core.LastOrNil(fn.Parameters()) == parameter {
+							return c.getRestTypeAtPosition(cs, index, false)
+						}
+						return c.tryGetTypeAtPosition(cs, index)
+					}
+				}
+			}
+		}
 	}
 	return nil
 }
