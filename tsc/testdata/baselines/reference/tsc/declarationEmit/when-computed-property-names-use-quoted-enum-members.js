@@ -5,11 +5,15 @@ Input::
 export enum keys {
     KEY,
     "QuoteKey",
+    "\u0041",
+    "#Key",
 }
 
 export const user = {
     [keys.KEY]: 0,
     [keys.QuoteKey]: "1",
+    [keys["A"]]: "2",
+    [keys["#Key"]]: "3",
 };
 //// [/home/src/workspaces/project/tsconfig.json] *new* 
 {
@@ -51,11 +55,15 @@ declare const console: { log(msg: any): void; };
 //// [/home/src/workspaces/project/repro.d.ts] *new* 
 export declare enum keys {
     KEY = 0,
-    "QuoteKey" = 1
+    "QuoteKey" = 1,
+    "\u0041" = 2,
+    "#Key" = 3
 }
 export declare const user: {
     [keys.KEY]: number;
     [keys.QuoteKey]: string;
+    [keys.A]: string;
+    [keys["#Key"]]: string;
 };
 
 

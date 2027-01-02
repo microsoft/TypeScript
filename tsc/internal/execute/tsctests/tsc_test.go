@@ -1123,11 +1123,15 @@ func TestTscDeclarationEmit(t *testing.T) {
 					export enum keys {
 						KEY,
 						"QuoteKey",
+						"\u0041",
+						"#Key",
 					}
 
 					export const user = {
 						[keys.KEY]: 0,
 						[keys.QuoteKey]: "1",
+						[keys["A"]]: "2",
+						[keys["#Key"]]: "3",
 					};`),
 			},
 			cwd:             "/home/src/workspaces/project",
